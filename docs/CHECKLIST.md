@@ -33,8 +33,8 @@ in `docs/screenshots/`.
 | Launcher Home layout, rail collapse, column stacking | Prototype | `launcher/` screenshots at 1280x800 and 960x640 |
 | Launch state machine (no duplicate launch, safe cancel, retry keeps instance) | Tested | `launchState.test.ts` |
 | Log redaction and copyable report | Tested | `redact.test.ts`, `home-failed.png` |
-| Microsoft sign-in, ownership check | Blocked | Needs Rust/Tauri and an approved Azure app registration |
-| Isolated instance creation and real launch from launcher | Blocked | Needs Rust/Tauri backend |
+| Microsoft sign-in, ownership check | Blocked | Needs the Tauri backend (next milestone) and an approved Azure app registration |
+| Isolated instance creation and real launch from launcher | Planned | Next milestone: Tauri backend (Rust 1.100.1 now installed) |
 | Title screen (arena panorama, Stellar menu) | Planned | |
 
 ## Later milestones

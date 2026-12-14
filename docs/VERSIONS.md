@@ -14,7 +14,8 @@ Only versions in the **Verified** column may be advertised.
 | Java (Gradle daemon) | 25 (Temurin 25.0.3) | `gradle/gradle-daemon-jvm.properties`; Loom 1.19 refuses older JVMs | builds |
 | Launcher UI | React 18.3.1, Vite 5.4.11, TypeScript 5.6.3, Vitest 2.1.8 | npm | tests and build pass |
 | Fonts | Inter 5.1.0, Space Grotesk (variable) 5.1.0 | @fontsource, SIL Open Font License 1.1 | bundled locally |
-| Tauri | 2.x (planned) | Needs Rust; not installed on the dev machine | not built |
+| Rust | 1.100.1 stable (x86_64-pc-windows-msvc) | Installed via rustup; hello-world build verified | installed |
+| Tauri | 2.x (planned) | Rust ready; shell not scaffolded yet | not built |
 
 Not verified yet: a launch through the Stellar launcher itself, the production (non-dev) mod jar
 in a real Fabric install, multiplayer ping on a real server.

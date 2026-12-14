@@ -1,7 +1,7 @@
 # Launcher backend contract (Tauri commands)
 
 The UI calls these through `launcher/src/backend/tauri.ts`. They are the work for `launcher/src-tauri` (Rust),
-which is not started because Rust is not installed yet.
+which is not started yet. Rust (stable 1.100.1, MSVC toolchain) is installed on the dev machine.
 
 | Command | Returns | Notes |
 | --- | --- | --- |
