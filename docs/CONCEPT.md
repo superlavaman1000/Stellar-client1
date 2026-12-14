@@ -230,7 +230,7 @@ One of Stellar's biggest selling points.
 - Shield positioning
 - Smaller shield
 - Custom totem animation
-- Adjustable totem pop size
+- ✅ Adjustable totem pop size
 - Custom enchantment glint
 - ✅ Adjustable fire overlay
 - ✅ Adjustable pumpkin overlay
