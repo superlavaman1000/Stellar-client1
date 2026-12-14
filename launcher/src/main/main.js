@@ -1,5 +1,5 @@
 // Electron entry point: creates the window and connects the UI to the launcher back end.
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage } = require('electron');
 const os = require('os');
 const path = require('path');
 const paths = require('./paths');
@@ -15,6 +15,39 @@ const social = require('./social');
 const updater = require('./updater');
 
 let win = null;
+let tray = null;
+
+/** While a game runs: what the "When the game starts" setting asks the launcher window to do. */
+function hideForGame() {
+  const mode = settings.get().afterLaunch;
+  if (!win || win.isDestroyed() || mode === 'keep') return;
+  if (mode === 'minimize') {
+    win.minimize();
+    return;
+  }
+  if (!tray) {
+    const icon = nativeImage.createFromPath(path.join(__dirname, '..', '..', 'assets', 'icon.png')).resize({ width: 16, height: 16 });
+    tray = new Tray(icon);
+    tray.setToolTip('Stellar Launcher');
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: 'Show Stellar Launcher', click: showFromGame },
+      { label: 'Quit', click: () => app.quit() },
+    ]));
+    tray.on('click', showFromGame);
+  }
+  win.hide();
+}
+
+/** Brings the window back when the game closes (or from the tray). */
+function showFromGame() {
+  if (tray) {
+    tray.destroy();
+    tray = null;
+  }
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+}
 
 function send(channel, data) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, data);
@@ -128,7 +161,11 @@ ipcMain.handle('game:launch', async (_e, id, options) => {
   await launchInstance(id, {
     onProgress: (p) => send('game:progress', { id, ...p }),
     onLog: (line) => send('game:log', { id, line }),
-    onState: (state, message, diagnosis) => send('game:state', { id, state, message, diagnosis }),
+    onState: (state, message, diagnosis) => {
+      send('game:state', { id, state, message, diagnosis });
+      if (state === 'running') hideForGame();
+      else if ((state === 'stopped' || state === 'error') && activeIds().length === 0) showFromGame();
+    },
   }, { practice: Boolean(options && options.practice) });
 });
 ipcMain.handle('game:kill', (_e, id) => killInstance(id));

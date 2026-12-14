@@ -88,7 +88,7 @@ Foundation already built: profiles, Modrinth integration, automatic Java install
 - Discord Rich Presence
 - ✅ Launch directly into a server
 - Custom launcher backgrounds
-- Minimize to system tray
+- ✅ Minimize to system tray
 - ✅ Automatic crash analysis
 - Stable, beta and experimental release channels
 

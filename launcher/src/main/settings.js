@@ -12,6 +12,7 @@ const DEFAULTS = {
   gcPreset: 'optimized',
   jvmArgs: '',
   joinServer: '',
+  afterLaunch: 'keep',
 };
 
 let cache = null;
@@ -42,6 +43,7 @@ function save(patch) {
   if ('javaPath' in patch) next.javaPath = String(patch.javaPath).trim();
   if ('showSnapshots' in patch) next.showSnapshots = Boolean(patch.showSnapshots);
   if ('gcPreset' in patch) next.gcPreset = ['optimized', 'lowlatency', 'default'].includes(patch.gcPreset) ? patch.gcPreset : 'optimized';
+  if ('afterLaunch' in patch) next.afterLaunch = ['keep', 'minimize', 'tray'].includes(patch.afterLaunch) ? patch.afterLaunch : 'keep';
   if ('jvmArgs' in patch) {
     const value = String(patch.jvmArgs).trim().replace(/\s+/g, ' ');
     const bad = value.split(' ').find((a) => a && !a.startsWith('-'));

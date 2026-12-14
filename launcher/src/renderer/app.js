@@ -569,6 +569,15 @@ function viewSettings() {
         <div class="hint">Garbage collection pauses are a common cause of stutters in fights.</div>
       </div>
       <div class="field">
+        <label for="after-launch">When the game starts</label>
+        <select id="after-launch">
+          <option value="keep" ${!s.afterLaunch || s.afterLaunch === 'keep' ? 'selected' : ''}>Keep the launcher open</option>
+          <option value="minimize" ${s.afterLaunch === 'minimize' ? 'selected' : ''}>Minimize the launcher</option>
+          <option value="tray" ${s.afterLaunch === 'tray' ? 'selected' : ''}>Hide it in the system tray</option>
+        </select>
+        <div class="hint">It comes back when the game closes.</div>
+      </div>
+      <div class="field">
         <label for="jvm-args">Extra JVM arguments</label>
         <input type="text" id="jvm-args" value="${esc(s.jvmArgs || '')}" placeholder="Optional, e.g. -XX:+AlwaysPreTouch" spellcheck="false">
       </div>
@@ -1024,6 +1033,7 @@ async function saveSettings() {
       showSnapshots: document.getElementById('snapshots').checked,
       socialUrl: document.getElementById('social-url').value,
       gcPreset: document.getElementById('gc').value,
+      afterLaunch: document.getElementById('after-launch').value,
       jvmArgs: document.getElementById('jvm-args').value,
       joinServer: document.getElementById('join-server').value,
     };
