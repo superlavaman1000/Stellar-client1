@@ -101,6 +101,7 @@ public final class CombatTracker {
 		if (lastTarget != null) {
 			if (lastTarget.isDeadOrDying() && now - lastTargetHitAt <= KILL_CREDIT_MS) {
 				killStreak++;
+				com.stellarclient.module.Modules.KILL_EFFECTS.onKill(mc, lastTarget);
 				lastTarget = null;
 			} else if (lastTarget.isRemoved() || now - lastTargetHitAt > KILL_CREDIT_MS) {
 				lastTarget = null;

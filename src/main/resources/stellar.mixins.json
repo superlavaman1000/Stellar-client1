@@ -10,9 +10,12 @@
 		"ClientPacketListenerMixin",
 		"FirstPersonHandsMixin",
 		"HudMixin",
+		"ItemStackMixin",
 		"LightmapMixin",
 		"LivingEntityMixin",
 		"MouseHandlerMixin",
+		"MultiPlayerGameModeMixin",
+		"OverlayTextureMixin",
 		"PlayerTabOverlayMixin",
 		"ScreenEffectRendererMixin"
 	],

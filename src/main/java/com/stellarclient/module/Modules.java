@@ -36,6 +36,10 @@ public final class Modules {
 	public static final StreamerModule STREAMER = new StreamerModule();
 	public static final FocusModule FOCUS = new FocusModule();
 	public static final com.stellarclient.chat.ChatModule CHAT = new com.stellarclient.chat.ChatModule();
+	public static final com.stellarclient.pvp.HitColorModule HIT_COLOR = new com.stellarclient.pvp.HitColorModule();
+	public static final com.stellarclient.pvp.KillEffectsModule KILL_EFFECTS = new com.stellarclient.pvp.KillEffectsModule();
+	public static final com.stellarclient.inventory.InventoryModule INVENTORY = new com.stellarclient.inventory.InventoryModule();
+	public static final com.stellarclient.world.DeathWaypointsModule DEATH_WAYPOINTS = new com.stellarclient.world.DeathWaypointsModule();
 
 	private static final List<Module> ALL = new ArrayList<>();
 
@@ -43,6 +47,8 @@ public final class Modules {
 		ALL.add(BOOST);
 		ALL.add(FOCUS);
 		ALL.add(CROSSHAIR);
+		ALL.add(HIT_COLOR);
+		ALL.add(KILL_EFFECTS);
 		ALL.add(ZOOM);
 		ALL.add(FULLBRIGHT);
 		ALL.add(OVERLAYS);
@@ -50,6 +56,8 @@ public final class Modules {
 		ALL.addAll(StellarHud.MODULES);
 		ALL.add(TOGGLE_SPRINT);
 		ALL.add(TOGGLE_SNEAK);
+		ALL.add(INVENTORY);
+		ALL.add(DEATH_WAYPOINTS);
 		ALL.add(COSMETICS);
 		ALL.add(CHAT);
 		ALL.add(SOCIAL);

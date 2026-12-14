@@ -46,8 +46,20 @@ public final class InfoModules {
 			new SimpleText("day", "Day Counter", "Days passed in this world.", Category.WORLD, 4, row(9), true,
 				mc -> "Day " + (mc.level.getOverworldClockTime() / 24000L + 1), mc -> "", mc -> mc.level != null),
 			new SimpleText("xp", "XP Display", "Your level and progress to the next one.", Category.HUD, 4, row(10), true,
-				mc -> "Lv " + mc.player.experienceLevel, mc -> Math.round(mc.player.experienceProgress * 100) + "%", mc -> true)
+				mc -> "Lv " + mc.player.experienceLevel, mc -> Math.round(mc.player.experienceProgress * 100) + "%", mc -> true),
+			new SimpleText("nether_coords", "Nether Coordinates", "Where you'd be in the other dimension: Nether coordinates in the Overworld, and back.",
+				Category.WORLD, 4, row(11), true, InfoModules::otherDimension,
+				mc -> mc.level.dimension() == net.minecraft.world.level.Level.NETHER ? "Overworld" : "Nether",
+				mc -> mc.level != null && mc.level.dimension() != net.minecraft.world.level.Level.END)
 		);
+	}
+
+	/** Nether coordinates are an eighth of the Overworld's on X and Z. */
+	private static String otherDimension(Minecraft mc) {
+		if (com.stellarclient.module.Modules.STREAMER.hidesCoords()) return "Hidden";
+		boolean nether = mc.level.dimension() == net.minecraft.world.level.Level.NETHER;
+		double f = nether ? 8 : 1 / 8.0;
+		return (int) Math.floor(mc.player.getX() * f) + ", " + (int) Math.floor(mc.player.getZ() * f);
 	}
 
 	private static int ping(Minecraft mc) {

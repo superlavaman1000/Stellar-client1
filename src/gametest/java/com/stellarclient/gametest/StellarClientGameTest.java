@@ -287,6 +287,56 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			waitFor(ctx, () -> !Waypoints.nearby(net.minecraft.client.Minecraft.getInstance()).isEmpty(), "chat waypoint to be added");
 			ctx.runOnClient(Waypoints::clear);
 
+			// Inventory Tools: shulker preview, durability percentages and drop protection.
+			world.getServer().runCommand("item replace entity @a hotbar.0 with shulker_box[container=[{slot:0,item:{id:\"diamond_sword\",count:1}},"
+				+ "{slot:1,item:{id:\"golden_apple\",count:12}},{slot:4,item:{id:\"ender_pearl\",count:16}},{slot:13,item:{id:\"totem_of_undying\",count:1}},"
+				+ "{slot:26,item:{id:\"cooked_beef\",count:48}}]]");
+			world.getServer().runCommand("item replace entity @a hotbar.1 with diamond_sword[damage=1200]");
+			ctx.waitTicks(5);
+			ctx.runOnClient(mc -> {
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
+				mc.player.getInventory().setSelectedSlot(0);
+			});
+			ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+			ctx.waitTicks(5);
+			int[] inv = ctx.computeOnClient(mc -> new int[] {
+				(mc.getWindow().getGuiScaledWidth() - 176) / 2, (mc.getWindow().getGuiScaledHeight() - 166) / 2, mc.getWindow().getGuiScale()});
+			ctx.getInput().setCursorPos((inv[0] + 16) * inv[2], (inv[1] + 150) * inv[2]);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-26-shulker-preview");
+			ctx.setScreen(() -> null);
+			if (!ctx.computeOnClient(mc -> mc.player.getInventory().getItem(1).getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level),
+				mc.player, net.minecraft.world.item.TooltipFlag.NORMAL).stream().anyMatch(c -> c.getString().startsWith("Durability: 23%")))) {
+				throw new AssertionError("No durability line in the sword tooltip");
+			}
+			if (ctx.computeOnClient(mc -> com.stellarclient.inventory.InventoryTools.allowDrop(mc.player.getInventory().getItem(0)))) {
+				throw new AssertionError("Drop protection let a shulker box go on the first press");
+			}
+			if (!ctx.computeOnClient(mc -> com.stellarclient.inventory.InventoryTools.allowDrop(mc.player.getInventory().getItem(0)))) {
+				throw new AssertionError("Drop protection blocked the second press");
+			}
+
+			// Hit Color and Kill Effects on a target in front of you.
+			ctx.runOnClient(mc -> {
+				Modules.HIT_COLOR.setEnabled(true);
+				Modules.KILL_EFFECTS.setEnabled(true);
+				mc.player.setXRot(10);
+			});
+			world.getServer().runCommand("execute as @p at @s run summon pig ^ ^ ^3 {NoAI:1b}");
+			ctx.waitTicks(5);
+			world.getServer().runCommand("damage @e[type=pig,limit=1] 1");
+			ctx.runOnClient(mc -> {
+				var pig = mc.level.getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class, mc.player.getBoundingBox().inflate(8)).getFirst();
+				Modules.KILL_EFFECTS.play(mc.level, pig.position().add(1.2, 1, 0), "Supernova");
+			});
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-27-hit-color-kill-effect");
+			world.getServer().runCommand("kill @e[type=pig]");
+			ctx.runOnClient(mc -> {
+				Modules.HIT_COLOR.setEnabled(false);
+				Modules.KILL_EFFECTS.setEnabled(false);
+			});
+
 			// 0.8: Stellar Social against a local dev server with bot players (needs Node.js).
 			Process bots = startBots();
 			if (bots != null) {

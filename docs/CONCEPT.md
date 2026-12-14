@@ -140,34 +140,34 @@ Every applicable module should have:
 | ✅ Coordinates | XYZ position |
 | ✅ Armor Status | Armor durability |
 | ✅ Potion Effects | Active effects and timers |
-| Ping | Server latency |
-| Direction HUD | Compass |
-| Speedometer | Blocks per second |
-| Combo Counter | Consecutive hits |
-| Hit Distance | Estimated distance of landed hits |
-| Session Timer | Current session length |
-| Clock | Real-world time |
-| Biome Display | Current biome |
-| Memory Usage | RAM consumption |
-| CPU Usage | Processor usage |
+| ✅ Ping | Server latency |
+| ✅ Direction HUD | Compass |
+| ✅ Speedometer | Blocks per second |
+| ✅ Combo Counter | Consecutive hits |
+| ✅ Hit Distance | Estimated distance of landed hits |
+| ✅ Session Timer | Current session length |
+| ✅ Clock | Real-world time |
+| ✅ Biome Display | Current biome |
+| ✅ Memory Usage | RAM consumption |
+| ✅ CPU Usage | Processor usage |
 | GPU Usage | Graphics card usage |
-| Frame Time | Frame performance graph |
+| ✅ Frame Time | Frame performance graph |
 | Server TPS | Estimated server performance where available |
 | Inventory HUD | Inventory preview |
 | Item Counter | Selected item quantities |
-| Arrow Counter | Remaining arrows |
-| Totem Counter | Remaining totems |
-| Pearl Counter | Remaining pearls |
-| Durability Warning | Low durability alerts |
-| Low Health Warning | Configurable health alerts |
+| ✅ Arrow Counter | Remaining arrows |
+| ✅ Totem Counter | Remaining totems |
+| ✅ Pearl Counter | Remaining pearls |
+| ✅ Durability Warning | Low durability alerts |
+| ✅ Low Health Warning | Configurable health alerts |
 | Held Item | Current item information |
-| Player Count | Online players |
-| Server Display | Current server |
+| ✅ Player Count | Online players |
+| ✅ Server Display | Current server |
 | Music Display | Currently playing music |
-| Day Counter | Minecraft world day |
-| Potion Inventory | Remaining potions |
-| Elytra Durability | Flight durability |
-| XP Display | Experience information |
+| ✅ Day Counter | Minecraft world day |
+| ✅ Potion Inventory | Remaining potions |
+| ✅ Elytra Durability | Flight durability |
+| ✅ XP Display | Experience information |
 | Resource Pack Display | Active packs |
 | Input Display | Mouse movement visualization |
 
@@ -190,29 +190,29 @@ One of Stellar's biggest selling points.
 
 ### Combat visuals
 
-- Custom crosshair
-- Dynamic crosshair
+- ✅ Custom crosshair
+- ✅ Dynamic crosshair
 - Crosshair editor
-- Adjustable hit color
+- ✅ Adjustable hit color
 - Adjustable damage tint
 - Custom hit particles
 - Custom critical particles
 - Custom hit sounds
-- Kill sounds
-- Kill effects
-- Combo counter
+- ✅ Kill sounds
+- ✅ Kill effects
+- ✅ Combo counter
 - Damage indicators where supported
 - Shield durability display
-- Armor durability warnings
-- Attack cooldown display
+- ✅ Armor durability warnings
+- ✅ Attack cooldown display
 - Shield cooldown display
-- Ender pearl cooldown
+- ✅ Ender pearl cooldown
 - Wind charge cooldown
-- Totem pop counter
+- ✅ Totem pop counter
 - Potion expiration alerts
 - Custom death screen
-- Kill streak counter
-- Fight duration timer
+- ✅ Kill streak counter
+- ✅ Fight duration timer
 - Adjustable damage tilt
 - Player hit sway animations
 
@@ -319,8 +319,8 @@ A one-click optimization feature that detects hardware, recommends settings and 
 
 ### Movement and controls
 
-- Toggle sprint
-- Toggle sneak
+- ✅ Toggle sprint
+- ✅ Toggle sneak
 - Auto walk where permitted
 - Raw mouse input options
 - Individual sensitivity profiles
@@ -332,14 +332,14 @@ A one-click optimization feature that detects hardware, recommends settings and 
 
 ### Inventory
 
-- Shulker box previews
+- ✅ Shulker box previews
 - Storage previews
-- Item durability percentages
+- ✅ Item durability percentages
 - Enchantment descriptions
 - Potion descriptions
 - Advanced tooltips
 - Favorite item protection
-- Item drop confirmation
+- ✅ Item drop confirmation
 - Inventory search
 - Recipe lookup
 - Item information
@@ -347,11 +347,11 @@ A one-click optimization feature that detects hardware, recommends settings and 
 
 ### World
 
-- Waypoints
-- Death waypoints
+- ✅ Waypoints
+- ✅ Death waypoints
 - Direction markers
-- Nether coordinate conversion
-- Biome information
+- ✅ Nether coordinate conversion
+- ✅ Biome information
 - World bookmarks
 - Light level display
 - Chunk border toggle
@@ -694,8 +694,8 @@ Minecraft's commercial usage rules must be reviewed before launching a store.
 | ✅ 0.5 Alpha | Microsoft authentication and account management |
 | ✅ 0.6 Alpha | Profiles, mod management and crash diagnostics |
 | ✅ 0.7 Beta | Cosmetics and wardrobe |
-| 0.8 Beta | Friends, parties and social features |
-| 0.9 Beta | Performance testing, installer and automatic updates |
+| ✅ 0.8 Beta | Friends, parties and social features |
+| ✅ 0.9 Beta | Performance testing, installer and automatic updates |
 | 1.0 Release | Official public launch |
 | 1.1 | Additional Minecraft versions |
 | 1.2 | Stellar Studio |

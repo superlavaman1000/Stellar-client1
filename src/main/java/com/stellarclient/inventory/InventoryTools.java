@@ -1,0 +1,90 @@
+package com.stellarclient.inventory;
+
+import com.stellarclient.module.Modules;
+import com.stellarclient.social.Notifications;
+import java.util.Optional;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+
+/** The logic behind Inventory Tools; mixins call in for shulker previews and drop protection. */
+public final class InventoryTools {
+	private static final long CONFIRM_MS = 1500;
+	private static final int SHULKER_PURPLE = 0x976997;
+
+	private static ItemStack pendingDrop = ItemStack.EMPTY;
+	private static long pendingAt;
+
+	private InventoryTools() {
+	}
+
+	public static void register() {
+		ClientTooltipComponentCallback.EVENT.register(data -> data instanceof ShulkerPreview p ? new ClientShulkerPreview(p) : null);
+		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			InventoryModule m = Modules.INVENTORY;
+			if (!m.enabled) return;
+			if (m.shulkerPreview.get() && shulkerPreview(stack).isPresent()) {
+				// The picture replaces vanilla's "Item x3" list.
+				lines.removeIf(c -> c.getContents() instanceof TranslatableContents t
+					&& (t.getKey().equals("item.container.item_count") || t.getKey().equals("item.container.more_items")));
+			}
+			if (m.durability.get() && stack.isDamageableItem() && stack.getMaxDamage() > 0) {
+				int max = stack.getMaxDamage(), left = max - stack.getDamageValue();
+				int pct = Math.round(left * 100f / max);
+				ChatFormatting color = pct > 60 ? ChatFormatting.GREEN : pct > 25 ? ChatFormatting.YELLOW : ChatFormatting.RED;
+				lines.add(Math.min(1, lines.size()), Component.literal("Durability: ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(pct + "%").withStyle(color))
+					.append(Component.literal(" (" + left + "/" + max + ")").withStyle(ChatFormatting.DARK_GRAY)));
+			}
+		});
+	}
+
+	/** A picture of the box's contents, when the stack is a shulker box with something inside. */
+	public static Optional<TooltipComponent> shulkerPreview(ItemStack stack) {
+		if (!Modules.INVENTORY.enabled || !Modules.INVENTORY.shulkerPreview.get()) return Optional.empty();
+		if (!(stack.getItem() instanceof BlockItem block) || !(block.getBlock() instanceof ShulkerBoxBlock box)) return Optional.empty();
+		ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
+		if (contents == null || contents.nonEmptyItemCopyStream().findAny().isEmpty()) return Optional.empty();
+		NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
+		contents.copyInto(items);
+		DyeColor dye = box.getColor();
+		int color = dye == null ? SHULKER_PURPLE : dye.getTextureDiffuseColor() & 0xFFFFFF;
+		return Optional.of(new ShulkerPreview(items, color));
+	}
+
+	/** Worth a second press before dropping: enchanted, rare, or a shulker box or totem. */
+	static boolean valuable(ItemStack stack) {
+		if (stack.isEmpty()) return false;
+		if (stack.isEnchanted() || stack.getRarity() != Rarity.COMMON) return true;
+		if (stack.is(Items.TOTEM_OF_UNDYING) || stack.is(Items.ELYTRA)) return true;
+		if (stack.getItem() instanceof BlockItem b && b.getBlock() instanceof ShulkerBoxBlock) return true;
+		return stack.isDamageableItem() && stack.getMaxDamage() >= 1561; // diamond gear and up
+	}
+
+	/** Called before the drop key drops the held item. Returns false to hold the drop until it's pressed again. */
+	public static boolean allowDrop(ItemStack held) {
+		InventoryModule m = Modules.INVENTORY;
+		if (!m.enabled || !m.dropProtection.get() || !valuable(held)) return true;
+		long now = System.currentTimeMillis();
+		if (ItemStack.isSameItemSameComponents(held, pendingDrop) && now - pendingAt <= CONFIRM_MS) {
+			pendingDrop = ItemStack.EMPTY;
+			return true;
+		}
+		pendingDrop = held.copy();
+		pendingAt = now;
+		Notifications.toast("Drop protection", "Press drop again to drop " + held.getHoverName().getString() + ".", 0xFFFACC15);
+		return false;
+	}
+}
