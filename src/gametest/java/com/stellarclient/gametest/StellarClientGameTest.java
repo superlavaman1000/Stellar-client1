@@ -331,6 +331,20 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-25-chat");
+			// Recent players: people you shared a server with, with a button to add them.
+			ctx.runOnClient(mc -> {
+				com.stellarclient.social.RecentPlayers.add("Vega_PvP", "play.stellarpvp.net");
+				try {
+					ClientCommands.getActiveDispatcher().execute("stellar recent", (FabricClientCommandSource) mc.player.connection.getSuggestionsProvider());
+				} catch (Exception e) {
+					throw new AssertionError("Recent players command failed", e);
+				}
+			});
+			if (!ctx.computeOnClient(mc -> com.stellarclient.chat.StellarChat.HISTORY.stream().anyMatch(l -> l.text().getString().contains("Vega_PvP")
+				&& l.text().getString().contains("[+ Friend]")))) {
+				throw new AssertionError("Recent players not listed");
+			}
+
 			// Chat tabs: the Private tab shows only whispers.
 			ctx.runOnClient(mc -> {
 				com.stellarclient.chat.ChatTabs.select(com.stellarclient.chat.ChatTabs.Tab.PRIVATE);

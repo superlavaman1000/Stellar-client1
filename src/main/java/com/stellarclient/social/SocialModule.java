@@ -47,6 +47,7 @@ public class SocialModule extends Module {
 
 	@Override
 	public void tick(Minecraft mc) {
+		if (enabled) RecentPlayers.tick(mc);
 		if (shareServer.get() != lastShare || !status.get().equals(lastStatus)) {
 			lastShare = shareServer.get();
 			lastStatus = status.get();

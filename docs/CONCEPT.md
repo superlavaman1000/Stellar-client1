@@ -409,7 +409,7 @@ A built-in social system for Stellar users.
 - ✅ Direct messages
 - Server invitations
 - Join friends with permission
-- Recent players
+- ✅ Recent players
 - ✅ Block and report system
 
 ### Parties
