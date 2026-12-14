@@ -27,7 +27,7 @@ button { font: inherit; color: inherit; }
 }
 .chip.warn { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
 .winctl { display: flex; height: 100%; }
-.winctl button { width: 46px; height: 100%; border: 0; background: transparent; color: var(--text-2); cursor: default; }
+.winctl button { width: 46px; height: 100%; border: 0; background: transparent; color: var(--text-2); cursor: default; font-family: 'Segoe Fluent Icons', 'Segoe MDL2 Assets'; font-size: 10px; }
 .winctl button:hover { background: var(--raised); color: var(--text); }
 .winctl button.close:hover { background: #C42B1C; color: #fff; }
 

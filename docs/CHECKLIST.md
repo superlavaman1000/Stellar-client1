@@ -33,8 +33,10 @@ in `docs/screenshots/`.
 | Launcher Home layout, rail collapse, column stacking | Prototype | `launcher/` screenshots at 1280x800 and 960x640 |
 | Launch state machine (no duplicate launch, safe cancel, retry keeps instance) | Tested | `launchState.test.ts` |
 | Log redaction and copyable report | Tested | `redact.test.ts`, `home-failed.png` |
-| Microsoft sign-in, ownership check | Blocked | Needs the Tauri backend (next milestone) and an approved Azure app registration |
-| Isolated instance creation and real launch from launcher | Planned | Next milestone: Tauri backend (Rust 1.100.1 now installed) |
+| Microsoft sign-in, ownership check | Blocked | Needs an approved Azure app registration; the app shows a clear "not available yet" message |
+| Desktop app + Windows installer (Tauri, NSIS) | Implemented | `npm run desktop` in launcher/; app opened and screenshotted (docs/screenshots/launcher/desktop-app-signed-out.png); 3 Rust tests |
+| Isolated instance creation (Rust, own data folder) | Implemented | Not yet clickable: the UI only offers it after sign-in |
+| Real launch from launcher | Planned | Next milestone |
 | Title screen (arena panorama, Stellar menu) | Planned | |
 
 ## Later milestones
