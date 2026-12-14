@@ -660,7 +660,7 @@ function viewFriends() {
     .map((f) => {
       const where = !f.online ? 'Offline' : f.status === 'busy' ? 'Do not disturb' : f.server ? `Playing on ${f.server}` : 'Online';
       return `<button class="frow friend ${state.socialSelected === f.uuid ? 'selected' : ''}" data-select-friend="${esc(f.uuid)}">${personTile(f.name, f.online)}
-        <div class="grow"><div class="fname ${f.online ? '' : 'dim'}">${esc(f.name)}</div><div class="faint ${f.server ? 'where' : ''}">${esc(where)}</div></div>
+        <div class="grow"><div class="fname ${f.online ? '' : 'dim'}">${f.favorite ? '<span style="color:#FACC15">★</span> ' : ''}${esc(f.name)}</div><div class="faint ${f.server ? 'where' : ''}">${esc(where)}</div></div>
         ${so.dms[f.uuid]?.length ? `<span class="faint">${so.dms[f.uuid].length}</span>` : ''}</button>`;
     })
     .join('');

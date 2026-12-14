@@ -405,12 +405,12 @@ A built-in social system for Stellar users.
 - ✅ Invisible mode
 - ✅ Do Not Disturb
 - Friend groups
-- Favorite friends
+- ✅ Favorite friends
 - ✅ Direct messages
 - Server invitations
 - Join friends with permission
 - Recent players
-- Block and report system
+- ✅ Block and report system
 
 ### Parties
 

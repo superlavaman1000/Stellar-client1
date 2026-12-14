@@ -9,6 +9,7 @@ class Store {
     this.users = {};
     /** Workshop item id -> item (with its data). */
     this.workshop = {};
+    this.reports = [];
     this.byName = new Map();
     this.timer = null;
     if (file && fs.existsSync(file)) {
@@ -16,6 +17,7 @@ class Store {
         const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
         this.users = saved.users || {};
         this.workshop = saved.workshop || {};
+        this.reports = saved.reports || [];
       } catch (e) {
         console.error('Could not read', file, e.message);
       }
@@ -29,6 +31,8 @@ class Store {
     if (!u) {
       u = this.users[uuid] = { name, friends: [], incoming: [], outgoing: [], cosmetics: {}, lastSeen: 0 };
     }
+    u.favorites = u.favorites || [];
+    u.blocked = u.blocked || [];
     if (u.name !== name) {
       if (this.byName.get(u.name.toLowerCase()) === uuid) this.byName.delete(u.name.toLowerCase());
       u.name = name;
@@ -58,7 +62,7 @@ class Store {
     if (!this.file) return;
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     const tmp = this.file + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify({ users: this.users, workshop: this.workshop }));
+    fs.writeFileSync(tmp, JSON.stringify({ users: this.users, workshop: this.workshop, reports: this.reports }));
     fs.renameSync(tmp, this.file);
   }
 }

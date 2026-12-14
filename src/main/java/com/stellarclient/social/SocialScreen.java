@@ -35,6 +35,7 @@ public class SocialScreen extends Screen {
 	private String dmText = "";
 	private String partyText = "";
 	private String confirmRemove;
+	private String confirmBlock;
 	private double scroll;
 	private int maxScroll;
 
@@ -171,7 +172,7 @@ public class SocialScreen extends Screen {
 			boolean hover = visible && my >= top && my < top + areaH && Ui.inside(mx, my, x, ry, listW, ROW_H);
 			Theme.rounded(g, x, ry, listW, ROW_H, 2, isSel ? Theme.withAlpha(Theme.PRIMARY, 0x40) : hover ? 0xF0202034 : 0xE0161624);
 			g.fill(x + 6, ry + 8, x + 10, ry + 12, !f.online() ? 0xFF3F3F46 : "busy".equals(f.status()) ? Theme.BAD : Theme.GOOD);
-			g.text(font, Ui.ellipsize(font, f.name(), listW - 20), x + 15, ry + 3, f.online() ? Theme.TEXT : Theme.TEXT_DIM, false);
+			g.text(font, Ui.ellipsize(font, (f.favorite() ? "★ " : "") + f.name(), listW - 20), x + 15, ry + 3, f.online() ? Theme.TEXT : Theme.TEXT_DIM, false);
 			String sub = !f.online() ? "Offline" : "busy".equals(f.status()) ? "Do not disturb" : f.server() != null ? f.server() : "Online";
 			g.text(font, Ui.ellipsize(font, sub, listW - 20), x + 15, ry + 12, f.server() != null ? Theme.LAVENDER : Theme.TEXT_FAINT, false);
 			if (visible) {
@@ -202,10 +203,24 @@ public class SocialScreen extends Screen {
 			return;
 		}
 		g.text(font, f.name(), dx + 8, y + 7, Theme.TEXT, true);
+		int starX = dx + 8 + font.width(f.name()) + 5;
+		boolean starHover = Ui.inside(mx, my, starX - 2, y + 5, 12, 12);
+		g.text(font, f.favorite() ? "★" : "☆", starX, y + 7, f.favorite() ? 0xFFFACC15 : starHover ? Theme.TEXT : Theme.TEXT_FAINT, false);
+		hits.add(new Hit(starX - 2, y + 5, 12, 12, () -> SocialClient.send("friend_favorite", "uuid", f.uuid(), "on", !f.favorite())));
 		String where = !f.online() ? "Offline" : f.server() != null ? "Playing on " + f.server() : "Online in the launcher";
 		g.text(font, Ui.ellipsize(font, where, dw - 16), dx + 8, y + 19, f.online() ? Theme.LAVENDER : Theme.TEXT_FAINT, false);
 
 		int bx = dx + dw - 6;
+		boolean blockSure = f.uuid().equals(confirmBlock);
+		bx = rowButton(g, mx, my, bx, y + 6, blockSure ? "Block?" : "Block", true, () -> {
+			if (f.uuid().equals(confirmBlock)) {
+				SocialClient.send("block", "uuid", f.uuid());
+				selected = null;
+				confirmBlock = null;
+			} else {
+				confirmBlock = f.uuid();
+			}
+		});
 		boolean sure = f.uuid().equals(confirmRemove);
 		bx = rowButton(g, mx, my, bx, y + 6, sure ? "Sure?" : "Remove", true, () -> {
 			if (f.uuid().equals(confirmRemove)) {

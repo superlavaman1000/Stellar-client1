@@ -135,7 +135,10 @@ function createServer(options = {}) {
     return {
       t: 'state',
       self: brief(uuid),
-      friends: u.friends.map(friendView).sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name)),
+      friends: u.friends
+        .map((f) => ({ ...friendView(f), favorite: (u.favorites || []).includes(f) }))
+        .sort((a, b) => (b.favorite - a.favorite) || (b.online - a.online) || a.name.localeCompare(b.name)),
+      blocked: (u.blocked || []).map(brief),
       incoming: u.incoming.map(brief),
       outgoing: u.outgoing.map(brief),
       party: partyOf.has(uuid) ? partyView(partyOf.get(uuid)) : null,
@@ -211,6 +214,9 @@ function createServer(options = {}) {
       const me = store.get(uuid);
       const them = store.get(target);
       if (me.friends.includes(target)) return { error: `${them.name} is already your friend.` };
+      if ((me.blocked || []).includes(target)) return { error: `You blocked ${them.name}. Unblock them first.` };
+      // Someone who blocked you never hears about it, and never gets the request.
+      if ((them.blocked || []).includes(uuid)) return { ok: `Friend request sent to ${them.name}.` };
       if (me.friends.length >= LIMITS.friends) return { error: 'Your friends list is full.' };
       if (me.incoming.includes(target)) return handlers.friend_accept(uuid, { uuid: target });
       if (!me.outgoing.includes(target)) me.outgoing.push(target);
@@ -265,6 +271,61 @@ function createServer(options = {}) {
       store.save();
       pushState(uuid);
       pushState(msg.uuid);
+    },
+
+    friend_favorite(uuid, msg) {
+      const me = store.get(uuid);
+      if (!me.friends.includes(msg.uuid)) return { error: "That player isn't your friend." };
+      me.favorites = (me.favorites || []).filter((u) => u !== msg.uuid);
+      if (msg.on) me.favorites.push(msg.uuid);
+      store.save();
+      pushState(uuid);
+    },
+
+    block(uuid, msg) {
+      const target = msg.uuid ? (store.get(msg.uuid) ? msg.uuid : null) : store.findByName(msg.name || '');
+      if (!target) return { error: `${msg.name || 'That player'} hasn't used Stellar.` };
+      if (target === uuid) return { error: "You can't block yourself." };
+      const me = store.get(uuid);
+      const them = store.get(target);
+      me.blocked = (me.blocked || []).filter((u) => u !== target);
+      if (me.blocked.length >= 500) me.blocked.shift();
+      me.blocked.push(target);
+      // Blocking ends the friendship and any requests, both ways.
+      me.friends = me.friends.filter((u) => u !== target);
+      me.favorites = (me.favorites || []).filter((u) => u !== target);
+      me.incoming = me.incoming.filter((u) => u !== target);
+      me.outgoing = me.outgoing.filter((u) => u !== target);
+      them.friends = them.friends.filter((u) => u !== uuid);
+      them.favorites = (them.favorites || []).filter((u) => u !== uuid);
+      them.incoming = them.incoming.filter((u) => u !== uuid);
+      them.outgoing = them.outgoing.filter((u) => u !== uuid);
+      store.save();
+      pushState(uuid);
+      pushState(target);
+      return { ok: `Blocked ${them.name}.` };
+    },
+
+    unblock(uuid, msg) {
+      const me = store.get(uuid);
+      const target = msg.uuid || store.findByName(msg.name || '');
+      me.blocked = (me.blocked || []).filter((u) => u !== target);
+      store.save();
+      pushState(uuid);
+      return { ok: `Unblocked ${nameOf(target)}.` };
+    },
+
+    report(uuid, msg) {
+      const target = msg.uuid || store.findByName(msg.name || '');
+      if (!target || !store.get(target)) return { error: "Couldn't find that player." };
+      const reason = String(msg.reason || '').trim().slice(0, 300);
+      if (!reason) return { error: 'Say what happened.' };
+      const recent = store.reports.filter((r) => r.from === uuid && Date.now() - r.at < 3600_000).length;
+      if (recent >= 10) return { error: "You've sent a lot of reports. Try again later." };
+      store.reports.push({ from: uuid, about: target, name: nameOf(target), reason, at: Date.now() });
+      if (store.reports.length > 5000) store.reports.shift();
+      store.save();
+      return { ok: `Thanks. Your report about ${nameOf(target)} was sent to the Stellar team.` };
     },
 
     dm(uuid, msg) {

@@ -57,7 +57,40 @@ public final class SocialCommands {
 						say(c, "Removed " + f.name() + " from your friends.");
 						return 1;
 					})))
+					.then(literal("favorite").then(argument("name", StringArgumentType.word()).suggests(FRIENDS).executes(c -> {
+						SocialClient.Friend f = friend(c);
+						if (f == null) return 0;
+						SocialClient.send("friend_favorite", "uuid", f.uuid(), "on", !f.favorite());
+						say(c, (f.favorite() ? "Unstarred " : "Starred ") + f.name() + ".");
+						return 1;
+					})))
 					.then(literal("list").executes(SocialCommands::list)))
+				.then(literal("block").then(argument("name", StringArgumentType.word()).suggests(FRIENDS).executes(c -> {
+					if (!ready(c)) return 0;
+					SocialClient.send("block", "name", StringArgumentType.getString(c, "name"));
+					return 1;
+				})))
+				.then(literal("unblock").then(argument("name", StringArgumentType.word()).suggests((ctx, builder) -> {
+					SocialClient.blocked.forEach(p -> builder.suggest(p.name()));
+					return builder.buildFuture();
+				}).executes(c -> {
+					if (!ready(c)) return 0;
+					String name = StringArgumentType.getString(c, "name");
+					for (SocialClient.Person p : SocialClient.blocked) {
+						if (p.name().equalsIgnoreCase(name)) {
+							SocialClient.send("unblock", "uuid", p.uuid());
+							return 1;
+						}
+					}
+					error(c, name + " isn't blocked.");
+					return 0;
+				})))
+				.then(literal("report").then(argument("name", StringArgumentType.word())
+					.then(argument("reason", StringArgumentType.greedyString()).executes(c -> {
+						if (!ready(c)) return 0;
+						SocialClient.send("report", "name", StringArgumentType.getString(c, "name"), "reason", StringArgumentType.getString(c, "reason"));
+						return 1;
+					}))))
 				.then(literal("party")
 					.then(literal("create").executes(c -> ready(c) ? send("party_create") : 0))
 					.then(literal("invite").then(argument("name", StringArgumentType.word()).suggests(FRIENDS).executes(c -> {

@@ -241,3 +241,49 @@ test('invisible and do not disturb', async () => {
     await server.close();
   }
 });
+
+test('favorites, blocking and reports', async () => {
+  const server = createServer({ dev: true, dataFile: null });
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    const a = await connect(port, A);
+    const b = await connect(port, B);
+    const c = await connect(port, C);
+    for (const [x, y, who] of [[a, b, B], [a, c, C]]) {
+      x.send({ t: 'friend_add', name: who.name });
+      await y.wait((m) => m.t === 'notify' && m.kind === 'friend_request');
+      y.send({ t: 'friend_accept', uuid: x === a ? A.uuid : B.uuid });
+    }
+    await a.state((s) => s.friends.length === 2);
+
+    // A favorite comes first, even before an alphabetically earlier name.
+    a.send({ t: 'friend_favorite', uuid: C.uuid, on: true });
+    const fav = await a.state((s) => s.friends.length === 2 && s.friends[0].favorite);
+    assert.equal(fav.friends[0].name, 'Cara');
+
+    // Blocking ends the friendship on both sides, and requests from them go nowhere.
+    a.send({ t: 'block', name: 'Bob' });
+    const blocked = await a.state((s) => s.blocked && s.blocked.length === 1);
+    assert.equal(blocked.friends.length, 1);
+    await b.state((s) => s.friends.length === 0);
+    b.send({ t: 'friend_add', name: 'Alice' });
+    await b.wait((m) => m.t === 'ok' && /request sent to Alice/.test(m.message));
+    await new Promise((r) => setTimeout(r, 100));
+    assert.equal(a.inbox.filter((m) => m.t === 'notify' && m.kind === 'friend_request').length, 0);
+    a.send({ t: 'friend_add', name: 'Bob' });
+    assert.match((await a.wait((m) => m.t === 'error')).message, /Unblock/);
+    a.send({ t: 'unblock', uuid: B.uuid });
+    await a.state((s) => s.blocked && s.blocked.length === 0);
+
+    // Reports need a reason.
+    a.send({ t: 'report', name: 'Bob', reason: '' });
+    assert.match((await a.wait((m) => m.t === 'error')).message, /what happened/);
+    a.send({ t: 'report', name: 'Bob', reason: 'spam in party chat' });
+    assert.match((await a.wait((m) => m.t === 'ok' && /report/.test(m.message))).message, /Bob/);
+    a.ws.close();
+    b.ws.close();
+    c.ws.close();
+  } finally {
+    await server.close();
+  }
+});

@@ -54,7 +54,7 @@ public final class SocialClient {
 	public record Person(String uuid, String name) {
 	}
 
-	public record Friend(String uuid, String name, boolean online, String server, String status) {
+	public record Friend(String uuid, String name, boolean online, String server, String status, boolean favorite) {
 	}
 
 	public record PartyMember(String uuid, String name, boolean online, String server) {
@@ -87,6 +87,8 @@ public final class SocialClient {
 	public static List<Friend> friends = List.of();
 	public static List<Person> incoming = List.of();
 	public static List<Person> outgoing = List.of();
+	/** Players you blocked. */
+	public static List<Person> blocked = List.of();
 	public static Party party;
 	public static List<Invite> partyInvites = List.of();
 	public static final Map<String, Deque<ChatLine>> DMS = new HashMap<>();
@@ -215,6 +217,8 @@ public final class SocialClient {
 		for (int i = 0; i + 1 < fields.length; i += 2) {
 			Object value = fields[i + 1];
 			if (value instanceof JsonElement json) msg.add((String) fields[i], json);
+			else if (value instanceof Boolean b) msg.addProperty((String) fields[i], b);
+			else if (value instanceof Number n) msg.addProperty((String) fields[i], n);
 			else if (value != null) msg.addProperty((String) fields[i], String.valueOf(value));
 		}
 		sendRaw(msg);
@@ -359,11 +363,13 @@ public final class SocialClient {
 		List<Friend> fs = new ArrayList<>();
 		for (JsonElement e : msg.getAsJsonArray("friends")) {
 			JsonObject o = e.getAsJsonObject();
-			fs.add(new Friend(str(o, "uuid"), str(o, "name"), o.get("online").getAsBoolean(), str(o, "server"), str(o, "status")));
+			fs.add(new Friend(str(o, "uuid"), str(o, "name"), o.get("online").getAsBoolean(), str(o, "server"), str(o, "status"),
+				o.has("favorite") && o.get("favorite").getAsBoolean()));
 		}
 		friends = fs;
 		incoming = people(msg.getAsJsonArray("incoming"));
 		outgoing = people(msg.getAsJsonArray("outgoing"));
+		blocked = msg.has("blocked") ? people(msg.getAsJsonArray("blocked")) : List.of();
 		if (msg.has("party") && !msg.get("party").isJsonNull()) {
 			JsonObject p = msg.getAsJsonObject("party");
 			List<PartyMember> members = new ArrayList<>();
