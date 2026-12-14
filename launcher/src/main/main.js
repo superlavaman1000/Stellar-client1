@@ -164,9 +164,9 @@ ipcMain.handle('game:launch', async (_e, id, options) => {
     onState: (state, message, diagnosis) => {
       send('game:state', { id, state, message, diagnosis });
       if (state === 'running') hideForGame();
-      else if ((state === 'stopped' || state === 'error') && activeIds().length === 0) showFromGame();
+      else if ((state === 'stopped' || state === 'error' || state === 'repaired') && activeIds().running.length === 0) showFromGame();
     },
-  }, { practice: Boolean(options && options.practice) });
+  }, { practice: Boolean(options && options.practice), repair: Boolean(options && options.repair) });
 });
 ipcMain.handle('game:kill', (_e, id) => killInstance(id));
 ipcMain.handle('game:active', () => activeIds());

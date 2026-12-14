@@ -55,11 +55,29 @@ async function cachedJson(url, file, { immutable = false } = {}) {
   }
 }
 
+/** Repair mode: files that are already there get their checksums checked too. */
+let verifying = 0;
+
+/** Runs fn with checksum verification of existing files switched on. */
+async function withVerification(fn) {
+  verifying++;
+  try {
+    return await fn();
+  } finally {
+    verifying--;
+  }
+}
+
 /** Downloads one file unless it is already there with the right size. Checks sha1 when given. */
 async function downloadFile({ url, path: dest, sha1, size }) {
   try {
     const stat = await fsp.stat(dest);
-    if (size == null || stat.size === size) return false;
+    if (size == null || stat.size === size) {
+      if (!verifying || !sha1) return false;
+      const got = crypto.createHash('sha1').update(await fsp.readFile(dest)).digest('hex');
+      if (got === sha1.toLowerCase()) return false;
+      // damaged: download it again
+    }
   } catch {
     // missing: download it
   }
@@ -102,4 +120,4 @@ async function downloadAll(tasks, onProgress = () => {}, concurrency = 16) {
   report(true);
 }
 
-module.exports = { exists, fetchJson, cachedJson, downloadFile, downloadAll };
+module.exports = { exists, fetchJson, cachedJson, downloadFile, downloadAll, withVerification };

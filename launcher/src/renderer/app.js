@@ -2,6 +2,7 @@
 const api = window.stellar;
 
 const ICONS = {
+  repair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
@@ -404,6 +405,7 @@ function viewInstance() {
         ${mainButton}
         ${inst.stellar && status !== 'running' ? `<button class="btn btn-lg" data-practice="${esc(inst.id)}" title="Open Stellar Practice: fight a bot in your own arena world" ${status === 'installing' ? 'disabled' : ''}>${ICONS.swords} Practice</button>` : ''}
         <button class="btn btn-lg btn-icon" data-folder="${esc(inst.id)}" aria-label="Open folder" title="Open folder">${ICONS.folder}</button>
+        ${status === 'idle' ? `<button class="btn btn-lg btn-icon" data-repair="${esc(inst.id)}" aria-label="Repair installation" title="Repair: check every game file and download damaged ones again">${ICONS.repair}</button>` : ''}
         <button class="btn btn-lg btn-icon btn-danger" data-delete="${esc(inst.id)}" aria-label="Delete instance" title="Delete instance">${ICONS.trash}</button>
       </div>
     </section>
@@ -1148,7 +1150,7 @@ async function removeMod(projectId) {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-practice],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend]');
+  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -1158,6 +1160,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.nav) go(t.dataset.nav);
   else if (t.dataset.play) play(t.dataset.play);
   else if (t.dataset.practice) play(t.dataset.practice, { practice: true });
+  else if (t.dataset.repair) play(t.dataset.repair, { repair: true });
   else if (t.dataset.kill) api.game.kill(t.dataset.kill);
   else if (t.dataset.folder) api.instances.openFolder(t.dataset.folder);
   else if (t.dataset.delete) confirmDelete(t.dataset.delete);
@@ -1308,12 +1311,16 @@ api.game.onState(async ({ id, state: s, message, diagnosis }) => {
   if (s === 'running') state.running.add(id);
   else if (s !== 'installing') state.running.delete(id);
   if (s === 'error') state.errors[id] = message;
+  if (s === 'repaired') {
+    delete state.progress[id];
+    toast('Installation repaired');
+  }
   if (s === 'installing') delete state.diagnoses[id];
   if (s === 'error' && diagnosis) {
     state.diagnoses[id] = diagnosis;
     setTimeout(() => openDiagnosis(id), 50);
   }
-  if (s === 'running' || s === 'stopped' || s === 'error') await reloadInstances();
+  if (s === 'running' || s === 'stopped' || s === 'error' || s === 'repaired') await reloadInstances();
   if (s === 'running' && state.view === 'instance' && state.instanceId === id) loadMods(id);
   // Browse re-renders would wipe what the user is typing; it doesn't show game state anyway.
   if (state.view !== 'browse') render();

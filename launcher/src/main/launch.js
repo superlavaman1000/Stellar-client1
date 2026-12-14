@@ -7,6 +7,7 @@ const settings = require('./settings');
 const paths = require('./paths');
 const { resolveVersion, latestFabricLoader } = require('./versions');
 const { installVersion } = require('./install');
+const { withVerification } = require('./download');
 const { ensureJava } = require('./java');
 const { rulesAllow } = require('./rules');
 const stellar = require('./stellar');
@@ -143,9 +144,13 @@ async function launchInstance(id, events, options = {}) {
       );
     }
 
-    const install = await installVersion(version, gameDir, (stage, done, total) =>
-      events.onProgress({ stage, done, total })
-    );
+    const installing = () => installVersion(version, gameDir, (stage, done, total) => events.onProgress({ stage, done, total }));
+    const install = options.repair ? await withVerification(installing) : await installing();
+    if (options.repair) {
+      events.onLog(`[Stellar] Checked every game file of ${instance.name}; damaged or missing ones were downloaded again.`);
+      events.onState('repaired');
+      return;
+    }
 
     const args = buildArgs(version, install, account, gameDir, config.memoryMb, config.gcPreset);
     // Tell Stellar Client where Stellar Social runs.

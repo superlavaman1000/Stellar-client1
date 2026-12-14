@@ -83,7 +83,7 @@ Foundation already built: profiles, Modrinth integration, automatic Java install
 - ✅ Duplicate mod detection
 - ✅ Mod update notifications
 - Automatic world backups
-- Repair installation button
+- ✅ Repair installation button
 - Download speed limits
 - Discord Rich Presence
 - ✅ Launch directly into a server
