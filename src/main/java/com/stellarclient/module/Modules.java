@@ -41,6 +41,7 @@ public final class Modules {
 	public static final com.stellarclient.inventory.InventoryModule INVENTORY = new com.stellarclient.inventory.InventoryModule();
 	public static final com.stellarclient.practice.PracticeModule PRACTICE = new com.stellarclient.practice.PracticeModule();
 	public static final com.stellarclient.studio.StudioModule STUDIO = new com.stellarclient.studio.StudioModule();
+	public static final com.stellarclient.insights.InsightsModule INSIGHTS = new com.stellarclient.insights.InsightsModule();
 	public static final com.stellarclient.stats.StatisticsModule STATISTICS = new com.stellarclient.stats.StatisticsModule();
 	public static final com.stellarclient.world.DeathWaypointsModule DEATH_WAYPOINTS = new com.stellarclient.world.DeathWaypointsModule();
 
@@ -68,6 +69,7 @@ public final class Modules {
 		ALL.add(STREAMER);
 		ALL.add(STUDIO);
 		ALL.add(STATISTICS);
+		ALL.add(INSIGHTS);
 		ALL.add(SETTINGS);
 	}
 

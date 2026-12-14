@@ -600,6 +600,8 @@ A community marketplace for free, shareable configurations: HUD presets, crossha
 
 ### 📊 Stellar Insights
 
+> ✅ First version: fight reports with a hit timeline, accuracy, misses, crit rate, lost combos, damage, hotbar switching, comparison to your usual and tips (`/stellar insights`).
+
 Post-fight analytics for practice sessions: when a combo was lost, missed attacks, movement patterns, critical hit percentage, hotbar switching speed, potion management and improvement over previous sessions.
 
 ## 16. Ranks & Badges

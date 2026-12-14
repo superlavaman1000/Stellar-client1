@@ -13,17 +13,24 @@ import net.minecraft.client.KeyMapping;
 public final class ClickCounter {
 	private final Deque<Long> clicks = new ArrayDeque<>();
 	private boolean wasDown;
+	/** Every press since the game started. */
+	private long total;
 
 	public void update(KeyMapping key) {
 		boolean down = key.isDown();
 		long now = System.currentTimeMillis();
 		if (down && !wasDown) {
 			clicks.addLast(now);
+			total++;
 		}
 		wasDown = down;
 		while (!clicks.isEmpty() && now - clicks.peekFirst() > 1000L) {
 			clicks.removeFirst();
 		}
+	}
+
+	public long total() {
+		return total;
 	}
 
 	public int cps() {

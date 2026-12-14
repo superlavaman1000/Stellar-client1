@@ -12,6 +12,11 @@ public final class PracticeCommands {
 
 	public static void register() {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(literal("stellar")
+			.then(literal("insights").executes(c -> {
+				Minecraft mc = Minecraft.getInstance();
+				mc.execute(() -> mc.gui.setScreen(new com.stellarclient.insights.InsightsScreen(null)));
+				return 1;
+			}))
 			.then(literal("practice")
 				.executes(c -> {
 					Minecraft mc = Minecraft.getInstance();

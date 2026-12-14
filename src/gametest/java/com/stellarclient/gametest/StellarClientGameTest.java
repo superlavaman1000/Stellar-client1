@@ -351,12 +351,29 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				var p = net.minecraft.client.Minecraft.getInstance().player;
 				return p.getHealth() < p.getMaxHealth();
 			}, "the practice bot to land a hit", 300);
+			// Hit back a few times so Stellar Insights has a fight to report.
+			for (int i = 0; i < 6; i++) {
+				ctx.runOnClient(mc -> {
+					var bots = mc.level.getEntitiesOfClass(net.minecraft.world.entity.decoration.Mannequin.class, mc.player.getBoundingBox().inflate(6));
+					if (!bots.isEmpty()) {
+						mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, bots.getFirst().getEyePosition());
+						mc.gameMode.attack(mc.player, bots.getFirst());
+						mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+					}
+				});
+				ctx.waitTicks(13);
+			}
 			ctx.runOnClient(mc -> {
 				var server = mc.getSingleplayerServer();
 				server.execute(() -> com.stellarclient.practice.PracticeMatch.stop(server));
 			});
 			ctx.waitTicks(5);
 			if (ctx.computeOnClient(mc -> com.stellarclient.practice.PracticeMatch.running())) throw new AssertionError("Practice did not stop");
+			waitFor(ctx, () -> !com.stellarclient.insights.StellarInsights.fights().isEmpty(), "Insights to record the fight", 400);
+			ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-34-insights");
+			ctx.setScreen(() -> null);
 
 			// Stellar Studio: a vanilla screenshot gets Copy / Studio buttons, then the gallery.
 			var shotMessage = new java.util.concurrent.atomic.AtomicReference<String>();

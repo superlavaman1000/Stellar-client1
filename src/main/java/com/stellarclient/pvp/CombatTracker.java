@@ -29,7 +29,7 @@ public final class CombatTracker {
 	/** A target that dies this soon after your last hit counts as your kill. */
 	private static final long KILL_CREDIT_MS = 4000;
 
-	private record Pending(LivingEntity target, int hurtBefore, double reach, int ticks) {
+	private record Pending(LivingEntity target, int hurtBefore, double reach, int ticks, boolean crit, float healthBefore) {
 	}
 
 	private static final List<Pending> pending = new ArrayList<>();
@@ -46,6 +46,7 @@ public final class CombatTracker {
 	private static long lastCombatAt;
 	private static long lastFightLength;
 	private static int lastPlayerHurt;
+	private static float lastPlayerHealth;
 	private static boolean wasDead;
 	private static LivingEntity focus;
 	private static long focusAt;
@@ -56,7 +57,10 @@ public final class CombatTracker {
 	public static void register() {
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (level.isClientSide() && entity instanceof LivingEntity target && target.isAlive()) {
-				pending.add(new Pending(target, target.hurtTime, reachTo(player.getEyePosition(), entity), 0));
+				boolean crit = player.fallDistance > 0 && !player.onGround() && !player.onClimbable() && !player.isInWater()
+					&& !player.isPassenger() && !player.isSprinting() && player.getAttackStrengthScale(0.5f) > 0.9f;
+				pending.add(new Pending(target, target.hurtTime, reachTo(player.getEyePosition(), entity), 0, crit, target.getHealth()));
+				com.stellarclient.insights.StellarInsights.onAttack(target, crit);
 			}
 			return InteractionResult.PASS;
 		});
@@ -85,15 +89,21 @@ public final class CombatTracker {
 				it.remove();
 			}
 		}
-		pending.replaceAll(p -> new Pending(p.target, p.hurtBefore, p.reach, p.ticks + 1));
+		pending.replaceAll(p -> new Pending(p.target, p.hurtBefore, p.reach, p.ticks + 1, p.crit, p.healthBefore));
+		com.stellarclient.insights.StellarInsights.tick(mc);
 
 		// Taking a hit ends your combo.
 		int hurt = mc.player.hurtTime;
+		float health = mc.player.getHealth();
 		if (hurt > lastPlayerHurt && hurt > 0) {
-			combo = 0;
 			markCombat(now);
+			com.stellarclient.insights.StellarInsights.onHurt(combo);
+			combo = 0;
 		}
+		// Health can update a tick after the hurt animation, so damage is counted from health drops.
+		if (health < lastPlayerHealth && mc.player.isAlive()) com.stellarclient.insights.StellarInsights.onDamageTaken(lastPlayerHealth - health);
 		lastPlayerHurt = hurt;
+		lastPlayerHealth = health;
 
 		if (combo > 0 && now - lastHitAt > COMBO_TIMEOUT_MS) combo = 0;
 
@@ -103,6 +113,7 @@ public final class CombatTracker {
 				killStreak++;
 				com.stellarclient.module.Modules.KILL_EFFECTS.onKill(mc, lastTarget);
 				com.stellarclient.stats.StellarStats.onKill(killStreak);
+				com.stellarclient.insights.StellarInsights.onKill();
 				lastTarget = null;
 			} else if (lastTarget.isRemoved() || now - lastTargetHitAt > KILL_CREDIT_MS) {
 				lastTarget = null;
@@ -113,6 +124,7 @@ public final class CombatTracker {
 		boolean dead = mc.player.isDeadOrDying();
 		if (dead && !wasDead) {
 			com.stellarclient.stats.StellarStats.onDeath();
+			com.stellarclient.insights.StellarInsights.onDeath();
 			killStreak = 0;
 			combo = 0;
 		}
@@ -121,12 +133,15 @@ public final class CombatTracker {
 		if (fightStart != 0 && now - lastCombatAt > FIGHT_TIMEOUT_MS) {
 			lastFightLength = lastCombatAt - fightStart;
 			com.stellarclient.stats.StellarStats.onFightEnd(lastFightLength);
+			com.stellarclient.insights.StellarInsights.onFightEnd(lastFightLength);
 			fightStart = 0;
 		}
 	}
 
 	private static void onHitLanded(Pending p, long now) {
+		markCombat(now);
 		combo++;
+		com.stellarclient.insights.StellarInsights.onHit(combo, p.crit, p.healthBefore - p.target.getHealth());
 		com.stellarclient.stats.StellarStats.onHit(combo);
 		lastHitAt = now;
 		lastReach = p.reach;
@@ -135,11 +150,13 @@ public final class CombatTracker {
 		lastTargetHitAt = now;
 		focus = p.target;
 		focusAt = now;
-		markCombat(now);
 	}
 
 	private static void markCombat(long now) {
-		if (fightStart == 0) fightStart = now;
+		if (fightStart == 0) {
+			fightStart = now;
+			com.stellarclient.insights.StellarInsights.onFightStart(Minecraft.getInstance());
+		}
 		lastCombatAt = now;
 	}
 

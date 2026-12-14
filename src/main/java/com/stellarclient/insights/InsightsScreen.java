@@ -1,0 +1,188 @@
+package com.stellarclient.insights;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.stellarclient.gui.Starfield;
+import com.stellarclient.gui.Ui;
+import com.stellarclient.hud.Stats;
+import com.stellarclient.hud.Theme;
+import com.stellarclient.module.Modules;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+/** Stellar Insights: your recent fights on the left, the selected fight's report on the right. */
+public class InsightsScreen extends Screen {
+	private record Hit(int x, int y, int w, int h, Runnable action) {
+	}
+
+	private static final SimpleDateFormat TIME = new SimpleDateFormat("HH:mm", Locale.ROOT);
+
+	private final Screen parent;
+	private final List<Hit> hits = new ArrayList<>();
+	private int selected;
+
+	public InsightsScreen(Screen parent) {
+		super(Component.literal("Stellar Insights"));
+		this.parent = parent;
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
+		super.extractRenderState(g, mx, my, partialTick);
+		hits.clear();
+		if (Modules.SETTINGS.starfield.get()) Starfield.draw(g, width, height, 0.9f);
+
+		int pw = Math.min(width - 24, 520);
+		int ph = Math.min(height - 16, 300);
+		int px = (width - pw) / 2;
+		int py = (height - ph) / 2;
+		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
+		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
+		int cx = px + 12;
+		int cw = pw - 24;
+		button(g, mx, my, cx, py + 9, 40, 14, "‹ Back", false, this::onClose);
+		g.text(font, "✦ Stellar Insights", cx + 48, py + 12, Theme.TEXT, true);
+
+		List<Fight> fights = StellarInsights.fights();
+		int top = py + 30;
+		if (fights.isEmpty()) {
+			g.centeredText(font, "No fights recorded yet.", px + pw / 2, py + ph / 2 - 10, Theme.TEXT_DIM);
+			g.centeredText(font, "Fight someone (or a bot in Stellar Practice) and your report shows up here.", px + pw / 2, py + ph / 2 + 2, Theme.TEXT_FAINT);
+			return;
+		}
+		selected = Math.max(0, Math.min(selected, fights.size() - 1));
+
+		// Fight list.
+		int listW = 118;
+		int rows = Math.min(fights.size(), (ph - 40) / 22);
+		for (int i = 0; i < rows; i++) {
+			Fight f = fights.get(i);
+			int ry = top + i * 22;
+			boolean sel = i == selected;
+			boolean hover = Ui.inside(mx, my, cx, ry, listW, 20);
+			Theme.rounded(g, cx, ry, listW, 20, 2, sel ? Theme.withAlpha(Theme.PRIMARY, 0x66) : hover ? 0x33FFFFFF : 0x1AFFFFFF);
+			int color = f.result.equals("win") ? Theme.GOOD : f.result.equals("loss") ? Theme.BAD : Theme.TEXT_FAINT;
+			g.fill(cx, ry + 3, cx + 2, ry + 17, color);
+			g.text(font, Ui.ellipsize(font, f.opponent.isEmpty() ? "Fight" : f.opponent, listW - 44), cx + 6, ry + 6, Theme.TEXT, false);
+			String when = TIME.format(new Date(f.startedAt));
+			g.text(font, when, cx + listW - 4 - font.width(when), ry + 6, Theme.TEXT_FAINT, false);
+			int index = i;
+			hits.add(new Hit(cx, ry, listW, 20, () -> selected = index));
+		}
+
+		drawReport(g, fights.get(selected), cx + listW + 10, top, cw - listW - 10, ph - 40);
+	}
+
+	private void drawReport(GuiGraphicsExtractor g, Fight f, int x, int y, int w, int h) {
+		String outcome = f.result.equals("win") ? "Victory" : f.result.equals("loss") ? "Defeat" : "Fight";
+		int oc = f.result.equals("win") ? Theme.GOOD : f.result.equals("loss") ? Theme.BAD : Theme.TEXT;
+		g.text(font, outcome, x, y, oc, false);
+		String vs = (f.opponent.isEmpty() ? "" : "vs " + f.opponent + "  ·  ") + Stats.duration(f.durationMs);
+		g.text(font, Ui.ellipsize(font, vs, w - font.width(outcome) - 8), x + font.width(outcome) + 8, y, Theme.TEXT_FAINT, false);
+
+		// Timeline: your hits above the line, theirs below.
+		int ty = y + 14, th = 28;
+		Theme.rounded(g, x, ty, w, th, 2, 0x66000000);
+		g.fill(x + 3, ty + th / 2, x + w - 3, ty + th / 2 + 1, 0x33FFFFFF);
+		long span = Math.max(1, f.durationMs);
+		for (Fight.Event e : f.events) {
+			int ex = x + 3 + (int) ((w - 7) * Math.min(1, e.t / (double) span));
+			switch (e.type) {
+				case "hit" -> g.fill(ex, ty + 4, ex + 1, ty + th / 2, Theme.GOOD);
+				case "crit" -> g.fill(ex, ty + 2, ex + 2, ty + th / 2, Theme.WARN);
+				case "hurt" -> g.fill(ex, ty + th / 2 + 1, ex + 1, ty + th - 4, Theme.BAD);
+				case "combo_lost" -> g.fill(ex - 1, ty + th - 4, ex + 2, ty + th - 1, Theme.LAVENDER);
+				default -> {
+				}
+			}
+		}
+		g.text(font, "you", x + w - 3 - font.width("you"), ty + 3, Theme.withAlpha(Theme.GOOD, 0xAA), false);
+		g.text(font, "them", x + w - 3 - font.width("them"), ty + th - 10, Theme.withAlpha(Theme.BAD, 0xAA), false);
+
+		// Numbers, with a comparison to your average.
+		Fight avg = StellarInsights.average(f);
+		int sy = ty + th + 8;
+		int cw = (w - 8) / 3;
+		stat(g, x, sy, cw, "Hits", Integer.toString(f.hits), avg == null ? null : compare(f.hits, avg.hits, true));
+		stat(g, x + cw + 4, sy, cw, "Accuracy", Math.round(f.accuracy() * 100) + "%", avg == null ? null : compare(f.accuracy(), avg.accuracy(), true));
+		stat(g, x + (cw + 4) * 2, sy, cw, "Misses", Integer.toString(f.misses()), avg == null ? null : compare(f.misses(), avg.misses(), false));
+		sy += 32;
+		stat(g, x, sy, cw, "Best combo", Integer.toString(f.longestCombo), avg == null ? null : compare(f.longestCombo, avg.longestCombo, true));
+		stat(g, x + cw + 4, sy, cw, "Crit rate", Math.round(f.critRate() * 100) + "%", avg == null ? null : compare(f.critRate(), avg.critRate(), true));
+		stat(g, x + (cw + 4) * 2, sy, cw, "Combos lost", Integer.toString(f.combosLost), avg == null ? null : compare(f.combosLost, avg.combosLost, false));
+		sy += 32;
+		stat(g, x, sy, cw, "Dealt ~", String.format(Locale.ROOT, "%.1f ❤", f.damageDealt / 2), null);
+		stat(g, x + cw + 4, sy, cw, "Taken", String.format(Locale.ROOT, "%.1f ❤", f.damageTaken / 2), null);
+		stat(g, x + (cw + 4) * 2, sy, cw, "Hotbar / min", Long.toString(Math.round(f.switchesPerMinute())), null);
+
+		// Tips.
+		sy += 36;
+		g.text(font, "Tips", x, sy, Theme.TEXT_DIM, false);
+		int line = sy + 11;
+		for (String tip : StellarInsights.tips(f)) {
+			for (var part : font.split(Component.literal("• " + tip), w)) {
+				if (line > y + h - 9) return;
+				g.text(font, part, x, line, Theme.TEXT_FAINT, false);
+				line += 10;
+			}
+		}
+	}
+
+	/** "+12%" style comparison, colored by whether higher is better. */
+	private static String[] compare(double value, double average, boolean higherIsBetter) {
+		if (average <= 0 && value <= 0) return null;
+		double diff = value - average;
+		if (Math.abs(diff) < 1e-6) return new String[] {"= usual", Integer.toString(Theme.TEXT_FAINT)};
+		String text = average > 0 ? (diff > 0 ? "+" : "−") + Math.round(Math.abs(diff) / average * 100) + "% vs usual" : "new best";
+		boolean good = diff > 0 == higherIsBetter;
+		return new String[] {text, Integer.toString(good ? Theme.GOOD : Theme.BAD)};
+	}
+
+	private void stat(GuiGraphicsExtractor g, int x, int y, int w, String label, String value, String[] compare) {
+		Theme.rounded(g, x, y, w, 28, 2, 0x66000000);
+		g.text(font, Ui.ellipsize(font, label, w - 8), x + 5, y + 4, Theme.TEXT_FAINT, false);
+		g.text(font, value, x + 5, y + 15, Theme.TEXT, false);
+		if (compare != null) {
+			String c = Ui.ellipsize(font, compare[0], w - 14 - font.width(value));
+			g.text(font, c, x + w - 4 - font.width(c), y + 15, Integer.parseInt(compare[1]), false);
+		}
+	}
+
+	private void button(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h, String label, boolean primary, Runnable action) {
+		boolean hover = Ui.inside(mx, my, x, y, w, h);
+		int color = primary ? (hover ? Theme.PRIMARY_HOVER : Theme.PRIMARY) : (hover ? 0x33FFFFFF : 0x1AFFFFFF);
+		Theme.rounded(g, x, y, w, h, 2, color);
+		g.centeredText(font, label, x + w / 2, y + (h - 8) / 2, primary || hover ? Theme.TEXT : Theme.TEXT_DIM);
+		hits.add(new Hit(x, y, w, h, action));
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
+		for (int i = hits.size() - 1; i >= 0; i--) {
+			Hit hit = hits.get(i);
+			if (Ui.inside(event.x(), event.y(), hit.x(), hit.y(), hit.w(), hit.h())) {
+				hit.action().run();
+				Ui.click();
+				return true;
+			}
+		}
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	@Override
+	public void onClose() {
+		minecraft.gui.setScreen(parent);
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+}
