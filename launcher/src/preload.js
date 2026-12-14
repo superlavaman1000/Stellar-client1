@@ -34,6 +34,13 @@ contextBridge.exposeInMainWorld('stellar', {
   stellar: {
     instance: () => ipcRenderer.invoke('stellar:instance'),
   },
+  updater: {
+    status: () => ipcRenderer.invoke('updater:status'),
+    check: () => ipcRenderer.invoke('updater:check'),
+    install: () => ipcRenderer.invoke('updater:install'),
+    onStatus: listen('updater:status'),
+  },
+  version: () => ipcRenderer.invoke('app:version'),
   social: {
     get: () => ipcRenderer.invoke('social:get'),
     send: (type, fields) => ipcRenderer.invoke('social:send', type, fields),

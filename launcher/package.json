@@ -1,17 +1,68 @@
 {
   "name": "stellar-launcher",
   "productName": "Stellar Launcher",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "description": "Stellar Client launcher. Light Years Ahead.",
   "main": "src/main/main.js",
   "private": true,
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
   },
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
   },
   "dependencies": {
-    "adm-zip": "^0.6.1"
+    "adm-zip": "^0.6.1",
+    "electron-updater": "^6.8.11"
+  },
+  "author": "Stellar Client",
+  "homepage": "https://github.com/superlavaman1000/Stellar-client1",
+  "build": {
+    "appId": "net.stellarclient.launcher",
+    "productName": "Stellar Launcher",
+    "copyright": "Stellar Client",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "artifactName": "Stellar-Launcher-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Stellar Launcher",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "superlavaman1000",
+        "repo": "Stellar-client1",
+        "releaseType": "release"
+      }
+    ]
   }
 }

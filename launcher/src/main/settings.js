@@ -9,6 +9,7 @@ const DEFAULTS = {
   javaPath: '',
   showSnapshots: false,
   socialUrl: '',
+  gcPreset: 'optimized',
 };
 
 let cache = null;
@@ -38,6 +39,7 @@ function save(patch) {
   if ('memoryMb' in patch) next.memoryMb = Math.max(1024, Math.min(65536, Math.round(Number(patch.memoryMb) || 4096)));
   if ('javaPath' in patch) next.javaPath = String(patch.javaPath).trim();
   if ('showSnapshots' in patch) next.showSnapshots = Boolean(patch.showSnapshots);
+  if ('gcPreset' in patch) next.gcPreset = ['optimized', 'lowlatency', 'default'].includes(patch.gcPreset) ? patch.gcPreset : 'optimized';
   if ('socialUrl' in patch) {
     const value = String(patch.socialUrl).trim();
     if (value && !/^wss?:\/\/[^\s]+$/.test(value)) throw new Error('The Social server address must start with ws:// or wss://');

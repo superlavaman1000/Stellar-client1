@@ -1,0 +1,58 @@
+# Push a tag like v0.9.0 to publish a release. The launcher's auto-updater and its
+# Stellar mod download both read from GitHub Releases.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  versions:
+    name: Check versions match the tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          tag="${GITHUB_REF_NAME#v}"
+          mod=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          launcher=$(node -p "require('./launcher/package.json').version")
+          echo "tag=$tag mod=$mod launcher=$launcher"
+          [ "$tag" = "$mod" ] && [ "$tag" = "$launcher" ] || { echo "::error::Set mod_version and launcher/package.json version to $tag"; exit 1; }
+
+  mod:
+    name: Stellar mod
+    needs: versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew && ./gradlew build
+      - run: rm -f build/libs/*-sources.jar
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/stellar-client-*.jar
+          generate_release_notes: true
+
+  launcher:
+    name: Launcher installer
+    needs: mod
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

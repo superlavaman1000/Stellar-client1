@@ -781,3 +781,34 @@ input[type="range"] { accent-color: var(--purple); width: 100%; }
 .chat-line.mine .chat-text { background: rgba(139, 92, 246, 0.25); }
 .chat-form { margin-top: 8px; }
 .empty-sm { padding: 28px; text-align: center; }
+
+/* ---------- Launcher updates ---------- */
+
+.update-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--panel-strong);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+.update-pill.ready {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--white);
+  border-color: rgba(139, 92, 246, 0.5);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(56, 189, 248, 0.18));
+}
+.update-pill.ready svg { width: 18px; height: 18px; flex: none; }
+.update-pill b { color: var(--purple-soft); }
+.update-pill .bar { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.update-pill .bar > div { height: 100%; background: var(--gradient); }

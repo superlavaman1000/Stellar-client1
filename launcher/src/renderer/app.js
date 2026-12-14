@@ -36,7 +36,9 @@ const state = {
   checking: new Set(), // instance ids checking or applying updates
   diagnoses: {}, // id -> Stellar Diagnostics result for the last crash
   social: { status: 'not_configured', friends: [], incoming: [], outgoing: [], party: null, partyInvites: [], dms: {}, partyChat: [] },
-  socialSelected: null, // friend uuid with the message pane open
+  socialSelected: null,
+  update: { status: 'idle' }, // launcher auto-update
+  version: '', // friend uuid with the message pane open
   browse: { type: 'mod', query: '', target: null, results: null, total: 0, loading: false, busy: new Set(), done: new Set() },
 };
 
@@ -129,7 +131,20 @@ function go(view, instanceId = null) {
   if (view === 'browse' && !state.browse.results) runSearch();
 }
 
+function renderUpdate() {
+  const u = state.update;
+  const el = document.getElementById('update');
+  if (u.status === 'ready') {
+    el.innerHTML = `<button class="update-pill ready" data-action="install-update">${ICONS.download}<span>Update ${esc(u.version)} ready<br><b>Restart to update</b></span></button>`;
+  } else if (u.status === 'downloading') {
+    el.innerHTML = `<div class="update-pill"><span>Downloading update ${esc(u.version || '')}</span><div class="bar"><div style="width:${u.percent || 0}%"></div></div></div>`;
+  } else {
+    el.innerHTML = '';
+  }
+}
+
 function renderNav() {
+  renderUpdate();
   const current = state.view === 'instance' ? 'library' : state.view;
   document.getElementById('nav').innerHTML = NAV.map(
     ([id, label]) =>
@@ -542,6 +557,15 @@ function viewSettings() {
         <div class="hint">Your computer has ${(state.totalMemMb / 1024).toFixed(1)} GB. 4 GB suits most modded play.</div>
       </div>
       <div class="field">
+        <label for="gc">Java performance</label>
+        <select id="gc">
+          <option value="optimized" ${s.gcPreset === 'optimized' || !s.gcPreset ? 'selected' : ''}>Optimized: tuned G1 for fewer stutters (recommended)</option>
+          <option value="lowlatency" ${s.gcPreset === 'lowlatency' ? 'selected' : ''}>Low latency: ZGC, smoothest frames, uses more memory</option>
+          <option value="default" ${s.gcPreset === 'default' ? 'selected' : ''}>Java defaults</option>
+        </select>
+        <div class="hint">Garbage collection pauses are a common cause of stutters in fights.</div>
+      </div>
+      <div class="field">
         <label for="java">Custom Java path</label>
         <input type="text" id="java" value="${esc(s.javaPath)}" placeholder="Leave empty: Stellar downloads the right Java automatically" spellcheck="false">
       </div>
@@ -552,6 +576,13 @@ function viewSettings() {
       </div>
       <div class="field">
         <label class="check"><input type="checkbox" id="snapshots" ${s.showSnapshots ? 'checked' : ''}> Show snapshot versions when creating instances</label>
+      </div>
+      <div class="field">
+        <label>Stellar Launcher ${esc(state.version)}</label>
+        <div class="row">
+          <span class="muted grow">${esc(updateText())}</span>
+          ${state.update.status === 'ready' ? '<button class="btn btn-primary btn-sm" data-action="install-update">Restart to update</button>' : state.update.status === 'dev' ? '' : '<button class="btn btn-sm" data-action="check-update">Check for updates</button>'}
+        </div>
       </div>
       <div class="row" style="justify-content:space-between;margin-top:8px">
         <button class="btn" data-action="open-root">${ICONS.folder} Open launcher folder</button>
@@ -668,6 +699,18 @@ function viewFriends() {
       </div>
       <div class="social-side">${party}${messages}</div>
     </div>`;
+}
+
+function updateText() {
+  const u = state.update;
+  return {
+    dev: 'Running from source: updates come from git.',
+    checking: 'Checking for updates…',
+    current: "You're on the latest version.",
+    downloading: `Downloading ${u.version || 'update'} (${u.percent || 0}%)…`,
+    ready: `Version ${u.version} is ready to install.`,
+    error: `Couldn't check for updates: ${u.error || 'unknown error'}`,
+  }[u.status] || 'Updates install automatically.';
 }
 
 function render() {
@@ -968,6 +1011,7 @@ async function saveSettings() {
       javaPath: document.getElementById('java').value,
       showSnapshots: document.getElementById('snapshots').checked,
       socialUrl: document.getElementById('social-url').value,
+      gcPreset: document.getElementById('gc').value,
     };
     const username = document.getElementById('username');
     if (username) patch.username = username.value;
@@ -1125,6 +1169,8 @@ document.addEventListener('click', (e) => {
     go('browse');
   } else if (t.dataset.action === 'new') openNewInstance();
   else if (t.dataset.action === 'close-modal') closeModal();
+  else if (t.dataset.action === 'install-update') api.updater.install();
+  else if (t.dataset.action === 'check-update') api.updater.check();
   else if (t.dataset.action === 'remove-friend-yes') {
     socialSend('friend_remove', { uuid: t.dataset.uuid });
     closeModal();
@@ -1170,6 +1216,14 @@ function confirmRemoveFriend(uuid) {
       <button class="btn btn-danger" data-action="remove-friend-yes" data-uuid="${esc(uuid)}">Remove friend</button>
     </div>`);
 }
+
+api.updater.onStatus((u) => {
+  const wasReady = state.update.status === 'ready';
+  state.update = u;
+  if (u.status === 'ready' && !wasReady) toast(`Stellar Launcher ${u.version} is ready. Restart to update.`);
+  renderUpdate();
+  if (state.view === 'settings') render();
+});
 
 api.social.onUpdate((snap) => {
   state.social = snap;
@@ -1256,6 +1310,8 @@ api.modrinth.onModpackProgress(({ stage, done, total }) => {
     api.auth.status(),
     api.social.get(),
   ]);
+  state.update = await api.updater.status();
+  state.version = await api.version();
   state.social = social;
   state.settings = settings;
   state.auth = auth;

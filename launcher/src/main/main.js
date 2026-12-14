@@ -12,6 +12,7 @@ const stellar = require('./stellar');
 const auth = require('./auth');
 const diagnostics = require('./diagnostics');
 const social = require('./social');
+const updater = require('./updater');
 
 let win = null;
 
@@ -89,6 +90,11 @@ const SOCIAL_TYPES = new Set([
   'party_create', 'party_invite', 'party_accept', 'party_decline', 'party_leave', 'party_kick',
   'party_promote', 'party_chat',
 ]);
+ipcMain.handle('updater:status', () => updater.status());
+ipcMain.handle('updater:check', () => updater.check());
+ipcMain.handle('updater:install', () => updater.install());
+ipcMain.handle('app:version', () => require('../../package.json').version);
+
 ipcMain.handle('social:get', () => social.snapshot());
 ipcMain.handle('social:send', (_e, type, fields) => {
   if (!SOCIAL_TYPES.has(type)) throw new Error('Unknown Social request');
@@ -131,6 +137,7 @@ ipcMain.handle('game:active', () => activeIds());
 app.whenReady().then(() => {
   createWindow();
   social.start((snap) => send('social:update', snap), (note) => send('social:notify', note));
+  updater.start((status) => send('updater:status', status));
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

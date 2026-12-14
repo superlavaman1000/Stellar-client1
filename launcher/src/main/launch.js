@@ -14,7 +14,7 @@ const auth = require('./auth');
 const social = require('./social');
 const diagnostics = require('./diagnostics');
 
-const LAUNCHER_VERSION = '0.1.0';
+const LAUNCHER_VERSION = require('../../package.json').version;
 const running = new Map(); // instance id -> child process
 const busy = new Set(); // instance ids being installed
 
@@ -40,7 +40,27 @@ function expandArgs(list, vars) {
   return out;
 }
 
-function buildArgs(version, install, account, gameDir, memoryMb) {
+/**
+ * Garbage collector flags. "optimized" tunes G1 for short pauses (fewer stutters in fights);
+ * "lowlatency" uses ZGC on Java 17+; "default" leaves Java alone.
+ */
+function performanceFlags(preset, javaMajor) {
+  const g1 = [
+    '-XX:+UseG1GC',
+    '-XX:+UnlockExperimentalVMOptions',
+    '-XX:G1NewSizePercent=20',
+    '-XX:G1ReservePercent=20',
+    '-XX:MaxGCPauseMillis=50',
+    '-XX:G1HeapRegionSize=32M',
+    '-XX:+ParallelRefProcEnabled',
+    '-XX:+DisableExplicitGC',
+  ];
+  if (preset === 'default') return [];
+  if (preset === 'lowlatency' && javaMajor >= 17) return ['-XX:+UseZGC', '-XX:+DisableExplicitGC', '-XX:+AlwaysPreTouch'];
+  return g1;
+}
+
+function buildArgs(version, install, account, gameDir, memoryMb, gcPreset = 'optimized') {
   const vars = {
     auth_player_name: account.name,
     auth_uuid: account.uuid,
@@ -71,7 +91,8 @@ function buildArgs(version, install, account, gameDir, memoryMb) {
     ? expandArgs(version.arguments.game, vars)
     : expandArgs(String(version.minecraftArguments || '').split(' ').filter(Boolean), vars);
 
-  return [`-Xmx${memoryMb}M`, '-Xms512M', ...jvm, version.mainClass, ...game];
+  const flags = performanceFlags(gcPreset, version.javaVersion?.majorVersion || 8);
+  return [`-Xmx${memoryMb}M`, '-Xms512M', ...flags, ...jvm, version.mainClass, ...game];
 }
 
 /**
@@ -119,7 +140,7 @@ async function launchInstance(id, events) {
       events.onProgress({ stage, done, total })
     );
 
-    const args = buildArgs(version, install, account, gameDir, config.memoryMb);
+    const args = buildArgs(version, install, account, gameDir, config.memoryMb, config.gcPreset);
     // Tell Stellar Client where Stellar Social runs.
     if (instance.stellar && social.url()) args.unshift(`-Dstellar.social.url=${social.url()}`);
 

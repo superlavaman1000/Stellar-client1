@@ -3,6 +3,11 @@ const fs = require('fs');
 const path = require('path');
 const instances = require('./instances');
 const modrinth = require('./modrinth');
+const paths = require('./paths');
+const { downloadFile } = require('./download');
+
+const RELEASES_API = 'https://api.github.com/repos/superlavaman1000/Stellar-client1/releases?per_page=10';
+const MOD_ASSET = /^stellar-client-[\w.+-]+\.jar$/;
 
 const STELLAR_MC_VERSION = '26.3';
 const REQUIRED = ['fabric-api'];
@@ -10,9 +15,8 @@ const REQUIRED = ['fabric-api'];
 const PERFORMANCE = ['sodium', 'lithium'];
 const MOD_FILE = 'stellar-client.jar';
 
-/** Where to get the Stellar mod jar. For now: the mod built from this repo (gradlew build). */
-function findModJar() {
-  if (process.env.STELLAR_MOD_JAR && fs.existsSync(process.env.STELLAR_MOD_JAR)) return process.env.STELLAR_MOD_JAR;
+/** The mod built from this repo with "gradlew build" (used when running the launcher from source). */
+function localBuildJar() {
   const libs = path.resolve(__dirname, '..', '..', '..', 'build', 'libs');
   try {
     const jars = fs
@@ -25,6 +29,57 @@ function findModJar() {
     // not built yet
   }
   return null;
+}
+
+const cacheDir = () => path.join(paths.root(), 'stellar-mod');
+
+function newestCachedJar() {
+  try {
+    const jars = fs
+      .readdirSync(cacheDir())
+      .filter((f) => f.endsWith('.jar'))
+      .map((f) => path.join(cacheDir(), f))
+      .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+    return jars[0] || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Downloads the newest released Stellar mod (once per version) and returns its path. */
+async function latestReleaseJar(progress) {
+  const res = await fetch(RELEASES_API, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'stellar-launcher' } });
+  if (!res.ok) throw new Error(`GitHub said ${res.status}`);
+  for (const release of await res.json()) {
+    if (release.draft) continue;
+    const asset = (release.assets || []).find((a) => MOD_ASSET.test(a.name) && !a.name.includes('sources'));
+    if (!asset) continue;
+    const dest = path.join(cacheDir(), asset.name);
+    if (!fs.existsSync(dest) || fs.statSync(dest).size !== asset.size) {
+      progress({ stage: `Downloading Stellar Client ${release.tag_name}`, done: 0, total: 1 });
+      await downloadFile({ url: asset.browser_download_url, path: dest, size: asset.size });
+    }
+    return dest;
+  }
+  return null;
+}
+
+/**
+ * Where the Stellar mod comes from: STELLAR_MOD_JAR, then a local build when running from source,
+ * then the newest GitHub release (kept up to date automatically), then the last one downloaded.
+ */
+async function findModJar(progress) {
+  if (process.env.STELLAR_MOD_JAR && fs.existsSync(process.env.STELLAR_MOD_JAR)) return process.env.STELLAR_MOD_JAR;
+  const { app } = require('electron');
+  const local = app.isPackaged ? null : localBuildJar();
+  if (local) return local;
+  try {
+    const released = await latestReleaseJar(progress);
+    if (released) return released;
+  } catch {
+    // offline or GitHub unavailable: fall back to what we have
+  }
+  return newestCachedJar() || localBuildJar();
 }
 
 function getOrCreate() {
@@ -55,9 +110,9 @@ async function prepare(instanceId, progress) {
     }
   }
 
-  const jar = findModJar();
+  const jar = await findModJar(progress);
   if (!jar) {
-    throw new Error('The Stellar mod jar was not found. Build it first: run "gradlew build" in the repo folder.');
+    throw new Error("Couldn't download Stellar Client. Check your internet connection and try again.");
   }
   progress({ stage: 'Installing Stellar Client', done: 0, total: 1 });
   fs.copyFileSync(jar, path.join(instances.dir(instanceId), 'mods', MOD_FILE));

@@ -24,6 +24,8 @@ An Electron app in the style of the Modrinth App:
 - **Mod management:** turn mods on and off, check Modrinth for updates and update all at once.
 - **Stellar Diagnostics:** when the game crashes it reads the crash report and log, explains what went wrong in plain words and offers a one-click fix.
 - **Friends:** your Stellar friends list, requests, direct messages and party, shared with the game.
+- **Automatic updates:** the installed launcher updates itself from GitHub Releases, and the Stellar mod is downloaded fresh from the newest release before each launch.
+- **Java performance:** tuned G1 (default) or ZGC garbage collector flags to cut stutters.
 
 Run it:
 
@@ -32,6 +34,19 @@ cd launcher
 npm install
 npm start
 ```
+
+Build the Windows installer (`launcher/dist/Stellar-Launcher-Setup-<version>.exe`):
+
+```
+cd launcher
+npm run dist
+```
+
+### Releasing
+
+1. Set the same version in `gradle.properties` (`mod_version`) and `launcher/package.json`.
+2. Commit, then tag and push: `git tag v0.9.0 && git push origin v0.9.0`.
+3. The Release workflow builds the mod jar and the installer and publishes both to GitHub Releases. Installed launchers pick up the update automatically.
 
 Launcher data lives in `%APPDATA%\Stellar Launcher` (instances, downloads, settings).
 
