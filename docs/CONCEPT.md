@@ -192,9 +192,9 @@ One of Stellar's biggest selling points.
 
 - ✅ Custom crosshair
 - ✅ Dynamic crosshair
-- Crosshair editor
+- ✅ Crosshair editor
 - ✅ Adjustable hit color
-- Adjustable damage tint
+- ✅ Adjustable damage tint
 - Custom hit particles
 - Custom critical particles
 - Custom hit sounds
@@ -205,11 +205,11 @@ One of Stellar's biggest selling points.
 - Shield durability display
 - ✅ Armor durability warnings
 - ✅ Attack cooldown display
-- Shield cooldown display
+- ✅ Shield cooldown display
 - ✅ Ender pearl cooldown
-- Wind charge cooldown
+- ✅ Wind charge cooldown
 - ✅ Totem pop counter
-- Potion expiration alerts
+- ✅ Potion expiration alerts
 - Custom death screen
 - ✅ Kill streak counter
 - ✅ Fight duration timer
@@ -219,10 +219,10 @@ One of Stellar's biggest selling points.
 ### Item animations
 
 - Custom sword swinging
-- Custom hand positioning
-- Adjustable item size
-- Adjustable item rotation
-- Adjustable swing speed visually
+- ✅ Custom hand positioning
+- ✅ Adjustable item size
+- ✅ Adjustable item rotation
+- ✅ Adjustable swing speed visually
 - Old-style animations
 - Smooth item switching
 - Custom eating animations
@@ -232,8 +232,8 @@ One of Stellar's biggest selling points.
 - Custom totem animation
 - Adjustable totem pop size
 - Custom enchantment glint
-- Adjustable fire overlay
-- Adjustable pumpkin overlay
+- ✅ Adjustable fire overlay
+- ✅ Adjustable pumpkin overlay
 
 ### PvP presets
 
@@ -260,11 +260,11 @@ Investigate compatibility and licensing for: FerriteCore, ImmediatelyFast, Entit
 - Reduced menu GPU usage
 - Animation controls
 - Chunk loading controls
-- Memory monitoring
+- ✅ Memory monitoring
 - Stutter detection
-- Automatic graphics recommendations
+- ✅ Automatic graphics recommendations
 - Shader management
-- Performance benchmarking
+- ✅ Performance benchmarking
 
 ### Performance presets
 
@@ -284,8 +284,8 @@ A one-click optimization feature that detects hardware, recommends settings and 
 
 ## 7. Visual Features
 
-- Smooth zoom
-- Scrollable zoom
+- ✅ Smooth zoom
+- ✅ Scrollable zoom
 - Motion blur
 - Adjustable saturation
 - Color correction
@@ -324,7 +324,7 @@ A one-click optimization feature that detects hardware, recommends settings and 
 - Auto walk where permitted
 - Raw mouse input options
 - Individual sensitivity profiles
-- Zoom sensitivity
+- ✅ Zoom sensitivity
 - Keybind search
 - Keybind conflict detection
 - Double-tap prevention

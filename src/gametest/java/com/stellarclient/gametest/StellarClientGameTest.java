@@ -265,6 +265,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				Modules.byId("waypoints").setEnabled(false);
 			});
 
+			// Potion alerts warn before an effect runs out.
+			world.getServer().runCommand("effect give @a minecraft:speed 6 1");
+			waitFor(ctx, () -> com.stellarclient.social.Notifications.showing("Speed II is ending"), "a potion alert");
+			world.getServer().runCommand("effect clear @a");
+
 			// Stellar Chat: timestamps, stacking, mentions and clickable coordinates.
 			ctx.runOnClient(mc -> {
 				var chat = mc.gui.hud.getChat();

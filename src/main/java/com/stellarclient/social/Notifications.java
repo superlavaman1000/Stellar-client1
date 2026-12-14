@@ -132,6 +132,11 @@ public final class Notifications {
 		return Component.literal("[" + label + "]").withStyle(style);
 	}
 
+	/** Whether a toast whose title contains this text is on screen. */
+	public static boolean showing(String title) {
+		return TOASTS.stream().anyMatch(t -> t.title().contains(title));
+	}
+
 	public static void chat(Component message) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
