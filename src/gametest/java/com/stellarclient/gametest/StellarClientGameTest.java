@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import com.stellarclient.performance.StellarBoost;
 import com.stellarclient.social.SocialClient;
 import com.stellarclient.social.SocialScreen;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -220,6 +221,22 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
 			});
 
+			// 0.9: Stellar Boost measures, applies the recommended preset, measures again, then shows results.
+			ctx.runOnClient(mc -> {
+				Modules.BOOST.seconds.set(5.0);
+				StellarBoost.run(mc);
+			});
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("stellar-21-boost-running");
+			waitFor(ctx, () -> StellarBoost.after != null && StellarBoost.phase() == StellarBoost.Phase.IDLE, "Stellar Boost to finish", 400);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-22-boost-results");
+			if (ctx.computeOnClient(mc -> StellarBoost.before.avgFps() <= 0)) throw new AssertionError("Benchmark measured no frames");
+			ctx.runOnClient(mc -> {
+				StellarBoost.undo(mc);
+				mc.gui.setScreen(null);
+			});
+
 			// 0.8: Stellar Social against a local dev server with bot players (needs Node.js).
 			Process bots = startBots();
 			if (bots != null) {
@@ -297,7 +314,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	}
 
 	private static void waitFor(ClientGameTestContext ctx, BooleanSupplier condition, String what) {
-		for (int i = 0; i < 100; i++) {
+		waitFor(ctx, condition, what, 100);
+	}
+
+	private static void waitFor(ClientGameTestContext ctx, BooleanSupplier condition, String what, int tries) {
+		for (int i = 0; i < tries; i++) {
 			if (ctx.computeOnClient(mc -> condition.getAsBoolean())) return;
 			ctx.waitTicks(2);
 		}

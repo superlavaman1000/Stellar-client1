@@ -81,6 +81,11 @@ public abstract class Module {
 	}
 
 	/** False for always-on modules such as Stellar Settings: the menu shows no on/off switch. */
+	/** A screen of its own that opens instead of the settings page, or null. */
+	public net.minecraft.client.gui.screens.Screen screen(net.minecraft.client.gui.screens.Screen parent) {
+		return null;
+	}
+
 	public boolean hasToggle() {
 		return true;
 	}

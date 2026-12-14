@@ -299,6 +299,11 @@ public class StellarMenuScreen extends Screen {
 		if (!visibleArea) return;
 		// Order matters: later hits win, so the star and gear sit on top of the card.
 		hits.add(new Hit(Math.max(x, 0), Math.max(y, clipTop), w, Math.min(y + CARD_H, clipTop + clipH) - Math.max(y, clipTop), m.hasToggle() ? m::toggle : () -> {
+			Screen own = m.screen(this);
+			if (own != null) {
+				minecraft.gui.setScreen(own);
+				return;
+			}
 			settingsFor = m;
 			scroll = 0;
 		}));

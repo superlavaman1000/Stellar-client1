@@ -3,6 +3,7 @@ package com.stellarclient.module;
 import com.stellarclient.cosmetics.CosmeticsModule;
 import com.stellarclient.hud.StellarHud;
 import com.stellarclient.movement.ToggleKeyModule;
+import com.stellarclient.performance.BoostModule;
 import com.stellarclient.pvp.CrosshairModule;
 import com.stellarclient.settings.StellarSettingsModule;
 import com.stellarclient.social.SocialModule;
@@ -29,10 +30,12 @@ public final class Modules {
 
 	public static final CosmeticsModule COSMETICS = new CosmeticsModule();
 	public static final SocialModule SOCIAL = new SocialModule();
+	public static final BoostModule BOOST = new BoostModule();
 
 	private static final List<Module> ALL = new ArrayList<>();
 
 	static {
+		ALL.add(BOOST);
 		ALL.add(CROSSHAIR);
 		ALL.add(ZOOM);
 		ALL.add(FULLBRIGHT);
