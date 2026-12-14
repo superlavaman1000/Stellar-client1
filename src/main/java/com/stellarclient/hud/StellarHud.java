@@ -27,6 +27,9 @@ public final class StellarHud {
 
 	public static final List<HudModule> MODULES = buildModules();
 
+	/** Hidden from Stellar Orbit's "Toggle HUD"; not saved. */
+	public static boolean hidden;
+
 	private static List<HudModule> buildModules() {
 		List<HudModule> list = new ArrayList<>(List.of(
 			new FpsModule(),
@@ -36,7 +39,8 @@ public final class StellarHud {
 			new PotionEffectsModule(),
 			new ArmorStatusModule(),
 			new CompassModule(),
-			new FrameGraphModule()
+			new FrameGraphModule(),
+			new com.stellarclient.waypoints.WaypointsModule()
 		));
 		list.addAll(InfoModules.create());
 		list.addAll(PvpModules.create());
@@ -56,7 +60,7 @@ public final class StellarHud {
 		LEFT_CLICKS.update(mc.options.keyAttack);
 		RIGHT_CLICKS.update(mc.options.keyUse);
 
-		if (mc.player == null || mc.gui.hud.isHidden() || mc.getDebugOverlay().showDebugScreen()) {
+		if (hidden || mc.player == null || mc.gui.hud.isHidden() || mc.getDebugOverlay().showDebugScreen()) {
 			return;
 		}
 		// The HUD editor draws the modules itself, with previews and selection outlines.

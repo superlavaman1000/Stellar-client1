@@ -20,7 +20,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import com.stellarclient.orbit.OrbitScreen;
 import com.stellarclient.performance.StellarBoost;
+import com.stellarclient.waypoints.Waypoints;
 import com.stellarclient.social.SocialClient;
 import com.stellarclient.social.SocialScreen;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -235,6 +237,31 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> {
 				StellarBoost.undo(mc);
 				mc.gui.setScreen(null);
+			});
+
+			// Stellar Orbit: hold Z, point at Waypoint, choose it.
+			ctx.getInput().holdKey(InputConstants.KEY_Z);
+			waitFor(ctx, () -> net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof OrbitScreen, "Stellar Orbit to open");
+			ctx.runOnClient(mc -> ((OrbitScreen) mc.gui.screen()).forcedHover = 3);
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-23-orbit");
+			ctx.runOnClient(mc -> ((OrbitScreen) mc.gui.screen()).choose("Waypoint"));
+			ctx.getInput().releaseKey(InputConstants.KEY_Z);
+			if (ctx.computeOnClient(mc -> Waypoints.nearby(mc).isEmpty())) throw new AssertionError("Orbit did not add a waypoint");
+			world.getServer().runCommand("tp @a ~40 ~ ~25");
+			ctx.waitTicks(5);
+			ctx.runOnClient(mc -> {
+				Waypoints.addHere(mc, "Base");
+				Modules.byId("waypoints").setEnabled(true);
+				Modules.STREAMER.setEnabled(true);
+			});
+			world.getServer().runCommand("tp @a ~-15 ~ ~-60");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("stellar-24-waypoints-streamer");
+			ctx.runOnClient(mc -> {
+				Waypoints.clear(mc);
+				Modules.STREAMER.setEnabled(false);
+				Modules.byId("waypoints").setEnabled(false);
 			});
 
 			// 0.8: Stellar Social against a local dev server with bot players (needs Node.js).
