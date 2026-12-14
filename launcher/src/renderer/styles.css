@@ -619,3 +619,23 @@ input[type="range"] { accent-color: var(--purple); width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- accounts ---------- */
+.avatar-skin {
+  background-color: #27273a;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  border-radius: 8px;
+}
+.account-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; max-height: 300px; overflow-y: auto; }
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+}
+.account-row.is-active { border-color: rgba(139, 92, 246, 0.6); background: rgba(139, 92, 246, 0.1); }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 9px; }

@@ -68,7 +68,8 @@ ipcMain.handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(
 
 ipcMain.handle('auth:status', () => auth.status());
 ipcMain.handle('auth:login', () => auth.login(win));
-ipcMain.handle('auth:logout', () => auth.logout());
+ipcMain.handle('auth:logout', (_e, id) => auth.logout(id));
+ipcMain.handle('auth:switch', (_e, id) => auth.switchAccount(id));
 
 ipcMain.handle('stellar:instance', () => stellar.getOrCreate());
 

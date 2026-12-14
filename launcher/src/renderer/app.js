@@ -130,10 +130,11 @@ function renderNav() {
   ).join('');
   const account = state.auth.account;
   const name = account ? account.name : state.settings?.username || 'Player';
-  const sub = account ? 'Microsoft account' : 'Offline mode';
+  const others = (state.auth.accounts || []).length - 1;
+  const sub = account ? (others > 0 ? `Microsoft · +${others} more` : 'Microsoft account') : 'Offline mode';
   document.getElementById('account').innerHTML = `
     <button class="account-btn" ${account ? 'data-action="account-menu"' : 'data-nav="settings"'} aria-label="Account: ${esc(name)}">
-      <div class="avatar">${esc(name[0].toUpperCase())}</div>
+      ${avatar(account || { name })}
       <div class="grow"><div class="account-name">${esc(name)}</div><div class="account-sub">${sub}</div></div>
     </button>`;
 }
@@ -167,7 +168,8 @@ async function signIn() {
   state.signInError = null;
   renderGate();
   try {
-    state.auth.account = await api.auth.login();
+    await api.auth.login();
+    await refreshAuth();
   } catch (err) {
     const msg = cleanError(err);
     state.signInError = msg === 'Sign-in was cancelled' ? null : msg;
@@ -177,23 +179,82 @@ async function signIn() {
   render();
 }
 
+/** The player's face from their skin (with the hat layer), or their initial while it loads or without one. */
+function avatar(account, size = 32) {
+  const initial = esc((account.name || '?')[0].toUpperCase());
+  if (!account.skin || !/^https:\/\/textures\.minecraft\.net\//.test(account.skin)) {
+    return `<div class="avatar" style="width:${size}px;height:${size}px">${initial}</div>`;
+  }
+  const url = account.skin.replace(/[()'"\\]/g, '');
+  const k = size / 8; // one skin pixel
+  return `<div class="avatar avatar-skin" aria-hidden="true" style="width:${size}px;height:${size}px;background-image:url('${url}'),url('${url}');background-size:${64 * k}px auto;background-position:-${40 * k}px -${8 * k}px,-${8 * k}px -${8 * k}px"></div>`;
+}
+
 function openAccountMenu() {
-  const a = state.auth.account;
+  const accounts = state.auth.accounts || [];
+  const active = state.auth.account;
   openModal(`
-    <h2>Account</h2>
-    <div class="row" style="margin-bottom:20px">
-      <div class="avatar">${esc(a.name[0].toUpperCase())}</div>
-      <div><div class="account-name">${esc(a.name)}</div><div class="account-sub">Signed in with Microsoft</div></div>
+    <h2>Accounts</h2>
+    <p class="muted" style="margin:-6px 0 14px">Switch between your Minecraft accounts. The active one is used when you press Play.</p>
+    <div class="account-list">
+      ${accounts
+        .map(
+          (a) => `
+        <div class="account-row ${active && a.id === active.id ? 'is-active' : ''}">
+          ${avatar(a, 36)}
+          <div class="grow"><div class="account-name">${esc(a.name)}</div>
+            <div class="account-sub">${active && a.id === active.id ? 'Active' : 'Signed in'}</div></div>
+          ${active && a.id === active.id ? '' : `<button class="btn btn-sm" data-switch-account="${esc(a.id)}">Switch</button>`}
+          <button class="btn btn-sm btn-ghost" data-remove-account="${esc(a.id)}" aria-label="Sign out ${esc(a.name)}">Sign out</button>
+        </div>`
+        )
+        .join('')}
     </div>
+    ${state.signInError ? `<div class="error-box">${esc(state.signInError)}</div>` : ''}
     <div class="modal-actions">
       <button class="btn" data-action="close-modal">Close</button>
-      <button class="btn btn-danger" data-action="sign-out">Sign out</button>
+      <button class="btn btn-ms" data-action="add-account" ${state.signingIn ? 'disabled' : ''}>${MS_LOGO}<span>${state.signingIn ? 'Waiting for Microsoft…' : 'Add account'}</span></button>
     </div>`);
+}
+
+async function refreshAuth() {
+  state.auth = await api.auth.status();
+}
+
+async function addAccount() {
+  state.signingIn = true;
+  state.signInError = null;
+  openAccountMenu();
+  try {
+    await api.auth.login();
+  } catch (err) {
+    const msg = cleanError(err);
+    state.signInError = msg === 'Sign-in was cancelled' ? null : msg;
+  } finally {
+    state.signingIn = false;
+  }
+  await refreshAuth();
+  render();
+  openAccountMenu();
+}
+
+async function switchAccount(id) {
+  state.auth = await api.auth.switch(id);
+  render();
+  openAccountMenu();
+}
+
+async function removeAccount(id) {
+  await api.auth.logout(id);
+  await refreshAuth();
+  render();
+  if (state.auth.account) openAccountMenu();
+  else closeModal();
 }
 
 async function signOut() {
   await api.auth.logout();
-  state.auth.account = null;
+  await refreshAuth();
   closeModal();
   render();
 }
@@ -794,7 +855,7 @@ async function removeMod(projectId) {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay]');
+  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -813,6 +874,9 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.action === 'sign-in') signIn();
   else if (t.dataset.action === 'account-menu') openAccountMenu();
   else if (t.dataset.action === 'sign-out') signOut();
+  else if (t.dataset.action === 'add-account') addAccount();
+  else if (t.dataset.switchAccount) switchAccount(t.dataset.switchAccount);
+  else if (t.dataset.removeAccount) removeAccount(t.dataset.removeAccount);
   else if (t.dataset.action === 'add-mods') {
     state.browse.type = 'mod';
     state.browse.target = state.instanceId;

@@ -28,7 +28,8 @@ contextBridge.exposeInMainWorld('stellar', {
   auth: {
     status: () => ipcRenderer.invoke('auth:status'),
     login: () => ipcRenderer.invoke('auth:login'),
-    logout: () => ipcRenderer.invoke('auth:logout'),
+    logout: (id) => ipcRenderer.invoke('auth:logout', id),
+    switch: (id) => ipcRenderer.invoke('auth:switch', id),
   },
   stellar: {
     instance: () => ipcRenderer.invoke('stellar:instance'),

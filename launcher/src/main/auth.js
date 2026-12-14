@@ -22,33 +22,66 @@ const XBOX_ERRORS = {
   2148916238: 'This is a child account. An adult must add it to a Microsoft family before it can play.',
 };
 
-const file = () => path.join(paths.root(), 'account.dat');
+const file = () => path.join(paths.root(), 'accounts.dat');
+const legacyFile = () => path.join(paths.root(), 'account.dat');
 
 function isConfigured() {
   return Boolean(clientId);
 }
 
 // ---------- storage ----------
+// accounts.dat holds every signed-in account, encrypted with the OS keychain when available:
+// { active: "<uuid>", accounts: [{ id, name, skin, xuid, mcToken, mcExpires, msRefreshToken }] }
 
-function readAccount() {
-  try {
-    const raw = fs.readFileSync(file());
-    const json = safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(raw) : raw.toString('utf8');
-    return JSON.parse(json);
-  } catch {
-    return null;
-  }
+function readEncrypted(f) {
+  const raw = fs.readFileSync(f);
+  const json = safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(raw) : raw.toString('utf8');
+  return JSON.parse(json);
 }
 
-function writeAccount(account) {
-  const json = JSON.stringify(account);
+function readStore() {
+  try {
+    const store = readEncrypted(file());
+    if (store && Array.isArray(store.accounts)) return store;
+  } catch {
+    // fall through: no store yet, or an older single-account file
+  }
+  try {
+    const legacy = readEncrypted(legacyFile());
+    if (legacy && legacy.id) {
+      const store = { active: legacy.id, accounts: [legacy] };
+      writeStore(store);
+      fs.rmSync(legacyFile(), { force: true });
+      return store;
+    }
+  } catch {
+    // nothing to migrate
+  }
+  return { active: null, accounts: [] };
+}
+
+function writeStore(store) {
+  const json = JSON.stringify(store);
   const data = safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(json) : Buffer.from(json, 'utf8');
   fs.mkdirSync(paths.root(), { recursive: true });
   fs.writeFileSync(file(), data);
 }
 
+function activeAccount(store) {
+  return store.accounts.find((a) => a.id === store.active) || store.accounts[0] || null;
+}
+
+function saveAccount(account, makeActive) {
+  const store = readStore();
+  const i = store.accounts.findIndex((a) => a.id === account.id);
+  if (i >= 0) store.accounts[i] = account;
+  else store.accounts.push(account);
+  if (makeActive || !store.active) store.active = account.id;
+  writeStore(store);
+}
+
 function publicAccount(account) {
-  return account ? { id: account.id, name: account.name } : null;
+  return account ? { id: account.id, name: account.name, skin: account.skin || null } : null;
 }
 
 // ---------- HTTP ----------
@@ -176,11 +209,13 @@ async function minecraftLogin(msAccessToken) {
     xuid: claims.xid || '',
     mcToken: mc.body.access_token,
     mcExpires: Date.now() + (mc.body.expires_in || 86400) * 1000,
+    skin: ((profile.skins || []).find((k) => k.state === 'ACTIVE') || {}).url || null,
   };
 }
 
 // ---------- public API ----------
 
+/** Signs in with Microsoft and adds the account (or refreshes it if it's already added), making it active. */
 async function login(parent) {
   if (!isConfigured()) throw new Error('Microsoft sign-in is not set up for this build yet');
   const verifier = crypto.randomBytes(48).toString('base64url');
@@ -192,21 +227,40 @@ async function login(parent) {
     code_verifier: verifier,
   });
   const account = { ...(await minecraftLogin(ms.access_token)), msRefreshToken: ms.refresh_token };
-  writeAccount(account);
+  saveAccount(account, true);
   return publicAccount(account);
 }
 
-function logout() {
-  fs.rmSync(file(), { force: true });
+/** Removes an account (the active one when no id is given). */
+function logout(id) {
+  const store = readStore();
+  const target = id || store.active;
+  store.accounts = store.accounts.filter((a) => a.id !== target);
+  if (store.active === target) store.active = store.accounts[0] ? store.accounts[0].id : null;
+  writeStore(store);
+}
+
+function switchAccount(id) {
+  const store = readStore();
+  if (!store.accounts.some((a) => a.id === id)) throw new Error('That account is no longer signed in');
+  store.active = id;
+  writeStore(store);
+  return status();
 }
 
 function status() {
-  return { configured: isConfigured(), account: isConfigured() ? publicAccount(readAccount()) : null };
+  if (!isConfigured()) return { configured: false, account: null, accounts: [] };
+  const store = readStore();
+  return {
+    configured: true,
+    account: publicAccount(activeAccount(store)),
+    accounts: store.accounts.map(publicAccount),
+  };
 }
 
-/** The signed-in account with a fresh Minecraft token, refreshing it if it's about to expire. */
+/** The active account with a fresh Minecraft token, refreshing it if it's about to expire. */
 async function getLaunchAccount() {
-  const account = readAccount();
+  const account = activeAccount(readStore());
   if (!account) throw new Error('Sign in with your Microsoft account to play');
   if (account.mcExpires - Date.now() > 5 * 60 * 1000) return account;
 
@@ -214,12 +268,12 @@ async function getLaunchAccount() {
   try {
     ms = await microsoftTokens({ grant_type: 'refresh_token', refresh_token: account.msRefreshToken });
   } catch {
-    logout();
-    throw new Error('Your sign-in has expired. Sign in with Microsoft again.');
+    logout(account.id);
+    throw new Error(`The sign-in for ${account.name} has expired. Sign in with Microsoft again.`);
   }
   const refreshed = { ...(await minecraftLogin(ms.access_token)), msRefreshToken: ms.refresh_token || account.msRefreshToken };
-  writeAccount(refreshed);
+  saveAccount(refreshed, false);
   return refreshed;
 }
 
-module.exports = { isConfigured, status, login, logout, getLaunchAccount };
+module.exports = { isConfigured, status, login, logout, switchAccount, getLaunchAccount };
