@@ -2,6 +2,8 @@ package com.stellarclient;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.StellarConfig;
+import com.stellarclient.cosmetics.CosmeticsLayer;
+import com.stellarclient.cosmetics.Wardrobe;
 import com.stellarclient.gui.StellarMenuScreen;
 import com.stellarclient.hud.Stats;
 import com.stellarclient.hud.StellarHud;
@@ -12,6 +14,11 @@ import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
@@ -42,6 +49,14 @@ public class StellarClient implements ClientModInitializer {
 		StellarHud.register();
 		Modules.CROSSHAIR.register();
 		CombatTracker.register();
+		Wardrobe.load();
+		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof AvatarRenderer<?> avatar) {
+				@SuppressWarnings("unchecked")
+				RenderLayerParent<AvatarRenderState, PlayerModel> parent = (RenderLayerParent<AvatarRenderState, PlayerModel>) (Object) avatar;
+				helper.register(new CosmeticsLayer(parent));
+			}
+		});
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 		OPEN_MENU = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.menu", InputConstants.KEY_RSHIFT, category));

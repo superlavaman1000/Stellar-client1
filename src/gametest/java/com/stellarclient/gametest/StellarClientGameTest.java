@@ -4,13 +4,17 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.Presets;
 import com.stellarclient.config.Profiles;
 import com.stellarclient.config.StellarConfig;
+import com.stellarclient.cosmetics.Cosmetic;
+import com.stellarclient.cosmetics.Wardrobe;
 import com.stellarclient.gui.ProfilesScreen;
+import com.stellarclient.gui.WardrobeScreen;
 import com.stellarclient.gui.HudEditorScreen;
 import com.stellarclient.gui.StellarMenuScreen;
 import com.stellarclient.hud.HudModule;
 import com.stellarclient.hud.StellarHud;
 import com.stellarclient.module.Modules;
 import java.util.List;
+import net.minecraft.client.CameraType;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -178,6 +182,32 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> {
 				Profiles.load("Test SMP");
 				Profiles.delete("Test SMP");
+			});
+
+			// 0.7: cosmetics on the wardrobe preview and in third person.
+			ctx.runOnClient(mc -> {
+				Wardrobe.clear();
+				for (Cosmetic c : List.of(Cosmetic.ASTRAL_CAPE, Cosmetic.ECLIPSE_HALO, Cosmetic.NEBULA_WINGS, Cosmetic.ORBIT, Cosmetic.STARFALL)) Wardrobe.toggle(c);
+			});
+			ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.BACK).spin(150));
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("stellar-15-wardrobe");
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("stellar-16-cosmetics-back");
+			ctx.runOnClient(mc -> {
+				Wardrobe.toggle(Cosmetic.SOLAR_CROWN);
+				Wardrobe.toggle(Cosmetic.EVENT_HORIZON);
+				Wardrobe.toggle(Cosmetic.SUPERNOVA_CAPE);
+				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+			});
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("stellar-17-cosmetics-front");
+			if (!ctx.computeOnClient(mc -> Wardrobe.isEquipped(Cosmetic.SOLAR_CROWN))) throw new AssertionError("Crown was not equipped");
+			ctx.runOnClient(mc -> {
+				Wardrobe.clear();
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
 			});
 
 			// Leave the saved config as it was.

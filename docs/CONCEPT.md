@@ -687,13 +687,13 @@ Minecraft's commercial usage rules must be reviewed before launching a store.
 
 | Version | Focus |
 |---|---|
-| 0.1 Alpha | Launcher, basic HUD, Fabric and performance mods |
-| 0.2 Alpha | Right Shift menu and HUD editor |
-| 0.3 Alpha | PvP modules and custom crosshairs |
-| 0.4 Alpha | Animations, visuals and themes |
-| 0.5 Alpha | Microsoft authentication and account management |
-| 0.6 Alpha | Profiles, mod management and crash diagnostics |
-| 0.7 Beta | Cosmetics and wardrobe |
+| ✅ 0.1 Alpha | Launcher, basic HUD, Fabric and performance mods |
+| ✅ 0.2 Alpha | Right Shift menu and HUD editor |
+| ✅ 0.3 Alpha | PvP modules and custom crosshairs |
+| ✅ 0.4 Alpha | Animations, visuals and themes |
+| ✅ 0.5 Alpha | Microsoft authentication and account management |
+| ✅ 0.6 Alpha | Profiles, mod management and crash diagnostics |
+| ✅ 0.7 Beta | Cosmetics and wardrobe |
 | 0.8 Beta | Friends, parties and social features |
 | 0.9 Beta | Performance testing, installer and automatic updates |
 | 1.0 Release | Official public launch |

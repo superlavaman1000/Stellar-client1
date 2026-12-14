@@ -76,7 +76,21 @@ Settings are saved to `.minecraft/config/stellar.json`:
 - `enabled`: turn a module on or off.
 - `x`, `y`: position in GUI pixels. A **negative** `x` counts from the right edge and a negative `y` from the bottom, so `"x": -4` sits 4 px from the right.
 
-An in-game menu for moving and toggling modules is planned.
+Press **Right Shift** in game to open the Stellar menu: toggle and configure every module, edit the HUD layout, switch profiles and open the Wardrobe.
+
+### Cosmetics
+
+Open **Wardrobe** from the Stellar menu to try on cosmetics on a live, spinnable preview of your player. One cosmetic per slot:
+
+| Slot | Cosmetics |
+|---|---|
+| Capes | Stellar Cape, Astral Cape (animated galaxy), Supernova Cape |
+| Head | Eclipse Halo, Solar Crown, Founder's Crown, Lunar Eclipse |
+| Back | Nebula Wings (flap as you move), Event Horizon (rotating black hole) |
+| Around you | Orbit (planets circling you) |
+| Particles | Comet Trail, Starfall |
+
+Your outfit is saved to `config/stellar/wardrobe.json`. For now cosmetics show on your own player; other Stellar players will see them once the Stellar cosmetics server is online. Turn them off with the **Cosmetics** module.
 
 ### Building
 
