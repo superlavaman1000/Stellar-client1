@@ -9,6 +9,9 @@ import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,6 +27,10 @@ public abstract class ChatComponentMixin {
 	@Final
 	private List<GuiMessage> allMessages;
 
+	@Shadow
+	@Final
+	private List<GuiMessage.Line> trimmedMessages;
+
 	@Unique
 	private static boolean stellar$adding;
 
@@ -32,6 +39,28 @@ public abstract class ChatComponentMixin {
 
 	@Shadow
 	protected abstract void addMessage(Component contents, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag);
+
+	/** Lets the chat tabs sit right above the lines on screen. */
+	@Inject(method = {"refreshTrimmedMessages", "clearMessages"}, at = @At("TAIL"))
+	private void stellar$lines(CallbackInfo ci) {
+		com.stellarclient.chat.ChatTabs.lineCount = trimmedMessages.size();
+	}
+
+	@Inject(method = "addMessage", at = @At("TAIL"))
+	private void stellar$count(Component contents, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
+		com.stellarclient.chat.ChatTabs.lineCount = trimmedMessages.size();
+	}
+
+	/** Chat tabs: only messages of the open tab are laid out for display. */
+	@WrapOperation(method = "refreshTrimmedMessages", at = @At(value = "INVOKE", target = "Ljava/util/function/Predicate;test(Ljava/lang/Object;)Z"))
+	private boolean stellar$tabFilter(java.util.function.Predicate<Object> filter, Object message, Operation<Boolean> original) {
+		return original.call(filter, message) && com.stellarclient.chat.ChatTabs.accepts((GuiMessage) message);
+	}
+
+	@WrapWithCondition(method = "addMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V"))
+	private boolean stellar$tabShow(ChatComponent chat, GuiMessage message) {
+		return com.stellarclient.chat.ChatTabs.accepts(message);
+	}
 
 	@Inject(method = "addMessage", at = @At("HEAD"), cancellable = true)
 	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
@@ -60,6 +89,7 @@ public abstract class ChatComponentMixin {
 			refreshTrimmedMessages();
 		}
 		Component shown = StellarChat.decorate(contents, repeat);
+		com.stellarclient.chat.ChatTabs.record(shown, com.stellarclient.chat.ChatTabs.classify(contents, source));
 		if (repeat > 1 && !StellarChat.HISTORY.isEmpty()) StellarChat.HISTORY.removeFirst();
 		StellarChat.remember(shown);
 		stellar$adding = true;

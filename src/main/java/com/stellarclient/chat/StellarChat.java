@@ -63,6 +63,11 @@ public final class StellarChat {
 		});
 	}
 
+	/** A private message, in the common "X whispers to you" / "[X -> me]" / "From X:" formats. */
+	public static boolean isWhisper(String text) {
+		return WHISPER.matcher(text).find();
+	}
+
 	private static void privateMessageSound() {
 		if (Modules.CHAT.enabled && Modules.CHAT.messageSound.get()) {
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.6f));
@@ -145,7 +150,7 @@ public final class StellarChat {
 	private static final Pattern SENDER = Pattern.compile("^(?:\\[[^\\]]{1,24}\\] ?)*<?([A-Za-z0-9_]{3,16})>?(?::| »|>) ");
 
 	/** The player who sent a chat line, from formats like "<Name> hi", "Name: hi" or "[Rank] Name » hi". */
-	static String sender(String text) {
+	public static String sender(String text) {
 		Matcher m = SENDER.matcher(text);
 		return m.find() ? m.group(1) : null;
 	}

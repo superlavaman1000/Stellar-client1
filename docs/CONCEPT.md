@@ -363,7 +363,7 @@ Some of these should automatically disable on servers that prohibit them.
 ## 9. Chat System
 
 - ✅ Chat timestamps
-- Chat tabs
+- ✅ Chat tabs
 - ✅ Message history
 - ✅ Chat search
 - ✅ Copy messages

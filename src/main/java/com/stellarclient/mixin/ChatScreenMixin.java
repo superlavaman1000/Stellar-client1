@@ -2,6 +2,11 @@ package com.stellarclient.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.chat.ChatSearchScreen;
+import com.stellarclient.chat.ChatTabs;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.stellarclient.gui.Ui;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
@@ -12,13 +17,26 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Ctrl+F in chat opens Stellar's chat search. */
+/** Ctrl+F in chat opens Stellar's chat search; the chat tabs draw and click here. */
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void stellar$search(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
 		if (Modules.CHAT.enabled && event.key() == InputConstants.KEY_F && Ui.ctrl(event)) {
 			Minecraft.getInstance().gui.setScreen(new ChatSearchScreen(null));
+			cir.setReturnValue(true);
+		}
+	}
+
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	private void stellar$tabs(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+		ChatTabs.render(g, Minecraft.getInstance().font, g.guiHeight(), mouseX, mouseY);
+	}
+
+	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+	private void stellar$clickTab(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+		Screen self = (Screen) (Object) this;
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && ChatTabs.click(Minecraft.getInstance().font, self.height, event.x(), event.y())) {
 			cir.setReturnValue(true);
 		}
 	}

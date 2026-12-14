@@ -292,6 +292,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-25-chat");
+			// Chat tabs: the Private tab shows only whispers.
+			ctx.runOnClient(mc -> {
+				com.stellarclient.chat.ChatTabs.select(com.stellarclient.chat.ChatTabs.Tab.PRIVATE);
+				mc.gui.hud.getChat().addClientSystemMessage(Component.literal("Orion whispers to you: rematch at spawn?"));
+				mc.gui.hud.getChat().addClientSystemMessage(Component.literal("<Comet> anyone up for duels"));
+			});
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-39-chat-tabs");
+			ctx.runOnClient(mc -> com.stellarclient.chat.ChatTabs.select(com.stellarclient.chat.ChatTabs.Tab.ALL));
 			// Ctrl+F in chat opens chat search.
 			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_F, 0, 64)));
 			ctx.waitTick();
