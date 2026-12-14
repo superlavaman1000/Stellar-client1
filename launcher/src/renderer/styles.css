@@ -59,14 +59,24 @@ html, body {
   user-select: none;
 }
 .titlebar-logo { width: 22px; height: 22px; border-radius: 6px; }
-.wordmark {
-  font-weight: 700;
-  letter-spacing: 0.32em;
-  font-size: 12px;
-  background: linear-gradient(90deg, #fff, var(--purple-soft));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.titlebar-wordmark { height: 17px; width: auto; margin-top: 1px; }
+
+.hero-wordmark {
+  display: block;
+  height: 76px;
+  width: auto;
+  max-width: 100%;
+  margin-left: -4px;
+  filter: drop-shadow(0 8px 24px rgba(99, 102, 241, 0.45));
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* ---------- Layout ---------- */
@@ -112,15 +122,64 @@ html, body {
 }
 
 .account {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
   border-radius: var(--radius);
   background: var(--panel);
   border: 1px solid var(--border);
   backdrop-filter: blur(12px);
 }
+.account-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.account-btn:hover { background: rgba(255, 255, 255, 0.04); }
+.account-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- Sign-in gate ---------- */
+
+#gate {
+  position: fixed;
+  inset: 40px 0 0 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse 60% 55% at 50% 42%, rgba(99, 102, 241, 0.2), transparent 70%), rgba(9, 9, 15, 0.92);
+}
+#gate[hidden] { display: none; }
+.gate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  max-width: 460px;
+  padding: 24px;
+}
+.gate-logo { width: 120px; height: 120px; filter: drop-shadow(0 14px 36px rgba(99, 102, 241, 0.6)); margin-bottom: 8px; }
+.gate-wordmark { width: 300px; height: auto; filter: drop-shadow(0 8px 24px rgba(99, 102, 241, 0.45)); }
+.gate-card .tagline {
+  font-size: 17px;
+  font-weight: 600;
+  background: linear-gradient(90deg, var(--purple-soft), var(--blue));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 10px;
+}
+.gate-card p { line-height: 1.6; margin: 0 0 18px; }
+.btn.btn-ms { background: #fff; color: #1f1f1f; border-color: transparent; gap: 12px; }
+.btn.btn-ms:hover { background: #ececf1; }
+.btn-ms svg { width: 18px; height: 18px; }
+.gate-card .error-box { margin-top: 18px; text-align: left; }
 .avatar {
   width: 34px;
   height: 34px;
@@ -440,6 +499,23 @@ h2 { font-size: 16px; margin: 0 0 14px; color: var(--white); font-weight: 600; }
   -webkit-box-orient: vertical;
 }
 .inline-icon { width: 12px; height: 12px; vertical-align: -1px; }
+.seg button { display: inline-flex; align-items: center; gap: 6px; }
+.seg-logo { width: 16px; height: 16px; }
+
+.stellar-hub {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 28px;
+  margin-bottom: 16px;
+  background:
+    radial-gradient(ellipse 60% 140% at 100% 0%, rgba(139, 92, 246, 0.3), transparent 60%),
+    radial-gradient(ellipse 50% 120% at 0% 100%, rgba(34, 211, 238, 0.16), transparent 60%),
+    var(--panel);
+}
+.stellar-hub h2 { font-size: 20px; margin-bottom: 6px; }
+.stellar-hub p { margin: 0; max-width: 620px; line-height: 1.5; }
+.stellar-hub-logo { width: 72px; height: 72px; flex: none; filter: drop-shadow(0 8px 20px rgba(99, 102, 241, 0.5)); }
 img.tile { object-fit: cover; }
 img.tile-logo {
   object-fit: contain;

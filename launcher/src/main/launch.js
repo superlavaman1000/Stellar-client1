@@ -10,6 +10,7 @@ const { installVersion } = require('./install');
 const { ensureJava } = require('./java');
 const { rulesAllow } = require('./rules');
 const stellar = require('./stellar');
+const auth = require('./auth');
 
 const LAUNCHER_VERSION = '0.1.0';
 const running = new Map(); // instance id -> child process
@@ -84,6 +85,16 @@ async function launchInstance(id, events) {
     const gameDir = instances.dir(id);
     const config = settings.get();
 
+    // Signed-in Microsoft account when sign-in is set up; otherwise an offline test account.
+    let account;
+    if (auth.isConfigured()) {
+      events.onProgress({ stage: 'Checking your account', done: 0, total: 1 });
+      const a = await auth.getLaunchAccount();
+      account = { name: a.name, uuid: a.id, accessToken: a.mcToken, xuid: a.xuid, type: 'msa' };
+    } else {
+      account = { name: config.username, uuid: offlineUuid(config.username), accessToken: '0', type: 'msa' };
+    }
+
     if (instance.loader === 'fabric' && !instance.loaderVersion) {
       events.onProgress({ stage: 'Finding Fabric loader', done: 0, total: 1 });
       instance = instances.update(id, { loaderVersion: await latestFabricLoader(instance.mcVersion) });
@@ -106,7 +117,6 @@ async function launchInstance(id, events) {
       events.onProgress({ stage, done, total })
     );
 
-    const account = { name: config.username, uuid: offlineUuid(config.username), accessToken: '0', type: 'msa' };
     const args = buildArgs(version, install, account, gameDir, config.memoryMb);
 
     events.onProgress({ stage: 'Starting Minecraft', done: 1, total: 1 });

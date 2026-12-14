@@ -9,6 +9,7 @@ const versions = require('./versions');
 const { launchInstance, killInstance, activeIds } = require('./launch');
 const modrinth = require('./modrinth');
 const stellar = require('./stellar');
+const auth = require('./auth');
 
 let win = null;
 
@@ -64,6 +65,10 @@ ipcMain.handle('instances:remove', (_e, id) => {
   instances.remove(id);
 });
 ipcMain.handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(id)));
+
+ipcMain.handle('auth:status', () => auth.status());
+ipcMain.handle('auth:login', () => auth.login(win));
+ipcMain.handle('auth:logout', () => auth.logout());
 
 ipcMain.handle('stellar:instance', () => stellar.getOrCreate());
 

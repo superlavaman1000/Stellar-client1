@@ -27,6 +27,9 @@ const state = {
   progress: {}, // id -> { stage, done, total }
   errors: {}, // id -> message
   logs: {}, // id -> [lines]
+  auth: { configured: false, account: null },
+  signingIn: false,
+  signInError: null,
   mods: {}, // id -> [mods] for the open instance page
   browse: { type: 'mod', query: '', target: null, results: null, total: 0, loading: false, busy: new Set(), done: new Set() },
 };
@@ -125,10 +128,74 @@ function renderNav() {
     ([id, label]) =>
       `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''}>${ICONS[id]}<span>${label}</span></button>`
   ).join('');
-  const name = state.settings?.username || 'Player';
+  const account = state.auth.account;
+  const name = account ? account.name : state.settings?.username || 'Player';
+  const sub = account ? 'Microsoft account' : 'Offline mode';
   document.getElementById('account').innerHTML = `
-    <div class="avatar">${esc(name[0].toUpperCase())}</div>
-    <div><div class="account-name">${esc(name)}</div><div class="account-sub">Offline mode</div></div>`;
+    <button class="account-btn" ${account ? 'data-action="account-menu"' : 'data-nav="settings"'} aria-label="Account: ${esc(name)}">
+      <div class="avatar">${esc(name[0].toUpperCase())}</div>
+      <div class="grow"><div class="account-name">${esc(name)}</div><div class="account-sub">${sub}</div></div>
+    </button>`;
+}
+
+// ---------- sign-in gate ----------
+
+const MS_LOGO =
+  '<svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>';
+
+function renderGate() {
+  const gate = document.getElementById('gate');
+  const needed = state.auth.configured && !state.auth.account;
+  gate.hidden = !needed;
+  document.querySelector('.shell').inert = needed;
+  if (!needed) return;
+  gate.innerHTML = `
+    <div class="gate-card">
+      <img src="logo.png" alt="" class="gate-logo">
+      <img src="wordmark.png" alt="Stellar" class="gate-wordmark">
+      <div class="tagline">Light Years Ahead.</div>
+      <p class="muted">Sign in with the Microsoft account you play Minecraft on.<br>You'll need one that owns Minecraft: Java Edition.</p>
+      <button class="btn btn-ms btn-lg" data-action="sign-in" ${state.signingIn ? 'disabled' : ''}>
+        ${MS_LOGO}<span>${state.signingIn ? 'Waiting for Microsoft…' : 'Sign in with Microsoft'}</span>
+      </button>
+      ${state.signInError ? `<div class="error-box">${esc(state.signInError)}</div>` : ''}
+    </div>`;
+}
+
+async function signIn() {
+  state.signingIn = true;
+  state.signInError = null;
+  renderGate();
+  try {
+    state.auth.account = await api.auth.login();
+  } catch (err) {
+    const msg = cleanError(err);
+    state.signInError = msg === 'Sign-in was cancelled' ? null : msg;
+  } finally {
+    state.signingIn = false;
+  }
+  render();
+}
+
+function openAccountMenu() {
+  const a = state.auth.account;
+  openModal(`
+    <h2>Account</h2>
+    <div class="row" style="margin-bottom:20px">
+      <div class="avatar">${esc(a.name[0].toUpperCase())}</div>
+      <div><div class="account-name">${esc(a.name)}</div><div class="account-sub">Signed in with Microsoft</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-action="close-modal">Close</button>
+      <button class="btn btn-danger" data-action="sign-out">Sign out</button>
+    </div>`);
+}
+
+async function signOut() {
+  await api.auth.logout();
+  state.auth.account = null;
+  closeModal();
+  render();
 }
 
 // ---------- views ----------
@@ -176,7 +243,8 @@ function viewHome() {
     <section class="hero panel">
       <img src="logo.png" alt="" class="hero-logo">
       <div>
-        <h1>Stellar Client</h1>
+        <h1 class="sr-only">Stellar Client</h1>
+        <img src="wordmark.png" alt="" class="hero-wordmark">
         <div class="tagline">Light Years Ahead.</div>
         <div class="row">
           ${button}
@@ -335,13 +403,34 @@ function viewBrowse() {
       })
       .join('');
 
+  const tabs = `
+      <div class="seg" id="browse-type">
+        <button type="button" data-type="stellar" aria-pressed="${b.type === 'stellar'}"><img src="logo.png" alt="" class="seg-logo">Stellar Mods</button>
+        <button type="button" data-type="mod" aria-pressed="${b.type === 'mod'}">Mods</button>
+        <button type="button" data-type="modpack" aria-pressed="${b.type === 'modpack'}">Modpacks</button>
+      </div>`;
+
+  if (b.type === 'stellar') {
+    return `
+      <div class="page-head"><h1>Browse</h1></div>
+      <div class="browse-bar">${tabs}</div>
+      <section class="stellar-hub panel">
+        <img src="logo.png" alt="" class="stellar-hub-logo">
+        <div class="grow">
+          <h2>Stellar Mods</h2>
+          <p class="muted">Mods made by the Stellar community, built for Stellar Client. Creators will be able to upload their own mods here, and players install them with one click.</p>
+        </div>
+      </section>
+      <div class="panel empty">
+        <div class="muted">No Stellar Mods yet. Uploads open soon.</div>
+        <button class="btn" disabled title="Coming soon">${ICONS.plus} Upload a mod</button>
+      </div>`;
+  }
+
   return `
     <div class="page-head"><h1>Browse</h1></div>
     <div class="browse-bar">
-      <div class="seg" id="browse-type">
-        <button type="button" data-type="mod" aria-pressed="${b.type === 'mod'}">Mods</button>
-        <button type="button" data-type="modpack" aria-pressed="${b.type === 'modpack'}">Modpacks</button>
-      </div>
+      ${tabs}
       <input type="text" id="browse-query" placeholder="Search Modrinth…" value="${esc(b.query)}" spellcheck="false">
       ${
         b.type === 'mod' && fabricInstances.length
@@ -360,11 +449,15 @@ function viewSettings() {
   return `
     <div class="page-head"><h1>Settings</h1></div>
     <div class="settings-panel panel">
-      <div class="field">
+      ${
+        state.auth.configured
+          ? ''
+          : `<div class="field">
         <label for="username">Username</label>
         <input type="text" id="username" value="${esc(s.username)}" maxlength="16" spellcheck="false">
-        <div class="hint">Offline mode: works in singleplayer and on offline-mode servers. Microsoft sign-in is coming.</div>
-      </div>
+        <div class="hint">Offline test mode: works in singleplayer and on offline-mode servers.</div>
+      </div>`
+      }
       <div class="field">
         <label for="memory">Memory for Minecraft</label>
         <div class="row">
@@ -389,6 +482,7 @@ function viewSettings() {
 
 function render() {
   renderNav();
+  renderGate();
   const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, settings: viewSettings };
   document.getElementById('view').innerHTML = (views[state.view] || viewHome)();
   const consoleEl = document.getElementById('console');
@@ -409,7 +503,7 @@ let searchSeq = 0;
 
 function bindBrowse() {
   const input = document.getElementById('browse-query');
-  input.addEventListener('input', () => {
+  input?.addEventListener('input', () => {
     state.browse.query = input.value;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(runSearch, 300);
@@ -433,6 +527,12 @@ function bindBrowse() {
 async function runSearch() {
   const b = state.browse;
   const seq = ++searchSeq;
+  if (b.type === 'stellar') {
+    // Stellar Mods has no catalog yet; the upload system will feed this tab.
+    b.results = [];
+    if (state.view === 'browse') render();
+    return;
+  }
   const target = state.instances.find((i) => i.id === b.target);
   if (b.type === 'mod' && !target && !state.instances.some((i) => i.loader === 'fabric')) {
     b.results = [];
@@ -657,12 +757,14 @@ async function play(id) {
 
 async function saveSettings() {
   try {
-    state.settings = await api.settings.save({
-      username: document.getElementById('username').value,
+    const patch = {
       memoryMb: Number(document.getElementById('memory').value),
       javaPath: document.getElementById('java').value,
       showSnapshots: document.getElementById('snapshots').checked,
-    });
+    };
+    const username = document.getElementById('username');
+    if (username) patch.username = username.value;
+    state.settings = await api.settings.save(patch);
     toast('Settings saved');
     render();
   } catch (err) {
@@ -708,6 +810,9 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.removeMod) removeMod(t.dataset.removeMod);
   else if (t.dataset.open) go('instance', t.dataset.open);
   else if (t.dataset.action === 'play-stellar') playStellar();
+  else if (t.dataset.action === 'sign-in') signIn();
+  else if (t.dataset.action === 'account-menu') openAccountMenu();
+  else if (t.dataset.action === 'sign-out') signOut();
   else if (t.dataset.action === 'add-mods') {
     state.browse.type = 'mod';
     state.browse.target = state.instanceId;
@@ -773,8 +878,14 @@ api.modrinth.onModpackProgress(({ stage, done, total }) => {
 // ---------- start ----------
 
 (async () => {
-  const [settings, system, active] = await Promise.all([api.settings.get(), api.settings.system(), api.game.active()]);
+  const [settings, system, active, auth] = await Promise.all([
+    api.settings.get(),
+    api.settings.system(),
+    api.game.active(),
+    api.auth.status(),
+  ]);
   state.settings = settings;
+  state.auth = auth;
   state.totalMemMb = system.totalMemMb;
   active.running.forEach((id) => state.running.add(id));
   active.installing.forEach((id) => state.installing.add(id));

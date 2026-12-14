@@ -25,6 +25,11 @@ contextBridge.exposeInMainWorld('stellar', {
     remove: (id) => ipcRenderer.invoke('instances:remove', id),
     openFolder: (id) => ipcRenderer.invoke('instances:openFolder', id),
   },
+  auth: {
+    status: () => ipcRenderer.invoke('auth:status'),
+    login: () => ipcRenderer.invoke('auth:login'),
+    logout: () => ipcRenderer.invoke('auth:logout'),
+  },
   stellar: {
     instance: () => ipcRenderer.invoke('stellar:instance'),
   },
