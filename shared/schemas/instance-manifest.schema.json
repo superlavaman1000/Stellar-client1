@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stellarclient.dev/schemas/instance-manifest/1",
+  "title": "Stellar instance manifest",
+  "description": "One isolated game instance. Lives at <data>/instances/<id>/stellar-instance.json. The launcher computes the Home summary line from this file.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "preset", "minecraft", "loader", "mods"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,47}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 48 },
+    "preset": { "enum": ["pvp", "builder", "survival", "low-end", "custom"] },
+    "minecraft": { "type": "string", "examples": ["1.21.1"] },
+    "loader": {
+      "type": "object",
+      "required": ["type", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "fabric" },
+        "version": { "type": "string" }
+      }
+    },
+    "java": { "type": "object", "properties": { "major": { "type": "integer" }, "path": { "type": ["string", "null"] } } },
+    "memoryMb": { "type": "integer", "minimum": 1024, "maximum": 32768 },
+    "mods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "version", "source", "enabled"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "version": { "type": "string" },
+          "source": { "enum": ["builtin", "modrinth", "local"] },
+          "enabled": { "type": "boolean" },
+          "sha512": { "type": "string" },
+          "file": { "type": "string" }
+        }
+      }
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "lastPlayedAt": { "type": ["string", "null"], "format": "date-time" }
+  }
+}

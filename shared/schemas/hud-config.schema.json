@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stellarclient.dev/schemas/hud-config/1",
+  "title": "Stellar in-game config",
+  "description": "config/stellarclient/client.json inside an instance's game directory. Written by the mod (dev.stellarclient.core.ConfigStore). Unknown module ids are preserved.",
+  "type": "object",
+  "required": ["schemaVersion", "modules"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "modules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": { "type": "boolean" },
+          "favorite": { "type": "boolean" },
+          "settings": { "type": "object", "additionalProperties": { "type": "string" } },
+          "layout": {
+            "type": "object",
+            "properties": {
+              "anchor": { "enum": ["TOP_LEFT", "TOP_CENTER", "TOP_RIGHT", "MIDDLE_LEFT", "CENTER", "MIDDLE_RIGHT", "BOTTOM_LEFT", "BOTTOM_CENTER", "BOTTOM_RIGHT"] },
+              "x": { "type": "integer", "description": "GUI px inward from the anchored edge, or signed from a centre line" },
+              "y": { "type": "integer" },
+              "scale": { "type": "number", "minimum": 0.5, "maximum": 3.0 },
+              "locked": { "type": "boolean" },
+              "hidden": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

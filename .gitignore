@@ -1,0 +1,24 @@
+# Gradle / Fabric
+mod/.gradle/
+mod/build/
+mod/run/
+mod/out/
+mod/bin/
+*.hprof
+hs_err_*.log
+
+# Launcher
+launcher/node_modules/
+launcher/dist/
+*.tsbuildinfo
+launcher/src-tauri/target/
+
+# Editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local logs
+*.log

@@ -1,0 +1,62 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+base {
+	archivesName = 'stellar-client'
+}
+
+repositories {
+	mavenCentral()
+}
+
+loom {
+	runs {
+		client {
+			programArgs '--width', (project.findProperty('stellarWidth') ?: '1920'), '--height', (project.findProperty('stellarHeight') ?: '1080')
+			if (project.hasProperty('stellarAutotest')) {
+				vmArg "-Dstellar.dev.autotest=${project.property('stellarAutotest')}"
+			}
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	testImplementation platform('org.junit:junit-bom:5.11.4')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	// Gradle runs on Java 25 (Loom requirement, see gradle/gradle-daemon-jvm.properties);
+	// the mod is compiled for and the game is launched on Java 21.
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events 'passed', 'failed', 'skipped'
+		exceptionFormat 'full'
+	}
+}

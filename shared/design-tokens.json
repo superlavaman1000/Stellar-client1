@@ -1,0 +1,36 @@
+{
+  "$schema": "./schemas/design-tokens.schema.json",
+  "version": 1,
+  "color": {
+    "ink": "#090C14",
+    "nav": "#101522",
+    "panel": "#161D2D",
+    "raised": "#202A40",
+    "divider": "#2B354B",
+    "text": "#F4F7FF",
+    "text2": "#ACB8D1",
+    "lavender": "#B6A4FF",
+    "cyan": "#6BE4F5",
+    "success": "#66E1AC",
+    "warning": "#FFD081",
+    "error": "#FF8495",
+    "onLavender": "#0B0D18"
+  },
+  "font": {
+    "heading": "'Space Grotesk', 'Segoe UI', system-ui, sans-serif",
+    "body": "'Inter', 'Segoe UI', system-ui, sans-serif"
+  },
+  "type": {
+    "hero": { "size": 36, "line": 42, "weight": 700 },
+    "pageTitle": { "size": 26, "line": 32, "weight": 600 },
+    "section": { "size": 18, "line": 24, "weight": 600 },
+    "body": { "size": 14, "line": 20, "weight": 400 },
+    "label": { "size": 12, "line": 16, "weight": 500 },
+    "wordmark": { "weight": 750, "tracking": "0.12em" }
+  },
+  "space": { "grid": 4, "icon": 8, "control": 12, "panel": 16, "section": 24, "page": 32 },
+  "size": { "control": 40, "titleBar": 40, "rail": 208, "railCollapsed": 68, "icon": 20, "focusRing": 2 },
+  "radius": { "control": 8, "panel": 14, "hero": 18 },
+  "motion": { "hoverMs": 120, "pressMs": 80, "pressOffset": 1, "drawerMs": 180, "drawerOffset": 12 },
+  "breakpoint": { "railCollapse": 1120, "stackColumns": 1040, "minWidth": 960, "minHeight": 640 }
+}

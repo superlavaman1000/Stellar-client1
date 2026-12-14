@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "stellarclient",
+	"version": "${version}",
+	"name": "Stellar Client",
+	"description": "PvP-first HUD and overlay for Stellar Client. Independent project, not affiliated with Mojang or Microsoft.",
+	"authors": ["Stellar Client contributors"],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/stellarclient/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.stellarclient.StellarClient"]
+	},
+	"mixins": [
+		{
+			"config": "stellarclient.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

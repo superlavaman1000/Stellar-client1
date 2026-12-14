@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "dev.stellarclient.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"GuiMixin",
+		"KeyboardHandlerMixin",
+		"MouseHandlerInvoker",
+		"MouseHandlerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
