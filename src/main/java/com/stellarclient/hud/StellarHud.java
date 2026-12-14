@@ -44,6 +44,7 @@ public final class StellarHud {
 		));
 		list.addAll(InfoModules.create());
 		list.add(new com.stellarclient.hud.modules.InventoryHudModule());
+		list.add(new com.stellarclient.hud.modules.MouseMovementModule());
 		list.addAll(PvpModules.create());
 		return List.copyOf(list);
 	}

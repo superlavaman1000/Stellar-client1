@@ -57,7 +57,9 @@ public final class InfoModules {
 				mc -> String.format(java.util.Locale.ROOT, "%.1f", com.stellarclient.hud.TpsTracker.tps()), mc -> "TPS",
 				mc -> mc.level != null && com.stellarclient.hud.TpsTracker.tps() >= 0),
 			new SimpleText("resource_packs", "Resource Pack Display", "The resource packs you have turned on.", Category.HUD, 4, row(14), true,
-				InfoModules::packs, mc -> "Packs", mc -> InfoModules.packs(mc) != null)
+				InfoModules::packs, mc -> "Packs", mc -> InfoModules.packs(mc) != null),
+			new SimpleText("music", "Music Display", "The name of the music track that's playing.", Category.HUD, 4, row(15), true,
+				InfoModules::music, mc -> "♪", mc -> mc.getMusicManager().getCurrentMusicTranslationKey() != null)
 		);
 	}
 
@@ -155,5 +157,11 @@ public final class InfoModules {
 		if (names.isEmpty()) return null;
 		String text = String.join(", ", names);
 		return text.length() > 48 ? text.substring(0, 47) + "…" : text;
+	}
+
+	/** The playing track's name, as the "Now playing" toast shows it. */
+	static String music(Minecraft mc) {
+		String key = mc.getMusicManager().getCurrentMusicTranslationKey();
+		return key == null ? "" : net.minecraft.network.chat.Component.translatable(key.replace("/", ".")).getString();
 	}
 }

@@ -163,13 +163,13 @@ Every applicable module should have:
 | ✅ Held Item | Current item information |
 | ✅ Player Count | Online players |
 | ✅ Server Display | Current server |
-| Music Display | Currently playing music |
+| ✅ Music Display | Currently playing music |
 | ✅ Day Counter | Minecraft world day |
 | ✅ Potion Inventory | Remaining potions |
 | ✅ Elytra Durability | Flight durability |
 | ✅ XP Display | Experience information |
 | ✅ Resource Pack Display | Active packs |
-| Input Display | Mouse movement visualization |
+| ✅ Input Display | Mouse movement visualization |
 
 ### HUD Editor
 
