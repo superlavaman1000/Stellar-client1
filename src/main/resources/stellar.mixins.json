@@ -5,12 +5,14 @@
 	"client": [
 		"AvatarRendererMixin",
 		"CameraMixin",
+		"EntityRendererMixin",
 		"ClientPacketListenerMixin",
 		"FirstPersonHandsMixin",
 		"HudMixin",
 		"LightmapMixin",
 		"LivingEntityMixin",
 		"MouseHandlerMixin",
+		"PlayerTabOverlayMixin",
 		"ScreenEffectRendererMixin"
 	],
 	"injectors": {

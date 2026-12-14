@@ -1,0 +1,19 @@
+package com.stellarclient.mixin;
+
+import com.stellarclient.module.Modules;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.Entity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Streamer Mode: replaces player names on nametags. */
+@Mixin(EntityRenderer.class)
+public class EntityRendererMixin {
+	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V", at = @At("TAIL"))
+	private void stellar$streamerNames(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
+		if (state.nameTag != null && Modules.STREAMER.rewrites()) state.nameTag = Modules.STREAMER.clean(state.nameTag);
+	}
+}

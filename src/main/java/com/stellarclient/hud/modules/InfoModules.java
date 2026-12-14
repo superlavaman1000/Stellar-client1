@@ -105,6 +105,7 @@ public final class InfoModules {
 			protected String value(Minecraft mc) {
 				ServerData data = mc.getCurrentServer();
 				if (data == null) return mc.isLocalServer() ? "Singleplayer" : "Offline";
+				if (com.stellarclient.module.Modules.STREAMER.hidesServer()) return data.name.equalsIgnoreCase(data.ip) ? "Multiplayer" : data.name;
 				return showAddress.get() ? data.ip : data.name;
 			}
 

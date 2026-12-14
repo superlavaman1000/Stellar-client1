@@ -113,7 +113,7 @@ public class SocialScreen extends Screen {
 			default -> Theme.BAD;
 		};
 		g.fill(x, y + 2, x + 4, y + 6, color);
-		String label = s == SocialClient.Status.ONLINE && SocialClient.self != null ? SocialClient.self.name() : s.label;
+		String label = s == SocialClient.Status.ONLINE && SocialClient.self != null ? Modules.STREAMER.accountName(SocialClient.self.name()) : s.label;
 		g.text(font, label, x + 8, y, Theme.TEXT_DIM, false);
 	}
 

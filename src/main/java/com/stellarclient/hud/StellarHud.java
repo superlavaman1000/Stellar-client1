@@ -67,7 +67,7 @@ public final class StellarHud {
 			if (module.enabled) module.renderScreenOverlay(g, mc);
 		}
 		for (HudModule module : MODULES) {
-			if (module.enabled && module.shouldRender(mc)) {
+			if (module.enabled && !com.stellarclient.module.Modules.FOCUS.hides(module) && module.shouldRender(mc)) {
 				module.draw(g, mc);
 			}
 		}

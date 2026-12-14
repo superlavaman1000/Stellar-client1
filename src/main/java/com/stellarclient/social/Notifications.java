@@ -45,6 +45,8 @@ public final class Notifications {
 
 	static void onSocial(JsonObject msg) {
 		String kind = msg.get("kind").getAsString();
+		if (Modules.STREAMER.hidesAlerts() && kind.startsWith("friend_")) return;
+		if (Modules.FOCUS.enabled && Modules.FOCUS.muteSocial.get() && (kind.equals("friend_online") || kind.equals("friend_offline"))) return;
 		JsonObject who = msg.getAsJsonObject("who");
 		String name = who.get("name").getAsString();
 		switch (kind) {
@@ -82,6 +84,10 @@ public final class Notifications {
 	}
 
 	static void onDirectMessage(SocialClient.Person from, String text) {
+		if (Modules.STREAMER.hidesMessages()) {
+			toast("New message", "Hidden by Streamer Mode", Theme.LAVENDER);
+			return;
+		}
 		if (Modules.SOCIAL.chatMessages.get()) {
 			chat(Component.literal("✉ ").withStyle(ChatFormatting.LIGHT_PURPLE)
 				.append(Component.literal(from.name() + ": ").withStyle(ChatFormatting.LIGHT_PURPLE))

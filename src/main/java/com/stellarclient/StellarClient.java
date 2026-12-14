@@ -58,6 +58,8 @@ public class StellarClient implements ClientModInitializer {
 		Wardrobe.load();
 		Notifications.register();
 		com.stellarclient.performance.StellarBoost.register();
+		com.stellarclient.focus.FocusModule.register();
+		com.stellarclient.streamer.StreamerChat.register();
 		SocialCommands.register();
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof AvatarRenderer<?> avatar) {

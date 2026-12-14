@@ -2,7 +2,9 @@ package com.stellarclient.module;
 
 import com.stellarclient.cosmetics.CosmeticsModule;
 import com.stellarclient.hud.StellarHud;
+import com.stellarclient.focus.FocusModule;
 import com.stellarclient.movement.ToggleKeyModule;
+import com.stellarclient.streamer.StreamerModule;
 import com.stellarclient.performance.BoostModule;
 import com.stellarclient.pvp.CrosshairModule;
 import com.stellarclient.settings.StellarSettingsModule;
@@ -31,11 +33,14 @@ public final class Modules {
 	public static final CosmeticsModule COSMETICS = new CosmeticsModule();
 	public static final SocialModule SOCIAL = new SocialModule();
 	public static final BoostModule BOOST = new BoostModule();
+	public static final StreamerModule STREAMER = new StreamerModule();
+	public static final FocusModule FOCUS = new FocusModule();
 
 	private static final List<Module> ALL = new ArrayList<>();
 
 	static {
 		ALL.add(BOOST);
+		ALL.add(FOCUS);
 		ALL.add(CROSSHAIR);
 		ALL.add(ZOOM);
 		ALL.add(FULLBRIGHT);
@@ -46,6 +51,7 @@ public final class Modules {
 		ALL.add(TOGGLE_SNEAK);
 		ALL.add(COSMETICS);
 		ALL.add(SOCIAL);
+		ALL.add(STREAMER);
 		ALL.add(SETTINGS);
 	}
 

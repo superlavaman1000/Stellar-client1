@@ -23,7 +23,7 @@ public class AvatarRendererMixin {
 	private void stellar$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
 		if (!Modules.COSMETICS.enabled) return;
-		if (entity != mc.player && !Modules.COSMETICS.showOthers.get()) return;
+		if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
 		Cosmetic cape = RemoteCosmetics.equipped(entity, Cosmetic.Slot.CAPE);
 		if (cape == null) return;
 		Identifier id = CosmeticTextures.cape(cape);

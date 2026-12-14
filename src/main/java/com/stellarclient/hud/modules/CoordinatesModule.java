@@ -16,6 +16,7 @@ public class CoordinatesModule extends TextModule {
 
 	@Override
 	protected String value(Minecraft mc) {
+		if (com.stellarclient.module.Modules.STREAMER.hidesCoords()) return "Hidden";
 		var p = mc.player;
 		return (int) Math.floor(p.getX()) + ", " + (int) Math.floor(p.getY()) + ", " + (int) Math.floor(p.getZ());
 	}

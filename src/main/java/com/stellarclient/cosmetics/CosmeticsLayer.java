@@ -33,7 +33,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		if (state.isInvisible || mc.level == null || !Modules.COSMETICS.enabled) return;
 		Entity entity = mc.level.getEntity(state.id);
 		if (entity == null) return;
-		if (entity != mc.player && !Modules.COSMETICS.showOthers.get()) return;
+		if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
 		float t = state.ageInTicks;
 
 		Cosmetic head = RemoteCosmetics.equipped(entity, Cosmetic.Slot.HEAD);

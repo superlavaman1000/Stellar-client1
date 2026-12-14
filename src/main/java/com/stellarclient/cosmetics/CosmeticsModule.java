@@ -31,7 +31,7 @@ public class CosmeticsModule extends Module {
 		for (Player p : mc.level.players()) {
 			if (p.isInvisible() || p.distanceToSqr(mc.player) > 48 * 48) continue;
 			boolean self = p == mc.player;
-			if (!self && !showOthers.get()) continue;
+			if (!self && (!showOthers.get() || com.stellarclient.module.Modules.FOCUS.hidesOthersCosmetics())) continue;
 			if (self && !firstPerson.get() && mc.options.getCameraType().isFirstPerson()) continue;
 			Cosmetic effect = RemoteCosmetics.equipped(p, Cosmetic.Slot.PARTICLES);
 			if (effect != null) spawn(mc, p, effect, scale);

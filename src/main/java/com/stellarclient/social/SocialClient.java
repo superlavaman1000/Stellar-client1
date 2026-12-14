@@ -225,7 +225,7 @@ public final class SocialClient {
 	public static void updatePresence(String server) {
 		presenceServer = server;
 		if (!online()) return;
-		String shared = Modules.SOCIAL.shareServer.get() ? server : null;
+		String shared = Modules.SOCIAL.shareServer.get() && !Modules.STREAMER.hidesServer() ? server : null;
 		send("presence", "server", shared == null ? null : shared.equalsIgnoreCase(com.stellarclient.config.Profiles.SINGLEPLAYER) ? "Singleplayer" : shared, "status", "online");
 	}
 
