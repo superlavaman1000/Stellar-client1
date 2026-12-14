@@ -74,7 +74,7 @@ Foundation already built: profiles, Modrinth integration, automatic Java install
 - ✅ Minecraft version management
 - ✅ Custom RAM allocation
 - ✅ Automatic RAM recommendations
-- Custom JVM arguments
+- ✅ Custom JVM arguments
 - ✅ Fabric support
 - Forge and NeoForge support eventually
 - Drag-and-drop mod installation
@@ -86,7 +86,7 @@ Foundation already built: profiles, Modrinth integration, automatic Java install
 - Repair installation button
 - Download speed limits
 - Discord Rich Presence
-- Launch directly into a server
+- ✅ Launch directly into a server
 - Custom launcher backgrounds
 - Minimize to system tray
 - ✅ Automatic crash analysis

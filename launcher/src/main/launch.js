@@ -60,6 +60,13 @@ function performanceFlags(preset, javaMajor) {
   return g1;
 }
 
+/** Game arguments that connect to a server on start: Quick Play on 1.20+, --server/--port before that. */
+function joinArgs(version, address) {
+  if (JSON.stringify(version.arguments?.game || '').includes('quickPlayMultiplayer')) return ['--quickPlayMultiplayer', address];
+  const [host, port] = address.split(':');
+  return ['--server', host, '--port', port || '25565'];
+}
+
 function buildArgs(version, install, account, gameDir, memoryMb, gcPreset = 'optimized') {
   const vars = {
     auth_player_name: account.name,
@@ -145,6 +152,10 @@ async function launchInstance(id, events, options = {}) {
     if (instance.stellar && social.url()) args.unshift(`-Dstellar.social.url=${social.url()}`);
     // The Practice button: the mod opens the practice world on the title screen.
     if (instance.stellar && options.practice) args.unshift('-Dstellar.practice=true');
+    // Your own JVM arguments go before the main class with the rest.
+    if (config.jvmArgs) args.unshift(...config.jvmArgs.split(' ').filter(Boolean));
+    // Join a server straight away (not with the Practice button).
+    if (config.joinServer && !options.practice) args.push(...joinArgs(version, config.joinServer));
 
     events.onProgress({ stage: 'Starting Minecraft', done: 1, total: 1 });
     events.onLog(`[Stellar] Launching ${instance.name} (${version.id}) with ${javaPath}`);
@@ -209,4 +220,4 @@ function activeIds() {
   return { running: [...running.keys()], installing: [...busy] };
 }
 
-module.exports = { launchInstance, killInstance, activeIds };
+module.exports = { launchInstance, killInstance, activeIds, joinArgs };

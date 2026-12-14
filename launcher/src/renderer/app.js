@@ -569,6 +569,15 @@ function viewSettings() {
         <div class="hint">Garbage collection pauses are a common cause of stutters in fights.</div>
       </div>
       <div class="field">
+        <label for="jvm-args">Extra JVM arguments</label>
+        <input type="text" id="jvm-args" value="${esc(s.jvmArgs || '')}" placeholder="Optional, e.g. -XX:+AlwaysPreTouch" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="join-server">Join a server on launch</label>
+        <input type="text" id="join-server" value="${esc(s.joinServer || '')}" placeholder="Optional, e.g. play.example.net" spellcheck="false">
+        <div class="hint">Minecraft connects straight to this server when it starts.</div>
+      </div>
+      <div class="field">
         <label for="java">Custom Java path</label>
         <input type="text" id="java" value="${esc(s.javaPath)}" placeholder="Leave empty: Stellar downloads the right Java automatically" spellcheck="false">
       </div>
@@ -1015,6 +1024,8 @@ async function saveSettings() {
       showSnapshots: document.getElementById('snapshots').checked,
       socialUrl: document.getElementById('social-url').value,
       gcPreset: document.getElementById('gc').value,
+      jvmArgs: document.getElementById('jvm-args').value,
+      joinServer: document.getElementById('join-server').value,
     };
     const username = document.getElementById('username');
     if (username) patch.username = username.value;

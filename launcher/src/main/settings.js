@@ -10,6 +10,8 @@ const DEFAULTS = {
   showSnapshots: false,
   socialUrl: '',
   gcPreset: 'optimized',
+  jvmArgs: '',
+  joinServer: '',
 };
 
 let cache = null;
@@ -40,6 +42,18 @@ function save(patch) {
   if ('javaPath' in patch) next.javaPath = String(patch.javaPath).trim();
   if ('showSnapshots' in patch) next.showSnapshots = Boolean(patch.showSnapshots);
   if ('gcPreset' in patch) next.gcPreset = ['optimized', 'lowlatency', 'default'].includes(patch.gcPreset) ? patch.gcPreset : 'optimized';
+  if ('jvmArgs' in patch) {
+    const value = String(patch.jvmArgs).trim().replace(/\s+/g, ' ');
+    const bad = value.split(' ').find((a) => a && !a.startsWith('-'));
+    if (bad) throw new Error(`JVM arguments must each start with "-" ("${bad}" doesn't)`);
+    if (value.length > 1000) throw new Error('JVM arguments are too long');
+    next.jvmArgs = value;
+  }
+  if ('joinServer' in patch) {
+    const value = String(patch.joinServer).trim();
+    if (value && !/^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(value)) throw new Error('Server address should look like play.example.net or 1.2.3.4:25565');
+    next.joinServer = value;
+  }
   if ('socialUrl' in patch) {
     const value = String(patch.socialUrl).trim();
     if (value && !/^wss?:\/\/[^\s]+$/.test(value)) throw new Error('The Social server address must start with ws:// or wss://');
