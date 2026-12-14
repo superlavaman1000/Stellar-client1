@@ -40,7 +40,19 @@ public abstract class ChatComponentMixin {
 			ci.cancel();
 			return;
 		}
-		if (!Modules.CHAT.enabled) return;
+		Component studio = com.stellarclient.studio.StudioCommands.decorate(contents);
+		if (!Modules.CHAT.enabled) {
+			if (studio == contents) return;
+			stellar$adding = true;
+			try {
+				addMessage(studio, signature, source, tag);
+			} finally {
+				stellar$adding = false;
+			}
+			ci.cancel();
+			return;
+		}
+		contents = studio;
 		int repeat = StellarChat.repeatCount(contents);
 		if (repeat > 1 && !allMessages.isEmpty()) {
 			// Replace the previous copy with one that counts the repeats.

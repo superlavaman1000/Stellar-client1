@@ -39,6 +39,7 @@ public final class Modules {
 	public static final com.stellarclient.pvp.HitColorModule HIT_COLOR = new com.stellarclient.pvp.HitColorModule();
 	public static final com.stellarclient.pvp.KillEffectsModule KILL_EFFECTS = new com.stellarclient.pvp.KillEffectsModule();
 	public static final com.stellarclient.inventory.InventoryModule INVENTORY = new com.stellarclient.inventory.InventoryModule();
+	public static final com.stellarclient.studio.StudioModule STUDIO = new com.stellarclient.studio.StudioModule();
 	public static final com.stellarclient.stats.StatisticsModule STATISTICS = new com.stellarclient.stats.StatisticsModule();
 	public static final com.stellarclient.world.DeathWaypointsModule DEATH_WAYPOINTS = new com.stellarclient.world.DeathWaypointsModule();
 
@@ -63,6 +64,7 @@ public final class Modules {
 		ALL.add(CHAT);
 		ALL.add(SOCIAL);
 		ALL.add(STREAMER);
+		ALL.add(STUDIO);
 		ALL.add(STATISTICS);
 		ALL.add(SETTINGS);
 	}

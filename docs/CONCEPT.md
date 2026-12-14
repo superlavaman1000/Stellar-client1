@@ -508,12 +508,12 @@ A dedicated content creation system.
 
 ### Screenshot manager
 
-- Screenshot gallery
+- ✅ Screenshot gallery
 - Screenshot editor
 - Cropping
 - Drawing
 - Blur tool
-- Copy to clipboard
+- ✅ Copy to clipboard
 - High-resolution screenshots
 - Optional Stellar watermark
 

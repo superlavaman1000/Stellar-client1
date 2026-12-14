@@ -332,6 +332,19 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-27-hit-color-kill-effect");
 			world.getServer().runCommand("kill @e[type=pig]");
+			// Stellar Studio: a vanilla screenshot gets Copy / Studio buttons, then the gallery.
+			var shotMessage = new java.util.concurrent.atomic.AtomicReference<String>();
+			ctx.runOnClient(mc -> net.minecraft.client.Screenshot.grab(mc.gameDirectory, mc.gameRenderer.mainRenderTarget(),
+				message -> mc.execute(() -> {
+					shotMessage.set(com.stellarclient.studio.StudioCommands.decorate(message).getString());
+					mc.gui.hud.getChat().addClientSystemMessage(message);
+				})));
+			waitFor(ctx, () -> shotMessage.get() != null, "the screenshot to save");
+			if (!shotMessage.get().contains("[Studio]")) throw new AssertionError("No Studio buttons on: " + shotMessage.get());
+			ctx.setScreen(() -> new com.stellarclient.studio.StudioScreen(null));
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("stellar-30-studio");
+			ctx.setScreen(() -> null);
 			ctx.setScreen(() -> new com.stellarclient.stats.StatisticsScreen(null));
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-28-statistics");
