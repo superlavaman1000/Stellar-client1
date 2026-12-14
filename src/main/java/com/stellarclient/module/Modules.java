@@ -37,6 +37,7 @@ public final class Modules {
 	public static final BoostModule BOOST = new BoostModule();
 	public static final StreamerModule STREAMER = new StreamerModule();
 	public static final FocusModule FOCUS = new FocusModule();
+	public static final com.stellarclient.performance.TweaksModule TWEAKS = new com.stellarclient.performance.TweaksModule();
 	public static final com.stellarclient.performance.BackgroundFpsModule BACKGROUND_FPS = new com.stellarclient.performance.BackgroundFpsModule();
 	public static final com.stellarclient.chat.ChatModule CHAT = new com.stellarclient.chat.ChatModule();
 	public static final com.stellarclient.pvp.HitColorModule HIT_COLOR = new com.stellarclient.pvp.HitColorModule();
@@ -58,6 +59,7 @@ public final class Modules {
 	static {
 		ALL.add(BOOST);
 		ALL.add(BACKGROUND_FPS);
+		ALL.add(TWEAKS);
 		ALL.add(FOCUS);
 		ALL.add(CROSSHAIR);
 		ALL.add(HIT_COLOR);

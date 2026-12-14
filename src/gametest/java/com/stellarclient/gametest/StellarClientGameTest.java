@@ -426,6 +426,28 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-27-hit-color-kill-effect");
 			if (ctx.computeOnClient(mc -> Modules.DAMAGE_INDICATORS.showing()) == 0) throw new AssertionError("No damage indicator for the pig");
+			// Performance Tweaks: entity render distance and the particle cap.
+			String tweaks = ctx.computeOnClient(mc -> {
+				var t = Modules.TWEAKS;
+				t.setEnabled(true);
+				t.entityDistance.set(16.0);
+				t.maxParticles.set(250.0);
+				var pig = mc.level.getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class, mc.player.getBoundingBox().inflate(8)).getFirst();
+				boolean near = t.hides(pig, pig.getX() + 3, pig.getY(), pig.getZ());
+				boolean far = t.hides(pig, pig.getX() + 40, pig.getY(), pig.getZ());
+				mc.particleEngine.clearParticles();
+				for (int i = 0; i < 2000; i++) mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, pig.getX(), pig.getY() + 2, pig.getZ(), 0, 0.01, 0);
+				return near + " " + far;
+			});
+			ctx.waitTick();
+			String particles = ctx.computeOnClient(mc -> mc.particleEngine.countParticles());
+			ctx.runOnClient(mc -> {
+				Modules.TWEAKS.entityDistance.set(0.0);
+				Modules.TWEAKS.maxParticles.set(0.0);
+				Modules.TWEAKS.setEnabled(false);
+			});
+			if (!tweaks.equals("false true")) throw new AssertionError("Entity render distance wrong: " + tweaks);
+			if (Integer.parseInt(particles.substring(particles.lastIndexOf("T ") + 2).trim()) > 300) throw new AssertionError("Particle cap not applied: " + particles);
 			world.getServer().runCommand("kill @e[type=pig]");
 			// Stellar Practice: the menu, then a Normal bot with the Sword kit in the Forest arena.
 			ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null));

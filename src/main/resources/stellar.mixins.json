@@ -23,6 +23,7 @@
 		"MouseHandlerMixin",
 		"MultiPlayerGameModeMixin",
 		"OverlayTextureMixin",
+		"ParticleEngineMixin",
 		"PlayerTabOverlayMixin",
 		"ScreenEffectRendererMixin"
 	],

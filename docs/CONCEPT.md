@@ -255,13 +255,13 @@ Investigate compatibility and licensing for: FerriteCore, ImmediatelyFast, Entit
 
 - Dynamic render distance
 - ✅ Background FPS limiter
-- Particle limits
-- Entity render distance
+- ✅ Particle limits
+- ✅ Entity render distance
 - Reduced menu GPU usage
 - Animation controls
 - Chunk loading controls
 - ✅ Memory monitoring
-- Stutter detection
+- ✅ Stutter detection
 - ✅ Automatic graphics recommendations
 - Shader management
 - ✅ Performance benchmarking
