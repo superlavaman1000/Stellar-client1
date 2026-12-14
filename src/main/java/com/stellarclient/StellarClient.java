@@ -66,6 +66,7 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.pvp.DamageIndicatorsModule.register();
 		com.stellarclient.performance.TweaksModule.register();
 		com.stellarclient.social.RecentPlayers.register();
+		com.stellarclient.hud.HudLayouts.register();
 		com.stellarclient.inventory.InventoryTools.register();
 		com.stellarclient.stats.StellarStats.register();
 		com.stellarclient.studio.StudioCommands.register();

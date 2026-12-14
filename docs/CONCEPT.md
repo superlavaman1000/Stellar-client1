@@ -177,12 +177,12 @@ Every applicable module should have:
 - ✅ Snap-to-grid
 - ✅ Alignment guides
 - ✅ Resize handles
-- Multi-select
+- ✅ Multi-select
 - ✅ Undo and redo
-- Lock positions
-- Individual element previews
-- Import and export layouts
-- Separate layouts for different resolutions
+- ✅ Lock positions
+- ✅ Individual element previews
+- ✅ Import and export layouts
+- ✅ Separate layouts for different resolutions
 
 ## 5. PvP Features
 

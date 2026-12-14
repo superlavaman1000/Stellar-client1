@@ -121,6 +121,68 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.getInput().pressKey(InputConstants.KEY_Z);
 			ctx.getInput().releaseControl();
 			ctx.waitTicks(2);
+
+			// Box-select FPS and CPS, drag them together, then lock them so they stay put.
+			HudModule cps = StellarHud.MODULES.get(1);
+			String savedLayout = ctx.computeOnClient(mc -> com.stellarclient.hud.HudLayouts.exportCode());
+			int[] group = ctx.computeOnClient(mc -> {
+				int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+				return new int[] {fps.screenLeft(mc, w), fps.screenTop(mc, h), cps.screenLeft(mc, w), cps.screenTop(mc, h),
+					Math.max(fps.screenLeft(mc, w) + fps.screenWidth(mc), cps.screenLeft(mc, w) + cps.screenWidth(mc)),
+					cps.screenTop(mc, h) + cps.screenHeight(mc)};
+			});
+			ctx.getInput().setCursorPos((group[4] + 30) * scale, 1 * scale);
+			ctx.waitTick();
+			ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTick();
+			ctx.getInput().setCursorPos(1 * scale, (group[5] - 3) * scale);
+			ctx.waitTick();
+			ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTick();
+			ctx.getInput().setCursorPos((group[0] + 4) * scale, (group[1] + 4) * scale);
+			ctx.waitTick();
+			ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTick();
+			for (int i = 0; i < 6; i++) {
+				ctx.getInput().moveCursor(10 * scale, 7 * scale);
+				ctx.waitTick();
+			}
+			ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTicks(2);
+			int[] moved = ctx.computeOnClient(mc -> {
+				int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+				return new int[] {fps.screenLeft(mc, w), fps.screenTop(mc, h), cps.screenLeft(mc, w), cps.screenTop(mc, h)};
+			});
+			int fdx = moved[0] - group[0], fdy = moved[1] - group[1];
+			if (fdx <= 0 || fdy <= 0 || moved[2] - group[2] != fdx || moved[3] - group[3] != fdy) {
+				throw new AssertionError("Group drag: FPS moved " + fdx + "," + fdy + " but CPS " + (moved[2] - group[2]) + "," + (moved[3] - group[3]));
+			}
+			ctx.getInput().pressKey(InputConstants.KEY_L);
+			ctx.waitTicks(2);
+			if (!fps.locked.get() || !cps.locked.get()) throw new AssertionError("L did not lock the selection");
+			ctx.takeScreenshot("stellar-46-editor-multiselect-locked");
+			ctx.getInput().setCursorPos((moved[0] + 4) * scale, (moved[1] + 4) * scale);
+			ctx.waitTick();
+			ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTick();
+			ctx.getInput().moveCursor(30 * scale, 30 * scale);
+			ctx.waitTick();
+			ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTicks(2);
+			int lockedLeft = ctx.computeOnClient(mc -> fps.screenLeft(mc, mc.getWindow().getGuiScaledWidth()));
+			if (lockedLeft != moved[0]) throw new AssertionError("A locked element moved");
+
+			// Layouts: a named save/load and a share code both bring the old arrangement back.
+			ctx.runOnClient(mc -> {
+				com.stellarclient.hud.HudLayouts.save("gametest");
+				fps.locked.set(false);
+				fps.x += 40;
+				if (com.stellarclient.hud.HudLayouts.load("gametest") < 0 || !fps.locked.get()) throw new AssertionError("Layout load failed");
+				com.stellarclient.hud.HudLayouts.delete("gametest");
+				if (com.stellarclient.hud.HudLayouts.importCode(savedLayout) < 0) throw new AssertionError("Layout code import failed");
+			});
+			int[] restored = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, mc.getWindow().getGuiScaledWidth()), fps.locked.get() ? 1 : 0});
+			if (restored[0] != group[0] || restored[1] != 0) throw new AssertionError("Layout code did not restore FPS: " + restored[0]);
 			ctx.setScreen(() -> null);
 
 			// 0.3: custom crosshair with its live preview, and the PvP / info HUD modules.

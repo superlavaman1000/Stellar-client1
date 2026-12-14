@@ -31,6 +31,8 @@ public abstract class HudModule extends Module {
 	public final ColorSetting textColor = add(new ColorSetting("text_color", "Text color", Theme.TEXT));
 	private static final int DEFAULT_ACCENT = 0xFFA78BFA;
 	public final ColorSetting accentColor = add(new ColorSetting("accent_color", "Accent color", DEFAULT_ACCENT));
+	/** Locked elements can't be moved or resized in the HUD editor. */
+	public final BooleanSetting locked = add(new BooleanSetting("locked", "Lock position", false));
 
 	protected HudModule(String id, String name, String description, int x, int y, boolean right, boolean bottom) {
 		this(id, name, description, Category.HUD, true, x, y, right, bottom);
