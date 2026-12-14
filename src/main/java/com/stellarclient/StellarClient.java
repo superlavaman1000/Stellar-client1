@@ -63,6 +63,7 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.streamer.StreamerChat.register();
 		com.stellarclient.chat.StellarChat.register();
 		com.stellarclient.inventory.InventoryTools.register();
+		com.stellarclient.stats.StellarStats.register();
 		SocialCommands.register();
 		com.stellarclient.waypoints.WaypointCommands.register();
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {

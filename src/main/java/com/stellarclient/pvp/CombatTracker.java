@@ -102,6 +102,7 @@ public final class CombatTracker {
 			if (lastTarget.isDeadOrDying() && now - lastTargetHitAt <= KILL_CREDIT_MS) {
 				killStreak++;
 				com.stellarclient.module.Modules.KILL_EFFECTS.onKill(mc, lastTarget);
+				com.stellarclient.stats.StellarStats.onKill(killStreak);
 				lastTarget = null;
 			} else if (lastTarget.isRemoved() || now - lastTargetHitAt > KILL_CREDIT_MS) {
 				lastTarget = null;
@@ -111,6 +112,7 @@ public final class CombatTracker {
 		// Dying ends the kill streak.
 		boolean dead = mc.player.isDeadOrDying();
 		if (dead && !wasDead) {
+			com.stellarclient.stats.StellarStats.onDeath();
 			killStreak = 0;
 			combo = 0;
 		}
@@ -118,12 +120,14 @@ public final class CombatTracker {
 
 		if (fightStart != 0 && now - lastCombatAt > FIGHT_TIMEOUT_MS) {
 			lastFightLength = lastCombatAt - fightStart;
+			com.stellarclient.stats.StellarStats.onFightEnd(lastFightLength);
 			fightStart = 0;
 		}
 	}
 
 	private static void onHitLanded(Pending p, long now) {
 		combo++;
+		com.stellarclient.stats.StellarStats.onHit(combo);
 		lastHitAt = now;
 		lastReach = p.reach;
 		lastReachAt = now;
@@ -142,6 +146,7 @@ public final class CombatTracker {
 	/** Called from the entity-event mixin when any entity pops a totem. */
 	public static void onTotemPop(Entity entity) {
 		totemPops.merge(entity.getUUID(), 1, Integer::sum);
+		if (entity == net.minecraft.client.Minecraft.getInstance().player) com.stellarclient.stats.StellarStats.onTotemPop();
 	}
 
 	private static void reset() {

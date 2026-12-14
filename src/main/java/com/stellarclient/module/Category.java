@@ -14,6 +14,7 @@ public enum Category {
 	COSMETICS("Cosmetics"),
 	ACCESSIBILITY("Accessibility"),
 	RECORDING("Recording"),
+	STATISTICS("Statistics"),
 	PROFILES("Profiles"),
 	SETTINGS("Settings");
 

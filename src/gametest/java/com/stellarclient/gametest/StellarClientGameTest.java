@@ -332,6 +332,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-27-hit-color-kill-effect");
 			world.getServer().runCommand("kill @e[type=pig]");
+			ctx.setScreen(() -> new com.stellarclient.stats.StatisticsScreen(null));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-28-statistics");
+			if (ctx.computeOnClient(mc -> com.stellarclient.stats.StellarStats.session().playMs <= 0)) throw new AssertionError("No playtime tracked");
+			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> {
 				Modules.HIT_COLOR.setEnabled(false);
 				Modules.KILL_EFFECTS.setEnabled(false);
@@ -387,6 +392,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				StellarConfig.save();
 			});
 		}
+
+		// Leaving the world shows the session summary.
+		ctx.waitTicks(10);
+		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen)) {
+			throw new AssertionError("No session summary after leaving the world");
+		}
+		ctx.takeScreenshot("stellar-29-session-summary");
+		ctx.runOnClient(mc -> mc.gui.screen().onClose());
+		ctx.waitTicks(2);
 	}
 
 	private static final int BOTS_PORT = 8790;

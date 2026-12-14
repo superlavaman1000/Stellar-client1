@@ -519,6 +519,8 @@ A dedicated content creation system.
 
 ## 13. Stellar Statistics
 
+> ✅ Local statistics, the statistics screen (session and all-time, 7-day playtime, most played servers) and the session summary are in. Cloud sync comes with 1.5.
+
 Track personal statistics across supported servers and practice worlds. Statistics identify which values are estimated or unavailable.
 
 ### PvP statistics
