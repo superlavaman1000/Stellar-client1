@@ -47,6 +47,12 @@ public final class Waypoints {
 	private Waypoints() {
 	}
 
+	/** Forgets what's in memory so the next use reads the file again (after Stellar Sync restores it). */
+	public static void reload() {
+		all.clear();
+		loaded = false;
+	}
+
 	private static void ensureLoaded() {
 		if (loaded) return;
 		loaded = true;

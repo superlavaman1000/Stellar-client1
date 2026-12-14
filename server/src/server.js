@@ -16,7 +16,22 @@ const LIMITS = {
   friends: 500,
   partySize: 8,
   messagesPerSecond: 15,
+  /** Largest Stellar Sync backup, in characters of JSON. */
+  syncBytes: 256 * 1024,
+  /** Largest Workshop item. */
+  workshopBytes: 32 * 1024,
+  workshopPerUser: 30,
+  workshopName: 32,
+  workshopDescription: 120,
 };
+
+/** What can be shared in the Workshop. */
+const WORKSHOP_KINDS = ['hud', 'crosshair', 'theme', 'config'];
+
+/** Plain text for names and descriptions: no control characters, trimmed, capped. */
+function cleanText(value, max) {
+  return String(value || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
+}
 
 /** Cosmetic ids clients may wear; anything else is dropped. Exclusive ones need an entitlement. */
 const COSMETICS = {
@@ -52,7 +67,7 @@ function createServer(options = {}) {
     res.writeHead(404);
     res.end();
   });
-  const wss = new WebSocketServer({ server: httpServer, maxPayload: 16 * 1024 });
+  const wss = new WebSocketServer({ server: httpServer, maxPayload: 320 * 1024 });
 
   // ---- helpers ----
 
@@ -65,6 +80,22 @@ function createServer(options = {}) {
   const isOnline = (uuid) => sessions.has(uuid);
   const nameOf = (uuid) => (store.get(uuid) || {}).name || 'Unknown';
   const brief = (uuid) => ({ uuid, name: nameOf(uuid) });
+
+  /** A Workshop item without its data, as one player sees it. */
+  function workshopView(item, viewer) {
+    return {
+      id: item.id,
+      kind: item.kind,
+      name: item.name,
+      description: item.description,
+      author: brief(item.author),
+      mine: item.author === viewer,
+      created: item.created,
+      downloads: item.downloads,
+      likes: item.likes.length,
+      liked: item.likes.includes(viewer),
+    };
+  }
 
   function friendView(uuid) {
     const p = presence.get(uuid) || {};
@@ -323,6 +354,88 @@ function createServer(options = {}) {
       const u = store.get(uuid);
       u.cosmetics = cleanCosmetics(uuid, msg.equipped);
       store.save();
+    },
+
+    // ---- Stellar Sync: one private backup of your settings per account ----
+
+    sync_push(uuid, msg, ws) {
+      if (!msg.data || typeof msg.data !== 'object' || Array.isArray(msg.data)) return { error: 'Nothing to sync.' };
+      if (JSON.stringify(msg.data).length > LIMITS.syncBytes) return { error: 'Your settings are too big to sync.' };
+      const u = store.get(uuid);
+      u.sync = { data: msg.data, at: Date.now() };
+      store.save();
+      send(ws, { t: 'sync_saved', at: u.sync.at });
+    },
+
+    sync_pull(uuid, msg, ws) {
+      const s = store.get(uuid).sync;
+      send(ws, { t: 'sync_data', data: s ? s.data : null, at: s ? s.at : 0 });
+    },
+
+    // ---- Stellar Workshop: shared HUD layouts, crosshairs, themes and configs ----
+
+    workshop_publish(uuid, msg, ws) {
+      const kind = String(msg.kind || '');
+      if (!WORKSHOP_KINDS.includes(kind)) return { error: 'Unknown Workshop type.' };
+      const name = cleanText(msg.name, LIMITS.workshopName);
+      if (!name) return { error: 'Give it a name.' };
+      if (!msg.data || typeof msg.data !== 'object') return { error: 'Nothing to share.' };
+      if (JSON.stringify(msg.data).length > LIMITS.workshopBytes) return { error: 'That is too big to share.' };
+      const mine = Object.values(store.workshop).filter((i) => i.author === uuid);
+      if (mine.length >= LIMITS.workshopPerUser) return { error: `You can share up to ${LIMITS.workshopPerUser} items. Delete one first.` };
+      const item = {
+        id: crypto.randomBytes(5).toString('hex'),
+        kind,
+        name,
+        description: cleanText(msg.description, LIMITS.workshopDescription),
+        author: uuid,
+        created: Date.now(),
+        downloads: 0,
+        likes: [],
+        data: msg.data,
+      };
+      store.workshop[item.id] = item;
+      store.save();
+      send(ws, { t: 'workshop_published', item: workshopView(item, uuid) });
+    },
+
+    workshop_list(uuid, msg, ws) {
+      const kind = WORKSHOP_KINDS.includes(msg.kind) ? msg.kind : null;
+      const query = cleanText(msg.query, 40).toLowerCase();
+      let items = Object.values(store.workshop).filter((i) => !kind || i.kind === kind);
+      if (query) {
+        items = items.filter((i) => (i.name + ' ' + i.description + ' ' + nameOf(i.author)).toLowerCase().includes(query));
+      }
+      if (msg.mine) items = items.filter((i) => i.author === uuid);
+      const score = (i) => i.likes.length * 3 + i.downloads;
+      items.sort(msg.sort === 'new' ? (a, b) => b.created - a.created : (a, b) => score(b) - score(a) || b.created - a.created);
+      send(ws, { t: 'workshop_list', kind, items: items.slice(0, 60).map((i) => workshopView(i, uuid)) });
+    },
+
+    workshop_get(uuid, msg, ws) {
+      const item = store.workshop[String(msg.id)];
+      if (!item) return { error: 'That Workshop item is gone.' };
+      if (item.author !== uuid) item.downloads++;
+      store.save();
+      send(ws, { t: 'workshop_item', item: { ...workshopView(item, uuid), data: item.data } });
+    },
+
+    workshop_like(uuid, msg, ws) {
+      const item = store.workshop[String(msg.id)];
+      if (!item) return { error: 'That Workshop item is gone.' };
+      const at = item.likes.indexOf(uuid);
+      if (at >= 0) item.likes.splice(at, 1);
+      else item.likes.push(uuid);
+      store.save();
+      send(ws, { t: 'workshop_updated', item: workshopView(item, uuid) });
+    },
+
+    workshop_delete(uuid, msg) {
+      const item = store.workshop[String(msg.id)];
+      if (!item || item.author !== uuid) return { error: 'You can only delete your own items.' };
+      delete store.workshop[item.id];
+      store.save();
+      return { ok: `Deleted ${item.name}.` };
     },
 
     cosmetics_get(uuid, msg, ws) {

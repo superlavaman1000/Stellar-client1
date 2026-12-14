@@ -1,5 +1,5 @@
 'use strict';
-// Users, friends and saved cosmetics, kept in one JSON file. Writes are batched.
+// Users, friends, saved cosmetics, Stellar Sync backups and Workshop items, kept in one JSON file. Writes are batched.
 const fs = require('fs');
 const path = require('path');
 
@@ -7,11 +7,15 @@ class Store {
   constructor(file) {
     this.file = file;
     this.users = {};
+    /** Workshop item id -> item (with its data). */
+    this.workshop = {};
     this.byName = new Map();
     this.timer = null;
     if (file && fs.existsSync(file)) {
       try {
-        this.users = JSON.parse(fs.readFileSync(file, 'utf8')).users || {};
+        const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+        this.users = saved.users || {};
+        this.workshop = saved.workshop || {};
       } catch (e) {
         console.error('Could not read', file, e.message);
       }
@@ -54,7 +58,7 @@ class Store {
     if (!this.file) return;
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     const tmp = this.file + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify({ users: this.users }));
+    fs.writeFileSync(tmp, JSON.stringify({ users: this.users, workshop: this.workshop }));
     fs.renameSync(tmp, this.file);
   }
 }

@@ -84,6 +84,8 @@ Beyond the HUD:
 - **Stellar Practice:** fight a player-shaped bot in your own practice world. 6 kits (Sword, Axe, Mace, UHC, Netherite, Totem), 4 bot levels and 6 themed arenas. Start it from the launcher's Practice button, the menu or `/stellar practice`.
 - **Stellar Statistics:** kills, deaths, KDR, combos, accuracy, playtime, distance, FPS and ping, per session and all-time, with a summary when you leave.
 - **Stellar Insights:** a report after every fight: a hit timeline, accuracy, misses, crits, lost combos, damage and tips, compared to your usual (`/stellar insights`).
+- **Stellar Workshop:** browse, install and share HUD layouts, crosshairs, themes and whole configs.
+- **Stellar Sync:** back up your settings, profiles, waypoints, wardrobe and statistics to your account and restore them on another PC.
 - **Stellar Studio:** a screenshot gallery with a large preview, copy to clipboard, open and delete. New screenshots get [Copy] and [Studio] buttons in chat.
 - **Stellar Chat:** timestamps, stacked repeats, mention alerts, clickable coordinates that make waypoints, and `:emoji:` shortcodes.
 - **Stellar Social:** friends, parties, direct messages and joining friends' servers (`/stellar friend`, `/stellar party`, `/stellar msg`).

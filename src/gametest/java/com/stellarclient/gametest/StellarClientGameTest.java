@@ -433,6 +433,28 @@ public class StellarClientGameTest implements FabricClientGameTest {
 					ctx.waitTicks(3);
 					ctx.takeScreenshot("stellar-20-party");
 					ctx.setScreen(() -> null);
+
+					// Stellar Workshop: browse the bots' crosshairs and install one.
+					ctx.setScreen(() -> new com.stellarclient.workshop.WorkshopScreen(null).kind(com.stellarclient.workshop.Workshop.Kind.CROSSHAIR));
+					waitFor(ctx, () -> com.stellarclient.workshop.Workshop.items.size() >= 3, "Workshop crosshairs");
+					ctx.waitTicks(3);
+					ctx.takeScreenshot("stellar-35-workshop");
+					ctx.runOnClient(mc -> com.stellarclient.workshop.Workshop.install(com.stellarclient.workshop.Workshop.items.stream()
+						.filter(i -> i.name().equals("Orion Dot")).findFirst().orElseThrow()));
+					waitFor(ctx, () -> Modules.CROSSHAIR.style.get().equals("Dot"), "the Workshop crosshair to install");
+
+					// Stellar Sync: back up, change something, restore it.
+					ctx.runOnClient(mc -> com.stellarclient.sync.StellarSync.push(false));
+					waitFor(ctx, () -> com.stellarclient.sync.StellarSync.cloudAt > 0, "the Stellar Sync backup");
+					ctx.runOnClient(mc -> {
+						Modules.CROSSHAIR.style.set("Box");
+						com.stellarclient.sync.StellarSync.restore();
+					});
+					waitFor(ctx, () -> Modules.CROSSHAIR.style.get().equals("Dot"), "Stellar Sync to restore the crosshair");
+					ctx.setScreen(() -> new com.stellarclient.sync.SyncScreen(null));
+					ctx.waitTicks(5);
+					ctx.takeScreenshot("stellar-36-sync");
+					ctx.setScreen(() -> null);
 				} finally {
 					bots.destroyForcibly();
 					ctx.runOnClient(mc -> {

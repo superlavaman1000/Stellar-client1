@@ -121,6 +121,11 @@ public final class StellarStats {
 		}
 	}
 
+	/** Reads the file again on next use (after Stellar Sync restores it). */
+	public static void reload() {
+		data = null;
+	}
+
 	public static void reset() {
 		data = new Data();
 		session = new StatBlock();

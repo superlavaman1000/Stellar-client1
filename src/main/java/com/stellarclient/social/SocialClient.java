@@ -316,6 +316,12 @@ public final class SocialClient {
 				Notifications.onPartyChat(line);
 			}
 			case "cosmetics" -> RemoteCosmetics.receive(msg.getAsJsonObject("players"));
+			case "sync_saved" -> com.stellarclient.sync.StellarSync.onSaved(msg.get("at").getAsLong());
+			case "sync_data" -> com.stellarclient.sync.StellarSync.onData(msg.get("data").isJsonNull() ? null : msg.get("data"), msg.get("at").getAsLong());
+			case "workshop_list" -> com.stellarclient.workshop.Workshop.onList(msg.getAsJsonArray("items"));
+			case "workshop_updated" -> com.stellarclient.workshop.Workshop.onUpdated(msg.getAsJsonObject("item"));
+			case "workshop_published" -> com.stellarclient.workshop.Workshop.onPublished(msg.getAsJsonObject("item"));
+			case "workshop_item" -> com.stellarclient.workshop.Workshop.onItem(msg.getAsJsonObject("item"));
 			case "ok", "error" -> {
 				lastReply = msg.get("message").getAsString();
 				lastReplyError = type.equals("error");

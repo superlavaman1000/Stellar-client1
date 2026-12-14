@@ -137,3 +137,63 @@ test('production mode asks Mojang and refuses unverified players', async () => {
     await server.close();
   }
 });
+
+test('stellar sync and the workshop', async () => {
+  const server = createServer({ dev: true, dataFile: null });
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    const a = await connect(port, A);
+    const b = await connect(port, B);
+
+    // Sync: a private backup per account.
+    a.send({ t: 'sync_pull' });
+    assert.strictEqual((await a.wait((m) => m.t === 'sync_data')).data, null);
+    a.send({ t: 'sync_push', data: { modules: { fps: { enabled: true } }, files: { 'waypoints.json': '{}' } } });
+    const saved = await a.wait((m) => m.t === 'sync_saved');
+    assert.ok(saved.at > 0);
+    a.send({ t: 'sync_pull' });
+    const pulled = await a.wait((m) => m.t === 'sync_data');
+    assert.deepStrictEqual(pulled.data.modules.fps, { enabled: true });
+    b.send({ t: 'sync_pull' });
+    assert.strictEqual((await b.wait((m) => m.t === 'sync_data')).data, null, "Bob can't see Alice's backup");
+    a.send({ t: 'sync_push', data: { big: 'x'.repeat(300 * 1024) } });
+    assert.match((await a.wait((m) => m.t === 'error')).message, /too big/);
+
+    // Workshop: publish, browse, like, download, delete.
+    a.send({ t: 'workshop_publish', kind: 'crosshair', name: '  Tiny dot\u0007 ', description: 'Just a dot', data: { crosshair: { settings: { style: 'Dot' } } } });
+    const published = (await a.wait((m) => m.t === 'workshop_published')).item;
+    assert.strictEqual(published.name, 'Tiny dot');
+    assert.strictEqual(published.mine, true);
+    a.send({ t: 'workshop_publish', kind: 'nope', name: 'x', data: {} });
+    assert.match((await a.wait((m) => m.t === 'error')).message, /Unknown/);
+
+    b.send({ t: 'workshop_list', kind: 'crosshair' });
+    const list = await b.wait((m) => m.t === 'workshop_list');
+    assert.strictEqual(list.items.length, 1);
+    assert.strictEqual(list.items[0].author.name, 'Alice');
+    assert.strictEqual(list.items[0].mine, false);
+    assert.strictEqual(list.items[0].data, undefined, 'lists leave the data out');
+
+    b.send({ t: 'workshop_like', id: published.id });
+    assert.strictEqual((await b.wait((m) => m.t === 'workshop_updated')).item.likes, 1);
+    b.send({ t: 'workshop_get', id: published.id });
+    const got = await b.wait((m) => m.t === 'workshop_item');
+    assert.deepStrictEqual(got.item.data, { crosshair: { settings: { style: 'Dot' } } });
+    assert.strictEqual(got.item.downloads, 1);
+
+    b.send({ t: 'workshop_list', query: 'alice' });
+    assert.strictEqual((await b.wait((m) => m.t === 'workshop_list')).items.length, 1);
+
+    b.send({ t: 'workshop_delete', id: published.id });
+    assert.match((await b.wait((m) => m.t === 'error')).message, /own/);
+    a.send({ t: 'workshop_delete', id: published.id });
+    await a.wait((m) => m.t === 'ok');
+    a.send({ t: 'workshop_list' });
+    assert.strictEqual((await a.wait((m) => m.t === 'workshop_list')).items.length, 0);
+
+    a.ws.close();
+    b.ws.close();
+  } finally {
+    await server.close();
+  }
+});

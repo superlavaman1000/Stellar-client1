@@ -592,9 +592,13 @@ An automatic troubleshooting system. When Minecraft crashes, Stellar explains th
 
 ### ☁️ Stellar Sync
 
+> ✅ Backs up module settings, HUD layout, profiles, waypoints, wardrobe and statistics to your Stellar Social account, automatically or on demand, and restores them anywhere.
+
 Optional cloud synchronization for settings, profiles, HUD layouts, keybinds, cosmetics, favorite servers, resource pack lists and waypoints.
 
 ### 🎨 Stellar Workshop
+
+> ✅ First version: share and install HUD layouts, crosshairs, themes and whole configs, with likes, downloads, search and sorting. Installed items can only change the settings of their own kind.
 
 A community marketplace for free, shareable configurations: HUD presets, crosshairs, themes, modpacks, PvP configurations, sound packs, resource packs, replay presets and creator profiles.
 
@@ -704,7 +708,7 @@ Minecraft's commercial usage rules must be reviewed before launching a store.
 | ✅ 0.9 Beta | Performance testing, installer and automatic updates |
 | 1.0 Release | Official public launch |
 | 1.1 | Additional Minecraft versions |
-| 1.2 | Stellar Studio |
-| 1.3 | Stellar Practice |
-| 1.4 | Stellar Workshop |
-| 1.5 | Cloud synchronization and advanced statistics |
+| 1.2 | Stellar Studio (screenshot manager ✅, recording and replay to do) |
+| ✅ 1.3 | Stellar Practice |
+| ✅ 1.4 | Stellar Workshop |
+| ✅ 1.5 | Cloud synchronization and advanced statistics |

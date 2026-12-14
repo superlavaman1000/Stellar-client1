@@ -37,6 +37,12 @@ async function main() {
     if (msg.t === 'welcome') {
       send({ t: 'presence', server: 'play.stellarpvp.net' });
       send({ t: 'cosmetics_set', equipped: { cape: 'SUPERNOVA_CAPE', head: 'SOLAR_CROWN' } });
+      // A few Workshop items to browse.
+      const cross = (style, size, gap, color) => ({ modules: { crosshair: { settings: { style, size, gap, color } } } });
+      send({ t: 'workshop_publish', kind: 'crosshair', name: 'Orion Dot', description: 'A tiny cyan dot for clean aim.', data: cross('Dot', 4, 0, '#FF22D3EE') });
+      send({ t: 'workshop_publish', kind: 'crosshair', name: 'Bedwars Cross', description: 'Thin cross with a wide gap.', data: cross('Cross', 9, 4, '#FFFFFFFF') });
+      send({ t: 'workshop_publish', kind: 'theme', name: 'Solar Flare', description: 'Warm gold and orange menus.', data: { modules: { stellar_settings: { settings: { theme: 'Solar' } } } } });
+      send({ t: 'workshop_publish', kind: 'hud', name: 'Orion PvP HUD', description: 'FPS, CPS, armor and reach in the corners.', data: { modules: { fps: { enabled: true, x: 4, y: 4 } } } });
     }
     if (msg.t === 'state') {
       for (const p of msg.incoming) send({ t: 'friend_accept', uuid: p.uuid });
@@ -61,6 +67,7 @@ async function main() {
   const asked = new Set();
   bot(BOTS.nova, (msg, send) => {
     if (msg.t === 'welcome') {
+      send({ t: 'workshop_publish', kind: 'crosshair', name: 'Circle Pro', description: 'Circle with a center dot.', data: { modules: { crosshair: { settings: { style: 'Circle', size: 7, center_dot: true } } } } });
       setInterval(() => {
         for (const [uuid, u] of Object.entries(server.store.users)) {
           if (uuid.startsWith('aaaaaaaa') || asked.has(uuid)) continue;
