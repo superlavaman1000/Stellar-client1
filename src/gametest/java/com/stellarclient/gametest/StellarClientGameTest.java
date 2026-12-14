@@ -361,6 +361,16 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.getInput().setCursorPos((inv[0] + 8 + 36 + 8) * inv[2], (inv[1] + 150) * inv[2]);
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-40-enchant-descriptions");
+			// Inventory search: Ctrl+F, then type; non-matching items dim.
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_F, 0, 64)));
+			ctx.getInput().typeChars("sharp");
+			ctx.waitTicks(3);
+			if (ctx.computeOnClient(mc -> !com.stellarclient.inventory.InventorySearch.filtering(mc.gui.screen())
+				|| !com.stellarclient.inventory.InventorySearch.matches(mc.player.getInventory().getItem(2))
+				|| com.stellarclient.inventory.InventorySearch.matches(mc.player.getInventory().getItem(1)))) {
+				throw new AssertionError("Inventory search didn't filter by enchantment");
+			}
+			ctx.takeScreenshot("stellar-42-inventory-search");
 			ctx.setScreen(() -> null);
 			if (!ctx.computeOnClient(mc -> mc.player.getInventory().getItem(3).getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level),
 				mc.player, net.minecraft.world.item.TooltipFlag.NORMAL).stream().anyMatch(c -> c.getString().contains("Melee attacks deal more damage")))) {

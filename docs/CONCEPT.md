@@ -340,7 +340,7 @@ A one-click optimization feature that detects hardware, recommends settings and 
 - Advanced tooltips
 - Favorite item protection
 - ✅ Item drop confirmation
-- Inventory search
+- ✅ Inventory search
 - Recipe lookup
 - ✅ Item information
 - Better creative inventory

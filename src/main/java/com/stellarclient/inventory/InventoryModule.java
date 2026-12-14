@@ -11,10 +11,11 @@ public class InventoryModule extends Module {
 	public final BooleanSetting enchantDescriptions = add(new BooleanSetting("enchant_descriptions", "Enchantment descriptions (books, or hold Shift)", true));
 	public final BooleanSetting potionDescriptions = add(new BooleanSetting("potion_descriptions", "Potion effect descriptions", true));
 	public final BooleanSetting itemInfo = add(new BooleanSetting("item_info", "Item info: id, stack size and food values", false));
+	public final BooleanSetting search = add(new BooleanSetting("search", "Inventory search (Ctrl+F in any container)", true));
 	public final BooleanSetting dropProtection = add(new BooleanSetting("drop_protection", "Confirm before dropping valuable items", true));
 
 	public InventoryModule() {
 		super("inventory_tools", "Inventory Tools",
-			"Durability percentages, shulker box previews in tooltips, and a second press to drop enchanted or rare items.", Category.INVENTORY, true);
+			"Search (Ctrl+F in any container), durability percentages, shulker previews, enchantment and potion descriptions, and a second press to drop rare items.", Category.INVENTORY, true);
 	}
 }
