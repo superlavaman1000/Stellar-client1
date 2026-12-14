@@ -201,7 +201,7 @@ One of Stellar's biggest selling points.
 - ✅ Kill sounds
 - ✅ Kill effects
 - ✅ Combo counter
-- Damage indicators where supported
+- ✅ Damage indicators where supported
 - Shield durability display
 - ✅ Armor durability warnings
 - ✅ Attack cooldown display

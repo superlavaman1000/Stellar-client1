@@ -405,6 +405,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				Modules.HIT_COLOR.setEnabled(true);
 				Modules.KILL_EFFECTS.setEnabled(true);
 				Modules.HIT_EFFECTS.setEnabled(true);
+				Modules.DAMAGE_INDICATORS.setEnabled(true);
 				Modules.HIT_EFFECTS.particles.set("Sparks");
 				mc.player.setXRot(10);
 			});
@@ -417,6 +418,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-27-hit-color-kill-effect");
+			if (ctx.computeOnClient(mc -> Modules.DAMAGE_INDICATORS.showing()) == 0) throw new AssertionError("No damage indicator for the pig");
 			world.getServer().runCommand("kill @e[type=pig]");
 			// Stellar Practice: the menu, then a Normal bot with the Sword kit in the Forest arena.
 			ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null));
