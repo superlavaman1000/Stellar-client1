@@ -325,8 +325,8 @@ A one-click optimization feature that detects hardware, recommends settings and 
 - Raw mouse input options
 - Individual sensitivity profiles
 - ✅ Zoom sensitivity
-- Keybind search
-- Keybind conflict detection
+- ✅ Keybind search
+- ✅ Keybind conflict detection
 - Double-tap prevention
 - Controller support
 

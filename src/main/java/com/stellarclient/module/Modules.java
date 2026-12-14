@@ -30,6 +30,7 @@ public final class Modules {
 	public static final ToggleKeyModule TOGGLE_SNEAK = new ToggleKeyModule("toggle_sneak", "Toggle Sneak",
 		"Tap sneak once to keep sneaking; tap again to stop.", o -> o.keyShift);
 
+	public static final com.stellarclient.movement.KeybindsModule KEYBINDS = new com.stellarclient.movement.KeybindsModule();
 	public static final CosmeticsModule COSMETICS = new CosmeticsModule();
 	public static final SocialModule SOCIAL = new SocialModule();
 	public static final BoostModule BOOST = new BoostModule();
@@ -67,6 +68,7 @@ public final class Modules {
 		ALL.addAll(StellarHud.MODULES);
 		ALL.add(TOGGLE_SPRINT);
 		ALL.add(TOGGLE_SNEAK);
+		ALL.add(KEYBINDS);
 		ALL.add(INVENTORY);
 		ALL.add(DEATH_WAYPOINTS);
 		ALL.add(COSMETICS);

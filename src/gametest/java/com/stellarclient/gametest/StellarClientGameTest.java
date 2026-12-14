@@ -265,6 +265,20 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				Modules.byId("waypoints").setEnabled(false);
 			});
 
+			// Keybinds: search, and conflicts are found.
+			ctx.runOnClient(mc -> mc.options.keyDrop.setKey(mc.options.keySwapOffhand.getDefaultKey()));
+			if (ctx.computeOnClient(mc -> com.stellarclient.movement.KeybindsScreen.conflicts(mc.options.keyMappings, mc.options.keyDrop).isEmpty())) {
+				throw new AssertionError("Keybind conflict not found");
+			}
+			ctx.setScreen(() -> new com.stellarclient.movement.KeybindsScreen(null).query("o"));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-41-keybinds");
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> {
+				mc.options.keyDrop.setKey(mc.options.keyDrop.getDefaultKey());
+				net.minecraft.client.KeyMapping.resetMapping();
+			});
+
 			// Potion alerts warn before an effect runs out.
 			world.getServer().runCommand("effect give @a minecraft:speed 6 1");
 			waitFor(ctx, () -> com.stellarclient.social.Notifications.showing("Speed II is ending"), "a potion alert");
