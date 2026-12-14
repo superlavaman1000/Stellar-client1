@@ -142,6 +142,22 @@ public class StudioScreen extends Screen {
 		g.text(font, Ui.ellipsize(font, selected.getName(), w), x, ty, Theme.TEXT, false);
 		String meta = DATE.format(new Date(selected.lastModified())) + "  ·  " + Math.max(1, selected.length() / 1024) + " KB";
 		g.text(font, Ui.ellipsize(font, meta, w), x, ty + 11, Theme.TEXT_FAINT, false);
+		ShotLocations.Location loc = ShotLocations.get(selected.getName());
+		if (loc != null) {
+			boolean hidden = com.stellarclient.module.Modules.STREAMER.hidesCoords();
+			String where = "⚑ " + (hidden ? "Hidden" : loc.x() + ", " + loc.y() + ", " + loc.z()) + "  ·  " + loc.dimensionName();
+			boolean canMark = !hidden && ShotLocations.here(loc);
+			boolean hover = canMark && Ui.inside(mx, my, x, ty + 21, Math.min(w, font.width(where)), 10);
+			String text = canMark ? where + (hover ? "  · add waypoint" : "") : where;
+			g.text(font, Ui.ellipsize(font, text, w), x, ty + 22, hover ? Theme.CYAN : Theme.TEXT_DIM, false);
+			if (canMark) {
+				hits.add(new Hit(x, ty + 21, Math.min(w, font.width(where)), 10, () -> {
+					com.stellarclient.waypoints.Waypoints.add(minecraft, "Screenshot", loc.x(), loc.y(), loc.z());
+					status = "Waypoint added";
+					statusAt = System.currentTimeMillis();
+				}));
+			}
+		}
 
 		int by = y + h - 18;
 		int bw = (w - 12) / 4;
@@ -179,6 +195,7 @@ public class StudioScreen extends Screen {
 			Notifications.toast("Stellar Studio", "Couldn't delete " + gone.getName() + ".", Theme.BAD);
 			return;
 		}
+		ShotLocations.forget(gone.getName());
 		thumbs.forget(gone);
 		large.forget(gone);
 		files = Screenshots.list();

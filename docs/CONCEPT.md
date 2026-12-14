@@ -355,7 +355,7 @@ A one-click optimization feature that detects hardware, recommends settings and 
 - World bookmarks
 - Light level display
 - Chunk border toggle
-- Screenshot location saving
+- ✅ Screenshot location saving
 - World backup manager
 
 Some of these should automatically disable on servers that prohibit them.

@@ -66,6 +66,7 @@ public final class StudioCommands {
 		String name = t.getArgs()[0] instanceof Component c ? c.getString() : String.valueOf(t.getArgs()[0]);
 		File file = Screenshots.byName(name);
 		if (file == null) return message;
+		ShotLocations.record(file.getName());
 		if (studio.autoCopy.get()) copyAsync(file, true);
 		if (!studio.chatButtons.get()) return message;
 		MutableComponent out = message.copy();
