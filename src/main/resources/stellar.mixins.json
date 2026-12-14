@@ -3,7 +3,14 @@
 	"package": "com.stellarclient.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ClientPacketListenerMixin"
+		"CameraMixin",
+		"ClientPacketListenerMixin",
+		"FirstPersonHandsMixin",
+		"HudMixin",
+		"LightmapMixin",
+		"LivingEntityMixin",
+		"MouseHandlerMixin",
+		"ScreenEffectRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

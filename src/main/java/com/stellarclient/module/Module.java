@@ -75,6 +75,11 @@ public abstract class Module {
 	protected void onDisable() {
 	}
 
+	/** False for always-on modules such as Stellar Settings: the menu shows no on/off switch. */
+	public boolean hasToggle() {
+		return true;
+	}
+
 	/** Called every client tick, whether or not the module is enabled. */
 	public void tick(Minecraft mc) {
 	}

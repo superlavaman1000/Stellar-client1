@@ -42,6 +42,7 @@ public class StellarClient implements ClientModInitializer {
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 		OPEN_MENU = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.menu", InputConstants.KEY_RSHIFT, category));
+		Modules.ZOOM.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.zoom", InputConstants.KEY_C, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (OPEN_MENU.consumeClick()) {

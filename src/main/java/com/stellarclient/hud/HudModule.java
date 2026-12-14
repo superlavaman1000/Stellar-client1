@@ -29,7 +29,8 @@ public abstract class HudModule extends Module {
 	public final BooleanSetting background = add(new BooleanSetting("background", "Background", true));
 	public final NumberSetting backgroundOpacity = add(new NumberSetting("background_opacity", "Background opacity", 60, 0, 100, 5, "%"));
 	public final ColorSetting textColor = add(new ColorSetting("text_color", "Text color", Theme.TEXT));
-	public final ColorSetting accentColor = add(new ColorSetting("accent_color", "Accent color", Theme.LAVENDER));
+	private static final int DEFAULT_ACCENT = 0xFFA78BFA;
+	public final ColorSetting accentColor = add(new ColorSetting("accent_color", "Accent color", DEFAULT_ACCENT));
 
 	protected HudModule(String id, String name, String description, int x, int y, boolean right, boolean bottom) {
 		this(id, name, description, Category.HUD, true, x, y, right, bottom);
@@ -174,6 +175,8 @@ public abstract class HudModule extends Module {
 	}
 
 	public int accent() {
+		// An accent left at its default follows the selected theme.
+		if (accentColor.get() == DEFAULT_ACCENT && com.stellarclient.module.Modules.SETTINGS.themeHud.get()) return Theme.LAVENDER;
 		return accentColor.get();
 	}
 

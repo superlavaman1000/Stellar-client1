@@ -128,6 +128,32 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("stellar-9-editor-all");
 			ctx.setScreen(() -> null);
 
+			// 0.4: themes, fullbright, zoom, item view.
+			ctx.runOnClient(mc -> Modules.SETTINGS.theme.set("Supernova"));
+			ctx.setScreen(() -> new StellarMenuScreen(null));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-10-theme-supernova");
+			ctx.runOnClient(mc -> Modules.SETTINGS.theme.set("Nebula"));
+			ctx.setScreen(() -> null);
+
+			world.getServer().runCommand("time set midnight");
+			ctx.runOnClient(mc -> Modules.FULLBRIGHT.setEnabled(true));
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("stellar-11-fullbright");
+			ctx.runOnClient(mc -> Modules.FULLBRIGHT.setEnabled(false));
+			world.getServer().runCommand("time set noon");
+
+			ctx.runOnClient(mc -> {
+				Modules.ITEM_VIEW.setEnabled(true);
+				Modules.ITEM_VIEW.size.set(0.6);
+				Modules.ITEM_VIEW.x.set(0.2);
+			});
+			ctx.getInput().holdKey(InputConstants.KEY_C);
+			ctx.waitTicks(15);
+			ctx.takeScreenshot("stellar-12-zoom-itemview");
+			ctx.getInput().releaseKey(InputConstants.KEY_C);
+			ctx.runOnClient(mc -> Modules.ITEM_VIEW.resetToDefaults());
+
 			// Leave the saved config as it was.
 			ctx.runOnClient(mc -> {
 				Modules.CROSSHAIR.enabled = false;

@@ -88,7 +88,7 @@ public class StellarMenuScreen extends Screen {
 	}
 
 	private int panelY() {
-		float t = Math.min(1f, (System.currentTimeMillis() - openedAt) / 180f);
+		float t = Modules.SETTINGS.animations.get() ? Math.min(1f, (System.currentTimeMillis() - openedAt) / 180f) : 1f;
 		float ease = 1 - (1 - t) * (1 - t) * (1 - t);
 		return (height - panelH()) / 2 + Math.round((1 - ease) * 10);
 	}
@@ -99,6 +99,7 @@ public class StellarMenuScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 		hits.clear();
+		if (Modules.SETTINGS.starfield.get()) Starfield.draw(g, width, height, 0.9f);
 
 		int px = panelX();
 		int py = panelY();
@@ -106,7 +107,7 @@ public class StellarMenuScreen extends Screen {
 		int ph = panelH();
 
 		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
-		g.fillGradient(px + 3, py, px + pw - 3, py + 1, 0x668B5CF6, 0x6638BDF8);
+		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
 		g.fill(px + SIDEBAR, py + 8, px + SIDEBAR + 1, py + ph - 8, 0x14FFFFFF);
 
 		drawSidebar(g, mouseX, mouseY, px, py, ph);
@@ -152,7 +153,7 @@ public class StellarMenuScreen extends Screen {
 		int by = py + ph - 26;
 		int bw = SIDEBAR - 16;
 		boolean hover = Ui.inside(mx, my, bx, by, bw, 18);
-		Theme.rounded(g, bx, by, bw, 18, 2, hover ? 0xFF9D74F8 : Theme.PRIMARY);
+		Theme.rounded(g, bx, by, bw, 18, 2, hover ? Theme.PRIMARY_HOVER : Theme.PRIMARY);
 		g.centeredText(font, "Edit HUD", bx + bw / 2, by + 5, Theme.TEXT);
 		hits.add(new Hit(bx, by, bw, 18, () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))));
 	}
@@ -163,7 +164,7 @@ public class StellarMenuScreen extends Screen {
 		boolean selected = section.equals(id) && settingsFor == null;
 		boolean hover = Ui.inside(mx, my, x, y, w, 16);
 		if (selected) {
-			Theme.rounded(g, x, y, w, 16, 2, 0x3D8B5CF6);
+			Theme.rounded(g, x, y, w, 16, 2, Theme.withAlpha(Theme.PRIMARY, 0x3D));
 			g.fill(x, y + 3, x + 2, y + 13, Theme.LAVENDER);
 		} else if (hover) {
 			Theme.rounded(g, x, y, w, 16, 2, 0x12FFFFFF);
@@ -207,7 +208,7 @@ public class StellarMenuScreen extends Screen {
 		int sx = cx + cw - sw;
 		int sy = py + 9;
 		Theme.rounded(g, sx, sy, sw, 16, 2, 0x80000000);
-		g.outline(sx, sy, sw, 16, query.isEmpty() ? 0x1FFFFFFF : 0x808B5CF6);
+		g.outline(sx, sy, sw, 16, query.isEmpty() ? 0x1FFFFFFF : Theme.withAlpha(Theme.PRIMARY, 0x80));
 		boolean caret = (System.currentTimeMillis() / 500) % 2 == 0;
 		if (query.isEmpty()) {
 			g.text(font, "Search modules…", sx + 6, sy + 4, Theme.TEXT_FAINT, false);
@@ -266,15 +267,22 @@ public class StellarMenuScreen extends Screen {
 
 		// Toggle (bottom left) and settings gear (bottom right).
 		int ty = y + CARD_H - 15;
-		Ui.toggle(g, x + 8, ty, m.enabled);
-		g.text(font, m.enabled ? "On" : "Off", x + 32, ty + 1, m.enabled ? Theme.LAVENDER : Theme.TEXT_FAINT, false);
+		if (m.hasToggle()) {
+			Ui.toggle(g, x + 8, ty, m.enabled);
+			g.text(font, m.enabled ? "On" : "Off", x + 32, ty + 1, m.enabled ? Theme.LAVENDER : Theme.TEXT_FAINT, false);
+		} else {
+			g.text(font, "Open ›", x + 8, ty + 1, Theme.LAVENDER, false);
+		}
 		int gearX = x + w - 16;
 		boolean gearHover = visibleArea && Ui.inside(mx, my, gearX - 3, ty - 3, 15, 15);
 		g.text(font, "⚙", gearX, ty + 1, gearHover ? Theme.TEXT : Theme.TEXT_DIM, false);
 
 		if (!visibleArea) return;
 		// Order matters: later hits win, so the star and gear sit on top of the card.
-		hits.add(new Hit(Math.max(x, 0), Math.max(y, clipTop), w, Math.min(y + CARD_H, clipTop + clipH) - Math.max(y, clipTop), m::toggle));
+		hits.add(new Hit(Math.max(x, 0), Math.max(y, clipTop), w, Math.min(y + CARD_H, clipTop + clipH) - Math.max(y, clipTop), m.hasToggle() ? m::toggle : () -> {
+			settingsFor = m;
+			scroll = 0;
+		}));
 		hits.add(new Hit(starX - 2, starY - 2, 13, 13, () -> m.favorite = !m.favorite));
 		hits.add(new Hit(gearX - 3, ty - 3, 15, 15, () -> {
 			settingsFor = m;
@@ -303,7 +311,7 @@ public class StellarMenuScreen extends Screen {
 		int controlRight = cx + cw;
 
 		int previewH = m.previewHeight();
-		int contentH = (previewH > 0 ? previewH + 6 : 0) + ROW_H * (2 + m.settings().size());
+		int contentH = (previewH > 0 ? previewH + 6 : 0) + ROW_H * ((m.hasToggle() ? 2 : 1) + m.settings().size());
 		maxScroll = Math.max(0, contentH - areaH);
 		scroll = Math.max(0, Math.min(maxScroll, scroll));
 
@@ -317,17 +325,19 @@ public class StellarMenuScreen extends Screen {
 		}
 
 		// Enabled row.
-		drawRowLabel(g, cx, y, "Enabled");
-		Ui.toggle(g, controlRight - Ui.TOGGLE_W, y + 5, m.enabled);
-		addRowHit(cx, y, cw, ROW_H, areaTop, areaBottom, m::toggle);
-		y += ROW_H;
+		if (m.hasToggle()) {
+			drawRowLabel(g, cx, y, "Enabled");
+			Ui.toggle(g, controlRight - Ui.TOGGLE_W, y + 5, m.enabled);
+			addRowHit(cx, y, cw, ROW_H, areaTop, areaBottom, m::toggle);
+			y += ROW_H;
+		}
 
 		// Keybind row: click, then press a key (Backspace clears, Esc cancels).
 		drawRowLabel(g, cx, y, "Keybind");
 		String keyText = binding ? "Press a key…" : m.keybind == Module.NO_KEY ? "None" : keyName(m.keybind);
 		int kw = Math.max(50, font.width(keyText) + 12);
 		int kx = controlRight - kw;
-		Theme.rounded(g, kx, y + 3, kw, 14, 2, binding ? 0x668B5CF6 : 0x1AFFFFFF);
+		Theme.rounded(g, kx, y + 3, kw, 14, 2, binding ? Theme.withAlpha(Theme.PRIMARY, 0x66) : 0x1AFFFFFF);
 		g.centeredText(font, keyText, kx + kw / 2, y + 6, binding ? Theme.TEXT : Theme.TEXT_DIM);
 		addRowHit(kx, y + 3, kw, 14, areaTop, areaBottom, () -> binding = !binding);
 		y += ROW_H;
@@ -398,7 +408,7 @@ public class StellarMenuScreen extends Screen {
 			int ew = font.width("Edit position") + 16;
 			int ex = controlRight - ew;
 			boolean editHover = Ui.inside(mx, my, ex, by, ew, 18);
-			Theme.rounded(g, ex, by, ew, 18, 2, editHover ? 0xFF9D74F8 : Theme.PRIMARY);
+			Theme.rounded(g, ex, by, ew, 18, 2, editHover ? Theme.PRIMARY_HOVER : Theme.PRIMARY);
 			g.centeredText(font, "Edit position", ex + ew / 2, by + 5, Theme.TEXT);
 			hits.add(new Hit(ex, by, ew, 18, () -> minecraft.gui.setScreen(new HudEditorScreen(this, hud))));
 		}

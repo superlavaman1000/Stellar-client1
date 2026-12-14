@@ -13,7 +13,9 @@ public enum Category {
 	MULTIPLAYER("Multiplayer"),
 	COSMETICS("Cosmetics"),
 	ACCESSIBILITY("Accessibility"),
-	RECORDING("Recording");
+	RECORDING("Recording"),
+	PROFILES("Profiles"),
+	SETTINGS("Settings");
 
 	private final String displayName;
 

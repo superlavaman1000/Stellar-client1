@@ -4,10 +4,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Stellar Client brand colors (ARGB) and shared drawing helpers. */
 public final class Theme {
-	public static final int PRIMARY = 0xFF8B5CF6;   // Cosmic purple
-	public static final int SECONDARY = 0xFF38BDF8; // Electric blue
-	public static final int CYAN = 0xFF22D3EE;      // Stellar cyan
-	public static final int LAVENDER = 0xFFA78BFA;  // Light purple, readable on dark panels
+	// Theme colors: changed by apply() when the player picks another theme in Stellar Settings.
+	public static int PRIMARY = 0xFF8B5CF6;   // Cosmic purple
+	public static int PRIMARY_HOVER = 0xFF9D74F8;
+	public static int SECONDARY = 0xFF38BDF8; // Electric blue
+	public static int CYAN = 0xFF22D3EE;      // Stellar cyan
+	public static int LAVENDER = 0xFFA78BFA;  // Light purple, readable on dark panels
 	public static final int BACKGROUND = 0xFF09090F; // Midnight black
 	public static final int PANEL = 0xFF161624;     // Deep space
 	public static final int TEXT = 0xFFFFFFFF;      // Pure white
@@ -44,6 +46,26 @@ public final class Theme {
 	}
 
 	/** Same color with a new alpha (0..255). */
+	/** Switches the menu and editor colors to a theme. */
+	public static void apply(StellarTheme theme) {
+		PRIMARY = theme.primary;
+		SECONDARY = theme.secondary;
+		LAVENDER = theme.accent;
+		CYAN = theme.guide;
+		PRIMARY_HOVER = mix(theme.primary, 0xFFFFFFFF, 0.15f);
+	}
+
+	/** Blends two ARGB colors; t = 0 gives a, t = 1 gives b. */
+	public static int mix(int a, int b, float t) {
+		int r = 0;
+		for (int shift = 0; shift <= 24; shift += 8) {
+			int ca = (a >>> shift) & 0xFF;
+			int cb = (b >>> shift) & 0xFF;
+			r |= Math.round(ca + (cb - ca) * t) << shift;
+		}
+		return r;
+	}
+
 	public static int withAlpha(int color, int alpha) {
 		return (Math.max(0, Math.min(255, alpha)) << 24) | (color & 0xFFFFFF);
 	}
