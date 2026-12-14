@@ -226,7 +226,12 @@ h2 { font-size: 16px; margin: 0 0 14px; color: var(--white); font-weight: 600; }
     radial-gradient(ellipse 60% 100% at 0% 100%, rgba(56, 189, 248, 0.18), transparent 60%),
     var(--panel);
 }
-.hero-logo { width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 20px 60px -20px rgba(139, 92, 246, 0.8); flex: none; }
+.hero-logo {
+  width: 136px;
+  height: 136px;
+  flex: none;
+  filter: drop-shadow(0 12px 32px rgba(99, 102, 241, 0.55)) drop-shadow(0 0 18px rgba(34, 211, 238, 0.25));
+}
 .hero h1 { font-size: 40px; }
 .hero .tagline {
   font-size: 18px;
@@ -436,6 +441,13 @@ h2 { font-size: 16px; margin: 0 0 14px; color: var(--white); font-weight: 600; }
 }
 .inline-icon { width: 12px; height: 12px; vertical-align: -1px; }
 img.tile { object-fit: cover; }
+img.tile-logo {
+  object-fit: contain;
+  padding: 6px;
+  background: radial-gradient(circle at 50% 40%, rgba(99, 102, 241, 0.28), rgba(9, 9, 15, 0.9));
+  border: 1px solid var(--border);
+}
+img.mod-icon.tile-logo { padding: 3px; }
 
 /* ---------- Forms ---------- */
 

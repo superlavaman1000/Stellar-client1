@@ -65,7 +65,7 @@ function initials(name) {
 
 function tileHtml(inst, large = false) {
   const cls = `tile${large ? ' tile-lg' : ''}`;
-  if (inst.stellar) return `<img class="${cls}" src="logo.png" alt="">`;
+  if (inst.stellar) return `<img class="${cls} tile-logo" src="logo.png" alt="">`;
   const icon = inst.modpack?.icon;
   if (icon && /^https:\/\//.test(icon)) return `<img class="${cls}" src="${esc(icon)}" alt="">`;
   return `<div class="${cls}" style="${tileStyle(inst.name)}">${initials(inst.name)}</div>`;
@@ -272,7 +272,7 @@ function modsSectionHtml(inst) {
       .map((m) => {
         const isStellar = inst.stellar && m.filename === 'stellar-client.jar';
         let icon = '<div class="mod-icon mod-icon-blank"></div>';
-        if (isStellar) icon = '<img class="mod-icon" src="logo.png" alt="">';
+        if (isStellar) icon = '<img class="mod-icon tile-logo" src="logo.png" alt="">';
         else if (m.icon && /^https:\/\//.test(m.icon)) icon = `<img class="mod-icon" src="${esc(m.icon)}" alt="">`;
         return `
         <div class="mod-row">
