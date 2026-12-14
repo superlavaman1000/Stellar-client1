@@ -330,6 +330,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				+ "{slot:1,item:{id:\"golden_apple\",count:12}},{slot:4,item:{id:\"ender_pearl\",count:16}},{slot:13,item:{id:\"totem_of_undying\",count:1}},"
 				+ "{slot:26,item:{id:\"cooked_beef\",count:48}}]]");
 			world.getServer().runCommand("item replace entity @a hotbar.1 with diamond_sword[damage=1200]");
+			world.getServer().runCommand("item replace entity @a hotbar.2 with enchanted_book[stored_enchantments={\"minecraft:sharpness\":5,\"minecraft:mending\":1,\"minecraft:unbreaking\":3}]");
+			world.getServer().runCommand("item replace entity @a hotbar.3 with potion[potion_contents={potion:\"minecraft:strong_strength\"}]");
 			ctx.waitTicks(5);
 			ctx.runOnClient(mc -> {
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -342,7 +344,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.getInput().setCursorPos((inv[0] + 16) * inv[2], (inv[1] + 150) * inv[2]);
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-26-shulker-preview");
+			ctx.getInput().setCursorPos((inv[0] + 8 + 36 + 8) * inv[2], (inv[1] + 150) * inv[2]);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-40-enchant-descriptions");
 			ctx.setScreen(() -> null);
+			if (!ctx.computeOnClient(mc -> mc.player.getInventory().getItem(3).getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level),
+				mc.player, net.minecraft.world.item.TooltipFlag.NORMAL).stream().anyMatch(c -> c.getString().contains("Melee attacks deal more damage")))) {
+				throw new AssertionError("No effect description in the potion tooltip");
+			}
 			if (!ctx.computeOnClient(mc -> mc.player.getInventory().getItem(1).getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level),
 				mc.player, net.minecraft.world.item.TooltipFlag.NORMAL).stream().anyMatch(c -> c.getString().startsWith("Durability: 23%")))) {
 				throw new AssertionError("No durability line in the sword tooltip");

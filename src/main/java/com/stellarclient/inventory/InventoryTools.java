@@ -5,7 +5,19 @@ import com.stellarclient.social.Notifications;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -48,7 +60,54 @@ public final class InventoryTools {
 					.append(Component.literal(pct + "%").withStyle(color))
 					.append(Component.literal(" (" + left + "/" + max + ")").withStyle(ChatFormatting.DARK_GRAY)));
 			}
+			if (m.enchantDescriptions.get()) enchantments(stack, lines);
+			if (m.potionDescriptions.get()) potions(stack, lines);
+			if (m.itemInfo.get()) itemInfo(stack, lines);
 		});
+	}
+
+	private static void enchantments(ItemStack stack, List<Component> lines) {
+		ItemEnchantments stored = stack.get(DataComponents.STORED_ENCHANTMENTS);
+		boolean book = stored != null && !stored.isEmpty();
+		ItemEnchantments enchants = book ? stored : stack.get(DataComponents.ENCHANTMENTS);
+		if (enchants == null || enchants.isEmpty()) return;
+		List<Component> found = new ArrayList<>();
+		for (Holder<Enchantment> holder : enchants.keySet()) {
+			String text = Descriptions.enchantment(holder.getRegisteredName());
+			if (text != null) {
+				found.add(Component.literal(" ").append(holder.value().description().copy().withStyle(ChatFormatting.DARK_AQUA))
+					.append(Component.literal(": " + text).withStyle(ChatFormatting.DARK_GRAY)));
+			}
+		}
+		if (found.isEmpty()) return;
+		if (book || Minecraft.getInstance().hasShiftDown()) {
+			lines.addAll(found);
+		} else {
+			lines.add(Component.literal("Hold Shift for enchantment details").withStyle(ChatFormatting.DARK_GRAY));
+		}
+	}
+
+	private static void potions(ItemStack stack, List<Component> lines) {
+		PotionContents potion = stack.get(DataComponents.POTION_CONTENTS);
+		if (potion == null) return;
+		Set<String> seen = new HashSet<>();
+		for (MobEffectInstance effect : potion.getAllEffects()) {
+			String id = effect.getEffect().getRegisteredName();
+			String text = Descriptions.effect(id);
+			if (text != null && seen.add(id)) {
+				lines.add(Component.literal(" " + effect.getEffect().value().getDisplayName().getString() + ": " + text).withStyle(ChatFormatting.DARK_GRAY));
+			}
+		}
+	}
+
+	private static void itemInfo(ItemStack stack, List<Component> lines) {
+		FoodProperties food = stack.get(DataComponents.FOOD);
+		if (food != null) {
+			lines.add(Component.literal("Food: ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(food.nutrition() + " hunger").withStyle(ChatFormatting.GOLD))
+				.append(Component.literal(", " + String.format(java.util.Locale.ROOT, "%.1f", food.saturation()) + " saturation").withStyle(ChatFormatting.YELLOW)));
+		}
+		lines.add(Component.literal(BuiltInRegistries.ITEM.getKey(stack.getItem()) + " · stacks to " + stack.getMaxStackSize()).withStyle(ChatFormatting.DARK_GRAY));
 	}
 
 	/** A picture of the box's contents, when the stack is a shulker box with something inside. */

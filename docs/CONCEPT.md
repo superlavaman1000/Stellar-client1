@@ -335,14 +335,14 @@ A one-click optimization feature that detects hardware, recommends settings and 
 - ✅ Shulker box previews
 - Storage previews
 - ✅ Item durability percentages
-- Enchantment descriptions
-- Potion descriptions
+- ✅ Enchantment descriptions
+- ✅ Potion descriptions
 - Advanced tooltips
 - Favorite item protection
 - ✅ Item drop confirmation
 - Inventory search
 - Recipe lookup
-- Item information
+- ✅ Item information
 - Better creative inventory
 
 ### World
