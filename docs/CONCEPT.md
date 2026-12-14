@@ -353,7 +353,7 @@ A one-click optimization feature that detects hardware, recommends settings and 
 - ✅ Nether coordinate conversion
 - ✅ Biome information
 - World bookmarks
-- Light level display
+- ✅ Light level display
 - Chunk border toggle
 - ✅ Screenshot location saving
 - World backup manager

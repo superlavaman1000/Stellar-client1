@@ -50,7 +50,9 @@ public final class InfoModules {
 			new SimpleText("nether_coords", "Nether Coordinates", "Where you'd be in the other dimension: Nether coordinates in the Overworld, and back.",
 				Category.WORLD, 4, row(11), true, InfoModules::otherDimension,
 				mc -> mc.level.dimension() == net.minecraft.world.level.Level.NETHER ? "Overworld" : "Nether",
-				mc -> mc.level != null && mc.level.dimension() != net.minecraft.world.level.Level.END)
+				mc -> mc.level != null && mc.level.dimension() != net.minecraft.world.level.Level.END),
+			new SimpleText("light_level", "Light Level", "Block light where you stand; mobs can spawn at 0.", Category.WORLD, 4, row(12), false,
+				InfoModules::light, mc -> "light", mc -> mc.level != null)
 		);
 	}
 
@@ -60,6 +62,14 @@ public final class InfoModules {
 		boolean nether = mc.level.dimension() == net.minecraft.world.level.Level.NETHER;
 		double f = nether ? 8 : 1 / 8.0;
 		return (int) Math.floor(mc.player.getX() * f) + ", " + (int) Math.floor(mc.player.getZ() * f);
+	}
+
+	/** Block light at your feet, with sky light alongside; a warning sign where mobs can spawn. */
+	private static String light(Minecraft mc) {
+		net.minecraft.core.BlockPos pos = mc.player.blockPosition();
+		int block = mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos);
+		int sky = mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos);
+		return block + (block == 0 ? " ⚠" : "") + " · sky " + sky;
 	}
 
 	private static int ping(Minecraft mc) {
