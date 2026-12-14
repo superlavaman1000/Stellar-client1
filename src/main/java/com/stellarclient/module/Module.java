@@ -62,6 +62,11 @@ public abstract class Module {
 		setEnabled(!enabled);
 	}
 
+	/** Sets the state without running enable/disable hooks (used when loading a config). */
+	public void setEnabledQuietly(boolean on) {
+		enabled = on;
+	}
+
 	public void setEnabled(boolean on) {
 		if (on == enabled) return;
 		enabled = on;

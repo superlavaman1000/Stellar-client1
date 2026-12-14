@@ -127,7 +127,7 @@ public class StellarMenuScreen extends Screen {
 
 		// Section list, scrollable when there are more sections than room.
 		listTop = py + 40;
-		listBottom = py + ph - 32;
+		listBottom = py + ph - 52;
 		g.enableScissor(px, listTop, px + SIDEBAR, listBottom);
 		int y = listTop - (int) sidebarScroll;
 		y = sidebarItem(g, mx, my, px, y, ALL, "All modules", Modules.all().size());
@@ -152,6 +152,11 @@ public class StellarMenuScreen extends Screen {
 		int bx = px + 8;
 		int by = py + ph - 26;
 		int bw = SIDEBAR - 16;
+		int pyb = by - 21;
+		boolean profilesHover = Ui.inside(mx, my, bx, pyb, bw, 18);
+		Theme.rounded(g, bx, pyb, bw, 18, 2, profilesHover ? 0x33FFFFFF : 0x1AFFFFFF);
+		g.centeredText(font, "Profiles", bx + bw / 2, pyb + 5, Theme.TEXT);
+		hits.add(new Hit(bx, pyb, bw, 18, () -> minecraft.gui.setScreen(new ProfilesScreen(this))));
 		boolean hover = Ui.inside(mx, my, bx, by, bw, 18);
 		Theme.rounded(g, bx, by, bw, 18, 2, hover ? Theme.PRIMARY_HOVER : Theme.PRIMARY);
 		g.centeredText(font, "Edit HUD", bx + bw / 2, by + 5, Theme.TEXT);

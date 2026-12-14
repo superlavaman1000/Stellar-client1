@@ -38,10 +38,8 @@ public final class StellarConfig {
 		try (Reader reader = Files.newBufferedReader(FILE)) {
 			JsonObject root = GSON.fromJson(reader, JsonObject.class);
 			if (root == null) root = new JsonObject();
-			JsonObject modules = root.has("modules") ? root.getAsJsonObject("modules") : new JsonObject();
-			for (Module module : Modules.all()) {
-				if (modules.has(module.id())) readModule(module, modules.getAsJsonObject(module.id()));
-			}
+			if (root.has("modules")) applyModules(root.getAsJsonObject("modules"));
+			if (root.has("active_profile") && !root.get("active_profile").isJsonNull()) Profiles.setActiveName(root.get("active_profile").getAsString());
 			if (root.has("editor")) {
 				JsonObject editor = root.getAsJsonObject("editor");
 				if (editor.has("grid")) editorGrid = editor.get("grid").getAsBoolean();
@@ -52,8 +50,15 @@ public final class StellarConfig {
 		save(); // writes any modules or settings added since the file was created
 	}
 
+	/** Applies a saved set of modules (from the config file or a profile). Modules it doesn't mention are left alone. */
+	public static void applyModules(JsonObject modules) {
+		for (Module module : Modules.all()) {
+			if (modules.has(module.id())) readModule(module, modules.getAsJsonObject(module.id()));
+		}
+	}
+
 	private static void readModule(Module module, JsonObject m) {
-		if (m.has("enabled")) module.enabled = m.get("enabled").getAsBoolean();
+		if (m.has("enabled")) module.setEnabledQuietly(m.get("enabled").getAsBoolean());
 		if (m.has("favorite")) module.favorite = m.get("favorite").getAsBoolean();
 		if (m.has("keybind")) module.keybind = m.get("keybind").getAsInt();
 		if (m.has("settings")) {
@@ -80,7 +85,8 @@ public final class StellarConfig {
 		}
 	}
 
-	public static void save() {
+	/** Every module's state as JSON: what the config file and profiles store. */
+	public static JsonObject modulesToJson() {
 		JsonObject modules = new JsonObject();
 		for (Module module : Modules.all()) {
 			JsonObject m = new JsonObject();
@@ -98,6 +104,11 @@ public final class StellarConfig {
 			m.add("settings", settings);
 			modules.add(module.id(), m);
 		}
+		return modules;
+	}
+
+	public static void save() {
+		JsonObject modules = modulesToJson();
 		JsonObject editor = new JsonObject();
 		editor.addProperty("grid", editorGrid);
 
@@ -105,6 +116,7 @@ public final class StellarConfig {
 		root.addProperty("version", 2);
 		root.add("modules", modules);
 		root.add("editor", editor);
+		root.addProperty("active_profile", Profiles.active());
 		try {
 			Files.createDirectories(FILE.getParent());
 			try (Writer writer = Files.newBufferedWriter(FILE)) {

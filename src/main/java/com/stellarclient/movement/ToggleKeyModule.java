@@ -35,6 +35,7 @@ public class ToggleKeyModule extends Module {
 	@Override
 	public void tick(Minecraft mc) {
 		if (!enabled || mc.player == null) {
+			if (toggled && mc.options != null) key.apply(mc.options).setDown(false);
 			toggled = false;
 			return;
 		}

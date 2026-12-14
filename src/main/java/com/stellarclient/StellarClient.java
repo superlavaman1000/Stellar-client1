@@ -30,6 +30,9 @@ public class StellarClient implements ClientModInitializer {
 
 	public static KeyMapping OPEN_MENU;
 
+	/** Server (or singleplayer) we were on last tick, to notice joins for Stellar Profiles. */
+	private static String lastServer;
+
 	/** Module keybinds currently held, so a held key toggles once. */
 	private static final Set<Module> HELD = new HashSet<>();
 
@@ -51,6 +54,9 @@ public class StellarClient implements ClientModInitializer {
 			Stats.tick(mc);
 			for (Module module : Modules.all()) module.tick(mc);
 			pollModuleKeybinds(mc);
+			String server = com.stellarclient.config.Profiles.currentKey(mc);
+			if (server != null && !server.equals(lastServer)) com.stellarclient.config.Profiles.onJoin(mc);
+			lastServer = server;
 		});
 
 		LOGGER.info("Stellar Client {} loaded. Light Years Ahead.", VERSION);

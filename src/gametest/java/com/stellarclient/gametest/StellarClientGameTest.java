@@ -1,7 +1,10 @@
 package com.stellarclient.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.stellarclient.config.Presets;
+import com.stellarclient.config.Profiles;
 import com.stellarclient.config.StellarConfig;
+import com.stellarclient.gui.ProfilesScreen;
 import com.stellarclient.gui.HudEditorScreen;
 import com.stellarclient.gui.StellarMenuScreen;
 import com.stellarclient.hud.HudModule;
@@ -20,6 +23,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			// Start from defaults even if an earlier run stopped halfway.
+			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
 			ctx.waitTicks(60);
 			ctx.takeScreenshot("stellar-1-hud");
 
@@ -154,10 +159,30 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.getInput().releaseKey(InputConstants.KEY_C);
 			ctx.runOnClient(mc -> Modules.ITEM_VIEW.resetToDefaults());
 
+			// 0.6: profiles (type a name, Enter saves) and a PvP preset.
+			ctx.setScreen(() -> new ProfilesScreen(null));
+			ctx.waitTicks(3);
+			ctx.getInput().typeChars("Test SMP");
+			ctx.getInput().pressKey(InputConstants.KEY_RETURN);
+			ctx.waitTicks(3);
+			ctx.runOnClient(mc -> Profiles.toggleLink("Test SMP", Profiles.SINGLEPLAYER));
+			ctx.setScreen(() -> new ProfilesScreen(null));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-13-profiles");
+			if (ctx.computeOnClient(mc -> Profiles.get("Test SMP")) == null) throw new AssertionError("Profile was not saved");
+
+			ctx.runOnClient(mc -> Profiles.applyPreset(Presets.ALL.get(2))); // Crystal PvP
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-14-preset-crystal");
+			ctx.runOnClient(mc -> {
+				Profiles.load("Test SMP");
+				Profiles.delete("Test SMP");
+			});
+
 			// Leave the saved config as it was.
 			ctx.runOnClient(mc -> {
-				Modules.CROSSHAIR.enabled = false;
-				for (String id : extra) Modules.byId(id).resetToDefaults();
+				Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults);
 				StellarConfig.save();
 			});
 		}
