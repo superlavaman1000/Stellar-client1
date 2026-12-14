@@ -210,7 +210,7 @@ One of Stellar's biggest selling points.
 - ✅ Wind charge cooldown
 - ✅ Totem pop counter
 - ✅ Potion expiration alerts
-- Custom death screen
+- ✅ Custom death screen
 - ✅ Kill streak counter
 - ✅ Fight duration timer
 - Adjustable damage tilt

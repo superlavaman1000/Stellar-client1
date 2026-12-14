@@ -9,6 +9,7 @@
 		"CameraMixin",
 		"ChatComponentMixin",
 		"ChatScreenMixin",
+		"DeathScreenMixin",
 		"EntityRendererMixin",
 		"ClientPacketListenerMixin",
 		"FirstPersonHandsMixin",

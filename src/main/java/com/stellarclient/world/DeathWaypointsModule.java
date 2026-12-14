@@ -17,10 +17,12 @@ public class DeathWaypointsModule extends Module {
 	public final BooleanSetting chat = add(new BooleanSetting("chat", "Say where you died in chat", true));
 	public final BooleanSetting keepOld = add(new BooleanSetting("keep_old", "Keep earlier death waypoints", false));
 
+	public final BooleanSetting card = add(new BooleanSetting("card", "Stellar card on the death screen", true));
+
 	private boolean wasDead;
 
 	public DeathWaypointsModule() {
-		super("death_waypoints", "Death Waypoints", "Marks the spot where you die with a waypoint, and tells you the coordinates.", Category.WORLD, true);
+		super("death_waypoints", "Death Waypoints", "Marks the spot where you die with a waypoint, and adds where you died and how long you lived to the death screen.", Category.WORLD, true);
 	}
 
 	@Override
@@ -32,6 +34,11 @@ public class DeathWaypointsModule extends Module {
 		boolean dead = mc.player.isDeadOrDying();
 		if (dead && !wasDead && enabled) onDeath(mc);
 		wasDead = dead;
+	}
+
+	/** Whether a "Death" waypoint is set when you die. */
+	public boolean keepsWaypoint() {
+		return enabled;
 	}
 
 	private void onDeath(Minecraft mc) {
