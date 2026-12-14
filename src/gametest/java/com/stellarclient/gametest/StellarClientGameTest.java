@@ -275,6 +275,13 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-25-chat");
+			// Ctrl+F in chat opens chat search.
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_F, 0, 64)));
+			ctx.waitTick();
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.chat.ChatSearchScreen)) throw new AssertionError("Ctrl+F didn't open chat search: " + ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen())));
+			ctx.runOnClient(mc -> ((com.stellarclient.chat.ChatSearchScreen) mc.gui.screen()).query("gg"));
+			ctx.waitTicks(2);
+			ctx.takeScreenshot("stellar-38-chat-search");
 			ctx.runOnClient(mc -> mc.gui.setScreen(null));
 			ctx.runOnClient(mc -> {
 				try {

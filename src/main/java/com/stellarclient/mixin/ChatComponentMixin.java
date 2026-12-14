@@ -59,9 +59,12 @@ public abstract class ChatComponentMixin {
 			allMessages.removeFirst();
 			refreshTrimmedMessages();
 		}
+		Component shown = StellarChat.decorate(contents, repeat);
+		if (repeat > 1 && !StellarChat.HISTORY.isEmpty()) StellarChat.HISTORY.removeFirst();
+		StellarChat.remember(shown);
 		stellar$adding = true;
 		try {
-			addMessage(StellarChat.decorate(contents, repeat), signature, source, tag);
+			addMessage(shown, signature, source, tag);
 		} finally {
 			stellar$adding = false;
 		}

@@ -99,9 +99,24 @@ public final class StellarChat {
 		if (!Modules.CHAT.enabled) return message;
 		ChatModule chat = Modules.CHAT;
 		MutableComponent out = Component.empty();
+		String plain = message.getString();
+		// Shift-click anywhere puts the text in the chat box, like vanilla does for names.
+		out.withStyle(s -> s.withInsertion(plain));
 		if (chat.timestamps.get()) {
 			String time = LocalTime.now().format(chat.twelveHour.get() ? H12 : H24);
-			out.append(Component.literal(time + " ").withStyle(ChatFormatting.DARK_GRAY));
+			Style style = Style.EMPTY.withColor(ChatFormatting.DARK_GRAY);
+			if (chat.copy.get()) {
+				style = style.withClickEvent(new ClickEvent.CopyToClipboard(plain))
+					.withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to copy this message")));
+			}
+			out.append(Component.literal(time + " ").withStyle(style));
+		}
+		if (chat.friendHighlight.get()) {
+			String sender = sender(plain);
+			if (sender != null && com.stellarclient.social.SocialClient.friendByName(sender) != null) {
+				out.append(Component.literal("★ ").withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA)
+					.withHoverEvent(new HoverEvent.ShowText(Component.literal(sender + " is your Stellar friend")))));
+			}
 		}
 		boolean mentioned = chat.mentions.get() && mentionsMe(message.getString());
 		if (mentioned) {
@@ -123,6 +138,27 @@ public final class StellarChat {
 		}
 		if (repeat > 1) out.append(Component.literal(" (x" + repeat + ")").withStyle(ChatFormatting.GRAY));
 		return out;
+	}
+
+	private static final Pattern SENDER = Pattern.compile("^(?:\\[[^\\]]{1,24}\\] ?)*<?([A-Za-z0-9_]{3,16})>?(?::| »|>) ");
+
+	/** The player who sent a chat line, from formats like "<Name> hi", "Name: hi" or "[Rank] Name » hi". */
+	static String sender(String text) {
+		Matcher m = SENDER.matcher(text);
+		return m.find() ? m.group(1) : null;
+	}
+
+	// ---- history for chat search ----
+
+	/** One line of chat as it was shown. */
+	public record Line(long at, Component text) {
+	}
+
+	public static final java.util.Deque<Line> HISTORY = new java.util.ArrayDeque<>();
+
+	public static void remember(Component shown) {
+		HISTORY.addFirst(new Line(System.currentTimeMillis(), shown));
+		while (HISTORY.size() > 1000) HISTORY.removeLast();
 	}
 
 	/** Your name appears in the message body, not just as the sender. */

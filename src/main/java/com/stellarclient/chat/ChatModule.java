@@ -14,9 +14,11 @@ public class ChatModule extends Module {
 	public final BooleanSetting messageSound = add(new BooleanSetting("message_sound", "Sound on private message", true));
 	public final BooleanSetting coordinates = add(new BooleanSetting("coordinates", "Clickable coordinates (make a waypoint)", true));
 	public final BooleanSetting emoji = add(new BooleanSetting("emoji", "Emoji shortcodes like :heart:", true));
+	public final BooleanSetting friendHighlight = add(new BooleanSetting("friend_highlight", "Star messages from Stellar friends", true));
+	public final BooleanSetting copy = add(new BooleanSetting("copy", "Click a timestamp to copy the message", true));
 	public final BooleanSetting hideJoinLeave = add(new BooleanSetting("hide_join_leave", "Hide join and leave messages", false));
 
 	public ChatModule() {
-		super("chat", "Stellar Chat", "Timestamps, stacked repeats, mention alerts, clickable coordinates and :emoji: shortcodes.", Category.CHAT, true);
+		super("chat", "Stellar Chat", "Timestamps, stacking, mentions, friend highlights, copying, search (Ctrl+F in chat), clickable coordinates and :emoji:.", Category.CHAT, true);
 	}
 }

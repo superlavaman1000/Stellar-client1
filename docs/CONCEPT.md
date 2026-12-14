@@ -254,7 +254,7 @@ Investigate compatibility and licensing for: FerriteCore, ImmediatelyFast, Entit
 ### Built-in optimization settings
 
 - Dynamic render distance
-- Background FPS limiter
+- ✅ Background FPS limiter
 - Particle limits
 - Entity render distance
 - Reduced menu GPU usage
@@ -362,35 +362,35 @@ Some of these should automatically disable on servers that prohibit them.
 
 ## 9. Chat System
 
-- Chat timestamps
+- ✅ Chat timestamps
 - Chat tabs
-- Message history
-- Chat search
-- Copy messages
-- Clickable coordinates
-- Mention notifications
+- ✅ Message history
+- ✅ Chat search
+- ✅ Copy messages
+- ✅ Clickable coordinates
+- ✅ Mention notifications
 - Custom notification sounds
-- Duplicate message stacking
+- ✅ Duplicate message stacking
 - Spam filtering
 - Custom chat colors
 - Adjustable chat opacity
 - Chat resizing
-- Emoji support
-- Friend highlights
-- Private message notifications
+- ✅ Emoji support
+- ✅ Friend highlights
+- ✅ Private message notifications
 - Chat translation
 - Screenshot individual messages
 - Customizable chat animations
 
 ### Streamer Mode
 
-- Hide server IP
-- Hide coordinates
-- Hide private messages
-- Hide sensitive chat messages
-- Hide account information
-- Hide friend notifications
-- Replace player names locally
+- ✅ Hide server IP
+- ✅ Hide coordinates
+- ✅ Hide private messages
+- ✅ Hide sensitive chat messages
+- ✅ Hide account information
+- ✅ Hide friend notifications
+- ✅ Replace player names locally
 - Hide authentication information
 
 ## 10. Stellar Social
