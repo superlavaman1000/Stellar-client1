@@ -43,6 +43,7 @@ public final class StellarHud {
 			new com.stellarclient.waypoints.WaypointsModule()
 		));
 		list.addAll(InfoModules.create());
+		list.add(new com.stellarclient.hud.modules.InventoryHudModule());
 		list.addAll(PvpModules.create());
 		return List.copyOf(list);
 	}

@@ -116,19 +116,19 @@ Favorites · Performance · PvP · HUD · Visuals · Movement · Inventory · Ch
 
 Every applicable module should have:
 
-- Enable/disable toggle
-- Individual keybind
-- Custom colors
+- ✅ Enable/disable toggle
+- ✅ Individual keybind
+- ✅ Custom colors
 - Gradient support
-- Opacity
-- Scale
+- ✅ Opacity
+- ✅ Scale
 - Font selection
-- Background settings
+- ✅ Background settings
 - Outline settings
 - Rounded corners
 - Animation speed
-- Reset to default
-- Favorite button
+- ✅ Reset to default
+- ✅ Favorite button
 
 ## 4. HUD Modules
 
@@ -152,15 +152,15 @@ Every applicable module should have:
 | ✅ CPU Usage | Processor usage |
 | GPU Usage | Graphics card usage |
 | ✅ Frame Time | Frame performance graph |
-| Server TPS | Estimated server performance where available |
-| Inventory HUD | Inventory preview |
-| Item Counter | Selected item quantities |
+| ✅ Server TPS | Estimated server performance where available |
+| ✅ Inventory HUD | Inventory preview |
+| ✅ Item Counter | Selected item quantities |
 | ✅ Arrow Counter | Remaining arrows |
 | ✅ Totem Counter | Remaining totems |
 | ✅ Pearl Counter | Remaining pearls |
 | ✅ Durability Warning | Low durability alerts |
 | ✅ Low Health Warning | Configurable health alerts |
-| Held Item | Current item information |
+| ✅ Held Item | Current item information |
 | ✅ Player Count | Online players |
 | ✅ Server Display | Current server |
 | Music Display | Currently playing music |
@@ -168,17 +168,17 @@ Every applicable module should have:
 | ✅ Potion Inventory | Remaining potions |
 | ✅ Elytra Durability | Flight durability |
 | ✅ XP Display | Experience information |
-| Resource Pack Display | Active packs |
+| ✅ Resource Pack Display | Active packs |
 | Input Display | Mouse movement visualization |
 
 ### HUD Editor
 
-- Drag and drop elements
-- Snap-to-grid
-- Alignment guides
-- Resize handles
+- ✅ Drag and drop elements
+- ✅ Snap-to-grid
+- ✅ Alignment guides
+- ✅ Resize handles
 - Multi-select
-- Undo and redo
+- ✅ Undo and redo
 - Lock positions
 - Individual element previews
 - Import and export layouts

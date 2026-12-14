@@ -52,7 +52,12 @@ public final class InfoModules {
 				mc -> mc.level.dimension() == net.minecraft.world.level.Level.NETHER ? "Overworld" : "Nether",
 				mc -> mc.level != null && mc.level.dimension() != net.minecraft.world.level.Level.END),
 			new SimpleText("light_level", "Light Level", "Block light where you stand; mobs can spawn at 0.", Category.WORLD, 4, row(12), false,
-				InfoModules::light, mc -> "light", mc -> mc.level != null)
+				InfoModules::light, mc -> "light", mc -> mc.level != null),
+			new SimpleText("tps", "Server TPS", "Estimated server ticks per second (20 is full speed), from its time updates.", Category.MULTIPLAYER, 4, row(13), true,
+				mc -> String.format(java.util.Locale.ROOT, "%.1f", com.stellarclient.hud.TpsTracker.tps()), mc -> "TPS",
+				mc -> mc.level != null && com.stellarclient.hud.TpsTracker.tps() >= 0),
+			new SimpleText("resource_packs", "Resource Pack Display", "The resource packs you have turned on.", Category.HUD, 4, row(14), true,
+				InfoModules::packs, mc -> "Packs", mc -> InfoModules.packs(mc) != null)
 		);
 	}
 
@@ -136,5 +141,19 @@ public final class InfoModules {
 				return "";
 			}
 		};
+	}
+
+	/** Names of the selected packs from the resourcepacks folder or the server, or null when there are none. */
+	static String packs(Minecraft mc) {
+		java.util.List<String> names = new java.util.ArrayList<>();
+		for (net.minecraft.server.packs.repository.Pack pack : mc.getResourcePackRepository().getSelectedPacks()) {
+			String id = pack.getId();
+			// Built-in and mod packs are always on, so only the folder's ("file/...") and the server's count.
+			if (!id.startsWith("file/") && pack.getPackSource() != net.minecraft.server.packs.repository.PackSource.SERVER) continue;
+			names.add(pack.getTitle().getString());
+		}
+		if (names.isEmpty()) return null;
+		String text = String.join(", ", names);
+		return text.length() > 48 ? text.substring(0, 47) + "…" : text;
 	}
 }

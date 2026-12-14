@@ -265,6 +265,21 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				Modules.byId("waypoints").setEnabled(false);
 			});
 
+			// HUD batch: server TPS, inventory preview, held item, item counter.
+			List<String> batch = List.of("tps", "inventory_hud", "item_counter", "held_item", "resource_packs");
+			world.getServer().runCommand("give @a cobblestone 100");
+			ctx.runOnClient(mc -> {
+				for (String id : batch) Modules.byId(id).setEnabled(true);
+				((com.stellarclient.hud.modules.InventoryHudModule) Modules.byId("inventory_hud")).hideWhenEmpty.set(false);
+			});
+			ctx.waitTicks(80);
+			double tps = ctx.computeOnClient(mc -> com.stellarclient.hud.TpsTracker.tps());
+			if (tps < 5 || tps > 20.01) throw new AssertionError("TPS estimate off: " + tps);
+			ctx.takeScreenshot("stellar-45-hud-batch");
+			ctx.runOnClient(mc -> {
+				for (String id : batch) Modules.byId(id).setEnabled(false);
+			});
+
 			// Camera: a custom FOV past vanilla's limit.
 			ctx.runOnClient(mc -> {
 				Modules.CAMERA.setEnabled(true);

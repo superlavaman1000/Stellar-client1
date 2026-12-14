@@ -64,6 +64,22 @@ public final class PvpModules {
 					ItemStack chest = mc.player.getItemBySlot(EquipmentSlot.CHEST);
 					if (!chest.is(Items.ELYTRA) || !chest.isDamageableItem()) return null;
 					return Math.round(100f * (chest.getMaxDamage() - chest.getDamageValue()) / chest.getMaxDamage()) + "%";
+				}),
+			new IconText("item_counter", "Item Counter", "How many of the item in your hand you're carrying in total.", Category.HUD, 4, itemRow(6), true,
+				mc -> mc.player.getMainHandItem(),
+				mc -> {
+					ItemStack held = mc.player.getMainHandItem();
+					if (held.isEmpty() || held.isDamageableItem()) return null;
+					return "x" + count(mc.player.getInventory(), s -> ItemStack.isSameItem(s, held));
+				}),
+			new IconText("held_item", "Held Item", "The name of the item in your hand, with durability when it has any.", Category.HUD, 4, itemRow(7), true,
+				mc -> mc.player.getMainHandItem(),
+				mc -> {
+					ItemStack held = mc.player.getMainHandItem();
+					if (held.isEmpty()) return null;
+					String name = held.getHoverName().getString();
+					if (!held.isDamageableItem()) return name;
+					return name + " " + Math.round(100f * (held.getMaxDamage() - held.getDamageValue()) / held.getMaxDamage()) + "%";
 				})
 		);
 	}
