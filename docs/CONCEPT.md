@@ -253,11 +253,11 @@ Investigate compatibility and licensing for: FerriteCore, ImmediatelyFast, Entit
 
 ### Built-in optimization settings
 
-- Dynamic render distance
+- ✅ Dynamic render distance
 - ✅ Background FPS limiter
 - ✅ Particle limits
 - ✅ Entity render distance
-- Reduced menu GPU usage
+- ✅ Reduced menu GPU usage
 - Animation controls
 - Chunk loading controls
 - ✅ Memory monitoring
