@@ -1,6 +1,7 @@
 package com.stellarclient.hud;
 
 import com.stellarclient.StellarClient;
+import com.stellarclient.gui.HudEditorScreen;
 import com.stellarclient.hud.modules.ArmorStatusModule;
 import com.stellarclient.hud.modules.CoordinatesModule;
 import com.stellarclient.hud.modules.CpsModule;
@@ -41,6 +42,10 @@ public final class StellarHud {
 		RIGHT_CLICKS.update(mc.options.keyUse);
 
 		if (mc.player == null || mc.gui.hud.isHidden() || mc.getDebugOverlay().showDebugScreen()) {
+			return;
+		}
+		// The HUD editor draws the modules itself, with previews and selection outlines.
+		if (mc.gui.screen() instanceof HudEditorScreen) {
 			return;
 		}
 		for (HudModule module : MODULES) {

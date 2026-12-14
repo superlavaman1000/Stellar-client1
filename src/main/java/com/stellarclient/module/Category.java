@@ -1,0 +1,27 @@
+package com.stellarclient.module;
+
+/** Menu categories. A category only shows in the menu once it has modules. */
+public enum Category {
+	HUD("HUD"),
+	PVP("PvP"),
+	PERFORMANCE("Performance"),
+	VISUALS("Visuals"),
+	MOVEMENT("Movement"),
+	INVENTORY("Inventory"),
+	CHAT("Chat"),
+	WORLD("World"),
+	MULTIPLAYER("Multiplayer"),
+	COSMETICS("Cosmetics"),
+	ACCESSIBILITY("Accessibility"),
+	RECORDING("Recording");
+
+	private final String displayName;
+
+	Category(String displayName) {
+		this.displayName = displayName;
+	}
+
+	public String displayName() {
+		return displayName;
+	}
+}

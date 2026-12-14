@@ -2,10 +2,13 @@ package com.stellarclient.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.stellarclient.StellarClient;
 import com.stellarclient.hud.HudModule;
-import com.stellarclient.hud.StellarHud;
+import com.stellarclient.module.Module;
+import com.stellarclient.module.Modules;
+import com.stellarclient.setting.Setting;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -14,13 +17,15 @@ import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Saves and loads HUD settings at .minecraft/config/stellar.json.
- *
- * Each module has "enabled", "x" and "y". Negative x/y anchor to the right/bottom edge.
+ * Saves and loads every module's state at .minecraft/config/stellar.json:
+ * enabled, favorite, settings, and for HUD modules their position.
  */
 public final class StellarConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("stellar.json");
+
+	/** HUD editor: snap elements to a grid while dragging. */
+	public static boolean editorGrid = true;
 
 	private StellarConfig() {
 	}
@@ -32,31 +37,72 @@ public final class StellarConfig {
 		}
 		try (Reader reader = Files.newBufferedReader(FILE)) {
 			JsonObject root = GSON.fromJson(reader, JsonObject.class);
-			JsonObject modules = root != null && root.has("modules") ? root.getAsJsonObject("modules") : new JsonObject();
-			for (HudModule module : StellarHud.MODULES) {
-				if (!modules.has(module.id())) continue;
-				JsonObject m = modules.getAsJsonObject(module.id());
-				if (m.has("enabled")) module.enabled = m.get("enabled").getAsBoolean();
-				if (m.has("x")) module.x = m.get("x").getAsInt();
-				if (m.has("y")) module.y = m.get("y").getAsInt();
+			if (root == null) root = new JsonObject();
+			JsonObject modules = root.has("modules") ? root.getAsJsonObject("modules") : new JsonObject();
+			for (Module module : Modules.all()) {
+				if (modules.has(module.id())) readModule(module, modules.getAsJsonObject(module.id()));
+			}
+			if (root.has("editor")) {
+				JsonObject editor = root.getAsJsonObject("editor");
+				if (editor.has("grid")) editorGrid = editor.get("grid").getAsBoolean();
 			}
 		} catch (Exception e) {
 			StellarClient.LOGGER.error("Could not read {}, using defaults", FILE, e);
 		}
-		save(); // writes any modules added since the file was created
+		save(); // writes any modules or settings added since the file was created
+	}
+
+	private static void readModule(Module module, JsonObject m) {
+		if (m.has("enabled")) module.enabled = m.get("enabled").getAsBoolean();
+		if (m.has("favorite")) module.favorite = m.get("favorite").getAsBoolean();
+		if (m.has("settings")) {
+			JsonObject settings = m.getAsJsonObject("settings");
+			for (Setting<?> setting : module.settings()) {
+				JsonElement value = settings.get(setting.id());
+				if (value != null) setting.fromJson(value);
+			}
+		}
+		if (module instanceof HudModule hud) {
+			if (m.has("x")) hud.x = m.get("x").getAsInt();
+			if (m.has("y")) hud.y = m.get("y").getAsInt();
+			hud.anchorRight = m.has("anchor_right") && m.get("anchor_right").getAsBoolean();
+			hud.anchorBottom = m.has("anchor_bottom") && m.get("anchor_bottom").getAsBoolean();
+			// Version 0.1 stored right/bottom anchoring as negative numbers.
+			if (hud.x < 0) {
+				hud.x = -hud.x;
+				hud.anchorRight = true;
+			}
+			if (hud.y < 0) {
+				hud.y = -hud.y;
+				hud.anchorBottom = true;
+			}
+		}
 	}
 
 	public static void save() {
 		JsonObject modules = new JsonObject();
-		for (HudModule module : StellarHud.MODULES) {
+		for (Module module : Modules.all()) {
 			JsonObject m = new JsonObject();
 			m.addProperty("enabled", module.enabled);
-			m.addProperty("x", module.x);
-			m.addProperty("y", module.y);
+			m.addProperty("favorite", module.favorite);
+			if (module instanceof HudModule hud) {
+				m.addProperty("x", hud.x);
+				m.addProperty("y", hud.y);
+				m.addProperty("anchor_right", hud.anchorRight);
+				m.addProperty("anchor_bottom", hud.anchorBottom);
+			}
+			JsonObject settings = new JsonObject();
+			for (Setting<?> setting : module.settings()) settings.add(setting.id(), setting.toJson());
+			m.add("settings", settings);
 			modules.add(module.id(), m);
 		}
+		JsonObject editor = new JsonObject();
+		editor.addProperty("grid", editorGrid);
+
 		JsonObject root = new JsonObject();
+		root.addProperty("version", 2);
 		root.add("modules", modules);
+		root.add("editor", editor);
 		try {
 			Files.createDirectories(FILE.getParent());
 			try (Writer writer = Files.newBufferedWriter(FILE)) {

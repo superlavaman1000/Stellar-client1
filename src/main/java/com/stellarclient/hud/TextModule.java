@@ -8,23 +8,24 @@ public abstract class TextModule extends HudModule {
 	private static final int PAD_X = 5;
 	private static final int PAD_Y = 3;
 
-	protected TextModule(String id, String name, int defaultX, int defaultY) {
-		super(id, name, defaultX, defaultY);
+	protected TextModule(String id, String name, String description, int x, int y) {
+		super(id, name, description, x, y, false, false);
 	}
 
 	/** The highlighted value, e.g. "142". */
 	protected abstract String value(Minecraft mc);
 
-	/** The dimmer label after the value, e.g. "FPS". */
-	protected abstract String label();
+	/** The label after the value, drawn in the accent color, e.g. "FPS". */
+	protected abstract String label(Minecraft mc);
 
-	private String text(Minecraft mc) {
-		return value(mc) + " " + label();
+	private String line(Minecraft mc) {
+		String label = label(mc);
+		return label.isEmpty() ? value(mc) : value(mc) + " " + label;
 	}
 
 	@Override
 	public int width(Minecraft mc) {
-		return mc.font.width(text(mc)) + PAD_X * 2;
+		return mc.font.width(line(mc)) + PAD_X * 2;
 	}
 
 	@Override
@@ -35,8 +36,8 @@ public abstract class TextModule extends HudModule {
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
 		String value = value(mc);
-		Theme.accentPanel(g, left, top, width(mc), height(mc));
-		g.text(mc.font, value, left + PAD_X, top + PAD_Y, Theme.TEXT, true);
-		g.text(mc.font, label(), left + PAD_X + mc.font.width(value + " "), top + PAD_Y, Theme.SECONDARY, true);
+		accentPanel(g, left, top, width(mc), height(mc));
+		g.text(mc.font, value, left + PAD_X, top + PAD_Y, text(), true);
+		g.text(mc.font, label(mc), left + PAD_X + mc.font.width(value + " "), top + PAD_Y, accent(), true);
 	}
 }

@@ -9,6 +9,18 @@ base {
 	archivesName = project.archives_base_name
 }
 
+// Automated in-game tests (gradlew runClientGameTest): starts Minecraft, creates a world,
+// drives the Stellar menu and HUD editor, and saves screenshots.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "stellar-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"

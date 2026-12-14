@@ -1,0 +1,421 @@
+package com.stellarclient.gui;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.stellarclient.StellarClient;
+import com.stellarclient.config.StellarConfig;
+import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.Theme;
+import com.stellarclient.module.Category;
+import com.stellarclient.module.Module;
+import com.stellarclient.module.Modules;
+import com.stellarclient.setting.BooleanSetting;
+import com.stellarclient.setting.ColorSetting;
+import com.stellarclient.setting.NumberSetting;
+import com.stellarclient.setting.Setting;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+
+/**
+ * The Right Shift menu: a searchable grid of modules by category, with a settings page per module.
+ *
+ * It is drawn immediate-mode: every frame records clickable areas ("hits"), and clicks are matched
+ * against the areas from the last frame.
+ */
+public class StellarMenuScreen extends Screen {
+	private static final Identifier LOGO = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "textures/gui/logo.png");
+	private static final int LOGO_SIZE = 128;
+	private static final int SIDEBAR = 104;
+	private static final int CARD_H = 50;
+	private static final int GAP = 6;
+	private static final int ROW_H = 20;
+
+	private static final String ALL = "all";
+	private static final String FAVORITES = "favorites";
+
+	private record Hit(int x, int y, int w, int h, Runnable action) {
+		boolean contains(double mx, double my) {
+			return Ui.inside(mx, my, x, y, w, h);
+		}
+	}
+
+	private final List<Hit> hits = new ArrayList<>();
+	private String section = ALL;
+	private String query = "";
+	private Module settingsFor;
+	private double scroll;
+	private int maxScroll;
+	private final long openedAt = System.currentTimeMillis();
+
+	private NumberSetting dragging;
+	private int dragX;
+	private int dragW;
+
+	/** Opens the module grid, or straight into one module's settings when given. */
+	public StellarMenuScreen(Module openSettingsFor) {
+		super(Component.literal("Stellar Client"));
+		this.settingsFor = openSettingsFor;
+	}
+
+	// ---------- layout ----------
+
+	private int panelW() {
+		return Math.min(width - 24, 500);
+	}
+
+	private int panelH() {
+		return Math.min(height - 24, 300);
+	}
+
+	private int panelX() {
+		return (width - panelW()) / 2;
+	}
+
+	private int panelY() {
+		float t = Math.min(1f, (System.currentTimeMillis() - openedAt) / 180f);
+		float ease = 1 - (1 - t) * (1 - t) * (1 - t);
+		return (height - panelH()) / 2 + Math.round((1 - ease) * 10);
+	}
+
+	// ---------- rendering ----------
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		super.extractRenderState(g, mouseX, mouseY, partialTick);
+		hits.clear();
+
+		int px = panelX();
+		int py = panelY();
+		int pw = panelW();
+		int ph = panelH();
+
+		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
+		g.fillGradient(px + 3, py, px + pw - 3, py + 1, 0x668B5CF6, 0x6638BDF8);
+		g.fill(px + SIDEBAR, py + 8, px + SIDEBAR + 1, py + ph - 8, 0x14FFFFFF);
+
+		drawSidebar(g, mouseX, mouseY, px, py, ph);
+		int cx = px + SIDEBAR + 10;
+		int cw = pw - SIDEBAR - 20;
+		if (settingsFor == null) {
+			drawGrid(g, mouseX, mouseY, cx, py, cw, ph);
+		} else {
+			drawSettings(g, mouseX, mouseY, cx, py, cw, ph);
+		}
+	}
+
+	private void drawSidebar(GuiGraphicsExtractor g, int mx, int my, int px, int py, int ph) {
+		g.blit(RenderPipelines.GUI_TEXTURED, LOGO, px + 10, py + 10, 0, 0, 22, 22, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE);
+		g.text(font, "Stellar", px + 37, py + 12, Theme.TEXT, true);
+		g.text(font, "Client " + StellarClient.VERSION, px + 37, py + 22, Theme.TEXT_FAINT, false);
+
+		int y = py + 42;
+		y = sidebarItem(g, mx, my, px, y, ALL, "All modules", Modules.all().size());
+		y = sidebarItem(g, mx, my, px, y, FAVORITES, "★ Favorites", (int) Modules.all().stream().filter(m -> m.favorite).count());
+		y += 4;
+		for (Category category : Category.values()) {
+			long count = Modules.all().stream().filter(m -> m.category() == category).count();
+			if (count > 0) y = sidebarItem(g, mx, my, px, y, category.name(), category.displayName(), (int) count);
+		}
+
+		// "Edit HUD" button at the bottom of the sidebar.
+		int bx = px + 8;
+		int by = py + ph - 26;
+		int bw = SIDEBAR - 16;
+		boolean hover = Ui.inside(mx, my, bx, by, bw, 18);
+		Theme.rounded(g, bx, by, bw, 18, 2, hover ? 0xFF9D74F8 : Theme.PRIMARY);
+		g.centeredText(font, "Edit HUD", bx + bw / 2, by + 5, Theme.TEXT);
+		hits.add(new Hit(bx, by, bw, 18, () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))));
+	}
+
+	private int sidebarItem(GuiGraphicsExtractor g, int mx, int my, int px, int y, String id, String label, int count) {
+		int x = px + 6;
+		int w = SIDEBAR - 12;
+		boolean selected = section.equals(id) && settingsFor == null;
+		boolean hover = Ui.inside(mx, my, x, y, w, 16);
+		if (selected) {
+			Theme.rounded(g, x, y, w, 16, 2, 0x3D8B5CF6);
+			g.fill(x, y + 3, x + 2, y + 13, Theme.LAVENDER);
+		} else if (hover) {
+			Theme.rounded(g, x, y, w, 16, 2, 0x12FFFFFF);
+		}
+		g.text(font, label, x + 8, y + 4, selected ? Theme.TEXT : Theme.TEXT_DIM, false);
+		String n = Integer.toString(count);
+		g.text(font, n, x + w - 6 - font.width(n), y + 4, Theme.TEXT_FAINT, false);
+		hits.add(new Hit(x, y, w, 16, () -> {
+			section = id;
+			settingsFor = null;
+			scroll = 0;
+		}));
+		return y + 18;
+	}
+
+	private List<Module> visibleModules() {
+		String q = query.toLowerCase(Locale.ROOT).trim();
+		List<Module> list = new ArrayList<>();
+		for (Module m : Modules.all()) {
+			if (section.equals(FAVORITES) && !m.favorite) continue;
+			if (!section.equals(ALL) && !section.equals(FAVORITES) && !m.category().name().equals(section)) continue;
+			if (!q.isEmpty() && !m.name().toLowerCase(Locale.ROOT).contains(q) && !m.description().toLowerCase(Locale.ROOT).contains(q)) continue;
+			list.add(m);
+		}
+		return list;
+	}
+
+	private String sectionTitle() {
+		if (section.equals(ALL)) return "All modules";
+		if (section.equals(FAVORITES)) return "Favorites";
+		return Category.valueOf(section).displayName();
+	}
+
+	private void drawGrid(GuiGraphicsExtractor g, int mx, int my, int cx, int py, int cw, int ph) {
+		g.text(font, sectionTitle(), cx, py + 14, Theme.TEXT, true);
+
+		// Search box (always focused: just start typing).
+		int sw = Math.min(140, cw / 2);
+		int sx = cx + cw - sw;
+		int sy = py + 9;
+		Theme.rounded(g, sx, sy, sw, 16, 2, 0x80000000);
+		g.outline(sx, sy, sw, 16, query.isEmpty() ? 0x1FFFFFFF : 0x808B5CF6);
+		boolean caret = (System.currentTimeMillis() / 500) % 2 == 0;
+		if (query.isEmpty()) {
+			g.text(font, "Search modules…", sx + 6, sy + 4, Theme.TEXT_FAINT, false);
+		} else {
+			String shown = query;
+			while (font.width(shown) > sw - 14 && shown.length() > 1) shown = shown.substring(1);
+			g.text(font, shown + (caret ? "_" : ""), sx + 6, sy + 4, Theme.TEXT, false);
+		}
+
+		int gy = py + 32;
+		int gh = py + ph - 8 - gy;
+		int cols = cw >= 330 ? 3 : 2;
+		int cardW = (cw - GAP * (cols - 1)) / cols;
+		List<Module> modules = visibleModules();
+		int rows = (modules.size() + cols - 1) / cols;
+		maxScroll = Math.max(0, rows * (CARD_H + GAP) - GAP - gh);
+		scroll = Math.max(0, Math.min(maxScroll, scroll));
+
+		if (modules.isEmpty()) {
+			String msg = section.equals(FAVORITES) && query.isEmpty() ? "Star a module to add it here." : "No modules match your search.";
+			g.centeredText(font, msg, cx + cw / 2, gy + gh / 2 - 4, Theme.TEXT_FAINT);
+			return;
+		}
+
+		g.enableScissor(cx - 2, gy, cx + cw + 2, gy + gh);
+		for (int i = 0; i < modules.size(); i++) {
+			int x = cx + (i % cols) * (cardW + GAP);
+			int y = gy + (i / cols) * (CARD_H + GAP) - (int) scroll;
+			if (y + CARD_H < gy || y > gy + gh) continue;
+			drawCard(g, mx, my, modules.get(i), x, y, cardW, gy, gh);
+		}
+		g.disableScissor();
+
+		if (maxScroll > 0) {
+			int trackH = gh;
+			int thumbH = Math.max(16, trackH * gh / (gh + maxScroll));
+			int thumbY = gy + (int) ((trackH - thumbH) * (scroll / maxScroll));
+			g.fill(cx + cw + 4, thumbY, cx + cw + 6, thumbY + thumbH, 0x40FFFFFF);
+		}
+	}
+
+	private void drawCard(GuiGraphicsExtractor g, int mx, int my, Module m, int x, int y, int w, int clipTop, int clipH) {
+		boolean visibleArea = my >= clipTop && my < clipTop + clipH;
+		boolean hover = visibleArea && Ui.inside(mx, my, x, y, w, CARD_H);
+		Theme.rounded(g, x, y, w, CARD_H, 2, hover ? 0xF0202034 : 0xE0161624);
+		if (m.enabled) g.fill(x, y + 4, x + 1, y + CARD_H - 4, Theme.LAVENDER);
+
+		g.text(font, Ui.ellipsize(font, m.name(), w - 26), x + 8, y + 7, Theme.TEXT, false);
+		g.text(font, Ui.ellipsize(font, m.description(), w - 14), x + 8, y + 19, Theme.TEXT_FAINT, false);
+
+		// Favorite star (top right).
+		int starX = x + w - 15;
+		int starY = y + 5;
+		boolean starHover = visibleArea && Ui.inside(mx, my, starX - 2, starY - 2, 13, 13);
+		g.text(font, m.favorite ? "★" : "☆", starX, starY, m.favorite ? Theme.WARN : (starHover ? Theme.TEXT : Theme.TEXT_FAINT), false);
+
+		// Toggle (bottom left) and settings gear (bottom right).
+		int ty = y + CARD_H - 15;
+		Ui.toggle(g, x + 8, ty, m.enabled);
+		g.text(font, m.enabled ? "On" : "Off", x + 32, ty + 1, m.enabled ? Theme.LAVENDER : Theme.TEXT_FAINT, false);
+		int gearX = x + w - 16;
+		boolean gearHover = visibleArea && Ui.inside(mx, my, gearX - 3, ty - 3, 15, 15);
+		g.text(font, "⚙", gearX, ty + 1, gearHover ? Theme.TEXT : Theme.TEXT_DIM, false);
+
+		if (!visibleArea) return;
+		// Order matters: later hits win, so the star and gear sit on top of the card.
+		hits.add(new Hit(Math.max(x, 0), Math.max(y, clipTop), w, Math.min(y + CARD_H, clipTop + clipH) - Math.max(y, clipTop), m::toggle));
+		hits.add(new Hit(starX - 2, starY - 2, 13, 13, () -> m.favorite = !m.favorite));
+		hits.add(new Hit(gearX - 3, ty - 3, 15, 15, () -> {
+			settingsFor = m;
+			scroll = 0;
+		}));
+	}
+
+	private void drawSettings(GuiGraphicsExtractor g, int mx, int my, int cx, int py, int cw, int ph) {
+		Module m = settingsFor;
+		boolean backHover = Ui.inside(mx, my, cx - 2, py + 9, 40, 14);
+		g.text(font, "‹ Back", cx, py + 12, backHover ? Theme.TEXT : Theme.TEXT_DIM, false);
+		hits.add(new Hit(cx - 2, py + 9, 40, 14, () -> settingsFor = null));
+
+		int titleX = cx + 46;
+		g.text(font, m.name(), titleX, py + 12, Theme.TEXT, true);
+		g.text(font, Ui.ellipsize(font, m.description(), cw - 46), cx, py + 28, Theme.TEXT_FAINT, false);
+
+		int y = py + 44;
+		int controlRight = cx + cw;
+
+		// Enabled row.
+		drawRowLabel(g, cx, y, "Enabled");
+		Ui.toggle(g, controlRight - Ui.TOGGLE_W, y + 5, m.enabled);
+		hits.add(new Hit(cx, y, cw, ROW_H, m::toggle));
+		y += ROW_H;
+
+		for (Setting<?> setting : m.settings()) {
+			drawRowLabel(g, cx, y, setting.name());
+			if (setting instanceof BooleanSetting b) {
+				Ui.toggle(g, controlRight - Ui.TOGGLE_W, y + 5, b.get());
+				hits.add(new Hit(cx, y, cw, ROW_H, b::toggle));
+			} else if (setting instanceof NumberSetting n) {
+				int sw = 110;
+				int sx = controlRight - sw;
+				int trackY = y + ROW_H / 2;
+				g.fill(sx, trackY - 1, sx + sw, trackY + 1, 0x33FFFFFF);
+				int fill = (int) Math.round(sw * n.fraction());
+				g.fill(sx, trackY - 1, sx + fill, trackY + 1, Theme.PRIMARY);
+				Theme.rounded(g, sx + fill - 2, trackY - 4, 5, 8, 2, Theme.TEXT);
+				String value = n.format();
+				g.text(font, value, sx - 8 - font.width(value), y + 6, Theme.TEXT_DIM, false);
+				hits.add(new Hit(sx - 3, y, sw + 6, ROW_H, () -> {
+					dragging = n;
+					dragX = sx;
+					dragW = sw;
+				}));
+			} else if (setting instanceof ColorSetting c) {
+				int count = ColorSetting.PALETTE.length;
+				int size = 9;
+				int gap = 2;
+				int sx = controlRight - count * (size + gap) + gap;
+				for (int i = 0; i < count; i++) {
+					int color = ColorSetting.PALETTE[i];
+					int x = sx + i * (size + gap);
+					if (c.get() == color) g.outline(x - 1, y + 5 - 1, size + 2, size + 2, Theme.TEXT);
+					g.fill(x, y + 5, x + size, y + 5 + size, color);
+					hits.add(new Hit(x, y + 4, size, size + 2, () -> c.set(color)));
+				}
+			}
+			y += ROW_H;
+		}
+
+		// Bottom buttons.
+		int by = py + ph - 26;
+		int resetW = font.width("Reset to default") + 16;
+		boolean resetHover = Ui.inside(mx, my, cx, by, resetW, 18);
+		Theme.rounded(g, cx, by, resetW, 18, 2, resetHover ? 0x33FFFFFF : 0x1AFFFFFF);
+		g.centeredText(font, "Reset to default", cx + resetW / 2, by + 5, Theme.TEXT_DIM);
+		hits.add(new Hit(cx, by, resetW, 18, m::resetToDefaults));
+
+		if (m instanceof HudModule hud) {
+			int ew = font.width("Edit position") + 16;
+			int ex = controlRight - ew;
+			boolean editHover = Ui.inside(mx, my, ex, by, ew, 18);
+			Theme.rounded(g, ex, by, ew, 18, 2, editHover ? 0xFF9D74F8 : Theme.PRIMARY);
+			g.centeredText(font, "Edit position", ex + ew / 2, by + 5, Theme.TEXT);
+			hits.add(new Hit(ex, by, ew, 18, () -> minecraft.gui.setScreen(new HudEditorScreen(this, hud))));
+		}
+	}
+
+	private void drawRowLabel(GuiGraphicsExtractor g, int x, int y, String label) {
+		g.text(font, label, x, y + 6, Theme.TEXT, false);
+		g.fill(x, y + ROW_H - 1, x + panelW() - SIDEBAR - 20, y + ROW_H, 0x0DFFFFFF);
+	}
+
+	// ---------- input ----------
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
+		for (int i = hits.size() - 1; i >= 0; i--) {
+			Hit hit = hits.get(i);
+			if (hit.contains(event.x(), event.y())) {
+				hit.action().run();
+				if (dragging != null) dragging.setFraction((event.x() - dragX) / dragW);
+				Ui.click();
+				StellarConfig.save();
+				return true;
+			}
+		}
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (dragging != null) {
+			dragging.setFraction((event.x() - dragX) / dragW);
+			return true;
+		}
+		return super.mouseDragged(event, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (dragging != null) {
+			dragging = null;
+			StellarConfig.save();
+			return true;
+		}
+		return super.mouseReleased(event);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		scroll = Math.max(0, Math.min(maxScroll, scroll - scrollY * 18));
+		return true;
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (KeyMappingHelper.isActiveAndMatches(StellarClient.OPEN_MENU, event)) {
+			onClose();
+			return true;
+		}
+		if (event.isEscape() && settingsFor != null) {
+			settingsFor = null;
+			return true;
+		}
+		if (event.key() == InputConstants.KEY_BACKSPACE && settingsFor == null && !query.isEmpty()) {
+			query = Ui.ctrl(event) ? "" : query.substring(0, query.length() - 1);
+			scroll = 0;
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		if (settingsFor == null && event.isAllowedChatCharacter() && query.length() < 32) {
+			query += event.codepointAsString();
+			scroll = 0;
+			return true;
+		}
+		return super.charTyped(event);
+	}
+
+	@Override
+	public void removed() {
+		StellarConfig.save();
+		super.removed();
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+}

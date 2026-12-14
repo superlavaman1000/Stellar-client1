@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 /** Shows block coordinates and facing, e.g. "120, 64, -35 N". */
 public class CoordinatesModule extends TextModule {
 	public CoordinatesModule() {
-		super("coordinates", "Coordinates", 4, 38);
+		super("coordinates", "Coordinates", "Your X, Y, Z position and facing.", 4, 38);
 	}
 
 	@Override
@@ -21,8 +21,7 @@ public class CoordinatesModule extends TextModule {
 	}
 
 	@Override
-	protected String label() {
-		var p = Minecraft.getInstance().player;
-		return p == null ? "" : p.getDirection().getName().substring(0, 1).toUpperCase();
+	protected String label(Minecraft mc) {
+		return mc.player == null ? "" : mc.player.getDirection().getName().substring(0, 1).toUpperCase();
 	}
 }

@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 /** Shows left and right clicks per second as "12 | 4 CPS". */
 public class CpsModule extends TextModule {
 	public CpsModule() {
-		super("cps", "CPS", 4, 21);
+		super("cps", "CPS", "Left and right clicks per second.", 4, 21);
 	}
 
 	@Override
@@ -16,7 +16,7 @@ public class CpsModule extends TextModule {
 	}
 
 	@Override
-	protected String label() {
+	protected String label(Minecraft mc) {
 		return "CPS";
 	}
 }

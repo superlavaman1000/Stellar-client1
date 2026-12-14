@@ -16,7 +16,7 @@ public class PotionEffectsModule extends HudModule {
 	private static final int PAD_Y = 3;
 
 	public PotionEffectsModule() {
-		super("potion_effects", "Potion Effects", 4, 140);
+		super("potion_effects", "Potion Effects", "Active effects with level and time left.", 4, 140, false, false);
 	}
 
 	private List<MobEffectInstance> effects(Minecraft mc) {
@@ -61,7 +61,7 @@ public class PotionEffectsModule extends HudModule {
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
 		int w = width(mc);
-		Theme.accentPanel(g, left, top, w, height(mc));
+		accentPanel(g, left, top, w, height(mc));
 		int y = top + PAD_Y;
 		for (MobEffectInstance effect : effects(mc)) {
 			String name = name(effect);
@@ -69,7 +69,7 @@ public class PotionEffectsModule extends HudModule {
 			int effectColor = 0xFF000000 | effect.getEffect().value().getColor();
 			boolean ending = !effect.isInfiniteDuration() && effect.getDuration() < 200;
 			g.text(mc.font, name, left + PAD_X, y, effectColor, true);
-			g.text(mc.font, time, left + w - PAD_X - mc.font.width(time), y, ending ? Theme.BAD : Theme.TEXT_DIM, true);
+			g.text(mc.font, time, left + w - PAD_X - mc.font.width(time), y, ending ? Theme.BAD : Theme.withAlpha(text(), 0xCC), true);
 			y += mc.font.lineHeight + 2;
 		}
 	}

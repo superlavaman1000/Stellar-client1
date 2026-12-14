@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 
 public class FpsModule extends TextModule {
 	public FpsModule() {
-		super("fps", "FPS", 4, 4);
+		super("fps", "FPS", "Shows your current frames per second.", 4, 4);
 	}
 
 	@Override
@@ -14,7 +14,7 @@ public class FpsModule extends TextModule {
 	}
 
 	@Override
-	protected String label() {
+	protected String label(Minecraft mc) {
 		return "FPS";
 	}
 }

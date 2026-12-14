@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "stellar-gametest",
+	"version": "1.0.0",
+	"name": "Stellar Client game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.stellarclient.gametest.StellarClientGameTest"
+		]
+	},
+	"depends": {
+		"stellar": "*"
+	}
+}

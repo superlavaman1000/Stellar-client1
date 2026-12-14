@@ -18,7 +18,7 @@ public class ArmorStatusModule extends HudModule {
 	private static final int PAD = 3;
 
 	public ArmorStatusModule() {
-		super("armor_status", "Armor Status", -4, -40);
+		super("armor_status", "Armor Status", "Armor and held item with durability.", 4, 40, true, true);
 	}
 
 	private List<ItemStack> items(Minecraft mc) {
@@ -59,12 +59,12 @@ public class ArmorStatusModule extends HudModule {
 
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
-		Theme.accentPanel(g, left, top, width(mc), height(mc));
+		accentPanel(g, left, top, width(mc), height(mc));
 		int y = top + PAD;
 		for (ItemStack stack : items(mc)) {
 			g.item(stack, left + PAD, y);
 			String label = label(stack);
-			int color = Theme.TEXT;
+			int color = text();
 			if (stack.isDamageableItem() && stack.getMaxDamage() > 0) {
 				color = Theme.ratioColor(1f - (float) stack.getDamageValue() / stack.getMaxDamage());
 			}

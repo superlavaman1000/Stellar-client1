@@ -7,7 +7,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** WASD, mouse buttons (with CPS) and space bar; keys light up purple while held. */
+/** WASD, mouse buttons (with CPS) and space bar; keys light up in the accent color while held. */
 public class KeystrokesModule extends HudModule {
 	private static final int KEY = 22;
 	private static final int GAP = 2;
@@ -16,7 +16,7 @@ public class KeystrokesModule extends HudModule {
 	private static final int SPACE_H = 10;
 
 	public KeystrokesModule() {
-		super("keystrokes", "Keystrokes", 4, 56);
+		super("keystrokes", "Keystrokes", "WASD, mouse buttons and space, lit while held.", 4, 56, false, false);
 	}
 
 	@Override
@@ -27,6 +27,12 @@ public class KeystrokesModule extends HudModule {
 	@Override
 	public int height(Minecraft mc) {
 		return KEY * 3 + GAP * 3 + SPACE_H;
+	}
+
+	private int keyColor(boolean down) {
+		if (down) return Theme.withAlpha(accent(), 0xCC);
+		int panel = panelColor();
+		return (panel >>> 24) > 0 ? panel : 0x2209090F;
 	}
 
 	@Override
@@ -45,30 +51,31 @@ public class KeystrokesModule extends HudModule {
 
 		// Space bar: a short bar with a line through it instead of a label.
 		boolean jump = o.keyJump.isDown();
-		Theme.panel(g, left, row4, WIDTH, SPACE_H, jump ? Theme.PANEL_ACTIVE : Theme.PANEL);
+		Theme.panel(g, left, row4, WIDTH, SPACE_H, keyColor(jump));
 		int lineY = row4 + SPACE_H / 2;
-		g.fill(left + 16, lineY, left + WIDTH - 16, lineY + 1, jump ? Theme.TEXT : Theme.TEXT_DIM);
+		g.fill(left + 16, lineY, left + WIDTH - 16, lineY + 1, jump ? Theme.TEXT : Theme.withAlpha(text(), 0xAA));
 	}
 
 	private void key(GuiGraphicsExtractor g, Minecraft mc, KeyMapping mapping, int x, int y, int w, int h, String mouseLabel) {
 		boolean down = mapping.isDown();
-		Theme.panel(g, x, y, w, h, down ? Theme.PANEL_ACTIVE : Theme.PANEL);
+		Theme.panel(g, x, y, w, h, keyColor(down));
+		int color = down ? Theme.TEXT : text();
 
 		if (mouseLabel == null) {
 			String label = mapping.getTranslatedKeyMessage().getString();
 			if (mc.font.width(label) > w - 4) {
 				label = label.substring(0, 1);
 			}
-			g.centeredText(mc.font, label, x + w / 2, y + (h - mc.font.lineHeight) / 2 + 1, Theme.TEXT);
+			g.centeredText(mc.font, label, x + w / 2, y + (h - mc.font.lineHeight) / 2 + 1, color);
 			return;
 		}
 
 		int cps = mapping == mc.options.keyAttack ? StellarHud.LEFT_CLICKS.cps() : StellarHud.RIGHT_CLICKS.cps();
-		g.centeredText(mc.font, mouseLabel, x + w / 2, y + 3, Theme.TEXT);
+		g.centeredText(mc.font, mouseLabel, x + w / 2, y + 3, color);
 		g.pose().pushMatrix();
 		g.pose().translate(x + w / 2f, y + 13);
 		g.pose().scale(0.75f, 0.75f);
-		g.centeredText(mc.font, cps + " CPS", 0, 0, down ? Theme.TEXT : Theme.SECONDARY);
+		g.centeredText(mc.font, cps + " CPS", 0, 0, down ? Theme.TEXT : accent());
 		g.pose().popMatrix();
 	}
 }
