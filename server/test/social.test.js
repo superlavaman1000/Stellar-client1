@@ -9,7 +9,7 @@ const B = { name: 'Bob', uuid: '22222222-2222-2222-2222-222222222222' };
 const C = { name: 'Cara', uuid: '33333333-3333-3333-3333-333333333333' };
 
 /** A test client that records messages and can wait for one matching a filter. */
-async function connect(port, who, client = 'mod') {
+async function connect(port, who, client = 'mod', status) {
   const ws = new WebSocket(`ws://127.0.0.1:${port}`);
   const inbox = [];
   const waiters = [];
@@ -45,7 +45,7 @@ async function connect(port, who, client = 'mod') {
       return c.wait((m) => m.t === 'state' && check(m), 'state');
     },
   };
-  c.send({ t: 'hello', name: who.name, uuid: who.uuid, client });
+  c.send({ t: 'hello', name: who.name, uuid: who.uuid, client, status });
   await c.wait((m) => m.t === 'challenge');
   c.send({ t: 'auth' });
   await c.wait((m) => m.t === 'welcome');
@@ -193,6 +193,50 @@ test('stellar sync and the workshop', async () => {
 
     a.ws.close();
     b.ws.close();
+  } finally {
+    await server.close();
+  }
+});
+
+test('invisible and do not disturb', async () => {
+  const server = createServer({ dev: true, dataFile: null });
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    const a = await connect(port, A);
+    const b = await connect(port, B);
+    a.send({ t: 'friend_add', name: 'Bob' });
+    await b.wait((m) => m.t === 'notify' && m.kind === 'friend_request');
+    b.send({ t: 'friend_accept', uuid: A.uuid });
+    await a.state((s) => s.friends.length === 1 && s.friends[0].online);
+
+    // Do Not Disturb still shows as online, with the status.
+    b.send({ t: 'presence', server: 'mc.example.net', status: 'busy' });
+    await a.state((s) => s.friends[0] && s.friends[0].status === 'busy' && s.friends[0].online);
+
+    // Going invisible looks like going offline, and hides the server.
+    b.send({ t: 'presence', server: 'mc.example.net', status: 'invisible' });
+    await a.wait((m) => m.t === 'notify' && m.kind === 'friend_offline');
+    const hidden = await a.state((s) => s.friends[0] && !s.friends[0].online);
+    assert.equal(hidden.friends[0].server, null);
+    assert.equal(hidden.friends[0].status, 'offline');
+    a.send({ t: 'dm', to: B.uuid, text: 'there?' });
+    assert.match((await a.wait((m) => m.t === 'error')).message, /offline/);
+
+    // Coming back says so; leaving while invisible says nothing.
+    b.send({ t: 'presence', server: null, status: 'online' });
+    await a.wait((m) => m.t === 'notify' && m.kind === 'friend_online');
+    b.send({ t: 'presence', server: null, status: 'invisible' });
+    await a.wait((m) => m.t === 'notify' && m.kind === 'friend_offline');
+    b.ws.close();
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(a.inbox.filter((m) => m.t === 'notify' && m.kind === 'friend_offline').length, 0);
+
+    // Signing in invisible never announces you.
+    const b2 = await connect(port, B, 'mod', 'invisible');
+    await new Promise((r) => setTimeout(r, 150));
+    assert.equal(a.inbox.filter((m) => m.t === 'notify' && m.kind === 'friend_online').length, 0);
+    b2.ws.close();
+    a.ws.close();
   } finally {
     await server.close();
   }

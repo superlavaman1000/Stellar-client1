@@ -402,8 +402,8 @@ A built-in social system for Stellar users.
 - ✅ Add friends
 - ✅ Friend requests
 - ✅ Online status
-- Invisible mode
-- Do Not Disturb
+- ✅ Invisible mode
+- ✅ Do Not Disturb
 - Friend groups
 - Favorite friends
 - ✅ Direct messages

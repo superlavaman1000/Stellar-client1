@@ -170,9 +170,9 @@ public class SocialScreen extends Screen {
 			boolean isSel = f.uuid().equals(selected);
 			boolean hover = visible && my >= top && my < top + areaH && Ui.inside(mx, my, x, ry, listW, ROW_H);
 			Theme.rounded(g, x, ry, listW, ROW_H, 2, isSel ? Theme.withAlpha(Theme.PRIMARY, 0x40) : hover ? 0xF0202034 : 0xE0161624);
-			g.fill(x + 6, ry + 8, x + 10, ry + 12, f.online() ? Theme.GOOD : 0xFF3F3F46);
+			g.fill(x + 6, ry + 8, x + 10, ry + 12, !f.online() ? 0xFF3F3F46 : "busy".equals(f.status()) ? Theme.BAD : Theme.GOOD);
 			g.text(font, Ui.ellipsize(font, f.name(), listW - 20), x + 15, ry + 3, f.online() ? Theme.TEXT : Theme.TEXT_DIM, false);
-			String sub = !f.online() ? "Offline" : f.server() != null ? f.server() : "Online";
+			String sub = !f.online() ? "Offline" : "busy".equals(f.status()) ? "Do not disturb" : f.server() != null ? f.server() : "Online";
 			g.text(font, Ui.ellipsize(font, sub, listW - 20), x + 15, ry + 12, f.server() != null ? Theme.LAVENDER : Theme.TEXT_FAINT, false);
 			if (visible) {
 				int clipTop = Math.max(ry, top);

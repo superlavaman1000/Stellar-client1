@@ -36,7 +36,11 @@ public final class Notifications {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "notifications"), Notifications::render);
 	}
 
+	/** Set while a Stellar Social event is being shown, so Do Not Disturb can silence its toasts. */
+	private static boolean social;
+
 	public static void toast(String title, String body, int color) {
+		if (social && Modules.SOCIAL.doNotDisturb()) return;
 		TOASTS.add(new Toast(title, body, color, System.currentTimeMillis()));
 		while (TOASTS.size() > 4) TOASTS.removeFirst();
 	}
@@ -44,6 +48,15 @@ public final class Notifications {
 	// ---- social events ----
 
 	static void onSocial(JsonObject msg) {
+		social = true;
+		try {
+			showSocial(msg);
+		} finally {
+			social = false;
+		}
+	}
+
+	private static void showSocial(JsonObject msg) {
 		String kind = msg.get("kind").getAsString();
 		if (Modules.STREAMER.hidesAlerts() && kind.startsWith("friend_")) return;
 		if (Modules.FOCUS.enabled && Modules.FOCUS.muteSocial.get() && (kind.equals("friend_online") || kind.equals("friend_offline"))) return;
@@ -84,6 +97,15 @@ public final class Notifications {
 	}
 
 	static void onDirectMessage(SocialClient.Person from, String text) {
+		social = true;
+		try {
+			showDirectMessage(from, text);
+		} finally {
+			social = false;
+		}
+	}
+
+	private static void showDirectMessage(SocialClient.Person from, String text) {
 		if (Modules.STREAMER.hidesMessages()) {
 			toast("New message", "Hidden by Streamer Mode", Theme.LAVENDER);
 			return;

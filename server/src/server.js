@@ -78,6 +78,9 @@ function createServer(options = {}) {
     for (const ws of sessions.get(uuid) || []) send(ws, msg);
   };
   const isOnline = (uuid) => sessions.has(uuid);
+  /** Online and not invisible: what friends get to see. */
+  const appearsOnline = (uuid) => isOnline(uuid) && (presence.get(uuid) || {}).status !== 'invisible';
+  const STATUSES = ['online', 'away', 'busy', 'invisible'];
   const nameOf = (uuid) => (store.get(uuid) || {}).name || 'Unknown';
   const brief = (uuid) => ({ uuid, name: nameOf(uuid) });
 
@@ -102,9 +105,9 @@ function createServer(options = {}) {
     return {
       uuid,
       name: nameOf(uuid),
-      online: isOnline(uuid),
-      server: isOnline(uuid) ? p.server || null : null,
-      status: isOnline(uuid) ? p.status || 'online' : 'offline',
+      online: appearsOnline(uuid),
+      server: appearsOnline(uuid) ? p.server || null : null,
+      status: appearsOnline(uuid) ? p.status || 'online' : 'offline',
     };
   }
 
@@ -187,10 +190,16 @@ function createServer(options = {}) {
   const handlers = {
     presence(uuid, msg, ws) {
       const server = typeof msg.server === 'string' ? msg.server.slice(0, 80) : null;
-      const status = ['online', 'away', 'busy'].includes(msg.status) ? msg.status : 'online';
+      const status = STATUSES.includes(msg.status) ? msg.status : 'online';
       // The game's presence wins over the launcher's, which only knows "online".
       if (ws.client === 'launcher' && [...(sessions.get(uuid) || [])].some((s) => s.client === 'mod')) return;
+      const wasVisible = appearsOnline(uuid);
       presence.set(uuid, { server, status, client: ws.client });
+      const visible = appearsOnline(uuid);
+      if (wasVisible !== visible) {
+        const kind = visible ? 'friend_online' : 'friend_offline';
+        for (const f of store.get(uuid).friends) sendTo(f, { t: 'notify', kind, who: brief(uuid) });
+      }
       pushFriends(uuid);
       if (partyOf.has(uuid)) pushParty(partyOf.get(uuid));
     },
@@ -263,7 +272,7 @@ function createServer(options = {}) {
       if (!text) return;
       const me = store.get(uuid);
       if (!me.friends.includes(msg.to)) return { error: 'You can only message friends.' };
-      if (!isOnline(msg.to)) return { error: `${nameOf(msg.to)} is offline.` };
+      if (!appearsOnline(msg.to)) return { error: `${nameOf(msg.to)} is offline.` };
       const out = { t: 'dm', from: brief(uuid), to: msg.to, text, at: Date.now() };
       sendTo(msg.to, out);
       sendTo(uuid, out);
@@ -475,6 +484,7 @@ function createServer(options = {}) {
           ws.claimedName = String(msg.name || '').slice(0, 16);
           ws.claimedUuid = auth.dashed(msg.uuid || '');
           ws.client = msg.client === 'launcher' ? 'launcher' : 'mod';
+          ws.startStatus = STATUSES.includes(msg.status) ? msg.status : 'online';
           ws.serverId = auth.newServerId();
           return send(ws, { t: 'challenge', serverId: ws.serverId, dev });
         }
@@ -495,10 +505,12 @@ function createServer(options = {}) {
           if (firstSession) sessions.set(who.uuid, new Set());
           sessions.get(who.uuid).add(ws);
           store.touch(who.uuid, who.name);
+          // Invisible from the first moment: friends never see you come online.
+          if (firstSession && ws.startStatus !== 'online') presence.set(who.uuid, { server: null, status: ws.startStatus, client: ws.client });
           send(ws, { t: 'welcome', self: brief(who.uuid) });
           pushState(who.uuid);
           if (firstSession) {
-            for (const f of store.get(who.uuid).friends) sendTo(f, { t: 'notify', kind: 'friend_online', who: brief(who.uuid) });
+            if (appearsOnline(who.uuid)) for (const f of store.get(who.uuid).friends) sendTo(f, { t: 'notify', kind: 'friend_online', who: brief(who.uuid) });
             pushFriends(who.uuid);
           }
           return;
@@ -519,6 +531,7 @@ function createServer(options = {}) {
       const set = sessions.get(uuid);
       set.delete(ws);
       if (set.size > 0) return;
+      const wasVisible = appearsOnline(uuid);
       sessions.delete(uuid);
       presence.delete(uuid);
       leaveParty(uuid);
@@ -526,7 +539,7 @@ function createServer(options = {}) {
       if (u) {
         u.lastSeen = Date.now();
         store.save();
-        for (const f of u.friends) sendTo(f, { t: 'notify', kind: 'friend_offline', who: brief(uuid) });
+        if (wasVisible) for (const f of u.friends) sendTo(f, { t: 'notify', kind: 'friend_offline', who: brief(uuid) });
         pushFriends(uuid);
       }
     });

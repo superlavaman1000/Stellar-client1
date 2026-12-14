@@ -177,6 +177,7 @@ public final class SocialClient {
 					hello.addProperty("uuid", user.getProfileId().toString());
 					hello.addProperty("client", "mod");
 					hello.addProperty("version", StellarClient.VERSION);
+					hello.addProperty("status", Modules.SOCIAL.statusId());
 					sendRaw(hello);
 				}
 			});
@@ -226,7 +227,7 @@ public final class SocialClient {
 		presenceServer = server;
 		if (!online()) return;
 		String shared = Modules.SOCIAL.shareServer.get() && !Modules.STREAMER.hidesServer() ? server : null;
-		send("presence", "server", shared == null ? null : shared.equalsIgnoreCase(com.stellarclient.config.Profiles.SINGLEPLAYER) ? "Singleplayer" : shared, "status", "online");
+		send("presence", "server", shared == null ? null : shared.equalsIgnoreCase(com.stellarclient.config.Profiles.SINGLEPLAYER) ? "Singleplayer" : shared, "status", Modules.SOCIAL.statusId());
 	}
 
 	/** Shares the outfit from the Wardrobe so other Stellar players see it. */

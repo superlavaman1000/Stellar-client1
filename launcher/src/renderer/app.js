@@ -658,7 +658,7 @@ function viewFriends() {
     .join('');
   const friends = so.friends
     .map((f) => {
-      const where = !f.online ? 'Offline' : f.server ? `Playing on ${f.server}` : 'Online';
+      const where = !f.online ? 'Offline' : f.status === 'busy' ? 'Do not disturb' : f.server ? `Playing on ${f.server}` : 'Online';
       return `<button class="frow friend ${state.socialSelected === f.uuid ? 'selected' : ''}" data-select-friend="${esc(f.uuid)}">${personTile(f.name, f.online)}
         <div class="grow"><div class="fname ${f.online ? '' : 'dim'}">${esc(f.name)}</div><div class="faint ${f.server ? 'where' : ''}">${esc(where)}</div></div>
         ${so.dms[f.uuid]?.length ? `<span class="faint">${so.dms[f.uuid].length}</span>` : ''}</button>`;
@@ -673,7 +673,7 @@ function viewFriends() {
     ? `<div class="panel social-card msg-card">
         <div class="row" style="justify-content:space-between">
           <div class="row">${personTile(sel.name, sel.online)}<div><div class="fname">${esc(sel.name)}</div>
-          <div class="faint">${esc(!sel.online ? 'Offline' : sel.server ? 'Playing on ' + sel.server : 'Online')}</div></div></div>
+          <div class="faint">${esc(!sel.online ? 'Offline' : sel.status === 'busy' ? 'Do not disturb' + (sel.server ? ' · ' + sel.server : '') : sel.server ? 'Playing on ' + sel.server : 'Online')}</div></div></div>
           <div class="row">
             ${sel.online && !inParty(sel.uuid) && (!so.party || leader) ? `<button class="btn btn-sm" data-social="party_invite" data-uuid="${esc(sel.uuid)}">Invite to party</button>` : ''}
             <button class="btn btn-sm btn-ghost" data-remove-friend="${esc(sel.uuid)}">Remove</button>
