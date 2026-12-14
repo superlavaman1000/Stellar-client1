@@ -14,6 +14,7 @@ const ICONS = {
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  friends: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
 };
 
@@ -34,6 +35,8 @@ const state = {
   updates: {}, // id -> [available updates] after "Check for updates"
   checking: new Set(), // instance ids checking or applying updates
   diagnoses: {}, // id -> Stellar Diagnostics result for the last crash
+  social: { status: 'not_configured', friends: [], incoming: [], outgoing: [], party: null, partyInvites: [], dms: {}, partyChat: [] },
+  socialSelected: null, // friend uuid with the message pane open
   browse: { type: 'mod', query: '', target: null, results: null, total: 0, loading: false, busy: new Set(), done: new Set() },
 };
 
@@ -113,6 +116,7 @@ const NAV = [
   ['home', 'Home'],
   ['library', 'Library'],
   ['browse', 'Browse'],
+  ['friends', 'Friends'],
   ['settings', 'Settings'],
 ];
 
@@ -129,7 +133,7 @@ function renderNav() {
   const current = state.view === 'instance' ? 'library' : state.view;
   document.getElementById('nav').innerHTML = NAV.map(
     ([id, label]) =>
-      `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''}>${ICONS[id]}<span>${label}</span></button>`
+      `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''}>${ICONS[id]}<span>${label}</span>${id === 'friends' ? socialBadge() : ''}</button>`
   ).join('');
   const account = state.auth.account;
   const name = account ? account.name : state.settings?.username || 'Player';
@@ -542,6 +546,11 @@ function viewSettings() {
         <input type="text" id="java" value="${esc(s.javaPath)}" placeholder="Leave empty: Stellar downloads the right Java automatically" spellcheck="false">
       </div>
       <div class="field">
+        <label for="social-url">Stellar Social server</label>
+        <input type="text" id="social-url" value="${esc(s.socialUrl || '')}" placeholder="Leave empty to use the official Stellar servers" spellcheck="false">
+        <div class="hint">For testing your own server, e.g. ws://127.0.0.1:8787.</div>
+      </div>
+      <div class="field">
         <label class="check"><input type="checkbox" id="snapshots" ${s.showSnapshots ? 'checked' : ''}> Show snapshot versions when creating instances</label>
       </div>
       <div class="row" style="justify-content:space-between;margin-top:8px">
@@ -551,11 +560,137 @@ function viewSettings() {
     </div>`;
 }
 
+// ---------- friends (Stellar Social) ----------
+
+function socialBadge() {
+  const n = state.social.incoming.length + state.social.partyInvites.length;
+  if (n) return `<span class="nav-badge">${n}</span>`;
+  const online = state.social.friends.filter((f) => f.online).length;
+  return online ? `<span class="nav-count">${online}</span>` : '';
+}
+
+function personTile(name, online) {
+  return `<div class="ptile" style="${tileStyle(name)}">${initials(name)}${online === undefined ? '' : `<i class="pdot ${online ? 'on' : ''}"></i>`}</div>`;
+}
+
+function chatHtml(lines, empty) {
+  if (!lines.length) return `<div class="chat-empty faint">${esc(empty)}</div>`;
+  return lines
+    .map((l) => `<div class="chat-line ${l.mine ? 'mine' : ''}"><span class="chat-from">${esc(l.from)}</span><span class="chat-text">${esc(l.text)}</span></div>`)
+    .join('');
+}
+
+function viewFriends() {
+  const so = state.social;
+  const head = `<div class="page-head"><h1>Friends</h1><span class="social-status ${so.status}">${esc(so.label || '')}</span></div>`;
+  if (so.status !== 'online') {
+    const detail = {
+      not_configured: 'Friends, parties and messages turn on when the Stellar servers launch.',
+      auth_failed: 'Social needs a Microsoft account. Sign in from the account menu.',
+      connecting: 'Your friends list will appear in a moment.',
+      offline: 'Check your connection. Stellar keeps trying in the background.',
+    }[so.status] || '';
+    return `${head}<div class="panel empty">${ICONS.friends.replace('<svg', '<svg class="empty-icon"')}<h2>${esc(so.label || '')}</h2><p class="muted">${esc(detail)}</p></div>`;
+  }
+
+  const requests = so.incoming
+    .map((p) => `<div class="frow req">${personTile(p.name)}<div class="grow"><div class="fname">${esc(p.name)}</div><div class="faint">wants to be friends</div></div>
+      <button class="btn btn-sm btn-primary" data-social="friend_accept" data-uuid="${esc(p.uuid)}">Accept</button>
+      <button class="btn btn-sm btn-icon-sm" data-social="friend_decline" data-uuid="${esc(p.uuid)}" aria-label="Decline">${ICONS.x}</button></div>`)
+    .join('');
+  const pending = so.outgoing
+    .map((p) => `<div class="frow dim">${personTile(p.name)}<div class="grow"><div class="fname">${esc(p.name)}</div><div class="faint">request sent</div></div>
+      <button class="btn btn-sm" data-social="friend_cancel" data-uuid="${esc(p.uuid)}">Cancel</button></div>`)
+    .join('');
+  const friends = so.friends
+    .map((f) => {
+      const where = !f.online ? 'Offline' : f.server ? `Playing on ${f.server}` : 'Online';
+      return `<button class="frow friend ${state.socialSelected === f.uuid ? 'selected' : ''}" data-select-friend="${esc(f.uuid)}">${personTile(f.name, f.online)}
+        <div class="grow"><div class="fname ${f.online ? '' : 'dim'}">${esc(f.name)}</div><div class="faint ${f.server ? 'where' : ''}">${esc(where)}</div></div>
+        ${so.dms[f.uuid]?.length ? `<span class="faint">${so.dms[f.uuid].length}</span>` : ''}</button>`;
+    })
+    .join('');
+  const online = so.friends.filter((f) => f.online).length;
+
+  const sel = so.friends.find((f) => f.uuid === state.socialSelected);
+  const inParty = (uuid) => so.party?.members.some((m) => m.uuid === uuid);
+  const leader = so.party && so.self && so.party.leader === so.self.uuid;
+  const messages = sel
+    ? `<div class="panel social-card msg-card">
+        <div class="row" style="justify-content:space-between">
+          <div class="row">${personTile(sel.name, sel.online)}<div><div class="fname">${esc(sel.name)}</div>
+          <div class="faint">${esc(!sel.online ? 'Offline' : sel.server ? 'Playing on ' + sel.server : 'Online')}</div></div></div>
+          <div class="row">
+            ${sel.online && !inParty(sel.uuid) && (!so.party || leader) ? `<button class="btn btn-sm" data-social="party_invite" data-uuid="${esc(sel.uuid)}">Invite to party</button>` : ''}
+            <button class="btn btn-sm btn-ghost" data-remove-friend="${esc(sel.uuid)}">Remove</button>
+          </div>
+        </div>
+        <div class="chat" id="dm-log">${chatHtml(so.dms[sel.uuid] || [], sel.online ? 'No messages yet. Say hi!' : sel.name + ' is offline.')}</div>
+        <form class="row chat-form" data-form="dm"><input type="text" id="social-dm" maxlength="256" placeholder="${sel.online ? 'Message ' + esc(sel.name) + '…' : "Can't message offline friends"}" ${sel.online ? '' : 'disabled'} autocomplete="off"><button class="btn btn-primary" ${sel.online ? '' : 'disabled'}>Send</button></form>
+      </div>`
+    : `<div class="panel social-card msg-card empty-sm"><p class="muted">Pick a friend to message them or invite them to your party.</p></div>`;
+
+  let party;
+  if (so.party) {
+    const members = so.party.members
+      .map((m) => {
+        const isLeader = m.uuid === so.party.leader;
+        const me = so.self && m.uuid === so.self.uuid;
+        return `<div class="frow">${personTile(m.name, m.online)}<div class="grow"><div class="fname">${isLeader ? '<span class="crown">♛</span> ' : ''}${esc(m.name)}${me ? ' <span class="faint">(you)</span>' : ''}</div>
+          <div class="faint">${esc(m.server || 'Online')}</div></div>
+          ${leader && !me ? `<button class="btn btn-sm" data-social="party_promote" data-uuid="${esc(m.uuid)}">Make leader</button><button class="btn btn-sm btn-ghost" data-social="party_kick" data-uuid="${esc(m.uuid)}">Kick</button>` : ''}</div>`;
+      })
+      .join('');
+    const invited = so.party.invites.map((p) => `<div class="frow dim">${personTile(p.name)}<div class="grow"><div class="fname">${esc(p.name)}</div><div class="faint">invited</div></div></div>`).join('');
+    party = `<div class="panel social-card">
+        <div class="row" style="justify-content:space-between"><h2>Party <span class="faint">${so.party.members.length}/8</span></h2><button class="btn btn-sm btn-ghost" data-social="party_leave">Leave</button></div>
+        ${members}${invited}
+        <div class="chat chat-sm" id="party-log">${chatHtml(so.partyChat, 'Party chat shows here and in game.')}</div>
+        <form class="row chat-form" data-form="party"><input type="text" id="social-party" maxlength="256" placeholder="Message your party…" autocomplete="off"><button class="btn btn-primary">Send</button></form>
+      </div>`;
+  } else {
+    const invites = so.partyInvites
+      .map((i) => `<div class="frow req">${personTile(i.from.name)}<div class="grow"><div class="fname">${esc(i.from.name)}'s party</div><div class="faint">${i.size} ${i.size === 1 ? 'player' : 'players'}</div></div>
+        <button class="btn btn-sm btn-primary" data-social="party_accept" data-id="${esc(i.id)}">Join</button>
+        <button class="btn btn-sm btn-icon-sm" data-social="party_decline" data-id="${esc(i.id)}" aria-label="Decline">${ICONS.x}</button></div>`)
+      .join('');
+    party = `<div class="panel social-card"><h2>Party</h2>${invites || '<p class="muted" style="margin:0">Not in a party. Pick an online friend and invite them, then queue together.</p>'}</div>`;
+  }
+
+  return `${head}
+    <div class="social-grid">
+      <div class="panel social-card">
+        <form class="row" data-form="add-friend"><input type="text" id="social-add" maxlength="16" placeholder="Add a friend by Minecraft name" spellcheck="false" autocomplete="off"><button class="btn btn-primary">Add</button></form>
+        ${requests ? `<div class="section-label">Requests</div>${requests}` : ''}
+        ${pending}
+        <div class="section-label">Friends <span class="faint">${online} of ${so.friends.length} online</span></div>
+        ${friends || '<p class="muted">No friends yet. Add someone by their Minecraft name.</p>'}
+      </div>
+      <div class="social-side">${party}${messages}</div>
+    </div>`;
+}
+
 function render() {
   renderNav();
   renderGate();
-  const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, settings: viewSettings };
+  const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, friends: viewFriends, settings: viewSettings };
+  // Social updates re-render often; keep whatever is being typed.
+  const kept = {};
+  for (const id of ['social-add', 'social-dm', 'social-party']) {
+    const el = document.getElementById(id);
+    if (el) kept[id] = el.value;
+  }
+  const focused = document.activeElement?.id;
   document.getElementById('view').innerHTML = (views[state.view] || viewHome)();
+  for (const [id, value] of Object.entries(kept)) {
+    const el = document.getElementById(id);
+    if (el) el.value = value;
+  }
+  if (focused && kept[focused] !== undefined) document.getElementById(focused)?.focus();
+  for (const id of ['dm-log', 'party-log']) {
+    const el = document.getElementById(id);
+    if (el) el.scrollTop = el.scrollHeight;
+  }
   const consoleEl = document.getElementById('console');
   if (consoleEl) consoleEl.scrollTop = consoleEl.scrollHeight;
   if (state.view === 'settings') {
@@ -832,6 +967,7 @@ async function saveSettings() {
       memoryMb: Number(document.getElementById('memory').value),
       javaPath: document.getElementById('java').value,
       showSnapshots: document.getElementById('snapshots').checked,
+      socialUrl: document.getElementById('social-url').value,
     };
     const username = document.getElementById('username');
     if (username) patch.username = username.value;
@@ -944,7 +1080,7 @@ async function removeMod(projectId) {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod]');
+  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -960,6 +1096,12 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.removeMod) removeMod(t.dataset.removeMod);
   else if (t.dataset.toggleMod) toggleMod(t.dataset.toggleMod);
   else if (t.dataset.updateMod) applyUpdates(t.dataset.updateMod);
+  else if (t.dataset.social) socialSend(t.dataset.social, t.dataset.uuid ? { uuid: t.dataset.uuid } : t.dataset.id ? { id: t.dataset.id } : {});
+  else if (t.dataset.selectFriend) {
+    state.socialSelected = state.socialSelected === t.dataset.selectFriend ? null : t.dataset.selectFriend;
+    render();
+    document.getElementById('social-dm')?.focus();
+  } else if (t.dataset.removeFriend) confirmRemoveFriend(t.dataset.removeFriend);
   else if (t.dataset.action === 'check-updates') checkUpdates();
   else if (t.dataset.action === 'update-all') applyUpdates(null);
   else if (t.dataset.action === 'diagnose') openDiagnosis(state.instanceId);
@@ -983,6 +1125,10 @@ document.addEventListener('click', (e) => {
     go('browse');
   } else if (t.dataset.action === 'new') openNewInstance();
   else if (t.dataset.action === 'close-modal') closeModal();
+  else if (t.dataset.action === 'remove-friend-yes') {
+    socialSend('friend_remove', { uuid: t.dataset.uuid });
+    closeModal();
+  }
   else if (t.dataset.action === 'save-settings') saveSettings();
   else if (t.dataset.action === 'open-root') api.settings.openRoot();
 });
@@ -990,6 +1136,63 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeModal();
   if (e.key === 'Enter' && e.target.matches('.card[data-open]')) go('instance', e.target.dataset.open);
+});
+
+document.addEventListener('submit', (e) => {
+  const form = e.target.closest('[data-form]');
+  if (!form) return;
+  e.preventDefault();
+  const input = form.querySelector('input');
+  const value = input.value.trim();
+  if (!value) return;
+  if (form.dataset.form === 'add-friend') socialSend('friend_add', { name: value });
+  if (form.dataset.form === 'dm' && state.socialSelected) socialSend('dm', { to: state.socialSelected, text: value });
+  if (form.dataset.form === 'party') socialSend('party_chat', { text: value });
+  input.value = '';
+});
+
+async function socialSend(type, fields) {
+  try {
+    await api.social.send(type, fields);
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  }
+}
+
+function confirmRemoveFriend(uuid) {
+  const f = state.social.friends.find((x) => x.uuid === uuid);
+  if (!f) return;
+  openModal(`
+    <h2>Remove ${esc(f.name)}?</h2>
+    <p class="muted">You'll stop seeing each other online. You can add them again later.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn" data-action="close-modal">Cancel</button>
+      <button class="btn btn-danger" data-action="remove-friend-yes" data-uuid="${esc(uuid)}">Remove friend</button>
+    </div>`);
+}
+
+api.social.onUpdate((snap) => {
+  state.social = snap;
+  if (state.socialSelected && !snap.friends.some((f) => f.uuid === state.socialSelected)) state.socialSelected = null;
+  if (state.view === 'friends') render();
+  else renderNav();
+});
+
+api.social.onNotify((n) => {
+  const who = n.who?.name;
+  const text = {
+    friend_online: `${who} is now online`,
+    friend_request: `${who} sent you a friend request`,
+    friend_accepted: `${who} accepted your friend request`,
+    party_invite: `${who} invited you to their party`,
+    party_joined: `${who} joined your party`,
+    party_kicked: `${who} removed you from the party`,
+    party_warp: `${who} wants your party on ${n.server}`,
+    dm: state.view === 'friends' && state.socialSelected === n.who?.uuid ? null : `${who}: ${n.text}`,
+    ok: n.text,
+    error: n.text,
+  }[n.kind];
+  if (text) toast(text, n.kind === 'error' ? 'error' : '');
 });
 
 // ---------- live game events ----------
@@ -1046,12 +1249,14 @@ api.modrinth.onModpackProgress(({ stage, done, total }) => {
 // ---------- start ----------
 
 (async () => {
-  const [settings, system, active, auth] = await Promise.all([
+  const [settings, system, active, auth, social] = await Promise.all([
     api.settings.get(),
     api.settings.system(),
     api.game.active(),
     api.auth.status(),
+    api.social.get(),
   ]);
+  state.social = social;
   state.settings = settings;
   state.auth = auth;
   state.totalMemMb = system.totalMemMb;

@@ -11,6 +11,7 @@ const modrinth = require('./modrinth');
 const stellar = require('./stellar');
 const auth = require('./auth');
 const diagnostics = require('./diagnostics');
+const social = require('./social');
 
 let win = null;
 
@@ -50,7 +51,12 @@ function createWindow() {
 }
 
 ipcMain.handle('settings:get', () => settings.get());
-ipcMain.handle('settings:save', (_e, patch) => settings.save(patch));
+ipcMain.handle('settings:save', (_e, patch) => {
+  const before = social.url();
+  const saved = settings.save(patch);
+  if (social.url() !== before) social.restart();
+  return saved;
+});
 ipcMain.handle('settings:system', () => ({ totalMemMb: Math.floor(os.totalmem() / 1048576) }));
 ipcMain.handle('settings:openRoot', () => shell.openPath(paths.root()));
 
@@ -68,9 +74,26 @@ ipcMain.handle('instances:remove', (_e, id) => {
 ipcMain.handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(id)));
 
 ipcMain.handle('auth:status', () => auth.status());
-ipcMain.handle('auth:login', () => auth.login(win));
-ipcMain.handle('auth:logout', (_e, id) => auth.logout(id));
-ipcMain.handle('auth:switch', (_e, id) => auth.switchAccount(id));
+// Social signs in as the active account, so it reconnects whenever that changes.
+const withSocialRestart = (fn) => async (...args) => {
+  const result = await fn(...args);
+  social.restart();
+  return result;
+};
+ipcMain.handle('auth:login', withSocialRestart(() => auth.login(win)));
+ipcMain.handle('auth:logout', withSocialRestart((_e, id) => auth.logout(id)));
+ipcMain.handle('auth:switch', withSocialRestart((_e, id) => auth.switchAccount(id)));
+
+const SOCIAL_TYPES = new Set([
+  'friend_add', 'friend_accept', 'friend_decline', 'friend_cancel', 'friend_remove', 'dm',
+  'party_create', 'party_invite', 'party_accept', 'party_decline', 'party_leave', 'party_kick',
+  'party_promote', 'party_chat',
+]);
+ipcMain.handle('social:get', () => social.snapshot());
+ipcMain.handle('social:send', (_e, type, fields) => {
+  if (!SOCIAL_TYPES.has(type)) throw new Error('Unknown Social request');
+  return social.send(type, fields && typeof fields === 'object' ? fields : {});
+});
 
 ipcMain.handle('stellar:instance', () => stellar.getOrCreate());
 
@@ -107,6 +130,7 @@ ipcMain.handle('game:active', () => activeIds());
 
 app.whenReady().then(() => {
   createWindow();
+  social.start((snap) => send('social:update', snap), (note) => send('social:notify', note));
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

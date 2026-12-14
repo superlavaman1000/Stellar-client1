@@ -34,6 +34,12 @@ contextBridge.exposeInMainWorld('stellar', {
   stellar: {
     instance: () => ipcRenderer.invoke('stellar:instance'),
   },
+  social: {
+    get: () => ipcRenderer.invoke('social:get'),
+    send: (type, fields) => ipcRenderer.invoke('social:send', type, fields),
+    onUpdate: listen('social:update'),
+    onNotify: listen('social:notify'),
+  },
   modrinth: {
     search: (opts) => ipcRenderer.invoke('modrinth:search', opts),
     installModpack: (projectId) => ipcRenderer.invoke('modpack:install', projectId),

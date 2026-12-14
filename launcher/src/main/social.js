@@ -1,0 +1,218 @@
+// Stellar Social in the launcher: friends, requests, party and messages, using the active account.
+// The game connects on its own too; the server merges both into one presence.
+const crypto = require('crypto');
+const settings = require('./settings');
+const auth = require('./auth');
+
+/** Empty until the Stellar servers launch. Set STELLAR_SOCIAL_URL or the Social server field in Settings. */
+const DEFAULT_URL = '';
+
+const LABELS = {
+  not_configured: "Stellar Social isn't live yet",
+  connecting: 'Connecting…',
+  online: 'Online',
+  offline: "Can't reach Stellar Social, retrying…",
+  auth_failed: 'Sign in with Microsoft to use Social',
+};
+
+let ws = null;
+let generation = 0;
+let retryTimer = null;
+let retryDelay = 3000;
+let onUpdate = () => {};
+let onNotify = () => {};
+
+const empty = () => ({
+  status: 'not_configured',
+  self: null,
+  friends: [],
+  incoming: [],
+  outgoing: [],
+  party: null,
+  partyInvites: [],
+  dms: {},
+  partyChat: [],
+  reply: null,
+});
+let snap = empty();
+
+function url() {
+  return (process.env.STELLAR_SOCIAL_URL || settings.get().socialUrl || DEFAULT_URL).trim();
+}
+
+function snapshot() {
+  return { ...snap, label: LABELS[snap.status], url: url() };
+}
+
+function emit() {
+  onUpdate(snapshot());
+}
+
+function setStatus(status) {
+  snap.status = status;
+  emit();
+}
+
+/** The account Social signs in as: the Microsoft account, or the offline name in test mode. */
+function identity() {
+  const status = auth.status();
+  if (status.account) return { name: status.account.name, uuid: status.account.id, msa: true };
+  const name = settings.get().username;
+  const hash = crypto.createHash('md5').update(`OfflinePlayer:${name}`).digest();
+  hash[6] = (hash[6] & 0x0f) | 0x30;
+  hash[8] = (hash[8] & 0x3f) | 0x80;
+  return { name, uuid: hash.toString('hex'), msa: false };
+}
+
+function dashed(id) {
+  const s = String(id).replace(/-/g, '');
+  return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`;
+}
+
+function send(type, fields = {}) {
+  if (!ws || ws.readyState !== 1 || snap.status !== 'online') return false;
+  ws.send(JSON.stringify({ t: type, ...fields }));
+  return true;
+}
+
+function scheduleRetry() {
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(connect, retryDelay);
+  retryDelay = Math.min(60000, retryDelay * 2);
+}
+
+function connect() {
+  clearTimeout(retryTimer);
+  const gen = ++generation;
+  if (ws) {
+    try {
+      ws.close();
+    } catch {}
+    ws = null;
+  }
+  const target = url();
+  const keep = { dms: snap.dms };
+  snap = { ...empty(), ...keep };
+  if (!target) return setStatus('not_configured');
+  setStatus('connecting');
+
+  const who = identity();
+  let socket;
+  try {
+    socket = new WebSocket(target);
+  } catch {
+    setStatus('offline');
+    return scheduleRetry();
+  }
+  ws = socket;
+  socket.onopen = () => {
+    if (gen !== generation) return;
+    socket.send(JSON.stringify({ t: 'hello', name: who.name, uuid: dashed(who.uuid), client: 'launcher' }));
+  };
+  socket.onmessage = async (event) => {
+    if (gen !== generation) return;
+    let msg;
+    try {
+      msg = JSON.parse(String(event.data));
+    } catch {
+      return;
+    }
+    await handle(msg, socket, who);
+  };
+  socket.onclose = (event) => {
+    if (gen !== generation) return;
+    ws = null;
+    if (event.code === 4001) return setStatus('auth_failed');
+    snap = { ...empty(), dms: snap.dms, status: 'offline' };
+    emit();
+    scheduleRetry();
+  };
+  socket.onerror = () => {};
+}
+
+async function handle(msg, socket, who) {
+  switch (msg.t) {
+    case 'challenge': {
+      if (!msg.dev) {
+        // Prove we own the account through Mojang, like joining a Minecraft server.
+        if (!who.msa) {
+          socket.close();
+          return setStatus('auth_failed');
+        }
+        try {
+          const account = await auth.getLaunchAccount();
+          const res = await fetch('https://sessionserver.mojang.com/session/minecraft/join', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ accessToken: account.mcToken, selectedProfile: account.id, serverId: msg.serverId }),
+          });
+          if (res.status !== 204 && res.status !== 200) throw new Error(`Mojang said ${res.status}`);
+        } catch {
+          socket.close();
+          return setStatus('auth_failed');
+        }
+      }
+      socket.send(JSON.stringify({ t: 'auth' }));
+      return;
+    }
+    case 'welcome':
+      retryDelay = 3000;
+      snap.self = msg.self;
+      snap.status = 'online';
+      socket.send(JSON.stringify({ t: 'presence', status: 'online' }));
+      break;
+    case 'state':
+      Object.assign(snap, {
+        self: msg.self,
+        friends: msg.friends,
+        incoming: msg.incoming,
+        outgoing: msg.outgoing,
+        party: msg.party,
+        partyInvites: msg.partyInvites,
+      });
+      if (!msg.party) snap.partyChat = [];
+      break;
+    case 'dm': {
+      const mine = snap.self && msg.from.uuid === snap.self.uuid;
+      const other = mine ? msg.to : msg.from.uuid;
+      const log = (snap.dms[other] ||= []);
+      log.push({ from: msg.from.name, text: msg.text, at: msg.at, mine });
+      if (log.length > 100) log.shift();
+      if (!mine) onNotify({ kind: 'dm', who: msg.from, text: msg.text });
+      break;
+    }
+    case 'party_chat':
+      snap.partyChat.push({ from: msg.from.name, text: msg.text, at: msg.at, mine: snap.self && msg.from.uuid === snap.self.uuid });
+      if (snap.partyChat.length > 100) snap.partyChat.shift();
+      break;
+    case 'notify':
+      onNotify(msg);
+      break;
+    case 'ok':
+    case 'error':
+      snap.reply = { message: msg.message, error: msg.t === 'error', at: Date.now() };
+      onNotify({ kind: msg.t, text: msg.message });
+      break;
+    default:
+      return;
+  }
+  emit();
+}
+
+module.exports = {
+  /** Starts Social and reports every change to the window. */
+  start(update, notify) {
+    onUpdate = update;
+    onNotify = notify;
+    connect();
+  },
+  /** Reconnects, e.g. after switching accounts or changing the server address. */
+  restart() {
+    retryDelay = 3000;
+    snap.dms = {};
+    connect();
+  },
+  snapshot,
+  send,
+  url,
+};

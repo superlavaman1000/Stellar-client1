@@ -10,6 +10,7 @@ This repo has two parts:
 |---|---|---|
 | **Stellar Launcher** | [`launcher/`](launcher/) | The desktop app players open: profiles, downloads, mods, modpacks, Play |
 | **Stellar mod** | repo root (`src/`) | The in-game part: HUD and PvP features (Fabric mod) |
+| **Stellar Social** | [`server/`](server/) | Friends, parties, messages and cosmetics sync (Node.js WebSocket server) |
 
 ## Stellar Launcher
 
@@ -19,7 +20,10 @@ An Electron app in the style of the Modrinth App:
 - **Library:** any number of instances (profiles), each with its own Minecraft version (any release or snapshot), vanilla or Fabric, and its own mods, worlds and settings.
 - **Browse:** search Modrinth for mods (installed with their required dependencies) and modpacks (each becomes a new instance).
 - **Downloads everything itself:** Minecraft, libraries, assets and the right Java version from Mojang. Players don't need Java installed.
-- **Offline mode** for now. Microsoft sign-in is the next step (see below).
+- **Accounts:** Microsoft sign-in with several accounts and quick switching (offline test mode until the Azure app is set up).
+- **Mod management:** turn mods on and off, check Modrinth for updates and update all at once.
+- **Stellar Diagnostics:** when the game crashes it reads the crash report and log, explains what went wrong in plain words and offers a one-click fix.
+- **Friends:** your Stellar friends list, requests, direct messages and party, shared with the game.
 
 Run it:
 

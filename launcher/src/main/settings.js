@@ -8,6 +8,7 @@ const DEFAULTS = {
   memoryMb: 4096,
   javaPath: '',
   showSnapshots: false,
+  socialUrl: '',
 };
 
 let cache = null;
@@ -37,6 +38,11 @@ function save(patch) {
   if ('memoryMb' in patch) next.memoryMb = Math.max(1024, Math.min(65536, Math.round(Number(patch.memoryMb) || 4096)));
   if ('javaPath' in patch) next.javaPath = String(patch.javaPath).trim();
   if ('showSnapshots' in patch) next.showSnapshots = Boolean(patch.showSnapshots);
+  if ('socialUrl' in patch) {
+    const value = String(patch.socialUrl).trim();
+    if (value && !/^wss?:\/\/[^\s]+$/.test(value)) throw new Error('The Social server address must start with ws:// or wss://');
+    next.socialUrl = value;
+  }
 
   fs.mkdirSync(paths.root(), { recursive: true });
   fs.writeFileSync(file(), JSON.stringify(next, null, 2));

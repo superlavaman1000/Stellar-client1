@@ -11,6 +11,7 @@ const { ensureJava } = require('./java');
 const { rulesAllow } = require('./rules');
 const stellar = require('./stellar');
 const auth = require('./auth');
+const social = require('./social');
 const diagnostics = require('./diagnostics');
 
 const LAUNCHER_VERSION = '0.1.0';
@@ -119,6 +120,8 @@ async function launchInstance(id, events) {
     );
 
     const args = buildArgs(version, install, account, gameDir, config.memoryMb);
+    // Tell Stellar Client where Stellar Social runs.
+    if (instance.stellar && social.url()) args.unshift(`-Dstellar.social.url=${social.url()}`);
 
     events.onProgress({ stage: 'Starting Minecraft', done: 1, total: 1 });
     events.onLog(`[Stellar] Launching ${instance.name} (${version.id}) with ${javaPath}`);
