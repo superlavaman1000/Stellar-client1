@@ -509,10 +509,10 @@ A dedicated content creation system.
 ### Screenshot manager
 
 - ✅ Screenshot gallery
-- Screenshot editor
-- Cropping
-- Drawing
-- Blur tool
+- ✅ Screenshot editor
+- ✅ Cropping
+- ✅ Drawing
+- ✅ Blur tool
 - ✅ Copy to clipboard
 - High-resolution screenshots
 - Optional Stellar watermark
@@ -569,9 +569,9 @@ Flat platform · Mushroom island · Desert · Forest · Mountains · Ocean · Ne
 
 Automatically switch entire client configurations when joining different servers. For example:
 
-- Joining Prism SMP activates your SMP HUD.
-- Joining a practice server activates your competitive HUD.
-- Joining single-player activates your survival settings.
+- ✅ Joining Prism SMP activates your SMP HUD.
+- ✅ Joining a practice server activates your competitive HUD.
+- ✅ Joining single-player activates your survival settings.
 - Starting a recording activates streamer mode.
 
 ### ⚡ Stellar Boost

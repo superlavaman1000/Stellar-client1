@@ -80,6 +80,15 @@ public final class ShotLocations {
 		return all.get(fileName);
 	}
 
+	/** Gives an edited copy the same location as its original. */
+	public static void copy(String from, String to) {
+		ensureLoaded();
+		Location loc = all.get(from);
+		if (loc == null) return;
+		all.put(to, loc);
+		save();
+	}
+
 	public static void forget(String fileName) {
 		ensureLoaded();
 		if (all.remove(fileName) != null) save();

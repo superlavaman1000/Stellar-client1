@@ -91,6 +91,11 @@ public final class Thumbnails {
 	}
 
 	/** Frees every texture. */
+	/** Starts loading again after {@link #close()}, when the screen comes back. */
+	public void reopen() {
+		closed = false;
+	}
+
 	public void close() {
 		closed = true;
 		for (Thumb t : loaded.values()) Minecraft.getInstance().getTextureManager().release(t.id());

@@ -51,8 +51,16 @@ public class StudioScreen extends Screen {
 		return this;
 	}
 
+	/** Reloads the file list (after the editor saves a copy). */
+	public StudioScreen refresh() {
+		files = Screenshots.list();
+		return this;
+	}
+
 	@Override
 	protected void init() {
+		thumbs.reopen();
+		large.reopen();
 		files = Screenshots.list();
 		if (selected == null || !files.contains(selected)) selected = files.isEmpty() ? null : files.getFirst();
 	}
@@ -160,12 +168,14 @@ public class StudioScreen extends Screen {
 		}
 
 		int by = y + h - 18;
-		int bw = (w - 12) / 4;
+		int bw = (w - 16) / 5;
+		File editing = selected;
 		button(g, mx, my, x, by, bw, 16, "Copy", true, () -> copy(selected));
-		button(g, mx, my, x + bw + 4, by, bw, 16, "Open", false, () -> Screenshots.open(selected));
-		button(g, mx, my, x + (bw + 4) * 2, by, bw, 16, "Show", false, Screenshots::openFolder);
+		button(g, mx, my, x + bw + 4, by, bw, 16, "Edit", false, () -> minecraft.gui.setScreen(new StudioEditorScreen(this, editing)));
+		button(g, mx, my, x + (bw + 4) * 2, by, bw, 16, "Open", false, () -> Screenshots.open(selected));
+		button(g, mx, my, x + (bw + 4) * 3, by, bw, 16, "Show", false, Screenshots::openFolder);
 		boolean armed = System.currentTimeMillis() - deleteArmedAt < 3000;
-		button(g, mx, my, x + (bw + 4) * 3, by, w - (bw + 4) * 3, 16, armed ? "Sure?" : "Delete", false, this::delete);
+		button(g, mx, my, x + (bw + 4) * 4, by, w - (bw + 4) * 4, 16, armed ? "Sure?" : "Delete", false, this::delete);
 		if (!status.isEmpty() && System.currentTimeMillis() - statusAt < 3000) {
 			g.text(font, status, x, by - 12, Theme.CYAN, false);
 		}

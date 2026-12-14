@@ -511,6 +511,26 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new com.stellarclient.studio.StudioScreen(null));
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("stellar-30-studio");
+			// The Studio editor: blur and draw on a copy, then save it.
+			java.io.File shot = ctx.computeOnClient(mc -> com.stellarclient.studio.Screenshots.list().getFirst());
+			ctx.setScreen(() -> new com.stellarclient.studio.StudioEditorScreen(new com.stellarclient.studio.StudioScreen(null), shot));
+			ctx.waitTicks(3);
+			String edit = ctx.computeOnClient(mc -> {
+				var ed = (com.stellarclient.studio.StudioEditorScreen) mc.gui.screen();
+				int w = ed.imageWidth(), h = ed.imageHeight();
+				ed.blur(w / 10, h / 10, w / 3, h / 4);
+				ed.stroke(w * 0.45, h * 0.6, w * 0.8, h * 0.75);
+				int painted = ed.pixel((int) (w * 0.6), (int) (h * 0.6 + (h * 0.15) * (0.6 - 0.45) / 0.35));
+				ed.crop(w / 20, h / 20, w - w / 20, h - h / 20);
+				return w + "x" + h + " -> " + ed.imageWidth() + "x" + ed.imageHeight() + " painted " + Integer.toHexString(painted);
+			});
+			if (!edit.contains("painted fff87171")) throw new AssertionError("Studio editor: " + edit);
+			ctx.takeScreenshot("stellar-44-studio-editor");
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_S, 0, 64)));
+			waitFor(ctx, () -> ((com.stellarclient.studio.StudioEditorScreen) net.minecraft.client.Minecraft.getInstance().gui.screen()).lastSaved != null, "the edited copy to save");
+			ctx.runOnClient(mc -> mc.gui.screen().onClose());
+			ctx.waitTicks(3);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.studio.StudioScreen)) throw new AssertionError("Editor didn't return to Studio");
 			ctx.setScreen(() -> null);
 			ctx.setScreen(() -> new com.stellarclient.stats.StatisticsScreen(null));
 			ctx.waitTicks(3);
