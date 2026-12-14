@@ -122,7 +122,26 @@ public final class SocialCommands {
 						SocialClient.send("party_warp", "server", here);
 						return 1;
 					}))
-					.then(literal("chat").then(argument("message", StringArgumentType.greedyString()).executes(SocialCommands::partyChat))))
+					.then(literal("chat").then(argument("message", StringArgumentType.greedyString()).executes(SocialCommands::partyChat)))
+					.then(literal("waypoint").executes(c -> shareWaypoint(c, "Here"))
+						.then(argument("name", StringArgumentType.greedyString()).executes(c -> shareWaypoint(c, StringArgumentType.getString(c, "name"))))))
+				.then(literal("invite").then(argument("name", StringArgumentType.word()).suggests(FRIENDS).executes(c -> {
+					SocialClient.Friend f = friend(c);
+					if (f == null) return 0;
+					String here = Profiles.currentKey(Minecraft.getInstance());
+					if (here == null || here.equals(Profiles.SINGLEPLAYER)) {
+						error(c, "Join a server first, then invite friends to it.");
+						return 0;
+					}
+					SocialClient.send("server_invite", "to", f.uuid(), "server", here);
+					return 1;
+				})))
+				.then(literal("askjoin").then(argument("name", StringArgumentType.word()).suggests(FRIENDS).executes(c -> {
+					SocialClient.Friend f = friend(c);
+					if (f == null) return 0;
+					SocialClient.send("join_request", "to", f.uuid());
+					return 1;
+				})))
 				.then(literal("msg").then(argument("name", StringArgumentType.word()).suggests(FRIENDS)
 					.then(argument("message", StringArgumentType.greedyString()).executes(c -> {
 						SocialClient.Friend f = friend(c);
@@ -138,6 +157,20 @@ public final class SocialCommands {
 				}))));
 			dispatcher.register(literal("spc").then(argument("message", StringArgumentType.greedyString()).executes(SocialCommands::partyChat)));
 		});
+	}
+
+	/** Shares where you stand with your party, as a waypoint. */
+	private static int shareWaypoint(com.mojang.brigadier.context.CommandContext<FabricClientCommandSource> c, String name) {
+		if (!ready(c)) return 0;
+		Minecraft mc = Minecraft.getInstance();
+		if (SocialClient.party == null) {
+			error(c, "You're not in a party.");
+			return 0;
+		}
+		if (mc.player == null) return 0;
+		SocialClient.send("party_waypoint", "name", name, "x", mc.player.getBlockX(), "y", mc.player.getBlockY(), "z", mc.player.getBlockZ(),
+			"server", String.valueOf(Profiles.currentKey(mc)), "dimension", com.stellarclient.waypoints.Waypoints.dimension(mc));
+		return 1;
 	}
 
 	/** Leaves the current world and connects to a server (used by party warp). */

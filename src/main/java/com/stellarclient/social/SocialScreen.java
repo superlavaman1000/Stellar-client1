@@ -235,6 +235,9 @@ public class SocialScreen extends Screen {
 		if (f.online() && !inParty && (SocialClient.party == null || SocialClient.isLeader())) {
 			bx = rowButton(g, mx, my, bx, y + 6, "Invite", true, () -> SocialClient.send("party_invite", "uuid", f.uuid()));
 		}
+		if (f.online() && f.server() == null && !"busy".equals(f.status())) {
+			bx = rowButton(g, mx, my, bx, y + 6, "Ask to join", true, () -> SocialClient.send("join_request", "to", f.uuid()));
+		}
 		if (f.online() && f.server() != null && !f.server().equalsIgnoreCase("Singleplayer") && !f.server().equals(Profiles.currentKey(minecraft))) {
 			rowButton(g, mx, my, bx, y + 6, "Join", true, () -> SocialCommands.join(minecraft, f.server()));
 		}

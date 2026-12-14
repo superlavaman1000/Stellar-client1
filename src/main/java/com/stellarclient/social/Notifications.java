@@ -47,7 +47,7 @@ public final class Notifications {
 
 	// ---- social events ----
 
-	static void onSocial(JsonObject msg) {
+	public static void onSocial(JsonObject msg) {
 		social = true;
 		try {
 			showSocial(msg);
@@ -85,6 +85,31 @@ public final class Notifications {
 			case "party_joined" -> toast("Party", name + " joined the party", Theme.LAVENDER);
 			case "party_left" -> toast("Party", name + " left the party", Theme.TEXT_FAINT);
 			case "party_kicked" -> toast("Party", name + " removed you from the party", Theme.BAD);
+			case "server_invite" -> {
+				String server = msg.get("server").getAsString();
+				toast("Server invite", name + " invited you to " + server, Theme.CYAN);
+				chat(prefix().append(Component.literal(name + " invited you to " + server + ". ").withStyle(ChatFormatting.WHITE))
+					.append(button("Join", "/stellar join " + server, ChatFormatting.AQUA)));
+			}
+			case "join_request" -> {
+				toast("Join request", name + " wants to join you", Theme.CYAN);
+				chat(prefix().append(Component.literal(name + " wants to join you. ").withStyle(ChatFormatting.WHITE))
+					.append(button("Invite them", "/stellar invite " + name, ChatFormatting.GREEN)));
+			}
+			case "party_waypoint" -> {
+				JsonObject p = msg.getAsJsonObject("point");
+				String label = p.get("name").getAsString();
+				int x = p.get("x").getAsInt(), y = p.get("y").getAsInt(), z = p.get("z").getAsInt();
+				net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+				boolean here = mc.level != null && p.get("server").getAsString().equalsIgnoreCase(String.valueOf(com.stellarclient.config.Profiles.currentKey(mc)))
+					&& p.get("dimension").getAsString().equals(com.stellarclient.waypoints.Waypoints.dimension(mc));
+				if (here) {
+					com.stellarclient.waypoints.Waypoints.add(mc, label + " (" + name + ")", x, y, z);
+					toast("Party waypoint", name + " marked " + label, Theme.LAVENDER);
+				} else {
+					chat(prefix().append(Component.literal(name + " shared \"" + label + "\" on " + p.get("server").getAsString() + ".").withStyle(ChatFormatting.GRAY)));
+				}
+			}
 			case "party_warp" -> {
 				String server = msg.get("server").getAsString();
 				toast("Party warp", name + " wants you on " + server, Theme.LAVENDER);

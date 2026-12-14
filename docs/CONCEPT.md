@@ -407,8 +407,8 @@ A built-in social system for Stellar users.
 - Friend groups
 - ✅ Favorite friends
 - ✅ Direct messages
-- Server invitations
-- Join friends with permission
+- ✅ Server invitations
+- ✅ Join friends with permission
 - ✅ Recent players
 - ✅ Block and report system
 
@@ -419,7 +419,7 @@ A built-in social system for Stellar users.
 - ✅ Party leader
 - ✅ Party invitations
 - ✅ Shared server joining
-- Party waypoints
+- ✅ Party waypoints
 - Private voice channels
 - Party member indicators where permitted
 

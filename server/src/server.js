@@ -420,6 +420,44 @@ function createServer(options = {}) {
       return { ok: 'Asked your party to join you.' };
     },
 
+    /** Invites a friend to the server you're on. */
+    server_invite(uuid, msg) {
+      const me = store.get(uuid);
+      if (!me.friends.includes(msg.to)) return { error: 'You can only invite friends.' };
+      if (!appearsOnline(msg.to)) return { error: `${nameOf(msg.to)} is offline.` };
+      const server = String(msg.server || '').trim().slice(0, 80);
+      if (!server) return { error: 'Join a server first.' };
+      sendTo(msg.to, { t: 'notify', kind: 'server_invite', who: brief(uuid), server });
+      return { ok: `Invited ${nameOf(msg.to)} to ${server}.` };
+    },
+
+    /** Asks a friend if you can join them; they answer with a server invite. Works even when they hide their server. */
+    join_request(uuid, msg) {
+      const me = store.get(uuid);
+      if (!me.friends.includes(msg.to)) return { error: 'You can only ask friends.' };
+      if (!appearsOnline(msg.to)) return { error: `${nameOf(msg.to)} is offline.` };
+      if ((presence.get(msg.to) || {}).status === 'busy') return { error: `${nameOf(msg.to)} doesn't want to be disturbed right now.` };
+      sendTo(msg.to, { t: 'notify', kind: 'join_request', who: brief(uuid) });
+      return { ok: `Asked ${nameOf(msg.to)} if you can join them.` };
+    },
+
+    /** Shares a waypoint with the whole party. */
+    party_waypoint(uuid, msg) {
+      const party = parties.get(partyOf.get(uuid));
+      if (!party) return { error: "You're not in a party." };
+      const num = (v) => (Number.isFinite(Number(v)) ? Math.max(-30000000, Math.min(30000000, Math.round(Number(v)))) : null);
+      const x = num(msg.x), y = num(msg.y), z = num(msg.z);
+      if (x === null || y === null || z === null) return { error: 'That waypoint has no position.' };
+      const point = {
+        name: String(msg.name || 'Waypoint').slice(0, 32),
+        x, y, z,
+        server: String(msg.server || '').slice(0, 80),
+        dimension: String(msg.dimension || '').slice(0, 64),
+      };
+      for (const m of party.members) if (m !== uuid) sendTo(m, { t: 'notify', kind: 'party_waypoint', who: brief(uuid), point });
+      return { ok: `Shared "${point.name}" with your party.` };
+    },
+
     cosmetics_set(uuid, msg) {
       const u = store.get(uuid);
       u.cosmetics = cleanCosmetics(uuid, msg.equipped);

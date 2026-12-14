@@ -287,3 +287,42 @@ test('favorites, blocking and reports', async () => {
     await server.close();
   }
 });
+
+test('server invites, join requests and party waypoints', async () => {
+  const server = createServer({ dev: true, dataFile: null });
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    const a = await connect(port, A);
+    const b = await connect(port, B);
+    a.send({ t: 'friend_add', name: 'Bob' });
+    await b.wait((m) => m.t === 'notify' && m.kind === 'friend_request');
+    b.send({ t: 'friend_accept', uuid: A.uuid });
+    await a.state((s) => s.friends.length === 1);
+
+    b.send({ t: 'join_request', to: A.uuid });
+    assert.equal((await a.wait((m) => m.t === 'notify' && m.kind === 'join_request')).who.name, 'Bob');
+    a.send({ t: 'server_invite', to: B.uuid, server: 'play.example.net' });
+    assert.equal((await b.wait((m) => m.t === 'notify' && m.kind === 'server_invite')).server, 'play.example.net');
+
+    // Busy friends can't be asked.
+    a.send({ t: 'presence', status: 'busy' });
+    await b.state((s) => s.friends[0] && s.friends[0].status === 'busy');
+    b.send({ t: 'join_request', to: A.uuid });
+    assert.match((await b.wait((m) => m.t === 'error')).message, /disturbed/);
+
+    // Party waypoints reach the rest of the party, cleaned up.
+    a.send({ t: 'party_invite', uuid: B.uuid });
+    const invite = await b.wait((m) => m.t === 'notify' && m.kind === 'party_invite');
+    b.send({ t: 'party_accept', id: invite.id });
+    await a.state((s) => s.party && s.party.members.length === 2);
+    a.send({ t: 'party_waypoint', name: 'Base', x: '120.4', y: 64, z: -340, server: 'play.example.net', dimension: 'minecraft:overworld' });
+    const wp = await b.wait((m) => m.t === 'notify' && m.kind === 'party_waypoint');
+    assert.deepEqual(wp.point, { name: 'Base', x: 120, y: 64, z: -340, server: 'play.example.net', dimension: 'minecraft:overworld' });
+    a.send({ t: 'party_waypoint', name: 'Nowhere' });
+    assert.match((await a.wait((m) => m.t === 'error')).message, /no position/);
+    a.ws.close();
+    b.ws.close();
+  } finally {
+    await server.close();
+  }
+});

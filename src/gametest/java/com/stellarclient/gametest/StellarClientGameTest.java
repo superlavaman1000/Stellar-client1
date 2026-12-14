@@ -331,6 +331,17 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-25-chat");
+			// A party waypoint from a friend lands in your waypoints when you're in the same world.
+			String partyPoint = ctx.computeOnClient(mc -> {
+				var msg = com.google.gson.JsonParser.parseString("{\"t\":\"notify\",\"kind\":\"party_waypoint\",\"who\":{\"uuid\":\"x\",\"name\":\"Orion\"},"
+					+ "\"point\":{\"name\":\"Loot\",\"x\":5,\"y\":70,\"z\":9,\"server\":\"" + com.stellarclient.config.Profiles.currentKey(mc)
+					+ "\",\"dimension\":\"" + Waypoints.dimension(mc) + "\"}}").getAsJsonObject();
+				com.stellarclient.social.Notifications.onSocial(msg);
+				boolean added = Waypoints.remove(mc, "Loot (Orion)");
+				return String.valueOf(added);
+			});
+			if (!partyPoint.equals("true")) throw new AssertionError("Party waypoint not added");
+
 			// Recent players: people you shared a server with, with a button to add them.
 			ctx.runOnClient(mc -> {
 				com.stellarclient.social.RecentPlayers.add("Vega_PvP", "play.stellarpvp.net");
