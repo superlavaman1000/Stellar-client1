@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"id": "stellar",
+	"version": "${version}",
+	"name": "Stellar Client",
+	"description": "Light Years Ahead. A PvP-focused Minecraft client with a clean HUD and performance in mind.",
+	"authors": [
+		"Fixzy15",
+		"superlavaman1000"
+	],
+	"contact": {
+		"sources": "https://github.com/superlavaman1000/Stellar-client1"
+	},
+	"license": "All-Rights-Reserved",
+	"icon": "assets/stellar/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.stellarclient.StellarClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"sodium": "*",
+		"lithium": "*"
+	}
+}

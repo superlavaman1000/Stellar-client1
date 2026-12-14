@@ -1,0 +1,28 @@
+package com.stellarclient.hud.modules;
+
+import com.stellarclient.hud.TextModule;
+import net.minecraft.client.Minecraft;
+
+/** Shows block coordinates and facing, e.g. "120, 64, -35 N". */
+public class CoordinatesModule extends TextModule {
+	public CoordinatesModule() {
+		super("coordinates", "Coordinates", 4, 38);
+	}
+
+	@Override
+	public boolean shouldRender(Minecraft mc) {
+		return mc.player != null;
+	}
+
+	@Override
+	protected String value(Minecraft mc) {
+		var p = mc.player;
+		return (int) Math.floor(p.getX()) + ", " + (int) Math.floor(p.getY()) + ", " + (int) Math.floor(p.getZ());
+	}
+
+	@Override
+	protected String label() {
+		var p = Minecraft.getInstance().player;
+		return p == null ? "" : p.getDirection().getName().substring(0, 1).toUpperCase();
+	}
+}

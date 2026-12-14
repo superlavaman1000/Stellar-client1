@@ -1,0 +1,42 @@
+package com.stellarclient.hud;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+
+/** A HUD element that is a single line of text in an accent panel, e.g. "142 FPS". */
+public abstract class TextModule extends HudModule {
+	private static final int PAD_X = 5;
+	private static final int PAD_Y = 3;
+
+	protected TextModule(String id, String name, int defaultX, int defaultY) {
+		super(id, name, defaultX, defaultY);
+	}
+
+	/** The highlighted value, e.g. "142". */
+	protected abstract String value(Minecraft mc);
+
+	/** The dimmer label after the value, e.g. "FPS". */
+	protected abstract String label();
+
+	private String text(Minecraft mc) {
+		return value(mc) + " " + label();
+	}
+
+	@Override
+	public int width(Minecraft mc) {
+		return mc.font.width(text(mc)) + PAD_X * 2;
+	}
+
+	@Override
+	public int height(Minecraft mc) {
+		return mc.font.lineHeight + PAD_Y * 2 - 1;
+	}
+
+	@Override
+	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
+		String value = value(mc);
+		Theme.accentPanel(g, left, top, width(mc), height(mc));
+		g.text(mc.font, value, left + PAD_X, top + PAD_Y, Theme.TEXT, true);
+		g.text(mc.font, label(), left + PAD_X + mc.font.width(value + " "), top + PAD_Y, Theme.SECONDARY, true);
+	}
+}
