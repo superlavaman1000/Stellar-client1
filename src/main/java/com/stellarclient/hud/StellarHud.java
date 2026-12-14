@@ -8,7 +8,12 @@ import com.stellarclient.hud.modules.CpsModule;
 import com.stellarclient.hud.modules.FpsModule;
 import com.stellarclient.hud.modules.KeystrokesModule;
 import com.stellarclient.hud.modules.PotionEffectsModule;
+import java.util.ArrayList;
 import java.util.List;
+import com.stellarclient.hud.modules.CompassModule;
+import com.stellarclient.hud.modules.FrameGraphModule;
+import com.stellarclient.hud.modules.InfoModules;
+import com.stellarclient.hud.modules.PvpModules;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -20,14 +25,23 @@ public final class StellarHud {
 	public static final ClickCounter LEFT_CLICKS = new ClickCounter();
 	public static final ClickCounter RIGHT_CLICKS = new ClickCounter();
 
-	public static final List<HudModule> MODULES = List.of(
-		new FpsModule(),
-		new CpsModule(),
-		new CoordinatesModule(),
-		new KeystrokesModule(),
-		new PotionEffectsModule(),
-		new ArmorStatusModule()
-	);
+	public static final List<HudModule> MODULES = buildModules();
+
+	private static List<HudModule> buildModules() {
+		List<HudModule> list = new ArrayList<>(List.of(
+			new FpsModule(),
+			new CpsModule(),
+			new CoordinatesModule(),
+			new KeystrokesModule(),
+			new PotionEffectsModule(),
+			new ArmorStatusModule(),
+			new CompassModule(),
+			new FrameGraphModule()
+		));
+		list.addAll(InfoModules.create());
+		list.addAll(PvpModules.create());
+		return List.copyOf(list);
+	}
 
 	private StellarHud() {
 	}
@@ -38,6 +52,7 @@ public final class StellarHud {
 
 	private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
+		Stats.frame();
 		LEFT_CLICKS.update(mc.options.keyAttack);
 		RIGHT_CLICKS.update(mc.options.keyUse);
 
@@ -47,6 +62,9 @@ public final class StellarHud {
 		// The HUD editor draws the modules itself, with previews and selection outlines.
 		if (mc.gui.screen() instanceof HudEditorScreen) {
 			return;
+		}
+		for (HudModule module : MODULES) {
+			if (module.enabled) module.renderScreenOverlay(g, mc);
 		}
 		for (HudModule module : MODULES) {
 			if (module.enabled && module.shouldRender(mc)) {

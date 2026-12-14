@@ -1,5 +1,6 @@
 package com.stellarclient.hud;
 
+import com.stellarclient.module.Category;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -10,6 +11,10 @@ public abstract class TextModule extends HudModule {
 
 	protected TextModule(String id, String name, String description, int x, int y) {
 		super(id, name, description, x, y, false, false);
+	}
+
+	protected TextModule(String id, String name, String description, Category category, int x, int y, boolean right) {
+		super(id, name, description, category, false, x, y, right, false);
 	}
 
 	/** The highlighted value, e.g. "142". */

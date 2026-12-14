@@ -3,7 +3,14 @@ package com.stellarclient;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.StellarConfig;
 import com.stellarclient.gui.StellarMenuScreen;
+import com.stellarclient.hud.Stats;
 import com.stellarclient.hud.StellarHud;
+import com.stellarclient.module.Module;
+import com.stellarclient.module.Modules;
+import com.stellarclient.pvp.CombatTracker;
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraft.client.Minecraft;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -23,10 +30,15 @@ public class StellarClient implements ClientModInitializer {
 
 	public static KeyMapping OPEN_MENU;
 
+	/** Module keybinds currently held, so a held key toggles once. */
+	private static final Set<Module> HELD = new HashSet<>();
+
 	@Override
 	public void onInitializeClient() {
 		StellarConfig.load();
 		StellarHud.register();
+		Modules.CROSSHAIR.register();
+		CombatTracker.register();
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 		OPEN_MENU = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.menu", InputConstants.KEY_RSHIFT, category));
@@ -35,8 +47,26 @@ public class StellarClient implements ClientModInitializer {
 			while (OPEN_MENU.consumeClick()) {
 				if (mc.gui.screen() == null) mc.gui.setScreen(new StellarMenuScreen(null));
 			}
+			Stats.tick(mc);
+			for (Module module : Modules.all()) module.tick(mc);
+			pollModuleKeybinds(mc);
 		});
 
 		LOGGER.info("Stellar Client {} loaded. Light Years Ahead.", VERSION);
+	}
+
+	private static void pollModuleKeybinds(Minecraft mc) {
+		boolean changed = false;
+		for (Module module : Modules.all()) {
+			if (module.keybind == Module.NO_KEY) continue;
+			boolean down = InputConstants.isKeyDown(module.keybind);
+			if (down && HELD.add(module) && mc.gui.screen() == null) {
+				module.toggle();
+				changed = true;
+			} else if (!down) {
+				HELD.remove(module);
+			}
+		}
+		if (changed) StellarConfig.save();
 	}
 }

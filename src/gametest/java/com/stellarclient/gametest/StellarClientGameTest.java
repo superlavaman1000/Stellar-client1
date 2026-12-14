@@ -1,10 +1,13 @@
 package com.stellarclient.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.stellarclient.config.StellarConfig;
 import com.stellarclient.gui.HudEditorScreen;
 import com.stellarclient.gui.StellarMenuScreen;
 import com.stellarclient.hud.HudModule;
 import com.stellarclient.hud.StellarHud;
+import com.stellarclient.module.Modules;
+import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -96,6 +99,41 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.getInput().releaseControl();
 			ctx.waitTicks(2);
 			ctx.setScreen(() -> null);
+
+			// 0.3: custom crosshair with its live preview, and the PvP / info HUD modules.
+			List<String> extra = List.of("ping", "speed", "clock", "session", "biome", "memory", "cpu", "server", "players",
+				"day", "xp", "direction", "frame_time", "totem_counter", "pearl_counter", "arrow_counter", "durability_warning",
+				"low_health");
+			ctx.runOnClient(mc -> {
+				Modules.CROSSHAIR.enabled = true;
+				for (String id : extra) Modules.byId(id).setEnabled(true);
+			});
+			ctx.setScreen(() -> new StellarMenuScreen(Modules.CROSSHAIR));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-7-crosshair-settings");
+
+			world.getServer().runCommand("gamemode survival @a");
+			world.getServer().runCommand("give @a totem_of_undying 2");
+			world.getServer().runCommand("give @a ender_pearl 16");
+			world.getServer().runCommand("give @a arrow 64");
+			world.getServer().runCommand("item replace entity @a weapon.mainhand with diamond_sword[damage=1500]");
+			world.getServer().runCommand("difficulty normal");
+			world.getServer().runCommand("effect give @a minecraft:instant_damage 1 1");
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("stellar-8-pvp-hud");
+
+			ctx.setScreen(() -> new HudEditorScreen(null, null));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-9-editor-all");
+			ctx.setScreen(() -> null);
+
+			// Leave the saved config as it was.
+			ctx.runOnClient(mc -> {
+				Modules.CROSSHAIR.enabled = false;
+				for (String id : extra) Modules.byId(id).resetToDefaults();
+				StellarConfig.save();
+			});
 		}
 	}
 }

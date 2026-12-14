@@ -1,0 +1,29 @@
+package com.stellarclient.mixin;
+
+import com.stellarclient.pvp.CombatTracker;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
+import net.minecraft.world.entity.Entity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(ClientPacketListener.class)
+public abstract class ClientPacketListenerMixin {
+	/** Entity event 35: a totem of undying was used. */
+	private static final byte TOTEM_EVENT = 35;
+
+	@Shadow
+	private ClientLevel level;
+
+	// TAIL only runs on the client thread: on the network thread the method hands off and returns early.
+	@Inject(method = "handleEntityEvent", at = @At("TAIL"))
+	private void stellar$onEntityEvent(ClientboundEntityEventPacket packet, CallbackInfo ci) {
+		if (packet.getEventId() != TOTEM_EVENT || level == null) return;
+		Entity entity = packet.getEntity(level);
+		if (entity != null) CombatTracker.onTotemPop(entity);
+	}
+}

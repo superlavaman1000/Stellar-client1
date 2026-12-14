@@ -32,12 +32,22 @@ public abstract class HudModule extends Module {
 	public final ColorSetting accentColor = add(new ColorSetting("accent_color", "Accent color", Theme.LAVENDER));
 
 	protected HudModule(String id, String name, String description, int x, int y, boolean right, boolean bottom) {
-		super(id, name, description, Category.HUD, true);
+		this(id, name, description, Category.HUD, true, x, y, right, bottom);
+	}
+
+	protected HudModule(String id, String name, String description, Category category, boolean enabledByDefault,
+		int x, int y, boolean right, boolean bottom) {
+		super(id, name, description, category, enabledByDefault);
 		this.defaultX = x;
 		this.defaultY = y;
 		this.defaultRight = right;
 		this.defaultBottom = bottom;
 		resetPosition();
+	}
+
+	@Override
+	protected void onEnable() {
+		HudPlacement.placeIfOverlapping(this);
 	}
 
 	public void resetPosition() {
@@ -67,6 +77,10 @@ public abstract class HudModule extends Module {
 	/** Draws the content with its top-left corner at (left, top), unscaled. */
 	public abstract void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top);
 
+	/** Optional full-screen layer drawn under the HUD elements (e.g. a low-health edge glow). */
+	public void renderScreenOverlay(GuiGraphicsExtractor g, Minecraft mc) {
+	}
+
 	// ---------- size & position on screen ----------
 
 	private int contentWidth(Minecraft mc) {
@@ -90,11 +104,28 @@ public abstract class HudModule extends Module {
 	}
 
 	public int screenLeft(Minecraft mc, int screenW) {
-		return anchorRight ? screenW - x - screenWidth(mc) : x;
+		int w = screenWidth(mc);
+		int left = anchorRight ? screenW - x - w : x;
+		return Math.max(0, Math.min(screenW - w, left)); // stay on screen after a resize
 	}
 
 	public int screenTop(Minecraft mc, int screenH) {
-		return anchorBottom ? screenH - y - screenHeight(mc) : y;
+		int h = screenHeight(mc);
+		int top = anchorBottom ? screenH - y - h : y;
+		return Math.max(0, Math.min(screenH - h, top));
+	}
+
+	@Override
+	public int previewHeight() {
+		return 44;
+	}
+
+	@Override
+	public void drawPreview(GuiGraphicsExtractor g, Minecraft mc, int x, int y, int w, int h) {
+		int pw = screenWidth(mc);
+		int ph = screenHeight(mc);
+		if (pw > w || ph > h) return;
+		drawAt(g, mc, x + (w - pw) / 2, y + (h - ph) / 2);
 	}
 
 	/** Moves the element so its top-left is at (left, top), choosing the nearest edges as anchors. */

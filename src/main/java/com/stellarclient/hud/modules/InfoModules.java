@@ -1,0 +1,117 @@
+package com.stellarclient.hud.modules;
+
+import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.SimpleText;
+import com.stellarclient.hud.Stats;
+import com.stellarclient.hud.TextModule;
+import com.stellarclient.module.Category;
+import com.stellarclient.setting.BooleanSetting;
+import com.stellarclient.setting.ModeSetting;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.multiplayer.ServerData;
+
+/** Small text readouts: ping, speed, clock, memory and friends. All start disabled. */
+public final class InfoModules {
+	private InfoModules() {
+	}
+
+	/** Right-hand column, one row per module, so enabling several never stacks them on one spot. */
+	private static int row(int i) {
+		return 4 + i * 17;
+	}
+
+	public static List<HudModule> create() {
+		return List.of(
+			new SimpleText("ping", "Ping", "Your latency to the server in milliseconds.", Category.HUD, 4, row(0), true,
+				mc -> Integer.toString(ping(mc)), mc -> "ms", mc -> true),
+			new SimpleText("speed", "Speedometer", "Horizontal speed in blocks per second.", Category.HUD, 4, row(1), true,
+				mc -> String.format(Locale.ROOT, "%.2f", Stats.speed()), mc -> "b/s", mc -> true),
+			clock(row(2)),
+			new SimpleText("session", "Session Timer", "How long this game has been open.", Category.HUD, 4, row(3), true,
+				mc -> Stats.duration(System.currentTimeMillis() - Stats.SESSION_START), mc -> "session", mc -> true),
+			new SimpleText("biome", "Biome", "The biome you're standing in.", Category.HUD, 4, row(4), true,
+				InfoModules::biome, mc -> "", mc -> mc.level != null),
+			new SimpleText("memory", "Memory Usage", "Java memory in use out of the maximum.", Category.PERFORMANCE, 4, row(5), true,
+				mc -> memory(), mc -> "RAM", mc -> true),
+			new SimpleText("cpu", "CPU Usage", "How much processor time Minecraft is using.", Category.PERFORMANCE, 4, row(6), true,
+				mc -> Stats.cpu() < 0 ? "?" : Math.round(Stats.cpu() * 100) + "%", mc -> "CPU", mc -> true),
+			server(row(7)),
+			new SimpleText("players", "Player Count", "Players online on this server.", Category.MULTIPLAYER, 4, row(8), true,
+				mc -> Integer.toString(mc.getConnection() == null ? 1 : mc.getConnection().getOnlinePlayers().size()), mc -> "online", mc -> true),
+			new SimpleText("day", "Day Counter", "Days passed in this world.", Category.WORLD, 4, row(9), true,
+				mc -> "Day " + (mc.level.getOverworldClockTime() / 24000L + 1), mc -> "", mc -> mc.level != null),
+			new SimpleText("xp", "XP Display", "Your level and progress to the next one.", Category.HUD, 4, row(10), true,
+				mc -> "Lv " + mc.player.experienceLevel, mc -> Math.round(mc.player.experienceProgress * 100) + "%", mc -> true)
+		);
+	}
+
+	private static int ping(Minecraft mc) {
+		if (mc.getConnection() == null || mc.player == null) return 0;
+		PlayerInfo info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+		return info == null ? 0 : info.getLatency();
+	}
+
+	private static String biome(Minecraft mc) {
+		return mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
+			.map(key -> titleCase(key.identifier().getPath()))
+			.orElse("Unknown");
+	}
+
+	static String titleCase(String path) {
+		StringBuilder sb = new StringBuilder();
+		for (String word : path.split("_")) {
+			if (word.isEmpty()) continue;
+			if (!sb.isEmpty()) sb.append(' ');
+			sb.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+		}
+		return sb.toString();
+	}
+
+	private static String memory() {
+		Runtime rt = Runtime.getRuntime();
+		long used = rt.totalMemory() - rt.freeMemory();
+		long max = rt.maxMemory();
+		return Math.round(used * 100.0 / max) + "% " + (used >> 20) + "/" + (max >> 20) + "MB";
+	}
+
+	private static TextModule clock(int y) {
+		return new TextModule("clock", "Clock", "Real-world time.", Category.HUD, 4, y, true) {
+			private final ModeSetting format = add(new ModeSetting("format", "Format", "24-hour", "24-hour", "12-hour"));
+			private final BooleanSetting seconds = add(new BooleanSetting("seconds", "Show seconds", false));
+
+			@Override
+			protected String value(Minecraft mc) {
+				String pattern = (format.is("24-hour") ? "HH:mm" : "h:mm") + (seconds.get() ? ":ss" : "") + (format.is("12-hour") ? " a" : "");
+				return LocalTime.now().format(DateTimeFormatter.ofPattern(pattern, Locale.ROOT));
+			}
+
+			@Override
+			protected String label(Minecraft mc) {
+				return "";
+			}
+		};
+	}
+
+	private static TextModule server(int y) {
+		return new TextModule("server", "Server Display", "The server you're playing on.", Category.MULTIPLAYER, 4, y, true) {
+			private final BooleanSetting showAddress = add(new BooleanSetting("show_address", "Show address", true));
+
+			@Override
+			protected String value(Minecraft mc) {
+				ServerData data = mc.getCurrentServer();
+				if (data == null) return mc.isLocalServer() ? "Singleplayer" : "Offline";
+				return showAddress.get() ? data.ip : data.name;
+			}
+
+			@Override
+			protected String label(Minecraft mc) {
+				return "";
+			}
+		};
+	}
+}

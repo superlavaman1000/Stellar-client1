@@ -4,9 +4,14 @@ import com.stellarclient.setting.Setting;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** A Stellar feature that can be switched on and off and configured from the Right Shift menu. */
 public abstract class Module {
+	/** No keybind. */
+	public static final int NO_KEY = -1;
+
 	private final String id;
 	private final String name;
 	private final String description;
@@ -16,6 +21,8 @@ public abstract class Module {
 
 	public boolean enabled;
 	public boolean favorite;
+	/** Key that toggles this module in game (an InputConstants key code), or NO_KEY. */
+	public int keybind = NO_KEY;
 
 	protected Module(String id, String name, String description, Category category, boolean enabledByDefault) {
 		this.id = id;
@@ -52,12 +59,38 @@ public abstract class Module {
 	}
 
 	public void toggle() {
-		enabled = !enabled;
+		setEnabled(!enabled);
 	}
 
-	/** Restores this module's defaults. Favorites are kept. */
+	public void setEnabled(boolean on) {
+		if (on == enabled) return;
+		enabled = on;
+		if (on) onEnable();
+		else onDisable();
+	}
+
+	protected void onEnable() {
+	}
+
+	protected void onDisable() {
+	}
+
+	/** Called every client tick, whether or not the module is enabled. */
+	public void tick(Minecraft mc) {
+	}
+
+	/** Height of the live preview drawn at the top of this module's settings page, or 0 for none. */
+	public int previewHeight() {
+		return 0;
+	}
+
+	/** Draws the settings-page preview inside the given box. */
+	public void drawPreview(GuiGraphicsExtractor g, Minecraft mc, int x, int y, int w, int h) {
+	}
+
+	/** Restores this module's defaults. Favorites and keybinds are kept. */
 	public void resetToDefaults() {
-		enabled = enabledByDefault;
+		setEnabled(enabledByDefault);
 		settings.forEach(Setting::reset);
 	}
 }

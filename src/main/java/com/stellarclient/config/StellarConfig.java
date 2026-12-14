@@ -55,6 +55,7 @@ public final class StellarConfig {
 	private static void readModule(Module module, JsonObject m) {
 		if (m.has("enabled")) module.enabled = m.get("enabled").getAsBoolean();
 		if (m.has("favorite")) module.favorite = m.get("favorite").getAsBoolean();
+		if (m.has("keybind")) module.keybind = m.get("keybind").getAsInt();
 		if (m.has("settings")) {
 			JsonObject settings = m.getAsJsonObject("settings");
 			for (Setting<?> setting : module.settings()) {
@@ -85,6 +86,7 @@ public final class StellarConfig {
 			JsonObject m = new JsonObject();
 			m.addProperty("enabled", module.enabled);
 			m.addProperty("favorite", module.favorite);
+			if (module.keybind != Module.NO_KEY) m.addProperty("keybind", module.keybind);
 			if (module instanceof HudModule hud) {
 				m.addProperty("x", hud.x);
 				m.addProperty("y", hud.y);

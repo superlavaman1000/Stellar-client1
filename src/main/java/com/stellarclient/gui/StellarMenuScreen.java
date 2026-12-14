@@ -10,6 +10,7 @@ import com.stellarclient.module.Module;
 import com.stellarclient.module.Modules;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ColorSetting;
+import com.stellarclient.setting.ModeSetting;
 import com.stellarclient.setting.NumberSetting;
 import com.stellarclient.setting.Setting;
 import java.util.ArrayList;
@@ -53,9 +54,15 @@ public class StellarMenuScreen extends Screen {
 	private String query = "";
 	private Module settingsFor;
 	private double scroll;
+	private double sidebarScroll;
+	private int sidebarMaxScroll;
+	private int listTop;
+	private int listBottom;
 	private int maxScroll;
 	private final long openedAt = System.currentTimeMillis();
 
+	/** Waiting for a key press to set the open module's keybind. */
+	private boolean binding;
 	private NumberSetting dragging;
 	private int dragX;
 	private int dragW;
@@ -117,13 +124,27 @@ public class StellarMenuScreen extends Screen {
 		g.text(font, "Stellar", px + 37, py + 12, Theme.TEXT, true);
 		g.text(font, "Client " + StellarClient.VERSION, px + 37, py + 22, Theme.TEXT_FAINT, false);
 
-		int y = py + 42;
+		// Section list, scrollable when there are more sections than room.
+		listTop = py + 40;
+		listBottom = py + ph - 32;
+		g.enableScissor(px, listTop, px + SIDEBAR, listBottom);
+		int y = listTop - (int) sidebarScroll;
 		y = sidebarItem(g, mx, my, px, y, ALL, "All modules", Modules.all().size());
 		y = sidebarItem(g, mx, my, px, y, FAVORITES, "★ Favorites", (int) Modules.all().stream().filter(m -> m.favorite).count());
 		y += 4;
 		for (Category category : Category.values()) {
 			long count = Modules.all().stream().filter(m -> m.category() == category).count();
 			if (count > 0) y = sidebarItem(g, mx, my, px, y, category.name(), category.displayName(), (int) count);
+		}
+		g.disableScissor();
+		int listH = listBottom - listTop;
+		int contentH = y + (int) sidebarScroll - listTop;
+		sidebarMaxScroll = Math.max(0, contentH - listH);
+		sidebarScroll = Math.max(0, Math.min(sidebarMaxScroll, sidebarScroll));
+		if (sidebarMaxScroll > 0) {
+			// Fade hint that there's more below or above.
+			if (sidebarScroll < sidebarMaxScroll) g.fillGradient(px + 4, listBottom - 10, px + SIDEBAR - 4, listBottom, 0, 0xEB0E0E18);
+			if (sidebarScroll > 0) g.fillGradient(px + 4, listTop, px + SIDEBAR - 4, listTop + 10, 0xEB0E0E18, 0);
 		}
 
 		// "Edit HUD" button at the bottom of the sidebar.
@@ -150,7 +171,9 @@ public class StellarMenuScreen extends Screen {
 		g.text(font, label, x + 8, y + 4, selected ? Theme.TEXT : Theme.TEXT_DIM, false);
 		String n = Integer.toString(count);
 		g.text(font, n, x + w - 6 - font.width(n), y + 4, Theme.TEXT_FAINT, false);
-		hits.add(new Hit(x, y, w, 16, () -> {
+		int top = Math.max(y, listTop);
+		int bottom = Math.min(y + 16, listBottom);
+		if (bottom > top) hits.add(new Hit(x, top, w, bottom - top, () -> {
 			section = id;
 			settingsFor = null;
 			scroll = 0;
@@ -263,26 +286,57 @@ public class StellarMenuScreen extends Screen {
 		Module m = settingsFor;
 		boolean backHover = Ui.inside(mx, my, cx - 2, py + 9, 40, 14);
 		g.text(font, "‹ Back", cx, py + 12, backHover ? Theme.TEXT : Theme.TEXT_DIM, false);
-		hits.add(new Hit(cx - 2, py + 9, 40, 14, () -> settingsFor = null));
+		hits.add(new Hit(cx - 2, py + 9, 40, 14, () -> {
+			settingsFor = null;
+			binding = false;
+			scroll = 0;
+		}));
 
 		int titleX = cx + 46;
 		g.text(font, m.name(), titleX, py + 12, Theme.TEXT, true);
 		g.text(font, Ui.ellipsize(font, m.description(), cw - 46), cx, py + 28, Theme.TEXT_FAINT, false);
 
-		int y = py + 44;
+		// Scrolling area between the header and the bottom buttons.
+		int areaTop = py + 42;
+		int areaBottom = py + ph - 32;
+		int areaH = areaBottom - areaTop;
 		int controlRight = cx + cw;
+
+		int previewH = m.previewHeight();
+		int contentH = (previewH > 0 ? previewH + 6 : 0) + ROW_H * (2 + m.settings().size());
+		maxScroll = Math.max(0, contentH - areaH);
+		scroll = Math.max(0, Math.min(maxScroll, scroll));
+
+		g.enableScissor(cx - 2, areaTop, cx + cw + 2, areaBottom);
+		int y = areaTop - (int) scroll;
+
+		if (previewH > 0) {
+			Theme.rounded(g, cx, y, cw, previewH, 2, 0xFF0B0B14);
+			m.drawPreview(g, minecraft, cx + 1, y + 1, cw - 2, previewH - 2);
+			y += previewH + 6;
+		}
 
 		// Enabled row.
 		drawRowLabel(g, cx, y, "Enabled");
 		Ui.toggle(g, controlRight - Ui.TOGGLE_W, y + 5, m.enabled);
-		hits.add(new Hit(cx, y, cw, ROW_H, m::toggle));
+		addRowHit(cx, y, cw, ROW_H, areaTop, areaBottom, m::toggle);
+		y += ROW_H;
+
+		// Keybind row: click, then press a key (Backspace clears, Esc cancels).
+		drawRowLabel(g, cx, y, "Keybind");
+		String keyText = binding ? "Press a key…" : m.keybind == Module.NO_KEY ? "None" : keyName(m.keybind);
+		int kw = Math.max(50, font.width(keyText) + 12);
+		int kx = controlRight - kw;
+		Theme.rounded(g, kx, y + 3, kw, 14, 2, binding ? 0x668B5CF6 : 0x1AFFFFFF);
+		g.centeredText(font, keyText, kx + kw / 2, y + 6, binding ? Theme.TEXT : Theme.TEXT_DIM);
+		addRowHit(kx, y + 3, kw, 14, areaTop, areaBottom, () -> binding = !binding);
 		y += ROW_H;
 
 		for (Setting<?> setting : m.settings()) {
 			drawRowLabel(g, cx, y, setting.name());
 			if (setting instanceof BooleanSetting b) {
 				Ui.toggle(g, controlRight - Ui.TOGGLE_W, y + 5, b.get());
-				hits.add(new Hit(cx, y, cw, ROW_H, b::toggle));
+				addRowHit(cx, y, cw, ROW_H, areaTop, areaBottom, b::toggle);
 			} else if (setting instanceof NumberSetting n) {
 				int sw = 110;
 				int sx = controlRight - sw;
@@ -293,11 +347,22 @@ public class StellarMenuScreen extends Screen {
 				Theme.rounded(g, sx + fill - 2, trackY - 4, 5, 8, 2, Theme.TEXT);
 				String value = n.format();
 				g.text(font, value, sx - 8 - font.width(value), y + 6, Theme.TEXT_DIM, false);
-				hits.add(new Hit(sx - 3, y, sw + 6, ROW_H, () -> {
+				addRowHit(sx - 3, y, sw + 6, ROW_H, areaTop, areaBottom, () -> {
 					dragging = n;
 					dragX = sx;
 					dragW = sw;
-				}));
+				});
+			} else if (setting instanceof ModeSetting mode) {
+				int mw = 0;
+				for (String option : mode.options()) mw = Math.max(mw, font.width(option));
+				mw += 28;
+				int mx0 = controlRight - mw;
+				Theme.rounded(g, mx0, y + 3, mw, 14, 2, 0x1AFFFFFF);
+				g.text(font, "‹", mx0 + 4, y + 6, Theme.TEXT_FAINT, false);
+				g.text(font, "›", mx0 + mw - 8, y + 6, Theme.TEXT_FAINT, false);
+				g.centeredText(font, mode.get(), mx0 + mw / 2, y + 6, Theme.TEXT);
+				addRowHit(mx0, y + 3, mw / 2, 14, areaTop, areaBottom, () -> mode.cycle(-1));
+				addRowHit(mx0 + mw / 2, y + 3, mw - mw / 2, 14, areaTop, areaBottom, () -> mode.cycle(1));
 			} else if (setting instanceof ColorSetting c) {
 				int count = ColorSetting.PALETTE.length;
 				int size = 9;
@@ -308,10 +373,17 @@ public class StellarMenuScreen extends Screen {
 					int x = sx + i * (size + gap);
 					if (c.get() == color) g.outline(x - 1, y + 5 - 1, size + 2, size + 2, Theme.TEXT);
 					g.fill(x, y + 5, x + size, y + 5 + size, color);
-					hits.add(new Hit(x, y + 4, size, size + 2, () -> c.set(color)));
+					addRowHit(x, y + 4, size, size + 2, areaTop, areaBottom, () -> c.set(color));
 				}
 			}
 			y += ROW_H;
+		}
+		g.disableScissor();
+
+		if (maxScroll > 0) {
+			int thumbH = Math.max(16, areaH * areaH / (areaH + maxScroll));
+			int thumbY = areaTop + (int) ((areaH - thumbH) * (scroll / maxScroll));
+			g.fill(cx + cw + 4, thumbY, cx + cw + 6, thumbY + thumbH, 0x40FFFFFF);
 		}
 
 		// Bottom buttons.
@@ -330,6 +402,17 @@ public class StellarMenuScreen extends Screen {
 			g.centeredText(font, "Edit position", ex + ew / 2, by + 5, Theme.TEXT);
 			hits.add(new Hit(ex, by, ew, 18, () -> minecraft.gui.setScreen(new HudEditorScreen(this, hud))));
 		}
+	}
+
+	/** Adds a click target, clipped to the scrolling area so hidden rows can't be clicked. */
+	private void addRowHit(int x, int y, int w, int h, int clipTop, int clipBottom, Runnable action) {
+		int top = Math.max(y, clipTop);
+		int bottom = Math.min(y + h, clipBottom);
+		if (bottom > top) hits.add(new Hit(x, top, w, bottom - top, action));
+	}
+
+	private static String keyName(int key) {
+		return InputConstants.Type.KEYBOARD.getOrCreate(key).getDisplayName().getString();
 	}
 
 	private void drawRowLabel(GuiGraphicsExtractor g, int x, int y, String label) {
@@ -376,12 +459,26 @@ public class StellarMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		scroll = Math.max(0, Math.min(maxScroll, scroll - scrollY * 18));
+		if (mouseX < panelX() + SIDEBAR) {
+			sidebarScroll = Math.max(0, Math.min(sidebarMaxScroll, sidebarScroll - scrollY * 18));
+		} else {
+			scroll = Math.max(0, Math.min(maxScroll, scroll - scrollY * 18));
+		}
 		return true;
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		if (binding && settingsFor != null) {
+			if (event.key() == InputConstants.KEY_BACKSPACE || event.key() == InputConstants.KEY_DELETE) {
+				settingsFor.keybind = Module.NO_KEY;
+			} else if (!event.isEscape()) {
+				settingsFor.keybind = event.key();
+			}
+			binding = false;
+			StellarConfig.save();
+			return true;
+		}
 		if (KeyMappingHelper.isActiveAndMatches(StellarClient.OPEN_MENU, event)) {
 			onClose();
 			return true;
