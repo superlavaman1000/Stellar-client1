@@ -134,7 +134,14 @@ public final class Notifications {
 
 	public static void chat(Component message) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player != null) mc.gui.hud.getChat().addClientSystemMessage(message);
+		if (mc.player == null) return;
+		// Stellar's own messages never go through the spam filter.
+		com.stellarclient.chat.ChatFilter.bypass = true;
+		try {
+			mc.gui.hud.getChat().addClientSystemMessage(message);
+		} finally {
+			com.stellarclient.chat.ChatFilter.bypass = false;
+		}
 	}
 
 	// ---- drawing ----

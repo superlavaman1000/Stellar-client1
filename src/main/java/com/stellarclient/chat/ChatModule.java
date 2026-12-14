@@ -3,6 +3,7 @@ package com.stellarclient.chat;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
+import com.stellarclient.setting.ColorSetting;
 
 /** Stellar Chat: timestamps, stacking, mentions, clickable coordinates and emoji shortcodes. */
 public class ChatModule extends Module {
@@ -16,9 +17,13 @@ public class ChatModule extends Module {
 	public final BooleanSetting emoji = add(new BooleanSetting("emoji", "Emoji shortcodes like :heart:", true));
 	public final BooleanSetting friendHighlight = add(new BooleanSetting("friend_highlight", "Star messages from Stellar friends", true));
 	public final BooleanSetting copy = add(new BooleanSetting("copy", "Click a timestamp to copy the message", true));
+	public final BooleanSetting spamFilter = add(new BooleanSetting("spam_filter", "Spam filter (floods and repeated characters)", true));
+	public final ColorSetting timestampColor = add(new ColorSetting("timestamp_color", "Timestamp color", 0xFFA1A1AA));
+	public final ColorSetting mentionColor = add(new ColorSetting("mention_color", "Mention color", 0xFFFACC15));
+	public final ColorSetting friendColor = add(new ColorSetting("friend_color", "Friend star color", 0xFF22D3EE));
 	public final BooleanSetting hideJoinLeave = add(new BooleanSetting("hide_join_leave", "Hide join and leave messages", false));
 
 	public ChatModule() {
-		super("chat", "Stellar Chat", "Timestamps, stacking, mentions, friend highlights, copying, search (Ctrl+F in chat), clickable coordinates and :emoji:.", Category.CHAT, true);
+		super("chat", "Stellar Chat", "Timestamps, stacking, mentions, friend highlights, copying, search (Ctrl+F in chat), a spam filter and blocked words (/stellar chat block), clickable coordinates and :emoji:.", Category.CHAT, true);
 	}
 }

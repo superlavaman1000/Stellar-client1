@@ -71,7 +71,9 @@ public final class StellarChat {
 
 	/** Whether a message should be dropped entirely. */
 	public static boolean hide(Component message) {
-		if (!Modules.CHAT.enabled || !Modules.CHAT.hideJoinLeave.get()) return false;
+		if (!Modules.CHAT.enabled) return false;
+		if (ChatFilter.filtered(message.getString())) return true;
+		if (!Modules.CHAT.hideJoinLeave.get()) return false;
 		return message.getContents() instanceof TranslatableContents t
 			&& (t.getKey().equals("multiplayer.player.joined") || t.getKey().equals("multiplayer.player.left")
 				|| t.getKey().equals("multiplayer.player.joined.renamed"));
@@ -104,7 +106,7 @@ public final class StellarChat {
 		out.withStyle(s -> s.withInsertion(plain));
 		if (chat.timestamps.get()) {
 			String time = LocalTime.now().format(chat.twelveHour.get() ? H12 : H24);
-			Style style = Style.EMPTY.withColor(ChatFormatting.DARK_GRAY);
+			Style style = Style.EMPTY.withColor(chat.timestampColor.get() & 0xFFFFFF);
 			if (chat.copy.get()) {
 				style = style.withClickEvent(new ClickEvent.CopyToClipboard(plain))
 					.withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to copy this message")));
@@ -114,13 +116,13 @@ public final class StellarChat {
 		if (chat.friendHighlight.get()) {
 			String sender = sender(plain);
 			if (sender != null && com.stellarclient.social.SocialClient.friendByName(sender) != null) {
-				out.append(Component.literal("★ ").withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA)
+				out.append(Component.literal("★ ").withStyle(Style.EMPTY.withColor(chat.friendColor.get() & 0xFFFFFF)
 					.withHoverEvent(new HoverEvent.ShowText(Component.literal(sender + " is your Stellar friend")))));
 			}
 		}
 		boolean mentioned = chat.mentions.get() && mentionsMe(message.getString());
 		if (mentioned) {
-			out.append(Component.literal("@ ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			out.append(Component.literal("@ ").withStyle(Style.EMPTY.withColor(chat.mentionColor.get() & 0xFFFFFF).withBold(true)));
 			if (chat.mentionSound.get()) {
 				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2f));
 			}
@@ -159,6 +161,12 @@ public final class StellarChat {
 	public static void remember(Component shown) {
 		HISTORY.addFirst(new Line(System.currentTimeMillis(), shown));
 		while (HISTORY.size() > 1000) HISTORY.removeLast();
+	}
+
+	/** The signed-in player's name, or "" before sign-in. */
+	static String myName() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.getUser() == null ? "" : mc.getUser().getName();
 	}
 
 	/** Your name appears in the message body, not just as the sender. */

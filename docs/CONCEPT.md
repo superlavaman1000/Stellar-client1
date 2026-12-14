@@ -371,8 +371,8 @@ Some of these should automatically disable on servers that prohibit them.
 - ✅ Mention notifications
 - Custom notification sounds
 - ✅ Duplicate message stacking
-- Spam filtering
-- Custom chat colors
+- ✅ Spam filtering
+- ✅ Custom chat colors
 - Adjustable chat opacity
 - Chat resizing
 - ✅ Emoji support

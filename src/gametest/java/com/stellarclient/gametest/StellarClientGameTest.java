@@ -272,6 +272,23 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				for (int i = 0; i < 3; i++) chat.addClientSystemMessage(Component.literal("<Comet> gg"));
 				chat.addClientSystemMessage(Component.literal("<Nova_PvP> nice fight " + mc.getUser().getName() + "!"));
 			});
+			// The spam filter hides floods, repeated characters and blocked words.
+			ctx.runOnClient(mc -> {
+				com.stellarclient.chat.ChatFilter.block("cheap coins");
+				var chat = mc.gui.hud.getChat();
+				chat.addClientSystemMessage(Component.literal("<Trader> CHEAP COINS at example shop"));
+				chat.addClientSystemMessage(Component.literal("<Loud> AAAAAAAAAAAAAAAAAAAA"));
+				for (int i = 0; i < 6; i++) chat.addClientSystemMessage(Component.literal("<Flooder> message " + i));
+				com.stellarclient.chat.ChatFilter.unblock("cheap coins");
+			});
+			String filtered = ctx.computeOnClient(mc -> {
+				StringBuilder seen = new StringBuilder();
+				for (var line : com.stellarclient.chat.StellarChat.HISTORY) seen.append(line.text().getString()).append('\n');
+				return seen.toString();
+			});
+			if (filtered.contains("COINS") || filtered.contains("AAAAAAAAAAAA") || filtered.contains("message 4") || !filtered.contains("message 3") || !filtered.contains("are now hidden")) {
+				throw new AssertionError("Chat filter let the wrong lines through:\n" + filtered);
+			}
 			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-25-chat");
