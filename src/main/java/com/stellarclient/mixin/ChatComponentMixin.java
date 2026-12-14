@@ -51,6 +51,15 @@ public abstract class ChatComponentMixin {
 		com.stellarclient.chat.ChatTabs.lineCount = trimmedMessages.size();
 	}
 
+	/** Smooth chat: new messages slide in from below. */
+	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
+		at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
+	private void stellar$slide(net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, int ticks, int mouseX, int mouseY,
+		ChatComponent.DisplayMode mode, boolean changeCursor, CallbackInfo ci) {
+		float offset = StellarChat.slideOffset();
+		if (offset > 0) graphics.pose().translate(0, offset * (float) net.minecraft.client.Minecraft.getInstance().options.chatScale().get().doubleValue());
+	}
+
 	/** Chat tabs: only messages of the open tab are laid out for display. */
 	@WrapOperation(method = "refreshTrimmedMessages", at = @At(value = "INVOKE", target = "Ljava/util/function/Predicate;test(Ljava/lang/Object;)Z"))
 	private boolean stellar$tabFilter(java.util.function.Predicate<Object> filter, Object message, Operation<Boolean> original) {
@@ -89,6 +98,7 @@ public abstract class ChatComponentMixin {
 			refreshTrimmedMessages();
 		}
 		Component shown = StellarChat.decorate(contents, repeat);
+		if (repeat == 1) StellarChat.lastMessageAt = System.currentTimeMillis();
 		com.stellarclient.chat.ChatTabs.record(shown, com.stellarclient.chat.ChatTabs.classify(contents, source));
 		if (repeat > 1 && !StellarChat.HISTORY.isEmpty()) StellarChat.HISTORY.removeFirst();
 		StellarChat.remember(shown);

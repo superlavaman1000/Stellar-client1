@@ -369,7 +369,7 @@ Some of these should automatically disable on servers that prohibit them.
 - ✅ Copy messages
 - ✅ Clickable coordinates
 - ✅ Mention notifications
-- Custom notification sounds
+- ✅ Custom notification sounds
 - ✅ Duplicate message stacking
 - ✅ Spam filtering
 - ✅ Custom chat colors
@@ -380,7 +380,7 @@ Some of these should automatically disable on servers that prohibit them.
 - ✅ Private message notifications
 - Chat translation
 - Screenshot individual messages
-- Customizable chat animations
+- ✅ Customizable chat animations
 
 ### Streamer Mode
 

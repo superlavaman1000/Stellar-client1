@@ -63,6 +63,33 @@ public final class StellarChat {
 		});
 	}
 
+	/** The notification sounds you can pick for mentions and private messages. */
+	public static final String[] SOUNDS = {"Orb", "Pling", "Bell", "Chime", "Amethyst", "Click"};
+	/** When the last message arrived, for the smooth chat animation. */
+	public static long lastMessageAt;
+
+	/** Plays one of {@link #SOUNDS} for a chat notification. */
+	public static void play(String sound) {
+		SimpleSoundInstance instance = switch (sound) {
+			case "Pling" -> SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.6f);
+			case "Bell" -> SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL, 1.2f);
+			case "Chime" -> SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.4f);
+			case "Amethyst" -> SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.0f);
+			case "Click" -> SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.6f);
+			default -> SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2f);
+		};
+		Minecraft.getInstance().getSoundManager().play(instance);
+	}
+
+	/** How far (in chat pixels) the chat is still sliding up after a new message. */
+	public static float slideOffset() {
+		if (!Modules.CHAT.enabled || !Modules.CHAT.smooth.get()) return 0;
+		float t = (System.currentTimeMillis() - lastMessageAt) / 150f;
+		if (t >= 1 || t < 0) return 0;
+		float ease = 1 - (1 - t) * (1 - t) * (1 - t);
+		return 9 * (1 - ease);
+	}
+
 	/** A private message, in the common "X whispers to you" / "[X -> me]" / "From X:" formats. */
 	public static boolean isWhisper(String text) {
 		return WHISPER.matcher(text).find();
@@ -70,7 +97,7 @@ public final class StellarChat {
 
 	private static void privateMessageSound() {
 		if (Modules.CHAT.enabled && Modules.CHAT.messageSound.get()) {
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.6f));
+			play(Modules.CHAT.messageSoundType.get());
 		}
 	}
 
@@ -129,7 +156,7 @@ public final class StellarChat {
 		if (mentioned) {
 			out.append(Component.literal("@ ").withStyle(Style.EMPTY.withColor(chat.mentionColor.get() & 0xFFFFFF).withBold(true)));
 			if (chat.mentionSound.get()) {
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2f));
+				play(chat.mentionSoundType.get());
 			}
 		}
 		out.append(message);
