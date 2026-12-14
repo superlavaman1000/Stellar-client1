@@ -25,5 +25,18 @@ public abstract class FirstPersonHandsMixin {
 		poseStack.rotateDegrees(Axis.ZP, side * view.rotZ.get().floatValue());
 		float s = view.size.get().floatValue();
 		poseStack.scale(s, s, s);
+		if (view.drawing.is(net.minecraft.world.item.Items.SHIELD)) {
+			poseStack.translate(0, -view.shieldLower.get().floatValue(), 0);
+			float shield = view.shieldSize.get().floatValue();
+			poseStack.scale(shield, shield, shield);
+		}
+	}
+
+	@Inject(method = "submitArmWithItem", at = @At("HEAD"))
+	private void stellar$drawing(net.minecraft.client.renderer.state.level.PlayerRenderState playerState,
+		net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState state, float partialTicks, float xRot,
+		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
+		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
+		Modules.ITEM_VIEW.drawing = itemStack;
 	}
 }

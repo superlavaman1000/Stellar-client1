@@ -227,8 +227,8 @@ One of Stellar's biggest selling points.
 - Smooth item switching
 - Custom eating animations
 - Custom bow animations
-- Shield positioning
-- Smaller shield
+- ✅ Shield positioning
+- ✅ Smaller shield
 - Custom totem animation
 - ✅ Adjustable totem pop size
 - Custom enchantment glint
