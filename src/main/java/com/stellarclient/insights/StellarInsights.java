@@ -34,6 +34,11 @@ public final class StellarInsights {
 	private static Fight current;
 	private static long swingsAtStart;
 	private static int lastSlot = -1;
+	private static LivingEntity opponent;
+	private static int frameTicks;
+	/** Five samples a second, for two minutes at most. */
+	private static final int FRAME_EVERY = 4;
+	private static final int MAX_FRAMES = 600;
 
 	private StellarInsights() {
 	}
@@ -75,12 +80,15 @@ public final class StellarInsights {
 		current.startedAt = System.currentTimeMillis();
 		swingsAtStart = StellarHud.LEFT_CLICKS.total() - 1; // the click that started it
 		lastSlot = mc.player == null ? -1 : mc.player.getInventory().getSelectedSlot();
+		opponent = com.stellarclient.pvp.CombatTracker.recentTarget();
+		frameTicks = 0;
 	}
 
 	public static void onAttack(LivingEntity target, boolean crit) {
 		if (current == null) return;
 		current.attacks++;
 		if (current.opponent.isEmpty()) current.opponent = target.getName().getString();
+		if (opponent == null) opponent = target;
 	}
 
 	public static void onHit(int combo, boolean crit, float damage) {
@@ -116,6 +124,7 @@ public final class StellarInsights {
 	public static void onFightEnd(long durationMs) {
 		Fight f = current;
 		current = null;
+		opponent = null;
 		if (f == null || durationMs < Modules.INSIGHTS.minSeconds.get() * 1000 || f.hits + f.events.size() < 2) return;
 		f.durationMs = durationMs;
 		f.swings = (int) Math.max(f.hits, StellarHud.LEFT_CLICKS.total() - swingsAtStart);
@@ -131,6 +140,17 @@ public final class StellarInsights {
 		int slot = mc.player.getInventory().getSelectedSlot();
 		if (lastSlot >= 0 && slot != lastSlot) current.hotbarSwitches++;
 		lastSlot = slot;
+		if (frameTicks++ % FRAME_EVERY == 0 && current.frames.size() < MAX_FRAMES) {
+			if (opponent != null && opponent.isRemoved()) opponent = null;
+			if (opponent == null) opponent = com.stellarclient.pvp.CombatTracker.recentTarget();
+			var p = mc.player;
+			float ox = opponent == null ? Fight.NONE : round(opponent.getX()), oz = opponent == null ? Fight.NONE : round(opponent.getZ());
+			current.frames.add(new float[] {now(), round(p.getX()), round(p.getZ()), Math.round(p.getYRot()), ox, oz});
+		}
+	}
+
+	private static float round(double v) {
+		return Math.round(v * 10) / 10f;
 	}
 
 	private static void announce(Fight f) {

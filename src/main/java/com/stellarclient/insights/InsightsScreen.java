@@ -26,10 +26,26 @@ public class InsightsScreen extends Screen {
 	private final Screen parent;
 	private final List<Hit> hits = new ArrayList<>();
 	private int selected;
+	private boolean replay;
+	private boolean playing = true;
+	private float speed = 1;
+	/** Replay time in ms, and the real time it was last advanced. */
+	private double replayTime;
+	private long lastFrameAt;
+	private Fight replayFight;
 
 	public InsightsScreen(Screen parent) {
 		super(Component.literal("Stellar Insights"));
 		this.parent = parent;
+	}
+
+	/** Opens on the replay, paused at a moment (ms into the fight). */
+	public InsightsScreen showReplay(double ms) {
+		replay = true;
+		playing = false;
+		replayTime = ms;
+		replayFight = StellarInsights.fights().isEmpty() ? null : StellarInsights.fights().getFirst();
+		return this;
 	}
 
 	@Override
@@ -73,18 +89,33 @@ public class InsightsScreen extends Screen {
 			String when = TIME.format(new Date(f.startedAt));
 			g.text(font, when, cx + listW - 4 - font.width(when), ry + 6, Theme.TEXT_FAINT, false);
 			int index = i;
-			hits.add(new Hit(cx, ry, listW, 20, () -> selected = index));
+			hits.add(new Hit(cx, ry, listW, 20, () -> {
+				selected = index;
+				replayTime = 0;
+			}));
 		}
 
-		drawReport(g, fights.get(selected), cx + listW + 10, top, cw - listW - 10, ph - 40);
+		drawReport(g, mx, my, fights.get(selected), cx + listW + 10, top, cw - listW - 10, ph - 40);
 	}
 
-	private void drawReport(GuiGraphicsExtractor g, Fight f, int x, int y, int w, int h) {
+	private void drawReport(GuiGraphicsExtractor g, int mx, int my, Fight f, int x, int y, int w, int h) {
+		button(g, mx, my, x + w - 92, y - 3, 44, 13, "Report", !replay, () -> replay = false);
+		button(g, mx, my, x + w - 46, y - 3, 46, 13, "Replay", replay, () -> {
+			replay = true;
+			playing = true;
+			replayTime = 0;
+		});
+		w -= 96;
 		String outcome = f.result.equals("win") ? "Victory" : f.result.equals("loss") ? "Defeat" : "Fight";
 		int oc = f.result.equals("win") ? Theme.GOOD : f.result.equals("loss") ? Theme.BAD : Theme.TEXT;
 		g.text(font, outcome, x, y, oc, false);
 		String vs = (f.opponent.isEmpty() ? "" : "vs " + f.opponent + "  ·  ") + Stats.duration(f.durationMs);
 		g.text(font, Ui.ellipsize(font, vs, w - font.width(outcome) - 8), x + font.width(outcome) + 8, y, Theme.TEXT_FAINT, false);
+		w += 96;
+		if (replay) {
+			drawReplay(g, mx, my, f, x, y + 14, w, h - 14);
+			return;
+		}
 
 		// Timeline: your hits above the line, theirs below.
 		int ty = y + 14, th = 28;
@@ -132,6 +163,121 @@ public class InsightsScreen extends Screen {
 				line += 10;
 			}
 		}
+	}
+
+	/** A top-down replay of both fighters' movement, with hits flashing as they happen. */
+	private void drawReplay(GuiGraphicsExtractor g, int mx, int my, Fight f, int x, int y, int w, int h) {
+		if (f.frames.isEmpty()) {
+			g.centeredText(font, "No movement was recorded for this fight.", x + w / 2, y + h / 2 - 4, Theme.TEXT_FAINT);
+			return;
+		}
+		if (replayFight != f) {
+			replayFight = f;
+			replayTime = 0;
+		}
+		long now = System.currentTimeMillis();
+		double end = f.frames.getLast()[0];
+		if (playing && lastFrameAt > 0) replayTime += (now - lastFrameAt) * speed;
+		lastFrameAt = now;
+		if (replayTime > end) {
+			replayTime = end;
+			playing = false;
+		}
+
+		// Fit both paths into the view.
+		float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, minZ = Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
+		for (float[] fr : f.frames) {
+			minX = Math.min(minX, fr[1]);
+			maxX = Math.max(maxX, fr[1]);
+			minZ = Math.min(minZ, fr[2]);
+			maxZ = Math.max(maxZ, fr[2]);
+			if (fr[4] != Fight.NONE) {
+				minX = Math.min(minX, fr[4]);
+				maxX = Math.max(maxX, fr[4]);
+				minZ = Math.min(minZ, fr[5]);
+				maxZ = Math.max(maxZ, fr[5]);
+			}
+		}
+		int viewH = h - 30;
+		float pad = 2;
+		float rangeX = Math.max(6, maxX - minX + pad * 2), rangeZ = Math.max(6, maxZ - minZ + pad * 2);
+		float scale = Math.min(w / rangeX, viewH / rangeZ);
+		float midX = (minX + maxX) / 2, midZ = (minZ + maxZ) / 2;
+		int ox = x + w / 2, oz = y + viewH / 2;
+		Theme.rounded(g, x, y, w, viewH, 2, 0x66000000);
+		g.enableScissor(x, y, x + w, y + viewH);
+		// One line per block-ish, so distances read at a glance.
+		float step = scale >= 12 ? 1 : scale >= 5 ? 2 : 5;
+		for (float bx = (float) Math.floor((midX - rangeX) / step) * step; bx < midX + rangeX; bx += step) {
+			int sx = ox + Math.round((bx - midX) * scale);
+			g.fill(sx, y, sx + 1, y + viewH, 0x0FFFFFFF);
+		}
+		for (float bz = (float) Math.floor((midZ - rangeZ) / step) * step; bz < midZ + rangeZ; bz += step) {
+			int sz = oz + Math.round((bz - midZ) * scale);
+			g.fill(x, sz, x + w, sz + 1, 0x0FFFFFFF);
+		}
+
+		int cur = 0;
+		while (cur + 1 < f.frames.size() && f.frames.get(cur + 1)[0] <= replayTime) cur++;
+		for (int i = 0; i <= cur; i++) {
+			float[] fr = f.frames.get(i);
+			int alpha = 0x22 + (int) (0x77 * Math.max(0, 1 - (cur - i) / 25.0));
+			dot(g, ox + (fr[1] - midX) * scale, oz + (fr[2] - midZ) * scale, 1, Theme.withAlpha(Theme.GOOD, alpha));
+			if (fr[4] != Fight.NONE) dot(g, ox + (fr[4] - midX) * scale, oz + (fr[5] - midZ) * scale, 1, Theme.withAlpha(Theme.BAD, alpha));
+		}
+		float[] now0 = f.frames.get(cur);
+		float yx = ox + (now0[1] - midX) * scale, yz = oz + (now0[2] - midZ) * scale;
+		// Facing: Minecraft yaw 0 looks toward +Z.
+		double yaw = Math.toRadians(now0[3]);
+		for (int i = 2; i < 10; i++) dot(g, yx - (float) Math.sin(yaw) * i, yz + (float) Math.cos(yaw) * i, 0, Theme.withAlpha(Theme.GOOD, 0xAA));
+		dot(g, yx, yz, 2, Theme.GOOD);
+		String gap = "";
+		if (now0[4] != Fight.NONE) {
+			float tx = ox + (now0[4] - midX) * scale, tz = oz + (now0[5] - midZ) * scale;
+			dot(g, tx, tz, 2, Theme.BAD);
+			gap = String.format(Locale.ROOT, "%.1f blocks apart", Math.hypot(now0[4] - now0[1], now0[5] - now0[2]));
+			for (Fight.Event e : f.events) {
+				if (Math.abs(e.t - replayTime) > 250) continue;
+				if (e.type.equals("hit") || e.type.equals("crit")) ring(g, tx, tz, e.type.equals("crit") ? Theme.WARN : Theme.GOOD);
+				else if (e.type.equals("hurt")) ring(g, yx, yz, Theme.BAD);
+			}
+		}
+		g.disableScissor();
+		g.text(font, "● you", x + 5, y + 4, Theme.GOOD, false);
+		g.text(font, "● them", x + 5 + font.width("● you  "), y + 4, Theme.BAD, false);
+		if (!gap.isEmpty()) g.text(font, gap, x + w - 5 - font.width(gap), y + 4, Theme.TEXT_FAINT, false);
+
+		// Controls and scrubber.
+		int by = y + viewH + 6;
+		button(g, mx, my, x, by, 40, 16, playing ? "Pause" : "Play", true, () -> {
+			if (!playing && replayTime >= end) replayTime = 0;
+			playing = !playing;
+		});
+		button(g, mx, my, x + 44, by, 30, 16, speed == 1 ? "1x" : speed == 2 ? "2x" : "½x", false,
+			() -> speed = speed == 1 ? 2 : speed == 2 ? 0.5f : 1);
+		int sx = x + 80, sw = w - 80;
+		Theme.rounded(g, sx, by + 5, sw, 6, 2, 0x44FFFFFF);
+		for (Fight.Event e : f.events) {
+			int ex = sx + (int) (sw * Math.min(1, e.t / Math.max(1, end)));
+			int c = e.type.equals("hurt") ? Theme.BAD : e.type.equals("crit") ? Theme.WARN : e.type.equals("hit") ? Theme.GOOD : Theme.LAVENDER;
+			g.fill(ex, by + 3, ex + 1, by + 13, c);
+		}
+		int head = sx + (int) (sw * (replayTime / Math.max(1, end)));
+		g.fill(head - 1, by + 1, head + 2, by + 15, Theme.TEXT);
+		hits.add(new Hit(sx, by, sw, 16, () -> {
+			double mouse = minecraft.mouseHandler.xpos() * width / minecraft.getWindow().getScreenWidth();
+			replayTime = Math.max(0, Math.min(end, (mouse - sx) / sw * end));
+		}));
+	}
+
+	private static void dot(GuiGraphicsExtractor g, float x, float y, int r, int color) {
+		int ix = Math.round(x), iy = Math.round(y);
+		g.fill(ix - r, iy - r, ix + r + 1, iy + r + 1, color);
+	}
+
+	private static void ring(GuiGraphicsExtractor g, float x, float y, int color) {
+		int ix = Math.round(x), iy = Math.round(y);
+		g.outline(ix - 5, iy - 5, 11, 11, color);
 	}
 
 	/** "+12%" style comparison, colored by whether higher is better. */

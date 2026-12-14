@@ -37,6 +37,14 @@ public class Fight {
 	public float damageTaken;
 	public int hotbarSwitches;
 	public List<Event> events = new ArrayList<>();
+	/**
+	 * Movement, sampled 5 times a second: {time ms, your x, your z, your yaw, their x, their z}.
+	 * Their position is {@link #NONE} until we know who you're fighting.
+	 */
+	public List<float[]> frames = new ArrayList<>();
+
+	/** Stands in for "unknown" in frames (JSON has no NaN). */
+	public static final float NONE = 1e9f;
 
 	public int misses() {
 		return Math.max(0, swings - hits);

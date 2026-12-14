@@ -373,6 +373,13 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null));
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-34-insights");
+			if (ctx.computeOnClient(mc -> com.stellarclient.insights.StellarInsights.fights().getFirst().frames.size() < 3)) {
+				throw new AssertionError("Insights recorded no movement");
+			}
+			ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null)
+				.showReplay(com.stellarclient.insights.StellarInsights.fights().getFirst().durationMs * 0.6));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-37-insights-replay");
 			ctx.setScreen(() -> null);
 
 			// Stellar Studio: a vanilla screenshot gets Copy / Studio buttons, then the gallery.
