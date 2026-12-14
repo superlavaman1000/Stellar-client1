@@ -1,0 +1,105 @@
+// HTTP helpers: JSON with an offline cache, verified file downloads, and a parallel download pool.
+const fs = require('fs');
+const fsp = fs.promises;
+const path = require('path');
+const crypto = require('crypto');
+
+const USER_AGENT = 'StellarLauncher/0.1.0';
+
+async function exists(p) {
+  try {
+    await fsp.access(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function fetchWithRetry(url, tries = 3) {
+  let lastError;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+      return res;
+    } catch (e) {
+      lastError = e;
+      await new Promise((r) => setTimeout(r, 500 * (i + 1)));
+    }
+  }
+  throw lastError;
+}
+
+async function fetchJson(url) {
+  const res = await fetchWithRetry(url);
+  return res.json();
+}
+
+/**
+ * Fetches JSON and keeps a copy at `file`.
+ * immutable: use the saved copy if there is one (for files that never change, like a version's JSON).
+ * Otherwise always try the network first and fall back to the saved copy when offline.
+ */
+async function cachedJson(url, file, { immutable = false } = {}) {
+  if (immutable && (await exists(file))) {
+    return JSON.parse(await fsp.readFile(file, 'utf8'));
+  }
+  try {
+    const data = await fetchJson(url);
+    await fsp.mkdir(path.dirname(file), { recursive: true });
+    await fsp.writeFile(file, JSON.stringify(data));
+    return data;
+  } catch (e) {
+    if (await exists(file)) return JSON.parse(await fsp.readFile(file, 'utf8'));
+    throw e;
+  }
+}
+
+/** Downloads one file unless it is already there with the right size. Checks sha1 when given. */
+async function downloadFile({ url, path: dest, sha1, size }) {
+  try {
+    const stat = await fsp.stat(dest);
+    if (size == null || stat.size === size) return false;
+  } catch {
+    // missing: download it
+  }
+  const res = await fetchWithRetry(url);
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (sha1) {
+    const got = crypto.createHash('sha1').update(buf).digest('hex');
+    if (got !== sha1.toLowerCase()) throw new Error(`Checksum mismatch for ${url}`);
+  }
+  await fsp.mkdir(path.dirname(dest), { recursive: true });
+  const tmp = `${dest}.${process.pid}.part`;
+  await fsp.writeFile(tmp, buf);
+  await fsp.rename(tmp, dest);
+  return true;
+}
+
+/** Downloads many files in parallel, reporting progress at most ~10 times a second. */
+async function downloadAll(tasks, onProgress = () => {}, concurrency = 16) {
+  let done = 0;
+  let next = 0;
+  let lastReport = 0;
+  const total = tasks.length;
+  const report = (force) => {
+    const now = Date.now();
+    if (force || now - lastReport > 100) {
+      lastReport = now;
+      onProgress(done, total);
+    }
+  };
+  report(true);
+  async function worker() {
+    while (next < total) {
+      const task = tasks[next++];
+      await downloadFile(task);
+      done++;
+      report(false);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, total) }, worker));
+  report(true);
+}
+
+module.exports = { exists, fetchJson, cachedJson, downloadFile, downloadAll };

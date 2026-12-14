@@ -1,0 +1,17 @@
+{
+  "name": "stellar-launcher",
+  "productName": "Stellar Launcher",
+  "version": "0.1.0",
+  "description": "Stellar Client launcher. Light Years Ahead.",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1"
+  }
+}

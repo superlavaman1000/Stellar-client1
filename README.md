@@ -1,14 +1,49 @@
-﻿# ✦ Stellar Client
+# ✦ Stellar Client
 
 **Light Years Ahead.**
 
-A PvP-focused Minecraft client built on Fabric. Clean HUD, smooth performance and a premium space look.
+A PvP-focused Minecraft client with its own launcher. Clean HUD, smooth performance and a premium space look.
+
+This repo has two parts:
+
+| Part | Folder | What it is |
+|---|---|---|
+| **Stellar Launcher** | [`launcher/`](launcher/) | The desktop app players open: profiles, downloads, mods, modpacks, Play |
+| **Stellar mod** | repo root (`src/`) | The in-game part: HUD and PvP features (Fabric mod) |
+
+## Stellar Launcher
+
+An Electron app in the style of the Modrinth App:
+
+- **Play Stellar Client:** one button sets up Minecraft 26.3 + Fabric + Fabric API + the Stellar mod + Sodium and Lithium, then launches.
+- **Library:** any number of instances (profiles), each with its own Minecraft version (any release or snapshot), vanilla or Fabric, and its own mods, worlds and settings.
+- **Browse:** search Modrinth for mods (installed with their required dependencies) and modpacks (each becomes a new instance).
+- **Downloads everything itself:** Minecraft, libraries, assets and the right Java version from Mojang. Players don't need Java installed.
+- **Offline mode** for now. Microsoft sign-in is the next step (see below).
+
+Run it:
+
+```
+cd launcher
+npm install
+npm start
+```
+
+Launcher data lives in `%APPDATA%\Stellar Launcher` (instances, downloads, settings).
+
+The Stellar profile copies the mod from `build/libs/`, so run `gradlew build` first. Later the launcher will download it from this repo's releases.
+
+### Microsoft sign-in (to do)
+
+Playing online needs a Microsoft account sign-in. That requires an Azure app registration plus Mojang's approval for Minecraft API access, which has to be requested by the project owner.
+
+## Stellar mod
 
 - **Minecraft:** 26.3 (more versions planned)
 - **Loader:** Fabric Loader 0.20.1+ with Fabric API
 - **Java:** 25
 
-## Features
+### Features
 
 HUD modules, each drawn on rounded, transparent dark panels:
 
@@ -25,7 +60,7 @@ The HUD hides with F1 and while the F3 debug screen is open.
 
 **Performance:** Stellar Client works alongside [Sodium](https://modrinth.com/mod/sodium) and [Lithium](https://modrinth.com/mod/lithium). Install them next to Stellar for the biggest FPS boost.
 
-## Settings
+### Settings
 
 Settings are saved to `.minecraft/config/stellar.json`:
 
@@ -43,7 +78,7 @@ Settings are saved to `.minecraft/config/stellar.json`:
 
 An in-game menu for moving and toggling modules is planned.
 
-## Building
+### Building
 
 Requires JDK 25.
 
@@ -52,7 +87,7 @@ gradlew build       # mod jar ends up in build/libs/
 gradlew runClient   # launch Minecraft with the mod for testing
 ```
 
-## Project layout
+### Project layout
 
 ```
 src/main/java/com/stellarclient/

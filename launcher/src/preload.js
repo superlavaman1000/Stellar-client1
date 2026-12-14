@@ -1,0 +1,49 @@
+// The only bridge between the UI and the launcher back end.
+const { contextBridge, ipcRenderer } = require('electron');
+
+const listen = (channel) => (callback) => {
+  const handler = (_event, data) => callback(data);
+  ipcRenderer.on(channel, handler);
+  return () => ipcRenderer.removeListener(channel, handler);
+};
+
+contextBridge.exposeInMainWorld('stellar', {
+  settings: {
+    get: () => ipcRenderer.invoke('settings:get'),
+    save: (patch) => ipcRenderer.invoke('settings:save', patch),
+    system: () => ipcRenderer.invoke('settings:system'),
+    openRoot: () => ipcRenderer.invoke('settings:openRoot'),
+  },
+  versions: {
+    list: () => ipcRenderer.invoke('versions:list'),
+    fabricGames: () => ipcRenderer.invoke('versions:fabricGames'),
+  },
+  instances: {
+    list: () => ipcRenderer.invoke('instances:list'),
+    create: (data) => ipcRenderer.invoke('instances:create', data),
+    update: (id, patch) => ipcRenderer.invoke('instances:update', id, patch),
+    remove: (id) => ipcRenderer.invoke('instances:remove', id),
+    openFolder: (id) => ipcRenderer.invoke('instances:openFolder', id),
+  },
+  stellar: {
+    instance: () => ipcRenderer.invoke('stellar:instance'),
+  },
+  modrinth: {
+    search: (opts) => ipcRenderer.invoke('modrinth:search', opts),
+    installModpack: (projectId) => ipcRenderer.invoke('modpack:install', projectId),
+    onModpackProgress: listen('modpack:progress'),
+  },
+  mods: {
+    list: (id) => ipcRenderer.invoke('mods:list', id),
+    install: (id, projectId) => ipcRenderer.invoke('mods:install', id, projectId),
+    remove: (id, projectId) => ipcRenderer.invoke('mods:remove', id, projectId),
+  },
+  game: {
+    launch: (id) => ipcRenderer.invoke('game:launch', id),
+    kill: (id) => ipcRenderer.invoke('game:kill', id),
+    active: () => ipcRenderer.invoke('game:active'),
+    onProgress: listen('game:progress'),
+    onLog: listen('game:log'),
+    onState: listen('game:state'),
+  },
+});

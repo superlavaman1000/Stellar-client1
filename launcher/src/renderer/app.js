@@ -1,0 +1,783 @@
+// Stellar Launcher UI: views, instance management and live game status.
+const api = window.stellar;
+
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
+  browse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+};
+
+const state = {
+  view: 'home',
+  instanceId: null,
+  instances: [],
+  settings: null,
+  running: new Set(),
+  installing: new Set(),
+  progress: {}, // id -> { stage, done, total }
+  errors: {}, // id -> message
+  logs: {}, // id -> [lines]
+  mods: {}, // id -> [mods] for the open instance page
+  browse: { type: 'mod', query: '', target: null, results: null, total: 0, loading: false, busy: new Set(), done: new Set() },
+};
+
+const MAX_LOG_LINES = 2000;
+
+// ---------- helpers ----------
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+function cleanError(err) {
+  return String(err?.message || err).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+}
+
+function toast(message, kind = '') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.textContent = message;
+  document.getElementById('toasts').append(el);
+  setTimeout(() => el.remove(), 5000);
+}
+
+function tileStyle(name) {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const hue = 200 + (hash % 80); // between electric blue and cosmic purple
+  return `background: linear-gradient(135deg, hsl(${hue} 85% 62%), hsl(${hue + 30} 80% 45%))`;
+}
+
+function initials(name) {
+  const words = name.trim().split(/\s+/);
+  return esc((words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase());
+}
+
+function tileHtml(inst, large = false) {
+  const cls = `tile${large ? ' tile-lg' : ''}`;
+  if (inst.stellar) return `<img class="${cls}" src="logo.png" alt="">`;
+  const icon = inst.modpack?.icon;
+  if (icon && /^https:\/\//.test(icon)) return `<img class="${cls}" src="${esc(icon)}" alt="">`;
+  return `<div class="${cls}" style="${tileStyle(inst.name)}">${initials(inst.name)}</div>`;
+}
+
+function formatCount(n) {
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
+  return String(n);
+}
+
+function loaderLabel(inst) {
+  return `${inst.loader === 'fabric' ? 'Fabric' : 'Vanilla'} · ${inst.mcVersion}`;
+}
+
+function timeAgo(ts) {
+  if (!ts) return 'Never played';
+  const mins = Math.round((Date.now() - ts) / 60000);
+  if (mins < 1) return 'Played just now';
+  if (mins < 60) return `Played ${mins}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `Played ${hours}h ago`;
+  return `Played ${Math.round(hours / 24)}d ago`;
+}
+
+function statusOf(id) {
+  if (state.installing.has(id)) return 'installing';
+  if (state.running.has(id)) return 'running';
+  return 'idle';
+}
+
+async function reloadInstances() {
+  state.instances = await api.instances.list();
+}
+
+// ---------- navigation ----------
+
+const NAV = [
+  ['home', 'Home'],
+  ['library', 'Library'],
+  ['browse', 'Browse'],
+  ['settings', 'Settings'],
+];
+
+function go(view, instanceId = null) {
+  state.view = view;
+  state.instanceId = instanceId;
+  render();
+  document.getElementById('view').scrollTop = 0;
+  if (view === 'instance') loadMods(instanceId);
+  if (view === 'browse' && !state.browse.results) runSearch();
+}
+
+function renderNav() {
+  const current = state.view === 'instance' ? 'library' : state.view;
+  document.getElementById('nav').innerHTML = NAV.map(
+    ([id, label]) =>
+      `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''}>${ICONS[id]}<span>${label}</span></button>`
+  ).join('');
+  const name = state.settings?.username || 'Player';
+  document.getElementById('account').innerHTML = `
+    <div class="avatar">${esc(name[0].toUpperCase())}</div>
+    <div><div class="account-name">${esc(name)}</div><div class="account-sub">Offline mode</div></div>`;
+}
+
+// ---------- views ----------
+
+function instanceCard(inst) {
+  const status = statusOf(inst.id);
+  const badge =
+    status === 'running'
+      ? '<span class="badge running">Running</span>'
+      : status === 'installing'
+        ? '<span class="badge installing">Installing</span>'
+        : `<span class="faint">${esc(timeAgo(inst.lastPlayed))}</span>`;
+  const fab =
+    status === 'running'
+      ? `<button class="play-fab stop" data-kill="${esc(inst.id)}" aria-label="Stop ${esc(inst.name)}">${ICONS.stop}</button>`
+      : `<button class="play-fab" data-play="${esc(inst.id)}" aria-label="Play ${esc(inst.name)}" ${status === 'installing' ? 'disabled' : ''}>${ICONS.play}</button>`;
+  return `
+    <div class="card panel" role="button" tabindex="0" data-open="${esc(inst.id)}">
+      <div class="row">
+        ${tileHtml(inst)}
+        <div style="min-width:0">
+          <div class="card-name">${esc(inst.name)}</div>
+          <div class="card-meta">${esc(loaderLabel(inst))}</div>
+        </div>
+      </div>
+      <div class="card-foot">${badge}${fab}</div>
+    </div>`;
+}
+
+function viewHome() {
+  const recent = state.instances.filter((i) => !i.stellar).slice(0, 4);
+  const stellarInst = state.instances.find((i) => i.stellar);
+  const status = stellarInst ? statusOf(stellarInst.id) : 'idle';
+  const p = stellarInst && state.progress[stellarInst.id];
+  let button;
+  if (status === 'running') {
+    button = `<button class="btn btn-lg btn-stop" data-kill="${esc(stellarInst.id)}">${ICONS.stop} Stop</button>`;
+  } else if (status === 'installing') {
+    button = `<button class="btn btn-primary btn-lg" disabled>${esc(p?.stage || 'Preparing')}…</button>`;
+  } else {
+    button = `<button class="btn btn-primary btn-lg" data-action="play-stellar">${ICONS.play} Play Stellar Client</button>`;
+  }
+  const error = stellarInst && state.errors[stellarInst.id];
+  return `
+    <section class="hero panel">
+      <img src="logo.png" alt="" class="hero-logo">
+      <div>
+        <h1>Stellar Client</h1>
+        <div class="tagline">Light Years Ahead.</div>
+        <div class="row">
+          ${button}
+          ${stellarInst ? `<button class="btn btn-lg" data-open="${esc(stellarInst.id)}">Details</button>` : ''}
+        </div>
+        <div class="faint" style="margin-top:12px">Minecraft 26.3 · Fabric · Stellar HUD · Sodium &amp; Lithium for FPS</div>
+        ${error ? `<div class="error-box">${esc(error)}</div>` : ''}
+      </div>
+    </section>
+    <section class="section">
+      <h2>Jump back in</h2>
+      ${
+        recent.length
+          ? `<div class="grid">${recent.map(instanceCard).join('')}</div>`
+          : `<div class="panel empty"><div class="muted">No instances yet. Create one to start playing.</div>
+             <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`
+      }
+    </section>`;
+}
+
+function viewLibrary() {
+  return `
+    <div class="page-head">
+      <h1>Library</h1>
+      <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+    </div>
+    ${
+      state.instances.length
+        ? `<div class="grid">${state.instances.map(instanceCard).join('')}</div>`
+        : `<div class="panel empty"><div class="muted">Your library is empty.</div>
+           <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`
+    }`;
+}
+
+function progressHtml(id) {
+  const p = state.progress[id];
+  if (!state.installing.has(id) || !p) return '';
+  const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+  return `
+    <div class="progress panel" id="progress">
+      <div class="progress-row"><span>${esc(p.stage)}</span><span class="muted">${p.total > 1 ? `${p.done} / ${p.total}` : ''}</span></div>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+    </div>`;
+}
+
+function logLineHtml(line) {
+  let cls = '';
+  if (line.startsWith('[Stellar]')) cls = 'sys';
+  else if (/\b(ERROR|FATAL)\b|Exception/.test(line)) cls = 'err';
+  else if (/\bWARN\b/.test(line)) cls = 'warn';
+  return `<div class="${cls}">${esc(line)}</div>`;
+}
+
+function viewInstance() {
+  const inst = state.instances.find((i) => i.id === state.instanceId);
+  if (!inst) return viewLibrary();
+  const status = statusOf(inst.id);
+  const mainButton =
+    status === 'running'
+      ? `<button class="btn btn-lg btn-stop" data-kill="${esc(inst.id)}">${ICONS.stop} Stop</button>`
+      : `<button class="btn btn-primary btn-lg" data-play="${esc(inst.id)}" ${status === 'installing' ? 'disabled' : ''}>${ICONS.play} ${status === 'installing' ? 'Installing…' : 'Play'}</button>`;
+  const logs = state.logs[inst.id] || [];
+  return `
+    <button class="back" data-nav="library">${ICONS.back} Library</button>
+    <section class="instance-head panel">
+      ${tileHtml(inst, true)}
+      <div class="grow">
+        <h1>${esc(inst.name)}</h1>
+        <div class="muted">${esc(loaderLabel(inst))}${inst.loaderVersion ? ` · Loader ${esc(inst.loaderVersion)}` : ''} · ${esc(timeAgo(inst.lastPlayed))}</div>
+      </div>
+      <div class="actions">
+        ${mainButton}
+        <button class="btn btn-lg btn-icon" data-folder="${esc(inst.id)}" aria-label="Open folder" title="Open folder">${ICONS.folder}</button>
+        <button class="btn btn-lg btn-icon btn-danger" data-delete="${esc(inst.id)}" aria-label="Delete instance" title="Delete instance">${ICONS.trash}</button>
+      </div>
+    </section>
+    ${progressHtml(inst.id)}
+    ${state.errors[inst.id] ? `<div class="error-box">${esc(state.errors[inst.id])}</div>` : ''}
+    ${inst.loader === 'fabric' ? modsSectionHtml(inst) : ''}
+    <div class="section-head"><h2>Game output</h2></div>
+    <div class="console panel" id="console">${
+      logs.length ? logs.map(logLineHtml).join('') : '<div class="sys">Game output will appear here when you press Play.</div>'
+    }</div>`;
+}
+
+function modsSectionHtml(inst) {
+  const mods = state.mods[inst.id];
+  let body;
+  if (!mods) body = '<div class="muted pad">Loading mods…</div>';
+  else if (!mods.length) body = '<div class="muted pad">No mods yet.</div>';
+  else
+    body = mods
+      .map((m) => {
+        const isStellar = inst.stellar && m.filename === 'stellar-client.jar';
+        let icon = '<div class="mod-icon mod-icon-blank"></div>';
+        if (isStellar) icon = '<img class="mod-icon" src="logo.png" alt="">';
+        else if (m.icon && /^https:\/\//.test(m.icon)) icon = `<img class="mod-icon" src="${esc(m.icon)}" alt="">`;
+        return `
+        <div class="mod-row">
+          ${icon}
+          <div class="grow">
+            <div class="mod-title">${isStellar ? 'Stellar Client' : esc(m.title)}</div>
+            <div class="faint">${isStellar ? 'HUD and PvP features · kept up to date by the launcher' : esc(m.versionNumber || m.filename)}</div>
+          </div>
+          ${
+            m.projectId && !(inst.stellar && m.filename === 'stellar-client.jar')
+              ? `<button class="btn btn-icon btn-ghost" data-remove-mod="${esc(m.projectId)}" aria-label="Remove ${esc(m.title)}" title="Remove">${ICONS.x}</button>`
+              : ''
+          }
+        </div>`;
+      })
+      .join('');
+  return `
+    <div class="section-head">
+      <h2>Mods ${mods ? `<span class="faint">${mods.length}</span>` : ''}</h2>
+      <button class="btn" data-action="add-mods">${ICONS.plus} Add mods</button>
+    </div>
+    <div class="panel mod-list">${body}</div>`;
+}
+
+function viewBrowse() {
+  const b = state.browse;
+  const fabricInstances = state.instances.filter((i) => i.loader === 'fabric');
+  if (b.type === 'mod' && (!b.target || !fabricInstances.some((i) => i.id === b.target))) {
+    b.target = fabricInstances[0]?.id || null;
+  }
+  const target = state.instances.find((i) => i.id === b.target);
+
+  let results;
+  if (b.loading && !b.results) results = '<div class="panel empty muted">Searching Modrinth…</div>';
+  else if (b.error) results = `<div class="error-box">${esc(b.error)}</div>`;
+  else if (b.type === 'mod' && !target)
+    results = `<div class="panel empty"><div class="muted">Mods need a Fabric instance. Create one first.</div>
+      <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`;
+  else if (b.results && !b.results.length) results = '<div class="panel empty muted">Nothing found. Try another search.</div>';
+  else
+    results = (b.results || [])
+      .map((h) => {
+        const installedHere = b.type === 'mod' && target?.mods && target.mods[h.id];
+        const busy = b.busy.has(h.id);
+        const done = b.done.has(`${b.target}:${h.id}`) || installedHere;
+        const label = b.type === 'mod' ? 'Install' : 'Create instance';
+        const action = done
+          ? `<button class="btn" disabled>${ICONS.check} Installed</button>`
+          : `<button class="btn btn-primary" data-install="${esc(h.id)}" ${busy ? 'disabled' : ''}>${busy ? 'Installing…' : `${ICONS.download} ${label}`}</button>`;
+        return `
+          <div class="result panel">
+            ${h.icon && /^https:\/\//.test(h.icon) ? `<img class="result-icon" src="${esc(h.icon)}" alt="">` : '<div class="result-icon mod-icon-blank"></div>'}
+            <div class="grow">
+              <div class="result-title">${esc(h.title)} <span class="faint">by ${esc(h.author)}</span></div>
+              <div class="result-desc">${esc(h.description)}</div>
+              <div class="faint">${ICONS.download.replace('<svg', '<svg class="inline-icon"')} ${formatCount(h.downloads)} downloads</div>
+            </div>
+            ${action}
+          </div>`;
+      })
+      .join('');
+
+  return `
+    <div class="page-head"><h1>Browse</h1></div>
+    <div class="browse-bar">
+      <div class="seg" id="browse-type">
+        <button type="button" data-type="mod" aria-pressed="${b.type === 'mod'}">Mods</button>
+        <button type="button" data-type="modpack" aria-pressed="${b.type === 'modpack'}">Modpacks</button>
+      </div>
+      <input type="text" id="browse-query" placeholder="Search Modrinth…" value="${esc(b.query)}" spellcheck="false">
+      ${
+        b.type === 'mod' && fabricInstances.length
+          ? `<select id="browse-target" aria-label="Install into">${fabricInstances
+              .map((i) => `<option value="${esc(i.id)}" ${i.id === b.target ? 'selected' : ''}>Into: ${esc(i.name)} (${esc(i.mcVersion)})</option>`)
+              .join('')}</select>`
+          : ''
+      }
+    </div>
+    <div class="results">${results}</div>
+    <div class="faint" style="margin-top:16px">Mods and modpacks are provided by Modrinth.</div>`;
+}
+
+function viewSettings() {
+  const s = state.settings;
+  return `
+    <div class="page-head"><h1>Settings</h1></div>
+    <div class="settings-panel panel">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" value="${esc(s.username)}" maxlength="16" spellcheck="false">
+        <div class="hint">Offline mode: works in singleplayer and on offline-mode servers. Microsoft sign-in is coming.</div>
+      </div>
+      <div class="field">
+        <label for="memory">Memory for Minecraft</label>
+        <div class="row">
+          <input type="range" id="memory" min="1024" max="${Math.max(2048, Math.floor(state.totalMemMb * 0.75 / 512) * 512)}" step="512" value="${s.memoryMb}">
+          <span class="mem-value" id="memory-value">${(s.memoryMb / 1024).toFixed(1)} GB</span>
+        </div>
+        <div class="hint">Your computer has ${(state.totalMemMb / 1024).toFixed(1)} GB. 4 GB suits most modded play.</div>
+      </div>
+      <div class="field">
+        <label for="java">Custom Java path</label>
+        <input type="text" id="java" value="${esc(s.javaPath)}" placeholder="Leave empty: Stellar downloads the right Java automatically" spellcheck="false">
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="snapshots" ${s.showSnapshots ? 'checked' : ''}> Show snapshot versions when creating instances</label>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <button class="btn" data-action="open-root">${ICONS.folder} Open launcher folder</button>
+        <button class="btn btn-primary" data-action="save-settings">Save settings</button>
+      </div>
+    </div>`;
+}
+
+function render() {
+  renderNav();
+  const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, settings: viewSettings };
+  document.getElementById('view').innerHTML = (views[state.view] || viewHome)();
+  const consoleEl = document.getElementById('console');
+  if (consoleEl) consoleEl.scrollTop = consoleEl.scrollHeight;
+  if (state.view === 'settings') {
+    const range = document.getElementById('memory');
+    range.addEventListener('input', () => {
+      document.getElementById('memory-value').textContent = `${(range.value / 1024).toFixed(1)} GB`;
+    });
+  }
+  if (state.view === 'browse') bindBrowse();
+}
+
+// ---------- browse ----------
+
+let searchTimer = null;
+let searchSeq = 0;
+
+function bindBrowse() {
+  const input = document.getElementById('browse-query');
+  input.addEventListener('input', () => {
+    state.browse.query = input.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 300);
+  });
+  document.getElementById('browse-type').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-type]');
+    if (!btn || btn.dataset.type === state.browse.type) return;
+    state.browse.type = btn.dataset.type;
+    state.browse.results = null;
+    render();
+    runSearch();
+  });
+  document.getElementById('browse-target')?.addEventListener('change', (e) => {
+    state.browse.target = e.target.value;
+    state.browse.results = null;
+    render();
+    runSearch();
+  });
+}
+
+async function runSearch() {
+  const b = state.browse;
+  const seq = ++searchSeq;
+  const target = state.instances.find((i) => i.id === b.target);
+  if (b.type === 'mod' && !target && !state.instances.some((i) => i.loader === 'fabric')) {
+    b.results = [];
+    render();
+    return;
+  }
+  b.loading = true;
+  b.error = null;
+  try {
+    const res = await api.modrinth.search({
+      query: b.query,
+      type: b.type,
+      mcVersion: b.type === 'mod' ? target?.mcVersion : undefined,
+      loader: b.type === 'mod' ? 'fabric' : undefined,
+      sort: b.query ? 'relevance' : 'downloads',
+    });
+    if (seq !== searchSeq) return;
+    b.results = res.hits;
+    b.total = res.total;
+  } catch (err) {
+    if (seq !== searchSeq) return;
+    b.error = `Couldn't reach Modrinth: ${cleanError(err)}`;
+  } finally {
+    if (seq === searchSeq) b.loading = false;
+  }
+  if (state.view === 'browse') {
+    const focused = document.activeElement?.id === 'browse-query';
+    const caret = focused ? document.activeElement.selectionStart : null;
+    render();
+    document.getElementById('view').scrollTop = 0;
+    if (focused) {
+      const input = document.getElementById('browse-query');
+      input.focus();
+      input.setSelectionRange(caret, caret);
+    }
+  }
+}
+
+async function installFromBrowse(projectId) {
+  const b = state.browse;
+  b.busy.add(projectId);
+  render();
+  try {
+    if (b.type === 'mod') {
+      const added = await api.mods.install(b.target, projectId);
+      b.done.add(`${b.target}:${projectId}`);
+      const extra = added.length - 1;
+      toast(`Installed ${added[0]?.title || 'mod'}${extra > 0 ? ` and ${extra} required mod${extra > 1 ? 's' : ''}` : ''}`);
+    } else {
+      toast('Downloading modpack. This can take a minute…');
+      const inst = await api.modrinth.installModpack(projectId);
+      b.done.add(`${b.target}:${projectId}`);
+      toast(`Created instance ${inst.name}`);
+    }
+    await reloadInstances();
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  } finally {
+    b.busy.delete(projectId);
+    if (state.view === 'browse') render();
+  }
+}
+
+async function loadMods(id) {
+  const inst = state.instances.find((i) => i.id === id);
+  if (!inst || inst.loader !== 'fabric') return;
+  try {
+    state.mods[id] = await api.mods.list(id);
+  } catch {
+    state.mods[id] = [];
+  }
+  if (state.view === 'instance' && state.instanceId === id) render();
+}
+
+// ---------- modals ----------
+
+function closeModal() {
+  document.getElementById('modal-root').innerHTML = '';
+}
+
+function openModal(html) {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `<div class="overlay" data-overlay><div class="modal panel" role="dialog" aria-modal="true">${html}</div></div>`;
+  root.querySelector('input, select, button')?.focus();
+}
+
+async function openNewInstance() {
+  openModal('<h2>New instance</h2><div class="muted">Loading Minecraft versions…</div>');
+  let versions;
+  let fabricGames;
+  try {
+    [versions, fabricGames] = await Promise.all([api.versions.list(), api.versions.fabricGames()]);
+  } catch (err) {
+    closeModal();
+    toast(`Couldn't load versions: ${cleanError(err)}`, 'error');
+    return;
+  }
+  const fabricSet = new Set(fabricGames);
+  let loader = 'fabric';
+
+  const options = () => {
+    const showSnapshots = document.getElementById('ni-snapshots')?.checked ?? state.settings.showSnapshots;
+    return versions
+      .filter((v) => v.type === 'release' || (showSnapshots && v.type === 'snapshot'))
+      .map((v) => `<option value="${esc(v.id)}">${esc(v.id)}${v.type === 'snapshot' ? ' (snapshot)' : ''}</option>`)
+      .join('');
+  };
+
+  openModal(`
+    <h2>New instance</h2>
+    <div class="field">
+      <label for="ni-name">Name</label>
+      <input type="text" id="ni-name" maxlength="40" placeholder="My PvP setup" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="ni-version">Minecraft version</label>
+      <select id="ni-version">${options()}</select>
+      <label class="check"><input type="checkbox" id="ni-snapshots" ${state.settings.showSnapshots ? 'checked' : ''}> Show snapshots</label>
+    </div>
+    <div class="field">
+      <label>Mod loader</label>
+      <div class="seg" id="ni-loader">
+        <button type="button" data-loader="fabric">Fabric</button>
+        <button type="button" data-loader="vanilla">Vanilla</button>
+      </div>
+      <div class="hint" id="ni-loader-hint"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" data-action="close-modal">Cancel</button>
+      <button class="btn btn-primary" id="ni-create">Create</button>
+    </div>`);
+
+  const versionSel = document.getElementById('ni-version');
+  const nameInput = document.getElementById('ni-name');
+  nameInput.focus();
+
+  const syncLoader = () => {
+    const supported = fabricSet.has(versionSel.value);
+    if (!supported && loader === 'fabric') loader = 'vanilla';
+    for (const b of document.querySelectorAll('#ni-loader button')) {
+      b.setAttribute('aria-pressed', String(b.dataset.loader === loader));
+      b.disabled = b.dataset.loader === 'fabric' && !supported;
+    }
+    document.getElementById('ni-loader-hint').textContent = supported
+      ? loader === 'fabric'
+        ? 'Fabric lets this instance run mods, including Stellar Client.'
+        : 'Plain Minecraft with no mods.'
+      : `Fabric doesn't support ${versionSel.value}, so this will be vanilla.`;
+  };
+  syncLoader();
+
+  versionSel.addEventListener('change', () => {
+    if (fabricSet.has(versionSel.value)) loader = 'fabric';
+    syncLoader();
+  });
+  document.getElementById('ni-snapshots').addEventListener('change', () => {
+    const current = versionSel.value;
+    versionSel.innerHTML = options();
+    if ([...versionSel.options].some((o) => o.value === current)) versionSel.value = current;
+    syncLoader();
+  });
+  document.getElementById('ni-loader').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-loader]');
+    if (!b || b.disabled) return;
+    loader = b.dataset.loader;
+    syncLoader();
+  });
+
+  const create = async () => {
+    const name = nameInput.value.trim() || `${loader === 'fabric' ? 'Fabric' : 'Minecraft'} ${versionSel.value}`;
+    try {
+      const inst = await api.instances.create({ name, mcVersion: versionSel.value, loader });
+      closeModal();
+      await reloadInstances();
+      go('instance', inst.id);
+    } catch (err) {
+      toast(cleanError(err), 'error');
+    }
+  };
+  document.getElementById('ni-create').addEventListener('click', create);
+  nameInput.addEventListener('keydown', (e) => e.key === 'Enter' && create());
+}
+
+function confirmDelete(id) {
+  const inst = state.instances.find((i) => i.id === id);
+  if (!inst) return;
+  openModal(`
+    <h2>Delete ${esc(inst.name)}?</h2>
+    <p class="muted">This removes the instance folder, including its worlds, mods and settings. It can't be undone.</p>
+    <div class="modal-actions">
+      <button class="btn" data-action="close-modal">Cancel</button>
+      <button class="btn btn-danger" id="confirm-delete">${ICONS.trash} Delete</button>
+    </div>`);
+  document.getElementById('confirm-delete').addEventListener('click', async () => {
+    try {
+      await api.instances.remove(id);
+      closeModal();
+      delete state.logs[id];
+      await reloadInstances();
+      go('library');
+    } catch (err) {
+      toast(cleanError(err), 'error');
+    }
+  });
+}
+
+// ---------- actions ----------
+
+async function play(id) {
+  delete state.errors[id];
+  state.logs[id] = [];
+  state.installing.add(id);
+  state.progress[id] = { stage: 'Preparing', done: 0, total: 1 };
+  render();
+  try {
+    await api.game.launch(id);
+  } catch (err) {
+    // the game:state "error" event shows the message on the instance page
+    if (state.view !== 'instance' || state.instanceId !== id) toast(cleanError(err), 'error');
+  }
+}
+
+async function saveSettings() {
+  try {
+    state.settings = await api.settings.save({
+      username: document.getElementById('username').value,
+      memoryMb: Number(document.getElementById('memory').value),
+      javaPath: document.getElementById('java').value,
+      showSnapshots: document.getElementById('snapshots').checked,
+    });
+    toast('Settings saved');
+    render();
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  }
+}
+
+async function playStellar() {
+  try {
+    const inst = await api.stellar.instance();
+    await reloadInstances();
+    play(inst.id);
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  }
+}
+
+async function removeMod(projectId) {
+  const id = state.instanceId;
+  try {
+    await api.mods.remove(id, projectId);
+    await reloadInstances();
+    await loadMods(id);
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay]');
+  if (!t) return;
+  if (t.dataset.overlay !== undefined) {
+    if (e.target === t) closeModal();
+    return;
+  }
+  e.stopPropagation();
+  if (t.dataset.nav) go(t.dataset.nav);
+  else if (t.dataset.play) play(t.dataset.play);
+  else if (t.dataset.kill) api.game.kill(t.dataset.kill);
+  else if (t.dataset.folder) api.instances.openFolder(t.dataset.folder);
+  else if (t.dataset.delete) confirmDelete(t.dataset.delete);
+  else if (t.dataset.install) installFromBrowse(t.dataset.install);
+  else if (t.dataset.removeMod) removeMod(t.dataset.removeMod);
+  else if (t.dataset.open) go('instance', t.dataset.open);
+  else if (t.dataset.action === 'play-stellar') playStellar();
+  else if (t.dataset.action === 'add-mods') {
+    state.browse.type = 'mod';
+    state.browse.target = state.instanceId;
+    state.browse.results = null;
+    go('browse');
+  } else if (t.dataset.action === 'new') openNewInstance();
+  else if (t.dataset.action === 'close-modal') closeModal();
+  else if (t.dataset.action === 'save-settings') saveSettings();
+  else if (t.dataset.action === 'open-root') api.settings.openRoot();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && e.target.matches('.card[data-open]')) go('instance', e.target.dataset.open);
+});
+
+// ---------- live game events ----------
+
+api.game.onProgress(({ id, stage, done, total }) => {
+  state.progress[id] = { stage, done, total };
+  const el = document.getElementById('progress');
+  if (el && state.view === 'instance' && state.instanceId === id) {
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    el.querySelector('.progress-row').innerHTML = `<span>${esc(stage)}</span><span class="muted">${total > 1 ? `${done} / ${total}` : ''}</span>`;
+    el.querySelector('.bar > div').style.width = `${pct}%`;
+  } else if (state.view === 'instance' && state.instanceId === id) {
+    render();
+  }
+});
+
+api.game.onLog(({ id, line }) => {
+  const logs = (state.logs[id] ||= []);
+  logs.push(line);
+  if (logs.length > MAX_LOG_LINES) logs.splice(0, logs.length - MAX_LOG_LINES);
+  const el = document.getElementById('console');
+  if (el && state.view === 'instance' && state.instanceId === id) {
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    if (el.firstElementChild?.textContent.startsWith('Game output')) el.innerHTML = '';
+    el.insertAdjacentHTML('beforeend', logLineHtml(line));
+    while (el.childElementCount > MAX_LOG_LINES) el.firstElementChild.remove();
+    if (atBottom) el.scrollTop = el.scrollHeight;
+  }
+});
+
+api.game.onState(async ({ id, state: s, message }) => {
+  if (s === 'installing') state.installing.add(id);
+  else state.installing.delete(id);
+  if (s === 'running') state.running.add(id);
+  else if (s !== 'installing') state.running.delete(id);
+  if (s === 'error') state.errors[id] = message;
+  if (s === 'running' || s === 'stopped' || s === 'error') await reloadInstances();
+  if (s === 'running' && state.view === 'instance' && state.instanceId === id) loadMods(id);
+  // Browse re-renders would wipe what the user is typing; it doesn't show game state anyway.
+  if (state.view !== 'browse') render();
+});
+
+api.modrinth.onModpackProgress(({ stage, done, total }) => {
+  if (state.view !== 'browse') return;
+  const pct = total > 1 ? ` ${Math.round((done / total) * 100)}%` : '';
+  for (const btn of document.querySelectorAll('[data-install][disabled]')) btn.textContent = `${stage}${pct}`;
+});
+
+// ---------- start ----------
+
+(async () => {
+  const [settings, system, active] = await Promise.all([api.settings.get(), api.settings.system(), api.game.active()]);
+  state.settings = settings;
+  state.totalMemMb = system.totalMemMb;
+  active.running.forEach((id) => state.running.add(id));
+  active.installing.forEach((id) => state.installing.add(id));
+  await reloadInstances();
+  render();
+})();

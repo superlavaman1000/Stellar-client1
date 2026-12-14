@@ -1,0 +1,97 @@
+// Electron entry point: creates the window and connects the UI to the launcher back end.
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const os = require('os');
+const path = require('path');
+const paths = require('./paths');
+const settings = require('./settings');
+const instances = require('./instances');
+const versions = require('./versions');
+const { launchInstance, killInstance, activeIds } = require('./launch');
+const modrinth = require('./modrinth');
+const stellar = require('./stellar');
+
+let win = null;
+
+function send(channel, data) {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, data);
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1180,
+    height: 740,
+    minWidth: 960,
+    minHeight: 600,
+    backgroundColor: '#09090F',
+    title: 'Stellar Launcher',
+    icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#09090F', symbolColor: '#E4E4E7', height: 40 },
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, '..', 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  win.removeMenu();
+  win.once('ready-to-show', () => win.show());
+  win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
+
+  // Links open in the real browser, never inside the launcher.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https:\/\//.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+}
+
+ipcMain.handle('settings:get', () => settings.get());
+ipcMain.handle('settings:save', (_e, patch) => settings.save(patch));
+ipcMain.handle('settings:system', () => ({ totalMemMb: Math.floor(os.totalmem() / 1048576) }));
+ipcMain.handle('settings:openRoot', () => shell.openPath(paths.root()));
+
+ipcMain.handle('versions:list', () => versions.listVersions());
+ipcMain.handle('versions:fabricGames', () => versions.getFabricGameVersions());
+
+ipcMain.handle('instances:list', () => instances.list());
+ipcMain.handle('instances:create', (_e, data) => instances.create(data));
+ipcMain.handle('instances:update', (_e, id, patch) => instances.update(id, patch));
+ipcMain.handle('instances:remove', (_e, id) => {
+  const { running, installing } = activeIds();
+  if (running.includes(id) || installing.includes(id)) throw new Error('Close the game before deleting this instance');
+  instances.remove(id);
+});
+ipcMain.handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(id)));
+
+ipcMain.handle('stellar:instance', () => stellar.getOrCreate());
+
+ipcMain.handle('modrinth:search', (_e, opts) => modrinth.search(opts));
+ipcMain.handle('mods:list', (_e, id) => modrinth.listMods(id));
+ipcMain.handle('mods:install', (_e, id, projectId) => modrinth.installMod(id, projectId));
+ipcMain.handle('mods:remove', (_e, id, projectId) => modrinth.removeMod(id, projectId));
+ipcMain.handle('modpack:install', (_e, projectId) =>
+  modrinth.installModpack(projectId, (p) => send('modpack:progress', { projectId, ...p }))
+);
+
+ipcMain.handle('game:launch', async (_e, id) => {
+  await launchInstance(id, {
+    onProgress: (p) => send('game:progress', { id, ...p }),
+    onLog: (line) => send('game:log', { id, line }),
+    onState: (state, message) => send('game:state', { id, state, message }),
+  });
+});
+ipcMain.handle('game:kill', (_e, id) => killInstance(id));
+ipcMain.handle('game:active', () => activeIds());
+
+app.whenReady().then(() => {
+  createWindow();
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});

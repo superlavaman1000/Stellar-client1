@@ -1,0 +1,160 @@
+// Installs and starts an instance, and tracks running games.
+const { spawn } = require('child_process');
+const crypto = require('crypto');
+const path = require('path');
+const instances = require('./instances');
+const settings = require('./settings');
+const paths = require('./paths');
+const { resolveVersion, latestFabricLoader } = require('./versions');
+const { installVersion } = require('./install');
+const { ensureJava } = require('./java');
+const { rulesAllow } = require('./rules');
+const stellar = require('./stellar');
+
+const LAUNCHER_VERSION = '0.1.0';
+const running = new Map(); // instance id -> child process
+const busy = new Set(); // instance ids being installed
+
+/** Same UUID Minecraft itself gives an offline player of this name. */
+function offlineUuid(name) {
+  const hash = crypto.createHash('md5').update(`OfflinePlayer:${name}`).digest();
+  hash[6] = (hash[6] & 0x0f) | 0x30;
+  hash[8] = (hash[8] & 0x3f) | 0x80;
+  return hash.toString('hex');
+}
+
+function expandArgs(list, vars) {
+  const sub = (s) => s.replace(/\$\{([^}]+)\}/g, (match, key) => (key in vars ? vars[key] : match));
+  const out = [];
+  for (const item of list) {
+    if (typeof item === 'string') {
+      out.push(sub(item));
+    } else if (rulesAllow(item.rules, {})) {
+      const values = Array.isArray(item.value) ? item.value : [item.value];
+      out.push(...values.map(sub));
+    }
+  }
+  return out;
+}
+
+function buildArgs(version, install, account, gameDir, memoryMb) {
+  const vars = {
+    auth_player_name: account.name,
+    auth_uuid: account.uuid,
+    auth_access_token: account.accessToken,
+    auth_session: account.accessToken,
+    auth_xuid: account.xuid || '',
+    clientid: '',
+    user_type: account.type,
+    user_properties: '{}',
+    version_name: version.id,
+    version_type: version.type || 'release',
+    game_directory: gameDir,
+    assets_root: install.assetsRoot,
+    game_assets: install.gameAssets,
+    assets_index_name: install.assetIndexId,
+    natives_directory: install.nativesDir,
+    library_directory: paths.libraries(),
+    classpath: install.classpath.join(path.delimiter),
+    classpath_separator: path.delimiter,
+    launcher_name: 'stellar-launcher',
+    launcher_version: LAUNCHER_VERSION,
+  };
+
+  const jvm = version.arguments?.jvm
+    ? expandArgs(version.arguments.jvm, vars)
+    : expandArgs(['-Djava.library.path=${natives_directory}', '-cp', '${classpath}'], vars);
+  const game = version.arguments?.game
+    ? expandArgs(version.arguments.game, vars)
+    : expandArgs(String(version.minecraftArguments || '').split(' ').filter(Boolean), vars);
+
+  return [`-Xmx${memoryMb}M`, '-Xms512M', ...jvm, version.mainClass, ...game];
+}
+
+/**
+ * Installs (if needed) and starts an instance.
+ * events: onProgress({ stage, done, total }), onLog(line), onState(state, message)
+ */
+async function launchInstance(id, events) {
+  if (running.has(id) || busy.has(id)) throw new Error('This instance is already running');
+  busy.add(id);
+  try {
+    events.onState('installing');
+    let instance = instances.get(id);
+    const gameDir = instances.dir(id);
+    const config = settings.get();
+
+    if (instance.loader === 'fabric' && !instance.loaderVersion) {
+      events.onProgress({ stage: 'Finding Fabric loader', done: 0, total: 1 });
+      instance = instances.update(id, { loaderVersion: await latestFabricLoader(instance.mcVersion) });
+    }
+
+    if (instance.stellar) await stellar.prepare(id, events.onProgress);
+
+    events.onProgress({ stage: 'Reading version info', done: 0, total: 1 });
+    const version = await resolveVersion(instance);
+
+    let javaPath = config.javaPath;
+    if (!javaPath) {
+      const component = version.javaVersion?.component || 'jre-legacy';
+      javaPath = await ensureJava(component, (done, total) =>
+        events.onProgress({ stage: 'Downloading Java', done, total })
+      );
+    }
+
+    const install = await installVersion(version, gameDir, (stage, done, total) =>
+      events.onProgress({ stage, done, total })
+    );
+
+    const account = { name: config.username, uuid: offlineUuid(config.username), accessToken: '0', type: 'msa' };
+    const args = buildArgs(version, install, account, gameDir, config.memoryMb);
+
+    events.onProgress({ stage: 'Starting Minecraft', done: 1, total: 1 });
+    events.onLog(`[Stellar] Launching ${instance.name} (${version.id}) with ${javaPath}`);
+    const child = spawn(javaPath, args, { cwd: gameDir, windowsHide: true });
+    running.set(id, child);
+    instances.update(id, { lastPlayed: Date.now() });
+    events.onState('running');
+
+    const pipe = (stream) => {
+      let buffer = '';
+      stream.setEncoding('utf8');
+      stream.on('data', (chunk) => {
+        buffer += chunk;
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop();
+        for (const line of lines) events.onLog(line);
+      });
+      stream.on('end', () => buffer && events.onLog(buffer));
+    };
+    pipe(child.stdout);
+    pipe(child.stderr);
+
+    child.on('error', (err) => {
+      running.delete(id);
+      events.onState('error', `Could not start Java: ${err.message}`);
+    });
+    child.on('exit', (code) => {
+      running.delete(id);
+      events.onLog(`[Stellar] Minecraft exited with code ${code}`);
+      if (code === 0 || code === null) events.onState('stopped');
+      else events.onState('error', `Minecraft closed unexpectedly (exit code ${code}). Check the log.`);
+    });
+  } catch (err) {
+    events.onState('error', err.message);
+    throw err;
+  } finally {
+    busy.delete(id);
+  }
+}
+
+function killInstance(id) {
+  const child = running.get(id);
+  if (child) child.kill();
+}
+
+function activeIds() {
+  return { running: [...running.keys()], installing: [...busy] };
+}
+
+module.exports = { launchInstance, killInstance, activeIds };
