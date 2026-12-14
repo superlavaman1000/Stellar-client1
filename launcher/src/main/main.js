@@ -10,6 +10,7 @@ const { launchInstance, killInstance, activeIds } = require('./launch');
 const modrinth = require('./modrinth');
 const stellar = require('./stellar');
 const auth = require('./auth');
+const diagnostics = require('./diagnostics');
 
 let win = null;
 
@@ -77,6 +78,19 @@ ipcMain.handle('modrinth:search', (_e, opts) => modrinth.search(opts));
 ipcMain.handle('mods:list', (_e, id) => modrinth.listMods(id));
 ipcMain.handle('mods:install', (_e, id, projectId) => modrinth.installMod(id, projectId));
 ipcMain.handle('mods:remove', (_e, id, projectId) => modrinth.removeMod(id, projectId));
+ipcMain.handle('mods:setEnabled', (_e, id, filename, enabled) => modrinth.setModEnabled(id, filename, enabled));
+ipcMain.handle('mods:checkUpdates', (_e, id) => modrinth.checkUpdates(id));
+ipcMain.handle('mods:applyUpdates', (_e, id, updates) =>
+  modrinth.applyUpdates(id, updates, (p) => send('mods:progress', { id, ...p }))
+);
+ipcMain.handle('diagnostics:fix', (_e, id, action) => diagnostics.applyFix(id, action, { installMod: modrinth.installMod }));
+ipcMain.handle('diagnostics:openReport', (_e, id, file) => {
+  // Only open crash reports inside this instance.
+  const root = require('path').resolve(instances.dir(id));
+  const target = require('path').resolve(String(file));
+  if (target.startsWith(root + require('path').sep)) return shell.openPath(target);
+  return 'Not an instance file';
+});
 ipcMain.handle('modpack:install', (_e, projectId) =>
   modrinth.installModpack(projectId, (p) => send('modpack:progress', { projectId, ...p }))
 );
@@ -85,7 +99,7 @@ ipcMain.handle('game:launch', async (_e, id) => {
   await launchInstance(id, {
     onProgress: (p) => send('game:progress', { id, ...p }),
     onLog: (line) => send('game:log', { id, line }),
-    onState: (state, message) => send('game:state', { id, state, message }),
+    onState: (state, message, diagnosis) => send('game:state', { id, state, message, diagnosis }),
   });
 });
 ipcMain.handle('game:kill', (_e, id) => killInstance(id));

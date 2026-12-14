@@ -1,6 +1,7 @@
 // Modrinth: search mods and modpacks, and install them (with required dependencies) into instances.
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const AdmZip = require('adm-zip');
 const instances = require('./instances');
 const { fetchJson, downloadFile, downloadAll } = require('./download');
@@ -121,23 +122,116 @@ function removeMod(instanceId, projectId) {
   instances.update(instanceId, { mods });
 }
 
-/** Mods in the instance: ones installed from Modrinth plus any jars dropped into the mods folder. */
+const modsDirOf = (instanceId) => path.join(instances.dir(instanceId), 'mods');
+
+/**
+ * Mods in the instance: ones installed from Modrinth plus any jars dropped into the mods folder.
+ * A disabled mod is the same jar renamed to "<name>.jar.disabled"; filename is always the ".jar" name.
+ */
 function listMods(instanceId) {
   const instance = instances.get(instanceId);
-  const modsDir = path.join(instances.dir(instanceId), 'mods');
-  const tracked = Object.values(instance.mods || {});
-  const trackedFiles = new Set(tracked.map((m) => m.filename));
   let files = [];
   try {
-    files = fs.readdirSync(modsDir).filter((f) => f.endsWith('.jar'));
+    files = fs.readdirSync(modsDirOf(instanceId)).filter((f) => f.endsWith('.jar') || f.endsWith('.jar.disabled'));
   } catch {
     // no mods folder yet
   }
-  const present = new Set(files);
-  return [
-    ...tracked.filter((m) => present.has(m.filename)),
-    ...files.filter((f) => !trackedFiles.has(f)).map((f) => ({ projectId: null, filename: f, title: f.replace(/\.jar$/, '') })),
-  ];
+  const byBase = new Map(files.map((f) => [f.replace(/\.disabled$/, ''), f]));
+  const tracked = Object.values(instance.mods || {});
+  const trackedFiles = new Set(tracked.map((m) => m.filename));
+  const list = [];
+  for (const m of tracked) {
+    if (byBase.has(m.filename)) list.push({ ...m, enabled: !byBase.get(m.filename).endsWith('.disabled') });
+  }
+  for (const [base, actual] of byBase) {
+    if (!trackedFiles.has(base)) {
+      list.push({ projectId: null, filename: base, title: base.replace(/\.jar$/, ''), enabled: !actual.endsWith('.disabled') });
+    }
+  }
+  return list;
+}
+
+/** Turns a mod on or off by renaming its jar, so nothing is deleted. */
+function setModEnabled(instanceId, filename, enabled) {
+  const base = safeFileName(String(filename).replace(/\.disabled$/, ''));
+  const on = path.join(modsDirOf(instanceId), base);
+  const off = on + '.disabled';
+  if (enabled && fs.existsSync(off)) fs.renameSync(off, on);
+  if (!enabled && fs.existsSync(on)) fs.renameSync(on, off);
+}
+
+function sha1File(file) {
+  return crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex');
+}
+
+/**
+ * Asks Modrinth for newer versions of every jar in the mods folder (matched by file hash, so jars added
+ * by hand are found too). Returns one entry per mod that has an update.
+ */
+async function checkUpdates(instanceId) {
+  const instance = instances.get(instanceId);
+  const dir = modsDirOf(instanceId);
+  const byHash = {};
+  for (const m of listMods(instanceId)) {
+    if (instance.stellar && m.filename === 'stellar-client.jar') continue; // the launcher keeps this one current
+    try {
+      byHash[sha1File(path.join(dir, m.enabled ? m.filename : m.filename + '.disabled'))] = m;
+    } catch {
+      // unreadable jar: skip
+    }
+  }
+  const hashes = Object.keys(byHash);
+  if (!hashes.length) return [];
+  const res = await fetch(`${API}/version_files/update`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'User-Agent': 'StellarLauncher/0.1.0' },
+    body: JSON.stringify({ hashes, algorithm: 'sha1', loaders: [instance.loader], game_versions: [instance.mcVersion] }),
+  });
+  if (!res.ok) throw new Error(`Modrinth update check failed (HTTP ${res.status})`);
+  const latest = await res.json();
+  const updates = [];
+  for (const [hash, version] of Object.entries(latest)) {
+    const file = primaryFile(version);
+    const mod = byHash[hash];
+    if (!file || !mod || file.hashes?.sha1 === hash) continue;
+    updates.push({
+      filename: mod.filename,
+      title: mod.title,
+      from: mod.versionNumber || mod.filename,
+      to: version.version_number,
+      versionId: version.id,
+      url: file.url,
+      sha1: file.hashes?.sha1,
+      size: file.size,
+      newFilename: safeFileName(file.filename),
+    });
+  }
+  return updates;
+}
+
+/** Downloads the given updates, replacing the old jars. A disabled mod stays disabled. */
+async function applyUpdates(instanceId, updates, onProgress = () => {}) {
+  const dir = modsDirOf(instanceId);
+  let done = 0;
+  for (const u of updates) {
+    onProgress({ stage: `Updating ${u.title}`, done, total: updates.length });
+    const oldBase = safeFileName(u.filename);
+    const wasEnabled = fs.existsSync(path.join(dir, oldBase));
+    const suffix = wasEnabled ? '' : '.disabled';
+    await downloadFile({ url: u.url, path: path.join(dir, u.newFilename + suffix), sha1: u.sha1, size: u.size });
+    if (u.newFilename !== oldBase) fs.rmSync(path.join(dir, oldBase + suffix), { force: true });
+
+    const instance = instances.get(instanceId);
+    const mods = { ...(instance.mods || {}) };
+    const entry = Object.values(mods).find((m) => m.filename === oldBase);
+    if (entry) {
+      mods[entry.projectId] = { ...entry, filename: u.newFilename, versionId: u.versionId, versionNumber: u.to };
+      instances.update(instanceId, { mods });
+    }
+    done++;
+  }
+  onProgress({ stage: 'Up to date', done, total: updates.length });
+  return done;
 }
 
 /** Creates a new instance from a Modrinth modpack (.mrpack). */
@@ -192,4 +286,4 @@ async function installModpack(projectId, onProgress = () => {}) {
   return instances.get(instance.id);
 }
 
-module.exports = { search, installMod, removeMod, listMods, installModpack, compatibleVersions };
+module.exports = { search, installMod, removeMod, listMods, setModEnabled, checkUpdates, applyUpdates, installModpack, compatibleVersions, safeFileName };

@@ -31,6 +31,9 @@ const state = {
   signingIn: false,
   signInError: null,
   mods: {}, // id -> [mods] for the open instance page
+  updates: {}, // id -> [available updates] after "Check for updates"
+  checking: new Set(), // instance ids checking or applying updates
+  diagnoses: {}, // id -> Stellar Diagnostics result for the last crash
   browse: { type: 'mod', query: '', target: null, results: null, total: 0, loading: false, busy: new Set(), done: new Set() },
 };
 
@@ -383,7 +386,7 @@ function viewInstance() {
       </div>
     </section>
     ${progressHtml(inst.id)}
-    ${state.errors[inst.id] ? `<div class="error-box">${esc(state.errors[inst.id])}</div>` : ''}
+    ${state.errors[inst.id] ? `<div class="error-box row"><div class="grow">${esc(state.errors[inst.id])}</div>${state.diagnoses[inst.id] ? `<button class="btn btn-sm" data-action="diagnose">Stellar Diagnostics</button>` : ''}</div>` : ''}
     ${inst.loader === 'fabric' ? modsSectionHtml(inst) : ''}
     <div class="section-head"><h2>Game output</h2></div>
     <div class="console panel" id="console">${
@@ -403,13 +406,16 @@ function modsSectionHtml(inst) {
         let icon = '<div class="mod-icon mod-icon-blank"></div>';
         if (isStellar) icon = '<img class="mod-icon tile-logo" src="logo.png" alt="">';
         else if (m.icon && /^https:\/\//.test(m.icon)) icon = `<img class="mod-icon" src="${esc(m.icon)}" alt="">`;
+        const update = (state.updates[inst.id] || []).find((u) => u.filename === m.filename);
         return `
-        <div class="mod-row">
+        <div class="mod-row ${m.enabled === false ? 'is-off' : ''}">
           ${icon}
           <div class="grow">
             <div class="mod-title">${isStellar ? 'Stellar Client' : esc(m.title)}</div>
-            <div class="faint">${isStellar ? 'HUD and PvP features · kept up to date by the launcher' : esc(m.versionNumber || m.filename)}</div>
+            <div class="faint">${isStellar ? 'HUD and PvP features · kept up to date by the launcher' : esc(m.versionNumber || m.filename)}${m.enabled === false ? ' · off' : ''}</div>
           </div>
+          ${update ? `<button class="btn btn-sm btn-update" data-update-mod="${esc(m.filename)}" title="${esc(update.from)} → ${esc(update.to)}">Update to ${esc(update.to)}</button>` : ''}
+          ${isStellar ? '' : `<button class="switch ${m.enabled === false ? '' : 'on'}" role="switch" aria-checked="${m.enabled !== false}" aria-label="${esc(m.title)} on or off" data-toggle-mod="${esc(m.filename)}"></button>`}
           ${
             m.projectId && !(inst.stellar && m.filename === 'stellar-client.jar')
               ? `<button class="btn btn-icon btn-ghost" data-remove-mod="${esc(m.projectId)}" aria-label="Remove ${esc(m.title)}" title="Remove">${ICONS.x}</button>`
@@ -421,7 +427,11 @@ function modsSectionHtml(inst) {
   return `
     <div class="section-head">
       <h2>Mods ${mods ? `<span class="faint">${mods.length}</span>` : ''}</h2>
-      <button class="btn" data-action="add-mods">${ICONS.plus} Add mods</button>
+      <div class="row">
+        ${(state.updates[inst.id] || []).length ? `<button class="btn btn-update" data-action="update-all" ${state.checking.has(inst.id) ? 'disabled' : ''}>Update all (${state.updates[inst.id].length})</button>` : ''}
+        <button class="btn" data-action="check-updates" ${state.checking.has(inst.id) ? 'disabled' : ''}>${state.checking.has(inst.id) ? 'Checking…' : 'Check for updates'}</button>
+        <button class="btn" data-action="add-mods">${ICONS.plus} Add mods</button>
+      </div>
     </div>
     <div class="panel mod-list">${body}</div>`;
 }
@@ -843,6 +853,85 @@ async function playStellar() {
   }
 }
 
+async function toggleMod(filename) {
+  const id = state.instanceId;
+  const mod = (state.mods[id] || []).find((m) => m.filename === filename);
+  try {
+    await api.mods.setEnabled(id, filename, mod ? mod.enabled === false : true);
+    await loadMods(id);
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  }
+}
+
+async function checkUpdates() {
+  const id = state.instanceId;
+  state.checking.add(id);
+  render();
+  try {
+    state.updates[id] = await api.mods.checkUpdates(id);
+    toast(state.updates[id].length ? `${state.updates[id].length} update${state.updates[id].length > 1 ? 's' : ''} available` : 'Every mod is up to date');
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  } finally {
+    state.checking.delete(id);
+    render();
+  }
+}
+
+async function applyUpdates(filename) {
+  const id = state.instanceId;
+  const all = state.updates[id] || [];
+  const chosen = filename ? all.filter((u) => u.filename === filename) : all;
+  if (!chosen.length) return;
+  state.checking.add(id);
+  render();
+  try {
+    const n = await api.mods.applyUpdates(id, chosen);
+    state.updates[id] = all.filter((u) => !chosen.includes(u));
+    toast(`Updated ${n} mod${n > 1 ? 's' : ''}`);
+    await reloadInstances();
+    await loadMods(id);
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  } finally {
+    state.checking.delete(id);
+    render();
+  }
+}
+
+function openDiagnosis(id) {
+  const d = state.diagnoses[id];
+  if (!d) return;
+  openModal(`
+    <div class="diag-head"><span class="diag-icon">!</span><div><div class="faint">Stellar Diagnostics</div><h2>${esc(d.title)}</h2></div></div>
+    <p>${esc(d.explanation)}</p>
+    ${d.fix ? '<p class="faint">The recommended fix makes a backup in the instance\'s stellar-backups folder before changing anything.</p>' : '<p class="faint">There\'s no automatic fix for this one.</p>'}
+    <div class="modal-actions">
+      ${d.crashReport ? '<button class="btn" data-action="open-crash-report">Open crash report</button>' : ''}
+      <button class="btn" data-action="close-modal">Close</button>
+      ${d.fix ? `<button class="btn btn-primary" data-action="diag-fix" data-instance="${esc(id)}">${esc(d.fix.label)}</button>` : ''}
+    </div>`);
+}
+
+async function applyDiagnosisFix(id) {
+  const d = state.diagnoses[id];
+  if (!d?.fix) return;
+  closeModal();
+  try {
+    const message = await api.diagnostics.fix(id, d.fix.action);
+    delete state.diagnoses[id];
+    delete state.errors[id];
+    toast(message);
+    state.settings = await api.settings.get();
+    await reloadInstances();
+    if (state.view === 'instance' && state.instanceId === id) await loadMods(id);
+    render();
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  }
+}
+
 async function removeMod(projectId) {
   const id = state.instanceId;
   try {
@@ -855,7 +944,7 @@ async function removeMod(projectId) {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account]');
+  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -869,6 +958,16 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.delete) confirmDelete(t.dataset.delete);
   else if (t.dataset.install) installFromBrowse(t.dataset.install);
   else if (t.dataset.removeMod) removeMod(t.dataset.removeMod);
+  else if (t.dataset.toggleMod) toggleMod(t.dataset.toggleMod);
+  else if (t.dataset.updateMod) applyUpdates(t.dataset.updateMod);
+  else if (t.dataset.action === 'check-updates') checkUpdates();
+  else if (t.dataset.action === 'update-all') applyUpdates(null);
+  else if (t.dataset.action === 'diagnose') openDiagnosis(state.instanceId);
+  else if (t.dataset.action === 'diag-fix') applyDiagnosisFix(t.dataset.instance);
+  else if (t.dataset.action === 'open-crash-report') {
+    const d = state.diagnoses[state.instanceId];
+    if (d?.crashReport) api.diagnostics.openReport(state.instanceId, d.crashReport);
+  }
   else if (t.dataset.open) go('instance', t.dataset.open);
   else if (t.dataset.action === 'play-stellar') playStellar();
   else if (t.dataset.action === 'sign-in') signIn();
@@ -921,12 +1020,17 @@ api.game.onLog(({ id, line }) => {
   }
 });
 
-api.game.onState(async ({ id, state: s, message }) => {
+api.game.onState(async ({ id, state: s, message, diagnosis }) => {
   if (s === 'installing') state.installing.add(id);
   else state.installing.delete(id);
   if (s === 'running') state.running.add(id);
   else if (s !== 'installing') state.running.delete(id);
   if (s === 'error') state.errors[id] = message;
+  if (s === 'installing') delete state.diagnoses[id];
+  if (s === 'error' && diagnosis) {
+    state.diagnoses[id] = diagnosis;
+    setTimeout(() => openDiagnosis(id), 50);
+  }
   if (s === 'running' || s === 'stopped' || s === 'error') await reloadInstances();
   if (s === 'running' && state.view === 'instance' && state.instanceId === id) loadMods(id);
   // Browse re-renders would wipe what the user is typing; it doesn't show game state anyway.

@@ -43,6 +43,14 @@ contextBridge.exposeInMainWorld('stellar', {
     list: (id) => ipcRenderer.invoke('mods:list', id),
     install: (id, projectId) => ipcRenderer.invoke('mods:install', id, projectId),
     remove: (id, projectId) => ipcRenderer.invoke('mods:remove', id, projectId),
+    setEnabled: (id, filename, enabled) => ipcRenderer.invoke('mods:setEnabled', id, filename, enabled),
+    checkUpdates: (id) => ipcRenderer.invoke('mods:checkUpdates', id),
+    applyUpdates: (id, updates) => ipcRenderer.invoke('mods:applyUpdates', id, updates),
+    onProgress: (fn) => ipcRenderer.on('mods:progress', (_e, data) => fn(data)),
+  },
+  diagnostics: {
+    fix: (id, action) => ipcRenderer.invoke('diagnostics:fix', id, action),
+    openReport: (id, file) => ipcRenderer.invoke('diagnostics:openReport', id, file),
   },
   game: {
     launch: (id) => ipcRenderer.invoke('game:launch', id),

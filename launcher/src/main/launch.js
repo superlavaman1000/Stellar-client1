@@ -11,6 +11,7 @@ const { ensureJava } = require('./java');
 const { rulesAllow } = require('./rules');
 const stellar = require('./stellar');
 const auth = require('./auth');
+const diagnostics = require('./diagnostics');
 
 const LAUNCHER_VERSION = '0.1.0';
 const running = new Map(); // instance id -> child process
@@ -121,6 +122,8 @@ async function launchInstance(id, events) {
 
     events.onProgress({ stage: 'Starting Minecraft', done: 1, total: 1 });
     events.onLog(`[Stellar] Launching ${instance.name} (${version.id}) with ${javaPath}`);
+    const startedAt = Date.now();
+    const recent = []; // last lines of output, for Stellar Diagnostics
     const child = spawn(javaPath, args, { cwd: gameDir, windowsHide: true });
     running.set(id, child);
     instances.update(id, { lastPlayed: Date.now() });
@@ -133,7 +136,11 @@ async function launchInstance(id, events) {
         buffer += chunk;
         const lines = buffer.split(/\r?\n/);
         buffer = lines.pop();
-        for (const line of lines) events.onLog(line);
+        for (const line of lines) {
+          events.onLog(line);
+          recent.push(line);
+          if (recent.length > 800) recent.shift();
+        }
       });
       stream.on('end', () => buffer && events.onLog(buffer));
     };
@@ -148,7 +155,16 @@ async function launchInstance(id, events) {
       running.delete(id);
       events.onLog(`[Stellar] Minecraft exited with code ${code}`);
       if (code === 0 || code === null) events.onState('stopped');
-      else events.onState('error', `Minecraft closed unexpectedly (exit code ${code}). Check the log.`);
+      else {
+        let diagnosis = null;
+        try {
+          diagnosis = diagnostics.analyze(id, recent, startedAt);
+        } catch (err) {
+          events.onLog(`[Stellar] Diagnostics failed: ${err.message}`);
+        }
+        const message = diagnosis ? `${diagnosis.title}. ${diagnosis.explanation}` : `Minecraft closed unexpectedly (exit code ${code}). Check the log.`;
+        events.onState('error', message, diagnosis);
+      }
     });
   } catch (err) {
     events.onState('error', err.message);
