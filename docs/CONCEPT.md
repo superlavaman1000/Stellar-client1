@@ -67,21 +67,21 @@ Foundation already built: profiles, Modrinth integration, automatic Java install
 
 ### Launcher features
 
-- Microsoft account authentication
-- Multiple account switching
-- Automatic updates
-- Automatic Java installation
-- Minecraft version management
-- Custom RAM allocation
-- Automatic RAM recommendations
+- ✅ Microsoft account authentication (switches on once the Azure app ID is in launcher/src/main/auth-config.js)
+- ✅ Multiple account switching
+- ✅ Automatic updates
+- ✅ Automatic Java installation
+- ✅ Minecraft version management
+- ✅ Custom RAM allocation
+- ✅ Automatic RAM recommendations
 - Custom JVM arguments
-- Fabric support
+- ✅ Fabric support
 - Forge and NeoForge support eventually
 - Drag-and-drop mod installation
-- Automatic dependency installation
-- Incompatible mod detection
-- Duplicate mod detection
-- Mod update notifications
+- ✅ Automatic dependency installation
+- ✅ Incompatible mod detection
+- ✅ Duplicate mod detection
+- ✅ Mod update notifications
 - Automatic world backups
 - Repair installation button
 - Download speed limits
@@ -89,7 +89,7 @@ Foundation already built: profiles, Modrinth integration, automatic Java install
 - Launch directly into a server
 - Custom launcher backgrounds
 - Minimize to system tray
-- Automatic crash analysis
+- ✅ Automatic crash analysis
 - Stable, beta and experimental release channels
 
 ### Minecraft version priorities
@@ -399,14 +399,14 @@ A built-in social system for Stellar users.
 
 ### Friends
 
-- Add friends
-- Friend requests
-- Online status
+- ✅ Add friends
+- ✅ Friend requests
+- ✅ Online status
 - Invisible mode
 - Do Not Disturb
 - Friend groups
 - Favorite friends
-- Direct messages
+- ✅ Direct messages
 - Server invitations
 - Join friends with permission
 - Recent players
@@ -414,11 +414,11 @@ A built-in social system for Stellar users.
 
 ### Parties
 
-- Create parties
-- Party chat
-- Party leader
-- Party invitations
-- Shared server joining
+- ✅ Create parties
+- ✅ Party chat
+- ✅ Party leader
+- ✅ Party invitations
+- ✅ Shared server joining
 - Party waypoints
 - Private voice channels
 - Party member indicators where permitted
