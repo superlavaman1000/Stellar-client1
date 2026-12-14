@@ -294,9 +294,9 @@ A one-click optimization feature that detects hardware, recommends settings and 
 - Custom fog
 - Custom clouds
 - Smooth camera
-- Camera roll
-- Custom FOV
-- Dynamic FOV controls
+- ✅ Camera roll
+- ✅ Custom FOV
+- ✅ Dynamic FOV controls
 - Adjustable hurt camera
 - Custom menu panoramas
 - Weather visuals

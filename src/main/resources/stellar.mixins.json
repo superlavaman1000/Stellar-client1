@@ -3,6 +3,7 @@
 	"package": "com.stellarclient.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"AbstractClientPlayerMixin",
 		"AbstractContainerScreenMixin",
 		"AvatarRendererMixin",
 		"CameraMixin",
@@ -12,6 +13,7 @@
 		"ClientPacketListenerMixin",
 		"FirstPersonHandsMixin",
 		"FramerateLimitTrackerMixin",
+		"GameRendererMixin",
 		"HudMixin",
 		"ItemStackMixin",
 		"KeyboardHandlerMixin",

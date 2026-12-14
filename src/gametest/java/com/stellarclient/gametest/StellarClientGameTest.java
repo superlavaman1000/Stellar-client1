@@ -265,6 +265,19 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				Modules.byId("waypoints").setEnabled(false);
 			});
 
+			// Camera: a custom FOV past vanilla's limit.
+			ctx.runOnClient(mc -> {
+				Modules.CAMERA.setEnabled(true);
+				Modules.CAMERA.fov.set(140.0);
+			});
+			ctx.waitTicks(3);
+			float wideFov = ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFov());
+			ctx.runOnClient(mc -> {
+				Modules.CAMERA.fov.set(0.0);
+				Modules.CAMERA.setEnabled(false);
+			});
+			if (wideFov < 125) throw new AssertionError("Custom FOV not applied: " + wideFov);
+
 			// Keybinds: search, and conflicts are found.
 			ctx.runOnClient(mc -> mc.options.keyDrop.setKey(mc.options.keySwapOffhand.getDefaultKey()));
 			if (ctx.computeOnClient(mc -> com.stellarclient.movement.KeybindsScreen.conflicts(mc.options.keyMappings, mc.options.keyDrop).isEmpty())) {

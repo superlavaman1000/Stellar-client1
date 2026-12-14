@@ -30,6 +30,7 @@ public final class Modules {
 	public static final ToggleKeyModule TOGGLE_SNEAK = new ToggleKeyModule("toggle_sneak", "Toggle Sneak",
 		"Tap sneak once to keep sneaking; tap again to stop.", o -> o.keyShift);
 
+	public static final com.stellarclient.visual.CameraModule CAMERA = new com.stellarclient.visual.CameraModule();
 	public static final com.stellarclient.movement.KeybindsModule KEYBINDS = new com.stellarclient.movement.KeybindsModule();
 	public static final CosmeticsModule COSMETICS = new CosmeticsModule();
 	public static final SocialModule SOCIAL = new SocialModule();
@@ -62,6 +63,7 @@ public final class Modules {
 		ALL.add(POTION_ALERTS);
 		ALL.add(PRACTICE);
 		ALL.add(ZOOM);
+		ALL.add(CAMERA);
 		ALL.add(FULLBRIGHT);
 		ALL.add(OVERLAYS);
 		ALL.add(ITEM_VIEW);

@@ -11,6 +11,11 @@ public abstract class CameraMixin {
 	/** Zoom divides the field of view. */
 	@ModifyReturnValue(method = "calculateFov", at = @At("RETURN"))
 	private float stellar$zoom(float fov, float partialTicks) {
+		float custom = Modules.CAMERA.customFov();
+		if (custom > 0) {
+			int base = net.minecraft.client.Minecraft.getInstance().options.fov().get();
+			if (base > 0) fov = fov * custom / base;
+		}
 		double zoom = Modules.ZOOM.amount(partialTicks);
 		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
 	}
