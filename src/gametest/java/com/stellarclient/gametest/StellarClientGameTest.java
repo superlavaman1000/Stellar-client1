@@ -332,6 +332,32 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-27-hit-color-kill-effect");
 			world.getServer().runCommand("kill @e[type=pig]");
+			// Stellar Practice: the menu, then a Normal bot with the Sword kit in the Forest arena.
+			ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-31-practice-menu");
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> {
+				var server = mc.getSingleplayerServer();
+				var id = mc.player.getUUID();
+				var options = new com.stellarclient.practice.PracticeMatch.Options(com.stellarclient.practice.PracticeKit.SWORD,
+					com.stellarclient.practice.PracticeArena.FOREST, com.stellarclient.practice.BotDifficulty.NORMAL, false, false);
+				server.execute(() -> com.stellarclient.practice.PracticeMatch.start(server, id, options));
+			});
+			waitFor(ctx, () -> com.stellarclient.practice.PracticeMatch.running(), "the practice match to start");
+			ctx.waitTicks(80);
+			ctx.takeScreenshot("stellar-32-practice-fight");
+			waitFor(ctx, () -> {
+				var p = net.minecraft.client.Minecraft.getInstance().player;
+				return p.getHealth() < p.getMaxHealth();
+			}, "the practice bot to land a hit", 300);
+			ctx.runOnClient(mc -> {
+				var server = mc.getSingleplayerServer();
+				server.execute(() -> com.stellarclient.practice.PracticeMatch.stop(server));
+			});
+			ctx.waitTicks(5);
+			if (ctx.computeOnClient(mc -> com.stellarclient.practice.PracticeMatch.running())) throw new AssertionError("Practice did not stop");
+
 			// Stellar Studio: a vanilla screenshot gets Copy / Studio buttons, then the gallery.
 			var shotMessage = new java.util.concurrent.atomic.AtomicReference<String>();
 			ctx.runOnClient(mc -> net.minecraft.client.Screenshot.grab(mc.gameDirectory, mc.gameRenderer.mainRenderTarget(),
@@ -413,6 +439,25 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		}
 		ctx.takeScreenshot("stellar-29-session-summary");
 		ctx.runOnClient(mc -> mc.gui.screen().onClose());
+		ctx.waitTicks(2);
+
+		// The launcher's Practice button: create the practice world from the title screen and start a match.
+		ctx.runOnClient(com.stellarclient.practice.PracticeWorld::open);
+		waitFor(ctx, () -> com.stellarclient.practice.PracticeMatch.running(), "the practice world to open and start a match", 1200);
+		ctx.waitTicks(70);
+		ctx.takeScreenshot("stellar-33-practice-world");
+		if (!ctx.computeOnClient(com.stellarclient.practice.PracticeWorld::inPracticeWorld)) throw new AssertionError("Not in the practice world");
+		ctx.runOnClient(mc -> {
+			com.stellarclient.practice.PracticeWorld.stop(mc);
+			mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE);
+		});
+		waitFor(ctx, () -> net.minecraft.client.Minecraft.getInstance().getSingleplayerServer() == null, "the practice world to close", 600);
+		ctx.waitTicks(20);
+		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+		ctx.waitTicks(5);
+		ctx.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
+		});
 		ctx.waitTicks(2);
 	}
 

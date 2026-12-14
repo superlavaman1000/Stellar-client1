@@ -6,6 +6,7 @@ const ICONS = {
   library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
+  swords: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M9.5 6.5 13 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/></svg>',
   stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
@@ -331,6 +332,7 @@ function viewHome() {
         <div class="tagline">Light Years Ahead.</div>
         <div class="row">
           ${button}
+          ${stellarInst && status === 'idle' ? `<button class="btn btn-lg" data-practice="${esc(stellarInst.id)}" title="Fight a practice bot in your own arena world">${ICONS.swords} Practice</button>` : ''}
           ${stellarInst ? `<button class="btn btn-lg" data-open="${esc(stellarInst.id)}">Details</button>` : ''}
         </div>
         <div class="faint" style="margin-top:12px">Minecraft 26.3 · Fabric · Stellar HUD · Sodium &amp; Lithium for FPS</div>
@@ -400,6 +402,7 @@ function viewInstance() {
       </div>
       <div class="actions">
         ${mainButton}
+        ${inst.stellar && status !== 'running' ? `<button class="btn btn-lg" data-practice="${esc(inst.id)}" title="Open Stellar Practice: fight a bot in your own arena world" ${status === 'installing' ? 'disabled' : ''}>${ICONS.swords} Practice</button>` : ''}
         <button class="btn btn-lg btn-icon" data-folder="${esc(inst.id)}" aria-label="Open folder" title="Open folder">${ICONS.folder}</button>
         <button class="btn btn-lg btn-icon btn-danger" data-delete="${esc(inst.id)}" aria-label="Delete instance" title="Delete instance">${ICONS.trash}</button>
       </div>
@@ -990,14 +993,14 @@ function confirmDelete(id) {
 
 // ---------- actions ----------
 
-async function play(id) {
+async function play(id, options = {}) {
   delete state.errors[id];
   state.logs[id] = [];
   state.installing.add(id);
   state.progress[id] = { stage: 'Preparing', done: 0, total: 1 };
   render();
   try {
-    await api.game.launch(id);
+    await api.game.launch(id, options);
   } catch (err) {
     // the game:state "error" event shows the message on the instance page
     if (state.view !== 'instance' || state.instanceId !== id) toast(cleanError(err), 'error');
@@ -1124,7 +1127,7 @@ async function removeMod(projectId) {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend]');
+  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-practice],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -1133,6 +1136,7 @@ document.addEventListener('click', (e) => {
   e.stopPropagation();
   if (t.dataset.nav) go(t.dataset.nav);
   else if (t.dataset.play) play(t.dataset.play);
+  else if (t.dataset.practice) play(t.dataset.practice, { practice: true });
   else if (t.dataset.kill) api.game.kill(t.dataset.kill);
   else if (t.dataset.folder) api.instances.openFolder(t.dataset.folder);
   else if (t.dataset.delete) confirmDelete(t.dataset.delete);

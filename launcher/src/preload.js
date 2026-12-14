@@ -66,7 +66,7 @@ contextBridge.exposeInMainWorld('stellar', {
     openReport: (id, file) => ipcRenderer.invoke('diagnostics:openReport', id, file),
   },
   game: {
-    launch: (id) => ipcRenderer.invoke('game:launch', id),
+    launch: (id, options) => ipcRenderer.invoke('game:launch', id, options || {}),
     kill: (id) => ipcRenderer.invoke('game:kill', id),
     active: () => ipcRenderer.invoke('game:active'),
     onProgress: listen('game:progress'),

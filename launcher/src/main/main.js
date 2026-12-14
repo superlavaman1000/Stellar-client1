@@ -124,12 +124,12 @@ ipcMain.handle('modpack:install', (_e, projectId) =>
   modrinth.installModpack(projectId, (p) => send('modpack:progress', { projectId, ...p }))
 );
 
-ipcMain.handle('game:launch', async (_e, id) => {
+ipcMain.handle('game:launch', async (_e, id, options) => {
   await launchInstance(id, {
     onProgress: (p) => send('game:progress', { id, ...p }),
     onLog: (line) => send('game:log', { id, line }),
     onState: (state, message, diagnosis) => send('game:state', { id, state, message, diagnosis }),
-  });
+  }, { practice: Boolean(options && options.practice) });
 });
 ipcMain.handle('game:kill', (_e, id) => killInstance(id));
 ipcMain.handle('game:active', () => activeIds());

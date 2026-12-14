@@ -99,7 +99,7 @@ function buildArgs(version, install, account, gameDir, memoryMb, gcPreset = 'opt
  * Installs (if needed) and starts an instance.
  * events: onProgress({ stage, done, total }), onLog(line), onState(state, message)
  */
-async function launchInstance(id, events) {
+async function launchInstance(id, events, options = {}) {
   if (running.has(id) || busy.has(id)) throw new Error('This instance is already running');
   busy.add(id);
   try {
@@ -143,6 +143,8 @@ async function launchInstance(id, events) {
     const args = buildArgs(version, install, account, gameDir, config.memoryMb, config.gcPreset);
     // Tell Stellar Client where Stellar Social runs.
     if (instance.stellar && social.url()) args.unshift(`-Dstellar.social.url=${social.url()}`);
+    // The Practice button: the mod opens the practice world on the title screen.
+    if (instance.stellar && options.practice) args.unshift('-Dstellar.practice=true');
 
     events.onProgress({ stage: 'Starting Minecraft', done: 1, total: 1 });
     events.onLog(`[Stellar] Launching ${instance.name} (${version.id}) with ${javaPath}`);

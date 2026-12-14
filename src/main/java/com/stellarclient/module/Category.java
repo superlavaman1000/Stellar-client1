@@ -4,6 +4,7 @@ package com.stellarclient.module;
 public enum Category {
 	HUD("HUD"),
 	PVP("PvP"),
+	PRACTICE("Practice"),
 	PERFORMANCE("Performance"),
 	VISUALS("Visuals"),
 	MOVEMENT("Movement"),

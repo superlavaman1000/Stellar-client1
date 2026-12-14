@@ -547,6 +547,8 @@ Shown when a player disconnects:
 
 ## 14. Stellar Practice
 
+> ✅ First version: a practice world created on demand, 6 kits, 4 bot levels (a mannequin bot that sprints, strafes, w-taps, jump-crits and blocks), 6 arenas that reset every round, and the launcher's Practice button.
+
 A single-player practice environment accessible directly from the launcher. Could integrate the earlier PvP practice world idea and eventually the full collection of 26 PvP kits.
 
 ### Practice modes
