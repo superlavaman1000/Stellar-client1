@@ -3,6 +3,7 @@ package com.stellarclient.waypoints;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.stellarclient.social.Notifications;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -21,6 +22,10 @@ public final class WaypointCommands {
 				.then(literal("add")
 					.executes(c -> add(null))
 					.then(argument("name", StringArgumentType.greedyString()).executes(c -> add(StringArgumentType.getString(c, "name")))))
+				.then(literal("at").then(argument("x", IntegerArgumentType.integer()).then(argument("y", IntegerArgumentType.integer())
+					.then(argument("z", IntegerArgumentType.integer())
+						.executes(c -> at(c, null))
+						.then(argument("name", StringArgumentType.greedyString()).executes(c -> at(c, StringArgumentType.getString(c, "name"))))))))
 				.then(literal("remove").then(argument("name", StringArgumentType.greedyString())
 					.suggests((c, b) -> {
 						Waypoints.here(Minecraft.getInstance()).forEach(w -> b.suggest(w.name));
@@ -50,6 +55,13 @@ public final class WaypointCommands {
 					say("Removed " + Waypoints.clear(Minecraft.getInstance()) + " waypoints on this server.");
 					return 1;
 				})))));
+	}
+
+	private static int at(com.mojang.brigadier.context.CommandContext<?> c, String name) {
+		Waypoints.Waypoint w = Waypoints.add(Minecraft.getInstance(), name, IntegerArgumentType.getInteger(c, "x"),
+			IntegerArgumentType.getInteger(c, "y"), IntegerArgumentType.getInteger(c, "z"));
+		say("Added " + w.name + " at " + w.x + ", " + w.y + ", " + w.z + ".");
+		return 1;
 	}
 
 	private static int add(String name) {

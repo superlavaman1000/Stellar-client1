@@ -28,6 +28,7 @@ import com.stellarclient.social.SocialScreen;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.CameraType;
+import net.minecraft.network.chat.Component;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -263,6 +264,28 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				Modules.STREAMER.setEnabled(false);
 				Modules.byId("waypoints").setEnabled(false);
 			});
+
+			// Stellar Chat: timestamps, stacking, mentions and clickable coordinates.
+			ctx.runOnClient(mc -> {
+				var chat = mc.gui.hud.getChat();
+				chat.addClientSystemMessage(Component.literal("<Orion> meet me at 120 64 -340"));
+				for (int i = 0; i < 3; i++) chat.addClientSystemMessage(Component.literal("<Comet> gg"));
+				chat.addClientSystemMessage(Component.literal("<Nova_PvP> nice fight " + mc.getUser().getName() + "!"));
+			});
+			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-25-chat");
+			ctx.runOnClient(mc -> mc.gui.setScreen(null));
+			ctx.runOnClient(mc -> {
+				try {
+					ClientCommands.getActiveDispatcher().execute("stellar waypoint at 120 64 -340 Meetup",
+						(FabricClientCommandSource) mc.player.connection.getSuggestionsProvider());
+				} catch (Exception e) {
+					throw new AssertionError("Waypoint command failed", e);
+				}
+			});
+			waitFor(ctx, () -> !Waypoints.nearby(net.minecraft.client.Minecraft.getInstance()).isEmpty(), "chat waypoint to be added");
+			ctx.runOnClient(Waypoints::clear);
 
 			// 0.8: Stellar Social against a local dev server with bot players (needs Node.js).
 			Process bots = startBots();

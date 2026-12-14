@@ -35,6 +35,7 @@ public final class Modules {
 	public static final BoostModule BOOST = new BoostModule();
 	public static final StreamerModule STREAMER = new StreamerModule();
 	public static final FocusModule FOCUS = new FocusModule();
+	public static final com.stellarclient.chat.ChatModule CHAT = new com.stellarclient.chat.ChatModule();
 
 	private static final List<Module> ALL = new ArrayList<>();
 
@@ -50,6 +51,7 @@ public final class Modules {
 		ALL.add(TOGGLE_SPRINT);
 		ALL.add(TOGGLE_SNEAK);
 		ALL.add(COSMETICS);
+		ALL.add(CHAT);
 		ALL.add(SOCIAL);
 		ALL.add(STREAMER);
 		ALL.add(SETTINGS);

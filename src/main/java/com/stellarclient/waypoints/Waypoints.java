@@ -115,6 +115,17 @@ public final class Waypoints {
 		return w;
 	}
 
+	/** Adds a waypoint at given coordinates in the current dimension. */
+	public static Waypoint add(Minecraft mc, String name, int x, int y, int z) {
+		ensureLoaded();
+		List<Waypoint> list = all.computeIfAbsent(key(mc), k -> new ArrayList<>());
+		if (name == null || name.isBlank()) name = "Waypoint " + (list.size() + 1);
+		Waypoint w = new Waypoint(name.trim(), x, y, z, dimension(mc), COLORS[list.size() % COLORS.length]);
+		list.add(w);
+		save();
+		return w;
+	}
+
 	public static boolean remove(Minecraft mc, String name) {
 		ensureLoaded();
 		List<Waypoint> list = all.get(key(mc));
