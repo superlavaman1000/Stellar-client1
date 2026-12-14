@@ -511,6 +511,28 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new com.stellarclient.studio.StudioScreen(null));
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("stellar-30-studio");
+			// The optional watermark lands in the bottom-right corner.
+			String mark = ctx.computeOnClient(mc -> {
+				try {
+					java.io.File tmp = java.io.File.createTempFile("stellar-watermark", ".png");
+					try (var img = new com.mojang.blaze3d.platform.NativeImage(400, 200, false)) {
+						img.fillRect(0, 0, 400, 200, 0xFF000000);
+						img.writeToFile(tmp);
+					}
+					boolean ok = com.stellarclient.studio.Watermark.apply(tmp);
+					try (var in = java.nio.file.Files.newInputStream(tmp.toPath()); var back = com.mojang.blaze3d.platform.NativeImage.read(in)) {
+						int corner = 0;
+						for (int y = 175; y < 195; y++) for (int x = 375; x < 395; x++) if ((back.getPixel(x, y) & 0xFFFFFF) != 0) corner++;
+						int elsewhere = back.getPixel(20, 20) & 0xFFFFFF;
+						tmp.delete();
+						return ok + " " + corner + " " + elsewhere;
+					}
+				} catch (java.io.IOException e) {
+					return "error " + e;
+				}
+			});
+			if (!mark.startsWith("true ") || mark.endsWith(" 0 0") || !mark.endsWith(" 0")) throw new AssertionError("Watermark: " + mark);
+
 			// The Studio editor: blur and draw on a copy, then save it.
 			java.io.File shot = ctx.computeOnClient(mc -> com.stellarclient.studio.Screenshots.list().getFirst());
 			ctx.setScreen(() -> new com.stellarclient.studio.StudioEditorScreen(new com.stellarclient.studio.StudioScreen(null), shot));

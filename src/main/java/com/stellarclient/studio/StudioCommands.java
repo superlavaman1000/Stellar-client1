@@ -67,7 +67,15 @@ public final class StudioCommands {
 		File file = Screenshots.byName(name);
 		if (file == null) return message;
 		ShotLocations.record(file.getName());
-		if (studio.autoCopy.get()) copyAsync(file, true);
+		if (studio.watermark.get()) {
+			boolean copy = studio.autoCopy.get();
+			net.minecraft.util.Util.ioPool().execute(() -> {
+				Watermark.apply(file);
+				if (copy) copyAsync(file, true);
+			});
+		} else if (studio.autoCopy.get()) {
+			copyAsync(file, true);
+		}
 		if (!studio.chatButtons.get()) return message;
 		MutableComponent out = message.copy();
 		out.append(button(" [Copy]", "/stellar studio copy " + name, "Copy this screenshot to the clipboard", ChatFormatting.AQUA));

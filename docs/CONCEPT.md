@@ -515,7 +515,7 @@ A dedicated content creation system.
 - ✅ Blur tool
 - ✅ Copy to clipboard
 - High-resolution screenshots
-- Optional Stellar watermark
+- ✅ Optional Stellar watermark
 
 ## 13. Stellar Statistics
 
