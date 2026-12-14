@@ -72,5 +72,6 @@ public final class Wardrobe {
 		} catch (Exception e) {
 			StellarClient.LOGGER.error("Could not save {}", FILE, e);
 		}
+		com.stellarclient.social.SocialClient.syncCosmetics();
 	}
 }

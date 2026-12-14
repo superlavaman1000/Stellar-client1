@@ -2,7 +2,7 @@ package com.stellarclient.mixin;
 
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.CosmeticTextures;
-import com.stellarclient.cosmetics.Wardrobe;
+import com.stellarclient.cosmetics.RemoteCosmetics;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -16,14 +16,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Swaps in the Stellar cape you're wearing, on your own player. */
+/** Swaps in the Stellar cape a player is wearing (you, or another Stellar player). */
 @Mixin(AvatarRenderer.class)
 public class AvatarRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void stellar$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || entity.getId() != mc.player.getId() || !Modules.COSMETICS.enabled) return;
-		Cosmetic cape = Wardrobe.equipped(Cosmetic.Slot.CAPE);
+		if (!Modules.COSMETICS.enabled) return;
+		if (entity != mc.player && !Modules.COSMETICS.showOthers.get()) return;
+		Cosmetic cape = RemoteCosmetics.equipped(entity, Cosmetic.Slot.CAPE);
 		if (cape == null) return;
 		Identifier id = CosmeticTextures.cape(cape);
 		if (id == null) return;

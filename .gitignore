@@ -43,3 +43,6 @@ replay_*.log
 node_modules/
 launcher/dist/
 launcher/out/
+
+# social server
+server/data/

@@ -13,7 +13,17 @@ import com.stellarclient.gui.StellarMenuScreen;
 import com.stellarclient.hud.HudModule;
 import com.stellarclient.hud.StellarHud;
 import com.stellarclient.module.Modules;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import com.stellarclient.social.SocialClient;
+import com.stellarclient.social.SocialScreen;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.CameraType;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -210,11 +220,87 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
 			});
 
+			// 0.8: Stellar Social against a local dev server with bot players (needs Node.js).
+			Process bots = startBots();
+			if (bots != null) {
+				try {
+					ctx.runOnClient(mc -> {
+						System.setProperty("stellar.social.url", "ws://127.0.0.1:" + BOTS_PORT);
+						SocialClient.stop();
+						SocialClient.start();
+					});
+					waitFor(ctx, SocialClient::online, "Stellar Social to connect");
+					ctx.runOnClient(mc -> SocialClient.send("friend_add", "name", "Orion"));
+					waitFor(ctx, () -> !SocialClient.partyInvites.isEmpty() && !SocialClient.incoming.isEmpty(), "Orion's party invite and Nova's request");
+					// Accept through the real client command.
+					ctx.runOnClient(mc -> {
+						try {
+							ClientCommands.getActiveDispatcher().execute("stellar party accept Orion",
+								(FabricClientCommandSource) mc.player.connection.getSuggestionsProvider());
+						} catch (Exception e) {
+							throw new AssertionError("Command failed", e);
+						}
+					});
+					waitFor(ctx, () -> SocialClient.party != null && SocialClient.party.members().size() == 2, "joining Orion's party");
+					ctx.runOnClient(mc -> SocialClient.send("party_chat", "text", "queue up, warping in 10"));
+					waitFor(ctx, () -> SocialClient.PARTY_CHAT.size() >= 2, "Orion's party chat reply");
+					String orion = ctx.computeOnClient(mc -> SocialClient.friendByName("Orion").uuid());
+					ctx.runOnClient(mc -> SocialClient.send("dm", "to", orion, "text", "yes! one sec"));
+					waitFor(ctx, () -> SocialClient.dms(orion).size() >= 3, "Orion's reply");
+					ctx.takeScreenshot("stellar-18-social-hud");
+					ctx.setScreen(() -> new SocialScreen(null).show(false, orion));
+					ctx.waitTicks(3);
+					ctx.takeScreenshot("stellar-19-friends");
+					ctx.setScreen(() -> new SocialScreen(null).show(true, null));
+					ctx.waitTicks(3);
+					ctx.takeScreenshot("stellar-20-party");
+					ctx.setScreen(() -> null);
+				} finally {
+					bots.destroyForcibly();
+					ctx.runOnClient(mc -> {
+						SocialClient.stop();
+						System.clearProperty("stellar.social.url");
+					});
+				}
+			}
+
 			// Leave the saved config as it was.
 			ctx.runOnClient(mc -> {
 				Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults);
 				StellarConfig.save();
 			});
 		}
+	}
+
+	private static final int BOTS_PORT = 8790;
+
+	/** Starts server/dev/bots.js, or returns null (and skips the Social steps) if Node.js isn't available. */
+	private static Process startBots() {
+		Path dir = Path.of("").toAbsolutePath();
+		while (dir != null && !Files.exists(dir.resolve("server/dev/bots.js"))) dir = dir.getParent();
+		if (dir == null || !Files.exists(dir.resolve("server/node_modules"))) return null;
+		try {
+			Process p = new ProcessBuilder("node", "server/dev/bots.js", String.valueOf(BOTS_PORT)).directory(dir.toFile()).redirectErrorStream(true).start();
+			BufferedReader out = new BufferedReader(new InputStreamReader(p.getInputStream()));
+			String line = out.readLine();
+			if (line == null || !line.startsWith("READY")) {
+				p.destroyForcibly();
+				return null;
+			}
+			Thread drain = new Thread(() -> out.lines().forEach(l -> { }));
+			drain.setDaemon(true);
+			drain.start();
+			return p;
+		} catch (IOException e) {
+			return null;
+		}
+	}
+
+	private static void waitFor(ClientGameTestContext ctx, BooleanSupplier condition, String what) {
+		for (int i = 0; i < 100; i++) {
+			if (ctx.computeOnClient(mc -> condition.getAsBoolean())) return;
+			ctx.waitTicks(2);
+		}
+		throw new AssertionError("Timed out waiting for " + what);
 	}
 }

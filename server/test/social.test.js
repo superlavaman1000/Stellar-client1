@@ -1,0 +1,139 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const WebSocket = require('ws');
+const { createServer } = require('../src/server');
+
+const A = { name: 'Alice', uuid: '11111111-1111-1111-1111-111111111111' };
+const B = { name: 'Bob', uuid: '22222222-2222-2222-2222-222222222222' };
+const C = { name: 'Cara', uuid: '33333333-3333-3333-3333-333333333333' };
+
+/** A test client that records messages and can wait for one matching a filter. */
+async function connect(port, who, client = 'mod') {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+  const inbox = [];
+  const waiters = [];
+  ws.on('message', (raw) => {
+    const msg = JSON.parse(raw.toString());
+    const w = waiters.find((x) => x.fn(msg));
+    if (w) {
+      waiters.splice(waiters.indexOf(w), 1);
+      w.resolve(msg);
+    } else {
+      inbox.push(msg);
+    }
+  });
+  await new Promise((r) => ws.on('open', r));
+  const c = {
+    ws,
+    inbox,
+    send: (m) => ws.send(JSON.stringify(m)),
+    wait(fn, label = 'message') {
+      const found = inbox.find(fn);
+      if (found) {
+        inbox.splice(inbox.indexOf(found), 1);
+        return Promise.resolve(found);
+      }
+      return new Promise((resolve, reject) => {
+        const w = { fn, resolve };
+        waiters.push(w);
+        setTimeout(() => reject(new Error(`timed out waiting for ${label}`)), 2000);
+      });
+    },
+    /** The latest state after a change, waiting for one that passes the check. */
+    state(check = () => true) {
+      return c.wait((m) => m.t === 'state' && check(m), 'state');
+    },
+  };
+  c.send({ t: 'hello', name: who.name, uuid: who.uuid, client });
+  await c.wait((m) => m.t === 'challenge');
+  c.send({ t: 'auth' });
+  await c.wait((m) => m.t === 'welcome');
+  return c;
+}
+
+test('friends, presence, messages, parties and cosmetics', async () => {
+  const server = createServer({ dev: true, dataFile: null });
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    const a = await connect(port, A);
+    const b = await connect(port, B);
+
+    // Unknown names are refused.
+    a.send({ t: 'friend_add', name: 'Nobody' });
+    assert.match((await a.wait((m) => m.t === 'error')).message, /hasn't used Stellar/);
+
+    // Request, then accept.
+    a.send({ t: 'friend_add', name: 'bob' });
+    await b.wait((m) => m.t === 'notify' && m.kind === 'friend_request');
+    await b.state((s) => s.incoming.length === 1);
+    b.send({ t: 'friend_accept', uuid: A.uuid });
+    await a.wait((m) => m.t === 'notify' && m.kind === 'friend_accepted');
+    const sa = await a.state((s) => s.friends.length === 1);
+    assert.equal(sa.friends[0].name, 'Bob');
+    assert.equal(sa.friends[0].online, true);
+
+    // Presence shows the server a friend is on.
+    b.send({ t: 'presence', server: 'hypixel.net' });
+    await a.state((s) => s.friends[0] && s.friends[0].server === 'hypixel.net');
+
+    // Direct messages go to both sides.
+    a.send({ t: 'dm', to: B.uuid, text: 'gg' });
+    assert.equal((await b.wait((m) => m.t === 'dm')).text, 'gg');
+    assert.equal((await a.wait((m) => m.t === 'dm')).from.name, 'Alice');
+
+    // Party: invite, accept, chat, warp, leave.
+    a.send({ t: 'party_invite', uuid: B.uuid });
+    const invite = await b.wait((m) => m.t === 'notify' && m.kind === 'party_invite');
+    b.send({ t: 'party_accept', id: invite.id });
+    const party = await a.state((s) => s.party && s.party.members.length === 2);
+    assert.equal(party.party.leader, A.uuid);
+    b.send({ t: 'party_chat', text: 'ready' });
+    assert.equal((await a.wait((m) => m.t === 'party_chat')).text, 'ready');
+    a.send({ t: 'party_warp', server: 'mc.example.net' });
+    assert.equal((await b.wait((m) => m.t === 'notify' && m.kind === 'party_warp')).server, 'mc.example.net');
+
+    // Only friends can be invited.
+    const c = await connect(port, C);
+    a.send({ t: 'party_invite', uuid: C.uuid });
+    assert.match((await a.wait((m) => m.t === 'error')).message, /only invite friends/);
+
+    // Cosmetics: exclusive ones are dropped without an entitlement; others are shared.
+    a.send({ t: 'cosmetics_set', equipped: { cape: 'ASTRAL_CAPE', head: 'FOUNDERS_CROWN', back: 'NOPE' } });
+    await new Promise((r) => setTimeout(r, 50));
+    c.send({ t: 'cosmetics_get', uuids: [A.uuid, B.uuid] });
+    const cos = await c.wait((m) => m.t === 'cosmetics');
+    assert.deepEqual(cos.players, { [A.uuid]: { cape: 'ASTRAL_CAPE' } });
+
+    // The leader leaving hands the party to Bob; Alice going offline tells Bob.
+    a.ws.close();
+    await b.wait((m) => m.t === 'notify' && m.kind === 'friend_offline');
+    const sb = await b.state((s) => s.party && s.party.members.length === 1 && !s.friends[0].online);
+    assert.equal(sb.party.leader, B.uuid);
+    assert.equal(sb.friends[0].online, false);
+    b.ws.close();
+    c.ws.close();
+  } finally {
+    await server.close();
+  }
+});
+
+test('production mode asks Mojang and refuses unverified players', async () => {
+  const calls = [];
+  const server = createServer({
+    dataFile: null,
+    verify: async (name, serverId) => {
+      calls.push([name, serverId]);
+      return name === 'Alice' ? { uuid: A.uuid, name: 'Alice' } : null;
+    },
+  });
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    const a = await connect(port, A);
+    assert.equal(calls.length, 1);
+    a.ws.close();
+    await assert.rejects(connect(port, B), /timed out/);
+  } finally {
+    await server.close();
+  }
+});

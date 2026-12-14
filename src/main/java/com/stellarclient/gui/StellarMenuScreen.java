@@ -5,6 +5,8 @@ import com.stellarclient.StellarClient;
 import com.stellarclient.config.StellarConfig;
 import com.stellarclient.hud.HudModule;
 import com.stellarclient.hud.Theme;
+import com.stellarclient.social.SocialClient;
+import com.stellarclient.social.SocialScreen;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.module.Modules;
@@ -127,7 +129,7 @@ public class StellarMenuScreen extends Screen {
 
 		// Section list, scrollable when there are more sections than room.
 		listTop = py + 40;
-		listBottom = py + ph - 73;
+		listBottom = py + ph - 94;
 		g.enableScissor(px, listTop, px + SIDEBAR, listBottom);
 		int y = listTop - (int) sidebarScroll;
 		y = sidebarItem(g, mx, my, px, y, ALL, "All modules", Modules.all().size());
@@ -154,6 +156,13 @@ public class StellarMenuScreen extends Screen {
 		int bw = SIDEBAR - 16;
 		int pyb = by - 21;
 		int wyb = pyb - 21;
+		int fyb = wyb - 21;
+		boolean friendsHover = Ui.inside(mx, my, bx, fyb, bw, 18);
+		Theme.rounded(g, bx, fyb, bw, 18, 2, friendsHover ? 0x33FFFFFF : 0x1AFFFFFF);
+		int requests = SocialClient.incoming.size() + SocialClient.partyInvites.size();
+		g.centeredText(font, requests > 0 ? "Friends (" + requests + ")" : "Friends", bx + bw / 2, fyb + 5, Theme.TEXT);
+		if (SocialClient.online()) g.fill(bx + 5, fyb + 7, bx + 9, fyb + 11, Theme.GOOD);
+		hits.add(new Hit(bx, fyb, bw, 18, () -> minecraft.gui.setScreen(new SocialScreen(this))));
 		boolean wardrobeHover = Ui.inside(mx, my, bx, wyb, bw, 18);
 		Theme.rounded(g, bx, wyb, bw, 18, 2, wardrobeHover ? 0x33FFFFFF : 0x1AFFFFFF);
 		g.centeredText(font, "Wardrobe", bx + bw / 2, wyb + 5, Theme.TEXT);

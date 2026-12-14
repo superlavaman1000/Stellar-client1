@@ -5,6 +5,7 @@ import com.stellarclient.hud.StellarHud;
 import com.stellarclient.movement.ToggleKeyModule;
 import com.stellarclient.pvp.CrosshairModule;
 import com.stellarclient.settings.StellarSettingsModule;
+import com.stellarclient.social.SocialModule;
 import com.stellarclient.visual.FullbrightModule;
 import com.stellarclient.visual.ItemViewModule;
 import com.stellarclient.visual.OverlaysModule;
@@ -27,6 +28,7 @@ public final class Modules {
 		"Tap sneak once to keep sneaking; tap again to stop.", o -> o.keyShift);
 
 	public static final CosmeticsModule COSMETICS = new CosmeticsModule();
+	public static final SocialModule SOCIAL = new SocialModule();
 
 	private static final List<Module> ALL = new ArrayList<>();
 
@@ -40,6 +42,7 @@ public final class Modules {
 		ALL.add(TOGGLE_SPRINT);
 		ALL.add(TOGGLE_SNEAK);
 		ALL.add(COSMETICS);
+		ALL.add(SOCIAL);
 		ALL.add(SETTINGS);
 	}
 

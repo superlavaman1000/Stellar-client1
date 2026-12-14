@@ -10,6 +10,10 @@ import com.stellarclient.hud.StellarHud;
 import com.stellarclient.module.Module;
 import com.stellarclient.module.Modules;
 import com.stellarclient.pvp.CombatTracker;
+import com.stellarclient.social.Notifications;
+import com.stellarclient.social.SocialClient;
+import com.stellarclient.social.SocialCommands;
+import com.stellarclient.social.SocialScreen;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
@@ -36,6 +40,8 @@ public class StellarClient implements ClientModInitializer {
 		.orElse("dev");
 
 	public static KeyMapping OPEN_MENU;
+	public static KeyMapping OPEN_SOCIAL;
+	private static boolean started;
 
 	/** Server (or singleplayer) we were on last tick, to notice joins for Stellar Profiles. */
 	private static String lastServer;
@@ -50,6 +56,8 @@ public class StellarClient implements ClientModInitializer {
 		Modules.CROSSHAIR.register();
 		CombatTracker.register();
 		Wardrobe.load();
+		Notifications.register();
+		SocialCommands.register();
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof AvatarRenderer<?> avatar) {
 				@SuppressWarnings("unchecked")
@@ -61,16 +69,25 @@ public class StellarClient implements ClientModInitializer {
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 		OPEN_MENU = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.menu", InputConstants.KEY_RSHIFT, category));
 		Modules.ZOOM.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.zoom", InputConstants.KEY_C, category));
+		OPEN_SOCIAL = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.social", InputConstants.KEY_O, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (OPEN_MENU.consumeClick()) {
 				if (mc.gui.screen() == null) mc.gui.setScreen(new StellarMenuScreen(null));
+			}
+			while (OPEN_SOCIAL.consumeClick()) {
+				if (mc.gui.screen() == null) mc.gui.setScreen(new SocialScreen(null));
+			}
+			if (!started) {
+				started = true;
+				SocialClient.start();
 			}
 			Stats.tick(mc);
 			for (Module module : Modules.all()) module.tick(mc);
 			pollModuleKeybinds(mc);
 			String server = com.stellarclient.config.Profiles.currentKey(mc);
 			if (server != null && !server.equals(lastServer)) com.stellarclient.config.Profiles.onJoin(mc);
+			if (!java.util.Objects.equals(server, lastServer)) SocialClient.updatePresence(server);
 			lastServer = server;
 		});
 

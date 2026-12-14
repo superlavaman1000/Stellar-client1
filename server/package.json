@@ -1,0 +1,18 @@
+{
+  "name": "stellar-social",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Stellar Social: friends, parties, messages, presence and cosmetics sync for Stellar Client.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js --dev",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

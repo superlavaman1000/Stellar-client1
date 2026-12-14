@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.entity.Entity;
 
 /**
  * Draws the 3D cosmetics on your player: halos, crowns, wings, the Event Horizon and Orbit.
@@ -29,12 +30,15 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 		Minecraft mc = Minecraft.getInstance();
-		if (state.isInvisible || mc.player == null || state.id != mc.player.getId() || !Modules.COSMETICS.enabled) return;
+		if (state.isInvisible || mc.level == null || !Modules.COSMETICS.enabled) return;
+		Entity entity = mc.level.getEntity(state.id);
+		if (entity == null) return;
+		if (entity != mc.player && !Modules.COSMETICS.showOthers.get()) return;
 		float t = state.ageInTicks;
 
-		Cosmetic head = Wardrobe.equipped(Cosmetic.Slot.HEAD);
-		Cosmetic back = Wardrobe.equipped(Cosmetic.Slot.BACK);
-		Cosmetic around = Wardrobe.equipped(Cosmetic.Slot.AROUND);
+		Cosmetic head = RemoteCosmetics.equipped(entity, Cosmetic.Slot.HEAD);
+		Cosmetic back = RemoteCosmetics.equipped(entity, Cosmetic.Slot.BACK);
+		Cosmetic around = RemoteCosmetics.equipped(entity, Cosmetic.Slot.AROUND);
 		if (head == null && back == null && around == null) return;
 		CosmeticTextures.ensure();
 
