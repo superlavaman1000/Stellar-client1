@@ -143,6 +143,7 @@ public final class CombatTracker {
 		combo++;
 		com.stellarclient.insights.StellarInsights.onHit(combo, p.crit, p.healthBefore - p.target.getHealth());
 		com.stellarclient.stats.StellarStats.onHit(combo);
+		com.stellarclient.module.Modules.HIT_EFFECTS.onHit(net.minecraft.client.Minecraft.getInstance(), p.target, p.crit, combo);
 		lastHitAt = now;
 		lastReach = p.reach;
 		lastReachAt = now;

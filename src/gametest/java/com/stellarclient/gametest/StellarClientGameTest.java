@@ -404,6 +404,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> {
 				Modules.HIT_COLOR.setEnabled(true);
 				Modules.KILL_EFFECTS.setEnabled(true);
+				Modules.HIT_EFFECTS.setEnabled(true);
+				Modules.HIT_EFFECTS.particles.set("Sparks");
 				mc.player.setXRot(10);
 			});
 			world.getServer().runCommand("execute as @p at @s run summon pig ^ ^ ^3 {NoAI:1b}");

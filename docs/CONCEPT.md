@@ -195,9 +195,9 @@ One of Stellar's biggest selling points.
 - ✅ Crosshair editor
 - ✅ Adjustable hit color
 - ✅ Adjustable damage tint
-- Custom hit particles
-- Custom critical particles
-- Custom hit sounds
+- ✅ Custom hit particles
+- ✅ Custom critical particles
+- ✅ Custom hit sounds
 - ✅ Kill sounds
 - ✅ Kill effects
 - ✅ Combo counter

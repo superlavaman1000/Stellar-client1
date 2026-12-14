@@ -40,6 +40,7 @@ public final class Modules {
 	public static final com.stellarclient.performance.BackgroundFpsModule BACKGROUND_FPS = new com.stellarclient.performance.BackgroundFpsModule();
 	public static final com.stellarclient.chat.ChatModule CHAT = new com.stellarclient.chat.ChatModule();
 	public static final com.stellarclient.pvp.HitColorModule HIT_COLOR = new com.stellarclient.pvp.HitColorModule();
+	public static final com.stellarclient.pvp.HitEffectsModule HIT_EFFECTS = new com.stellarclient.pvp.HitEffectsModule();
 	public static final com.stellarclient.pvp.PotionAlertsModule POTION_ALERTS = new com.stellarclient.pvp.PotionAlertsModule();
 	public static final com.stellarclient.pvp.KillEffectsModule KILL_EFFECTS = new com.stellarclient.pvp.KillEffectsModule();
 	public static final com.stellarclient.inventory.InventoryModule INVENTORY = new com.stellarclient.inventory.InventoryModule();
@@ -59,6 +60,7 @@ public final class Modules {
 		ALL.add(FOCUS);
 		ALL.add(CROSSHAIR);
 		ALL.add(HIT_COLOR);
+		ALL.add(HIT_EFFECTS);
 		ALL.add(KILL_EFFECTS);
 		ALL.add(POTION_ALERTS);
 		ALL.add(PRACTICE);
