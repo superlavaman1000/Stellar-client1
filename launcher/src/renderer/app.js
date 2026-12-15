@@ -1,5 +1,6 @@
 // Stellar Launcher UI: views, instance management and live game status.
 const api = window.stellar;
+const Fx = window.StellarFx;
 
 const ICONS = {
   repair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
@@ -59,12 +60,48 @@ function cleanError(err) {
   return String(err?.message || err).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
 }
 
-function toast(message, kind = '') {
+const notices = []; // recent toasts, shown in the bell menu
+let unread = 0;
+
+function toast(message, kind = '', sound = null) {
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
-  el.textContent = message;
+  const text = document.createElement('span');
+  text.textContent = message;
+  el.append(text);
   document.getElementById('toasts').append(el);
-  setTimeout(() => el.remove(), 5000);
+  Fx.play(sound || (kind === 'error' ? 'error' : 'notify'));
+  setTimeout(() => {
+    el.classList.add('leaving');
+    setTimeout(() => el.remove(), 320);
+  }, 5000);
+  notices.unshift({ message, kind, at: Date.now() });
+  notices.length = Math.min(notices.length, 30);
+  unread++;
+  renderBell();
+}
+
+function renderBell() {
+  const dot = document.querySelector('.bell-dot');
+  if (dot) dot.hidden = unread === 0;
+  const menu = document.getElementById('bell-menu');
+  if (!menu || menu.hidden) return;
+  menu.innerHTML = `<div class="bell-head"><span>Notifications</span>${notices.length ? '<button class="btn btn-sm" data-action="bell-clear">Clear</button>' : ''}</div>${
+    notices.length
+      ? notices.map((n, i) => `<div class="bell-item ${n.kind}" style="animation-delay:${Math.min(i, 8) * 30}ms"><span>${esc(n.message)}</span><span class="when">${esc(timeAgo(n.at))}</span></div>`).join('')
+      : '<div class="bell-empty">All quiet out here. ✦</div>'
+  }`;
+}
+
+function toggleBell(force) {
+  const menu = document.getElementById('bell-menu');
+  const open = force ?? menu.hidden;
+  menu.hidden = !open;
+  document.getElementById('bell').setAttribute('aria-expanded', String(open));
+  if (open) {
+    unread = 0;
+    renderBell();
+  }
 }
 
 function tileStyle(name) {
@@ -128,9 +165,11 @@ const NAV = [
 ];
 
 function go(view, instanceId = null) {
+  const changed = state.view !== view || state.instanceId !== instanceId;
   state.view = view;
   state.instanceId = instanceId;
   render();
+  if (changed) Fx.enterView(document.getElementById('view'));
   document.getElementById('view').scrollTop = 0;
   if (view === 'instance') loadMods(instanceId);
   if (view === 'browse' && !state.browse.results) runSearch();
@@ -321,7 +360,7 @@ function renderGate() {
   if (!needed) return;
   gate.innerHTML = `
     <div class="gate-card">
-      <img src="logo.png" alt="" class="gate-logo">
+      <div class="gate-logo-3d"></div>
       <img src="wordmark.png" alt="Stellar" class="gate-wordmark">
       <div class="tagline">Light Years Ahead.</div>
       <p class="muted">Sign in with the Microsoft account you play Minecraft on.<br>You'll need one that owns Minecraft: Java Edition.</p>
@@ -332,6 +371,20 @@ function renderGate() {
       ${state.auth.dev ? `<button class="btn btn-quiet" data-action="dev-offline">Continue offline (developer mode)</button>
       <div class="gate-hint">Only shows when the launcher runs from source. Installed launchers always need Microsoft.</div>` : ''}
     </div>`;
+  gate.querySelector('.gate-logo-3d').append(heroLogo());
+}
+
+let sceneLogoEl = null;
+function sceneLogo() {
+  if (!sceneLogoEl) sceneLogoEl = Fx.voxelLogo(12, { ring: false });
+  return sceneLogoEl;
+}
+
+// One shared 3D logo element, moved between screens so its animation never restarts on re-render.
+let heroLogoEl = null;
+function heroLogo() {
+  if (!heroLogoEl) heroLogoEl = Fx.voxelLogo(34);
+  return heroLogoEl;
 }
 
 async function signIn() {
@@ -465,11 +518,12 @@ function viewHome() {
   const p = stellarInst && state.progress[stellarInst.id];
   let button;
   if (status === 'running') {
-    button = `<button class="btn btn-lg btn-stop" data-kill="${esc(stellarInst.id)}">${ICONS.stop} Stop</button>`;
+    button = `<button class="btn-play stop" data-kill="${esc(stellarInst.id)}">${ICONS.stop} STOP</button>`;
   } else if (status === 'installing') {
-    button = `<button class="btn btn-primary btn-lg" disabled>${esc(p?.stage || 'Preparing')}…</button>`;
+    const pct = p && p.total ? Math.round((p.done / p.total) * 100) : 0;
+    button = `<button class="btn-play" disabled><span class="spinner"></span>${esc((p?.stage || 'Preparing').toUpperCase())}<span class="play-fill" style="width:${pct}%"></span></button>`;
   } else {
-    button = `<button class="btn btn-primary btn-lg btn-play" data-action="play-stellar">${ICONS.play} Play Stellar</button>`;
+    button = `<button class="btn-play" data-action="play-stellar">${ICONS.play} PLAY</button>`;
   }
   const error = stellarInst && state.errors[stellarInst.id];
   const who = player();
@@ -480,6 +534,7 @@ function viewHome() {
     <section class="home-hero panel">
       <div class="home-scene" title="Drag to spin">
         ${SCENE}
+        <div class="scene-logo"></div>
         <div class="home-player">
           <div class="nametag">${esc(who.name)}</div>
           ${url ? `<div id="skin-slot" data-key="${esc(key)}">${SkinModel.html(url, { slim: who.slim, texH })}</div>` : '<img src="logo.png" alt="" class="home-logo">'}
@@ -585,7 +640,7 @@ function viewInstance() {
 function modsSectionHtml(inst) {
   const mods = state.mods[inst.id];
   let body;
-  if (!mods) body = '<div class="muted pad">Loading mods…</div>';
+  if (!mods) body = '<div class="skel-row"><span class="skel-icon shimmer"></span><span class="skel-lines"><span class="shimmer" style="width:40%"></span><span class="shimmer" style="width:70%"></span></span></div>'.repeat(3);
   else if (!mods.length) body = '<div class="muted pad">No mods yet.</div>';
   else
     body = mods
@@ -709,11 +764,47 @@ function viewBrowse() {
     <div class="faint" style="margin-top:16px">Mods, modpacks, resource packs and shaders are provided by Modrinth.</div>`;
 }
 
+const BACKGROUNDS = [
+  ['nebula', 'Nebula Drift', '<div class="art art-stars"></div><div class="art art-nebula"></div>'],
+  ['warp', 'Warp Speed', '<div class="art art-warp-glow"></div><div class="art art-warp"></div>'],
+  ['aurora', 'Aurora', '<div class="art art-stars"></div><div class="art art-aurora"></div>'],
+  ['orbit', 'Orbit', '<div class="art art-stars"></div><div class="art art-orbit"></div>'],
+];
+
+function appearanceHtml() {
+  const p = Fx.prefs();
+  const opt = (key, title, hint) => `
+    <div class="opt-row"><div class="grow"><div>${title}</div><div class="faint">${hint}</div></div>
+    <button class="switch ${p[key] ? 'on' : ''}" role="switch" aria-checked="${p[key]}" aria-label="${title}" data-pref="${key}"></button></div>`;
+  return `
+    <div class="settings-panel panel">
+      <div class="settings-title"><h2 style="margin:0">Appearance</h2><span class="kicker">LIVE</span></div>
+      <div class="field">
+        <label>Background</label>
+        <div class="bg-grid">${BACKGROUNDS.map(([id, name, art]) => `<button class="bg-pick" data-bg="${id}" aria-pressed="${p.background === id}">${art}<span class="name">${name}</span></button>`).join('')}</div>
+      </div>
+      ${opt('animations', 'Animations', 'Sways, page transitions, shooting stars and the warp effect.')}
+      ${opt('clickFx', 'Click effects', 'Ripples, sparks and shockwaves when you press buttons.')}
+      ${opt('trail', 'Cursor stardust', 'A faint trail of stars follows your mouse.')}
+      ${opt('bootSplash', 'Startup animation', 'The 3D logo flies in when the launcher opens.')}
+    </div>
+    <div class="settings-panel panel">
+      <div class="settings-title"><h2 style="margin:0">Sound</h2><span class="kicker">SYNTH</span></div>
+      ${opt('sound', 'Interface sounds', 'Short synth sounds for clicks, toggles, launches and notifications.')}
+      <div class="opt-row"><div class="grow"><div>Volume</div></div>
+        <input type="range" id="ui-volume" min="0" max="1" step="0.05" value="${p.volume}" style="max-width:260px" aria-label="Interface volume"></div>
+      <div class="sound-grid">${Fx.SOUND_LIST.map(([key, name, when]) => `<button class="sound-btn" data-test-sound="${key}" data-sound="${key}"><span class="ic">${ICONS.play}</span><span class="grow"><span class="nm" style="display:block">${name}</span><span class="wh">${when}</span></span></button>`).join('')}</div>
+    </div>`;
+}
+
 function viewSettings() {
   const s = state.settings;
   return `
     <div class="page-head"><h1>Settings</h1></div>
+    <div class="settings-stack">
+    ${appearanceHtml()}
     <div class="settings-panel panel">
+      <div class="settings-title"><h2 style="margin:0">Game</h2></div>
       ${
         state.auth.configured && (state.auth.account || !state.auth.dev)
           ? ''
@@ -782,6 +873,7 @@ function viewSettings() {
         <button class="btn" data-action="open-root">${ICONS.folder} Open launcher folder</button>
         <button class="btn btn-primary" data-action="save-settings">Save settings</button>
       </div>
+    </div>
     </div>`;
 }
 
@@ -942,7 +1034,16 @@ function render() {
     });
   }
   if (state.view === 'browse') bindBrowse();
+  if (document.getElementById('gate').hidden) document.querySelector('.scene-logo')?.append(sceneLogo());
+  for (const r of document.querySelectorAll('input[type="range"]')) fillRange(r);
 }
+
+function fillRange(r) {
+  r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
+}
+document.addEventListener('input', (e) => {
+  if (e.target.matches?.('input[type="range"]')) fillRange(e.target);
+});
 
 // ---------- browse ----------
 
@@ -1070,6 +1171,7 @@ function closeModal() {
 
 function openModal(html) {
   const root = document.getElementById('modal-root');
+  Fx.play('open');
   root.innerHTML = `<div class="overlay" data-overlay><div class="modal panel" role="dialog" aria-modal="true">${html}</div></div>`;
   root.querySelector('input, select, button')?.focus();
 }
@@ -1197,6 +1299,8 @@ function confirmDelete(id) {
 // ---------- actions ----------
 
 async function play(id, options = {}) {
+  const inst = state.instances.find((i) => i.id === id);
+  if (!options.repair) Fx.launchShow(id, inst ? inst.name : 'Minecraft');
   delete state.errors[id];
   state.logs[id] = [];
   state.installing.add(id);
@@ -1206,6 +1310,7 @@ async function play(id, options = {}) {
     await api.game.launch(id, options);
   } catch (err) {
     // the game:state "error" event shows the message on the instance page
+    Fx.launchDone(id, false, cleanError(err));
     if (state.view !== 'instance' || state.instanceId !== id) toast(cleanError(err), 'error');
   }
 }
@@ -1234,10 +1339,12 @@ async function saveSettings() {
 
 async function playStellar() {
   try {
+    Fx.launchShow('pending', 'Stellar Client');
     const inst = await api.stellar.instance();
     await reloadInstances();
     play(inst.id);
   } catch (err) {
+    Fx.launchDone('pending', false, cleanError(err));
     toast(cleanError(err), 'error');
   }
 }
@@ -1333,14 +1440,45 @@ async function removeMod(projectId) {
 }
 
 document.addEventListener('click', (e) => {
+  if (!e.target.closest('.bell-wrap')) {
+    const menu = document.getElementById('bell-menu');
+    if (menu && !menu.hidden) toggleBell(false);
+  }
   // Clicking outside the account menu, or choosing something in it, closes it.
   if (state.accountMenu && (!e.target.closest('#account-chip') || e.target.closest('.account-menu'))) {
     queueMicrotask(() => setAccountMenu(false));
   }
-  const t = e.target.closest('[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend]');
+  const t = e.target.closest('#bell,[data-pref],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
+    return;
+  }
+  if (t.dataset.pref) {
+    Fx.setPref(t.dataset.pref, !Fx.prefs()[t.dataset.pref]);
+    t.classList.toggle('on', Fx.prefs()[t.dataset.pref]);
+    t.setAttribute('aria-checked', String(Fx.prefs()[t.dataset.pref]));
+    return;
+  }
+  if (t.dataset.bg) {
+    Fx.setPref('background', t.dataset.bg);
+    for (const b of document.querySelectorAll('[data-bg]')) b.setAttribute('aria-pressed', String(b === t));
+    return;
+  }
+  if (t.dataset.testSound) {
+    Fx.play(t.dataset.testSound, true);
+    t.classList.remove('playing');
+    void t.offsetWidth;
+    t.classList.add('playing');
+    return;
+  }
+  if (t.id === 'bell') {
+    toggleBell();
+    return;
+  }
+  if (t.dataset.action === 'bell-clear') {
+    notices.length = 0;
+    renderBell();
     return;
   }
   e.stopPropagation();
@@ -1411,7 +1549,18 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.action === 'open-root') api.settings.openRoot();
 });
 
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'ui-volume') Fx.setPref('volume', Number(e.target.value));
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'ui-volume') Fx.play('click');
+});
+
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('modal-root').innerHTML) Fx.play('close');
+    toggleBell(false);
+  }
   if (e.key === 'Escape' && state.accountMenu) setAccountMenu(false);
   if (e.key === 'Escape') closeModal();
   if (e.key === 'Enter' && e.target.matches('.card[data-open]')) go('instance', e.target.dataset.open);
@@ -1479,13 +1628,17 @@ api.social.onNotify((n) => {
     ok: n.text,
     error: n.text,
   }[n.kind];
-  if (text) toast(text, n.kind === 'error' ? 'error' : '');
+  const sound = { friend_online: 'friend', friend_accepted: 'friend', party_joined: 'friend', dm: 'notify' }[n.kind];
+  if (text) toast(text, n.kind === 'error' ? 'error' : '', sound);
 });
 
 // ---------- live game events ----------
 
 api.game.onProgress(({ id, stage, done, total }) => {
   state.progress[id] = { stage, done, total };
+  Fx.launchProgress(id, stage, done, total);
+  const fill = document.querySelector('.btn-play .play-fill');
+  if (fill && total) fill.style.width = `${Math.round((done / total) * 100)}%`;
   const el = document.getElementById('progress');
   if (el && state.view === 'instance' && state.instanceId === id) {
     const pct = total ? Math.round((done / total) * 100) : 0;
@@ -1511,6 +1664,9 @@ api.game.onLog(({ id, line }) => {
 });
 
 api.game.onState(async ({ id, state: s, message, diagnosis }) => {
+  if (s === 'running') Fx.launchDone(id, true);
+  else if (s === 'error') Fx.launchDone(id, false, message);
+  else if (s === 'stopped' || s === 'repaired') Fx.launchHide();
   if (s === 'installing') state.installing.add(id);
   else state.installing.delete(id);
   if (s === 'running') state.running.add(id);
@@ -1585,6 +1741,9 @@ function checkSkinHeight() {
 
 // ---------- start ----------
 
+let bootDone;
+Fx.bootSplash(new Promise((resolve) => (bootDone = resolve)));
+
 (async () => {
   const [settings, system, active, auth, social] = await Promise.all([
     api.settings.get(),
@@ -1605,4 +1764,5 @@ function checkSkinHeight() {
   active.installing.forEach((id) => state.installing.add(id));
   await reloadInstances();
   render();
+  bootDone();
 })();

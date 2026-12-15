@@ -73,6 +73,7 @@ public class StatisticsScreen extends Screen {
 		}
 		String note = "~ estimated from what your client can see";
 		g.text(font, note, px + pw - 12 - font.width(note), py + ph - 12, Theme.TEXT_FAINT, false);
+		com.stellarclient.gui.ClickFx.draw(g);
 	}
 
 	private void drawSide(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {

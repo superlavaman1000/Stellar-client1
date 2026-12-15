@@ -63,17 +63,19 @@ function createWindow() {
     height: 740,
     minWidth: 960,
     minHeight: 600,
-    backgroundColor: '#09090F',
+    backgroundColor: '#07070D',
     title: 'Stellar Launcher',
     icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#09090F', symbolColor: '#E4E4E7', height: 40 },
+    titleBarOverlay: { color: '#07070D', symbolColor: '#E4E4E7', height: 52 },
     show: false,
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      // UI sounds (boot chime) play before the first click.
+      autoplayPolicy: 'no-user-gesture-required',
     },
   });
   win.removeMenu();

@@ -78,6 +78,7 @@ public class ProfilesScreen extends Screen {
 			Theme.rounded(g, (width - tw) / 2, py + ph - 24, tw, 16, 2, Theme.withAlpha(Theme.PRIMARY, 0xE6));
 			g.centeredText(font, toast, width / 2, py + ph - 20, Theme.TEXT);
 		}
+		ClickFx.draw(g);
 	}
 
 	private void drawProfiles(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {

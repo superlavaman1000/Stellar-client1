@@ -2,12 +2,9 @@ package com.stellarclient.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.hud.Theme;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.sounds.SoundEvents;
 
 /** Small drawing helpers shared by Stellar's screens. */
 public final class Ui {
@@ -37,8 +34,39 @@ public final class Ui {
 		return mx >= x && mx < x + w && my >= y && my < y + h;
 	}
 
+	/** Button press: Stellar's click sound plus a spark burst at the pointer. */
 	public static void click() {
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+		StellarSounds.click();
+		ClickFx.spawnAtMouse();
+	}
+
+	/** A soft round glow: stacked ellipses, each a little smaller and adding a little more color. */
+	public static void glow(GuiGraphicsExtractor g, int cx, int cy, int rx, int ry, int color, int maxAlpha) {
+		int steps = 7;
+		int a = Math.max(1, maxAlpha / steps);
+		for (int k = 0; k < steps; k++) {
+			float f = 1 - k / (float) steps;
+			ellipse(g, cx, cy, Math.round(rx * f), Math.round(ry * f), Theme.withAlpha(color, a));
+		}
+	}
+
+	/** A filled ellipse drawn as horizontal lines. */
+	public static void ellipse(GuiGraphicsExtractor g, int cx, int cy, int rx, int ry, int color) {
+		if (rx <= 0 || ry <= 0) return;
+		for (int dy = -ry; dy < ry; dy += 2) {
+			double k = (dy + 1) / (double) ry;
+			int half = (int) Math.round(rx * Math.sqrt(Math.max(0, 1 - k * k)));
+			if (half > 0) g.fill(cx - half, cy + dy, cx + half, cy + dy + 2, color);
+		}
+	}
+
+	/** Left-to-right gradient, drawn in thin vertical strips. */
+	public static void hGradient(GuiGraphicsExtractor g, int x, int y, int w, int h, int from, int via, int to) {
+		for (int i = 0; i < w; i += 2) {
+			float t = i / (float) Math.max(1, w - 1);
+			int c = t < 0.5f ? Theme.mix(from, via, t * 2) : Theme.mix(via, to, (t - 0.5f) * 2);
+			g.fill(x + i, y, Math.min(x + w, x + i + 2), y + h, c);
+		}
 	}
 
 	/** Ctrl held: from the event's modifiers, or the live key state when the event carries none. */

@@ -87,6 +87,7 @@ public class SyncScreen extends Screen {
 		g.text(font, "Back up automatically every few minutes", cx + Ui.TOGGLE_W + 6, y + 1, Theme.TEXT_DIM, false);
 		hits.add(new Hit(cx, y - 2, cw, Ui.TOGGLE_H + 4, () -> Modules.SYNC.auto.set(!Modules.SYNC.auto.get())));
 		if (!StellarSync.status.isEmpty()) g.text(font, StellarSync.status, cx, py + ph - 14, Theme.CYAN, false);
+		com.stellarclient.gui.ClickFx.draw(g);
 	}
 
 	private void button(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h, String label, boolean primary, Runnable action) {
