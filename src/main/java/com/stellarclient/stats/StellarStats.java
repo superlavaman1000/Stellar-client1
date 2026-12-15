@@ -255,6 +255,7 @@ public final class StellarStats {
 	/** Leaving goes through "Saving world" screens; the summary waits for the menu that comes after. */
 	private static boolean settled(net.minecraft.client.gui.screens.Screen screen) {
 		return screen instanceof net.minecraft.client.gui.screens.TitleScreen
+			|| screen instanceof com.stellarclient.gui.StellarTitleScreen
 			|| screen instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
 			|| screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen;
 	}

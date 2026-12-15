@@ -48,6 +48,7 @@ public class BoostScreen extends Screen {
 		int leftW = Math.min(220, cw / 2);
 		drawLeft(g, mx, my, cx, top, leftW, ph - 40);
 		drawPresets(g, mx, my, cx + leftW + 10, top, cw - leftW - 10, ph - 40);
+		com.stellarclient.gui.ClickFx.draw(g);
 	}
 
 	private void drawLeft(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {

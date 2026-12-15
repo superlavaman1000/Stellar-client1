@@ -97,6 +97,7 @@ public class SocialScreen extends Screen {
 			Theme.rounded(g, (width - tw) / 2, py + ph - 22, tw, 16, 2, color);
 			g.centeredText(font, msg, width / 2, py + ph - 18, Theme.TEXT);
 		}
+		com.stellarclient.gui.ClickFx.draw(g);
 	}
 
 	private void switchTab(boolean party) {

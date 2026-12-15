@@ -90,6 +90,7 @@ public class StudioScreen extends Screen {
 		int galleryW = Math.min(250, cw / 2 - 4);
 		drawGallery(g, mx, my, cx, top, galleryW, ph - 38);
 		drawPreview(g, mx, my, cx + galleryW + 10, top, cw - galleryW - 10, ph - 38);
+		com.stellarclient.gui.ClickFx.draw(g);
 	}
 
 	private void drawGallery(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {

@@ -203,6 +203,7 @@ public class HudEditorScreen extends Screen {
 			Theme.rounded(g, (width - fw) / 2, 28, fw, 16, 2, 0xE00E0E18);
 			g.text(font, flash, (width - fw) / 2 + 6, 32, Theme.TEXT, false);
 		}
+		ClickFx.draw(g);
 	}
 
 	/** A small padlock: shackle over a body. */

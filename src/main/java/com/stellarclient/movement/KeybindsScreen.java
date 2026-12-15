@@ -186,6 +186,7 @@ public class KeybindsScreen extends Screen {
 		String hint = editing != null ? "Press a key or mouse button · Esc to unbind"
 			: "Click a key to change it · right-click to reset · Hold/Toggle sets how it acts";
 		g.text(font, Ui.ellipsize(font, hint, cw), cx, py + ph - 12, Theme.TEXT_FAINT, false);
+		com.stellarclient.gui.ClickFx.draw(g);
 	}
 
 	private void drawRow(GuiGraphicsExtractor g, Entry e, KeyMapping[] mappings, int mx, int my, int cx, int cw, int y, int top, int bottom) {
