@@ -2,6 +2,9 @@ package com.stellarclient.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.hud.Theme;
+import com.stellarclient.module.Modules;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
@@ -11,14 +14,79 @@ public final class Ui {
 	public static final int TOGGLE_W = 20;
 	public static final int TOGGLE_H = 10;
 
+	private static final class Anim {
+		float value;
+		long at;
+	}
+
+	private static final Map<Object, Anim> ANIM = new HashMap<>();
+
 	private Ui() {
+	}
+
+	public static boolean animations() {
+		return Modules.SETTINGS.animations.get();
+	}
+
+	/**
+	 * A value that glides toward 0 or 1 instead of jumping: call it once per frame with the same key.
+	 * ms is roughly how long the move takes. With menu animations off it jumps straight there.
+	 */
+	public static float approach(Object key, boolean on, float ms) {
+		return approach(key, on ? 1f : 0f, ms);
+	}
+
+	/** Same as above, toward any target value (used for sliding highlights). */
+	public static float approach(Object key, float target, float ms) {
+		long now = System.nanoTime();
+		Anim a = ANIM.get(key);
+		if (a == null) {
+			a = new Anim();
+			a.value = target;
+			a.at = now;
+			ANIM.put(key, a);
+			return target;
+		}
+		float dt = Math.min(100f, (now - a.at) / 1_000_000f);
+		a.at = now;
+		if (!animations() || ms <= 0) a.value = target;
+		else {
+			// Exponential ease-out: fast at first, then settles softly.
+			a.value += (target - a.value) * (1f - (float) Math.exp(-dt / (ms / 4f)));
+			if (Math.abs(target - a.value) < 0.002f) a.value = target;
+		}
+		return a.value;
+	}
+
+	/** Ease-out cubic for 0..1. */
+	public static float ease(float t) {
+		t = Math.max(0f, Math.min(1f, t));
+		float u = 1 - t;
+		return 1 - u * u * u;
 	}
 
 	/** An on/off switch: purple track with the knob on the right when on. */
 	public static void toggle(GuiGraphicsExtractor g, int x, int y, boolean on) {
-		Theme.rounded(g, x, y, TOGGLE_W, TOGGLE_H, 2, on ? Theme.PRIMARY : 0xFF3F3F46);
-		int knobX = on ? x + TOGGLE_W - 9 : x + 1;
-		Theme.rounded(g, knobX, y + 1, 8, 8, 2, on ? Theme.TEXT : 0xFFA1A1AA);
+		toggle(g, x, y, on ? 1f : 0f);
+	}
+
+	/** An on/off switch drawn part way: t = 0 off, 1 on. The knob slides and the track fades to purple. */
+	public static void toggle(GuiGraphicsExtractor g, int x, int y, float t) {
+		Theme.rounded(g, x, y, TOGGLE_W, TOGGLE_H, 2, Theme.mix(0xFF3F3F46, Theme.PRIMARY, t));
+		int knobX = x + 1 + Math.round(t * (TOGGLE_W - 10));
+		Theme.rounded(g, knobX, y + 1, 8, 8, 2, Theme.mix(0xFFA1A1AA, Theme.TEXT, t));
+	}
+
+	/** A switch that animates on its own: key identifies it from frame to frame. */
+	public static void toggle(GuiGraphicsExtractor g, int x, int y, Object key, boolean on) {
+		toggle(g, x, y, approach(key, on, 160f));
+	}
+
+	/** A soft drop shadow around a panel: a few faint rings, darkest closest to the edge. */
+	public static void shadow(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		for (int i = 1; i <= 6; i++) {
+			Theme.rounded(g, x - i, y - i + 2, w + i * 2, h + i * 2, 3, Theme.withAlpha(0x000000, 0x16 - i * 2));
+		}
 	}
 
 	/** Cuts text to fit maxWidth, adding an ellipsis when it was too long. */
