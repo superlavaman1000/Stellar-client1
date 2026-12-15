@@ -196,6 +196,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new StellarMenuScreen(Modules.CROSSHAIR));
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-7-crosshair-settings");
+			ctx.setScreen(() -> new StellarMenuScreen(null).openGroup("info"));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-47-menu-group");
 
 			world.getServer().runCommand("gamemode survival @a");
 			world.getServer().runCommand("give @a totem_of_undying 2");

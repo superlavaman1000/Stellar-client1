@@ -9,6 +9,7 @@ import com.stellarclient.social.SocialClient;
 import com.stellarclient.social.SocialScreen;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
+import com.stellarclient.module.ModuleGroups;
 import com.stellarclient.module.Modules;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ColorSetting;
@@ -51,7 +52,12 @@ public class StellarMenuScreen extends Screen {
 		}
 	}
 
+	/** One card in the grid: a module, or a group of modules that opens to list them. */
+	private record Entry(Module module, ModuleGroups.Group group) {
+	}
+
 	private final List<Hit> hits = new ArrayList<>();
+	private ModuleGroups.Group openGroup;
 	private String section = ALL;
 	private String query = "";
 	private Module settingsFor;
@@ -73,6 +79,12 @@ public class StellarMenuScreen extends Screen {
 	public StellarMenuScreen(Module openSettingsFor) {
 		super(Component.literal("Stellar Client"));
 		this.settingsFor = openSettingsFor;
+	}
+
+	/** Opens with a group's card already open (e.g. "info"). */
+	public StellarMenuScreen openGroup(String groupId) {
+		for (ModuleGroups.Group group : ModuleGroups.GROUPS) if (group.id().equals(groupId)) openGroup = group;
+		return this;
 	}
 
 	// ---------- layout ----------
@@ -129,16 +141,23 @@ public class StellarMenuScreen extends Screen {
 
 		// Section list, scrollable when there are more sections than room.
 		listTop = py + 40;
-		listBottom = py + ph - 94;
+		listBottom = py + ph - 32;
 		g.enableScissor(px, listTop, px + SIDEBAR, listBottom);
 		int y = listTop - (int) sidebarScroll;
-		y = sidebarItem(g, mx, my, px, y, ALL, "All modules", Modules.all().size());
+		y = sidebarItem(g, mx, my, px, y, ALL, "All modules", entries(ALL, "", false).size());
 		y = sidebarItem(g, mx, my, px, y, FAVORITES, "★ Favorites", (int) Modules.all().stream().filter(m -> m.favorite).count());
 		y += 4;
-		for (Category category : Category.values()) {
-			long count = Modules.all().stream().filter(m -> m.category() == category).count();
-			if (count > 0) y = sidebarItem(g, mx, my, px, y, category.name(), category.displayName(), (int) count);
+		for (ModuleGroups.Section sec : ModuleGroups.SECTIONS) {
+			int count = entries(sec.id(), "", false).size();
+			if (count > 0) y = sidebarItem(g, mx, my, px, y, sec.id(), sec.name(), count);
 		}
+		y += 4;
+		g.fill(px + 12, y - 3, px + SIDEBAR - 12, y - 2, 0x14FFFFFF);
+		int requests = SocialClient.incoming.size() + SocialClient.partyInvites.size();
+		y = navItem(g, mx, my, px, y, SocialClient.online() ? "● Friends" : "Friends", requests > 0 ? Integer.toString(requests) : "",
+			() -> minecraft.gui.setScreen(new SocialScreen(this)));
+		y = navItem(g, mx, my, px, y, "Wardrobe", "", () -> minecraft.gui.setScreen(new WardrobeScreen(this)));
+		y = navItem(g, mx, my, px, y, "Profiles", "", () -> minecraft.gui.setScreen(new ProfilesScreen(this)));
 		g.disableScissor();
 		int listH = listBottom - listTop;
 		int contentH = y + (int) sidebarScroll - listTop;
@@ -154,33 +173,35 @@ public class StellarMenuScreen extends Screen {
 		int bx = px + 8;
 		int by = py + ph - 26;
 		int bw = SIDEBAR - 16;
-		int pyb = by - 21;
-		int wyb = pyb - 21;
-		int fyb = wyb - 21;
-		boolean friendsHover = Ui.inside(mx, my, bx, fyb, bw, 18);
-		Theme.rounded(g, bx, fyb, bw, 18, 2, friendsHover ? 0x33FFFFFF : 0x1AFFFFFF);
-		int requests = SocialClient.incoming.size() + SocialClient.partyInvites.size();
-		g.centeredText(font, requests > 0 ? "Friends (" + requests + ")" : "Friends", bx + bw / 2, fyb + 5, Theme.TEXT);
-		if (SocialClient.online()) g.fill(bx + 5, fyb + 7, bx + 9, fyb + 11, Theme.GOOD);
-		hits.add(new Hit(bx, fyb, bw, 18, () -> minecraft.gui.setScreen(new SocialScreen(this))));
-		boolean wardrobeHover = Ui.inside(mx, my, bx, wyb, bw, 18);
-		Theme.rounded(g, bx, wyb, bw, 18, 2, wardrobeHover ? 0x33FFFFFF : 0x1AFFFFFF);
-		g.centeredText(font, "Wardrobe", bx + bw / 2, wyb + 5, Theme.TEXT);
-		hits.add(new Hit(bx, wyb, bw, 18, () -> minecraft.gui.setScreen(new WardrobeScreen(this))));
-		boolean profilesHover = Ui.inside(mx, my, bx, pyb, bw, 18);
-		Theme.rounded(g, bx, pyb, bw, 18, 2, profilesHover ? 0x33FFFFFF : 0x1AFFFFFF);
-		g.centeredText(font, "Profiles", bx + bw / 2, pyb + 5, Theme.TEXT);
-		hits.add(new Hit(bx, pyb, bw, 18, () -> minecraft.gui.setScreen(new ProfilesScreen(this))));
 		boolean hover = Ui.inside(mx, my, bx, by, bw, 18);
 		Theme.rounded(g, bx, by, bw, 18, 2, hover ? Theme.PRIMARY_HOVER : Theme.PRIMARY);
 		g.centeredText(font, "Edit HUD", bx + bw / 2, by + 5, Theme.TEXT);
 		hits.add(new Hit(bx, by, bw, 18, () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))));
 	}
 
+	/** A sidebar entry that opens another screen. */
+	private int navItem(GuiGraphicsExtractor g, int mx, int my, int px, int y, String label, String badge, Runnable action) {
+		int x = px + 6;
+		int w = SIDEBAR - 12;
+		if (Ui.inside(mx, my, x, y, w, 16) && my >= listTop && my < listBottom) Theme.rounded(g, x, y, w, 16, 2, 0x12FFFFFF);
+		g.text(font, label, x + 8, y + 4, Theme.TEXT_DIM, false);
+		if (label.startsWith("●")) g.text(font, "●", x + 8, y + 4, Theme.GOOD, false);
+		if (!badge.isEmpty()) {
+			int bw = font.width(badge) + 6;
+			Theme.rounded(g, x + w - 4 - bw, y + 3, bw, 10, 2, Theme.PRIMARY);
+			g.text(font, badge, x + w - 1 - bw, y + 4, Theme.TEXT, false);
+		}
+		g.text(font, "›", x + w - 8, y + 4, badge.isEmpty() ? Theme.TEXT_FAINT : 0, false);
+		int top = Math.max(y, listTop);
+		int bottom = Math.min(y + 16, listBottom);
+		if (bottom > top) hits.add(new Hit(x, top, w, bottom - top, action));
+		return y + 18;
+	}
+
 	private int sidebarItem(GuiGraphicsExtractor g, int mx, int my, int px, int y, String id, String label, int count) {
 		int x = px + 6;
 		int w = SIDEBAR - 12;
-		boolean selected = section.equals(id) && settingsFor == null;
+		boolean selected = section.equals(id) && settingsFor == null && openGroup == null;
 		boolean hover = Ui.inside(mx, my, x, y, w, 16);
 		if (selected) {
 			Theme.rounded(g, x, y, w, 16, 2, Theme.withAlpha(Theme.PRIMARY, 0x3D));
@@ -196,31 +217,99 @@ public class StellarMenuScreen extends Screen {
 		if (bottom > top) hits.add(new Hit(x, top, w, bottom - top, () -> {
 			section = id;
 			settingsFor = null;
+			openGroup = null;
 			scroll = 0;
 		}));
 		return y + 18;
 	}
 
-	private List<Module> visibleModules() {
-		String q = query.toLowerCase(Locale.ROOT).trim();
-		List<Module> list = new ArrayList<>();
+	private static ModuleGroups.Section sectionById(String id) {
+		for (ModuleGroups.Section sec : ModuleGroups.SECTIONS) if (sec.id().equals(id)) return sec;
+		return null;
+	}
+
+	private static boolean inSection(Module m, String sectionId) {
+		if (sectionId.equals(ALL)) return true;
+		if (sectionId.equals(FAVORITES)) return m.favorite;
+		ModuleGroups.Section sec = sectionById(sectionId);
+		return sec != null && sec.categories().contains(m.category());
+	}
+
+	/**
+	 * The cards to show. Searching and favorites list modules one by one; otherwise related modules
+	 * fold into their group's card and rarely used ones wait behind "Show all".
+	 */
+	private List<Entry> entries(String sectionId, String rawQuery, boolean grid) {
+		String q = rawQuery.toLowerCase(Locale.ROOT).trim();
+		List<Entry> list = new ArrayList<>();
+		if (grid && openGroup != null) {
+			for (Module m : openGroup.members()) list.add(new Entry(m, null));
+			return list;
+		}
+		boolean flat = !q.isEmpty() || sectionId.equals(FAVORITES);
+		java.util.Set<ModuleGroups.Group> added = new java.util.HashSet<>();
 		for (Module m : Modules.all()) {
-			if (section.equals(FAVORITES) && !m.favorite) continue;
-			if (!section.equals(ALL) && !section.equals(FAVORITES) && !m.category().name().equals(section)) continue;
-			if (!q.isEmpty() && !m.name().toLowerCase(Locale.ROOT).contains(q) && !m.description().toLowerCase(Locale.ROOT).contains(q)) continue;
-			list.add(m);
+			if (!inSection(m, sectionId)) continue;
+			if (flat) {
+				if (q.isEmpty() || m.name().toLowerCase(Locale.ROOT).contains(q) || m.description().toLowerCase(Locale.ROOT).contains(q)) {
+					list.add(new Entry(m, null));
+				}
+				continue;
+			}
+			ModuleGroups.Group group = ModuleGroups.groupOf(m);
+			if (group != null) {
+				if (added.add(group)) list.add(new Entry(null, group));
+				continue;
+			}
+			if (!StellarConfig.menuShowAll && ModuleGroups.advanced(m)) continue;
+			list.add(new Entry(m, null));
 		}
 		return list;
 	}
 
+	private int hiddenCount() {
+		int n = 0;
+		for (Module m : Modules.all()) if (inSection(m, section) && ModuleGroups.advanced(m)) n++;
+		return n;
+	}
+
 	private String sectionTitle() {
+		if (openGroup != null) return openGroup.name();
 		if (section.equals(ALL)) return "All modules";
 		if (section.equals(FAVORITES)) return "Favorites";
-		return Category.valueOf(section).displayName();
+		ModuleGroups.Section sec = sectionById(section);
+		return sec == null ? "Modules" : sec.name();
 	}
 
 	private void drawGrid(GuiGraphicsExtractor g, int mx, int my, int cx, int py, int cw, int ph) {
-		g.text(font, sectionTitle(), cx, py + 14, Theme.TEXT, true);
+		int titleX = cx;
+		if (openGroup != null) {
+			boolean backHover = Ui.inside(mx, my, cx - 2, py + 11, 40, 14);
+			g.text(font, "‹ Back", cx, py + 14, backHover ? Theme.TEXT : Theme.TEXT_DIM, false);
+			hits.add(new Hit(cx - 2, py + 11, 40, 14, () -> {
+				openGroup = null;
+				scroll = 0;
+			}));
+			titleX = cx + 46;
+		}
+		g.text(font, sectionTitle(), titleX, py + 14, Theme.TEXT, true);
+
+		// "Show all" pill beside the title, when some modules are tucked away.
+		int hidden = hiddenCount();
+		if (openGroup == null && query.isEmpty() && !section.equals(FAVORITES) && hidden > 0) {
+			String label = StellarConfig.menuShowAll ? "Show fewer" : "Show all (+" + hidden + ")";
+			int lx = titleX + font.width(sectionTitle()) + 8;
+			int room = cx + cw - Math.min(140, cw / 2) - 6 - lx;
+			if (font.width(label) + 10 > room) label = StellarConfig.menuShowAll ? "Fewer" : "+" + hidden;
+			int lw = font.width(label) + 10;
+			boolean pillHover = Ui.inside(mx, my, lx, py + 11, lw, 14);
+			Theme.rounded(g, lx, py + 11, lw, 14, 2, pillHover ? 0x33FFFFFF : 0x14FFFFFF);
+			g.text(font, label, lx + 5, py + 14, pillHover ? Theme.TEXT : Theme.TEXT_DIM, false);
+			hits.add(new Hit(lx, py + 11, lw, 14, () -> {
+				StellarConfig.menuShowAll = !StellarConfig.menuShowAll;
+				scroll = 0;
+			}));
+		}
 
 		// Search box (always focused: just start typing).
 		int sw = Math.min(140, cw / 2);
@@ -241,7 +330,7 @@ public class StellarMenuScreen extends Screen {
 		int gh = py + ph - 8 - gy;
 		int cols = cw >= 330 ? 3 : 2;
 		int cardW = (cw - GAP * (cols - 1)) / cols;
-		List<Module> modules = visibleModules();
+		List<Entry> modules = entries(section, query, true);
 		int rows = (modules.size() + cols - 1) / cols;
 		maxScroll = Math.max(0, rows * (CARD_H + GAP) - GAP - gh);
 		scroll = Math.max(0, Math.min(maxScroll, scroll));
@@ -257,7 +346,9 @@ public class StellarMenuScreen extends Screen {
 			int x = cx + (i % cols) * (cardW + GAP);
 			int y = gy + (i / cols) * (CARD_H + GAP) - (int) scroll;
 			if (y + CARD_H < gy || y > gy + gh) continue;
-			drawCard(g, mx, my, modules.get(i), x, y, cardW, gy, gh);
+			Entry e = modules.get(i);
+			if (e.group() != null) drawGroupCard(g, mx, my, e.group(), x, y, cardW, gy, gh);
+			else drawCard(g, mx, my, e.module(), x, y, cardW, gy, gh);
 		}
 		g.disableScissor();
 
@@ -310,6 +401,29 @@ public class StellarMenuScreen extends Screen {
 		hits.add(new Hit(starX - 2, starY - 2, 13, 13, () -> m.favorite = !m.favorite));
 		hits.add(new Hit(gearX - 3, ty - 3, 15, 15, () -> {
 			settingsFor = m;
+			scroll = 0;
+		}));
+	}
+
+	/** A card standing for several modules: shows how many are on, and opens to list them. */
+	private void drawGroupCard(GuiGraphicsExtractor g, int mx, int my, ModuleGroups.Group group, int x, int y, int w, int clipTop, int clipH) {
+		boolean visibleArea = my >= clipTop && my < clipTop + clipH;
+		boolean hover = visibleArea && Ui.inside(mx, my, x, y, w, CARD_H);
+		// A second card edge peeking out behind, so it reads as a stack.
+		Theme.rounded(g, x + 3, y + 2, w - 3, CARD_H - 2, 2, 0x90161624);
+		Theme.rounded(g, x, y, w - 3, CARD_H - 2, 2, hover ? 0xF0202034 : 0xE0161624);
+		long on = group.enabledCount();
+		int total = group.members().size();
+		if (on > 0) g.fill(x, y + 4, x + 1, y + CARD_H - 6, Theme.LAVENDER);
+		g.text(font, Ui.ellipsize(font, group.name(), w - 30), x + 8, y + 7, Theme.TEXT, false);
+		g.text(font, Ui.ellipsize(font, group.description(), w - 17), x + 8, y + 19, Theme.TEXT_FAINT, false);
+		int ty = y + CARD_H - 15;
+		g.text(font, "Open ›", x + 8, ty + 1, Theme.LAVENDER, false);
+		String count = on + " of " + total + " on";
+		g.text(font, count, x + w - 9 - font.width(count), ty + 1, on > 0 ? Theme.TEXT_DIM : Theme.TEXT_FAINT, false);
+		if (!visibleArea) return;
+		hits.add(new Hit(Math.max(x, 0), Math.max(y, clipTop), w, Math.min(y + CARD_H, clipTop + clipH) - Math.max(y, clipTop), () -> {
+			openGroup = group;
 			scroll = 0;
 		}));
 	}
@@ -519,6 +633,11 @@ public class StellarMenuScreen extends Screen {
 		}
 		if (event.isEscape() && settingsFor != null) {
 			settingsFor = null;
+			return true;
+		}
+		if (event.isEscape() && openGroup != null) {
+			openGroup = null;
+			scroll = 0;
 			return true;
 		}
 		if (event.key() == InputConstants.KEY_BACKSPACE && settingsFor == null && !query.isEmpty()) {

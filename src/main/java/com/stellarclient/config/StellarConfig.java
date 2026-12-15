@@ -28,6 +28,8 @@ public final class StellarConfig {
 	public static boolean editorGrid = true;
 	/** Each GUI size keeps its own HUD layout (see HudLayouts). */
 	public static boolean perResolutionLayouts;
+	/** The menu lists rarely used modules too. */
+	public static boolean menuShowAll;
 
 	private StellarConfig() {
 	}
@@ -46,6 +48,7 @@ public final class StellarConfig {
 				JsonObject editor = root.getAsJsonObject("editor");
 				if (editor.has("grid")) editorGrid = editor.get("grid").getAsBoolean();
 				if (editor.has("per_resolution")) perResolutionLayouts = editor.get("per_resolution").getAsBoolean();
+				if (editor.has("menu_show_all")) menuShowAll = editor.get("menu_show_all").getAsBoolean();
 			}
 		} catch (Exception e) {
 			StellarClient.LOGGER.error("Could not read {}, using defaults", FILE, e);
@@ -115,6 +118,7 @@ public final class StellarConfig {
 		JsonObject editor = new JsonObject();
 		editor.addProperty("grid", editorGrid);
 		editor.addProperty("per_resolution", perResolutionLayouts);
+		editor.addProperty("menu_show_all", menuShowAll);
 
 		JsonObject root = new JsonObject();
 		root.addProperty("version", 2);
