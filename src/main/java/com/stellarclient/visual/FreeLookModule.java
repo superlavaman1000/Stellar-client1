@@ -30,7 +30,14 @@ public class FreeLookModule extends Module {
 	private float yaw, pitch;
 
 	public FreeLookModule() {
-		super("freelook", "Freelook", "Hold Left Alt to look around without turning.", Category.VISUALS, true);
+		super("freelook", "Freelook", "Look around without turning.", Category.VISUALS, true);
+	}
+
+	@Override
+	public String description() {
+		String k = boundKey(key);
+		if (k == null) return "No freelook key set (Controls). Looks around without turning.";
+		return (keyMode.is("Toggle") ? "Press " : "Hold ") + k + " to look around without turning.";
 	}
 
 	public boolean active() {

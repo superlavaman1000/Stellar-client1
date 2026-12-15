@@ -43,7 +43,14 @@ public class ZoomModule extends Module {
 	private double zoom = 1;
 
 	public ZoomModule() {
-		super("zoom", "Zoom", "Hold C to zoom smoothly; scroll while zooming to zoom further.", Category.VISUALS, true);
+		super("zoom", "Zoom", "Zoom in smoothly; scroll while zooming to zoom further.", Category.VISUALS, true);
+	}
+
+	@Override
+	public String description() {
+		String k = boundKey(key);
+		if (k == null) return "No zoom key set (Controls). Zooms in smoothly; scroll while zooming to zoom further.";
+		return (keyMode.is("Toggle") ? "Press " : "Hold ") + k + " to zoom smoothly; scroll while zooming to zoom further.";
 	}
 
 	/** Whether the zoom key is held (or toggled on) right now. */

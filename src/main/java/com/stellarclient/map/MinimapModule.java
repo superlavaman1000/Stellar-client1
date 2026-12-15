@@ -44,8 +44,14 @@ public class MinimapModule extends HudModule {
 	private int textureSize;
 
 	public MinimapModule() {
-		super("minimap", "Minimap", "A map in the corner with players, mobs and waypoints. M opens the world map.",
+		super("minimap", "Minimap", "A map in the corner with players, mobs and waypoints.",
 			Category.WORLD, true, 4, 4, true, false);
+	}
+
+	@Override
+	public String description() {
+		String k = boundKey(StellarClient.OPEN_MAP);
+		return super.description() + (k == null ? " The world map key is unbound (Controls)." : " " + k + " opens the world map.");
 	}
 
 	public static boolean recordAlways() {

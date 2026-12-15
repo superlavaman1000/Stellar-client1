@@ -375,6 +375,23 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("stellar-54-hunger-overlay");
 			world.getServer().runCommand("item replace entity @a weapon.offhand with air");
 
+			// Descriptions name the key actually bound in Controls, never a guessed default.
+			String keyDesc = ctx.computeOnClient(mc -> {
+				Modules.ZOOM.key.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_V));
+				net.minecraft.client.KeyMapping.resetMapping();
+				String rebound = Modules.ZOOM.description();
+				Modules.ZOOM.key.setKey(InputConstants.UNKNOWN);
+				net.minecraft.client.KeyMapping.resetMapping();
+				String unbound = Modules.ZOOM.description();
+				Modules.ZOOM.key.setKey(Modules.ZOOM.key.getDefaultKey());
+				net.minecraft.client.KeyMapping.resetMapping();
+				return rebound + "|" + unbound + "|" + Modules.FREELOOK.description() + "|" + Modules.byId("minimap").description();
+			});
+			System.out.println("[stellar-test] key descriptions: " + keyDesc);
+			if (!keyDesc.startsWith("Hold V ") || !keyDesc.contains("No zoom key set") || keyDesc.contains("Hold C")) {
+				throw new AssertionError("Zoom description does not follow its keybind: " + keyDesc);
+			}
+
 			// Freelook: holding Left Alt turns the camera, not the player, then puts the view back.
 			float yawBefore = ctx.computeOnClient(mc -> mc.player.getYRot());
 			ctx.getInput().holdKey(InputConstants.KEY_LALT);

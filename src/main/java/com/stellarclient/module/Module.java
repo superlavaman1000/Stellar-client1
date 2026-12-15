@@ -4,6 +4,7 @@ import com.stellarclient.setting.Setting;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -48,6 +49,12 @@ public abstract class Module {
 
 	public String description() {
 		return description;
+	}
+
+	/** The key a player has bound to this mapping in Controls, or null when it is unbound. */
+	protected static String boundKey(KeyMapping key) {
+		if (key == null || key.isUnbound()) return null;
+		return key.getTranslatedKeyMessage().getString();
 	}
 
 	public Category category() {
