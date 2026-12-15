@@ -1,0 +1,5 @@
+-d
+/tmp/jc
+-sourcepath
+.
+com/stellarclient/gui/WardrobeScreen.java

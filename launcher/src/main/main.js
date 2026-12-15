@@ -14,6 +14,10 @@ const diagnostics = require('./diagnostics');
 const social = require('./social');
 const updater = require('./updater');
 
+// Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
+app.setName('Stellar Launcher');
+if (process.platform === 'win32') app.setAppUserModelId('net.stellarclient.launcher');
+
 let win = null;
 let tray = null;
 
@@ -110,6 +114,28 @@ ipcMain.handle('instances:remove', (_e, id) => {
 ipcMain.handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(id)));
 
 ipcMain.handle('auth:status', () => auth.status());
+// Minecraft's default Steve skin, read from a downloaded game jar, for players without a skin of their own.
+ipcMain.handle('skin:default', () => {
+  const fs = require('fs');
+  const AdmZip = require('adm-zip');
+  let dirs = [];
+  try {
+    dirs = fs.readdirSync(paths.versions());
+  } catch {
+    return null;
+  }
+  for (const id of dirs.sort().reverse()) {
+    const jar = path.join(paths.versions(), id, `${id}.jar`);
+    if (!fs.existsSync(jar)) continue;
+    try {
+      const entry = new AdmZip(jar).getEntry('assets/minecraft/textures/entity/player/wide/steve.png');
+      if (entry) return `data:image/png;base64,${entry.getData().toString('base64')}`;
+    } catch {
+      // unreadable jar: try the next version
+    }
+  }
+  return null;
+});
 // Social signs in as the active account, so it reconnects whenever that changes.
 const withSocialRestart = (fn) => async (...args) => {
   const result = await fn(...args);
@@ -141,6 +167,7 @@ ipcMain.handle('stellar:instance', () => stellar.getOrCreate());
 ipcMain.handle('modrinth:search', (_e, opts) => modrinth.search(opts));
 ipcMain.handle('mods:list', (_e, id) => modrinth.listMods(id));
 ipcMain.handle('mods:install', (_e, id, projectId) => modrinth.installMod(id, projectId));
+ipcMain.handle('packs:install', (_e, id, projectId, kind) => modrinth.installPack(id, projectId, kind));
 ipcMain.handle('mods:remove', (_e, id, projectId) => modrinth.removeMod(id, projectId));
 ipcMain.handle('mods:setEnabled', (_e, id, filename, enabled) => modrinth.setModEnabled(id, filename, enabled));
 ipcMain.handle('mods:checkUpdates', (_e, id) => modrinth.checkUpdates(id));

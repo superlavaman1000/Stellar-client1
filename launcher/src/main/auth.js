@@ -2,7 +2,7 @@
 //
 // Microsoft OAuth (in a sign-in window) -> Xbox Live -> XSTS -> Minecraft services -> profile.
 // Tokens are stored encrypted with the operating system's key store (Electron safeStorage).
-const { BrowserWindow, safeStorage } = require('electron');
+const { app, BrowserWindow, safeStorage } = require('electron');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +27,18 @@ const legacyFile = () => path.join(paths.root(), 'account.dat');
 
 function isConfigured() {
   return Boolean(clientId);
+}
+
+/**
+ * Developer mode: the launcher is running from source (npm start), not installed. Only then may it play
+ * without a Microsoft account, for testing. Installed launchers always need a signed-in account.
+ */
+function devMode() {
+  return !app.isPackaged || process.env.STELLAR_DEV === '1';
+}
+
+function hasAccount() {
+  return Boolean(activeAccount(readStore()));
 }
 
 // ---------- storage ----------
@@ -81,7 +93,7 @@ function saveAccount(account, makeActive) {
 }
 
 function publicAccount(account) {
-  return account ? { id: account.id, name: account.name, skin: account.skin || null } : null;
+  return account ? { id: account.id, name: account.name, skin: account.skin || null, slim: Boolean(account.slim) } : null;
 }
 
 // ---------- HTTP ----------
@@ -133,6 +145,7 @@ function requestAuthCode(parent, verifier) {
       parent,
       modal: Boolean(parent),
       title: 'Sign in with Microsoft',
+      icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
       backgroundColor: '#ffffff',
       autoHideMenuBar: true,
       webPreferences: { partition: 'msa-login', sandbox: true, contextIsolation: true, nodeIntegration: false },
@@ -210,6 +223,7 @@ async function minecraftLogin(msAccessToken) {
     mcToken: mc.body.access_token,
     mcExpires: Date.now() + (mc.body.expires_in || 86400) * 1000,
     skin: ((profile.skins || []).find((k) => k.state === 'ACTIVE') || {}).url || null,
+    slim: ((profile.skins || []).find((k) => k.state === 'ACTIVE') || {}).variant === 'SLIM',
   };
 }
 
@@ -249,10 +263,11 @@ function switchAccount(id) {
 }
 
 function status() {
-  if (!isConfigured()) return { configured: false, account: null, accounts: [] };
+  if (!isConfigured()) return { configured: false, dev: devMode(), account: null, accounts: [] };
   const store = readStore();
   return {
     configured: true,
+    dev: devMode(),
     account: publicAccount(activeAccount(store)),
     accounts: store.accounts.map(publicAccount),
   };
@@ -276,4 +291,4 @@ async function getLaunchAccount() {
   return refreshed;
 }
 
-module.exports = { isConfigured, status, login, logout, switchAccount, getLaunchAccount };
+module.exports = { isConfigured, devMode, hasAccount, status, login, logout, switchAccount, getLaunchAccount };

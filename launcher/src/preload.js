@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('stellar', {
     login: () => ipcRenderer.invoke('auth:login'),
     logout: (id) => ipcRenderer.invoke('auth:logout', id),
     switch: (id) => ipcRenderer.invoke('auth:switch', id),
+    defaultSkin: () => ipcRenderer.invoke('skin:default'),
   },
   stellar: {
     instance: () => ipcRenderer.invoke('stellar:instance'),
@@ -55,6 +56,7 @@ contextBridge.exposeInMainWorld('stellar', {
   mods: {
     list: (id) => ipcRenderer.invoke('mods:list', id),
     install: (id, projectId) => ipcRenderer.invoke('mods:install', id, projectId),
+    installPack: (id, projectId, kind) => ipcRenderer.invoke('packs:install', id, projectId, kind),
     remove: (id, projectId) => ipcRenderer.invoke('mods:remove', id, projectId),
     setEnabled: (id, filename, enabled) => ipcRenderer.invoke('mods:setEnabled', id, filename, enabled),
     checkUpdates: (id) => ipcRenderer.invoke('mods:checkUpdates', id),

@@ -180,8 +180,6 @@
 
 /* ---------- Home hero with the 3D logo ---------- */
 
-.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; }
-@media (max-width: 1100px) { .home-grid { grid-template-columns: 1fr; } .home-side { display: none !important; } }
 
 .hero {
   min-height: 380px;
@@ -263,24 +261,6 @@
 }
 .btn-tall { height: 62px; border-radius: 16px; padding: 0 20px; background: rgba(10, 10, 22, 0.7); }
 .btn-tall svg { width: 18px; height: 18px; }
-
-/* Home side: friends + party */
-.home-side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; }
-.side-card { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
-.side-card h2 { margin: 0 0 6px; font-size: 16px; display: flex; justify-content: space-between; align-items: baseline; }
-.side-card h2 .online { color: #86efac; font-size: 12px; font-family: var(--font); font-weight: 600; }
-.party-card { padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(34, 211, 238, 0.08)); border: 1px solid rgba(139, 92, 246, 0.32); }
-.party-card .label { font-family: var(--pixel); font-size: 10px; color: #c4b5fd; letter-spacing: 1px; }
-.party-card .text { font-size: 13px; margin-top: 4px; }
-.side-friend { display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-radius: 12px; transition: background 0.15s, transform 0.16s var(--spring); }
-.side-friend:hover { background: rgba(255, 255, 255, 0.04); transform: translateX(2px); }
-.side-friend.off { opacity: 0.5; }
-.side-empty { font-size: 13px; color: var(--text-faint); line-height: 1.5; padding: 4px 2px; }
-.stat-card { padding: 14px 16px; }
-.stat-card .kicker { font-family: var(--pixel); font-size: 10px; letter-spacing: 1px; color: #a5b4fc; }
-.stat-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); }
-.stat-row:first-of-type { border-top: 0; }
-.stat-row b { color: #fff; font-weight: 600; }
 
 /* section heads get a tiny pixel kicker */
 .section h2, .section-head h2 { display: flex; align-items: center; gap: 10px; }
@@ -548,3 +528,14 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(0.95); }
 
 .no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; }
 .no-motion .card, .no-motion .btn-play { transform: none !important; }
+
+/* Account chip sits after the bell; the title bar's own padding clears the window buttons. */
+.titlebar-account { margin-left: 0; margin-right: 0; }
+.account-chip { height: 38px; border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.35); background: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(34, 211, 238, 0.08)); transition: border-color 0.2s, box-shadow 0.2s, transform 0.16s var(--spring); position: relative; overflow: hidden; }
+.account-chip:hover, .account-chip[aria-expanded="true"] { border-color: rgba(139, 92, 246, 0.7); box-shadow: 0 0 20px rgba(139, 92, 246, 0.35); transform: translateY(-1px); }
+.account-menu { animation: pop 0.28s var(--spring); transform-origin: top right; }
+
+/* The small voxel logo floating in the home scene's sky. */
+.scene-logo { position: absolute; left: 26px; top: 18px; z-index: 2; }
+.home-hero .btn-play { height: 56px; font-size: 20px; }
+.home-scene:has(.home-logo) .scene-logo { display: none; }

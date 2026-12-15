@@ -18,9 +18,9 @@ An Electron app in the style of the Modrinth App:
 
 - **Play Stellar Client:** one button sets up Minecraft 26.3 + Fabric + Fabric API + the Stellar mod + Sodium and Lithium, then launches.
 - **Library:** any number of instances (profiles), each with its own Minecraft version (any release or snapshot), vanilla or Fabric, and its own mods, worlds and settings.
-- **Browse:** search Modrinth for mods (installed with their required dependencies) and modpacks (each becomes a new instance).
+- **Browse:** search Modrinth for mods (installed with their required dependencies), modpacks (each becomes a new instance), resource packs and shaders (Iris is added automatically with the first shader pack).
 - **Downloads everything itself:** Minecraft, libraries, assets and the right Java version from Mojang. Players don't need Java installed.
-- **Accounts:** Microsoft sign-in with several accounts and quick switching (offline test mode until the Azure app is set up).
+- **Accounts:** Microsoft sign-in with several accounts and quick switching. Playing needs a signed-in account; only developer mode (running from source with `npm start`) can continue offline.
 - **Mod management:** turn mods on and off, check Modrinth for updates and update all at once.
 - **Stellar Diagnostics:** when the game crashes it reads the crash report and log, explains what went wrong in plain words and offers a one-click fix.
 - **Friends:** your Stellar friends list, requests, direct messages and party, shared with the game.
@@ -52,9 +52,9 @@ Launcher data lives in `%APPDATA%\Stellar Launcher` (instances, downloads, setti
 
 The Stellar profile copies the mod from `build/libs/`, so run `gradlew build` first. Later the launcher will download it from this repo's releases.
 
-### Microsoft sign-in (to do)
+### Microsoft sign-in
 
-Playing online needs a Microsoft account sign-in. That requires an Azure app registration plus Mojang's approval for Minecraft API access, which has to be requested by the project owner.
+Sign-in uses the "Stellar Client" app registration in Microsoft Entra (client ID in `launcher/src/main/auth-config.js`, public, not a secret). Minecraft accepts its tokens once Mojang approves the app (requested at aka.ms/mce-reviewappid); until then Microsoft sign-in works but the Minecraft step is refused.
 
 ## Stellar mod
 
@@ -120,7 +120,7 @@ Open **Wardrobe** from the Stellar menu to try on cosmetics on a live, spinnable
 
 | Slot | Cosmetics |
 |---|---|
-| Capes | Stellar Cape, Astral Cape (animated galaxy), Supernova Cape |
+| Capes | Stellar Cape, Astral Cape (animated galaxy), Supernova Cape, and 21 picture capes (Koi, Fuji, Abyss, Polar Sky, Holiday Kitten...) |
 | Head | Eclipse Halo, Solar Crown, Founder's Crown, Lunar Eclipse |
 | Back | Nebula Wings (flap as you move), Event Horizon (rotating black hole) |
 | Around you | Orbit (planets circling you) |
@@ -158,3 +158,10 @@ src/main/java/com/stellarclient/
 | Secondary | Electric blue `#38BDF8` |
 | Background | Midnight black `#09090F` |
 | Accent | Pure white `#FFFFFF` |
+
+### Making a picture cape
+
+1. Turn any picture into a cape face (160 x 256, cropped to the cape's 5:8 shape):
+   `java tools/capes/CapeFace.java my-art.png src/main/resources/assets/stellar/textures/cosmetics/capes/my_cape.png`
+   (add `x y w h` to crop a rectangle first). The source pictures for the current capes are in `art/capes/`.
+2. Add a line to `Cosmetic.java`: `MY_CAPE("My Cape", Slot.CAPE, Rarity.EPIC, "What it shows.", "my_cape"),`

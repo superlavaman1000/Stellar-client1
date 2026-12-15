@@ -51,7 +51,7 @@ function create({ name, mcVersion, loader }) {
   return instance;
 }
 
-const EDITABLE = ['name', 'lastPlayed', 'loaderVersion', 'mods', 'modpack', 'stellar'];
+const EDITABLE = ['name', 'lastPlayed', 'loaderVersion', 'mods', 'packs', 'modpack', 'stellar'];
 
 function update(id, patch) {
   const instance = get(id);

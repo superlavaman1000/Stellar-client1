@@ -172,9 +172,15 @@ public class WardrobeScreen extends Screen {
 			Theme.rounded(g, kx, ky, cardW, cardH, 2, on ? Theme.withAlpha(rarity, 0x26) : hover ? 0xF0202034 : 0xE0161624);
 			g.fillGradient(kx, ky, kx + 2, ky + cardH, rarity, Theme.withAlpha(rarity, 0x40));
 			if (on) g.outline(kx, ky, cardW, cardH, Theme.withAlpha(rarity, 0xB0));
-			g.text(font, Ui.ellipsize(font, c.displayName, cardW - 70), kx + 9, ky + 6, Theme.TEXT, false);
-			g.text(font, c.rarity.displayName, kx + 9, ky + 17, rarity, false);
-			g.text(font, Ui.ellipsize(font, c.description, cardW - 16), kx + 9, ky + 31, Theme.TEXT_FAINT, false);
+			// Picture capes show their art on the card.
+			int tx = kx + 9;
+			if (c.art != null) {
+				g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, c.artTexture(), kx + 7, ky + 4, 0, 0, 24, 38, 160, 256, 160, 256);
+				tx = kx + 37;
+			}
+			g.text(font, Ui.ellipsize(font, c.displayName, cardW - 70 - (tx - kx - 9)), tx, ky + 6, Theme.TEXT, false);
+			g.text(font, c.rarity.displayName, tx, ky + 17, rarity, false);
+			g.text(font, Ui.ellipsize(font, c.description, cardW - 16 - (tx - kx - 9)), tx, ky + 31, Theme.TEXT_FAINT, false);
 			String action = on ? "Equipped" : hover ? "Equip" : "";
 			if (!action.isEmpty()) {
 				int aw = font.width(action) + 10;
