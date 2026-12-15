@@ -59,8 +59,8 @@ function send(channel, data) {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1180,
-    height: 740,
+    width: 1280,
+    height: 780,
     minWidth: 960,
     minHeight: 600,
     backgroundColor: '#07070D',

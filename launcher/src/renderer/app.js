@@ -161,7 +161,6 @@ const NAV = [
   ['library', 'Library'],
   ['browse', 'Browse'],
   ['friends', 'Friends'],
-  ['settings', 'Settings'],
 ];
 
 function go(view, instanceId = null) {
@@ -187,15 +186,35 @@ function renderUpdate() {
   }
 }
 
+function navButton(id, label, current) {
+  return `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''} aria-label="${label}">${ICONS[id]}<span>${label}</span>${id === 'friends' ? socialBadge() : ''}</button>`;
+}
+
 function renderNav() {
   renderUpdate();
   const current = state.view === 'instance' ? 'library' : state.view;
-  document.getElementById('nav').innerHTML = NAV.map(
-    ([id, label]) =>
-      `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''}>${ICONS[id]}<span>${label}</span>${id === 'friends' ? socialBadge() : ''}</button>`
-  ).join('');
+  const nav = document.getElementById('nav');
+  nav.innerHTML = `<span class="nav-ind" aria-hidden="true"></span>${NAV.map(([id, label]) => navButton(id, label, current)).join('')}`;
+  document.getElementById('nav-foot').innerHTML = navButton('settings', 'Settings', current);
+  // The highlight pill slides from the last page's button to this one.
+  const ind = nav.querySelector('.nav-ind');
+  const active = nav.querySelector('[aria-current="page"]');
+  if (active) {
+    ind.style.transition = 'none';
+    ind.style.transform = `translateY(${navInd.y ?? active.offsetTop}px)`;
+    void ind.offsetWidth;
+    ind.style.transition = '';
+    ind.style.transform = `translateY(${active.offsetTop}px)`;
+    ind.style.opacity = '1';
+    navInd.y = active.offsetTop;
+  } else {
+    ind.style.opacity = '0';
+    navInd.y = null;
+  }
   renderAccountChip();
+  renderSocialPane();
 }
+const navInd = { y: null };
 
 // ---------- account (top right) ----------
 
@@ -260,71 +279,51 @@ const NEWS = [
   { tag: 'Practice', title: 'Combat Hub is built in', text: '31 kits, four arenas and a sparring bot. Press Practice to fight.', icon: 'swords', action: 'news-practice' },
 ];
 
-/** Blocky hills for the home scene: a polygon stepping every 16 px, the same every time. */
-function hills(seed, base, rough, color) {
-  let h = seed;
-  const rnd = () => ((h = (h * 9301 + 49297) % 233280) / 233280);
-  let pts = '0,300';
-  let y = base;
-  for (let x = 0; x <= 640; x += 16) {
-    y = Math.max(base - rough, Math.min(base + rough, y + Math.round((rnd() - 0.5) * 2) * 8));
-    pts += ` ${x},${y} ${x + 16},${y}`;
-  }
-  return `<polygon points="${pts} 656,300" fill="${color}"/>`;
-}
-
-const SCENE = (() => {
-  let h = 11;
-  const rnd = () => ((h = (h * 9301 + 49297) % 233280) / 233280);
-  let stars = '';
-  for (let i = 0; i < 60; i++) {
-    const s = rnd() < 0.15 ? 3 : 2;
-    stars += `<rect x="${Math.round(rnd() * 640)}" y="${Math.round(rnd() * 170)}" width="${s}" height="${s}" fill="#fff" opacity="${(0.3 + rnd() * 0.6).toFixed(2)}"/>`;
-  }
-  return `<svg class="scene-art" viewBox="0 0 640 300" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">
-    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0a22"/><stop offset="0.6" stop-color="#2a1660"/><stop offset="1" stop-color="#6d3bd8"/></linearGradient></defs>
-    <rect width="640" height="300" fill="url(#sky)"/>
-    ${stars}
-    <g shape-rendering="geometricPrecision"><circle cx="520" cy="70" r="34" fill="#c4b5fd"/><circle cx="508" cy="60" r="34" fill="#2a1660" opacity="0.35"/><ellipse cx="520" cy="72" rx="58" ry="11" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.85" transform="rotate(-14 520 72)"/></g>
-    ${hills(3, 190, 26, '#3a2585')}
-    ${hills(7, 222, 18, '#24175c')}
-    ${hills(5, 252, 8, '#160f3a')}
-    <rect y="262" width="640" height="2" fill="#5b3fc4" opacity="0.7"/>
-  </svg>`;
-})();
-
-function recentRow(inst) {
+function recentCard(inst) {
   const status = statusOf(inst.id);
   const action =
     status === 'running'
-      ? `<button class="btn btn-sm btn-stop" data-kill="${esc(inst.id)}">${ICONS.stop} Stop</button>`
-      : `<button class="btn btn-sm btn-primary" data-play="${esc(inst.id)}" ${status === 'installing' ? 'disabled' : ''}>${ICONS.play} ${status === 'installing' ? 'Installing…' : 'Play'}</button>`;
+      ? `<button class="play-fab stop" data-kill="${esc(inst.id)}" aria-label="Stop ${esc(inst.name)}">${ICONS.stop}</button>`
+      : `<button class="play-fab" data-play="${esc(inst.id)}" aria-label="Play ${esc(inst.name)}" ${status === 'installing' ? 'disabled' : ''}>${ICONS.play}</button>`;
   return `
-    <div class="recent-row panel" role="button" tabindex="0" data-open="${esc(inst.id)}">
-      ${tileHtml(inst)}
-      <div class="grow">
+    <div class="recent-card" role="button" tabindex="0" data-open="${esc(inst.id)}">
+      <div class="recent-art" style="${artStyle(inst)}">${tileHtml(inst)}</div>
+      <div class="recent-body">
         <div class="card-name">${esc(inst.name)}</div>
-        <div class="card-meta">${esc(loaderLabel(inst))} · ${esc(timeAgo(inst.lastPlayed))}</div>
+        <div class="card-meta">${status === 'running' ? '<span class="live-dot"></span>Running' : status === 'installing' ? 'Installing…' : esc(timeAgo(inst.lastPlayed))}</div>
       </div>
       ${action}
-      <button class="icon-btn" data-open="${esc(inst.id)}" aria-label="Settings for ${esc(inst.name)}">${ICONS.settings}</button>
     </div>`;
 }
 
-function newsCard(n) {
+/** A soft colour wash behind an instance tile, picked from its name so it stays the same. */
+function artStyle(inst) {
+  if (inst.stellar) return 'background: radial-gradient(120% 140% at 0% 0%, rgba(139,92,246,0.55), transparent 60%), radial-gradient(120% 140% at 100% 100%, rgba(34,211,238,0.35), transparent 60%), #12101f';
+  let hash = 0;
+  for (const ch of inst.name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const hue = 190 + (hash % 110);
+  return `background: radial-gradient(120% 140% at 0% 0%, hsl(${hue} 70% 45% / 0.5), transparent 60%), radial-gradient(120% 140% at 100% 100%, hsl(${hue + 40} 70% 50% / 0.3), transparent 60%), #11111b`;
+}
+
+const NEWS_ART = {
+  browse: 'radial-gradient(80% 120% at 85% 10%, rgba(34,211,238,0.55), transparent 60%), radial-gradient(90% 120% at 10% 100%, rgba(59,130,246,0.45), transparent 60%), #0d1222',
+  settings: 'radial-gradient(80% 120% at 85% 10%, rgba(167,139,250,0.55), transparent 60%), radial-gradient(90% 120% at 10% 100%, rgba(99,102,241,0.4), transparent 60%), #120f22',
+  swords: 'radial-gradient(80% 120% at 85% 10%, rgba(244,114,182,0.45), transparent 60%), radial-gradient(90% 120% at 10% 100%, rgba(139,92,246,0.45), transparent 60%), #160e20',
+};
+
+function newsCard(n, i) {
   const art = n.art
-    ? `<img class="news-art" src="${n.art}" alt="">`
-    : `<div class="news-art news-icon">${ICONS[n.icon] || ''}</div>`;
+    ? `<img src="${n.art}" alt="">`
+    : `<div class="news-glyph">${ICONS[n.icon] || ''}</div>`;
   const attrs = n.action ? `role="button" tabindex="0" data-action="${n.action}"` : '';
   return `
-    <div class="news-card panel ${n.action ? 'is-link' : ''}" ${attrs}>
-      ${art}
-      <div class="grow">
-        <span class="news-tag">${esc(n.tag)}</span>
+    <article class="news-card ${n.action ? 'is-link' : ''}" ${attrs} style="--i:${i}">
+      <div class="news-art" style="${n.art ? '' : `background:${NEWS_ART[n.icon] || NEWS_ART.settings}`}">${art}<span class="news-tag">${esc(n.tag)}</span></div>
+      <div class="news-body">
         <div class="news-title">${esc(n.title)}</div>
         <div class="news-text">${esc(n.text)}</div>
       </div>
-    </div>`;
+    </article>`;
 }
 
 // ---------- sign-in gate ----------
@@ -372,12 +371,6 @@ function renderGate() {
       <div class="gate-hint">Only shows when the launcher runs from source. Installed launchers always need Microsoft.</div>` : ''}
     </div>`;
   gate.querySelector('.gate-logo-3d').append(heroLogo());
-}
-
-let sceneLogoEl = null;
-function sceneLogo() {
-  if (!sceneLogoEl) sceneLogoEl = Fx.voxelLogo(12, { ring: false });
-  return sceneLogoEl;
 }
 
 // One shared 3D logo element, moved between screens so its animation never restarts on re-render.
@@ -511,63 +504,106 @@ function instanceCard(inst) {
     </div>`;
 }
 
+// ---------- launch target (the instance the big Launch button starts) ----------
+
+function launchTarget() {
+  let id = null;
+  try {
+    id = localStorage.getItem('stellar.launchTarget');
+  } catch {
+    // storage unavailable
+  }
+  return state.instances.find((i) => i.id === id) || state.instances.find((i) => i.stellar) || null;
+}
+
+function setLaunchTarget(id) {
+  try {
+    localStorage.setItem('stellar.launchTarget', id);
+  } catch {
+    // storage unavailable
+  }
+  state.pickerOpen = false;
+  render();
+}
+
+function launchPicker(target) {
+  const label = target ? target.name : 'Stellar Client';
+  const meta = target ? loaderLabel(target) : 'Fabric · 26.3';
+  const menu = state.pickerOpen
+    ? `<div class="picker-menu" role="menu">
+        <div class="menu-head">Launch</div>
+        ${state.instances
+          .map((i) => `<button class="menu-row" role="menuitemradio" aria-checked="${target && i.id === target.id}" data-launch-target="${esc(i.id)}">${tileHtml(i)}<span class="grow"><span class="menu-title">${esc(i.name)}</span><span class="menu-sub">${esc(loaderLabel(i))}</span></span>${target && i.id === target.id ? ICONS.check : ''}</button>`)
+          .join('')}
+        <div class="menu-sep"></div>
+        <button class="menu-row" role="menuitem" data-action="new"><span class="menu-plus">${ICONS.plus}</span><span class="grow">New instance</span></button>
+      </div>`
+    : '';
+  return `<div class="picker-wrap">
+      <button class="version-pick" data-action="picker" aria-haspopup="menu" aria-expanded="${!!state.pickerOpen}">
+        <span class="vp-text"><span class="vp-name">${esc(label)}</span><span class="vp-meta">${esc(meta)}</span></span>${CHEVRON}
+      </button>${menu}
+    </div>`;
+}
+
 function viewHome() {
-  const recent = state.instances.slice().sort((x, y) => (y.lastPlayed || 0) - (x.lastPlayed || 0)).slice(0, 5);
-  const stellarInst = state.instances.find((i) => i.stellar);
-  const status = stellarInst ? statusOf(stellarInst.id) : 'idle';
-  const p = stellarInst && state.progress[stellarInst.id];
+  const recent = state.instances.slice().sort((x, y) => (y.lastPlayed || 0) - (x.lastPlayed || 0)).slice(0, 4);
+  const target = launchTarget();
+  const status = target ? statusOf(target.id) : 'idle';
+  const p = target && state.progress[target.id];
   let button;
   if (status === 'running') {
-    button = `<button class="btn-play stop" data-kill="${esc(stellarInst.id)}">${ICONS.stop} STOP</button>`;
+    button = `<button class="btn-play stop" data-kill="${esc(target.id)}">${ICONS.stop}<span>Stop</span></button>`;
   } else if (status === 'installing') {
     const pct = p && p.total ? Math.round((p.done / p.total) * 100) : 0;
-    button = `<button class="btn-play" disabled><span class="spinner"></span>${esc((p?.stage || 'Preparing').toUpperCase())}<span class="play-fill" style="width:${pct}%"></span></button>`;
+    button = `<button class="btn-play busy" disabled><span class="spinner"></span><span>${esc(p?.stage || 'Preparing')}</span><span class="play-fill" style="width:${pct}%"></span></button>`;
   } else {
-    button = `<button class="btn-play" data-action="play-stellar">${ICONS.play} PLAY</button>`;
+    button = `<button class="btn-play" ${target && !target.stellar ? `data-play="${esc(target.id)}"` : 'data-action="play-stellar"'}>${ICONS.play}<span>Launch</span></button>`;
   }
-  const error = stellarInst && state.errors[stellarInst.id];
+  const error = target && state.errors[target.id];
   const who = player();
   const url = skinUrl(who);
   const texH = state.skinHeights[url] || 64;
   const key = `${url ? url.slice(-48) : ''}|${who.slim}|${texH}`;
+  const ready = status === 'running' ? ['live', 'In game'] : status === 'installing' ? ['busy', 'Getting things ready'] : error ? ['bad', 'Last launch failed'] : ['ok', 'Ready to launch'];
+  const memory = state.settings ? `${(state.settings.memoryMb / 1024).toFixed(state.settings.memoryMb % 1024 ? 1 : 0)} GB memory` : '';
   return `
-    <section class="home-hero panel">
-      <div class="home-scene" title="Drag to spin">
-        ${SCENE}
-        <div class="scene-logo"></div>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1 class="sr-only">Stellar Client</h1>
+        <div class="hero-kicker">Minecraft 26.3 · PvP client</div>
+        <img src="wordmark.png" alt="" class="hero-wordmark">
+        <p class="hero-tagline">Light Years Ahead.</p>
+        <div class="hero-actions">
+          ${button}
+          ${launchPicker(target)}
+          ${target && target.stellar && status === 'idle' ? `<button class="btn btn-square" data-practice="${esc(target.id)}" title="Practice: fight a bot in the Combat Hub" aria-label="Practice">${ICONS.swords}</button>` : ''}
+        </div>
+        <div class="hero-status"><span class="state-dot ${ready[0]}"></span>${ready[1]}${memory ? `<i></i>${esc(memory)}` : ''}${target ? `<i></i><button class="link" data-open="${esc(target.id)}">Instance details</button>` : ''}</div>
+        ${error ? `<div class="error-box">${esc(error)}</div>` : ''}
+      </div>
+      <div class="hero-stage" title="Drag to spin">
+        <div class="stage-ring" aria-hidden="true"></div>
         <div class="home-player">
           <div class="nametag">${esc(who.name)}</div>
-          ${url ? `<div id="skin-slot" data-key="${esc(key)}">${SkinModel.html(url, { slim: who.slim, texH })}</div>` : '<img src="logo.png" alt="" class="home-logo">'}
+          ${url ? `<div id="skin-slot" data-key="${esc(key)}">${SkinModel.html(url, { slim: who.slim, texH })}</div>` : '<div class="hero-logo-slot"></div>'}
           <div class="home-shadow"></div>
         </div>
       </div>
-      <div class="home-side">
-        <h1 class="sr-only">Stellar Client</h1>
-        <img src="wordmark.png" alt="" class="home-wordmark">
-        <div class="tagline">Light Years Ahead.</div>
-        <div class="home-buttons">
-          ${button}
-          ${stellarInst && status === 'idle' ? `<button class="btn btn-lg" data-practice="${esc(stellarInst.id)}" title="Fight a practice bot in the Combat Hub">${ICONS.swords} Practice</button>` : ''}
-        </div>
-        <div class="faint home-meta">Minecraft 26.3 · Fabric · Sodium &amp; Lithium${stellarInst ? ` · <button class="link" data-open="${esc(stellarInst.id)}">Details</button>` : ''}</div>
-        ${error ? `<div class="error-box">${esc(error)}</div>` : ''}
-      </div>
     </section>
-    <div class="home-cols">
-      <section>
-        <div class="section-head"><h2>Jump back in</h2>${state.instances.length > 5 ? '<button class="link" data-nav="library">See all</button>' : ''}</div>
-        ${
-          recent.length
-            ? `<div class="recent-list">${recent.map(recentRow).join('')}</div>`
-            : `<div class="panel empty"><div class="muted">No instances yet. Create one to start playing.</div>
-               <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`
-        }
-      </section>
-      <section>
-        <div class="section-head"><h2>What's new</h2></div>
-        <div class="news-list">${NEWS.map(newsCard).join('')}</div>
-      </section>
-    </div>`;
+    <section class="home-section">
+      <div class="section-head"><h2>Jump back in</h2>${state.instances.length ? '<button class="link" data-nav="library">View library</button>' : ''}</div>
+      ${
+        recent.length
+          ? `<div class="recent-grid">${recent.map(recentCard).join('')}</div>`
+          : `<div class="empty"><div class="muted">No instances yet. Create one to start playing.</div>
+             <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`
+      }
+    </section>
+    <section class="home-section">
+      <div class="section-head"><h2>What's new</h2></div>
+      <div class="news-grid">${NEWS.map(newsCard).join('')}</div>
+    </section>`;
 }
 
 function viewLibrary() {
@@ -765,36 +801,41 @@ function viewBrowse() {
 }
 
 const BACKGROUNDS = [
-  ['nebula', 'Nebula Drift', '<div class="art art-stars"></div><div class="art art-nebula"></div>'],
-  ['warp', 'Warp Speed', '<div class="art art-warp-glow"></div><div class="art art-warp"></div>'],
-  ['aurora', 'Aurora', '<div class="art art-stars"></div><div class="art art-aurora"></div>'],
-  ['orbit', 'Orbit', '<div class="art art-stars"></div><div class="art art-orbit"></div>'],
+  ['nebula', 'Nebula', 'Drifting gas clouds'],
+  ['horizon', 'Horizon', 'A planet at dawn'],
+  ['eclipse', 'Eclipse', 'Corona and diamond ring'],
+  ['aurora', 'Aurora', 'Northern lights'],
+  ['warp', 'Warp', 'Hyperspace streaks'],
 ];
 
 function appearanceHtml() {
   const p = Fx.prefs();
+  const bg = p.background === 'orbit' ? 'eclipse' : p.background;
   const opt = (key, title, hint) => `
-    <div class="opt-row"><div class="grow"><div>${title}</div><div class="faint">${hint}</div></div>
+    <div class="opt-row"><div class="grow"><div class="opt-title">${title}</div><div class="opt-hint">${hint}</div></div>
     <button class="switch ${p[key] ? 'on' : ''}" role="switch" aria-checked="${p[key]}" aria-label="${title}" data-pref="${key}"></button></div>`;
   return `
-    <div class="settings-panel panel">
-      <div class="settings-title"><h2 style="margin:0">Appearance</h2><span class="kicker">LIVE</span></div>
-      <div class="field">
-        <label>Background</label>
-        <div class="bg-grid">${BACKGROUNDS.map(([id, name, art]) => `<button class="bg-pick" data-bg="${id}" aria-pressed="${p.background === id}">${art}<span class="name">${name}</span></button>`).join('')}</div>
-      </div>
-      ${opt('animations', 'Animations', 'Sways, page transitions, shooting stars and the warp effect.')}
-      ${opt('clickFx', 'Click effects', 'Ripples, sparks and shockwaves when you press buttons.')}
+    <section class="settings-panel">
+      <div class="settings-title"><h2>Appearance</h2><p>Changes apply right away.</p></div>
+      <div class="bg-grid">${BACKGROUNDS.map(([id, name, hint]) => `<button class="bg-pick" data-bg="${id}" aria-pressed="${bg === id}"><span class="art art-${id}"></span><span class="bg-label"><span class="name">${name}</span><span class="hint">${hint}</span></span></button>`).join('')}</div>
+      ${opt('animations', 'Animations', 'Page transitions, the sliding menu highlight and moving backgrounds.')}
+      ${opt('clickFx', 'Click effects', 'A soft ripple on buttons and a burst of stars when you launch.')}
       ${opt('trail', 'Cursor stardust', 'A faint trail of stars follows your mouse.')}
-      ${opt('bootSplash', 'Startup animation', 'The 3D logo flies in when the launcher opens.')}
-    </div>
-    <div class="settings-panel panel">
-      <div class="settings-title"><h2 style="margin:0">Sound</h2><span class="kicker">SYNTH</span></div>
-      ${opt('sound', 'Interface sounds', 'Short synth sounds for clicks, toggles, launches and notifications.')}
-      <div class="opt-row"><div class="grow"><div>Volume</div></div>
-        <input type="range" id="ui-volume" min="0" max="1" step="0.05" value="${p.volume}" style="max-width:260px" aria-label="Interface volume"></div>
-      <div class="sound-grid">${Fx.SOUND_LIST.map(([key, name, when]) => `<button class="sound-btn" data-test-sound="${key}" data-sound="${key}"><span class="ic">${ICONS.play}</span><span class="grow"><span class="nm" style="display:block">${name}</span><span class="wh">${when}</span></span></button>`).join('')}</div>
-    </div>`;
+      ${opt('bootSplash', 'Startup animation', 'The 3D logo builds itself when the launcher opens.')}
+      ${opt('socialPane', 'Friends sidebar', 'Your friends list on the right of every page.')}
+    </section>
+    <section class="settings-panel">
+      <div class="settings-title"><h2>Sound</h2><p>Every sound is synthesized live, so it stays crisp at any volume.</p></div>
+      ${opt('sound', 'Interface sounds', 'Clicks, toggles, launches and notifications.')}
+      <div class="opt-row"><div class="grow"><div class="opt-title">Sound pack</div><div class="opt-hint">Soft is the new default. Retro is the chiptune set from 0.9.</div></div>
+        <div class="seg seg-sm" role="radiogroup" aria-label="Sound pack">
+          <button type="button" data-sound-pack="soft" aria-pressed="${p.soundPack !== 'retro'}">Soft</button>
+          <button type="button" data-sound-pack="retro" aria-pressed="${p.soundPack === 'retro'}">Retro</button>
+        </div></div>
+      <div class="opt-row"><div class="grow"><div class="opt-title">Volume</div></div>
+        <input type="range" id="ui-volume" min="0" max="1" step="0.05" value="${p.volume}" style="max-width:240px" aria-label="Interface volume"></div>
+      <div class="sound-grid">${Fx.SOUND_LIST.map(([key, name, when]) => `<button class="sound-btn" data-test-sound="${key}" data-sound="${key}"><span class="ic">${ICONS.play}</span><span class="grow"><span class="nm">${name}</span><span class="wh">${when}</span></span></button>`).join('')}</div>
+    </section>`;
 }
 
 function viewSettings() {
@@ -803,8 +844,8 @@ function viewSettings() {
     <div class="page-head"><h1>Settings</h1></div>
     <div class="settings-stack">
     ${appearanceHtml()}
-    <div class="settings-panel panel">
-      <div class="settings-title"><h2 style="margin:0">Game</h2></div>
+    <section class="settings-panel">
+      <div class="settings-title"><h2>Game</h2><p>How Minecraft starts and runs.</p></div>
       ${
         state.auth.configured && (state.auth.account || !state.auth.dev)
           ? ''
@@ -873,7 +914,7 @@ function viewSettings() {
         <button class="btn" data-action="open-root">${ICONS.folder} Open launcher folder</button>
         <button class="btn btn-primary" data-action="save-settings">Save settings</button>
       </div>
-    </div>
+    </section>
     </div>`;
 }
 
@@ -884,6 +925,50 @@ function socialBadge() {
   if (n) return `<span class="nav-badge">${n}</span>`;
   const online = state.social.friends.filter((f) => f.online).length;
   return online ? `<span class="nav-count">${online}</span>` : '';
+}
+
+/** The friends column on the right of every page, like a chat sidebar. */
+function renderSocialPane() {
+  const el = document.getElementById('social-pane');
+  if (!el) return;
+  const open = Fx.prefs().socialPane !== false;
+  document.body.classList.toggle('pane-closed', !open);
+  // The Friends page is the full version of this list; don't show it twice.
+  document.body.classList.toggle('on-friends', state.view === 'friends');
+  const so = state.social;
+  const toggle = `<button class="pane-toggle" data-action="toggle-pane" aria-label="${open ? 'Hide' : 'Show'} friends" title="${open ? 'Hide' : 'Show'} friends">${ICONS.friends}${!open && so.friends.some((f) => f.online) ? `<span class="pane-count">${so.friends.filter((f) => f.online).length}</span>` : ''}</button>`;
+  if (!open) {
+    el.innerHTML = toggle;
+    return;
+  }
+  let body;
+  if (so.status !== 'online') {
+    const text = {
+      not_configured: 'Friends and parties turn on when the Stellar servers launch.',
+      auth_failed: 'Sign in with Microsoft to see your friends.',
+      connecting: 'Connecting…',
+      offline: "Can't reach Stellar right now. Retrying.",
+    }[so.status] || '';
+    body = `<div class="pane-empty"><div class="pane-orbit" aria-hidden="true"><i></i></div><p>${esc(text)}</p></div>`;
+  } else {
+    const sorted = so.friends.slice().sort((a, b) => (b.online - a.online) || (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || a.name.localeCompare(b.name));
+    const online = sorted.filter((f) => f.online);
+    const offline = sorted.filter((f) => !f.online);
+    const row = (f) => {
+      const where = !f.online ? 'Offline' : f.status === 'busy' ? 'Do not disturb' : f.server ? f.server : 'In the launcher';
+      return `<button class="pane-friend ${f.online ? '' : 'is-off'}" data-pane-friend="${esc(f.uuid)}" title="Message ${esc(f.name)}">${personTile(f.name, f.online)}<span class="grow"><span class="pf-name">${esc(f.name)}</span><span class="pf-where ${f.server ? 'playing' : ''}">${esc(where)}</span></span></button>`;
+    };
+    const reqs = so.incoming.length + so.partyInvites.length;
+    body = `
+      ${reqs ? `<button class="pane-alert" data-nav="friends"><span class="nav-badge">${reqs}</span>${reqs === 1 ? 'New request' : 'New requests'}</button>` : ''}
+      ${online.length ? `<div class="pane-label">Online <span>${online.length}</span></div>${online.map(row).join('')}` : ''}
+      ${offline.length ? `<div class="pane-label">Offline <span>${offline.length}</span></div>${offline.map(row).join('')}` : ''}
+      ${so.friends.length ? '' : '<div class="pane-empty"><p>No friends yet. Add someone on the Friends page.</p></div>'}`;
+  }
+  el.innerHTML = `
+    <div class="pane-head"><span>Friends</span>${toggle}</div>
+    <div class="pane-list">${body}</div>
+    <button class="pane-add" data-nav="friends">${ICONS.plus} Add friend</button>`;
 }
 
 function personTile(name, online) {
@@ -1034,7 +1119,7 @@ function render() {
     });
   }
   if (state.view === 'browse') bindBrowse();
-  if (document.getElementById('gate').hidden) document.querySelector('.scene-logo')?.append(sceneLogo());
+  if (document.getElementById('gate').hidden) document.querySelector('.hero-logo-slot')?.append(heroLogo());
   for (const r of document.querySelectorAll('input[type="range"]')) fillRange(r);
 }
 
@@ -1166,7 +1251,17 @@ async function loadMods(id) {
 // ---------- modals ----------
 
 function closeModal() {
-  document.getElementById('modal-root').innerHTML = '';
+  const root = document.getElementById('modal-root');
+  const overlay = root.querySelector('.overlay');
+  if (!overlay || overlay.classList.contains('closing')) return;
+  if (!Fx.motionOn()) {
+    root.innerHTML = '';
+    return;
+  }
+  overlay.classList.add('closing');
+  setTimeout(() => {
+    if (overlay.isConnected) overlay.remove();
+  }, 180);
 }
 
 function openModal(html) {
@@ -1444,11 +1539,15 @@ document.addEventListener('click', (e) => {
     const menu = document.getElementById('bell-menu');
     if (menu && !menu.hidden) toggleBell(false);
   }
+  if (state.pickerOpen && !e.target.closest('.picker-wrap')) {
+    state.pickerOpen = false;
+    queueMicrotask(render);
+  }
   // Clicking outside the account menu, or choosing something in it, closes it.
   if (state.accountMenu && (!e.target.closest('#account-chip') || e.target.closest('.account-menu'))) {
     queueMicrotask(() => setAccountMenu(false));
   }
-  const t = e.target.closest('#bell,[data-pref],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend]');
+  const t = e.target.closest('#bell,[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -1458,6 +1557,13 @@ document.addEventListener('click', (e) => {
     Fx.setPref(t.dataset.pref, !Fx.prefs()[t.dataset.pref]);
     t.classList.toggle('on', Fx.prefs()[t.dataset.pref]);
     t.setAttribute('aria-checked', String(Fx.prefs()[t.dataset.pref]));
+    if (t.dataset.pref === 'socialPane') renderSocialPane();
+    return;
+  }
+  if (t.dataset.soundPack) {
+    Fx.setPref('soundPack', t.dataset.soundPack);
+    for (const b of document.querySelectorAll('[data-sound-pack]')) b.setAttribute('aria-pressed', String(b === t));
+    Fx.play('on', true);
     return;
   }
   if (t.dataset.bg) {
@@ -1510,6 +1616,18 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.open) go('instance', t.dataset.open);
   else if (t.dataset.action === 'play-stellar') playStellar();
   else if (t.dataset.action === 'account-chip') setAccountMenu(!state.accountMenu);
+  else if (t.dataset.action === 'picker') {
+    state.pickerOpen = !state.pickerOpen;
+    render();
+  } else if (t.dataset.launchTarget) setLaunchTarget(t.dataset.launchTarget);
+  else if (t.dataset.action === 'toggle-pane') {
+    Fx.setPref('socialPane', Fx.prefs().socialPane === false);
+    renderSocialPane();
+  } else if (t.dataset.paneFriend) {
+    state.socialSelected = t.dataset.paneFriend;
+    go('friends');
+    document.getElementById('social-dm')?.focus();
+  }
   else if (t.dataset.action === 'news-shaders') {
     state.browse.type = 'shader';
     state.browse.results = null;
@@ -1562,8 +1680,12 @@ document.addEventListener('keydown', (e) => {
     toggleBell(false);
   }
   if (e.key === 'Escape' && state.accountMenu) setAccountMenu(false);
+  if (e.key === 'Escape' && state.pickerOpen) {
+    state.pickerOpen = false;
+    render();
+  }
   if (e.key === 'Escape') closeModal();
-  if (e.key === 'Enter' && e.target.matches('.card[data-open]')) go('instance', e.target.dataset.open);
+  if (e.key === 'Enter' && e.target.matches('.card[data-open], .recent-card[data-open]')) go('instance', e.target.dataset.open);
 });
 
 document.addEventListener('submit', (e) => {

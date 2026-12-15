@@ -14,7 +14,6 @@
   <header class="titlebar">
     <img src="logo.png" alt="" class="titlebar-logo">
     <img src="wordmark.png" alt="Stellar" class="titlebar-wordmark">
-    <span class="titlebar-tag">LAUNCHER</span>
     <div class="grow"></div>
     <div id="update"></div>
     <div class="bell-wrap">
@@ -28,10 +27,12 @@
   </header>
 
   <div class="shell">
-    <nav class="sidebar" aria-label="Main">
+    <nav class="rail" aria-label="Main">
       <div class="nav" id="nav"></div>
+      <div class="nav rail-foot" id="nav-foot"></div>
     </nav>
     <main class="content" id="view" tabindex="-1"></main>
+    <aside class="social-pane" id="social-pane" aria-label="Friends"></aside>
   </div>
 
   <div id="gate" hidden></div>
