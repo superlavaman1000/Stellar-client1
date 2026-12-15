@@ -28,9 +28,6 @@ public final class PracticeCommands {
 					mc.execute(() -> PracticeWorld.open(mc));
 					return 1;
 				}))
-				.then(literal("stop").executes(c -> {
-					PracticeWorld.stop(Minecraft.getInstance());
-					return 1;
-				})))));
+				)));
 	}
 }

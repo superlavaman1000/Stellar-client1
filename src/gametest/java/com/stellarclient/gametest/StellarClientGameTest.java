@@ -572,29 +572,22 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			if (!tweaks.equals("false true")) throw new AssertionError("Entity render distance wrong: " + tweaks);
 			if (Integer.parseInt(particles.substring(particles.lastIndexOf("T ") + 2).trim()) > 300) throw new AssertionError("Particle cap not applied: " + particles);
 			world.getServer().runCommand("kill @e[type=pig]");
-			// Stellar Practice: the menu, then a Normal bot with the Sword kit in the Forest arena.
+			// Stellar Practice menu (outside Combat Hub), then a quick fight with a zombie for Insights.
 			ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null));
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-31-practice-menu");
 			ctx.setScreen(() -> null);
-			ctx.runOnClient(mc -> {
-				var server = mc.getSingleplayerServer();
-				var id = mc.player.getUUID();
-				var options = new com.stellarclient.practice.PracticeMatch.Options(com.stellarclient.practice.PracticeKit.SWORD,
-					com.stellarclient.practice.PracticeArena.FOREST, com.stellarclient.practice.BotDifficulty.NORMAL, false, false);
-				server.execute(() -> com.stellarclient.practice.PracticeMatch.start(server, id, options));
-			});
-			waitFor(ctx, () -> com.stellarclient.practice.PracticeMatch.running(), "the practice match to start");
-			ctx.waitTicks(80);
-			ctx.takeScreenshot("stellar-32-practice-fight");
+			world.getServer().runCommand("effect clear @a");
+			world.getServer().runCommand("effect give @a minecraft:resistance 60 3 true");
+			world.getServer().runCommand("execute at @p run summon zombie ^ ^ ^2 {PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:200d}],Health:200f}");
 			waitFor(ctx, () -> {
 				var p = net.minecraft.client.Minecraft.getInstance().player;
-				return p.getHealth() < p.getMaxHealth();
-			}, "the practice bot to land a hit", 300);
+				return p.getHealth() < p.getMaxHealth() || p.hurtTime > 0;
+			}, "the zombie to land a hit", 300);
 			// Hit back a few times so Stellar Insights has a fight to report.
-			for (int i = 0; i < 6; i++) {
+			for (int i = 0; i < 10; i++) {
 				ctx.runOnClient(mc -> {
-					var bots = mc.level.getEntitiesOfClass(net.minecraft.world.entity.decoration.Mannequin.class, mc.player.getBoundingBox().inflate(6));
+					var bots = mc.level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, mc.player.getBoundingBox().inflate(6));
 					if (!bots.isEmpty()) {
 						mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, bots.getFirst().getEyePosition());
 						mc.gameMode.attack(mc.player, bots.getFirst());
@@ -603,12 +596,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				});
 				ctx.waitTicks(13);
 			}
-			ctx.runOnClient(mc -> {
-				var server = mc.getSingleplayerServer();
-				server.execute(() -> com.stellarclient.practice.PracticeMatch.stop(server));
-			});
+			world.getServer().runCommand("kill @e[type=zombie]");
 			ctx.waitTicks(5);
-			if (ctx.computeOnClient(mc -> com.stellarclient.practice.PracticeMatch.running())) throw new AssertionError("Practice did not stop");
 			waitFor(ctx, () -> !com.stellarclient.insights.StellarInsights.fights().isEmpty(), "Insights to record the fight", 400);
 			ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null));
 			ctx.waitTicks(3);
@@ -769,14 +758,30 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.gui.screen().onClose());
 		ctx.waitTicks(2);
 
-		// The launcher's Practice button: create the practice world from the title screen and start a match.
+		// The launcher's Practice button: unpack Combat Hub, open it, enter an arena and spawn the bot.
 		ctx.runOnClient(com.stellarclient.practice.PracticeWorld::open);
-		waitFor(ctx, () -> com.stellarclient.practice.PracticeMatch.running(), "the practice world to open and start a match", 1200);
-		ctx.waitTicks(70);
-		ctx.takeScreenshot("stellar-33-practice-world");
-		if (!ctx.computeOnClient(com.stellarclient.practice.PracticeWorld::inPracticeWorld)) throw new AssertionError("Not in the practice world");
+		waitFor(ctx, () -> com.stellarclient.practice.PracticeWorld.inPracticeWorld(net.minecraft.client.Minecraft.getInstance()),
+			"Combat Hub to open", 1200);
+		ctx.waitTicks(100);
+		ctx.takeScreenshot("stellar-33-combat-hub");
+		ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null));
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("stellar-48-practice-shortcuts");
+		ctx.setScreen(() -> null);
+		ctx.runOnClient(mc -> com.stellarclient.practice.PracticeWorld.command(mc, "kit 2"));
+		ctx.waitTicks(10);
+		if (ctx.computeOnClient(mc -> mc.player.getInventory().isEmpty())) throw new AssertionError("/kit 2 gave no gear");
+		ctx.runOnClient(mc -> com.stellarclient.practice.PracticeWorld.command(mc, "arena forest"));
+		ctx.waitTicks(60);
+		ctx.runOnClient(mc -> com.stellarclient.practice.PracticeWorld.command(mc, "spawnbot"));
+		waitFor(ctx, () -> {
+			var mc = net.minecraft.client.Minecraft.getInstance();
+			return mc.level.players().stream().anyMatch(p -> p != mc.player);
+		}, "the Combat Hub bot to spawn", 400);
+		ctx.waitTicks(60);
+		ctx.takeScreenshot("stellar-49-combat-hub-bot");
 		ctx.runOnClient(mc -> {
-			com.stellarclient.practice.PracticeWorld.stop(mc);
+			com.stellarclient.practice.PracticeWorld.command(mc, "removebot");
 			mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE);
 		});
 		waitFor(ctx, () -> net.minecraft.client.Minecraft.getInstance().getSingleplayerServer() == null, "the practice world to close", 600);

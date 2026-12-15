@@ -12,13 +12,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Stellar Practice: pick a kit, a bot and an arena, then fight. */
+/** Stellar Practice: opens Combat Hub, and inside it offers shortcuts to its kits, arenas and bot. */
 public class PracticeScreen extends Screen {
 	private record Hit(int x, int y, int w, int h, Runnable action) {
 	}
-
-	/** A color for each arena's swatch. */
-	private static final int[] ARENA_COLORS = {0xFF9CA3AF, 0xFFE3C78A, 0xFF5A8F3C, 0xFFE8F4FF, 0xFF8B2E2E, 0xFFDCDCA0};
 
 	private final Screen parent;
 	private final List<Hit> hits = new ArrayList<>();
@@ -28,15 +25,16 @@ public class PracticeScreen extends Screen {
 		this.parent = parent;
 	}
 
+	private String status = "";
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
 		super.extractRenderState(g, mx, my, partialTick);
 		hits.clear();
 		if (Modules.SETTINGS.starfield.get()) Starfield.draw(g, width, height, 0.9f);
-		PracticeModule m = Modules.PRACTICE;
 
-		int pw = Math.min(width - 24, 470);
-		int ph = Math.min(height - 16, 218);
+		int pw = Math.min(width - 24, 440);
+		int ph = Math.min(height - 16, 226);
 		int px = (width - pw) / 2;
 		int py = (height - ph) / 2;
 		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
@@ -45,79 +43,65 @@ public class PracticeScreen extends Screen {
 		int cw = pw - 24;
 		button(g, mx, my, cx, py + 9, 40, 14, "‹ Back", false, this::onClose);
 		g.text(font, "⚔ Stellar Practice", cx + 48, py + 12, Theme.TEXT, true);
+		g.text(font, "Combat Hub", cx + 48 + font.width("⚔ Stellar Practice") + 8, py + 12, Theme.LAVENDER, false);
+
 		boolean here = PracticeWorld.inPracticeWorld(minecraft);
+		int y = py + 32;
 		if (!here) {
-			int nx = cx + 48 + font.width("⚔ Stellar Practice") + 10;
-			g.text(font, Ui.ellipsize(font, "Runs in its own world, so your inventory stays safe.", cx + cw - nx), nx, py + 12, Theme.TEXT_FAINT, false);
+			String[] lines = {
+				"A practice world of its own, so your survival inventory stays safe.",
+				"31 ready-made kits (Crystal, Sword, UHC, Pot, Mace and more) you can edit,",
+				"a kit room and forge, a sparring bot you set up on the wall, and four arenas:",
+				"Netherite, Mushroom, Sand and Forest. Arenas reset after every fight."};
+			for (String line : lines) {
+				g.text(font, Ui.ellipsize(font, line, cw), cx, y, Theme.TEXT_DIM, false);
+				y += 11;
+			}
+			y += 8;
+			button(g, mx, my, cx, y, 150, 20, PracticeWorld.installed(minecraft) ? "Play Combat Hub" : "Install & play", true, () -> {
+				com.stellarclient.config.StellarConfig.save();
+				minecraft.gui.setScreen(null);
+				PracticeWorld.open(minecraft);
+			});
+			if (PracticeWorld.installed(minecraft)) {
+				button(g, mx, my, cx + 156, y, 150, 20, "Reset map (keeps backup)", false, () -> {
+					try {
+						String backup = PracticeWorld.reset(minecraft);
+						status = backup == null ? "Fresh copy installed." : "Fresh copy installed. Old one saved as \"" + backup + "\".";
+					} catch (java.io.IOException e) {
+						status = "Couldn't reset: " + e.getMessage();
+					}
+				});
+			}
+			y += 30;
+			if (!status.isEmpty()) g.text(font, Ui.ellipsize(font, status, cw), cx, y, Theme.GOOD, false);
+			g.text(font, "Tip: the launcher's Practice button opens it straight away.", cx, py + ph - 16, Theme.TEXT_FAINT, false);
+			return;
 		}
 
-		// Kits.
-		int y = py + 30;
-		g.text(font, "Kit", cx, y, Theme.TEXT_DIM, false);
-		PracticeKit[] kits = PracticeKit.values();
-		int kw = (cw - 8) / 3, kh = 26;
-		for (int i = 0; i < kits.length; i++) {
-			PracticeKit k = kits[i];
-			int kx = cx + (i % 3) * (kw + 4), ky = y + 10 + (i / 3) * (kh + 4);
-			boolean sel = m.kit.get().equals(k.displayName);
-			boolean hover = Ui.inside(mx, my, kx, ky, kw, kh);
-			Theme.rounded(g, kx, ky, kw, kh, 2, sel ? Theme.withAlpha(Theme.PRIMARY, 0x66) : hover ? 0x33FFFFFF : 0x1AFFFFFF);
-			if (sel) g.outline(kx, ky, kw, kh, Theme.PRIMARY);
-			g.text(font, k.displayName, kx + 6, ky + 4, Theme.TEXT, false);
-			g.text(font, Ui.ellipsize(font, k.description, kw - 12), kx + 6, ky + 15, Theme.TEXT_FAINT, false);
-			hits.add(new Hit(kx, ky, kw, kh, () -> m.kit.set(k.displayName)));
-		}
+		// In Combat Hub: shortcuts for its commands.
+		int bw = (cw - 12) / 4;
+		y = row(g, mx, my, cx, y, bw, "Kits", new String[][] {{"Kit menu", "kits"}, {"Kit room", "kitroom"}, {"Top up held", "more"}, {"Back to hub", "hub"}});
+		y = row(g, mx, my, cx, y, bw, "Arenas", new String[][] {{"Netherite", "arena netherite"}, {"Mushroom", "arena mushroom"},
+			{"Sand", "arena sand"}, {"Forest", "arena forest"}});
+		y = row(g, mx, my, cx, y, bw, "Bot", new String[][] {{"Spawn bot", "spawnbot"}, {"Remove bot", "removebot"}, {"Bot options", "bot"},
+			{"Session stats", "bot stats"}});
+		y = row(g, mx, my, cx, y, bw, "Arena", new String[][] {{"Reset arena", "resetarena"}, {"Resistance on", "resistance on"},
+			{"Resistance off", "resistance off"}, {"Dummy bot", "bot dummy"}});
+		g.text(font, Ui.ellipsize(font, "Bot settings are the buttons on the hub's east wall. Kits: /kit 1-31 or /kit uhc.", cw), cx, y + 2, Theme.TEXT_FAINT, false);
+	}
 
-		// Bot difficulty.
-		y += 10 + 2 * (kh + 4) + 2;
-		g.text(font, "Bot", cx, y, Theme.TEXT_DIM, false);
-		BotDifficulty[] diffs = BotDifficulty.values();
-		int dw = (cw - 12) / 4;
-		for (int i = 0; i < diffs.length; i++) {
-			BotDifficulty d = diffs[i];
-			button(g, mx, my, cx + i * (dw + 4), y + 10, dw, 16, d.displayName, m.difficulty.get().equals(d.displayName), () -> m.difficulty.set(d.displayName));
-		}
-		g.text(font, Ui.ellipsize(font, BotDifficulty.byName(m.difficulty.get()).description, cw), cx, y + 29, Theme.TEXT_FAINT, false);
-
-		// Arenas.
-		y += 42;
-		g.text(font, "Arena", cx, y, Theme.TEXT_DIM, false);
-		PracticeArena[] arenas = PracticeArena.values();
-		int aw = (cw - 20) / 6;
-		for (int i = 0; i < arenas.length; i++) {
-			PracticeArena a = arenas[i];
-			int ax = cx + i * (aw + 4), ay = y + 10;
-			boolean sel = m.arena.get().equals(a.displayName);
-			boolean hover = Ui.inside(mx, my, ax, ay, aw, 24);
-			Theme.rounded(g, ax, ay, aw, 24, 2, sel ? Theme.withAlpha(Theme.PRIMARY, 0x66) : hover ? 0x33FFFFFF : 0x1AFFFFFF);
-			if (sel) g.outline(ax, ay, aw, 24, Theme.PRIMARY);
-			g.fill(ax + 4, ay + 4, ax + aw - 4, ay + 9, ARENA_COLORS[i]);
-			g.centeredText(font, a.displayName, ax + aw / 2, ay + 13, sel || hover ? Theme.TEXT : Theme.TEXT_DIM);
-			hits.add(new Hit(ax, ay, aw, 24, () -> m.arena.set(a.displayName)));
-		}
-
-		// Options.
-		y += 40;
-		toggle(g, mx, my, cx, y, "Bot has infinite totems", m.infiniteTotems.get(), () -> m.infiniteTotems.set(!m.infiniteTotems.get()));
-		toggle(g, mx, my, cx, y + 14, "Next round starts by itself", m.autoRestart.get(), () -> m.autoRestart.set(!m.autoRestart.get()));
-
-		// Start.
-		int by = y + 3;
-		boolean running = here && PracticeMatch.running();
-		if (running) {
-			int[] s = PracticeMatch.score();
-			String score = "You " + s[0] + " – " + s[1] + " Bot";
-			g.text(font, score, cx + cw - 196 - font.width(score), by + 5, Theme.TEXT, false);
-			button(g, mx, my, cx + cw - 190, by, 90, 18, "Stop", false, () -> {
-				PracticeWorld.stop(minecraft);
-				onClose();
+	/** A labelled row of four command buttons. */
+	private int row(GuiGraphicsExtractor g, int mx, int my, int x, int y, int bw, String label, String[][] buttons) {
+		g.text(font, label, x, y, Theme.TEXT_DIM, false);
+		for (int i = 0; i < buttons.length; i++) {
+			String command = buttons[i][1];
+			button(g, mx, my, x + i * (bw + 4), y + 10, bw, 18, buttons[i][0], false, () -> {
+				minecraft.gui.setScreen(null);
+				PracticeWorld.command(minecraft, command);
 			});
 		}
-		button(g, mx, my, cx + cw - 96, by, 96, 18, running ? "Restart" : here ? "Start" : "Open Practice", true, () -> {
-			com.stellarclient.config.StellarConfig.save();
-			minecraft.gui.setScreen(null);
-			PracticeWorld.open(minecraft);
-		});
+		return y + 36;
 	}
 
 	private void toggle(GuiGraphicsExtractor g, int mx, int my, int x, int y, String label, boolean on, Runnable action) {

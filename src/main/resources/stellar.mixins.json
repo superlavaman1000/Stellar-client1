@@ -25,7 +25,14 @@
 		"OverlayTextureMixin",
 		"ParticleEngineMixin",
 		"PlayerTabOverlayMixin",
-		"ScreenEffectRendererMixin"
+		"ScreenEffectRendererMixin",
+		"dojo.BlastHook",
+		"dojo.BlockHook",
+		"dojo.CommandHook",
+		"dojo.RoomHook",
+		"dojo.ServerHook",
+		"dojo.TotemHook",
+		"WorldOpenFlowsMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -70,7 +70,6 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.inventory.InventoryTools.register();
 		com.stellarclient.stats.StellarStats.register();
 		com.stellarclient.studio.StudioCommands.register();
-		com.stellarclient.practice.PracticeMatch.register();
 		com.stellarclient.practice.PracticeCommands.register();
 		SocialCommands.register();
 		com.stellarclient.waypoints.WaypointCommands.register();
