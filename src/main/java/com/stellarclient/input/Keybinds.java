@@ -146,6 +146,8 @@ public final class Keybinds {
 
 	/** The real on/off state of a module, ignoring a Hold key that is down right now (what the config saves). */
 	public static boolean savedState(Module module) {
+		Boolean suspended = com.stellarclient.data.ServerRules.savedState(module);
+		if (suspended != null) return suspended;
 		Boolean before = HOLDING.get(module);
 		return before != null ? before : module.enabled;
 	}

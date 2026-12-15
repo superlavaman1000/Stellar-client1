@@ -113,6 +113,25 @@ ipcMain.handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(
 
 ipcMain.handle('auth:status', () => auth.status());
 // Minecraft's default Steve skin, read from a downloaded game jar, for players without a skin of their own.
+// Stellar ranks and badges (data/badges.json in the repo): downloaded from GitHub, or read from the repo when running from source.
+let badgesCache = null;
+ipcMain.handle('badges:get', async () => {
+  if (badgesCache) return badgesCache;
+  try {
+    const res = await fetch('https://raw.githubusercontent.com/superlavaman1000/Stellar-client1/main/data/badges.json', {
+      signal: AbortSignal.timeout(6000),
+    });
+    if (res.ok) return (badgesCache = await res.json());
+  } catch {
+    // offline: try the local copy
+  }
+  try {
+    return JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', '..', '..', 'data', 'badges.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+});
+
 ipcMain.handle('skin:default', () => {
   const fs = require('fs');
   const AdmZip = require('adm-zip');

@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('stellar', {
     logout: (id) => ipcRenderer.invoke('auth:logout', id),
     switch: (id) => ipcRenderer.invoke('auth:switch', id),
     defaultSkin: () => ipcRenderer.invoke('skin:default'),
+    badges: () => ipcRenderer.invoke('badges:get'),
   },
   stellar: {
     instance: () => ipcRenderer.invoke('stellar:instance'),

@@ -31,6 +31,11 @@ public final class RemoteCosmetics {
 		return worn == null ? null : worn.get(slot);
 	}
 
+	/** True for players Stellar Social told us about: they run Stellar. */
+	public static boolean isStellar(UUID uuid) {
+		return WORN.containsKey(uuid);
+	}
+
 	public static void clear() {
 		WORN.clear();
 		ASKED.clear();

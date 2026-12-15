@@ -1,0 +1,6 @@
+{
+  "_help": "Stellar ranks and badges. Key: a Minecraft UUID (best) or player name. rank: owner, co_owner, administrator, developer, manager, moderator, helper, designer, partner, creator, tester, og, stellar_plus, member. badges: founder, developer, tester, creator, bug_hunter, contributor, champion, staff, og. The first badge listed is the one shown next to the name. Clients download this file from GitHub, so changes reach players without a new release.",
+  "players": {
+    "FixzyYT": { "rank": "developer", "badges": ["founder", "developer"] }
+  }
+}

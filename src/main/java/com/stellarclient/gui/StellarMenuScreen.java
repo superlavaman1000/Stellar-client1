@@ -370,7 +370,8 @@ public class StellarMenuScreen extends Screen {
 		if (m.enabled) g.fill(x, y + 4, x + 1, y + CARD_H - 4, Theme.LAVENDER);
 
 		g.text(font, Ui.ellipsize(font, m.name(), w - 26), x + 8, y + 7, Theme.TEXT, false);
-		g.text(font, Ui.ellipsize(font, m.description(), w - 14), x + 8, y + 19, Theme.TEXT_FAINT, false);
+		String blocked = com.stellarclient.data.ServerRules.blockedNote(m);
+		g.text(font, Ui.ellipsize(font, blocked != null ? blocked : m.description(), w - 14), x + 8, y + 19, blocked != null ? 0xFFFACC15 : Theme.TEXT_FAINT, false);
 
 		// Favorite star (top right).
 		int starX = x + w - 15;
@@ -443,7 +444,8 @@ public class StellarMenuScreen extends Screen {
 
 		int titleX = cx + 46;
 		g.text(font, m.name(), titleX, py + 12, Theme.TEXT, true);
-		g.text(font, Ui.ellipsize(font, m.description(), cw - 46), cx, py + 28, Theme.TEXT_FAINT, false);
+		String blockedHere = com.stellarclient.data.ServerRules.blockedNote(m);
+		g.text(font, Ui.ellipsize(font, blockedHere != null ? blockedHere : m.description(), cw - 46), cx, py + 28, blockedHere != null ? 0xFFFACC15 : Theme.TEXT_FAINT, false);
 
 		// Scrolling area between the header and the bottom buttons.
 		int areaTop = py + 42;

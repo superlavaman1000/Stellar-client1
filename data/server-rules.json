@@ -1,0 +1,11 @@
+{
+  "_help": "Features Stellar switches off on servers whose rules forbid them. match: server addresses (subdomains count). off: module ids (freelook, zoom, fullbright, ...) or minimap_radar (players and mobs on the minimap and world map). Clients download this file from GitHub, so changes reach players without a new release.",
+  "servers": [
+    {
+      "name": "Hypixel",
+      "match": ["hypixel.net"],
+      "off": ["freelook", "minimap_radar"],
+      "why": "Hypixel does not allow perspective (freelook) mods or minimap entity radar."
+    }
+  ]
+}

@@ -318,6 +318,46 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
 			});
 
+			// Stellar badges: the built-in list loads, and a listed player gets the star plus their special badge.
+			String badgeCheck = ctx.computeOnClient(mc -> {
+				if (com.stellarclient.data.StellarData.bundled("badges.json") == null) return "built-in badges.json missing";
+				if (com.stellarclient.data.StellarData.bundled("server-rules.json") == null) return "built-in server-rules.json missing";
+				com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(
+					"{\"players\":{\"" + mc.getUser().getName() + "\":{\"rank\":\"owner\",\"badges\":[\"founder\"]}}}").getAsJsonObject();
+				com.stellarclient.badges.Badges.read(json);
+				String tag = com.stellarclient.badges.Badges.decorate(net.minecraft.network.chat.Component.literal("Me"), mc.player.getUUID(), mc.getUser().getName()).getString();
+				String stranger = com.stellarclient.badges.Badges.decorate(net.minecraft.network.chat.Component.literal("Other"), java.util.UUID.randomUUID(), "Nobody").getString();
+				return tag + "|" + stranger;
+			});
+			if (!badgeCheck.equals("\uE000\uE001 Me|Other")) throw new AssertionError("Badges: " + badgeCheck);
+			ctx.setScreen(() -> new StellarMenuScreen(com.stellarclient.module.Modules.BADGES));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-60-badges");
+			ctx.setScreen(() -> null);
+
+			// Server rules: a server that forbids Freelook switches it off while you're there, then gives it back.
+			String rulesCheck = ctx.computeOnClient(mc -> {
+				com.stellarclient.module.Module freelook = com.stellarclient.module.Modules.FREELOOK;
+				boolean was = freelook.enabled;
+				freelook.setEnabled(true);
+				com.stellarclient.data.ServerRules.read(com.google.gson.JsonParser.parseString(
+					"{\"servers\":[{\"name\":\"Test\",\"match\":[\"example.net\"],\"off\":[\"freelook\",\"minimap_radar\"]}]}").getAsJsonObject());
+				com.stellarclient.data.ServerRules.apply("play.example.net", false);
+				StringBuilder out = new StringBuilder();
+				out.append(freelook.enabled).append(' ');
+				freelook.setEnabled(true); // refused here
+				out.append(freelook.enabled).append(' ');
+				out.append(com.stellarclient.input.Keybinds.savedState(freelook)).append(' ');
+				out.append(com.stellarclient.data.ServerRules.allows("minimap_radar")).append(' ');
+				com.stellarclient.data.ServerRules.apply("other.org", false);
+				out.append(freelook.enabled);
+				com.stellarclient.data.ServerRules.read(com.stellarclient.data.StellarData.bundled("server-rules.json"));
+				com.stellarclient.data.ServerRules.apply("", false);
+				freelook.setEnabled(was);
+				return out.toString();
+			});
+			if (!rulesCheck.equals("false false true false true")) throw new AssertionError("Server rules: " + rulesCheck);
+
 			// 0.9: Stellar Boost measures, applies the recommended preset, measures again, then shows results.
 			ctx.runOnClient(mc -> {
 				Modules.BOOST.seconds.set(5.0);

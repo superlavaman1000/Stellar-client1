@@ -54,6 +54,8 @@ public class StellarClient implements ClientModInitializer {
 		Modules.CROSSHAIR.register();
 		CombatTracker.register();
 		Wardrobe.load();
+		com.stellarclient.badges.Badges.load();
+		com.stellarclient.data.ServerRules.load();
 		Notifications.register();
 		com.stellarclient.performance.StellarBoost.register();
 		com.stellarclient.focus.FocusModule.register();
@@ -104,6 +106,7 @@ public class StellarClient implements ClientModInitializer {
 				SocialClient.start();
 			}
 			Stats.tick(mc);
+			com.stellarclient.data.ServerRules.tick(mc);
 			for (Module module : Modules.all()) module.tick(mc);
 			Keybinds.tick(mc);
 			String server = com.stellarclient.config.Profiles.currentKey(mc);

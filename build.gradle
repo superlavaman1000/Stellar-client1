@@ -34,6 +34,10 @@ processResources {
 	filesMatching("fabric.mod.json") {
 		expand "version": version
 	}
+	// Built-in copies of the files in data/ (badges, server rules); newer ones are downloaded from GitHub.
+	from("data") {
+		into "assets/stellar/data"
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {

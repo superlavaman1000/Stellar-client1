@@ -43,6 +43,7 @@ const state = {
   version: '', // friend uuid with the message pane open
   accountMenu: false, // the top-right account dropdown is open
   defaultSkin: null, // Minecraft's Steve skin as a data URL, for offline players
+  badges: null, // data/badges.json: ranks and special badges
   skinHeights: {}, // skin url -> 64, or 32 for old single-layer skins
   browse: { type: 'mod', query: '', target: null, results: null, total: 0, loading: false, busy: new Set(), done: new Set() },
 };
@@ -191,6 +192,7 @@ function renderAccountChip() {
   const menu = state.accountMenu
     ? `<div class="account-menu" role="menu">
         <div class="menu-head">Playing as</div>
+        ${rankLine(p)}
         ${rows}${offlineRow}
         <div class="menu-sep"></div>
         ${state.auth.configured ? `<button class="menu-row" role="menuitem" data-action="add-account">${MS_LOGO}<span class="grow">Add Microsoft account</span></button>` : ''}
@@ -206,10 +208,60 @@ function renderAccountChip() {
     </button>${menu}`;
 }
 
+/** "Developer · Founder, Developer" under Playing as, for players with a rank or badges. */
+function rankLine(p) {
+  const b = badgesOf({ id: state.auth.account?.id, name: p.name });
+  if (b.rank === 'member' && !b.badges.length) return '';
+  const extra = b.badges.length ? ` · ${b.badges.map((x) => esc(BADGE_NAMES[x])).join(', ')}` : '';
+  return `<div class="menu-rank">${badgeIcons({ id: state.auth.account?.id, name: p.name })}<span style="color:${b.color}">${esc(b.rankLabel)}</span>${extra}</div>`;
+}
+
 function setAccountMenu(open) {
   if (state.accountMenu === open) return;
   state.accountMenu = open;
   renderAccountChip();
+}
+
+// ---------- badges ----------
+
+// Same colours and order as the mod (Badges.java) and the icons in badges.png.
+const RANKS = {
+  owner: ['Owner', '#D12A2A'], co_owner: ['Co-Owner', '#FF5555'], administrator: ['Administrator', '#FF7B7B'],
+  developer: ['Developer', '#55FFFF'], manager: ['Manager', '#FFAA00'], moderator: ['Moderator', '#5B8CFF'],
+  helper: ['Helper', '#55FF55'], designer: ['Designer', '#FF77CC'], partner: ['Partner', '#FFD54A'],
+  creator: ['Creator', '#E36BFF'], tester: ['Tester', '#FFFF55'], og: ['OG', '#55F2FF'],
+  stellar_plus: ['Stellar+', '#B57BFF'], member: ['Member', '#A78BFA'],
+};
+const BADGE_ORDER = ['stellar', 'founder', 'developer', 'tester', 'creator', 'bug_hunter', 'contributor', 'champion', 'staff', 'og'];
+const BADGE_NAMES = { founder: 'Founder', developer: 'Developer', tester: 'Tester', creator: 'Creator', bug_hunter: 'Bug Hunter',
+  contributor: 'Contributor', champion: 'Tournament Champion', staff: 'Staff', og: 'OG' };
+
+/** The player's rank and badges from data/badges.json (by UUID, then name); everyone on Stellar is at least a Member. */
+function badgesOf(who) {
+  const players = state.badges?.players || {};
+  const keys = Object.keys(players);
+  const norm = (s) => String(s || '').toLowerCase().replace(/-/g, '');
+  const key = keys.find((k) => who.id && norm(k) === norm(who.id)) || keys.find((k) => k.toLowerCase() === String(who.name || '').toLowerCase());
+  const entry = key ? players[key] : {};
+  const rank = RANKS[entry.rank] ? entry.rank : 'member';
+  const badges = (entry.badges || []).filter((b) => BADGE_NAMES[b]);
+  return { rank, rankLabel: RANKS[rank][0], color: RANKS[rank][1], badges };
+}
+
+// The badge star as crisp pixels in the rank's colour (the icon in badges.png is white and tinted in game).
+const STAR_PIXELS = ['...#...', '...#...', '..###..', '#######', '..###..', '...#...', '...#...'];
+function starSvg(color) {
+  let rects = '';
+  STAR_PIXELS.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg class="badge-star" viewBox="0 0 7 7" shape-rendering="crispEdges" fill="${color}" aria-hidden="true">${rects}</svg>`;
+}
+
+/** Star plus special badge, to put before a name. */
+function badgeIcons(who) {
+  const b = badgesOf(who);
+  const special = b.badges[0];
+  const icon = special ? `<span class="badge-icon" style="--i:${BADGE_ORDER.indexOf(special)}" title="${esc(BADGE_NAMES[special])}"></span>` : '';
+  return `<span class="badge-icons" title="${esc(b.rankLabel)}">${starSvg(b.color)}${icon}</span>`;
 }
 
 // ---------- home ----------
@@ -481,7 +533,7 @@ function viewHome() {
       <div class="home-scene" title="Drag to spin">
         ${SCENE}
         <div class="home-player">
-          <div class="nametag">${esc(who.name)}</div>
+          <div class="nametag">${badgeIcons({ id: state.auth.account?.id, name: who.name })}${esc(who.name)}</div>
           ${url ? `<div id="skin-slot" data-key="${esc(key)}">${SkinModel.html(url, { slim: who.slim, texH })}</div>` : '<img src="logo.png" alt="" class="home-logo">'}
           <div class="home-shadow"></div>
         </div>
@@ -1599,6 +1651,10 @@ function checkSkinHeight() {
   state.settings = settings;
   state.auth = auth;
   state.defaultSkin = await api.auth.defaultSkin().catch(() => null);
+  api.auth.badges().then((b) => {
+    state.badges = b;
+    render();
+  }).catch(() => {});
   checkSkinHeight();
   state.totalMemMb = system.totalMemMb;
   active.running.forEach((id) => state.running.add(id));
