@@ -41,6 +41,9 @@ const state = {
   socialSelected: null,
   update: { status: 'idle' }, // launcher auto-update
   version: '', // friend uuid with the message pane open
+  accountMenu: false, // the top-right account dropdown is open
+  defaultSkin: null, // Minecraft's Steve skin as a data URL, for offline players
+  skinHeights: {}, // skin url -> 64, or 32 for old single-layer skins
   browse: { type: 'mod', query: '', target: null, results: null, total: 0, loading: false, busy: new Set(), done: new Set() },
 };
 
@@ -152,15 +155,137 @@ function renderNav() {
     ([id, label]) =>
       `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''}>${ICONS[id]}<span>${label}</span>${id === 'friends' ? socialBadge() : ''}</button>`
   ).join('');
-  const account = state.auth.account;
-  const name = account ? account.name : state.settings?.username || 'Player';
-  const others = (state.auth.accounts || []).length - 1;
-  const sub = account ? (others > 0 ? `Microsoft · +${others} more` : 'Microsoft account') : state.auth.dev ? 'Offline · developer' : 'Offline mode';
-  document.getElementById('account').innerHTML = `
-    <button class="account-btn" ${account ? 'data-action="account-menu"' : 'data-nav="settings"'} aria-label="Account: ${esc(name)}">
-      ${avatar(account || { name })}
-      <div class="grow"><div class="account-name">${esc(name)}</div><div class="account-sub">${sub}</div></div>
-    </button>`;
+  renderAccountChip();
+}
+
+// ---------- account (top right) ----------
+
+/** Who plays when you press Play: the active Microsoft account, or the offline name in developer mode. */
+function player() {
+  const a = state.auth.account;
+  if (a) return { name: a.name, skin: a.skin, slim: a.slim, sub: 'Microsoft account' };
+  return { name: state.settings?.username || 'Player', skin: null, slim: false, sub: state.auth.dev ? 'Offline · developer' : 'Offline mode' };
+}
+
+/** The skin texture to draw for someone: their own from Minecraft's skin server, else the default Steve. */
+function skinUrl(who) {
+  if (who.skin && /^https:\/\/textures\.minecraft\.net\//.test(who.skin)) return who.skin.replace(/[()'"\\]/g, '');
+  return state.defaultSkin;
+}
+
+const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+
+function renderAccountChip() {
+  const el = document.getElementById('account-chip');
+  if (!el) return;
+  const p = player();
+  const accounts = state.auth.accounts || [];
+  const active = state.auth.account;
+  const rows = accounts
+    .map((a) => {
+      const on = active && a.id === active.id;
+      return `<button class="menu-row" role="menuitem" ${on ? 'aria-current="true"' : `data-switch-account="${esc(a.id)}"`}>${avatar(a, 26)}<span class="grow">${esc(a.name)}</span>${on ? ICONS.check : ''}</button>`;
+    })
+    .join('');
+  const offlineRow = active ? '' : `<div class="menu-row is-static">${avatar({ name: p.name }, 26)}<span class="grow">${esc(p.name)} <span class="faint">offline</span></span>${ICONS.check}</div>`;
+  const menu = state.accountMenu
+    ? `<div class="account-menu" role="menu">
+        <div class="menu-head">Playing as</div>
+        ${rows}${offlineRow}
+        <div class="menu-sep"></div>
+        ${state.auth.configured ? `<button class="menu-row" role="menuitem" data-action="add-account">${MS_LOGO}<span class="grow">Add Microsoft account</span></button>` : ''}
+        ${accounts.length ? '<button class="menu-row" role="menuitem" data-action="account-menu"><span class="grow">Manage accounts</span></button>' : ''}
+        ${active ? '' : '<button class="menu-row" role="menuitem" data-nav="settings"><span class="grow">Change offline name</span></button>'}
+      </div>`
+    : '';
+  el.innerHTML = `
+    <button class="account-chip" data-action="account-chip" aria-haspopup="menu" aria-expanded="${state.accountMenu}" aria-label="Account: ${esc(p.name)}">
+      ${avatar({ name: p.name, skin: p.skin }, 26)}
+      <span class="chip-text"><span class="account-name">${esc(p.name)}</span><span class="account-sub">${esc(p.sub)}</span></span>
+      ${CHEVRON}
+    </button>${menu}`;
+}
+
+function setAccountMenu(open) {
+  if (state.accountMenu === open) return;
+  state.accountMenu = open;
+  renderAccountChip();
+}
+
+// ---------- home ----------
+
+const NEWS = [
+  { tag: 'Cosmetics', title: '21 new picture capes', text: 'Koi, Fuji, Abyss, Polar Sky, Holiday Kitten and more. Try them on in the Wardrobe in game.', art: 'news-capes.png' },
+  { tag: 'Launcher', title: 'Resource packs and shaders', text: 'Browse finds packs and shaders that fit your instance. Iris installs itself.', icon: 'browse', action: 'news-shaders' },
+  { tag: 'Client', title: 'Keybinds, rebuilt', text: 'Every key can be Hold or Toggle, mouse buttons work, and clashes are flagged.', icon: 'settings' },
+  { tag: 'Practice', title: 'Combat Hub is built in', text: '31 kits, four arenas and a sparring bot. Press Practice to fight.', icon: 'swords', action: 'news-practice' },
+];
+
+/** Blocky hills for the home scene: a polygon stepping every 16 px, the same every time. */
+function hills(seed, base, rough, color) {
+  let h = seed;
+  const rnd = () => ((h = (h * 9301 + 49297) % 233280) / 233280);
+  let pts = '0,300';
+  let y = base;
+  for (let x = 0; x <= 640; x += 16) {
+    y = Math.max(base - rough, Math.min(base + rough, y + Math.round((rnd() - 0.5) * 2) * 8));
+    pts += ` ${x},${y} ${x + 16},${y}`;
+  }
+  return `<polygon points="${pts} 656,300" fill="${color}"/>`;
+}
+
+const SCENE = (() => {
+  let h = 11;
+  const rnd = () => ((h = (h * 9301 + 49297) % 233280) / 233280);
+  let stars = '';
+  for (let i = 0; i < 60; i++) {
+    const s = rnd() < 0.15 ? 3 : 2;
+    stars += `<rect x="${Math.round(rnd() * 640)}" y="${Math.round(rnd() * 170)}" width="${s}" height="${s}" fill="#fff" opacity="${(0.3 + rnd() * 0.6).toFixed(2)}"/>`;
+  }
+  return `<svg class="scene-art" viewBox="0 0 640 300" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0a22"/><stop offset="0.6" stop-color="#2a1660"/><stop offset="1" stop-color="#6d3bd8"/></linearGradient></defs>
+    <rect width="640" height="300" fill="url(#sky)"/>
+    ${stars}
+    <g shape-rendering="geometricPrecision"><circle cx="520" cy="70" r="34" fill="#c4b5fd"/><circle cx="508" cy="60" r="34" fill="#2a1660" opacity="0.35"/><ellipse cx="520" cy="72" rx="58" ry="11" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.85" transform="rotate(-14 520 72)"/></g>
+    ${hills(3, 190, 26, '#3a2585')}
+    ${hills(7, 222, 18, '#24175c')}
+    ${hills(5, 252, 8, '#160f3a')}
+    <rect y="262" width="640" height="2" fill="#5b3fc4" opacity="0.7"/>
+  </svg>`;
+})();
+
+function recentRow(inst) {
+  const status = statusOf(inst.id);
+  const action =
+    status === 'running'
+      ? `<button class="btn btn-sm btn-stop" data-kill="${esc(inst.id)}">${ICONS.stop} Stop</button>`
+      : `<button class="btn btn-sm btn-primary" data-play="${esc(inst.id)}" ${status === 'installing' ? 'disabled' : ''}>${ICONS.play} ${status === 'installing' ? 'Installing…' : 'Play'}</button>`;
+  return `
+    <div class="recent-row panel" role="button" tabindex="0" data-open="${esc(inst.id)}">
+      ${tileHtml(inst)}
+      <div class="grow">
+        <div class="card-name">${esc(inst.name)}</div>
+        <div class="card-meta">${esc(loaderLabel(inst))} · ${esc(timeAgo(inst.lastPlayed))}</div>
+      </div>
+      ${action}
+      <button class="icon-btn" data-open="${esc(inst.id)}" aria-label="Settings for ${esc(inst.name)}">${ICONS.settings}</button>
+    </div>`;
+}
+
+function newsCard(n) {
+  const art = n.art
+    ? `<img class="news-art" src="${n.art}" alt="">`
+    : `<div class="news-art news-icon">${ICONS[n.icon] || ''}</div>`;
+  const attrs = n.action ? `role="button" tabindex="0" data-action="${n.action}"` : '';
+  return `
+    <div class="news-card panel ${n.action ? 'is-link' : ''}" ${attrs}>
+      ${art}
+      <div class="grow">
+        <span class="news-tag">${esc(n.tag)}</span>
+        <div class="news-title">${esc(n.title)}</div>
+        <div class="news-text">${esc(n.text)}</div>
+      </div>
+    </div>`;
 }
 
 // ---------- sign-in gate ----------
@@ -228,10 +353,10 @@ async function signIn() {
 /** The player's face from their skin (with the hat layer), or their initial while it loads or without one. */
 function avatar(account, size = 32) {
   const initial = esc((account.name || '?')[0].toUpperCase());
-  if (!account.skin || !/^https:\/\/textures\.minecraft\.net\//.test(account.skin)) {
+  const url = skinUrl(account);
+  if (!url) {
     return `<div class="avatar" style="width:${size}px;height:${size}px">${initial}</div>`;
   }
-  const url = account.skin.replace(/[()'"\\]/g, '');
   const k = size / 8; // one skin pixel
   return `<div class="avatar avatar-skin" aria-hidden="true" style="width:${size}px;height:${size}px;background-image:url('${url}'),url('${url}');background-size:${64 * k}px auto;background-position:-${40 * k}px -${8 * k}px,-${8 * k}px -${8 * k}px"></div>`;
 }
@@ -265,6 +390,7 @@ function openAccountMenu() {
 
 async function refreshAuth() {
   state.auth = await api.auth.status();
+  checkSkinHeight();
 }
 
 async function addAccount() {
@@ -333,7 +459,7 @@ function instanceCard(inst) {
 }
 
 function viewHome() {
-  const recent = state.instances.filter((i) => !i.stellar).slice(0, 4);
+  const recent = state.instances.slice().sort((x, y) => (y.lastPlayed || 0) - (x.lastPlayed || 0)).slice(0, 5);
   const stellarInst = state.instances.find((i) => i.stellar);
   const status = stellarInst ? statusOf(stellarInst.id) : 'idle';
   const p = stellarInst && state.progress[stellarInst.id];
@@ -343,34 +469,50 @@ function viewHome() {
   } else if (status === 'installing') {
     button = `<button class="btn btn-primary btn-lg" disabled>${esc(p?.stage || 'Preparing')}…</button>`;
   } else {
-    button = `<button class="btn btn-primary btn-lg" data-action="play-stellar">${ICONS.play} Play Stellar Client</button>`;
+    button = `<button class="btn btn-primary btn-lg btn-play" data-action="play-stellar">${ICONS.play} Play Stellar</button>`;
   }
   const error = stellarInst && state.errors[stellarInst.id];
+  const who = player();
+  const url = skinUrl(who);
+  const texH = state.skinHeights[url] || 64;
+  const key = `${url ? url.slice(-48) : ''}|${who.slim}|${texH}`;
   return `
-    <section class="hero panel">
-      <img src="logo.png" alt="" class="hero-logo">
-      <div>
-        <h1 class="sr-only">Stellar Client</h1>
-        <img src="wordmark.png" alt="" class="hero-wordmark">
-        <div class="tagline">Light Years Ahead.</div>
-        <div class="row">
-          ${button}
-          ${stellarInst && status === 'idle' ? `<button class="btn btn-lg" data-practice="${esc(stellarInst.id)}" title="Fight a practice bot in your own arena world">${ICONS.swords} Practice</button>` : ''}
-          ${stellarInst ? `<button class="btn btn-lg" data-open="${esc(stellarInst.id)}">Details</button>` : ''}
+    <section class="home-hero panel">
+      <div class="home-scene" title="Drag to spin">
+        ${SCENE}
+        <div class="home-player">
+          <div class="nametag">${esc(who.name)}</div>
+          ${url ? `<div id="skin-slot" data-key="${esc(key)}">${SkinModel.html(url, { slim: who.slim, texH })}</div>` : '<img src="logo.png" alt="" class="home-logo">'}
+          <div class="home-shadow"></div>
         </div>
-        <div class="faint" style="margin-top:12px">Minecraft 26.3 · Fabric · Stellar HUD · Sodium &amp; Lithium for FPS</div>
+      </div>
+      <div class="home-side">
+        <h1 class="sr-only">Stellar Client</h1>
+        <img src="wordmark.png" alt="" class="home-wordmark">
+        <div class="tagline">Light Years Ahead.</div>
+        <div class="home-buttons">
+          ${button}
+          ${stellarInst && status === 'idle' ? `<button class="btn btn-lg" data-practice="${esc(stellarInst.id)}" title="Fight a practice bot in the Combat Hub">${ICONS.swords} Practice</button>` : ''}
+        </div>
+        <div class="faint home-meta">Minecraft 26.3 · Fabric · Sodium &amp; Lithium${stellarInst ? ` · <button class="link" data-open="${esc(stellarInst.id)}">Details</button>` : ''}</div>
         ${error ? `<div class="error-box">${esc(error)}</div>` : ''}
       </div>
     </section>
-    <section class="section">
-      <h2>Jump back in</h2>
-      ${
-        recent.length
-          ? `<div class="grid">${recent.map(instanceCard).join('')}</div>`
-          : `<div class="panel empty"><div class="muted">No instances yet. Create one to start playing.</div>
-             <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`
-      }
-    </section>`;
+    <div class="home-cols">
+      <section>
+        <div class="section-head"><h2>Jump back in</h2>${state.instances.length > 5 ? '<button class="link" data-nav="library">See all</button>' : ''}</div>
+        ${
+          recent.length
+            ? `<div class="recent-list">${recent.map(recentRow).join('')}</div>`
+            : `<div class="panel empty"><div class="muted">No instances yet. Create one to start playing.</div>
+               <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`
+        }
+      </section>
+      <section>
+        <div class="section-head"><h2>What's new</h2></div>
+        <div class="news-list">${NEWS.map(newsCard).join('')}</div>
+      </section>
+    </div>`;
 }
 
 function viewLibrary() {
@@ -776,7 +918,12 @@ function render() {
     if (el) kept[id] = el.value;
   }
   const focused = document.activeElement?.id;
+  const oldModel = document.getElementById('skin-slot');
   document.getElementById('view').innerHTML = (views[state.view] || viewHome)();
+  // Keep the same 3D player across re-renders (progress updates) so it doesn't jump.
+  const newModel = document.getElementById('skin-slot');
+  if (oldModel && newModel && oldModel.dataset.key === newModel.dataset.key) newModel.replaceWith(oldModel);
+  if (state.view === 'home') startSpin();
   for (const [id, value] of Object.entries(kept)) {
     const el = document.getElementById(id);
     if (el) el.value = value;
@@ -1186,6 +1333,10 @@ async function removeMod(projectId) {
 }
 
 document.addEventListener('click', (e) => {
+  // Clicking outside the account menu, or choosing something in it, closes it.
+  if (state.accountMenu && (!e.target.closest('#account-chip') || e.target.closest('.account-menu'))) {
+    queueMicrotask(() => setAccountMenu(false));
+  }
   const t = e.target.closest('[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
@@ -1220,13 +1371,28 @@ document.addEventListener('click', (e) => {
   }
   else if (t.dataset.open) go('instance', t.dataset.open);
   else if (t.dataset.action === 'play-stellar') playStellar();
+  else if (t.dataset.action === 'account-chip') setAccountMenu(!state.accountMenu);
+  else if (t.dataset.action === 'news-shaders') {
+    state.browse.type = 'shader';
+    state.browse.results = null;
+    go('browse');
+  } else if (t.dataset.action === 'news-practice') {
+    const s = state.instances.find((i) => i.stellar);
+    if (s) play(s.id, { practice: true });
+  }
   else if (t.dataset.action === 'sign-in') signIn();
   else if (t.dataset.action === 'dev-offline') setDevOffline(true);
   else if (t.dataset.action === 'show-gate') setDevOffline(false);
-  else if (t.dataset.action === 'account-menu') openAccountMenu();
+  else if (t.dataset.action === 'account-menu') {
+    setAccountMenu(false);
+    openAccountMenu();
+  }
   else if (t.dataset.action === 'sign-out') signOut();
   else if (t.dataset.action === 'add-account') addAccount();
-  else if (t.dataset.switchAccount) switchAccount(t.dataset.switchAccount);
+  else if (t.dataset.switchAccount) {
+    setAccountMenu(false);
+    switchAccount(t.dataset.switchAccount);
+  }
   else if (t.dataset.removeAccount) removeAccount(t.dataset.removeAccount);
   else if (t.dataset.action === 'add-mods') {
     state.browse.type = 'mod';
@@ -1246,6 +1412,7 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.accountMenu) setAccountMenu(false);
   if (e.key === 'Escape') closeModal();
   if (e.key === 'Enter' && e.target.matches('.card[data-open]')) go('instance', e.target.dataset.open);
 });
@@ -1370,6 +1537,52 @@ api.modrinth.onModpackProgress(({ stage, done, total }) => {
   for (const btn of document.querySelectorAll('[data-install][disabled]')) btn.textContent = `${stage}${pct}`;
 });
 
+// ---------- home player model ----------
+
+const spin = { base: -24, angle: -24, drag: null, raf: 0 };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+function spinFrame(ts) {
+  const el = document.querySelector('#skin-slot .skin-model');
+  if (!el) {
+    spin.raf = 0;
+    return;
+  }
+  if (!spin.drag) spin.angle = spin.base + (calm.matches ? 0 : Math.sin(ts / 2600) * 22);
+  el.style.setProperty('--ry', `${spin.angle}deg`);
+  spin.raf = requestAnimationFrame(spinFrame);
+}
+
+function startSpin() {
+  if (!spin.raf) spin.raf = requestAnimationFrame(spinFrame);
+}
+
+// Drag the player to turn them around.
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('.home-scene') || e.button !== 0) return;
+  spin.drag = { x: e.clientX, from: spin.angle };
+});
+window.addEventListener('pointermove', (e) => {
+  if (spin.drag) spin.angle = spin.drag.from + (e.clientX - spin.drag.x) * 0.7;
+});
+window.addEventListener('pointerup', () => {
+  if (!spin.drag) return;
+  spin.drag = null;
+  spin.base = spin.angle - (calm.matches ? 0 : Math.sin(performance.now() / 2600) * 22);
+});
+
+/** Old 64 x 32 skins have no second layer; the model needs to know. */
+function checkSkinHeight() {
+  const url = skinUrl(player());
+  if (!url || state.skinHeights[url]) return;
+  const img = new Image();
+  img.onload = () => {
+    state.skinHeights[url] = img.naturalHeight === 32 ? 32 : 64;
+    if (img.naturalHeight === 32 && state.view === 'home') render();
+  };
+  img.src = url;
+}
+
 // ---------- start ----------
 
 (async () => {
@@ -1385,6 +1598,8 @@ api.modrinth.onModpackProgress(({ stage, done, total }) => {
   state.social = social;
   state.settings = settings;
   state.auth = auth;
+  state.defaultSkin = await api.auth.defaultSkin().catch(() => null);
+  checkSkinHeight();
   state.totalMemMb = system.totalMemMb;
   active.running.forEach((id) => state.running.add(id));
   active.installing.forEach((id) => state.installing.add(id));

@@ -112,6 +112,28 @@ ipcMain.handle('instances:remove', (_e, id) => {
 ipcMain.handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(id)));
 
 ipcMain.handle('auth:status', () => auth.status());
+// Minecraft's default Steve skin, read from a downloaded game jar, for players without a skin of their own.
+ipcMain.handle('skin:default', () => {
+  const fs = require('fs');
+  const AdmZip = require('adm-zip');
+  let dirs = [];
+  try {
+    dirs = fs.readdirSync(paths.versions());
+  } catch {
+    return null;
+  }
+  for (const id of dirs.sort().reverse()) {
+    const jar = path.join(paths.versions(), id, `${id}.jar`);
+    if (!fs.existsSync(jar)) continue;
+    try {
+      const entry = new AdmZip(jar).getEntry('assets/minecraft/textures/entity/player/wide/steve.png');
+      if (entry) return `data:image/png;base64,${entry.getData().toString('base64')}`;
+    } catch {
+      // unreadable jar: try the next version
+    }
+  }
+  return null;
+});
 // Social signs in as the active account, so it reconnects whenever that changes.
 const withSocialRestart = (fn) => async (...args) => {
   const result = await fn(...args);

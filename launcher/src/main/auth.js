@@ -93,7 +93,7 @@ function saveAccount(account, makeActive) {
 }
 
 function publicAccount(account) {
-  return account ? { id: account.id, name: account.name, skin: account.skin || null } : null;
+  return account ? { id: account.id, name: account.name, skin: account.skin || null, slim: Boolean(account.slim) } : null;
 }
 
 // ---------- HTTP ----------
@@ -223,6 +223,7 @@ async function minecraftLogin(msAccessToken) {
     mcToken: mc.body.access_token,
     mcExpires: Date.now() + (mc.body.expires_in || 86400) * 1000,
     skin: ((profile.skins || []).find((k) => k.state === 'ACTIVE') || {}).url || null,
+    slim: ((profile.skins || []).find((k) => k.state === 'ACTIVE') || {}).variant === 'SLIM',
   };
 }
 
