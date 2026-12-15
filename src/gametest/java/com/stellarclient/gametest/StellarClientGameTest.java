@@ -342,6 +342,26 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				Modules.byId("waypoints").setEnabled(false);
 			});
 
+			// Minimap and world map: the area around you gets mapped and drawn.
+			waitFor(ctx, () -> {
+				var mc = net.minecraft.client.Minecraft.getInstance();
+				var store = com.stellarclient.map.MapStore.get(mc);
+				return store != null && store.color(mc.player.getBlockX(), mc.player.getBlockZ()) != 0
+					&& store.color(mc.player.getBlockX() + 40, mc.player.getBlockZ() - 40) != 0;
+			}, "the map to scan the area", 400);
+			ctx.runOnClient(mc -> com.stellarclient.waypoints.Waypoints.add(mc, "Spawn", mc.player.getBlockX() + 30, mc.player.getBlockY(), mc.player.getBlockZ() - 20));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-50-minimap");
+			ctx.runOnClient(mc -> ((com.stellarclient.map.MinimapModule) Modules.byId("minimap")).shape.set("Circle"));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-51-minimap-circle");
+			ctx.runOnClient(mc -> ((com.stellarclient.map.MinimapModule) Modules.byId("minimap")).shape.set("Square"));
+			ctx.setScreen(com.stellarclient.map.WorldMapScreen::new);
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-52-world-map");
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> com.stellarclient.waypoints.Waypoints.remove(mc, "Spawn"));
+
 			// HUD batch: server TPS, inventory preview, held item, item counter.
 			List<String> batch = List.of("tps", "inventory_hud", "item_counter", "held_item", "resource_packs", "mouse_movement", "music");
 			world.getServer().runCommand("give @a cobblestone 100");
@@ -780,6 +800,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		}, "the Combat Hub bot to spawn", 400);
 		ctx.waitTicks(60);
 		ctx.takeScreenshot("stellar-49-combat-hub-bot");
+		ctx.setScreen(com.stellarclient.map.WorldMapScreen::new);
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("stellar-53-world-map-terrain");
+		ctx.setScreen(() -> null);
 		ctx.runOnClient(mc -> {
 			com.stellarclient.practice.PracticeWorld.command(mc, "removebot");
 			mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE);

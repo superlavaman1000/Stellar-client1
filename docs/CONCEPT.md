@@ -349,7 +349,7 @@ A one-click optimization feature that detects hardware, recommends settings and 
 
 - ✅ Waypoints
 - ✅ Death waypoints
-- Direction markers
+- ✅ Direction markers
 - ✅ Nether coordinate conversion
 - ✅ Biome information
 - World bookmarks

@@ -42,6 +42,7 @@ public class StellarClient implements ClientModInitializer {
 	public static KeyMapping OPEN_MENU;
 	public static KeyMapping OPEN_SOCIAL;
 	public static KeyMapping OPEN_ORBIT;
+	public static KeyMapping OPEN_MAP;
 	private static boolean started;
 
 	/** Server (or singleplayer) we were on last tick, to notice joins for Stellar Profiles. */
@@ -86,6 +87,8 @@ public class StellarClient implements ClientModInitializer {
 		Modules.ZOOM.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.zoom", InputConstants.KEY_C, category));
 		OPEN_SOCIAL = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.social", InputConstants.KEY_O, category));
 		OPEN_ORBIT = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.orbit", InputConstants.KEY_Z, category));
+		OPEN_MAP = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.world_map", InputConstants.KEY_M, category));
+		com.stellarclient.map.MapScanner.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (OPEN_MENU.consumeClick()) {
@@ -93,6 +96,9 @@ public class StellarClient implements ClientModInitializer {
 			}
 			while (OPEN_ORBIT.consumeClick()) {
 				if (mc.gui.screen() == null && mc.player != null) mc.gui.setScreen(new com.stellarclient.orbit.OrbitScreen());
+			}
+			while (OPEN_MAP.consumeClick()) {
+				if (mc.gui.screen() == null && mc.player != null) mc.gui.setScreen(new com.stellarclient.map.WorldMapScreen());
 			}
 			while (OPEN_SOCIAL.consumeClick()) {
 				if (mc.gui.screen() == null) mc.gui.setScreen(new SocialScreen(null));
