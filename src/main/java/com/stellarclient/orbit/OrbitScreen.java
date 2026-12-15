@@ -139,15 +139,20 @@ public class OrbitScreen extends Screen {
 			g.centeredText(font, action.icon(), x, y - 4, hover ? Theme.TEXT : Theme.LAVENDER);
 		}
 
-		String hint = "Release to choose · Esc to close";
+		String hint = hold() ? "Let go to choose · Esc to close" : "Click to choose · Esc to close";
 		g.centeredText(font, hint, cx(), cy() + r + 22, Theme.withAlpha(Theme.TEXT, 0x99));
 	}
 
 	@Override
 	public void tick() {
-		// Letting go of the Orbit key picks whatever the mouse points at.
-		int key = KeyMappingHelper.getBoundKeyOf(StellarClient.OPEN_ORBIT).getValue();
-		if (!done && key > 0 && !InputConstants.isKeyDown(key) && forcedHover < 0) choose(hovered);
+		// In Hold mode, letting go of the Orbit key picks whatever the mouse points at.
+		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(StellarClient.OPEN_ORBIT);
+		if (!hold() || done || forcedHover >= 0 || StellarClient.OPEN_ORBIT.isUnbound()) return;
+		if (key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) choose(hovered);
+	}
+
+	private static boolean hold() {
+		return com.stellarclient.input.Keybinds.ORBIT_BIND.is(com.stellarclient.input.Keybind.Mode.HOLD);
 	}
 
 	private void choose(int index) {
@@ -173,7 +178,22 @@ public class OrbitScreen extends Screen {
 	}
 
 	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		// Hold mode on a mouse button: letting go of it chooses.
+		if (hold() && !done && forcedHover < 0 && StellarClient.OPEN_ORBIT.matchesMouse(event)) {
+			choose(hovered);
+			return true;
+		}
+		return super.mouseReleased(event);
+	}
+
+	@Override
 	public boolean keyPressed(KeyEvent event) {
+		// Toggle mode: pressing the Orbit key again picks what the mouse points at (or closes).
+		if (!hold() && StellarClient.OPEN_ORBIT.matches(event)) {
+			choose(hovered);
+			return true;
+		}
 		return super.keyPressed(event);
 	}
 

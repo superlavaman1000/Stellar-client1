@@ -7,6 +7,7 @@ import com.stellarclient.cosmetics.Wardrobe;
 import com.stellarclient.gui.StellarMenuScreen;
 import com.stellarclient.hud.Stats;
 import com.stellarclient.hud.StellarHud;
+import com.stellarclient.input.Keybinds;
 import com.stellarclient.module.Module;
 import com.stellarclient.module.Modules;
 import com.stellarclient.pvp.CombatTracker;
@@ -14,8 +15,6 @@ import com.stellarclient.social.Notifications;
 import com.stellarclient.social.SocialClient;
 import com.stellarclient.social.SocialCommands;
 import com.stellarclient.social.SocialScreen;
-import java.util.HashSet;
-import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
@@ -48,9 +47,6 @@ public class StellarClient implements ClientModInitializer {
 	/** Server (or singleplayer) we were on last tick, to notice joins for Stellar Profiles. */
 	private static String lastServer;
 
-	/** Module keybinds currently held, so a held key toggles once. */
-	private static final Set<Module> HELD = new HashSet<>();
-
 	@Override
 	public void onInitializeClient() {
 		StellarConfig.load();
@@ -82,13 +78,12 @@ public class StellarClient implements ClientModInitializer {
 			}
 		});
 
-		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
-		OPEN_MENU = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.menu", InputConstants.KEY_RSHIFT, category));
-		Modules.ZOOM.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.zoom", InputConstants.KEY_C, category));
-		OPEN_SOCIAL = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.social", InputConstants.KEY_O, category));
-		OPEN_ORBIT = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.orbit", InputConstants.KEY_Z, category));
-		OPEN_MAP = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.world_map", InputConstants.KEY_M, category));
-		Modules.FREELOOK.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.freelook", InputConstants.KEY_LALT, category));
+		OPEN_MENU = KeyMappingHelper.registerKeyMapping(Keybinds.MENU);
+		KeyMappingHelper.registerKeyMapping(Modules.ZOOM.key);
+		OPEN_SOCIAL = KeyMappingHelper.registerKeyMapping(Keybinds.SOCIAL);
+		OPEN_ORBIT = KeyMappingHelper.registerKeyMapping(Keybinds.ORBIT);
+		OPEN_MAP = KeyMappingHelper.registerKeyMapping(Keybinds.MAP);
+		KeyMappingHelper.registerKeyMapping(Modules.FREELOOK.key);
 		com.stellarclient.map.MapScanner.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -110,7 +105,7 @@ public class StellarClient implements ClientModInitializer {
 			}
 			Stats.tick(mc);
 			for (Module module : Modules.all()) module.tick(mc);
-			pollModuleKeybinds(mc);
+			Keybinds.tick(mc);
 			String server = com.stellarclient.config.Profiles.currentKey(mc);
 			if (server != null && !server.equals(lastServer)) com.stellarclient.config.Profiles.onJoin(mc);
 			if (!java.util.Objects.equals(server, lastServer)) SocialClient.updatePresence(server);
@@ -118,20 +113,5 @@ public class StellarClient implements ClientModInitializer {
 		});
 
 		LOGGER.info("Stellar Client {} loaded. Light Years Ahead.", VERSION);
-	}
-
-	private static void pollModuleKeybinds(Minecraft mc) {
-		boolean changed = false;
-		for (Module module : Modules.all()) {
-			if (module.keybind == Module.NO_KEY) continue;
-			boolean down = InputConstants.isKeyDown(module.keybind);
-			if (down && HELD.add(module) && mc.gui.screen() == null) {
-				module.toggle();
-				changed = true;
-			} else if (!down) {
-				HELD.remove(module);
-			}
-		}
-		if (changed) StellarConfig.save();
 	}
 }

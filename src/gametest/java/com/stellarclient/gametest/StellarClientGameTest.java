@@ -412,6 +412,99 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			}
 			if (!lookAfter.equals("false FIRST_PERSON")) throw new AssertionError("Freelook did not restore the view: " + lookAfter);
 
+			// Keybinds: one system for every key. Rebinding Zoom in Stellar changes its real key, the module
+			// stays on while you use it, and Hold / Toggle both work.
+			ctx.runOnClient(mc -> Modules.ZOOM.bind().setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_V)));
+			ctx.getInput().holdKey(InputConstants.KEY_V);
+			ctx.waitTicks(20);
+			String zoomHeld = ctx.computeOnClient(mc -> Modules.ZOOM.current() + " " + Modules.ZOOM.enabled
+				+ " " + mc.options.keyMappings[java.util.Arrays.asList(mc.options.keyMappings).indexOf(Modules.ZOOM.key)].saveString());
+			ctx.getInput().releaseKey(InputConstants.KEY_V);
+			ctx.waitTicks(20);
+			double zoomReleased = ctx.computeOnClient(mc -> Modules.ZOOM.current());
+			ctx.runOnClient(mc -> Modules.ZOOM.bind().setMode(com.stellarclient.input.Keybind.Mode.TOGGLE));
+			ctx.getInput().pressKey(InputConstants.KEY_V);
+			ctx.waitTicks(20);
+			double zoomToggled = ctx.computeOnClient(mc -> Modules.ZOOM.current());
+			ctx.getInput().pressKey(InputConstants.KEY_V);
+			ctx.waitTicks(20);
+			double zoomUntoggled = ctx.computeOnClient(mc -> Modules.ZOOM.current());
+			System.out.println("[stellar-test] zoom keys: held " + zoomHeld + ", released " + zoomReleased + ", toggled " + zoomToggled + ", untoggled " + zoomUntoggled);
+			String[] zh = zoomHeld.split(" ");
+			if (Double.parseDouble(zh[0]) < 3.5 || !zh[1].equals("true") || !zh[2].equals("key.keyboard.v") || zoomReleased > 1.05
+				|| zoomToggled < 3.5 || zoomUntoggled > 1.05) {
+				throw new AssertionError("Zoom key: held " + zoomHeld + ", released " + zoomReleased + ", toggled " + zoomToggled + ", untoggled " + zoomUntoggled);
+			}
+			ctx.runOnClient(mc -> {
+				Modules.ZOOM.bind().setMode(com.stellarclient.input.Keybind.Mode.HOLD);
+				Modules.ZOOM.bind().reset();
+			});
+
+			// Freelook in Toggle mode: press once to look around, press again to stop.
+			ctx.runOnClient(mc -> Modules.FREELOOK.bind().setMode(com.stellarclient.input.Keybind.Mode.TOGGLE));
+			ctx.getInput().pressKey(InputConstants.KEY_LALT);
+			ctx.waitTicks(3);
+			boolean freelookOn = ctx.computeOnClient(mc -> Modules.FREELOOK.active());
+			ctx.getInput().pressKey(InputConstants.KEY_LALT);
+			ctx.waitTicks(3);
+			boolean freelookOff = ctx.computeOnClient(mc -> !Modules.FREELOOK.active() && mc.options.getCameraType() == CameraType.FIRST_PERSON);
+			ctx.runOnClient(mc -> Modules.FREELOOK.bind().setMode(com.stellarclient.input.Keybind.Mode.HOLD));
+			if (!freelookOn || !freelookOff) throw new AssertionError("Freelook toggle: on " + freelookOn + ", off " + freelookOff);
+
+			// Module keys: Toggle flips the module, Hold keeps it on only while held, mouse buttons work, and old
+			// configs keep their key (except Zoom/Freelook, whose old module key clashed with the real one).
+			ctx.runOnClient(mc -> {
+				Modules.byId("fullbright").setEnabled(false);
+				Modules.byId("fullbright").bind().setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_J));
+			});
+			ctx.getInput().pressKey(InputConstants.KEY_J);
+			ctx.waitTicks(2);
+			boolean toggledOn = ctx.computeOnClient(mc -> Modules.byId("fullbright").enabled);
+			ctx.getInput().pressKey(InputConstants.KEY_J);
+			ctx.waitTicks(2);
+			boolean toggledOff = ctx.computeOnClient(mc -> !Modules.byId("fullbright").enabled);
+			ctx.runOnClient(mc -> Modules.byId("fullbright").bind().setMode(com.stellarclient.input.Keybind.Mode.HOLD));
+			ctx.getInput().holdKey(InputConstants.KEY_J);
+			ctx.waitTicks(3);
+			boolean heldOn = ctx.computeOnClient(mc -> Modules.byId("fullbright").enabled
+				&& !StellarConfig.modulesToJson().getAsJsonObject("fullbright").get("enabled").getAsBoolean());
+			ctx.getInput().releaseKey(InputConstants.KEY_J);
+			ctx.waitTicks(3);
+			boolean releasedOff = ctx.computeOnClient(mc -> !Modules.byId("fullbright").enabled);
+			ctx.runOnClient(mc -> {
+				Modules.byId("fullbright").bind().setMode(com.stellarclient.input.Keybind.Mode.TOGGLE);
+				Modules.byId("fullbright").bind().setKey(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_4));
+			});
+			ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_4);
+			ctx.waitTicks(2);
+			String mouseBind = ctx.computeOnClient(mc -> Modules.byId("fullbright").enabled + " "
+				+ StellarConfig.modulesToJson().getAsJsonObject("fullbright").get("key").getAsString());
+			String migrated = ctx.computeOnClient(mc -> {
+				com.google.gson.JsonObject old = com.google.gson.JsonParser.parseString(
+					"{\"zoom\":{\"keybind\":33},\"camera\":{\"keybind\":45}}").getAsJsonObject();
+				StellarConfig.applyModules(old);
+				String out = Modules.ZOOM.bind().key().getName() + " " + Modules.byId("camera").bind().key().getValue();
+				Modules.byId("camera").bind().setKey(InputConstants.UNKNOWN);
+				Modules.byId("fullbright").setEnabled(false);
+				Modules.byId("fullbright").bind().setKey(InputConstants.UNKNOWN);
+				return out;
+			});
+			System.out.println("[stellar-test] module keys: " + toggledOn + " " + toggledOff + " " + heldOn + " " + releasedOff + " | " + mouseBind + " | " + migrated);
+			if (!toggledOn || !toggledOff || !heldOn || !releasedOff || !mouseBind.startsWith("true key.mouse")
+				|| !migrated.equals("key.keyboard.c 45")) {
+				throw new AssertionError("Module keys: " + toggledOn + " " + toggledOff + " " + heldOn + " " + releasedOff + " | " + mouseBind + " | " + migrated);
+			}
+
+			// The menu's keybind row (key, Hold/Toggle, hint) and the full Keybinds page.
+			ctx.setScreen(() -> new StellarMenuScreen(Modules.ZOOM));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-56-zoom-keybind-row");
+			ctx.setScreen(() -> new com.stellarclient.movement.KeybindsScreen(null).query("stellar"));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-57-keybinds-page");
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(2);
+
 			// HUD batch: server TPS, inventory preview, held item, item counter.
 			List<String> batch = List.of("tps", "inventory_hud", "item_counter", "held_item", "resource_packs", "mouse_movement", "music");
 			world.getServer().runCommand("give @a cobblestone 100");

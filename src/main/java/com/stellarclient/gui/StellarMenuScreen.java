@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.StellarClient;
 import com.stellarclient.config.StellarConfig;
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.input.Keybind;
+import com.stellarclient.input.Keybinds;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.social.SocialClient;
 import com.stellarclient.social.SocialScreen;
@@ -158,6 +160,7 @@ public class StellarMenuScreen extends Screen {
 			() -> minecraft.gui.setScreen(new SocialScreen(this)));
 		y = navItem(g, mx, my, px, y, "Wardrobe", "", () -> minecraft.gui.setScreen(new WardrobeScreen(this)));
 		y = navItem(g, mx, my, px, y, "Profiles", "", () -> minecraft.gui.setScreen(new ProfilesScreen(this)));
+		y = navItem(g, mx, my, px, y, "Keybinds", "", () -> minecraft.gui.setScreen(new com.stellarclient.movement.KeybindsScreen(this)));
 		g.disableScissor();
 		int listH = listBottom - listTop;
 		int contentH = y + (int) sidebarScroll - listTop;
@@ -470,14 +473,38 @@ public class StellarMenuScreen extends Screen {
 			y += ROW_H;
 		}
 
-		// Keybind row: click, then press a key (Backspace clears, Esc cancels).
+		// Keybind row: the key (click, then press a key or mouse button; Backspace clears, Esc cancels),
+		// how it acts (Hold / Toggle), and a warning when something else uses the same key.
+		Keybind bind = m.bind();
 		drawRowLabel(g, cx, y, "Keybind");
-		String keyText = binding ? "Press a key…" : m.keybind == Module.NO_KEY ? "None" : keyName(m.keybind);
+		String keyText = binding ? "Press a key…" : bind.label();
+		java.util.List<String> clash = binding ? java.util.List.of() : Keybinds.conflicts(minecraft, bind.mapping);
 		int kw = Math.max(50, font.width(keyText) + 12);
 		int kx = controlRight - kw;
-		Theme.rounded(g, kx, y + 3, kw, 14, 2, binding ? Theme.withAlpha(Theme.PRIMARY, 0x66) : 0x1AFFFFFF);
-		g.centeredText(font, keyText, kx + kw / 2, y + 6, binding ? Theme.TEXT : Theme.TEXT_DIM);
+		boolean keyHover = Ui.inside(mx, my, kx, y + 3, kw, 14);
+		Theme.rounded(g, kx, y + 3, kw, 14, 2, binding ? Theme.withAlpha(Theme.PRIMARY, 0x66) : keyHover ? 0x33FFFFFF : 0x1AFFFFFF);
+		if (!clash.isEmpty()) g.outline(kx, y + 3, kw, 14, 0xFFF87171);
+		g.centeredText(font, keyText, kx + kw / 2, y + 6, binding ? Theme.TEXT : clash.isEmpty() ? Theme.TEXT_DIM : 0xFFF87171);
 		addRowHit(kx, y + 3, kw, 14, areaTop, areaBottom, () -> binding = !binding);
+		int chipsLeft = kx;
+		if (bind.modes().size() > 1) {
+			for (int i = bind.modes().size() - 1; i >= 0; i--) {
+				Keybind.Mode mode = bind.modes().get(i);
+				int chipW = font.width(mode.label) + 10;
+				chipsLeft -= chipW + 3;
+				int chipX = chipsLeft;
+				boolean on = bind.is(mode);
+				boolean chipHover = Ui.inside(mx, my, chipX, y + 3, chipW, 14);
+				Theme.rounded(g, chipX, y + 3, chipW, 14, 2, on ? Theme.withAlpha(Theme.PRIMARY, 0xCC) : chipHover ? 0x33FFFFFF : 0x14FFFFFF);
+				g.centeredText(font, mode.label, chipX + chipW / 2, y + 6, on ? Theme.TEXT : Theme.TEXT_FAINT);
+				addRowHit(chipX, y + 3, chipW, 14, areaTop, areaBottom, () -> bind.setMode(mode));
+			}
+		}
+		int hintX = cx + font.width("Keybind") + 8;
+		String hint = binding ? "Backspace clears · Esc cancels"
+			: !clash.isEmpty() ? "Also: " + clash.getFirst() + (clash.size() > 1 ? " +" + (clash.size() - 1) : "")
+			: bind.unbound() ? "" : bind.hint();
+		g.text(font, Ui.ellipsize(font, hint, Math.max(0, chipsLeft - hintX - 6)), hintX, y + 6, clash.isEmpty() ? Theme.TEXT_FAINT : 0xFFF87171, false);
 		y += ROW_H;
 
 		for (Setting<?> setting : m.settings()) {
@@ -559,10 +586,6 @@ public class StellarMenuScreen extends Screen {
 		if (bottom > top) hits.add(new Hit(x, top, w, bottom - top, action));
 	}
 
-	private static String keyName(int key) {
-		return InputConstants.Type.KEYBOARD.getOrCreate(key).getDisplayName().getString();
-	}
-
 	private void drawRowLabel(GuiGraphicsExtractor g, int x, int y, String label) {
 		g.text(font, label, x, y + 6, Theme.TEXT, false);
 		g.fill(x, y + ROW_H - 1, x + panelW() - SIDEBAR - 20, y + ROW_H, 0x0DFFFFFF);
@@ -572,6 +595,13 @@ public class StellarMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		// Waiting for a key: a side or middle mouse button becomes the key; a left click cancels.
+		if (binding && settingsFor != null) {
+			if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) settingsFor.bind().setKey(InputConstants.Type.MOUSE.getOrCreate(event.button()));
+			binding = false;
+			StellarConfig.save();
+			return true;
+		}
 		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
 		for (int i = hits.size() - 1; i >= 0; i--) {
 			Hit hit = hits.get(i);
@@ -619,9 +649,9 @@ public class StellarMenuScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		if (binding && settingsFor != null) {
 			if (event.key() == InputConstants.KEY_BACKSPACE || event.key() == InputConstants.KEY_DELETE) {
-				settingsFor.keybind = Module.NO_KEY;
+				settingsFor.bind().setKey(InputConstants.UNKNOWN);
 			} else if (!event.isEscape()) {
-				settingsFor.keybind = event.key();
+				settingsFor.bind().setKey(InputConstants.getKey(event));
 			}
 			binding = false;
 			StellarConfig.save();

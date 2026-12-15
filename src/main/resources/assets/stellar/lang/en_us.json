@@ -1,9 +1,10 @@
 {
 	"key.category.stellar.main": "Stellar Client",
+	"key.category.stellar.modules": "Stellar modules",
 	"key.stellar.menu": "Open Stellar menu",
 	"key.stellar.zoom": "Zoom",
 	"key.stellar.social": "Stellar Social",
-	"key.stellar.orbit": "Stellar Orbit (hold)",
+	"key.stellar.orbit": "Stellar Orbit",
 	"key.stellar.world_map": "World map",
 	"key.stellar.freelook": "Freelook"
 }

@@ -1,5 +1,9 @@
 package com.stellarclient.visual;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.stellarclient.input.Keybind;
+import com.stellarclient.input.Keybind.Mode;
+import com.stellarclient.input.Keybinds;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.setting.ModeSetting;
@@ -17,15 +21,13 @@ public class FreeLookModule extends Module {
 	/** Servers whose rules forbid freelook. */
 	private static final String[] BLOCKED = {"hypixel.net"};
 
-	public final ModeSetting keyMode = add(new ModeSetting("key_mode", "Freelook key", "Hold", "Hold", "Toggle"));
 	public final ModeSetting view = add(new ModeSetting("view", "View", "Behind", "Behind", "In front", "First person"));
 
-	/** Set by StellarClient once the key mapping is registered. */
-	public KeyMapping key;
+	/** The freelook key, shared with Minecraft's Controls screen. */
+	public final KeyMapping key = Keybinds.controls("key.stellar.freelook", InputConstants.KEY_LALT);
 
 	private boolean active;
 	private boolean toggled;
-	private boolean wasDown;
 	private CameraType previous;
 	private float yaw, pitch;
 
@@ -34,10 +36,24 @@ public class FreeLookModule extends Module {
 	}
 
 	@Override
+	protected Keybind createBind() {
+		return new Keybind(key, true, m -> m == Mode.HOLD ? "looks around while held" : "press to look around, press again to stop", Mode.HOLD, Mode.TOGGLE);
+	}
+
+	@Override
+	public boolean handlesOwnKey() {
+		return true;
+	}
+
+	private boolean toggleMode() {
+		return bind().is(Mode.TOGGLE);
+	}
+
+	@Override
 	public String description() {
 		String k = boundKey(key);
 		if (k == null) return "No freelook key set (Controls). Looks around without turning.";
-		return (keyMode.is("Toggle") ? "Press " : "Hold ") + k + " to look around without turning.";
+		return (toggleMode() ? "Press " : "Hold ") + k + " to look around without turning.";
 	}
 
 	public boolean active() {
@@ -61,13 +77,14 @@ public class FreeLookModule extends Module {
 
 	@Override
 	public void tick(Minecraft mc) {
-		boolean down = key != null && key.isDown() && mc.gui.screen() == null;
-		if (keyMode.is("Toggle")) {
-			if (down && !wasDown) toggled = !toggled;
+		// Minecraft counts every press of the key for us, even quick taps between ticks.
+		int presses = 0;
+		while (key.consumeClick()) presses++;
+		if (toggleMode()) {
+			if (presses % 2 == 1 && mc.gui.screen() == null) toggled = !toggled;
 		} else {
-			toggled = down;
+			toggled = key.isDown() && mc.gui.screen() == null;
 		}
-		wasDown = down;
 		boolean want = enabled && toggled && mc.player != null && allowed(mc);
 		if (want && !active) start(mc);
 		else if (!want && active) stop(mc);

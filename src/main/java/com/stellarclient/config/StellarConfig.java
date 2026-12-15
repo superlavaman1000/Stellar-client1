@@ -5,7 +5,10 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.stellarclient.StellarClient;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.input.Keybind;
+import com.stellarclient.input.Keybinds;
 import com.stellarclient.module.Module;
 import com.stellarclient.module.Modules;
 import com.stellarclient.setting.Setting;
@@ -43,6 +46,7 @@ public final class StellarConfig {
 			JsonObject root = GSON.fromJson(reader, JsonObject.class);
 			if (root == null) root = new JsonObject();
 			if (root.has("modules")) applyModules(root.getAsJsonObject("modules"));
+			if (root.has("keys")) Keybinds.fromJson(root.getAsJsonObject("keys"));
 			if (root.has("active_profile") && !root.get("active_profile").isJsonNull()) Profiles.setActiveName(root.get("active_profile").getAsString());
 			if (root.has("editor")) {
 				JsonObject editor = root.getAsJsonObject("editor");
@@ -63,10 +67,29 @@ public final class StellarConfig {
 		}
 	}
 
+	/**
+	 * A module's key and mode. Zoom and Freelook keep their key in Minecraft's Controls (options.txt), so only
+	 * their mode is read here. Versions before 0.10 stored a raw key code under "keybind" that switched the
+	 * module itself; for Zoom and Freelook that clashed with their real key, so it is dropped.
+	 */
+	private static void readBind(Module module, JsonObject m) {
+		Keybind bind = module.bind();
+		if (!bind.inControls) {
+			if (m.has("key")) {
+				bind.setKey(InputConstants.getKey(m.get("key").getAsString()));
+			} else if (m.has("keybind") && m.get("keybind").getAsInt() > 0) {
+				bind.setKey(InputConstants.Type.KEYBOARD.getOrCreate(m.get("keybind").getAsInt()));
+			}
+		}
+		String mode = m.has("key_mode") ? m.get("key_mode").getAsString()
+			: m.has("settings") && m.getAsJsonObject("settings").has("key_mode") ? m.getAsJsonObject("settings").get("key_mode").getAsString() : null;
+		if (mode != null) bind.setMode(Keybind.Mode.of(mode));
+	}
+
 	private static void readModule(Module module, JsonObject m) {
 		if (m.has("enabled")) module.setEnabledQuietly(m.get("enabled").getAsBoolean());
 		if (m.has("favorite")) module.favorite = m.get("favorite").getAsBoolean();
-		if (m.has("keybind")) module.keybind = m.get("keybind").getAsInt();
+		readBind(module, m);
 		if (m.has("settings")) {
 			JsonObject settings = m.getAsJsonObject("settings");
 			for (Setting<?> setting : module.settings()) {
@@ -96,9 +119,11 @@ public final class StellarConfig {
 		JsonObject modules = new JsonObject();
 		for (Module module : Modules.all()) {
 			JsonObject m = new JsonObject();
-			m.addProperty("enabled", module.enabled);
+			m.addProperty("enabled", Keybinds.savedState(module));
 			m.addProperty("favorite", module.favorite);
-			if (module.keybind != Module.NO_KEY) m.addProperty("keybind", module.keybind);
+			Keybind bind = module.bind();
+			if (!bind.inControls && !bind.unbound()) m.addProperty("key", bind.key().getName());
+			if (bind.modes().size() > 1) m.addProperty("key_mode", bind.mode().label);
 			if (module instanceof HudModule hud) {
 				m.addProperty("x", hud.x);
 				m.addProperty("y", hud.y);
@@ -124,6 +149,7 @@ public final class StellarConfig {
 		root.addProperty("version", 2);
 		root.add("modules", modules);
 		root.add("editor", editor);
+		root.add("keys", Keybinds.toJson());
 		root.addProperty("active_profile", Profiles.active());
 		try {
 			Files.createDirectories(FILE.getParent());

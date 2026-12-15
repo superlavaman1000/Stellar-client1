@@ -1,5 +1,8 @@
 package com.stellarclient.module;
 
+import com.stellarclient.input.Keybind;
+import com.stellarclient.input.Keybind.Mode;
+import com.stellarclient.input.Keybinds;
 import com.stellarclient.setting.Setting;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,9 +13,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** A Stellar feature that can be switched on and off and configured from the Right Shift menu. */
 public abstract class Module {
-	/** No keybind. */
-	public static final int NO_KEY = -1;
-
 	private final String id;
 	private final String name;
 	private final String description;
@@ -22,8 +22,7 @@ public abstract class Module {
 
 	public boolean enabled;
 	public boolean favorite;
-	/** Key that toggles this module in game (an InputConstants key code), or NO_KEY. */
-	public int keybind = NO_KEY;
+	private Keybind bind;
 
 	protected Module(String id, String name, String description, Category category, boolean enabledByDefault) {
 		this.id = id;
@@ -49,6 +48,26 @@ public abstract class Module {
 
 	public String description() {
 		return description;
+	}
+
+	/** This module's key. Created on first use, after the subclass is built. */
+	public final Keybind bind() {
+		if (bind == null) bind = createBind();
+		return bind;
+	}
+
+	/** Toggle modules switch on and off (or stay on while held); others open their page. */
+	protected Keybind createBind() {
+		if (hasToggle()) {
+			return new Keybind(Keybinds.moduleMapping(id), false,
+				m -> m == Mode.HOLD ? "on only while held" : "press to turn on or off", Mode.TOGGLE, Mode.HOLD);
+		}
+		return new Keybind(Keybinds.moduleMapping(id), false, m -> "opens it", Mode.PRESS);
+	}
+
+	/** True for modules that read their own key (Zoom, Freelook) instead of being switched by it. */
+	public boolean handlesOwnKey() {
+		return false;
 	}
 
 	/** The key a player has bound to this mapping in Controls, or null when it is unbound. */

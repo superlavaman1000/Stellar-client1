@@ -1,9 +1,12 @@
 package com.stellarclient.visual;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import com.stellarclient.input.Keybind;
+import com.stellarclient.input.Keybind.Mode;
+import com.stellarclient.input.Keybinds;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
-import com.stellarclient.setting.ModeSetting;
 import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -20,18 +23,16 @@ public class ZoomModule extends Module {
 	private static final double STEP_SHARE = 1.5;
 
 	public final NumberSetting factor = add(new NumberSetting("factor", "Zoom", 4, 1.5, 20, 0.5, "x"));
-	public final ModeSetting keyMode = add(new ModeSetting("key_mode", "Zoom key", "Hold", "Hold", "Toggle"));
 	public final NumberSetting transition = add(new NumberSetting("transition", "Zoom speed", 0.25, 0, 1, 0.05, "s"));
 	public final BooleanSetting scroll = add(new BooleanSetting("scroll", "Scroll to zoom further", true));
 	public final NumberSetting relativeSensitivity = add(new NumberSetting("relative_sensitivity", "Slower aim while zoomed", 50, 0, 100, 5, "%"));
 	public final BooleanSetting cinematic = add(new BooleanSetting("cinematic", "Cinematic camera while zoomed", false));
 	public final BooleanSetting zoomHand = add(new BooleanSetting("zoom_hand", "Zoom your hand too", true));
 
-	/** Set by StellarClient once the key mapping is registered. */
-	public KeyMapping key;
+	/** The zoom key, shared with Minecraft's Controls screen. */
+	public final KeyMapping key = Keybinds.controls("key.stellar.zoom", InputConstants.KEY_C);
 
 	private boolean toggled;
-	private boolean wasDown;
 	private int steps;
 	private double smoothSteps;
 
@@ -47,28 +48,39 @@ public class ZoomModule extends Module {
 	}
 
 	@Override
+	protected Keybind createBind() {
+		return new Keybind(key, true, m -> m == Mode.HOLD ? "zooms while held" : "press to zoom, press again to stop", Mode.HOLD, Mode.TOGGLE);
+	}
+
+	@Override
+	public boolean handlesOwnKey() {
+		return true;
+	}
+
+	private boolean toggleMode() {
+		return bind().is(Mode.TOGGLE);
+	}
+
+	@Override
 	public String description() {
 		String k = boundKey(key);
 		if (k == null) return "No zoom key set (Controls). Zooms in smoothly; scroll while zooming to zoom further.";
-		return (keyMode.is("Toggle") ? "Press " : "Hold ") + k + " to zoom smoothly; scroll while zooming to zoom further.";
+		return (toggleMode() ? "Press " : "Hold ") + k + " to zoom smoothly; scroll while zooming to zoom further.";
 	}
 
 	/** Whether the zoom key is held (or toggled on) right now. */
 	public boolean zooming() {
-		if (!enabled || key == null || Minecraft.getInstance().gui.screen() != null) return false;
-		return keyMode.is("Toggle") ? toggled : key.isDown();
+		if (!enabled || Minecraft.getInstance().gui.screen() != null) return false;
+		return toggleMode() ? toggled : key.isDown();
 	}
 
 	@Override
 	public void tick(Minecraft mc) {
-		boolean down = key != null && key.isDown();
-		if (keyMode.is("Toggle")) {
-			if (down && !wasDown && mc.gui.screen() == null) toggled = !toggled;
-		} else {
-			toggled = false;
-		}
-		wasDown = down;
-		if (mc.gui.screen() != null) toggled = false;
+		// Minecraft counts every press of the key for us, even quick taps between ticks.
+		int presses = 0;
+		while (key.consumeClick()) presses++;
+		if (!toggleMode() || mc.gui.screen() != null) toggled = false;
+		else if (presses % 2 == 1) toggled = !toggled;
 	}
 
 	@Override
