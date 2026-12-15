@@ -85,8 +85,8 @@ public class StellarTitleScreen extends Screen {
 		if (wmFade > 0) {
 			g.blit(RenderPipelines.GUI_TEXTURED, WORDMARK, cx - wmW / 2, wmY, 0, 0, wmW, wmH, WORDMARK_W, WORDMARK_H, WORDMARK_W, WORDMARK_H);
 		}
-		String tagline = "L I G H T   Y E A R S   A H E A D";
-		g.centeredText(font, tagline, cx, wmY + wmH + 4, Theme.withAlpha(Theme.CYAN, Math.round(255 * wmFade)));
+		String tagline = "Light Years Ahead.";
+		g.centeredText(font, tagline, cx, wmY + wmH + 4, Theme.withAlpha(0xFFA3A3B8, Math.max(8, Math.round(255 * wmFade))));
 
 		// Buttons.
 		buttons.clear();
@@ -161,6 +161,11 @@ public class StellarTitleScreen extends Screen {
 		}
 		int rimHalf = (int) Math.round(pr * 0.98);
 		g.fill(width / 2 - rimHalf / 2, py - pr, width / 2 + rimHalf / 2, py - pr + 1, Theme.withAlpha(Theme.LAVENDER, 0xC0));
+		// A slow glint of sunlight sliding along the rim, like the launcher's Horizon background.
+		float glint = 0.5f + (float) Math.sin(t / 9) * 0.25f;
+		int gx = width / 2 - rimHalf / 2 + Math.round(glint * rimHalf);
+		Ui.glow(g, gx, py - pr, 70, 18, 0xFFE0F7FF, 0x50);
+		Ui.hGradient(g, gx - 60, py - pr, 120, 1, Theme.withAlpha(0xFFFFFF, 0), 0xFFFFFFFF, Theme.withAlpha(0xFFFFFF, 0));
 	}
 
 	private void drawProfile(GuiGraphicsExtractor g) {
@@ -208,8 +213,9 @@ public class StellarTitleScreen extends Screen {
 				}
 			}
 		} else {
-			Theme.rounded(g, x, yy, w, h, 3, Theme.mix(0xFF1E1A3C, 0xFFFFFFFF, 0.14f + a * 0.2f));
-			Theme.rounded(g, x + 1, yy + 1, w - 2, h - 2, 2, Theme.mix(0xF0100E22, 0xF02A2152, a));
+			// Flat glass: a hairline edge that brightens on hover, nothing louder.
+			Theme.rounded(g, x, yy, w, h, 3, Theme.mix(0x30FFFFFF, 0x60FFFFFF, a));
+			Theme.rounded(g, x + 1, yy + 1, w - 2, h - 2, 2, Theme.mix(0xE60E0E18, 0xF01C1C2C, a));
 		}
 		g.centeredText(font, label, x + w / 2, yy + (h - 8) / 2, Theme.TEXT);
 		buttons.add(new Button(id, x, y - 2, w, h + 2, action));
@@ -236,12 +242,12 @@ public class StellarTitleScreen extends Screen {
 		for (Button b : buttons) {
 			if (b.contains(event.x(), event.y())) {
 				StellarSounds.click();
-				ClickFx.spawn(event.x(), event.y(), b.id().equals("multiplayer") ? 1.6f : 1f);
+				// Sparks are saved for the big button, like Launch in the launcher.
+				if (b.id().equals("multiplayer")) ClickFx.spawn(event.x(), event.y(), 1.6f);
 				b.action().run();
 				return true;
 			}
 		}
-		ClickFx.spawn(event.x(), event.y(), 0.6f);
 		return super.mouseClicked(event, doubleClick);
 	}
 

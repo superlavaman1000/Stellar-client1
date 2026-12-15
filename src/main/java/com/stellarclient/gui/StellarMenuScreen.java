@@ -72,6 +72,11 @@ public class StellarMenuScreen extends Screen {
 	private final long openedAt = System.currentTimeMillis();
 	private boolean opened;
 	private int hoveredHit = -1;
+	/** Where the selected sidebar section was drawn last frame, for the sliding highlight. */
+	private int selectedY = Integer.MIN_VALUE;
+	/** When the visible cards last changed (section, group, search), for the staggered entrance. */
+	private long gridShownAt = System.currentTimeMillis();
+	private String gridKey = "";
 
 	/** Waiting for a key press to set the open module's keybind. */
 	private boolean binding;
@@ -124,8 +129,11 @@ public class StellarMenuScreen extends Screen {
 		int pw = panelW();
 		int ph = panelH();
 
-		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
-		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
+		Ui.shadow(g, px, py, pw, ph);
+		Theme.rounded(g, px, py, pw, ph, 3, 0xF00C0C15);
+		// A faint wash of the theme colour behind the title, like light from the top-left.
+		g.fillGradient(px + 3, py + 1, px + pw - 3, py + 34, Theme.withAlpha(Theme.PRIMARY, 0x12), 0);
+		Ui.hGradient(g, px + 3, py, pw - 6, 1, Theme.withAlpha(Theme.PRIMARY, 0xB0), Theme.withAlpha(Theme.SECONDARY, 0xB0), Theme.withAlpha(Theme.CYAN, 0x70));
 		g.fill(px + SIDEBAR, py + 8, px + SIDEBAR + 1, py + ph - 8, 0x14FFFFFF);
 
 		drawSidebar(g, mouseX, mouseY, px, py, ph);
@@ -185,6 +193,13 @@ public class StellarMenuScreen extends Screen {
 		listBottom = py + ph - 32;
 		g.enableScissor(px, listTop, px + SIDEBAR, listBottom);
 		int y = listTop - (int) sidebarScroll;
+		// The selection pill glides to the picked section instead of jumping.
+		if (selectedY != Integer.MIN_VALUE && settingsFor == null && openGroup == null) {
+			int sy = Math.round(Ui.approach("menu.sidebar", (float) selectedY, 220f));
+			Theme.rounded(g, px + 6, sy, SIDEBAR - 12, 16, 2, Theme.withAlpha(Theme.PRIMARY, 0x3D));
+			g.fill(px + 6, sy + 3, px + 8, sy + 13, Theme.LAVENDER);
+		}
+		selectedY = Integer.MIN_VALUE;
 		y = sidebarItem(g, mx, my, px, y, ALL, "All modules", entries(ALL, "", false).size());
 		y = sidebarItem(g, mx, my, px, y, FAVORITES, "★ Favorites", (int) Modules.all().stream().filter(m -> m.favorite).count());
 		y += 4;
@@ -216,7 +231,9 @@ public class StellarMenuScreen extends Screen {
 		int by = py + ph - 26;
 		int bw = SIDEBAR - 16;
 		boolean hover = Ui.inside(mx, my, bx, by, bw, 18);
-		Theme.rounded(g, bx, by, bw, 18, 2, hover ? Theme.PRIMARY_HOVER : Theme.PRIMARY);
+		float bh = Ui.approach("menu.editHud", hover, 140f);
+		Theme.rounded(g, bx, by, bw, 18, 2, Theme.mix(Theme.PRIMARY, Theme.PRIMARY_HOVER, bh));
+		g.fill(bx + 2, by, bx + bw - 2, by + 1, Theme.withAlpha(0xFFFFFF, 0x30));
 		g.centeredText(font, "Edit HUD", bx + bw / 2, by + 5, Theme.TEXT);
 		hits.add(new Hit(bx, by, bw, 18, () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))));
 	}
@@ -245,12 +262,8 @@ public class StellarMenuScreen extends Screen {
 		int w = SIDEBAR - 12;
 		boolean selected = section.equals(id) && settingsFor == null && openGroup == null;
 		boolean hover = Ui.inside(mx, my, x, y, w, 16);
-		if (selected) {
-			Theme.rounded(g, x, y, w, 16, 2, Theme.withAlpha(Theme.PRIMARY, 0x3D));
-			g.fill(x, y + 3, x + 2, y + 13, Theme.LAVENDER);
-		} else if (hover) {
-			Theme.rounded(g, x, y, w, 16, 2, 0x12FFFFFF);
-		}
+		if (selected) selectedY = y;
+		else if (hover) Theme.rounded(g, x, y, w, 16, 2, 0x12FFFFFF);
 		g.text(font, label, x + 8, y + 4, selected ? Theme.TEXT : Theme.TEXT_DIM, false);
 		String n = Integer.toString(count);
 		g.text(font, n, x + w - 6 - font.width(n), y + 4, Theme.TEXT_FAINT, false);
@@ -373,6 +386,11 @@ public class StellarMenuScreen extends Screen {
 		int cols = cw >= 330 ? 3 : 2;
 		int cardW = (cw - GAP * (cols - 1)) / cols;
 		List<Entry> modules = entries(section, query, true);
+		String key = section + "|" + (openGroup == null ? "" : openGroup.id()) + "|" + query.isEmpty();
+		if (!key.equals(gridKey)) {
+			gridKey = key;
+			gridShownAt = System.currentTimeMillis();
+		}
 		int rows = (modules.size() + cols - 1) / cols;
 		maxScroll = Math.max(0, rows * (CARD_H + GAP) - GAP - gh);
 		scroll = Math.max(0, Math.min(maxScroll, scroll));
@@ -388,6 +406,11 @@ public class StellarMenuScreen extends Screen {
 			int x = cx + (i % cols) * (cardW + GAP);
 			int y = gy + (i / cols) * (CARD_H + GAP) - (int) scroll;
 			if (y + CARD_H < gy || y > gy + gh) continue;
+			// Cards rise into place one after another when the page changes.
+			if (Ui.animations()) {
+				float t = (System.currentTimeMillis() - gridShownAt - Math.min(i, 12) * 22) / 220f;
+				y += Math.round((1 - Ui.ease(t)) * 8);
+			}
 			Entry e = modules.get(i);
 			if (e.group() != null) drawGroupCard(g, mx, my, e.group(), x, y, cardW, gy, gh);
 			else drawCard(g, mx, my, e.module(), x, y, cardW, gy, gh);
@@ -405,8 +428,17 @@ public class StellarMenuScreen extends Screen {
 	private void drawCard(GuiGraphicsExtractor g, int mx, int my, Module m, int x, int y, int w, int clipTop, int clipH) {
 		boolean visibleArea = my >= clipTop && my < clipTop + clipH;
 		boolean hover = visibleArea && Ui.inside(mx, my, x, y, w, CARD_H);
-		Theme.rounded(g, x, y, w, CARD_H, 2, hover ? 0xF0202034 : 0xE0161624);
-		if (m.enabled) g.fill(x, y + 4, x + 1, y + CARD_H - 4, Theme.LAVENDER);
+		float h = Ui.approach(m, hover, 140f);
+		float on = Ui.approach(m.name() + "#on", m.enabled, 180f);
+		Theme.rounded(g, x, y, w, CARD_H, 2, Theme.mix(0xE0141421, 0xF0222238, h));
+		if (h > 0.01f) g.outline(x, y, w, CARD_H, Theme.withAlpha(0xFFFFFF, Math.round(0x1C * h)));
+		// Enabled modules get a glowing accent edge that grows in when switched on.
+		if (on > 0.01f) {
+			int barH = Math.round((CARD_H - 8) * on);
+			int top = y + (CARD_H - barH) / 2;
+			g.fillGradient(x, top, x + 2, top + barH, Theme.PRIMARY, Theme.CYAN);
+			g.fillGradient(x + 2, top, x + 14, top + barH, Theme.withAlpha(Theme.PRIMARY, Math.round(0x22 * on)), 0);
+		}
 
 		g.text(font, Ui.ellipsize(font, m.name(), w - 26), x + 8, y + 7, Theme.TEXT, false);
 		String blocked = com.stellarclient.data.ServerRules.blockedNote(m);
@@ -421,7 +453,7 @@ public class StellarMenuScreen extends Screen {
 		// Toggle (bottom left) and settings gear (bottom right).
 		int ty = y + CARD_H - 15;
 		if (m.hasToggle()) {
-			Ui.toggle(g, x + 8, ty, m.enabled);
+			Ui.toggle(g, x + 8, ty, on);
 			g.text(font, m.enabled ? "On" : "Off", x + 32, ty + 1, m.enabled ? Theme.LAVENDER : Theme.TEXT_FAINT, false);
 		} else {
 			g.text(font, "Open ›", x + 8, ty + 1, Theme.LAVENDER, false);
@@ -454,7 +486,9 @@ public class StellarMenuScreen extends Screen {
 		boolean hover = visibleArea && Ui.inside(mx, my, x, y, w, CARD_H);
 		// A second card edge peeking out behind, so it reads as a stack.
 		Theme.rounded(g, x + 3, y + 2, w - 3, CARD_H - 2, 2, 0x90161624);
-		Theme.rounded(g, x, y, w - 3, CARD_H - 2, 2, hover ? 0xF0202034 : 0xE0161624);
+		float h = Ui.approach(group, hover, 140f);
+		Theme.rounded(g, x, y, w - 3, CARD_H - 2, 2, Theme.mix(0xE0141421, 0xF0222238, h));
+		if (h > 0.01f) g.outline(x, y, w - 3, CARD_H - 2, Theme.withAlpha(0xFFFFFF, Math.round(0x1C * h)));
 		long on = group.enabledCount();
 		int total = group.members().size();
 		if (on > 0) g.fill(x, y + 4, x + 1, y + CARD_H - 6, Theme.LAVENDER);
@@ -509,7 +543,7 @@ public class StellarMenuScreen extends Screen {
 		// Enabled row.
 		if (m.hasToggle()) {
 			drawRowLabel(g, cx, y, "Enabled");
-			Ui.toggle(g, controlRight - Ui.TOGGLE_W, y + 5, m.enabled);
+			Ui.toggle(g, controlRight - Ui.TOGGLE_W, y + 5, m.name() + "#on", m.enabled);
 			addRowHit(cx, y, cw, ROW_H, areaTop, areaBottom, m::toggle);
 			y += ROW_H;
 		}
@@ -551,7 +585,7 @@ public class StellarMenuScreen extends Screen {
 		for (Setting<?> setting : m.settings()) {
 			drawRowLabel(g, cx, y, setting.name());
 			if (setting instanceof BooleanSetting b) {
-				Ui.toggle(g, controlRight - Ui.TOGGLE_W, y + 5, b.get());
+				Ui.toggle(g, controlRight - Ui.TOGGLE_W, y + 5, b, b.get());
 				addRowHit(cx, y, cw, ROW_H, areaTop, areaBottom, b::toggle);
 			} else if (setting instanceof NumberSetting n) {
 				int sw = 110;
