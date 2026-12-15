@@ -14,6 +14,10 @@ const diagnostics = require('./diagnostics');
 const social = require('./social');
 const updater = require('./updater');
 
+// Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
+app.setName('Stellar Launcher');
+if (process.platform === 'win32') app.setAppUserModelId('net.stellarclient.launcher');
+
 let win = null;
 let tray = null;
 

@@ -133,6 +133,7 @@ function requestAuthCode(parent, verifier) {
       parent,
       modal: Boolean(parent),
       title: 'Sign in with Microsoft',
+      icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
       backgroundColor: '#ffffff',
       autoHideMenuBar: true,
       webPreferences: { partition: 'msa-login', sandbox: true, contextIsolation: true, nodeIntegration: false },
