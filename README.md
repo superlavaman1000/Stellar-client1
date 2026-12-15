@@ -20,7 +20,7 @@ An Electron app in the style of the Modrinth App:
 - **Library:** any number of instances (profiles), each with its own Minecraft version (any release or snapshot), vanilla or Fabric, and its own mods, worlds and settings.
 - **Browse:** search Modrinth for mods (installed with their required dependencies) and modpacks (each becomes a new instance).
 - **Downloads everything itself:** Minecraft, libraries, assets and the right Java version from Mojang. Players don't need Java installed.
-- **Accounts:** Microsoft sign-in with several accounts and quick switching (offline test mode until the Azure app is set up).
+- **Accounts:** Microsoft sign-in with several accounts and quick switching (waiting on Mojang approval of the app registration).
 - **Mod management:** turn mods on and off, check Modrinth for updates and update all at once.
 - **Stellar Diagnostics:** when the game crashes it reads the crash report and log, explains what went wrong in plain words and offers a one-click fix.
 - **Friends:** your Stellar friends list, requests, direct messages and party, shared with the game.
@@ -52,9 +52,9 @@ Launcher data lives in `%APPDATA%\Stellar Launcher` (instances, downloads, setti
 
 The Stellar profile copies the mod from `build/libs/`, so run `gradlew build` first. Later the launcher will download it from this repo's releases.
 
-### Microsoft sign-in (to do)
+### Microsoft sign-in
 
-Playing online needs a Microsoft account sign-in. That requires an Azure app registration plus Mojang's approval for Minecraft API access, which has to be requested by the project owner.
+Sign-in uses the "Stellar Client" app registration in Microsoft Entra (client ID in `launcher/src/main/auth-config.js`, public, not a secret). Minecraft accepts its tokens once Mojang approves the app (requested at aka.ms/mce-reviewappid); until then Microsoft sign-in works but the Minecraft step is refused.
 
 ## Stellar mod
 
