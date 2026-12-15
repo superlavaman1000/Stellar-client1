@@ -15,6 +15,9 @@ public class StellarSettingsModule extends Module {
 	public final BooleanSetting themeHud = add(new BooleanSetting("theme_hud", "Use theme colors on the HUD", true));
 	public final BooleanSetting starfield = add(new BooleanSetting("starfield", "Starfield behind menus", true));
 	public final BooleanSetting animations = add(new BooleanSetting("animations", "Menu animations", true));
+	public final BooleanSetting uiSounds = add(new BooleanSetting("ui_sounds", "Stellar interface sounds", true));
+	public final BooleanSetting clickEffects = add(new BooleanSetting("click_effects", "Click effects (sparks and rings)", true));
+	public final BooleanSetting titleScreen = add(new BooleanSetting("title_screen", "Stellar title screen", true));
 
 	public StellarSettingsModule() {
 		super("stellar_settings", "Stellar Settings", "Theme and menu options for the whole client.", Category.SETTINGS, true);

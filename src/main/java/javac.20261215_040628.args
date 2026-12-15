@@ -1,0 +1,10 @@
+-d
+/tmp/jc
+-sourcepath
+.
+com/stellarclient/gui/StellarTitleScreen.java
+com/stellarclient/gui/VoxelLogo.java
+com/stellarclient/gui/ClickFx.java
+com/stellarclient/gui/StellarSounds.java
+com/stellarclient/gui/Ui.java
+com/stellarclient/gui/StellarMenuScreen.java

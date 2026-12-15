@@ -87,6 +87,7 @@ public class WardrobeScreen extends Screen {
 		int bodyH = ph - 40;
 		drawPreview(g, mx, my, cx, top, PREVIEW_W, bodyH);
 		drawCatalog(g, mx, my, cx + PREVIEW_W + 10, top, cw - PREVIEW_W - 10, bodyH);
+		ClickFx.draw(g);
 	}
 
 	private void drawPreview(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {

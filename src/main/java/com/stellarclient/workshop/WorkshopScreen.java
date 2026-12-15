@@ -121,6 +121,7 @@ public class WorkshopScreen extends Screen {
 		}
 		if (!Workshop.status.isEmpty()) g.text(font, Workshop.status, cx, py + ph - 9, Theme.CYAN, false);
 		if (sharing) drawShare(g, mx, my);
+		com.stellarclient.gui.ClickFx.draw(g);
 	}
 
 	private void drawItems(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {

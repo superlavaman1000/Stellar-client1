@@ -2,7 +2,9 @@
   --purple: #8b5cf6;
   --purple-soft: #a78bfa;
   --blue: #38bdf8;
-  --bg: #09090f;
+  --bg: #07070d;
+  --cyan: #22d3ee;
+  --indigo: #3b82f6;
   --white: #ffffff;
   --text: #e4e4e7;
   --text-dim: #a1a1aa;
@@ -15,8 +17,11 @@
   --bad: #f87171;
   --radius: 14px;
   --radius-sm: 10px;
-  --gradient: linear-gradient(135deg, var(--purple), var(--blue));
-  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --gradient: linear-gradient(135deg, #8b5cf6, #3b82f6 55%, #22d3ee);
+  --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display: "Space Grotesk", "Inter", "Segoe UI", sans-serif;
+  --pixel: "Silkscreen", "Cascadia Mono", monospace;
+  --spring: cubic-bezier(0.2, 0.9, 0.3, 1.4);
   --mono: "Cascadia Mono", Consolas, "SF Mono", monospace;
 }
 
@@ -35,31 +40,42 @@ html, body {
 
 #stars { position: fixed; inset: 0; z-index: 0; }
 
-.nebula {
+.vignette {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 60% 45% at 85% 8%, rgba(139, 92, 246, 0.16), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 15% 95%, rgba(56, 189, 248, 0.10), transparent 70%);
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55));
 }
 
 /* ---------- Title bar ---------- */
 
 .titlebar {
   position: relative;
-  z-index: 2;
-  height: 40px;
+  z-index: 6;
+  height: 52px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 16px;
+  gap: 12px;
+  padding: 0 150px 0 18px; /* room for the window buttons on the right */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(7, 7, 13, 0.55);
+  backdrop-filter: blur(10px);
   -webkit-app-region: drag;
   user-select: none;
 }
-.titlebar-logo { width: 22px; height: 22px; border-radius: 6px; }
-.titlebar-wordmark { height: 17px; width: auto; margin-top: 1px; }
+.titlebar button, .titlebar .account, .titlebar #update { -webkit-app-region: no-drag; }
+.titlebar-logo { width: 28px; height: 28px; border-radius: 7px; filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.55)); }
+.titlebar-wordmark { height: 20px; width: auto; margin-top: 1px; }
+.titlebar-tag {
+  font-family: var(--pixel);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #a5b4fc;
+  padding: 3px 8px;
+  border: 1px solid rgba(165, 180, 252, 0.3);
+  border-radius: 6px;
+}
 
 .hero-wordmark {
   display: block;
@@ -85,70 +101,91 @@ html, body {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 220px 1fr;
-  height: calc(100% - 40px);
+  grid-template-columns: 92px 1fr;
+  height: calc(100% - 52px);
 }
 
 .sidebar {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 8px 12px 16px;
+  padding: 14px 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(7, 7, 13, 0.45);
+  backdrop-filter: blur(8px);
 }
 
-.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav { display: flex; flex-direction: column; gap: 6px; position: relative; }
 
 .nav-item {
+  position: relative;
+  overflow: hidden;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  gap: 5px;
+  padding: 11px 0 9px;
+  border-radius: 14px;
   border: 1px solid transparent;
   background: none;
-  color: var(--text-dim);
+  color: #9b9bb2;
   font: inherit;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
   cursor: pointer;
-  text-align: left;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.2s, color 0.2s, transform 0.16s var(--spring), border-color 0.2s, box-shadow 0.25s;
 }
-.nav-item svg { width: 18px; height: 18px; flex: none; }
-.nav-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
+.nav-item svg { width: 22px; height: 22px; flex: none; transition: transform 0.25s var(--spring), filter 0.2s; }
+.nav-item:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); transform: translateY(-1px); }
+.nav-item:hover svg { transform: scale(1.12) rotate(-4deg); filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.7)); }
+.nav-item:active { transform: scale(0.95); }
 .nav-item[aria-current="page"] {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(56, 189, 248, 0.10));
-  border-color: rgba(139, 92, 246, 0.35);
   color: var(--white);
+  border-color: rgba(139, 92, 246, 0.5);
+  background: linear-gradient(160deg, rgba(139, 92, 246, 0.35), rgba(34, 211, 238, 0.12));
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
+.nav-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(#8b5cf6, #22d3ee);
+  box-shadow: 0 0 10px #8b5cf6;
+}
+.nav-item .nav-badge, .nav-item .nav-count { position: absolute; top: 5px; right: 10px; margin: 0; }
 
-.account {
-  border-radius: var(--radius);
-  background: var(--panel);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-}
+.account { flex: none; }
 .account-btn {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: var(--radius);
-  background: none;
+  height: 40px;
+  padding: 0 12px 0 5px;
+  border-radius: 12px;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(34, 211, 238, 0.08));
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.16s var(--spring);
 }
-.account-btn:hover { background: rgba(255, 255, 255, 0.04); }
+.account-btn:hover { border-color: rgba(139, 92, 246, 0.7); box-shadow: 0 0 20px rgba(139, 92, 246, 0.35); transform: translateY(-1px); }
+.account-btn .avatar { width: 30px; height: 30px; border-radius: 8px; }
+.account-btn .account-name { font-size: 13px; line-height: 1.15; }
+.account-btn .account-sub { font-size: 11px; line-height: 1.15; }
 .account-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 /* ---------- Sign-in gate ---------- */
 
 #gate {
   position: fixed;
-  inset: 40px 0 0 0;
+  inset: 52px 0 0 0;
   z-index: 5;
   display: grid;
   place-items: center;
@@ -212,8 +249,9 @@ html, body {
 
 /* ---------- Typography ---------- */
 
-h1 { font-size: 26px; margin: 0; color: var(--white); font-weight: 700; letter-spacing: -0.01em; }
-h2 { font-size: 16px; margin: 0 0 14px; color: var(--white); font-weight: 600; }
+h1 { font-family: var(--display); font-size: 28px; margin: 0; color: var(--white); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-family: var(--display); font-size: 17px; margin: 0 0 14px; color: var(--white); font-weight: 600; }
+h3 { font-family: var(--display); }
 .muted { color: var(--text-dim); }
 .faint { color: var(--text-faint); font-size: 12px; }
 

@@ -70,6 +70,8 @@ public class StellarMenuScreen extends Screen {
 	private int listBottom;
 	private int maxScroll;
 	private final long openedAt = System.currentTimeMillis();
+	private boolean opened;
+	private int hoveredHit = -1;
 
 	/** Waiting for a key press to set the open module's keybind. */
 	private boolean binding;
@@ -134,6 +136,43 @@ public class StellarMenuScreen extends Screen {
 		} else {
 			drawSettings(g, mouseX, mouseY, cx, py, cw, ph);
 		}
+
+		// A quiet tick when the pointer moves onto something new.
+		int over = -1;
+		for (int i = hits.size() - 1; i >= 0; i--) {
+			if (hits.get(i).contains(mouseX, mouseY)) {
+				over = hits.get(i).x() * 31 + hits.get(i).y();
+				break;
+			}
+		}
+		if (over != -1 && over != hoveredHit) StellarSounds.hover();
+		hoveredHit = over;
+		ClickFx.draw(g);
+	}
+
+	@Override
+	protected void init() {
+		super.init();
+		if (!opened) {
+			opened = true;
+			StellarSounds.play(StellarSounds.OPEN, 1.0f, 0.6f);
+		}
+	}
+
+	@Override
+	public void onClose() {
+		StellarSounds.play(StellarSounds.CLOSE, 1.0f, 0.5f);
+		super.onClose();
+	}
+
+	/** How many modules and on/off options are switched on: a change after a click means a toggle. */
+	private static int switchedOn() {
+		int on = 0;
+		for (Module m : Modules.all()) {
+			if (m.enabled) on++;
+			for (Setting<?> s : m.settings()) if (s instanceof BooleanSetting b && b.get()) on++;
+		}
+		return on;
 	}
 
 	private void drawSidebar(GuiGraphicsExtractor g, int mx, int my, int px, int py, int ph) {
@@ -608,9 +647,17 @@ public class StellarMenuScreen extends Screen {
 		for (int i = hits.size() - 1; i >= 0; i--) {
 			Hit hit = hits.get(i);
 			if (hit.contains(event.x(), event.y())) {
+				int before = switchedOn();
 				hit.action().run();
 				if (dragging != null) dragging.setFraction((event.x() - dragX) / dragW);
-				Ui.click();
+				int after = switchedOn();
+				if (after != before) {
+					StellarSounds.toggle(after > before);
+					ClickFx.spawn(event.x(), event.y(), after > before ? 1.2f : 0.7f);
+				} else {
+					StellarSounds.click();
+					ClickFx.spawn(event.x(), event.y(), 1f);
+				}
 				StellarConfig.save();
 				return true;
 			}
