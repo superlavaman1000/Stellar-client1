@@ -16,4 +16,11 @@ public abstract class HudMixin {
 	private boolean stellar$pumpkin(Hud hud, GuiGraphicsExtractor graphics, Identifier texture, float alpha) {
 		return !(Modules.OVERLAYS.enabled && Modules.OVERLAYS.hidePumpkin.get() && texture.getPath().contains("pumpkin"));
 	}
+
+	/** Saturation and held-food preview over the hunger bar. */
+	@org.spongepowered.asm.mixin.injection.Inject(method = "extractFood", at = @At("TAIL"))
+	private void stellar$hunger(GuiGraphicsExtractor graphics, net.minecraft.world.entity.player.Player player, int yLineBase, int xRight,
+		org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+		Modules.HUNGER_OVERLAY.draw(graphics, player, yLineBase, xRight);
+	}
 }

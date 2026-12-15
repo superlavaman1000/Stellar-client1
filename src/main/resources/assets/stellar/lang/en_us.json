@@ -4,5 +4,6 @@
 	"key.stellar.zoom": "Zoom",
 	"key.stellar.social": "Stellar Social",
 	"key.stellar.orbit": "Stellar Orbit (hold)",
-	"key.stellar.world_map": "World map"
+	"key.stellar.world_map": "World map",
+	"key.stellar.freelook": "Freelook"
 }

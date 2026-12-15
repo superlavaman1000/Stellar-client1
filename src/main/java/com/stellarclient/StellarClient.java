@@ -88,6 +88,7 @@ public class StellarClient implements ClientModInitializer {
 		OPEN_SOCIAL = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.social", InputConstants.KEY_O, category));
 		OPEN_ORBIT = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.orbit", InputConstants.KEY_Z, category));
 		OPEN_MAP = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.world_map", InputConstants.KEY_M, category));
+		Modules.FREELOOK.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.stellar.freelook", InputConstants.KEY_LALT, category));
 		com.stellarclient.map.MapScanner.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {

@@ -362,6 +362,39 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> com.stellarclient.waypoints.Waypoints.remove(mc, "Spawn"));
 
+			// Hunger overlay: low food while holding steak shows the restore preview and saturation.
+			ctx.runOnClient(mc -> {
+				var sp = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+				mc.getSingleplayerServer().execute(() -> {
+					sp.getFoodData().setFoodLevel(9);
+					sp.getFoodData().setSaturation(3);
+				});
+			});
+			world.getServer().runCommand("item replace entity @a weapon.offhand with cooked_beef 8");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("stellar-54-hunger-overlay");
+			world.getServer().runCommand("item replace entity @a weapon.offhand with air");
+
+			// Freelook: holding Left Alt turns the camera, not the player, then puts the view back.
+			float yawBefore = ctx.computeOnClient(mc -> mc.player.getYRot());
+			ctx.getInput().holdKey(InputConstants.KEY_LALT);
+			ctx.waitTicks(3);
+			for (int i = 0; i < 8; i++) {
+				ctx.getInput().moveCursor(40, 0);
+				ctx.waitTick();
+			}
+			String look = ctx.computeOnClient(mc -> Modules.FREELOOK.active() + " " + mc.options.getCameraType() + " "
+				+ Math.round(Math.abs(Modules.FREELOOK.yaw() - mc.player.getYRot())) + " " + Math.round(mc.player.getYRot() - yawBefore));
+			ctx.takeScreenshot("stellar-55-freelook");
+			ctx.getInput().releaseKey(InputConstants.KEY_LALT);
+			ctx.waitTicks(3);
+			String lookAfter = ctx.computeOnClient(mc -> Modules.FREELOOK.active() + " " + mc.options.getCameraType());
+			String[] parts = look.split(" ");
+			if (!parts[0].equals("true") || !parts[1].equals("THIRD_PERSON_BACK") || Integer.parseInt(parts[2]) < 5 || !parts[3].equals("0")) {
+				throw new AssertionError("Freelook: " + look);
+			}
+			if (!lookAfter.equals("false FIRST_PERSON")) throw new AssertionError("Freelook did not restore the view: " + lookAfter);
+
 			// HUD batch: server TPS, inventory preview, held item, item counter.
 			List<String> batch = List.of("tps", "inventory_hud", "item_counter", "held_item", "resource_packs", "mouse_movement", "music");
 			world.getServer().runCommand("give @a cobblestone 100");

@@ -22,6 +22,9 @@ public final class Modules {
 	public static final StellarSettingsModule SETTINGS = new StellarSettingsModule();
 	public static final CrosshairModule CROSSHAIR = new CrosshairModule();
 	public static final ZoomModule ZOOM = new ZoomModule();
+	public static final com.stellarclient.visual.FreeLookModule FREELOOK = new com.stellarclient.visual.FreeLookModule();
+	public static final com.stellarclient.visual.HungerOverlayModule HUNGER_OVERLAY = new com.stellarclient.visual.HungerOverlayModule();
+	public static final com.stellarclient.pvp.NametagPopsModule NAMETAG_POPS = new com.stellarclient.pvp.NametagPopsModule();
 	public static final FullbrightModule FULLBRIGHT = new FullbrightModule();
 	public static final OverlaysModule OVERLAYS = new OverlaysModule();
 	public static final ItemViewModule ITEM_VIEW = new ItemViewModule();
@@ -69,6 +72,9 @@ public final class Modules {
 		ALL.add(POTION_ALERTS);
 		ALL.add(PRACTICE);
 		ALL.add(ZOOM);
+		ALL.add(FREELOOK);
+		ALL.add(HUNGER_OVERLAY);
+		ALL.add(NAMETAG_POPS);
 		ALL.add(CAMERA);
 		ALL.add(FULLBRIGHT);
 		ALL.add(OVERLAYS);

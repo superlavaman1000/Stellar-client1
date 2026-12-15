@@ -22,6 +22,7 @@ public class AvatarRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void stellar$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
+		state.nameTag = Modules.NAMETAG_POPS.decorate(entity, state.nameTag);
 		if (!Modules.COSMETICS.enabled) return;
 		if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
 		Cosmetic cape = RemoteCosmetics.equipped(entity, Cosmetic.Slot.CAPE);

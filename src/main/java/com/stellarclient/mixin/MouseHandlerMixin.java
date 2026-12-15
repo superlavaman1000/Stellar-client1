@@ -25,6 +25,10 @@ public abstract class MouseHandlerMixin {
 	@WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
 	private void stellar$zoomTurn(LocalPlayer player, double x, double y, Operation<Void> original) {
 		double scale = Modules.ZOOM.turnScale();
+		if (Modules.FREELOOK.active()) {
+			Modules.FREELOOK.turn(x * scale, y * scale); // look around; the player keeps facing ahead
+			return;
+		}
 		original.call(player, x * scale, y * scale);
 	}
 

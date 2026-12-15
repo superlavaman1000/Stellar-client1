@@ -20,6 +20,21 @@ public abstract class CameraMixin {
 		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
 	}
 
+	/** Freelook: the camera takes its own direction instead of the player's. */
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "alignWithEntity", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"))
+	private float stellar$freelookYaw(net.minecraft.world.entity.Entity entity, float a,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original) {
+		return Modules.FREELOOK.active() ? Modules.FREELOOK.yaw() : original.call(entity, a);
+	}
+
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "alignWithEntity", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"))
+	private float stellar$freelookPitch(net.minecraft.world.entity.Entity entity, float a,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original) {
+		return Modules.FREELOOK.active() ? Modules.FREELOOK.pitch() : original.call(entity, a);
+	}
+
 	/** The hand's field of view follows the zoom too, like Zoomify. */
 	@ModifyReturnValue(method = "calculateHudFov", at = @At("RETURN"))
 	private float stellar$zoomHand(float fov, float partialTicks) {
