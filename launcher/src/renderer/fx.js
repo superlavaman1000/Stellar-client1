@@ -4,10 +4,13 @@
   // ---------- UI preferences (kept in localStorage, applied live) ----------
 
   const PREF_KEY = 'stellar.ui';
-  const DEFAULT_PREFS = { sound: true, volume: 0.7, animations: true, clickFx: true, trail: true, background: 'nebula', bootSplash: true };
+  const DEFAULT_PREFS = { v: 2, sound: true, soundPack: 'soft', volume: 0.6, animations: true, clickFx: true, trail: false, background: 'nebula', bootSplash: true, socialPane: true };
   let prefs = { ...DEFAULT_PREFS };
   try {
-    prefs = { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREF_KEY) || '{}') };
+    const saved = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+    // 0.9.1 had the cursor trail on and the old beeps; start everyone on the new defaults once.
+    if (saved.v !== 2) Object.assign(saved, { v: 2, trail: false, soundPack: 'soft' });
+    prefs = { ...DEFAULT_PREFS, ...saved };
   } catch {
     // keep defaults
   }
@@ -30,10 +33,25 @@
     applyPrefs();
   }
 
-  // ---------- Sounds: short synth tones made in code (no audio files) ----------
+  // ---------- Sounds: synthesized in code (no audio files) ----------
+  // Every sound is built from a few soft voices (a glassy bell, a pluck, a felt tap, breathy noise)
+  // in one key (A major pentatonic), through a gentle compressor and a short room reverb,
+  // so they sit together like one sound set instead of random beeps.
 
   let ctx = null;
   let master = null;
+  let dry = null;
+  let wet = null;
+
+  function impulse(c, seconds, decay) {
+    const len = Math.floor(c.sampleRate * seconds);
+    const buf = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return buf;
+  }
 
   function audio() {
     if (!ctx) {
@@ -41,18 +59,221 @@
       if (!A) return null;
       ctx = new A();
       master = ctx.createGain();
-      // A gentle compressor keeps stacked sounds from clipping.
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -14;
-      comp.ratio.value = 4;
+      comp.threshold.value = -18;
+      comp.knee.value = 12;
+      comp.ratio.value = 3;
+      // Take the harsh top off everything: a warm shelf at the end of the chain.
+      const warm = ctx.createBiquadFilter();
+      warm.type = 'highshelf';
+      warm.frequency.value = 6500;
+      warm.gain.value = -6;
       master.connect(comp);
-      comp.connect(ctx.destination);
+      comp.connect(warm);
+      warm.connect(ctx.destination);
+      dry = ctx.createGain();
+      dry.connect(master);
+      const verb = ctx.createConvolver();
+      verb.buffer = impulse(ctx, 2.2, 3.2);
+      wet = ctx.createGain();
+      wet.gain.value = 0.32;
+      const pre = ctx.createBiquadFilter();
+      pre.type = 'lowpass';
+      pre.frequency.value = 5000;
+      wet.connect(pre);
+      pre.connect(verb);
+      verb.connect(master);
     }
     if (ctx.state === 'suspended') ctx.resume();
-    master.gain.value = prefs.volume;
+    master.gain.value = prefs.volume * 2.6; // the voices are mixed quiet; this is the make-up gain
     return ctx;
   }
 
+  /** Routes a voice to the dry bus and, by `space` (0..1), to the reverb. */
+  function out(c, node, space = 0.2, pan = 0) {
+    let n = node;
+    if (pan) {
+      const p = c.createStereoPanner();
+      p.pan.value = pan;
+      n.connect(p);
+      n = p;
+    }
+    n.connect(dry);
+    if (space > 0) {
+      const s = c.createGain();
+      s.gain.value = space;
+      n.connect(s);
+      s.connect(wet);
+    }
+  }
+
+  function env(g, t, peak, attack, decay) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  }
+
+  // Glassy bell: a sine plus two inharmonic partials that die away faster (marimba/glass feel).
+  function bell(f, { at = 0, vol = 0.1, decay = 0.6, space = 0.35, pan = 0, bright = 1 } = {}) {
+    const c = audio();
+    if (!c) return;
+    const t = c.currentTime + at;
+    const bus = c.createGain();
+    out(c, bus, space, pan);
+    [[1, 1, decay], [2.76, 0.32 * bright, decay * 0.35], [5.4, 0.12 * bright, decay * 0.18]].forEach(([mul, amp, d]) => {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.frequency.value = f * mul;
+      env(g, t, vol * amp, 0.004, d);
+      o.connect(g);
+      g.connect(bus);
+      o.start(t);
+      o.stop(t + d + 0.05);
+    });
+  }
+
+  // Soft pluck: a sine whose pitch drops a touch as it starts, like a muted string.
+  function pluck(f, { at = 0, vol = 0.12, decay = 0.16, space = 0.12, pan = 0, bend = 1.5 } = {}) {
+    const c = audio();
+    if (!c) return;
+    const t = c.currentTime + at;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * bend, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.025);
+    env(g, t, vol, 0.003, decay);
+    o.connect(g);
+    out(c, g, space, pan);
+    o.start(t);
+    o.stop(t + decay + 0.05);
+  }
+
+  // Breathy noise: filtered white noise with a sweep, for taps, whooshes and risers.
+  function air({ at = 0, dur = 0.2, vol = 0.05, f0 = 1200, f1 = 1200, q = 0.8, type = 'bandpass', attack = 0.3, space = 0.2, pan = 0 } = {}) {
+    const c = audio();
+    if (!c) return;
+    const t = c.currentTime + at;
+    const buf = c.createBuffer(1, Math.ceil(c.sampleRate * (dur + 0.05)), c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const f = c.createBiquadFilter();
+    f.type = type;
+    f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t);
+    f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.max(0.002, dur * attack));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f);
+    f.connect(g);
+    out(c, g, space, pan);
+    src.start(t);
+    src.stop(t + dur + 0.05);
+  }
+
+  // Warm pad: detuned saws through a lowpass that opens up, for the launch swell and startup.
+  function pad(freqs, { at = 0, dur = 1.4, vol = 0.05, lp0 = 300, lp1 = 2400, space = 0.6 } = {}) {
+    const c = audio();
+    if (!c) return;
+    const t = c.currentTime + at;
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.Q.value = 0.7;
+    f.frequency.setValueAtTime(lp0, t);
+    f.frequency.exponentialRampToValueAtTime(lp1, t + dur * 0.7);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    f.connect(g);
+    out(c, g, space);
+    freqs.forEach((fr, i) => {
+      for (const det of [-7, 7]) {
+        const o = c.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = fr;
+        o.detune.value = det + i;
+        o.connect(f);
+        o.start(t);
+        o.stop(t + dur + 0.05);
+      }
+    });
+  }
+
+  // Sub thump: a sine that drops in pitch, felt more than heard.
+  function thump(f0, f1, { at = 0, vol = 0.2, dur = 0.25 } = {}) {
+    const c = audio();
+    if (!c) return;
+    const t = c.currentTime + at;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    env(g, t, vol, 0.005, dur);
+    o.connect(g);
+    out(c, g, 0.1);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+
+  // A major pentatonic, so any combination stays in tune.
+  const N = { A3: 220, E4: 329.6, Fs4: 370, A4: 440, B4: 493.9, Cs5: 554.4, E5: 659.3, Fs5: 740, A5: 880, B5: 987.8, Cs6: 1108.7, E6: 1318.5, A6: 1760 };
+
+  const SOUNDS = {
+    hover: () => air({ dur: 0.03, vol: 0.03, f0: 5200, f1: 4200, q: 2, attack: 0.1, space: 0 }),
+    click: () => {
+      air({ dur: 0.025, vol: 0.09, f0: 3200, f1: 1800, q: 1.2, attack: 0.05, space: 0 });
+      pluck(N.E5, { vol: 0.14, decay: 0.07, space: 0.05, bend: 1.3 });
+    },
+    nav: () => {
+      air({ dur: 0.02, vol: 0.06, f0: 2800, f1: 2000, q: 1, attack: 0.05, space: 0 });
+      pluck(N.A5, { vol: 0.12, decay: 0.09, space: 0.12 });
+      pluck(N.E6, { vol: 0.06, decay: 0.12, space: 0.2, at: 0.035 });
+    },
+    on: () => {
+      pluck(N.Cs6, { vol: 0.1, decay: 0.08, space: 0.1 });
+      pluck(N.E6, { vol: 0.1, decay: 0.12, space: 0.15, at: 0.045 });
+    },
+    off: () => {
+      pluck(N.E5, { vol: 0.1, decay: 0.08, space: 0.1 });
+      pluck(N.Cs5, { vol: 0.09, decay: 0.12, space: 0.12, at: 0.045 });
+    },
+    open: () => {
+      air({ dur: 0.16, vol: 0.05, f0: 700, f1: 3200, q: 0.7, attack: 0.6, space: 0.2 });
+      bell(N.E6, { vol: 0.035, decay: 0.3, at: 0.05, space: 0.3 });
+    },
+    close: () => air({ dur: 0.14, vol: 0.07, f0: 2800, f1: 600, q: 0.7, attack: 0.2, space: 0.15 }),
+    launch: () => {
+      thump(110, 40, { vol: 0.28, dur: 0.45 });
+      pad([N.A3, N.E4, N.B4, N.Cs5], { dur: 1.6, vol: 0.045, lp0: 220, lp1: 3200 });
+      air({ dur: 1.2, vol: 0.05, f0: 300, f1: 7000, q: 0.6, attack: 0.85, space: 0.5 });
+      [N.A5, N.Cs6, N.E6, N.A6].forEach((f, i) => bell(f, { at: 1.0 + i * 0.06, vol: 0.05, decay: 1.1, space: 0.6, pan: (i - 1.5) * 0.3 }));
+    },
+    ready: () => [N.E5, N.A5, N.B5, N.E6].forEach((f, i) => bell(f, { at: i * 0.085, vol: 0.06, decay: 0.9, space: 0.5, pan: (i - 1.5) * 0.25 })),
+    notify: () => {
+      bell(N.A5, { vol: 0.07, decay: 0.7, space: 0.4 });
+      bell(N.E6, { vol: 0.05, decay: 0.9, space: 0.45, at: 0.09 });
+    },
+    friend: () => [N.Cs6, N.E6, N.A6].forEach((f, i) => bell(f, { at: i * 0.07, vol: 0.05, decay: 0.6, space: 0.45, pan: (i - 1) * 0.3 })),
+    startup: () => {
+      pad([N.A3, N.E4, N.Cs5, N.Fs5], { dur: 2.6, vol: 0.04, lp0: 180, lp1: 2600, space: 0.7 });
+      air({ dur: 1.4, vol: 0.03, f0: 400, f1: 6000, q: 0.5, attack: 0.9, space: 0.6 });
+      [N.E5, N.A5, N.B5, N.Cs6, N.E6].forEach((f, i) => bell(f, { at: 0.55 + i * 0.11, vol: 0.05, decay: 1.4, space: 0.7, pan: (i - 2) * 0.25 }));
+    },
+    voxel: () => pluck([N.A5, N.B5, N.Cs6, N.E6, N.Fs5][(Math.random() * 5) | 0], { vol: 0.05, decay: 0.06, space: 0.25 }),
+    whoosh: () => air({ dur: 0.45, vol: 0.05, f0: 3000, f1: 300, q: 0.6, attack: 0.3, space: 0.4 }),
+    error: () => {
+      thump(180, 120, { vol: 0.09, dur: 0.14 });
+      thump(140, 90, { vol: 0.09, dur: 0.2, at: 0.13 });
+      pluck(N.Fs4, { vol: 0.04, decay: 0.25, space: 0.2, at: 0.13, bend: 1 });
+    },
+  };
+
+  // ---------- Retro pack: the 0.9.1 synth tones ----------
   function tone(o) {
     const c = audio();
     if (!c) return;
@@ -63,110 +284,40 @@
     osc.type = o.type || 'sine';
     osc.frequency.setValueAtTime(o.f0, t);
     if (o.f1) osc.frequency.exponentialRampToValueAtTime(o.f1, t + d);
-    if (o.detune) osc.detune.value = o.detune;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(o.vol || 0.15, t + Math.min(0.015, d / 3));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    let node = osc;
-    if (o.lp) {
-      const f = c.createBiquadFilter();
-      f.type = 'lowpass';
-      f.frequency.setValueAtTime(o.lp, t);
-      if (o.lp1) f.frequency.exponentialRampToValueAtTime(o.lp1, t + d);
-      osc.connect(f);
-      node = f;
-    }
-    if (o.pan) {
-      const p = c.createStereoPanner();
-      p.pan.value = o.pan;
-      node.connect(p);
-      node = p;
-    }
-    node.connect(g);
-    g.connect(master);
+    env(g, t, (o.vol || 0.15), Math.min(0.015, d / 3), d);
+    osc.connect(g);
+    out(c, g, 0.05);
     osc.start(t);
     osc.stop(t + d + 0.05);
   }
-
-  // Soft filtered noise, used for the launch whoosh.
-  function noise(o) {
-    const c = audio();
-    if (!c) return;
-    const t = c.currentTime + (o.at || 0);
-    const d = o.dur || 0.5;
-    const buf = c.createBuffer(1, Math.ceil(c.sampleRate * d), c.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    const src = c.createBufferSource();
-    src.buffer = buf;
-    const f = c.createBiquadFilter();
-    f.type = 'bandpass';
-    f.Q.value = 1.2;
-    f.frequency.setValueAtTime(o.f0 || 300, t);
-    f.frequency.exponentialRampToValueAtTime(o.f1 || 3000, t + d);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(o.vol || 0.08, t + d * 0.6);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    src.connect(f);
-    f.connect(g);
-    g.connect(master);
-    src.start(t);
-  }
-
-  const SOUNDS = {
-    hover: () => tone({ f0: 2200, dur: 0.035, vol: 0.025 }),
-    click: () => {
-      tone({ type: 'triangle', f0: 700, f1: 320, dur: 0.07, vol: 0.18 });
-      tone({ f0: 2400, dur: 0.03, vol: 0.03 });
-    },
-    nav: () => {
-      tone({ type: 'triangle', f0: 520, f1: 780, dur: 0.08, vol: 0.12 });
-      tone({ f0: 1560, dur: 0.12, vol: 0.04, at: 0.04 });
-    },
-    on: () => {
-      tone({ type: 'triangle', f0: 660, dur: 0.07, vol: 0.14 });
-      tone({ type: 'triangle', f0: 990, dur: 0.09, vol: 0.14, at: 0.06 });
-    },
-    off: () => {
-      tone({ type: 'triangle', f0: 990, dur: 0.07, vol: 0.12 });
-      tone({ type: 'triangle', f0: 560, dur: 0.1, vol: 0.12, at: 0.06 });
-    },
-    open: () => {
-      tone({ f0: 880, f1: 1320, dur: 0.14, vol: 0.08 });
-      tone({ f0: 1760, dur: 0.2, vol: 0.04, at: 0.06 });
-    },
+  const RETRO = {
+    hover: () => tone({ f0: 2200, dur: 0.035, vol: 0.02 }),
+    click: () => tone({ type: 'triangle', f0: 700, f1: 320, dur: 0.07, vol: 0.16 }),
+    nav: () => tone({ type: 'triangle', f0: 520, f1: 780, dur: 0.08, vol: 0.12 }),
+    on: () => { tone({ type: 'square', f0: 660, dur: 0.06, vol: 0.05 }); tone({ type: 'square', f0: 990, dur: 0.08, vol: 0.05, at: 0.06 }); },
+    off: () => { tone({ type: 'square', f0: 990, dur: 0.06, vol: 0.05 }); tone({ type: 'square', f0: 560, dur: 0.09, vol: 0.05, at: 0.06 }); },
+    open: () => tone({ f0: 880, f1: 1320, dur: 0.14, vol: 0.08 }),
     close: () => tone({ f0: 1320, f1: 660, dur: 0.12, vol: 0.07 }),
-    launch: () => {
-      tone({ type: 'sawtooth', f0: 110, f1: 880, dur: 0.9, vol: 0.09, lp: 400, lp1: 4000 });
-      tone({ f0: 1200, f1: 2600, dur: 0.9, vol: 0.05, at: 0.1 });
-      tone({ f0: 1568, dur: 0.5, vol: 0.08, at: 0.85 });
-      noise({ f0: 200, f1: 5000, dur: 1.1, vol: 0.06 });
-    },
-    ready: () => [784, 988, 1175, 1568].forEach((f, i) => tone({ f0: f, dur: 0.35, vol: 0.08, at: i * 0.07 })),
-    notify: () => {
-      tone({ f0: 1318, dur: 0.6, vol: 0.1 });
-      tone({ f0: 1976, dur: 0.7, vol: 0.06, at: 0.08 });
-    },
-    friend: () => [880, 1108, 1318].forEach((f, i) => tone({ f0: f, dur: 0.25, vol: 0.1, at: i * 0.08 })),
-    startup: () => {
-      [523, 659, 784, 1046, 1318].forEach((f, i) =>
-        tone({ type: i < 4 ? 'triangle' : 'sine', f0: f, dur: 1.2 - i * 0.12, vol: 0.09, at: i * 0.11, pan: (i - 2) * 0.25 })
-      );
-      tone({ f0: 2093, f1: 4186, dur: 1.2, vol: 0.03, at: 0.5 });
-    },
-    voxel: () => tone({ type: 'triangle', f0: 900 + Math.random() * 500, dur: 0.05, vol: 0.035 }),
-    whoosh: () => noise({ f0: 2000, f1: 300, dur: 0.45, vol: 0.05 }),
-    error: () => {
-      tone({ type: 'square', f0: 220, dur: 0.12, vol: 0.06, lp: 900 });
-      tone({ type: 'square', f0: 165, dur: 0.18, vol: 0.06, lp: 900, at: 0.12 });
-    },
+    launch: () => [262, 330, 392, 523, 659, 784].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.1, vol: 0.05, at: i * 0.07 })),
+    ready: () => [784, 988, 1175, 1568].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.12, vol: 0.05, at: i * 0.08 })),
+    notify: () => { tone({ type: 'square', f0: 988, dur: 0.08, vol: 0.05 }); tone({ type: 'square', f0: 1319, dur: 0.16, vol: 0.05, at: 0.08 }); },
+    friend: () => [880, 1108, 1318].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.08, vol: 0.05, at: i * 0.08 })),
+    startup: () => [523, 659, 784, 1046].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.15, vol: 0.05, at: i * 0.1 })),
+    voxel: () => tone({ type: 'square', f0: 900 + Math.random() * 500, dur: 0.04, vol: 0.02 }),
+    whoosh: () => tone({ f0: 1600, f1: 200, dur: 0.3, vol: 0.05 }),
+    error: () => { tone({ type: 'square', f0: 220, dur: 0.12, vol: 0.06 }); tone({ type: 'square', f0: 165, dur: 0.18, vol: 0.06, at: 0.12 }); },
   };
 
+  let lastPlayed = {};
   function play(name, force = false) {
     if (!prefs.sound && !force) return;
+    // Rapid repeats of the same short sound (hovering across a row) get thinned out.
+    const now = performance.now();
+    if (!force && (name === 'hover' || name === 'click') && now - (lastPlayed[name] || 0) < 45) return;
+    lastPlayed[name] = now;
+    const pack = prefs.soundPack === 'retro' ? RETRO : SOUNDS;
     try {
-      (SOUNDS[name] || SOUNDS.click)();
+      (pack[name] || pack.click)();
     } catch {
       // audio unavailable
     }
@@ -305,7 +456,7 @@
 
   // ---------- Ripple inside the pressed element ----------
 
-  const RIPPLE_SEL = '.btn, .nav-item, .play-fab, .account-btn, .seg button, .card, .switch, .bg-pick, .frow.friend, .hdr-btn, .update-pill.ready';
+  const RIPPLE_SEL = '.btn, .btn-play, .play-fab, .seg button, .bg-pick, .hdr-btn, .update-pill.ready, .version-pick';
 
   function ripple(el, x, y) {
     if (!prefs.clickFx || !motionOn()) return;
@@ -324,20 +475,22 @@
 
   let hovered = null;
   document.addEventListener('pointerover', (e) => {
-    const el = e.target.closest?.(RIPPLE_SEL);
+    // Only the big targets tick on hover; ticking on every button gets tiring fast.
+    const el = e.target.closest?.('.nav-item, .card, .news-card, .btn-play, .bg-pick, .recent-card, .rail-btn');
     if (el && el !== hovered && !el.disabled) play('hover');
     hovered = el;
   });
 
   document.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
-    const el = e.target.closest?.(RIPPLE_SEL + ', button, select, input[type="checkbox"], input[type="range"]');
+    const el = e.target.closest?.(RIPPLE_SEL + ', button, [role="button"], select, input[type="checkbox"], input[type="range"]');
     if (!el || el.disabled) return;
     let sound = el.dataset.sound;
     if (!sound) {
       if (el.matches('.switch')) sound = el.classList.contains('on') ? 'off' : 'on';
       else if (el.matches('input[type="checkbox"]')) sound = el.checked ? 'off' : 'on';
       else if (el.matches('[data-play], [data-practice], [data-action="play-stellar"]')) sound = 'launch';
+      else if (el.matches('[role="button"][data-open]')) sound = 'nav';
       else if (el.matches('[data-nav]')) sound = 'nav';
       else if (el.matches('[data-kill], .btn-danger')) sound = 'off';
       else if (el.matches('input[type="range"]')) sound = 'hover';
@@ -345,8 +498,8 @@
     }
     play(sound);
     if (el.matches(RIPPLE_SEL)) ripple(el, e.clientX, e.clientY);
-    const big = el.matches('[data-play], [data-practice], [data-action="play-stellar"]');
-    burst(e.clientX, e.clientY, big ? { count: 26, power: 1.7 } : el.matches('.btn-primary, .switch') ? { count: 16 } : { count: 9, power: 0.75 });
+    // Sparks are saved for the moments that matter: launching the game.
+    if (el.matches('.btn-play, [data-action="play-stellar"]')) burst(e.clientX, e.clientY, { count: 22, power: 1.5 });
   });
 
   document.addEventListener('pointermove', (e) => trail(e.clientX, e.clientY), { passive: true });
@@ -695,10 +848,12 @@
       ['launch', 'Launch whoosh', 'Play pressed'],
       ['ready', 'Ready', 'Game started'],
       ['click', 'Click', 'Any button'],
+      ['hover', 'Hover', 'Pointing at a big button'],
       ['nav', 'Navigate', 'Changing pages'],
       ['on', 'Toggle on', 'Mod or option enabled'],
       ['off', 'Toggle off', 'Mod or option disabled'],
       ['notify', 'Notification', 'News or update ready'],
+      ['open', 'Open', 'A window or menu opens'],
       ['friend', 'Friend online', 'A friend comes online'],
       ['error', 'Error', 'Something failed'],
     ],
