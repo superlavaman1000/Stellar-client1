@@ -116,14 +116,17 @@ async function launchInstance(id, events, options = {}) {
     const gameDir = instances.dir(id);
     const config = settings.get();
 
-    // Signed-in Microsoft account when sign-in is set up; otherwise an offline test account.
+    // A signed-in Microsoft account is required. Only developer mode (running from source) may play
+    // offline without one, under the username from Settings.
     let account;
-    if (auth.isConfigured()) {
+    if (auth.isConfigured() && auth.hasAccount()) {
       events.onProgress({ stage: 'Checking your account', done: 0, total: 1 });
       const a = await auth.getLaunchAccount();
       account = { name: a.name, uuid: a.id, accessToken: a.mcToken, xuid: a.xuid, type: 'msa' };
-    } else {
+    } else if (auth.devMode() || !auth.isConfigured()) {
       account = { name: config.username, uuid: offlineUuid(config.username), accessToken: '0', type: 'msa' };
+    } else {
+      throw new Error('Sign in with your Microsoft account to play');
     }
 
     if (instance.loader === 'fabric' && !instance.loaderVersion) {

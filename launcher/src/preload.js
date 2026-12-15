@@ -55,6 +55,7 @@ contextBridge.exposeInMainWorld('stellar', {
   mods: {
     list: (id) => ipcRenderer.invoke('mods:list', id),
     install: (id, projectId) => ipcRenderer.invoke('mods:install', id, projectId),
+    installPack: (id, projectId, kind) => ipcRenderer.invoke('packs:install', id, projectId, kind),
     remove: (id, projectId) => ipcRenderer.invoke('mods:remove', id, projectId),
     setEnabled: (id, filename, enabled) => ipcRenderer.invoke('mods:setEnabled', id, filename, enabled),
     checkUpdates: (id) => ipcRenderer.invoke('mods:checkUpdates', id),

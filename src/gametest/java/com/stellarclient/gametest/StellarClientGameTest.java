@@ -296,6 +296,23 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("stellar-17-cosmetics-front");
 			if (!ctx.computeOnClient(mc -> Wardrobe.isEquipped(Cosmetic.SOLAR_CROWN))) throw new AssertionError("Crown was not equipped");
+
+			// Picture capes: the art shows on the outside of the cape and on the Wardrobe cards.
+			ctx.runOnClient(mc -> {
+				Wardrobe.clear();
+				Wardrobe.toggle(Cosmetic.KOI);
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			});
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("stellar-58-picture-cape-back");
+			String capeTexture = ctx.computeOnClient(mc -> com.stellarclient.cosmetics.CosmeticTextures.cape(Cosmetic.KOI).toString());
+			if (!capeTexture.equals("stellar:cosmetics/koi")) throw new AssertionError("Koi cape art did not load: " + capeTexture);
+			ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.CAPE).spin(180));
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() * 0.7, mc.getWindow().getGuiScaledHeight() * 0.5, 0, -4));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-59-wardrobe-capes");
+			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> {
 				Wardrobe.clear();
 				mc.options.setCameraType(CameraType.FIRST_PERSON);

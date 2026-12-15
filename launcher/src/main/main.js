@@ -143,6 +143,7 @@ ipcMain.handle('stellar:instance', () => stellar.getOrCreate());
 ipcMain.handle('modrinth:search', (_e, opts) => modrinth.search(opts));
 ipcMain.handle('mods:list', (_e, id) => modrinth.listMods(id));
 ipcMain.handle('mods:install', (_e, id, projectId) => modrinth.installMod(id, projectId));
+ipcMain.handle('packs:install', (_e, id, projectId, kind) => modrinth.installPack(id, projectId, kind));
 ipcMain.handle('mods:remove', (_e, id, projectId) => modrinth.removeMod(id, projectId));
 ipcMain.handle('mods:setEnabled', (_e, id, filename, enabled) => modrinth.setModEnabled(id, filename, enabled));
 ipcMain.handle('mods:checkUpdates', (_e, id) => modrinth.checkUpdates(id));

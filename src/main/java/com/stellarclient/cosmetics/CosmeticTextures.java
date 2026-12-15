@@ -9,11 +9,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
-/** Textures made in code: the capes (the Astral Cape animates) and a soft white texture for glowing shapes. */
+/**
+ * Cape textures and a soft white texture for glowing shapes. Painted capes are made in code (the Astral Cape
+ * animates); picture capes are built from their art the first time they are shown, at 16x the normal cape
+ * texture so the art keeps its detail.
+ */
 public final class CosmeticTextures {
 	public static final Identifier WHITE = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "cosmetics/white");
 	private static final Map<Cosmetic, Identifier> CAPES = new EnumMap<>(Cosmetic.class);
 	private static final Map<Cosmetic, DynamicTexture> CAPE_TEXTURES = new EnumMap<>(Cosmetic.class);
+	/** Picture capes are this many times the size of the normal 64 x 32 cape texture. */
+	private static final int K = 16;
 	private static boolean ready;
 	private static long lastAnimated;
 
@@ -36,7 +42,7 @@ public final class CosmeticTextures {
 		mc.getTextureManager().register(WHITE, new DynamicTexture(() -> "stellar white", white));
 
 		for (Cosmetic c : Cosmetic.values()) {
-			if (c.slot != Cosmetic.Slot.CAPE) continue;
+			if (c.slot != Cosmetic.Slot.CAPE || c.art != null) continue;
 			NativeImage image = new NativeImage(64, 32, false);
 			paintCape(c, image, 0);
 			DynamicTexture texture = new DynamicTexture(() -> "stellar " + c.name(), image);
@@ -50,7 +56,55 @@ public final class CosmeticTextures {
 	public static Identifier cape(Cosmetic c) {
 		ensure();
 		animate();
-		return CAPES.get(c);
+		return c.art != null ? pictureCape(c) : CAPES.get(c);
+	}
+
+	/** Builds a picture cape's texture from its art the first time it is needed. */
+	private static Identifier pictureCape(Cosmetic c) {
+		Identifier existing = CAPES.get(c);
+		if (existing != null) return existing;
+		Minecraft mc = Minecraft.getInstance();
+		Identifier id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "cosmetics/" + c.name().toLowerCase());
+		try (java.io.InputStream in = mc.getResourceManager().getResource(c.artTexture()).orElseThrow().open();
+			NativeImage face = NativeImage.read(in)) {
+			NativeImage image = new NativeImage(64 * K, 32 * K, false);
+			paintPicture(face, image);
+			mc.getTextureManager().register(id, new DynamicTexture(() -> "stellar " + c.name(), image));
+		} catch (Exception e) {
+			StellarClient.LOGGER.warn("Could not load the {} cape art", c.displayName, e);
+			id = CAPES.get(Cosmetic.STELLAR_CAPE);
+		}
+		CAPES.put(c, id);
+		return id;
+	}
+
+	/**
+	 * Lays the art out like a cape texture (64 x 32 at K times the size): the art on the outside face at
+	 * (1, 1), a darker mirror of it on the inside face at (12, 1), and the edges in the art's average colour.
+	 */
+	private static void paintPicture(NativeImage face, NativeImage img) {
+		int fw = face.getWidth(), fh = face.getHeight();
+		long r = 0, g = 0, b = 0;
+		for (int y = 0; y < fh; y++) {
+			for (int x = 0; x < fw; x++) {
+				int p = face.getPixel(x, y);
+				r += (p >> 16) & 255;
+				g += (p >> 8) & 255;
+				b += p & 255;
+			}
+		}
+		int n = fw * fh;
+		int average = 0xFF000000 | (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
+		int edge = Theme.mix(average, 0xFF000000, 0.35f);
+		for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) img.setPixel(x, y, edge);
+		int w = 10 * K, h = 16 * K;
+		for (int y = 0; y < h; y++) {
+			for (int x = 0; x < w; x++) {
+				int p = face.getPixel(x * fw / w, y * fh / h) | 0xFF000000;
+				img.setPixel(K + x, K + y, p);
+				img.setPixel(12 * K + (w - 1 - x), K + y, Theme.mix(p, 0xFF000000, 0.45f));
+			}
+		}
 	}
 
 	/** Re-paints the Astral Cape a few times a second so its stars twinkle. */

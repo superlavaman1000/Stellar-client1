@@ -10,11 +10,19 @@ const API = 'https://api.modrinth.com/v2';
 
 const q = (value) => encodeURIComponent(JSON.stringify(value));
 
-/** Search Modrinth. type: "mod" | "modpack". Mods are filtered to what fits the instance. */
+/**
+ * Search Modrinth. type: "mod" | "modpack" | "resourcepack" | "shader". Mods, resource packs and shaders
+ * are filtered to the instance's Minecraft version; shaders to ones that run on Iris.
+ */
 async function search({ query = '', type = 'mod', mcVersion, loader, offset = 0, sort = 'relevance' }) {
   const facets = [[`project_type:${type}`]];
   if (type === 'mod') {
     if (loader === 'fabric') facets.push(['categories:fabric']);
+    if (mcVersion) facets.push([`versions:${mcVersion}`]);
+  } else if (type === 'resourcepack') {
+    if (mcVersion) facets.push([`versions:${mcVersion}`]);
+  } else if (type === 'shader') {
+    facets.push(['categories:iris']);
     if (mcVersion) facets.push([`versions:${mcVersion}`]);
   } else {
     facets.push(['categories:fabric']);
@@ -234,6 +242,60 @@ async function applyUpdates(instanceId, updates, onProgress = () => {}) {
   return done;
 }
 
+const PACKS = {
+  resourcepack: { folder: 'resourcepacks', loaders: ['minecraft'], name: 'resource pack' },
+  shader: { folder: 'shaderpacks', loaders: ['iris'], name: 'shader pack' },
+};
+
+/**
+ * Installs a resource pack or shader pack into an instance. Shaders also install Iris (and through it
+ * Sodium) if the instance doesn't have it yet. Packs made for another Minecraft version are used when
+ * none lists this one, since packs usually keep working across versions.
+ */
+async function installPack(instanceId, projectId, kind, onProgress = () => {}) {
+  const spec = PACKS[kind];
+  if (!spec) throw new Error(`Unknown pack type: ${kind}`);
+  const instance = instances.get(instanceId);
+  if (kind === 'shader' && instance.loader !== 'fabric') throw new Error('Shaders need a Fabric instance');
+
+  const project = await fetchJson(`${API}/project/${encodeURIComponent(projectId)}`);
+  let versions = await compatibleVersions(project.id, instance.mcVersion, spec.loaders[0]);
+  let otherVersion = false;
+  if (!versions.length) {
+    versions = await compatibleVersions(project.id, null, spec.loaders[0]);
+    otherVersion = true;
+  }
+  if (!versions.length) throw new Error(`${project.title} has no ${spec.name} for this setup`);
+  const version = versions[0];
+  const file = primaryFile(version);
+  const filename = safeFileName(file.filename);
+
+  const addedMods = [];
+  if (kind === 'shader') {
+    const hasIris = Object.values(instance.mods || {}).some((m) => m.slug === 'iris');
+    if (!hasIris) {
+      onProgress('Installing Iris for shaders');
+      try {
+        addedMods.push(...(await installMod(instanceId, 'iris', onProgress)));
+      } catch {
+        throw new Error(`Shaders need Iris, and Iris has no version for Minecraft ${instance.mcVersion} yet`);
+      }
+    }
+  }
+
+  const dir = path.join(instances.dir(instanceId), spec.folder);
+  fs.mkdirSync(dir, { recursive: true });
+  const packs = { ...(instances.get(instanceId).packs || {}) };
+  if (packs[project.id]?.filename && packs[project.id].filename !== filename) {
+    fs.rmSync(path.join(dir, safeFileName(packs[project.id].filename)), { force: true });
+  }
+  onProgress(`Downloading ${filename}`);
+  await downloadFile({ url: file.url, path: path.join(dir, filename), sha1: file.hashes?.sha1, size: file.size });
+  packs[project.id] = { projectId: project.id, kind, filename, title: project.title, icon: project.icon_url || null, versionNumber: version.version_number };
+  instances.update(instanceId, { packs });
+  return { title: project.title, kind, otherVersion, gameVersions: version.game_versions || [], addedMods: addedMods.map((m) => m.title) };
+}
+
 /** Creates a new instance from a Modrinth modpack (.mrpack). */
 async function installModpack(projectId, onProgress = () => {}) {
   const project = await fetchJson(`${API}/project/${encodeURIComponent(projectId)}`);
@@ -286,4 +348,4 @@ async function installModpack(projectId, onProgress = () => {}) {
   return instances.get(instance.id);
 }
 
-module.exports = { search, installMod, removeMod, listMods, setModEnabled, checkUpdates, applyUpdates, installModpack, compatibleVersions, safeFileName };
+module.exports = { search, installPack, installMod, removeMod, listMods, setModEnabled, checkUpdates, applyUpdates, installModpack, compatibleVersions, safeFileName };

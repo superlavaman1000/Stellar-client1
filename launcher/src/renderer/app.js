@@ -155,7 +155,7 @@ function renderNav() {
   const account = state.auth.account;
   const name = account ? account.name : state.settings?.username || 'Player';
   const others = (state.auth.accounts || []).length - 1;
-  const sub = account ? (others > 0 ? `Microsoft · +${others} more` : 'Microsoft account') : 'Offline mode';
+  const sub = account ? (others > 0 ? `Microsoft · +${others} more` : 'Microsoft account') : state.auth.dev ? 'Offline · developer' : 'Offline mode';
   document.getElementById('account').innerHTML = `
     <button class="account-btn" ${account ? 'data-action="account-menu"' : 'data-nav="settings"'} aria-label="Account: ${esc(name)}">
       ${avatar(account || { name })}
@@ -168,9 +168,29 @@ function renderNav() {
 const MS_LOGO =
   '<svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>';
 
+/** Developer mode only: the player chose to skip sign-in (remembered on this PC). */
+function devOffline() {
+  try {
+    return localStorage.getItem('stellar.devOffline') === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setDevOffline(on) {
+  try {
+    if (on) localStorage.setItem('stellar.devOffline', '1');
+    else localStorage.removeItem('stellar.devOffline');
+  } catch {
+    // storage unavailable: the choice lasts until the launcher closes
+  }
+  renderGate();
+  render();
+}
+
 function renderGate() {
   const gate = document.getElementById('gate');
-  const needed = state.auth.configured && !state.auth.account;
+  const needed = state.auth.configured && !state.auth.account && !(state.auth.dev && devOffline());
   gate.hidden = !needed;
   document.querySelector('.shell').inert = needed;
   if (!needed) return;
@@ -184,6 +204,8 @@ function renderGate() {
         ${MS_LOGO}<span>${state.signingIn ? 'Waiting for Microsoft…' : 'Sign in with Microsoft'}</span>
       </button>
       ${state.signInError ? `<div class="error-box">${esc(state.signInError)}</div>` : ''}
+      ${state.auth.dev ? `<button class="btn btn-quiet" data-action="dev-offline">Continue offline (developer mode)</button>
+      <div class="gate-hint">Only shows when the launcher runs from source. Installed launchers always need Microsoft.</div>` : ''}
     </div>`;
 }
 
@@ -463,25 +485,28 @@ function modsSectionHtml(inst) {
 function viewBrowse() {
   const b = state.browse;
   const fabricInstances = state.instances.filter((i) => i.loader === 'fabric');
-  if (b.type === 'mod' && (!b.target || !fabricInstances.some((i) => i.id === b.target))) {
-    b.target = fabricInstances[0]?.id || null;
+  // Mods and shaders need Fabric; resource packs work in any instance.
+  const targets = b.type === 'resourcepack' ? state.instances : fabricInstances;
+  const needsTarget = ['mod', 'resourcepack', 'shader'].includes(b.type);
+  if (needsTarget && (!b.target || !targets.some((i) => i.id === b.target))) {
+    b.target = targets[0]?.id || null;
   }
   const target = state.instances.find((i) => i.id === b.target);
 
   let results;
   if (b.loading && !b.results) results = '<div class="panel empty muted">Searching Modrinth…</div>';
   else if (b.error) results = `<div class="error-box">${esc(b.error)}</div>`;
-  else if (b.type === 'mod' && !target)
-    results = `<div class="panel empty"><div class="muted">Mods need a Fabric instance. Create one first.</div>
+  else if (needsTarget && !target)
+    results = `<div class="panel empty"><div class="muted">${b.type === 'resourcepack' ? 'Resource packs need an instance' : b.type === 'shader' ? 'Shaders need a Fabric instance' : 'Mods need a Fabric instance'}. Create one first.</div>
       <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`;
   else if (b.results && !b.results.length) results = '<div class="panel empty muted">Nothing found. Try another search.</div>';
   else
     results = (b.results || [])
       .map((h) => {
-        const installedHere = b.type === 'mod' && target?.mods && target.mods[h.id];
+        const installedHere = (b.type === 'mod' && target?.mods && target.mods[h.id]) || (needsTarget && b.type !== 'mod' && target?.packs && target.packs[h.id]);
         const busy = b.busy.has(h.id);
         const done = b.done.has(`${b.target}:${h.id}`) || installedHere;
-        const label = b.type === 'mod' ? 'Install' : 'Create instance';
+        const label = b.type === 'modpack' ? 'Create instance' : 'Install';
         const action = done
           ? `<button class="btn" disabled>${ICONS.check} Installed</button>`
           : `<button class="btn btn-primary" data-install="${esc(h.id)}" ${busy ? 'disabled' : ''}>${busy ? 'Installing…' : `${ICONS.download} ${label}`}</button>`;
@@ -503,6 +528,8 @@ function viewBrowse() {
         <button type="button" data-type="stellar" aria-pressed="${b.type === 'stellar'}"><img src="logo.png" alt="" class="seg-logo">Stellar Mods</button>
         <button type="button" data-type="mod" aria-pressed="${b.type === 'mod'}">Mods</button>
         <button type="button" data-type="modpack" aria-pressed="${b.type === 'modpack'}">Modpacks</button>
+        <button type="button" data-type="resourcepack" aria-pressed="${b.type === 'resourcepack'}">Resource packs</button>
+        <button type="button" data-type="shader" aria-pressed="${b.type === 'shader'}">Shaders</button>
       </div>`;
 
   if (b.type === 'stellar') {
@@ -528,15 +555,16 @@ function viewBrowse() {
       ${tabs}
       <input type="text" id="browse-query" placeholder="Search Modrinth…" value="${esc(b.query)}" spellcheck="false">
       ${
-        b.type === 'mod' && fabricInstances.length
-          ? `<select id="browse-target" aria-label="Install into">${fabricInstances
+        needsTarget && targets.length
+          ? `<select id="browse-target" aria-label="Install into">${targets
               .map((i) => `<option value="${esc(i.id)}" ${i.id === b.target ? 'selected' : ''}>Into: ${esc(i.name)} (${esc(i.mcVersion)})</option>`)
               .join('')}</select>`
           : ''
       }
     </div>
     <div class="results">${results}</div>
-    <div class="faint" style="margin-top:16px">Mods and modpacks are provided by Modrinth.</div>`;
+    ${b.type === 'shader' ? '<div class="faint" style="margin-top:12px">Shaders run on Iris. Stellar installs it for you with the first shader pack.</div>' : ''}
+    <div class="faint" style="margin-top:16px">Mods, modpacks, resource packs and shaders are provided by Modrinth.</div>`;
 }
 
 function viewSettings() {
@@ -545,12 +573,13 @@ function viewSettings() {
     <div class="page-head"><h1>Settings</h1></div>
     <div class="settings-panel panel">
       ${
-        state.auth.configured
+        state.auth.configured && (state.auth.account || !state.auth.dev)
           ? ''
           : `<div class="field">
         <label for="username">Username</label>
         <input type="text" id="username" value="${esc(s.username)}" maxlength="16" spellcheck="false">
-        <div class="hint">Offline test mode: works in singleplayer and on offline-mode servers.</div>
+        <div class="hint">${state.auth.dev ? 'Developer mode: offline play without signing in. Works in singleplayer and on offline-mode servers.' : 'Offline test mode: works in singleplayer and on offline-mode servers.'}</div>
+        ${state.auth.dev && state.auth.configured ? '<button class="btn" data-action="show-gate">Sign in with Microsoft instead</button>' : ''}
       </div>`
       }
       <div class="field">
@@ -806,7 +835,7 @@ async function runSearch() {
     return;
   }
   const target = state.instances.find((i) => i.id === b.target);
-  if (b.type === 'mod' && !target && !state.instances.some((i) => i.loader === 'fabric')) {
+  if (b.type !== 'modpack' && !target && !state.instances.some((i) => b.type === 'resourcepack' || i.loader === 'fabric')) {
     b.results = [];
     render();
     return;
@@ -817,7 +846,7 @@ async function runSearch() {
     const res = await api.modrinth.search({
       query: b.query,
       type: b.type,
-      mcVersion: b.type === 'mod' ? target?.mcVersion : undefined,
+      mcVersion: b.type !== 'modpack' ? target?.mcVersion : undefined,
       loader: b.type === 'mod' ? 'fabric' : undefined,
       sort: b.query ? 'relevance' : 'downloads',
     });
@@ -853,6 +882,13 @@ async function installFromBrowse(projectId) {
       b.done.add(`${b.target}:${projectId}`);
       const extra = added.length - 1;
       toast(`Installed ${added[0]?.title || 'mod'}${extra > 0 ? ` and ${extra} required mod${extra > 1 ? 's' : ''}` : ''}`);
+    } else if (b.type === 'resourcepack' || b.type === 'shader') {
+      const res = await api.mods.installPack(b.target, projectId, b.type);
+      b.done.add(`${b.target}:${projectId}`);
+      const where = b.type === 'shader' ? 'Options > Video Settings > Shader Packs' : 'Options > Resource Packs';
+      const extra = res.addedMods.length ? ` (and ${res.addedMods.join(', ')})` : '';
+      const older = res.otherVersion ? ' It was made for another Minecraft version, so it may look a little off.' : '';
+      toast(`Installed ${res.title}${extra}. Turn it on in ${where}.${older}`);
     } else {
       toast('Downloading modpack. This can take a minute…');
       const inst = await api.modrinth.installModpack(projectId);
@@ -1185,6 +1221,8 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.open) go('instance', t.dataset.open);
   else if (t.dataset.action === 'play-stellar') playStellar();
   else if (t.dataset.action === 'sign-in') signIn();
+  else if (t.dataset.action === 'dev-offline') setDevOffline(true);
+  else if (t.dataset.action === 'show-gate') setDevOffline(false);
   else if (t.dataset.action === 'account-menu') openAccountMenu();
   else if (t.dataset.action === 'sign-out') signOut();
   else if (t.dataset.action === 'add-account') addAccount();

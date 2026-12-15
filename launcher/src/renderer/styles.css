@@ -180,6 +180,9 @@ html, body {
 .btn.btn-ms:hover { background: #ececf1; }
 .btn-ms svg { width: 18px; height: 18px; }
 .gate-card .error-box { margin-top: 18px; text-align: left; }
+.gate-card .btn-quiet { margin-top: 14px; background: none; border-color: transparent; color: var(--text-dim); }
+.gate-card .btn-quiet:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.gate-card .gate-hint { font-size: 12px; color: var(--text-faint); margin-top: 6px; }
 .avatar {
   width: 34px;
   height: 34px;
