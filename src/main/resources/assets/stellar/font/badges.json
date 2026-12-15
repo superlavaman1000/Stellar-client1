@@ -1,0 +1,12 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "stellar:font/badges.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [""]
+    },
+    { "type": "space", "advances": { " ": 3 } }
+  ]
+}

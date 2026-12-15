@@ -95,6 +95,7 @@ public abstract class Module {
 
 	public void setEnabled(boolean on) {
 		if (on == enabled) return;
+		if (on && com.stellarclient.data.ServerRules.blockEnable(this)) return; // this server's rules forbid it
 		enabled = on;
 		if (on) onEnable();
 		else onDisable();

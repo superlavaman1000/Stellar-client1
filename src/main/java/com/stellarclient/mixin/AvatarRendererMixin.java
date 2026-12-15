@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+import com.stellarclient.badges.Badges;
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.CosmeticTextures;
 import com.stellarclient.cosmetics.RemoteCosmetics;
@@ -23,6 +24,7 @@ public class AvatarRendererMixin {
 	private void stellar$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
 		state.nameTag = Modules.NAMETAG_POPS.decorate(entity, state.nameTag);
+		if (Modules.BADGES.nametags.get()) state.nameTag = Badges.decorate(state.nameTag, entity.getUUID(), entity.getName().getString());
 		if (!Modules.COSMETICS.enabled) return;
 		if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
 		Cosmetic cape = RemoteCosmetics.equipped(entity, Cosmetic.Slot.CAPE);

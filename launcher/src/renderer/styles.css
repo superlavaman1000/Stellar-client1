@@ -955,3 +955,17 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); box-sh
 /* ---------- Reduced motion (OS setting or Settings › Appearance) ---------- */
 
 .no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; }
+
+/* ---------- Badges ---------- */
+
+.badge-icons { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; vertical-align: -2px; }
+.badge-star { width: 14px; height: 14px; }
+.badge-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background: url(badges.png) calc(var(--i) * -16px) 0 / 160px 16px no-repeat;
+  image-rendering: pixelated; /* 7 px icons drawn at 2x from 8 px cells */
+}
+.menu-rank { display: flex; align-items: center; gap: 2px; padding: 0 10px 8px; font-size: 12px; color: var(--text-dim); }
+.menu-rank .badge-icons { vertical-align: 0; }

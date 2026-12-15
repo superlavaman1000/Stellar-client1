@@ -128,6 +128,14 @@ Open **Wardrobe** from the Stellar menu to try on cosmetics on a live, spinnable
 
 Your outfit is saved to `config/stellar/wardrobe.json`. For now cosmetics show on your own player; other Stellar players will see them once the Stellar cosmetics server is online. Turn them off with the **Cosmetics** module.
 
+### Badges
+
+Stellar players get a star in front of their name on nametags and in the tab list, in their rank's colour, plus one special badge (Founder, Developer, Tester, Creator, Bug Hunter, Contributor, Tournament Champion, Staff, OG) if they have one. Ranks and badges are listed in [data/badges.json](data/badges.json), keyed by Minecraft UUID (best) or name. Edit that file and push: clients download it from GitHub, so no release is needed. The badge icons are pixel art in [tools/badges/BadgeFont.java](tools/badges/BadgeFont.java); run `java tools/badges/BadgeFont.java` after changing them. Until Stellar Social is online, other players only get a star if they're listed.
+
+### Server rules
+
+Some servers forbid features: Hypixel doesn't allow Freelook or players and mobs on a minimap. [data/server-rules.json](data/server-rules.json) lists them; on a listed server Stellar switches those features off, says so, and turns them back on when you leave. Like the badges, the file is downloaded from GitHub, so a new rule reaches everyone without a release.
+
 ### Building
 
 Requires JDK 25.

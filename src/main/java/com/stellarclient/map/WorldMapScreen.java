@@ -101,7 +101,7 @@ public class WorldMapScreen extends Screen {
 
 		// Other players in view distance.
 		for (Player p : minecraft.level.players()) {
-			if (p == minecraft.player) continue;
+			if (p == minecraft.player || !com.stellarclient.data.ServerRules.allows("minimap_radar")) continue;
 			int px = screenX(p.getX()), py = screenY(p.getZ());
 			g.fill(px - 2, py - 2, px + 3, py + 3, 0xC0000000);
 			g.fill(px - 1, py - 1, px + 2, py + 2, 0xFFFFFFFF);

@@ -7,7 +7,6 @@ import com.stellarclient.input.Keybinds;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.setting.ModeSetting;
-import java.util.Locale;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -18,9 +17,6 @@ import net.minecraft.util.Mth;
  * then let go to snap back. Off on servers known to forbid it.
  */
 public class FreeLookModule extends Module {
-	/** Servers whose rules forbid freelook. */
-	private static final String[] BLOCKED = {"hypixel.net"};
-
 	public final ModeSetting view = add(new ModeSetting("view", "View", "Behind", "Behind", "In front", "First person"));
 
 	/** The freelook key, shared with Minecraft's Controls screen. */
@@ -68,13 +64,6 @@ public class FreeLookModule extends Module {
 		return pitch;
 	}
 
-	private static boolean allowed(Minecraft mc) {
-		if (mc.getCurrentServer() == null) return true;
-		String ip = mc.getCurrentServer().ip.toLowerCase(Locale.ROOT);
-		for (String b : BLOCKED) if (ip.equals(b) || ip.endsWith("." + b) || ip.startsWith(b + ":")) return false;
-		return true;
-	}
-
 	@Override
 	public void tick(Minecraft mc) {
 		// Minecraft counts every press of the key for us, even quick taps between ticks.
@@ -85,7 +74,7 @@ public class FreeLookModule extends Module {
 		} else {
 			toggled = key.isDown() && mc.gui.screen() == null;
 		}
-		boolean want = enabled && toggled && mc.player != null && allowed(mc);
+		boolean want = enabled && toggled && mc.player != null && com.stellarclient.data.ServerRules.allows("freelook");
 		if (want && !active) start(mc);
 		else if (!want && active) stop(mc);
 	}

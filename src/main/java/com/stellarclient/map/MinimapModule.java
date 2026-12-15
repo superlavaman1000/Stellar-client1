@@ -145,7 +145,9 @@ public class MinimapModule extends HudModule {
 
 		// Entities.
 		double range = half / z;
-		for (Entity e : mc.level.entitiesForRendering()) {
+		// Servers like Hypixel forbid showing players and mobs on a map ("radar").
+		boolean radar = com.stellarclient.data.ServerRules.allows("minimap_radar");
+		for (Entity e : radar ? mc.level.entitiesForRendering() : java.util.List.<Entity>of()) {
 			if (e == mc.player || !(e instanceof LivingEntity) || !e.isAlive()) continue;
 			int color;
 			int dot;
