@@ -1015,6 +1015,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> {
 			if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
 		});
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("stellar-61-title-screen");
+		// The test runner wants to end on Minecraft's own title screen, so switch the Stellar one off for the finish.
+		ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 		ctx.waitTicks(2);
 	}
 
