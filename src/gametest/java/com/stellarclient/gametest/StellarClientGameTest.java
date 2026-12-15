@@ -235,8 +235,20 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			});
 			ctx.getInput().holdKey(InputConstants.KEY_C);
 			ctx.waitTicks(15);
+			double zoomed = ctx.computeOnClient(mc -> Modules.ZOOM.current());
+			if (Math.abs(zoomed - 4) > 0.15) throw new AssertionError("Zoom should settle at 4x, was " + zoomed);
 			ctx.takeScreenshot("stellar-12-zoom-itemview");
+			ctx.getInput().scroll(1);
+			ctx.getInput().scroll(1);
+			ctx.waitTicks(15);
+			double scrolled = ctx.computeOnClient(mc -> Modules.ZOOM.current());
+			if (scrolled < 12) throw new AssertionError("Two scroll steps should zoom to about 16x, was " + scrolled);
+			double aimScale = ctx.computeOnClient(mc -> Modules.ZOOM.turnScale());
+			if (aimScale > 0.2 || aimScale <= 0) throw new AssertionError("Aim should slow down while zoomed, scale " + aimScale);
 			ctx.getInput().releaseKey(InputConstants.KEY_C);
+			ctx.waitTicks(15);
+			double released = ctx.computeOnClient(mc -> Modules.ZOOM.current());
+			if (released > 1.05) throw new AssertionError("Zoom should ease back to 1x, was " + released);
 			ctx.runOnClient(mc -> Modules.ITEM_VIEW.resetToDefaults());
 
 			// 0.6: profiles (type a name, Enter saves) and a PvP preset.

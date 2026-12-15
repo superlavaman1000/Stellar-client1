@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Camera.class)
 public abstract class CameraMixin {
-	/** Zoom divides the field of view. */
+	/** Custom FOV, then zoom divides the field of view. Runs once per frame. */
 	@ModifyReturnValue(method = "calculateFov", at = @At("RETURN"))
 	private float stellar$zoom(float fov, float partialTicks) {
 		float custom = Modules.CAMERA.customFov();
@@ -16,7 +16,15 @@ public abstract class CameraMixin {
 			int base = net.minecraft.client.Minecraft.getInstance().options.fov().get();
 			if (base > 0) fov = fov * custom / base;
 		}
-		double zoom = Modules.ZOOM.amount(partialTicks);
+		double zoom = Modules.ZOOM.frameZoom();
 		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
+	}
+
+	/** The hand's field of view follows the zoom too, like Zoomify. */
+	@ModifyReturnValue(method = "calculateHudFov", at = @At("RETURN"))
+	private float stellar$zoomHand(float fov, float partialTicks) {
+		double zoom = Modules.ZOOM.current();
+		if (zoom <= 1.0001 || !Modules.ZOOM.zoomHand.get()) return fov;
+		return (float) (fov / zoom);
 	}
 }
