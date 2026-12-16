@@ -74,15 +74,17 @@ public class FreeLookModule extends Module {
 		} else {
 			toggled = key.isDown() && mc.gui.screen() == null;
 		}
-		boolean want = enabled && toggled && mc.player != null && com.stellarclient.data.ServerRules.allows("freelook");
+		boolean want = (enabled && toggled || testHold) && mc.player != null && com.stellarclient.data.ServerRules.allows("freelook");
 		if (want && !active) start(mc);
 		else if (!want && active) stop(mc);
 	}
 
 	private void start(Minecraft mc) {
 		active = true;
-		yaw = mc.player.getYRot();
-		pitch = mc.player.getXRot();
+		if (!testHold) {
+			yaw = mc.player.getYRot();
+			pitch = mc.player.getXRot();
+		}
 		previous = mc.options.getCameraType();
 		CameraType type = view.is("In front") ? CameraType.THIRD_PERSON_FRONT : view.is("First person") ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK;
 		mc.options.setCameraType(type);
@@ -99,6 +101,15 @@ public class FreeLookModule extends Module {
 	protected void onDisable() {
 		if (active) stop(Minecraft.getInstance());
 	}
+
+	/** Game tests: holds freelook on (no key needed) and points the camera. */
+	public void viewForTest(boolean on, float yaw, float pitch) {
+		testHold = on;
+		this.yaw = yaw;
+		this.pitch = pitch;
+	}
+
+	private boolean testHold;
 
 	/** Mouse movement while freelooking turns the camera instead of the player (same scale as Entity.turn). */
 	public void turn(double dx, double dy) {

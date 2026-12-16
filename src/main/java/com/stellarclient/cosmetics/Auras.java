@@ -1,142 +1,120 @@
 package com.stellarclient.cosmetics;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.stellarclient.StellarClient;
 import com.stellarclient.module.Modules;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.particles.DustColorTransitionOptions;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3fc;
 
 /**
- * Aura cosmetics: particles around players who wear one. Each aura has its own pattern (falling snow, an
- * orbit of lights, a rising spiral, a ring of flames...). Uses Minecraft's own particles, so they follow your
- * particle settings, and spawns fewer when lots of players are around.
+ * Auras in the world: each wearer's {@link AuraPattern} drawn as glowing sprites from the Stellar aura sheet
+ * ({@link AuraSprites}), always facing the camera. Worked out fresh every frame from the time, so the aura
+ * stays with its wearer and nothing is left behind. Thins out with lots of wearers around, with the
+ * Aura amount setting and with Minecraft's particle setting.
  */
 public final class Auras {
-	private static final RandomSource RANDOM = RandomSource.create();
-	private static final int[] FESTIVE = {0xFFE0283A, 0xFF2ACB55, 0xFFFFD45A, 0xFF4FA8FF};
+	public static final Identifier ATLAS = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "cosmetics/aura_sprites");
+	private static boolean uploaded;
 
 	private Auras() {
 	}
 
+	public static void register() {
+		LevelRenderEvents.COLLECT_SUBMITS.register(context -> submit(context.poseStack(), context.submitNodeCollector()));
+	}
+
+	/** Nothing to do per tick: auras are worked out when drawn. */
 	public static void tick(Minecraft mc) {
-		if (mc.level == null || mc.player == null || mc.isPaused() || !Modules.COSMETICS.enabled || !Modules.COSMETICS.auras.get()) return;
-		double amount = Modules.COSMETICS.auraAmount.get().doubleValue() / 100.0;
-		int nearby = 0;
-		for (Player p : mc.level.players()) {
-			if (p.distanceToSqr(mc.player) > 40 * 40) continue;
-			nearby++;
+	}
+
+	/** The sprite sheet's texture, uploaded the first time it's needed (render thread). */
+	public static Identifier atlas() {
+		if (!uploaded) {
+			uploaded = true;
+			int[] px = AuraSprites.atlas();
+			NativeImage image = new NativeImage(AuraSprites.WIDTH, AuraSprites.HEIGHT, true);
+			for (int y = 0; y < AuraSprites.HEIGHT; y++)
+				for (int x = 0; x < AuraSprites.WIDTH; x++) image.setPixel(x, y, px[y * AuraSprites.WIDTH + x]);
+			Minecraft.getInstance().getTextureManager().register(ATLAS, new DynamicTexture(() -> "stellar aura sprites", image));
 		}
-		double crowd = nearby > 8 ? 8.0 / nearby : 1;
-		long time = mc.level.getGameTime();
+		return ATLAS;
+	}
+
+	/** One sprite ready to draw: centre relative to the camera, corners' directions, sheet cell, colour. */
+	private record Quad(float x, float y, float z, float half, float rot, int sprite, int argb) {
+	}
+
+	private static void submit(PoseStack poseStack, SubmitNodeCollector collector) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null || mc.player == null || !Modules.COSMETICS.enabled || !Modules.COSMETICS.auras.get()) return;
+		ParticleStatus particles = mc.options.particles().get();
+		double setting = particles == ParticleStatus.MINIMAL ? 0.35 : particles == ParticleStatus.DECREASED ? 0.7 : 1;
+		double amount = Modules.COSMETICS.auraAmount.get().doubleValue() / 100.0 * setting;
+		int nearby = 0;
+		for (Player p : mc.level.players()) if (p.distanceToSqr(mc.player) <= 40 * 40) nearby++;
+		double density = amount * (nearby > 8 ? 8.0 / nearby : 1);
+
+		Camera camera = mc.gameRenderer.mainCamera();
+		Vec3 cam = camera.position();
+		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		List<Quad> quads = new ArrayList<>();
 		for (Player p : mc.level.players()) {
 			if (p.isInvisible() || p.isSpectator() || p.distanceToSqr(mc.player) > 40 * 40) continue;
 			boolean self = p == mc.player;
 			if (!self && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) continue;
-			if (self && mc.options.getCameraType().isFirstPerson() && !Modules.COSMETICS.firstPersonAuras.get()) continue;
+			if (self && camera.entity() == p && !camera.isDetached() && !Modules.COSMETICS.firstPersonAuras.get()) continue;
 			Cosmetic aura = RemoteCosmetics.equipped(p, Cosmetic.Slot.AURA);
 			if (aura == null) continue;
-			boolean moving = p.getDeltaMovement().horizontalDistanceSqr() > 0.003;
-			spawn(mc, p, aura, time, amount * crowd, moving);
+			Vec3 pos = p.getPosition(partial);
+			Vec3 v = p.getDeltaMovement();
+			double move = Math.min(1, Math.hypot(v.x, v.z) / 0.25);
+			double t = p.tickCount + partial;
+			float ox = (float) (pos.x - cam.x), oy = (float) (pos.y - cam.y), oz = (float) (pos.z - cam.z);
+			AuraPattern.emit(aura, t, move, v.x, v.z, density, (x, y, z, sprite, tint, size, alpha, rot) -> {
+				if (alpha <= 0.01f || size <= 0.005) return;
+				int a = Math.min(255, (int) (alpha * ((tint >>> 24) & 255)));
+				quads.add(new Quad(ox + (float) x, oy + (float) y, oz + (float) z, (float) size / 2, rot, sprite, a << 24 | (tint & 0xFFFFFF)));
+			});
 		}
+		if (quads.isEmpty()) return;
+
+		Vector3fc left = camera.leftVector(), up = camera.upVector();
+		float rx = -left.x(), ry = -left.y(), rz = -left.z();
+		float ux = up.x(), uy = up.y(), uz = up.z();
+		collector.submitCustomGeometry(poseStack, RenderTypes.eyes(atlas()), (pose, buf) -> {
+			for (Quad q : quads) {
+				float c = (float) Math.cos(q.rot) * q.half, s = (float) Math.sin(q.rot) * q.half;
+				// the sprite's right and up directions, turned by its rotation
+				float ax = rx * c + ux * s, ay = ry * c + uy * s, az = rz * c + uz * s;
+				float bx = ux * c - rx * s, by = uy * c - ry * s, bz = uz * c - rz * s;
+				int col = q.sprite % AuraSprites.COLS, row = q.sprite / AuraSprites.COLS;
+				float u0 = col / (float) AuraSprites.COLS, u1 = (col + 1) / (float) AuraSprites.COLS;
+				float v0 = row / (float) AuraSprites.ROWS, v1 = (row + 1) / (float) AuraSprites.ROWS;
+				vertex(buf, pose, q.x - ax - bx, q.y - ay - by, q.z - az - bz, u0, v1, q.argb);
+				vertex(buf, pose, q.x + ax - bx, q.y + ay - by, q.z + az - bz, u1, v1, q.argb);
+				vertex(buf, pose, q.x + ax + bx, q.y + ay + by, q.z + az + bz, u1, v0, q.argb);
+				vertex(buf, pose, q.x - ax + bx, q.y - ay + by, q.z - az + bz, u0, v0, q.argb);
+			}
+		});
 	}
 
-	/** How many to spawn this tick for a rate per tick (can be fractional). */
-	private static int count(double perTick) {
-		int n = (int) perTick;
-		if (RANDOM.nextDouble() < perTick - n) n++;
-		return n;
-	}
-
-	private static void add(Minecraft mc, ParticleOptions o, double x, double y, double z, double vx, double vy, double vz) {
-		mc.level.addParticle(o, x, y, z, vx, vy, vz);
-	}
-
-	private static void spawn(Minecraft mc, Player p, Cosmetic aura, long time, double k, boolean moving) {
-		Vec3 pos = p.position();
-		double x = pos.x, y = pos.y, z = pos.z;
-		double h = p.getBbHeight();
-		switch (aura) {
-			case SNOWFALL -> {
-				for (int i = count(0.9 * k); i > 0; i--) {
-					double a = RANDOM.nextDouble() * Math.PI * 2, r = 0.4 + RANDOM.nextDouble() * 1.1;
-					add(mc, ParticleTypes.SNOWFLAKE, x + Math.cos(a) * r, y + h + 0.4 + RANDOM.nextDouble() * 0.5, z + Math.sin(a) * r, 0, -0.03, 0);
-				}
-			}
-			case FESTIVE_LIGHTS -> {
-				for (int i = 0; i < 4; i++) {
-					if (RANDOM.nextDouble() > 0.55 * k) continue;
-					double a = time * 0.12 + i * Math.PI / 2;
-					double yy = y + 1.0 + Math.sin(time * 0.05 + i) * 0.35;
-					add(mc, new DustParticleOptions(FESTIVE[i], 0.85f), x + Math.cos(a) * 0.75, yy, z + Math.sin(a) * 0.75, 0, 0, 0);
-				}
-			}
-			case TINSEL -> {
-				for (int i = 0; i < 2; i++) {
-					if (RANDOM.nextDouble() > 0.8 * k) continue;
-					double a = time * 0.35 + i * Math.PI;
-					double yy = y + ((time * 0.045 + i * 0.5) % 2.0);
-					add(mc, new DustColorTransitionOptions(0xFFFFD45A, 0xFFFFFFFF, 0.7f), x + Math.cos(a) * 0.7, yy, z + Math.sin(a) * 0.7, 0, 0, 0);
-				}
-				if (RANDOM.nextDouble() < 0.08 * k) add(mc, ParticleTypes.WAX_ON, x + (RANDOM.nextDouble() - 0.5), y + RANDOM.nextDouble() * h, z + (RANDOM.nextDouble() - 0.5), 0, 0, 0);
-			}
-			case HEARTS -> {
-				if (time % 24 == 0 || (moving && RANDOM.nextDouble() < 0.04 * k)) {
-					add(mc, ParticleTypes.HEART, x + (RANDOM.nextDouble() - 0.5) * 0.9, y + h + 0.3, z + (RANDOM.nextDouble() - 0.5) * 0.9, 0, 0.02, 0);
-				}
-			}
-			case EMBERS -> {
-				for (int i = count(1.2 * k); i > 0; i--) {
-					double a = RANDOM.nextDouble() * Math.PI * 2;
-					add(mc, ParticleTypes.SMALL_FLAME, x + Math.cos(a) * 0.6, y + 0.05, z + Math.sin(a) * 0.6, 0, 0.012, 0);
-				}
-			}
-			case SOUL_FIRE -> {
-				for (int i = 0; i < 2; i++) {
-					if (RANDOM.nextDouble() > 0.6 * k) continue;
-					double a = time * 0.2 + i * Math.PI;
-					double yy = y + 0.2 + ((time * 0.03 + i * 0.9) % 1.8);
-					add(mc, ParticleTypes.SOUL_FIRE_FLAME, x + Math.cos(a) * 0.65, yy, z + Math.sin(a) * 0.65, 0, 0.005, 0);
-				}
-			}
-			case CHERRY_BLOSSOM -> {
-				for (int i = count(0.35 * k); i > 0; i--) {
-					double a = RANDOM.nextDouble() * Math.PI * 2, r = 0.3 + RANDOM.nextDouble() * 1.0;
-					add(mc, ParticleTypes.CHERRY_LEAVES, x + Math.cos(a) * r, y + h + 0.3 + RANDOM.nextDouble() * 0.4, z + Math.sin(a) * r, 0, 0, 0);
-				}
-			}
-			case ENCHANTED -> {
-				for (int i = count(1.5 * k); i > 0; i--) {
-					// The glyphs fly from the offset given as velocity in toward the spot.
-					add(mc, ParticleTypes.ENCHANT, x, y + 1.0, z, (RANDOM.nextDouble() - 0.5) * 2.4, RANDOM.nextDouble() * 1.4, (RANDOM.nextDouble() - 0.5) * 2.4);
-				}
-			}
-			case STARDUST_TRAIL -> {
-				for (int i = 0; i < 3; i++) {
-					if (RANDOM.nextDouble() > 0.5 * k) continue;
-					double a = time * 0.16 + i * Math.PI * 2 / 3;
-					double tilt = Math.sin(a * 0.5 + i) * 0.5;
-					add(mc, new DustColorTransitionOptions(0xFFB18CF7, 0xFF22D3EE, 0.6f), x + Math.cos(a) * 0.85, y + 1.1 + tilt, z + Math.sin(a) * 0.85, 0, 0, 0);
-				}
-				if (moving) {
-					for (int i = count(1.2 * k); i > 0; i--) {
-						add(mc, new DustColorTransitionOptions(0xFFFFFFFF, 0xFF8B5CF6, 0.7f), x + (RANDOM.nextDouble() - 0.5) * 0.5, y + 0.1 + RANDOM.nextDouble() * 0.3,
-							z + (RANDOM.nextDouble() - 0.5) * 0.5, 0, 0, 0);
-					}
-				}
-				if (RANDOM.nextDouble() < 0.05 * k) add(mc, ParticleTypes.END_ROD, x + (RANDOM.nextDouble() - 0.5), y + h * RANDOM.nextDouble(), z + (RANDOM.nextDouble() - 0.5), 0, 0.01, 0);
-			}
-			case MELODY -> {
-				if (time % (moving ? 6 : 18) == 0) {
-					// For notes, the x speed picks the colour.
-					add(mc, ParticleTypes.NOTE, x + (RANDOM.nextDouble() - 0.5) * 0.8, y + h + 0.25, z + (RANDOM.nextDouble() - 0.5) * 0.8, RANDOM.nextDouble(), 0, 0);
-				}
-			}
-			default -> {
-			}
-		}
+	private static void vertex(VertexConsumer buf, PoseStack.Pose pose, float x, float y, float z, float u, float v, int argb) {
+		buf.addVertex(pose, x, y, z).setColor(argb).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightCoordsUtil.FULL_BRIGHT)
+			.setNormal(pose, 0, 1, 0);
 	}
 }

@@ -26,8 +26,12 @@ public final class Pets {
 
 	/** Places a pet's body beside the left shoulder, floating up and down. */
 	static Model.Part companion(Model m, Voxels v, float phase) {
-		return m.part(v, Anchor.ROOT).at(13, 3.5f, -3).scale(PET_SCALE).motion(Model.both(Model.bob(0.9f, 0.09f, phase), (mm, t, move) ->
-			mm.rotateY((float) Math.toRadians(Math.sin(t * 0.03 + phase) * 12))));
+		return m.part(v, Anchor.ROOT).at(13, 3.5f, -3).scale(PET_SCALE).motion(companionMotion(phase));
+	}
+
+	/** The companion float: a gentle bob and a slow look around. */
+	static Model.Motion companionMotion(float phase) {
+		return Model.both(Model.bob(0.9f, 0.09f, phase), (mm, t, move) -> mm.rotateY((float) Math.toRadians(Math.sin(t * 0.03 + phase) * 12)));
 	}
 
 	/** Two small black eyes with a white glint on the front face at height y, spaced dx from x = -0.5. */
@@ -115,30 +119,72 @@ public final class Pets {
 	}
 
 	public static Model penguin() {
+		final float phase = 2.2f;
+		int black = 0xFF1C2230, white = 0xFFF7F8FB, orange = 0xFFF7A72B;
 		Voxels v = new Voxels();
-		v.ellipsoid(-0.5, 7, -0.5, 4.6, 7, 4.2, fur(0xFF1E2330, 0.12f, 1));
-		v.recolor((x, y, z, c) -> z >= 1 && y <= 11 && Math.abs(x + 0.5) <= 3.2, fur(0xFFF6F7FA, 0.06f, 2));
-		// Face patch, eyes, beak.
-		v.recolor((x, y, z, c) -> z >= 2 && y >= 10 && y <= 12 && Math.abs(x + 0.5) <= 2.5, (x, y, z) -> 0xFFF6F7FA);
-		v.set(-2, 11, 4, 0xFF0C0C10);
-		v.set(1, 11, 4, 0xFF0C0C10);
-		v.tube(-0.5, 9.5, 3, -0.5, 9.2, 6.2, 1.1, 0.3, (x, y, z) -> 0xFFF5A623);
-		// Cheeks.
-		v.paint(-3, 9, 3, 0xFFF7A1B4);
-		v.paint(2, 9, 3, 0xFFF7A1B4);
-		// Flippers and feet.
-		v.ellipsoid(-5.5, 6, -0.5, 1.2, 3.6, 2.0, fur(0xFF1E2330, 0.1f, 3));
-		v.ellipsoid(4.5, 6, -0.5, 1.2, 3.6, 2.0, fur(0xFF1E2330, 0.1f, 3));
-		v.ellipsoid(-2.5, 0, 1.5, 1.6, 0.7, 2.2, (x, y, z) -> 0xFFF5A623);
-		v.ellipsoid(1.5, 0, 1.5, 1.6, 0.7, 2.2, (x, y, z) -> 0xFFF5A623);
-		// Santa hat.
-		v.ring(-0.5, -0.5, 13, 14, 0, 4.4, fur(0xFFF4F4F6, 0.1f, 4));
-		v.sweep(t -> new double[] {-0.5 + 3 * t * t, 15 + 6 * t, -0.5 - 2 * t * t}, t -> 3.8 * (1 - t) + 0.6, 40,
-			(t, x, y, z) -> y < 15 ? 0 : shade(0xFFD42A2A, 0.9f + hash(x, y, z, 5) * 0.12f));
-		v.sphere(3, 20, -2.5, 1.4, 0xFFFFFFFF);
+		// A round body and a big chibi head, slightly forward.
+		v.ellipsoid(-0.5, 5.6, -0.5, 4.4, 5.4, 4.1, fur(black, 0.1f, 1));
+		v.ellipsoid(-0.5, 13.4, 0, 4.7, 4.4, 4.4, fur(black, 0.1f, 2));
+		// A soft blue sheen on the crown and back.
+		v.recolor((x, y, z, c) -> y >= 16 && z <= 1, (x, y, z) -> shade(mix(black, 0xFF34405E, 0.45f), 0.95f + hash(x, y, z, 9) * 0.08f));
+		// Oval white belly.
+		v.recolor((x, y, z, c) -> z >= 1 && sq((x + 0.5) / 3.3) + sq((y - 4.8) / 4.4) <= 1, fur(white, 0.05f, 3));
+		// White face mask around the eyes, a black cap with a little widow's peak above.
+		// (a heart shape: two lobes around the eyes meeting in a point at the chin, under a black cap)
+		v.recolor((x, y, z, c) -> z >= 2 && sq((x + 0.5) / 3.7) + sq((y - 12.3) / 2.5) <= 1
+			&& !(Math.abs(x + 0.5) < 1 && y >= 14), fur(white, 0.04f, 4));
+		// Eyes with a glint, rosy cheeks.
+		for (int s = -1; s <= 1; s += 2) {
+			int ex = s < 0 ? -3 : 1;
+			for (int dx = 0; dx <= 1; dx++) for (int dy = 0; dy <= 1; dy++) front(v, ex + dx, 12 + dy, 0xFF0C0C12);
+			front(v, s < 0 ? -2 : 1, 13, 0xFFFFFFFF);
+			front(v, s < 0 ? -4 : 3, 11, 0xFFF6A0B6);
+		}
+		// Beak: short, orange, darker underneath.
+		v.tube(-0.5, 11.2, 3.4, -0.5, 10.9, 6.4, 1.1, 0.35, (x, y, z) -> y <= 10 ? shade(orange, 0.82f) : orange);
+		// Feet.
+		v.ellipsoid(-2.6, 0.4, 1.6, 1.7, 0.7, 2.3, (x, y, z) -> shade(orange, 0.95f + hash(x, y, z, 6) * 0.08f));
+		v.ellipsoid(1.6, 0.4, 1.6, 1.7, 0.7, 2.3, (x, y, z) -> shade(orange, 0.95f + hash(x, y, z, 6) * 0.08f));
+		// Santa hat: a fur band on the crown, a red cone flopping back and to one side, a pompom.
+		v.ring(-0.5, 0, 16, 17, 0, 3.3, fur(0xFFF4F4F6, 0.1f, 7));
+		v.sweep(t -> new double[] {-0.5 + 3.6 * t * t, 17.5 + 6.2 * t - 5.5 * Math.max(0, t - 0.55) * Math.max(0, t - 0.55) * 4, -0.2 - 2.8 * t * t},
+			t -> 2.7 * Math.pow(1 - t, 1.2) + 0.45, 50,
+			(t, x, y, z) -> y < 18 && t < 0.3 ? 0 : shade(mix(0xFFD8262E, 0xFFA3151B, (float) t), 0.92f + hash(x, y, z, 5) * 0.12f));
+		double tipY = 17.5 + 6.2 - 5.5 * 0.45 * 0.45 * 4;
+		v.sphere(3.4, tipY - 1.2, -3.0, 1.5, (x, y, z) -> shade(0xFFFFFFFF, 0.9f + hash(x, y, z, 8) * 0.1f));
+
 		Model m = new Model();
-		companion(m, v, 2.2f);
+		Model.Motion waddle = (mm, t, move) -> mm.rotateZ((float) Math.toRadians(Math.sin(t * 0.14 + phase) * (5 + 6 * move)));
+		m.part(v, Anchor.ROOT).at(13, 3.5f, -3).scale(PET_SCALE).motion(Model.both(companionMotion(phase), waddle));
+		// Flippers: their own parts so they can flap, pivoting at the shoulder.
+		for (int s = -1; s <= 1; s += 2) {
+			Voxels f = new Voxels();
+			double sx = s < 0 ? -4.6 : 3.6;
+			f.tube(sx, 8.6, -0.5, sx + s * 1.8, 3.0, -0.3, 1.4, 0.75, fur(black, 0.1f, 10));
+			f.recolor((x, y, z, c) -> y <= 5, (x, y, z) -> shade(black, 1.25f));
+			final int side = s;
+			final float px = (float) (sx * 0.5), py = 4.3f;
+			Model.Motion flap = (mm, t, move) -> {
+				float a = (float) (Math.sin(t * 0.28 + phase + side) * (10 + 14 * move) + 8);
+				mm.translate(px, py, 0).rotateZ((float) Math.toRadians(-side * a)).translate(-px, -py, 0);
+			};
+			m.part(f, Anchor.ROOT).at(13, 3.5f, -3).scale(PET_SCALE).motion(Model.both(Model.both(companionMotion(phase), waddle), flap));
+		}
 		return m.icon(-26, 8);
+	}
+
+	static double sq(double d) {
+		return d * d;
+	}
+
+	/** Repaints the front-most voxel of the column at x, y (a detail on the face). */
+	static void front(Voxels v, int x, int y, int argb) {
+		for (int z = 30; z >= -30; z--) {
+			if (v.has(x, y, z)) {
+				v.set(x, y, z, argb);
+				return;
+			}
+		}
 	}
 
 	public static Model miniDragon() {

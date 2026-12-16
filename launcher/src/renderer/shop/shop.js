@@ -1,5 +1,6 @@
 // The Stellar Store in the launcher: every cosmetic in the mod, with its picture, rarity and price.
-// Buying spends the same Stardust wallet as the in-game store, through Stellar Social; you wear things in game.
+// Buying spends the same Stardust wallet as the in-game store, through Stellar Social; you wear things from
+// Cosmetics (parts/wardrobe.js) or in game.
 // The catalog (shop/catalog.js) and pictures (shop/pictures) come from tools/catalog/sync.js.
 // Look: the rebuilt launcher's (theme tokens, Phosphor icons from icons.js, recorded sounds via Fx.play).
 /* global state, esc, render, openModal, closeModal, toast, Fx, socialSend */
@@ -153,7 +154,7 @@ function openShopItem(id) {
   const owned = shopOwns(it);
   let action;
   if (owned) {
-    action = `<div class="shop-note good">${SI.check}<span>${it.price ? 'You own this.' : 'Free for everyone.'} Wear it in game: Stellar Store or Wardrobe.</span></div>
+    action = `<div class="shop-note good">${SI.check}<span>${it.price ? 'You own this.' : 'Free for everyone.'} Wear it from Cosmetics, here or in game.</span></div>
       <div class="modal-actions"><button class="btn" data-action="close-modal">Close</button></div>`;
   } else if (!w) {
     action = `<div class="shop-note">Stellar Social is offline, so buying is paused. Prices and items are still here to browse.</div>

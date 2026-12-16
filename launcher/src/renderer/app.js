@@ -8,7 +8,7 @@ const I = window.StellarIcons;
 const ICONS = {
   repair: I.repair, home: I.home, library: I.library, settings: I.settings, browse: I.browse, friends: I.friends,
   play: I.play, swords: I.swords, stop: I.stop, plus: I.plus, folder: I.folder, trash: I.trash,
-  download: I.download, check: I.check, x: I.x, back: I.back, shop: I.shop,
+  download: I.download, check: I.check, x: I.x, back: I.back, shop: I.shop, wardrobe: I.wardrobe,
 };
 
 const state = {
@@ -342,6 +342,7 @@ const NAV = [
   ['home', 'Home'],
   ['library', 'Library'],
   ['browse', 'Browse'],
+  ['wardrobe', 'Cosmetics'],
   ['shop', 'Store'],
   ['friends', 'Friends'],
 ];
@@ -403,7 +404,7 @@ function renderNav() {
 /** Who plays when you press Play: the active Microsoft account, or the offline name in developer mode. */
 function player() {
   const a = state.auth.account;
-  if (a) return { name: a.name, skin: a.skin, slim: a.slim, sub: 'Microsoft account' };
+  if (a) return { name: a.name, skin: a.skin, slim: a.slim, cape: a.cape, sub: 'Microsoft account' };
   return { name: state.settings?.username || 'Player', skin: null, slim: false, sub: canPlayOffline() ? 'Offline · developer' : 'Not signed in' };
 }
 
@@ -910,7 +911,7 @@ function viewHome() {
         <div class="stage-ring" aria-hidden="true"></div>
         <div class="home-player">
           <div class="nametag">${badgeIcons({ id: state.auth.account?.id, name: who.name })}${esc(who.name)}</div>
-          ${url ? `<div id="skin-slot" data-key="${esc(key)}">${SkinModel.html(url, { slim: who.slim, texH })}</div>` : '<div class="hero-logo-slot"></div>'}
+          ${url ? `<div id="skin-slot" class="p3d-slot" data-key="${esc(key)}" data-w="340" data-h="400" data-frame="full"></div>` : '<div class="hero-logo-slot"></div>'}
           <div class="home-shadow"></div>
         </div>
       </div>
@@ -1825,7 +1826,7 @@ function updateText() {
 function render() {
   renderNav();
   renderGate();
-  const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, shop: viewShop, friends: viewFriends, settings: viewSettings };
+  const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, wardrobe: viewWardrobe, shop: viewShop, friends: viewFriends, settings: viewSettings };
   // Social updates and game log lines re-render often; keep whatever is being typed (and where the caret is).
   const kept = {};
   for (const id of ['social-add', 'social-dm', 'social-party', 'browse-query']) {
@@ -1845,6 +1846,8 @@ function render() {
   // The hero's End backdrop keeps crossfading through re-renders instead of starting over.
   const newBackdrop = document.getElementById('hero-bg');
   if (oldBackdrop && newBackdrop) newBackdrop.replaceWith(oldBackdrop);
+  // the 3D player (Home and Cosmetics share it; it pauses on other pages)
+  Stage3D.place();
   if (state.view === 'home') startSpin();
   for (const [id, value] of Object.entries(kept)) {
     const el = document.getElementById(id);
@@ -2684,6 +2687,8 @@ api.game.onState(async ({ id, state: s, message, diagnosis }) => {
     setTimeout(() => openDiagnosis(id), 50);
   }
   if (s === 'running' || s === 'stopped' || s === 'error' || s === 'repaired') await reloadInstances();
+  // what you wore in game is now what the launcher shows
+  if (s === 'stopped') loadWardrobe().then(render);
   if (s === 'running' && state.view === 'instance' && state.instanceId === id) loadMods(id);
   // Browse re-renders would wipe what the user is typing; it doesn't show game state anyway.
   if (state.view !== 'browse') render();
@@ -2782,6 +2787,7 @@ Fx.bootSplash(new Promise((resolve) => (bootDone = resolve)));
     render();
   }).catch(() => {});
   checkSkinHeight();
+  loadWardrobe();
   state.totalMemMb = system.totalMemMb;
   active.running.forEach((id) => state.running.add(id));
   active.installing.forEach((id) => state.installing.add(id));

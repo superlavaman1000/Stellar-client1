@@ -37,9 +37,18 @@ public final class Hats {
 		}
 	}
 
+	/** Repaints the front-most voxel at x, y (a detail on the front of a hat). */
+	static void frontPaint(Voxels v, int x, int y, int argb) {
+		for (int z = 40; z >= -40; z--) {
+			if (v.has(x, y, z)) {
+				v.set(x, y, z, argb);
+				return;
+			}
+		}
+	}
+
 	public static Model santaHat() {
 		Voxels v = new Voxels();
-		furBand(v, 14, 19, 7.5, 10.6);
 		// The red cone, bending back and to the side, its tip flopping down.
 		v.sweep(t -> new double[] {
 			C + 10 * t * t,
@@ -51,6 +60,8 @@ public final class Hats {
 				int base = mix(0xFFD42A2A, 0xFF9E1616, (float) t);
 				return shade(base, 0.94f + hash(x, y, z, 3) * 0.1f);
 			});
+		// The fur band goes on after the cone, so the cone can't show through it.
+		furBand(v, 14, 19, 7.5, 10.6);
 		// Pompom.
 		double[] tip = {C + 10, 17 + 25 - 14 * 0.38 * 0.38 * 4, C - 6};
 		v.sphere(tip[0] + 0.5, tip[1] - 2.5, tip[2], 3.4, (x, y, z) -> shade(0xFFFFFFFF, 0.88f + hash(x, y, z, 5) * 0.12f));
@@ -172,26 +183,41 @@ public final class Hats {
 
 	public static Model wizardHat() {
 		Voxels v = new Voxels();
-		int indigo = 0xFF2B2370;
+		int indigo = 0xFF2F2585, violet = 0xFF6247D6;
 		// Wide brim, gently drooping at the edge.
 		for (int x = -18; x <= 17; x++)
 			for (int z = -18; z <= 17; z++) {
 				double d = Math.hypot(x - C, z - C);
 				if (d > 17.2 || d < 7) continue;
 				int y = 16 - (d > 14 ? 1 : 0);
-				v.set(x, y, z, shade(indigo, 0.9f + hash(x, y, z, 1) * 0.12f));
+				v.set(x, y, z, shade(indigo, (d > 16 ? 0.8f : 0.95f) + hash(x, y, z, 1) * 0.1f));
 			}
+		// Tall cone that leans back and flops over at the tip.
+		v.sweep(t -> {
+				double bend = Math.max(0, t - 0.55);
+				return new double[] {C - 2 * t * t, 17 + 30 * t - 26 * bend * bend, C - 3 * t * t - 22 * bend * bend};
+			},
+			t -> 9.6 * Math.pow(1 - t, 1.05) + 0.7, 140,
+			(t, x, y, z) -> {
+				double a = Math.atan2(z - C, x - C);
+				double sheen = Math.pow(Math.max(0, Math.cos(a - 1.9)), 4) * 0.22;
+				return shade(mix(indigo, violet, (float) Math.min(1, t * 1.3)), (float) (0.9 + sheen + hash(x, y, z, 3) * 0.1));
+			});
 		// Gold band.
-		v.ring(C, C, 17, 19, 8.5, 10.4, (x, y, z) -> shade(0xFFF1C04A, 0.95f + hash(x, y, z, 2) * 0.08f));
-		// Tall crooked cone.
-		v.sweep(t -> new double[] {C - 3 * t * t, 17 + 30 * t - 6 * Math.max(0, t - 0.7) * 3, C - 8 * t * t * t},
-			t -> 9.8 * Math.pow(1 - t, 1.1) + 0.6, 110,
-			(t, x, y, z) -> shade(mix(indigo, 0xFF3D2F9C, (float) t), 0.9f + hash(x, y, z, 3) * 0.12f));
-		// Stars and a moon on the cone.
-		v.recolor((x, y, z, c) -> y > 20 && hash(x, y, z, 21) > 0.985f, (x, y, z) -> glow(0xFFFFE27A));
-		for (int[] s : new int[][] {{3, 26, 6}, {-5, 31, 3}, {1, 36, 1}}) {
-			for (int dx = -1; dx <= 1; dx++) v.paint(s[0] + dx, s[1], s[2], glow(0xFFFFE27A));
-			for (int dy = -1; dy <= 1; dy++) v.paint(s[0], s[1] + dy, s[2], glow(0xFFFFE27A));
+		v.ring(C, C, 17, 19, 8.5, 10.4, (x, y, z) -> shade(y == 19 ? 0xFFFFD86B : 0xFFE9B43C, 0.95f + hash(x, y, z, 2) * 0.08f));
+		// Glowing specks, plus a crescent moon and two stars on the front.
+		v.recolor((x, y, z, c) -> y > 21 && (c >>> 24) == 0xFF && hash(x, y, z, 21) > 0.975f, (x, y, z) -> glow(0xFFFFE9A0));
+		int gold = glow(0xFFFFDD6E);
+		for (int dy = -3; dy <= 3; dy++)
+			for (int dx = -3; dx <= 3; dx++) {
+				boolean in = dx * dx + dy * dy <= 9, bite = (dx - 1.4) * (dx - 1.4) + (dy - 0.8) * (dy - 0.8) <= 6.5;
+				if (in && !bite) frontPaint(v, -1 + dx, 25 + dy, gold);
+			}
+		for (int[] s : new int[][] {{3, 30}, {-4, 21}, {1, 36}}) {
+			for (int d = -1; d <= 1; d++) {
+				frontPaint(v, s[0] + d, s[1], gold);
+				frontPaint(v, s[0], s[1] + d, gold);
+			}
 		}
 		Model m = new Model();
 		m.part(v, Anchor.HEAD);
@@ -200,30 +226,37 @@ public final class Hats {
 
 	public static Model topHat() {
 		Voxels v = new Voxels();
-		Voxels.Paint felt = (x, y, z) -> shade(0xFF1C1B22, 0.88f + hash(x, y, z, 1) * 0.2f);
-		// Brim, curling up at the sides.
-		for (int x = -15; x <= 14; x++)
-			for (int z = -13; z <= 12; z++) {
-				double d = Voxels.squircle((x - C) / 14.0, (z - C) / 12.5, 2.6);
+		int charcoal = 0xFF25242D;
+		// Satin felt: a soft highlight runs down the front-left, like light on silk.
+		Voxels.Paint felt = (x, y, z) -> {
+			double a = Math.atan2(z - C, x - C);
+			double sheen = Math.pow(Math.max(0, Math.cos(a - 2.0)), 5) * 0.55 + Math.pow(Math.max(0, Math.cos(a - 1.2)), 12) * 0.25;
+			return shade(charcoal, (float) (0.92 + sheen + hash(x, y, z, 1) * 0.07));
+		};
+		// Brim: an oval that curls up at the sides.
+		for (int x = -16; x <= 15; x++)
+			for (int z = -14; z <= 13; z++) {
+				double d = Voxels.squircle((x - C) / 14.6, (z - C) / 12.8, 2.2);
 				if (d > 1) continue;
-				int curl = Math.abs(x - C) > 11 ? 1 : 0;
-				v.set(x, 16 + curl, z, felt.at(x, 16, z));
-				if (curl == 1) v.set(x, 16, z, felt.at(x, 16, z));
+				double side = Math.abs(x - C) / 14.6;
+				int curl = side > 0.86 ? 2 : side > 0.72 ? 1 : 0;
+				for (int y = 16; y <= 16 + curl; y++) v.set(x, y, z, shade(felt.at(x, y, z), y > 16 ? 1.05f : 0.9f));
 			}
-		// Crown, slightly wider at the top.
-		for (int y = 17; y <= 34; y++) {
-			double r = 8.8 + (y - 17) * 0.06;
-			for (int x = -11; x <= 10; x++)
-				for (int z = -11; z <= 10; z++) {
-					double d = Voxels.squircle(x - C, z - C, 5);
-					if (d <= r) v.set(x, y, z, felt.at(x, y, z));
+		// Crown: round, flaring a little towards the top.
+		for (int y = 17; y <= 35; y++) {
+			double f = (y - 17) / 18.0;
+			double r = 8.7 + 0.9 * f * f;
+			for (int x = -12; x <= 11; x++)
+				for (int z = -12; z <= 11; z++) {
+					double d = Voxels.squircle(x - C, z - C, 2.6);
+					if (d <= r) v.set(x, y, z, y == 35 ? shade(charcoal, 1.18f + hash(x, y, z, 4) * 0.05f) : felt.at(x, y, z));
 				}
 		}
 		// Crimson band with a silver buckle in front.
-		v.recolor((x, y, z, c) -> y >= 18 && y <= 21, (x, y, z) -> shade(0xFF9E1B2E, 0.9f + hash(x, y, z, 2) * 0.12f));
+		v.recolor((x, y, z, c) -> y >= 18 && y <= 21 && Voxels.squircle(x - C, z - C, 2.6) <= 9.6, (x, y, z) -> shade(y == 21 ? 0xFF6E1020 : 0xFFA81E33, 0.88f + hash(x, y, z, 2) * 0.1f));
 		v.box(-3, 17, 9, 2, 22, 9, 0xFFD9DEE6);
 		v.box(-2, 18, 9, 1, 21, 9, 0xFF2A0F14);
-		v.box(-1, 19, 9, 0, 20, 10, 0xFFEFF2F7);
+		v.box(-1, 19, 9, 0, 20, 10, 0xFFF5F7FA);
 		Model m = new Model();
 		m.part(v, Anchor.HEAD);
 		return m.icon(-28, 16);

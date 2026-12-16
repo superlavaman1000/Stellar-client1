@@ -8,7 +8,6 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -22,7 +21,6 @@ import net.minecraft.resources.Identifier;
 public final class CosmeticIcons {
 	public static final int SIZE = 96;
 	private static final Map<Cosmetic, Identifier> ICONS = new EnumMap<>(Cosmetic.class);
-	private static final Map<String, NativeImage> SPRITES = new HashMap<>();
 
 	private CosmeticIcons() {
 	}
@@ -64,20 +62,6 @@ public final class CosmeticIcons {
 		return img;
 	}
 
-	/** A vanilla particle sprite (ARGB pixels), loaded once; null if it can't be read. */
-	static NativeImage sprite(String name) {
-		if (SPRITES.containsKey(name)) return SPRITES.get(name);
-		NativeImage img = null;
-		try (InputStream in = Minecraft.getInstance().getResourceManager()
-			.getResource(Identifier.withDefaultNamespace("textures/particle/" + name + ".png")).orElseThrow().open()) {
-			img = NativeImage.read(in);
-		} catch (Exception e) {
-			StellarClient.LOGGER.debug("No particle sprite {}: {}", name, e.toString());
-		}
-		SPRITES.put(name, img);
-		return img;
-	}
-
 	/**
 	 * Writes every cosmetic's picture to dir as id.png (lower case), for the launcher's shop: capes as their
 	 * art, everything else as its icon. Waits for the models to be built.
@@ -87,8 +71,18 @@ public final class CosmeticIcons {
 		Files.createDirectories(dir);
 		Minecraft mc = Minecraft.getInstance();
 		int n = 0;
+		Path models = dir.resolve("models");
+		Files.createDirectories(models);
+		// the aura sprite sheet, for the launcher's 3D preview
+		NativeImage sheet = new NativeImage(AuraSprites.WIDTH, AuraSprites.HEIGHT, true);
+		int[] sp = AuraSprites.atlas();
+		for (int y = 0; y < AuraSprites.HEIGHT; y++) for (int x = 0; x < AuraSprites.WIDTH; x++) sheet.setPixel(x, y, sp[y * AuraSprites.WIDTH + x]);
+		sheet.writeToFile(dir.resolve("aura_sprites.png"));
+		sheet.close();
 		for (Cosmetic c : Cosmetic.values()) {
 			Path out = dir.resolve(c.name().toLowerCase() + ".png");
+			Model model = CosmeticModels.get(c);
+			if (model != null) Files.writeString(models.resolve(c.name().toLowerCase() + ".json"), com.stellarclient.cosmetics.voxel.ModelExport.json(model));
 			if (c.slot == Cosmetic.Slot.CAPE) {
 				try (InputStream in = mc.getResourceManager().getResource(c.artTexture()).orElseThrow().open()) {
 					Files.write(out, in.readAllBytes());

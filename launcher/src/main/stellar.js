@@ -4,6 +4,7 @@ const path = require('path');
 const instances = require('./instances');
 const modrinth = require('./modrinth');
 const paths = require('./paths');
+const wardrobe = require('./wardrobe');
 const { downloadFile } = require('./download');
 
 const RELEASES_API = 'https://api.github.com/repos/superlavaman1000/Stellar-client1/releases?per_page=10';
@@ -117,6 +118,12 @@ async function prepare(instanceId, progress) {
   }
   progress({ stage: 'Installing Stellar Client', done: 0, total: 1 });
   fs.copyFileSync(jar, path.join(instances.dir(instanceId), 'mods', MOD_FILE));
+  // cosmetics picked in the launcher since the last game
+  try {
+    wardrobe.seed(instanceId);
+  } catch {
+    // keep the game's own outfit
+  }
 }
 
 module.exports = { getOrCreate, prepare, STELLAR_MC_VERSION };

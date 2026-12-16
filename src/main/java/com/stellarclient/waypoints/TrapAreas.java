@@ -42,7 +42,11 @@ public final class TrapAreas {
 	public static final KeyMapping MARK = Keybinds.controls("key.stellar.mark_area", InputConstants.KEY_J);
 	private static final int REACH = 64;
 	/** Block tops for each area, rebuilt every half second. */
-	private static final Map<Waypoints.Waypoint, float[]> TOPS = new HashMap<>();
+	/** Ground heights per area, with the spot and size they were measured for: an area resized in the editor is measured again. */
+	private record Tops(int x, int z, int y, int w, int l, float[] heights) {
+	}
+
+	private static final Map<Waypoints.Waypoint, Tops> TOPS = new HashMap<>();
 	private static long topsTick = -1;
 
 	/** Marking: active, and the first corner once it's chosen. */
@@ -156,8 +160,13 @@ public final class TrapAreas {
 				if (!Waypoints.isArea(wp)) continue;
 				double dx = Waypoints.centerX(wp) - cam.x, dz = Waypoints.centerZ(wp) - cam.z;
 				if (dx * dx + dz * dz > 160 * 160) continue;
-				float[] tops = TOPS.computeIfAbsent(wp, k -> tops(mc.level, k.x, k.z, Waypoints.width(k), Waypoints.length(k), k.y));
-				draw(poseStack, collector, cam, wp.x, wp.z, Waypoints.width(wp), Waypoints.length(wp), tops, wp.color, 0.30f + 0.12f * pulse);
+				int w = Waypoints.width(wp), l = Waypoints.length(wp);
+				Tops cached = TOPS.get(wp);
+				if (cached == null || cached.x != wp.x || cached.z != wp.z || cached.y != wp.y || cached.w != w || cached.l != l) {
+					cached = new Tops(wp.x, wp.z, wp.y, w, l, tops(mc.level, wp.x, wp.z, w, l, wp.y));
+					TOPS.put(wp, cached);
+				}
+				draw(poseStack, collector, cam, wp.x, wp.z, w, l, cached.heights, wp.color, 0.30f + 0.12f * pulse);
 				areasShown++;
 			}
 		}
@@ -209,6 +218,7 @@ public final class TrapAreas {
 	/** The tinted tops plus a glowing rim along the outside edges. */
 	private static void draw(PoseStack poseStack, SubmitNodeCollector collector, Vec3 cam, int x0, int z0, int w, int l, float[] tops,
 		int color, float fill) {
+		if (w <= 0 || l <= 0 || tops.length != w * l) return;
 		int rgb = color & 0xFFFFFF;
 		poseStack.pushPose();
 		poseStack.translate(x0 - cam.x, -cam.y, z0 - cam.z);

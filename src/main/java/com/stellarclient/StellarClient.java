@@ -45,6 +45,8 @@ public class StellarClient implements ClientModInitializer {
 		StellarConfig.load();
 		StellarHud.register();
 		Modules.CROSSHAIR.register();
+		Modules.CROSSHAIR_INDICATORS.register();
+		com.stellarclient.cosmetics.Auras.register();
 		CombatTracker.register();
 		Wardrobe.load();
 		com.stellarclient.cosmetics.CosmeticModels.prepare();
