@@ -231,7 +231,12 @@ ipcMain.handle('game:active', () => activeIds());
 app.whenReady().then(() => {
   createWindow();
   social.start((snap) => send('social:update', snap), (note) => send('social:notify', note));
-  updater.start((status) => send('updater:status', status));
+  updater.start((status) => send('updater:status', status), {
+    isBusy: () => {
+      const a = activeIds();
+      return a.running.length > 0 || a.installing.length > 0;
+    },
+  });
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

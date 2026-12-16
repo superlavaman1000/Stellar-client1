@@ -1,18 +1,33 @@
 // Automatic launcher updates from GitHub Releases (installed builds only).
-// The update downloads in the background; the user restarts when they're ready.
+// An update downloads in the background, then installs silently and restarts the launcher by itself.
+// It never interrupts a game: while Minecraft is running or an instance is installing, it waits and
+// restarts as soon as that's finished.
 const { app } = require('electron');
+
+const CHECK_EVERY_MS = 60 * 60 * 1000;
+const BUSY_POLL_MS = 5000;
+// Long enough for the "Updating…" pill to be read before the window closes.
+const RESTART_DELAY_MS = 2500;
 
 let state = { status: 'idle', version: null, percent: 0, error: null };
 let notify = () => {};
 let updater = null;
+let isBusy = () => false;
+let waitTimer = null;
+let restarting = false;
 
 function set(patch) {
   state = { ...state, ...patch };
   notify(state);
 }
 
-function start(onChange) {
+/**
+ * @param onChange called with the status on every change
+ * @param opts.isBusy returns true while a game is running or an instance is installing
+ */
+function start(onChange, opts = {}) {
   notify = onChange;
+  if (opts.isBusy) isBusy = opts.isBusy;
   if (require('./devmode').devMode()) {
     set({ status: 'dev' });
     return;
@@ -20,25 +35,70 @@ function start(onChange) {
   ({ autoUpdater: updater } = require('electron-updater'));
   updater.autoDownload = true;
   updater.autoInstallOnAppQuit = true;
-  updater.on('checking-for-update', () => set({ status: 'checking', error: null }));
+  updater.on('checking-for-update', () => {
+    if (!restarting && state.status !== 'ready' && state.status !== 'waiting') set({ status: 'checking', error: null });
+  });
   updater.on('update-available', (info) => set({ status: 'downloading', version: info.version, percent: 0 }));
   updater.on('update-not-available', () => set({ status: 'current' }));
   updater.on('download-progress', (p) => set({ status: 'downloading', percent: Math.round(p.percent) }));
-  updater.on('update-downloaded', (info) => set({ status: 'ready', version: info.version, percent: 100 }));
-  updater.on('error', (err) => set({ status: 'error', error: String(err?.message || err).split('\n')[0] }));
+  updater.on('update-downloaded', (info) => {
+    set({ status: 'ready', version: info.version, percent: 100 });
+    restartWhenFree();
+  });
+  updater.on('error', (err) => {
+    if (!restarting) set({ status: 'error', error: String(err?.message || err).split('\n')[0] });
+  });
   check();
-  setInterval(check, 4 * 60 * 60 * 1000);
+  setInterval(check, CHECK_EVERY_MS);
+}
+
+/** Installs the downloaded update and restarts, now or as soon as no game is running or installing. */
+function restartWhenFree() {
+  if (restarting || waitTimer) return;
+  if (busy()) {
+    set({ status: 'waiting' });
+    waitTimer = setInterval(() => {
+      if (busy()) return;
+      clearInterval(waitTimer);
+      waitTimer = null;
+      restartNow();
+    }, BUSY_POLL_MS);
+    return;
+  }
+  restartNow();
+}
+
+function busy() {
+  try {
+    return Boolean(isBusy());
+  } catch {
+    return false;
+  }
+}
+
+function restartNow() {
+  if (restarting || !updater) return;
+  restarting = true;
+  set({ status: 'restarting' });
+  // Silent install (no installer window), then start the new launcher.
+  setTimeout(() => updater.quitAndInstall(true, true), RESTART_DELAY_MS);
 }
 
 function check() {
-  if (!updater) return state;
+  if (!updater || restarting) return state;
   updater.checkForUpdates().catch(() => {});
   return state;
 }
 
-/** Restarts into the downloaded update. */
+/** "Restart now" from the update pill: install straight away unless a game is running. */
 function install() {
-  if (updater && state.status === 'ready') updater.quitAndInstall(false, true);
+  if (!updater || (state.status !== 'ready' && state.status !== 'waiting')) return;
+  if (busy()) return;
+  if (waitTimer) {
+    clearInterval(waitTimer);
+    waitTimer = null;
+  }
+  restartNow();
 }
 
 module.exports = { start, check, install, status: () => state };

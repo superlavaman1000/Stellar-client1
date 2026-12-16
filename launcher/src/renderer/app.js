@@ -362,7 +362,7 @@ function go(view, instanceId = null) {
 function renderUpdate() {
   const u = state.update;
   const el = document.getElementById('update');
-  const key = u.status === 'ready' || u.status === 'downloading' ? `${u.status}:${u.version || ''}` : '';
+  const key = ['ready', 'waiting', 'restarting', 'downloading'].includes(u.status) ? `${u.status}:${u.version || ''}` : '';
   if (el.dataset.key === key) {
     if (u.status === 'downloading') {
       const bar = el.querySelector('.bar > div');
@@ -371,8 +371,10 @@ function renderUpdate() {
     return;
   }
   el.dataset.key = key;
-  if (u.status === 'ready') {
-    el.innerHTML = `<button class="update-pill ready pill-in" data-action="install-update" data-sound="notify">${ICONS.download}<span>Update ${esc(u.version)} ready<br><b>Restart to update</b></span></button>`;
+  if (u.status === 'restarting' || u.status === 'ready') {
+    el.innerHTML = `<div class="update-pill ready pill-in" role="status">${ICONS.download}<span>Updating to ${esc(u.version)}<br><b>Restarting…</b></span></div>`;
+  } else if (u.status === 'waiting') {
+    el.innerHTML = `<div class="update-pill ready pill-in" role="status">${ICONS.download}<span>Update ${esc(u.version)} ready<br><b>Restarts after your game</b></span></div>`;
   } else if (u.status === 'downloading') {
     el.innerHTML = `<div class="update-pill pill-in" role="progressbar" aria-label="Downloading update"><span>Downloading update ${esc(u.version || '')}</span><div class="bar"><div style="width:${u.percent || 0}%"></div></div></div>`;
   } else {
@@ -1551,7 +1553,7 @@ function viewSettings() {
       <div class="opt-row set-item about-row" data-k="version update upgrade">
         <img src="logo.png" alt="" class="about-logo">
         <div class="grow"><div class="opt-title">Stellar Launcher ${esc(state.version)}</div><div class="opt-hint upd-line"><span class="upd-dot upd-${esc(status)}" aria-hidden="true"></span>${esc(updateText())}</div></div>
-        ${state.update.status === 'ready' ? '<button class="btn btn-primary btn-sm" data-action="install-update">Restart to update</button>' : state.update.status === 'dev' ? '' : `<button class="btn btn-sm" data-action="check-update" ${state.update.status === 'checking' ? 'disabled' : ''}>Check for updates</button>`}
+        ${state.update.status === 'ready' || state.update.status === 'waiting' || state.update.status === 'restarting' ? '' : state.update.status === 'dev' ? '' : `<button class="btn btn-sm" data-action="check-update" ${state.update.status === 'checking' ? 'disabled' : ''}>Check for updates</button>`}
       </div>
       <div class="opt-row set-item" data-k="folder files data logs directory">
         <div class="grow"><div class="opt-title">Launcher folder</div><div class="opt-hint">Instances, logs and settings live here.</div></div>
@@ -2601,9 +2603,9 @@ function confirmRemoveFriend(uuid) {
 }
 
 api.updater.onStatus((u) => {
-  const wasReady = state.update.status === 'ready';
+  const was = state.update.status;
   state.update = u;
-  if (u.status === 'ready' && !wasReady) toast(`Stellar Launcher ${u.version} is ready. Restart to update.`);
+  if (u.status === 'waiting' && was !== 'waiting') toast(`Stellar Launcher ${u.version} is ready. It will restart to update when your game closes.`);
   renderUpdate();
   if (state.view === 'settings') render();
 });
