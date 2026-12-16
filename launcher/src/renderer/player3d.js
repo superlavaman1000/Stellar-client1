@@ -865,8 +865,10 @@ const Player3D = (() => {
 
     async setSlot(slot, id) {
       const current = this.slots[slot];
-      if ((current?.id || null) === (id || null)) return;
+      // A newer call always wins, even one that keeps what's shown: it cancels a model still loading
+      // (hovering an item and leaving it before its model arrived must not put it on).
       const token = (this.tokens[slot] = (this.tokens[slot] || 0) + 1);
+      if ((current?.id || null) === (id || null)) return;
       let data = null;
       if (id) {
         try {
