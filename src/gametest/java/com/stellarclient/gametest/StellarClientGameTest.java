@@ -475,17 +475,61 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(com.stellarclient.map.WorldMapScreen::new);
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-52-world-map");
-			// The add-waypoint box: a name and a colour, saved where you clicked.
+			// The waypoint editor: name, colour, icon and beam, saved where you clicked.
 			ctx.runOnClient(mc -> ((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testAddWaypoint(mc.player.getBlockX() - 20, mc.player.getBlockY(), mc.player.getBlockZ() + 10));
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-66-waypoint-editor");
 			String savedColor = ctx.computeOnClient(mc -> {
-				((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testSaveWaypoint("Mine", com.stellarclient.waypoints.Waypoints.COLORS[3]);
+				((com.stellarclient.waypoints.WaypointEditorScreen) mc.gui.screen()).testSave("Mine", com.stellarclient.waypoints.Waypoints.PALETTE[5], "★", true);
 				return com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Mine"))
-					.map(w -> Integer.toHexString(w.color)).findFirst().orElse("missing");
+					.map(w -> Integer.toHexString(w.color) + " " + w.icon + " " + com.stellarclient.waypoints.Waypoints.beam(w)
+						+ " " + (mc.gui.screen() instanceof com.stellarclient.map.WorldMapScreen)).findFirst().orElse("missing");
 			});
-			if (!savedColor.equals(Integer.toHexString(com.stellarclient.waypoints.Waypoints.COLORS[3]))) throw new AssertionError("Waypoint editor: " + savedColor);
+			if (!savedColor.equals(Integer.toHexString(com.stellarclient.waypoints.Waypoints.PALETTE[5]) + " ★ true true")) throw new AssertionError("Waypoint editor: " + savedColor);
+			// Editing an existing one shows its settings; the map popup lists what's on.
+			ctx.runOnClient(mc -> {
+				var mine = com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Mine")).findFirst().orElseThrow();
+				((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testSelect(mine);
+			});
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-70-waypoint-popup");
+			ctx.runOnClient(mc -> {
+				var mine = com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Mine")).findFirst().orElseThrow();
+				mc.gui.setScreen(new com.stellarclient.waypoints.WaypointEditorScreen(mc.gui.screen(), mine));
+			});
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-71-waypoint-edit");
+			// Slime chunks: Stellar's quick check matches Minecraft's, and the overlay draws on the map.
+			String slimeCheck = ctx.computeOnClient(mc -> {
+				Long seed = com.stellarclient.map.SlimeChunks.seed(mc);
+				int agree = 0, slimes = 0;
+				for (int cx = -40; cx < 40; cx++) {
+					for (int cz = -40; cz < 40; cz++) {
+						boolean mcSays = net.minecraft.world.level.levelgen.WorldgenRandom.seedSlimeChunk(cx, cz, seed, 987234911L).nextInt(10) == 0;
+						boolean ours = com.stellarclient.map.SlimeChunks.isSlime(seed, cx, cz);
+						if (mcSays == ours) agree++;
+						if (ours) slimes++;
+					}
+				}
+				return (seed != null) + " " + agree + " " + (slimes > 400 && slimes < 900);
+			});
+			if (!slimeCheck.equals("true 6400 true")) throw new AssertionError("Slime chunks: " + slimeCheck);
+			ctx.setScreen(com.stellarclient.map.WorldMapScreen::new);
+			ctx.runOnClient(mc -> com.stellarclient.map.WorldMapScreen.testSlime(true));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-72-slime-chunks");
+			ctx.runOnClient(mc -> com.stellarclient.map.WorldMapScreen.testSlime(false));
 			ctx.setScreen(() -> null);
+			// Beacon beams at the waypoints ahead of you; off with the switch.
+			ctx.waitTicks(5);
+			int beams = ctx.computeOnClient(mc -> Modules.WAYPOINT_MARKERS.beamsShown);
+			if (beams < 2) throw new AssertionError("Beacon beams drawn: " + beams);
+			ctx.takeScreenshot("stellar-73-waypoint-beams");
+			ctx.runOnClient(mc -> Modules.WAYPOINT_MARKERS.beams.set(false));
+			ctx.waitTicks(3);
+			int beamsOff = ctx.computeOnClient(mc -> Modules.WAYPOINT_MARKERS.beamsShown);
+			if (beamsOff != 0) throw new AssertionError("Beams still drawn with the switch off: " + beamsOff);
+			ctx.runOnClient(mc -> Modules.WAYPOINT_MARKERS.beams.reset());
 			ctx.runOnClient(mc -> {
 				com.stellarclient.waypoints.Waypoints.remove(mc, "Spawn");
 				com.stellarclient.waypoints.Waypoints.remove(mc, "Base");

@@ -28,6 +28,11 @@ public final class Waypoints {
 		public int color;
 		/** Hidden waypoints stay in the list but aren't drawn on the maps or in the world. */
 		public boolean hidden;
+		/** The symbol drawn for it (one of ICONS), or null for the plain diamond. */
+		public String icon;
+		/** Off switches (stored this way round so older saved waypoints keep them on). */
+		public boolean noBeam;
+		public boolean noMarker;
 
 		public Waypoint(String name, int x, int y, int z, String dimension, int color) {
 			this.name = name;
@@ -40,6 +45,26 @@ public final class Waypoints {
 	}
 
 	public static final int[] COLORS = {0xFFA78BFA, 0xFF22D3EE, 0xFF4ADE80, 0xFFFACC15, 0xFFF87171, 0xFFF472B6, 0xFF38BDF8};
+
+	/** The editor's palette: 12 vivid colours, 12 soft ones, and 12 neutrals and earth tones. */
+	public static final int[] PALETTE = {
+		0xFFEF4444, 0xFFF97316, 0xFFF59E0B, 0xFFEAB308, 0xFF84CC16, 0xFF22C55E, 0xFF14B8A6, 0xFF06B6D4, 0xFF3B82F6, 0xFF6366F1, 0xFF8B5CF6, 0xFFEC4899,
+		0xFFFCA5A5, 0xFFFDBA74, 0xFFFDE047, 0xFFBEF264, 0xFF86EFAC, 0xFF5EEAD4, 0xFF67E8F9, 0xFF93C5FD, 0xFFA5B4FC, 0xFFC4B5FD, 0xFFF0ABFC, 0xFFF9A8D4,
+		0xFFFFFFFF, 0xFFD4D4D8, 0xFFA1A1AA, 0xFF71717A, 0xFF3F3F46, 0xFF18181B, 0xFF92400E, 0xFFB45309, 0xFFFFD700, 0xFF7F1D1D, 0xFF14532D, 0xFF1E3A8A,
+	};
+
+	/** Symbols a waypoint can use; null (the first choice) is the plain diamond. */
+	public static final String[] ICONS = {null, "★", "⌂", "❤", "⚔", "⚒", "⚑", "☀", "☾", "✦", "☠", "●"};
+
+	/** Whether this waypoint gets a beacon beam (the Waypoint Markers module also has a switch for all of them). */
+	public static boolean beam(Waypoint w) {
+		return !w.hidden && !w.noBeam;
+	}
+
+	/** Whether this waypoint gets a marker with its name in the world. */
+	public static boolean marker(Waypoint w) {
+		return !w.hidden && !w.noMarker;
+	}
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("stellar").resolve("waypoints.json");

@@ -12,6 +12,7 @@ import com.stellarclient.module.Modules;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
 import com.stellarclient.setting.NumberSetting;
+import com.stellarclient.waypoints.WaypointIcon;
 import com.stellarclient.waypoints.Waypoints;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +51,7 @@ public class MinimapModule extends HudModule {
 	public final BooleanSetting animals = add(new BooleanSetting("animals", "Show animals", false));
 	public final BooleanSetting waypoints = add(new BooleanSetting("waypoints", "Show waypoints", true));
 	public final BooleanSetting grid = add(new BooleanSetting("grid", "Chunk grid", false));
+	public final BooleanSetting slimeChunks = add(new BooleanSetting("slime_chunks", "Slime chunks (needs the seed)", false));
 	public final BooleanSetting coordinates = add(new BooleanSetting("coordinates", "Coordinates", true));
 	public final BooleanSetting facing = add(new BooleanSetting("facing", "Facing direction", true));
 	public final BooleanSetting biome = add(new BooleanSetting("biome", "Biome", true));
@@ -184,6 +186,7 @@ public class MinimapModule extends HudModule {
 		double half = n / 2.0, r2 = half * half;
 		boolean cave = showingCaves(mc);
 		boolean lines = grid.get() && z >= 0.5;
+		Long slimeSeed = slimeChunks.get() && !cave && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? SlimeChunks.seed(mc) : null;
 		NativeImage img = texture.getPixels();
 		for (int j = 0; j < n; j++) {
 			double sy = j - half + 0.5;
@@ -198,6 +201,7 @@ public class MinimapModule extends HudModule {
 				int bz = (int) Math.floor(pz + (sx * a[1] - sy * a[3]) / z);
 				int c = cave ? CaveMap.color(bx, bz) : store.color(bx, bz);
 				if (c == 0) c = UNEXPLORED;
+				if (slimeSeed != null && SlimeChunks.isSlime(slimeSeed, bx >> 4, bz >> 4)) c = slimeTint(c);
 				if (lines && ((bx & 15) == 0 || (bz & 15) == 0)) c = MapScanner.darken(c, 1.25f);
 				img.setPixel(i, j, c);
 			}
@@ -321,18 +325,26 @@ public class MinimapModule extends HudModule {
 				sy *= scale;
 			}
 			int wx = cx + (int) Math.round(sx), wy = cy + (int) Math.round(sy);
-			if (Waypoints.isDeath(w)) {
-				g.fill(wx - 4, wy - 4, wx + 4, wy + 4, 0xE0000000);
-				g.centeredText(mc.font, "☠", wx, wy - 4, 0xFFFFFFFF);
-				continue;
-			}
-			g.fill(wx - 3, wy - 3, wx + 3, wy + 3, 0xE0000000);
-			g.fill(wx - 2, wy - 2, wx + 2, wy + 2, w.color);
+			g.pose().pushMatrix();
+			g.pose().translate(wx, wy);
+			WaypointIcon.draw(g, mc.font, w, w.icon == null && !Waypoints.isDeath(w) ? 3 : 4, 0xFF);
+			g.pose().popMatrix();
+			if (Waypoints.isDeath(w)) continue;
 			if (!edge && z >= 1) {
 				String initial = w.name.isEmpty() ? "" : w.name.substring(0, 1).toUpperCase(Locale.ROOT);
 				g.text(mc.font, initial, wx - mc.font.width(initial) / 2, wy - 12, w.color, true);
 			}
 		}
+	}
+
+	/** A slime chunk pixel: the map colour pulled towards green (the pixel's red and blue are swapped in memory, which doesn't matter here). */
+	private static int slimeTint(int c) {
+		int a = c & 0xFF000000;
+		int r = (c >> 16) & 255, gr = (c >> 8) & 255, b = c & 255;
+		r = r * 6 / 10 + 0x20;
+		gr = gr * 6 / 10 + 0x60;
+		b = b * 6 / 10 + 0x20;
+		return a | r << 16 | gr << 8 | b;
 	}
 
 	/** A filled circle, one row at a time. */
