@@ -22,8 +22,10 @@ An Electron app in the style of the Modrinth App:
 - **Downloads everything itself:** Minecraft, libraries, assets and the right Java version from Mojang. Players don't need Java installed.
 - **Accounts:** Microsoft sign-in with several accounts and quick switching. Playing needs a signed-in account; only developer mode (running from source with `npm start`) can continue offline.
 - **Mod management:** turn mods on and off, check Modrinth for updates and update all at once.
-- **Stellar Diagnostics:** when the game crashes it reads the crash report and log, explains what went wrong in plain words and offers a one-click fix.
-- **Friends:** your Stellar friends list, requests, direct messages and party, shared with the game.
+- **Stellar Diagnostics:** when the game crashes it reads the crash report and log, explains what went wrong in plain words and offers a one-click fix. "Get share link" uploads the game output to mclo.gs (after asking, with sign-in tokens and the Windows user name hidden) and copies the link.
+- **Friends:** your Stellar friends list, requests, direct messages and party, shared with the game. Join starts Minecraft straight into the server a friend is playing on.
+- **Discord status:** "In the Stellar Launcher" and "Playing Minecraft 26.3" (with the server, when known) on your Discord profile. Can be turned off in Settings.
+- **What's new:** the Home page's news cards come from [data/news.json](data/news.json); edit and push it, no release needed. Offline, the launcher shows its built-in list.
 - **Automatic updates:** the installed launcher updates itself from GitHub Releases, and the Stellar mod is downloaded fresh from the newest release before each launch.
 - **Java performance:** tuned G1 (default) or ZGC garbage collector flags to cut stutters.
 
@@ -55,6 +57,10 @@ The Stellar profile copies the mod from `build/libs/`, so run `gradlew build` fi
 ### Microsoft sign-in
 
 Sign-in uses the "Stellar Client" app registration in Microsoft Entra (client ID in `launcher/src/main/auth-config.js`, public, not a secret). Minecraft accepts its tokens once Mojang approves the app (requested at aka.ms/mce-reviewappid); until then Microsoft sign-in works but the Minecraft step is refused.
+
+### Discord status
+
+Rich Presence needs the "Application ID" of a Discord application (discord.com/developers/applications, named "Stellar Client" so Discord shows that name). Paste it into `DISCORD_CLIENT_ID` in `launcher/src/main/discord.js`; while it's empty, Discord status does nothing. `STELLAR_DISCORD_CLIENT_ID` overrides it for testing.
 
 ## Stellar mod
 

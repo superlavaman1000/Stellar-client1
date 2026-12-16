@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "tag": "Store",
+      "title": "The Winter Festival is here",
+      "text": "71 cosmetics in the new Stellar Store: 3D hats, wings, pets and auras, plus 16 holiday items.",
+      "art": "shop/pictures/winter_aurora.png",
+      "action": "news-store",
+      "cta": "Open the Store"
+    },
+    {
+      "tag": "Cosmetics",
+      "title": "21 new picture capes",
+      "text": "Koi, Fuji, Abyss, Polar Sky, Holiday Kitten and more. Try them on in the Wardrobe in game.",
+      "art": "news-capes.png"
+    },
+    {
+      "tag": "Launcher",
+      "title": "Resource packs and shaders",
+      "text": "Browse finds packs and shaders that fit your instance. Iris installs itself.",
+      "icon": "browse",
+      "action": "news-shaders",
+      "cta": "Browse shaders"
+    },
+    {
+      "tag": "Practice",
+      "title": "Combat Hub is built in",
+      "text": "31 kits, four arenas and a sparring bot. Press Practice to fight.",
+      "icon": "swords",
+      "action": "news-practice",
+      "cta": "Fight a bot"
+    }
+  ]
+}

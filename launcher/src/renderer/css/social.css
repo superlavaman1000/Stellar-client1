@@ -42,6 +42,13 @@
 .pane-friend.is-away .pf-where { color: #e9c46a; }
 .pane-friend.is-busy .pf-where { color: #fca5a5; }
 
+/* Join: a friend on a server you can join (pane row with a button beside it, never inside it) */
+.pane-row { position: relative; }
+.pane-row .pane-friend { padding-right: 58px; }
+.pane-join { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); height: 24px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: var(--accent); color: #fff; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: background 0.12s; }
+.pane-join:hover { background: var(--accent-hover); }
+.pane-join:active { background: var(--accent-press); }
+
 .frow.friend { position: relative; overflow: hidden; }
 .frow.friend.is-offline .ptile { opacity: 0.6; filter: saturate(0.4); }
 .frow.friend .pf-where { display: block; font-size: 12px; color: var(--text-3); }
