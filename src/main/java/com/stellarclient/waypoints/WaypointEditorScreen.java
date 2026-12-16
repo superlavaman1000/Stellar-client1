@@ -54,6 +54,8 @@ public class WaypointEditorScreen extends UiScreen {
 	private String icon;
 	private boolean hidden, noBeam, noMarker;
 	private boolean badCoordinates;
+	/** True once the editor hands back to its parent (the world map keeps its stores). */
+	private boolean returning;
 
 	private final Panel panel = root.tree.add(new Panel(Panel.Style.PANEL));
 	private final TextBlock title;
@@ -88,6 +90,8 @@ public class WaypointEditorScreen extends UiScreen {
 		this.parent = parent;
 		this.target = target;
 		title = root.tree.add(new TextBlock("EDIT WAYPOINT", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
+		// Names from /stellar waypoint add or party shares can be longer than the field's usual limit: keep them whole.
+		nameField.maxLength(Math.max(32, target.name.length()));
 		nameField.setValue(target.name);
 		xField.setValue(String.valueOf(target.x));
 		yField.setValue(String.valueOf(target.y));
@@ -323,7 +327,15 @@ public class WaypointEditorScreen extends UiScreen {
 	}
 
 	private void back() {
+		returning = true;
 		minecraft.gui.setScreen(parent);
+	}
+
+	@Override
+	public void removed() {
+		// Drawing the map behind the editor can reopen another dimension's map; let it go unless we go back to the map.
+		if (!returning) com.stellarclient.map.MapStore.closeViewing();
+		super.removed();
 	}
 
 	@Override
