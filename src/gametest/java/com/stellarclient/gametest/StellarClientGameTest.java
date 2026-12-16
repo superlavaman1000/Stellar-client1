@@ -2851,6 +2851,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			animate(ctx, 700);
 			java.util.function.Predicate<com.stellarclient.ui.core.Node> tile = n -> n.getClass().getSimpleName().equals("Tile");
 			Cosmetic item = ctx.computeOnClient(mc -> (Cosmetic) read(findUi(mc, tile), "item"));
+			// Since the Stardust store, an unowned item offers Buy instead of Equip: make the first one free for this step.
+			ctx.runOnClient(mc -> com.stellarclient.cosmetics.Stardust.receiveForTest(
+				"{\"stardust\":420,\"owned\":[\"SOLITUDE\",\"WEST_COAST\",\"GOLDEN_HOUR\",\"KOI\"],\"prices\":{\"" + item.name() + "\":0},\"earnedToday\":64,\"dailyCap\":240}"));
+			animate(ctx, 200);
 			click(ctx, "the first tile", tile);
 			animate(ctx, 300);
 			String equipText = ctx.computeOnClient(mc -> describe(findUi(mc, n -> n instanceof com.stellarclient.ui.widgets.Button b && b.text().startsWith("Equip"))));
@@ -2870,6 +2874,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			escape(ctx);
 			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "Esc in the Wardrobe to return to the pause menu");
 			ctx.runOnClient(mc -> Wardrobe.clear());
+			// Back to the wallet the rest of the test expects (normal prices).
+			ctx.runOnClient(mc -> com.stellarclient.cosmetics.Stardust.receiveForTest(
+				"{\"stardust\":420,\"owned\":[\"SOLITUDE\",\"WEST_COAST\",\"GOLDEN_HOUR\",\"KOI\"],\"prices\":{},\"earnedToday\":64,\"dailyCap\":240}"));
 			animate(ctx, 400);
 
 			// ---- Profiles: type a name, click Save.
