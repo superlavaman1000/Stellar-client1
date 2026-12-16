@@ -5,11 +5,22 @@ import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
 import com.stellarclient.setting.NumberSetting;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.world.item.component.Weapon;
+import net.minecraft.world.phys.AABB;
 
 /** PvP Optimizer: shield status colours, a lower shield, a lower fire overlay and no explosion particles. */
 public class PvpOptimizerModule extends Module {
@@ -24,12 +35,22 @@ public class PvpOptimizerModule extends Module {
 	public final NumberSetting totemPop = add(new NumberSetting("totem_pop", "Totem pop animation size (0 hides it)", 45, 0, 100, 5, "%"));
 	public final NumberSetting heldTotem = add(new NumberSetting("held_totem", "Held totem size", 0.65, 0.3, 1, 0.05, "x"));
 
+	public final BooleanSetting othersShields = add(new BooleanSetting("others_shields", "Colour other players' shields too", true));
+
 	/** The first-person shield being drawn right now, so its renderer can be tinted. */
 	private static ItemStack drawingShield = ItemStack.EMPTY;
+	/** A shield held by a player (or mannequin) being drawn in third person, and that entity's id. */
+	private static ItemStack heldShield = ItemStack.EMPTY;
+	private static int heldBy = -1;
+	/**
+	 * Others whose shield an axe disabled: entity id to the game time it works again. The server only tells
+	 * you about your own shield's cooldown, so this comes from the shield-disabled sound played where they stand.
+	 */
+	private static final Map<Integer, Long> OTHERS_DISABLED = new HashMap<>();
 
 	public PvpOptimizerModule() {
 		super("pvp_optimizer", "PvP Optimizer",
-			"Shield goes green when ready and red when an axe disables it, a lower shield and fire, a smaller totem, and no explosion particles.",
+			"Shields go green when ready and red when an axe disables them (yours and other players'), a lower shield and fire, a smaller totem, and no explosion particles.",
 			Category.PVP, true);
 	}
 
@@ -41,12 +62,31 @@ public class PvpOptimizerModule extends Module {
 		drawingShield = ItemStack.EMPTY;
 	}
 
-	/** Colour to multiply the first-person shield by, or -1 for none. */
+	/** A held item is about to be drawn in third person by the entity with this id (-1 if not a player). */
+	public static void beginHeld(int entityId, ItemStack stack) {
+		heldShield = entityId >= 0 && stack.is(Items.SHIELD) ? stack : ItemStack.EMPTY;
+		heldBy = entityId;
+	}
+
+	public static void endHeld() {
+		heldShield = ItemStack.EMPTY;
+		heldBy = -1;
+	}
+
+	/** Colour to multiply the shield being drawn by, or -1 for none. */
 	public int shieldTint() {
-		if (!enabled || drawingShield.isEmpty() || shieldColor.is("Off")) return -1;
+		if (!enabled || shieldColor.is("Off")) return -1;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return -1;
-		if (disabled(mc, drawingShield)) return DISABLED;
+		boolean disabled;
+		if (!drawingShield.isEmpty()) {
+			disabled = disabled(mc, drawingShield);
+		} else if (!heldShield.isEmpty() && othersShields.get()) {
+			disabled = heldBy == mc.player.getId() ? disabled(mc, heldShield) : othersDisabled(mc, heldBy);
+		} else {
+			return -1;
+		}
+		if (disabled) return DISABLED;
 		return shieldColor.is("Green and red") ? READY : -1;
 	}
 
@@ -55,7 +95,44 @@ public class PvpOptimizerModule extends Module {
 		return mc.player != null && mc.player.getCooldowns().isOnCooldown(shield);
 	}
 
-	/** How far to lower your shield in first person. */
+	/** True while someone else's shield is disabled (as far as we heard). */
+	public static boolean othersDisabled(Minecraft mc, int entityId) {
+		Long until = OTHERS_DISABLED.get(entityId);
+		return until != null && mc.level != null && mc.level.getGameTime() < until;
+	}
+
+	/**
+	 * A sound from the server: when it's the sound a shield makes as an axe disables it, played where someone
+	 * holding that shield stands, their shield is down for the axe's 5 seconds (times the shield's own scale).
+	 */
+	public static void onSound(double x, double y, double z, Holder<SoundEvent> sound) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null || mc.player == null) return;
+		Identifier played = sound.value().location();
+		LivingEntity best = null;
+		double bestDistance = 2.25;
+		int ticks = 0;
+		for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(x - 2, y - 2, z - 2, x + 2, y + 3, z + 2))) {
+			if (e == mc.player) continue;
+			double d = e.distanceToSqr(x, y, z);
+			if (d >= bestDistance) continue;
+			for (InteractionHand hand : InteractionHand.values()) {
+				BlocksAttacks blocks = e.getItemInHand(hand).get(DataComponents.BLOCKS_ATTACKS);
+				if (blocks == null || !blocks.disableSound().map(h -> h.value().location().equals(played)).orElse(false)) continue;
+				best = e;
+				bestDistance = d;
+				ticks = Math.round(Weapon.AXE_DISABLES_BLOCKING_FOR_SECONDS * blocks.disableCooldownScale() * 20);
+			}
+		}
+		if (best != null && ticks > 0) OTHERS_DISABLED.put(best.getId(), mc.level.getGameTime() + ticks);
+	}
+
+	@Override
+	public void tick(Minecraft mc) {
+		if (mc.level == null) OTHERS_DISABLED.clear();
+		else OTHERS_DISABLED.values().removeIf(until -> until <= mc.level.getGameTime());
+	}
+
 	/** How big to draw the totem pop animation: 1 is vanilla, 0 hides it. */
 	public float totemScale() {
 		return enabled ? totemPop.get().floatValue() / 100f : 1;
@@ -66,6 +143,7 @@ public class PvpOptimizerModule extends Module {
 		return enabled && stack.is(Items.TOTEM_OF_UNDYING) ? heldTotem.get().floatValue() : 1;
 	}
 
+	/** How far to lower your shield in first person. */
 	public float shieldOffset() {
 		return enabled ? shieldLower.get().floatValue() : 0;
 	}

@@ -192,7 +192,7 @@ public final class Icons {
 		m.put("alerts", "warning");
 		m.put("movement", "person-simple-run");
 		m.put("chat_macros", "chat-centered-text");
-		m.put("connection", "wifi-high");
+		m.put("reconnect", "wifi-high");
 		m = CATEGORIES;
 		m.put("HUD", "monitor");
 		m.put("PVP", "sword");

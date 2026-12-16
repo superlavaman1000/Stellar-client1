@@ -65,33 +65,6 @@ window.STELLAR_SHOP = {
       "price": 300
     },
     {
-      "id": "LIGHTHOUSE",
-      "name": "Lighthouse",
-      "slot": "cape",
-      "rarity": "RARE",
-      "description": "A lighthouse sweeping its beam across a stormy sea.",
-      "festive": false,
-      "price": 150
-    },
-    {
-      "id": "DUNES",
-      "name": "Dunes",
-      "slot": "cape",
-      "rarity": "RARE",
-      "description": "Desert dunes glowing at dusk under a crescent moon.",
-      "festive": false,
-      "price": 150
-    },
-    {
-      "id": "VOLCANO",
-      "name": "Volcano",
-      "slot": "cape",
-      "rarity": "EPIC",
-      "description": "A volcano erupting into a dark red night.",
-      "festive": false,
-      "price": 300
-    },
-    {
       "id": "CAPYBARA",
       "name": "Capybara",
       "slot": "cape",

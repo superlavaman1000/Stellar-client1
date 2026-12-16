@@ -44,7 +44,7 @@ public final class ModuleGroups {
 			List.of("low_health", "durability_warning", "potion_alerts")),
 		new Group("chat_macros", "Auto Text & GG", "Hotkeys that send one message each, and gg when a game ends.",
 			List.of("auto_text", "auto_gg")),
-		new Group("connection", "Reconnect & Disconnect", "Reconnect after losing connection, and a check before you disconnect.",
+		new Group("reconnect", "Reconnect & Disconnect", "Reconnect after losing connection, and a check before you disconnect.",
 			List.of("auto_reconnect", "smart_disconnect")),
 		new Group("movement", "Toggle Sprint & Sneak", "Sprint and sneak without holding the keys.",
 			List.of("toggle_sprint", "toggle_sneak")));
@@ -54,7 +54,8 @@ public final class ModuleGroups {
 		"keybinds", "death_waypoints", "overlays", "streamer", "focus", "background_fps", "performance_tweaks");
 
 	/** Recently added modules: their cards wear a NEW! badge and the menu's "New" filter lists them. */
-	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators", "tier_tagger");
+	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators", "bow_charge", "tier_tagger",
+		"auto_text", "auto_gg", "auto_reconnect", "smart_disconnect");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -82,6 +83,7 @@ public final class ModuleGroups {
 		Map.entry("freelook", "perspective 360 snaplook look around"),
 		Map.entry("crosshair", "reticle aim dot"),
 		Map.entry("crosshair_indicators", "hitmarker hit marker kill marker attack indicator cooldown damage direction target hud"),
+		Map.entry("bow_charge", "bow indicator draw arrow power crossbow charge pull overlay"),
 		Map.entry("keystrokes", "wasd keys key display"),
 		Map.entry("cps", "clicks per second click counter"),
 		Map.entry("fps", "frames framerate frame rate"),

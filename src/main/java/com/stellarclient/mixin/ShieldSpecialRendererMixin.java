@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-/** PvP Optimizer: tints your first-person shield green when it's ready and red while it's disabled. */
+/** PvP Optimizer: tints shields green when ready and red while disabled: yours, and other players' in third person. */
 @Mixin(ShieldSpecialRenderer.class)
 public abstract class ShieldSpecialRendererMixin {
 	// Plain and patterned shields.

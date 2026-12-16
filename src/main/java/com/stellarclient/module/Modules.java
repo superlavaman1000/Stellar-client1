@@ -22,6 +22,7 @@ public final class Modules {
 	public static final StellarSettingsModule SETTINGS = new StellarSettingsModule();
 	public static final CrosshairModule CROSSHAIR = new CrosshairModule();
 	public static final com.stellarclient.pvp.CrosshairIndicatorsModule CROSSHAIR_INDICATORS = new com.stellarclient.pvp.CrosshairIndicatorsModule();
+	public static final com.stellarclient.pvp.BowChargeModule BOW_CHARGE = new com.stellarclient.pvp.BowChargeModule();
 	public static final ZoomModule ZOOM = new ZoomModule();
 	public static final com.stellarclient.visual.FreeLookModule FREELOOK = new com.stellarclient.visual.FreeLookModule();
 	public static final com.stellarclient.visual.HungerOverlayModule HUNGER_OVERLAY = new com.stellarclient.visual.HungerOverlayModule();
@@ -78,6 +79,7 @@ public final class Modules {
 		ALL.add(FOCUS);
 		ALL.add(CROSSHAIR);
 		ALL.add(CROSSHAIR_INDICATORS);
+		ALL.add(BOW_CHARGE);
 		ALL.add(PVP_ENGINE);
 		ALL.add(PVP_OPTIMIZER);
 		ALL.add(HIT_COLOR);

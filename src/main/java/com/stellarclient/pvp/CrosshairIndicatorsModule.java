@@ -205,7 +205,7 @@ public class CrosshairIndicatorsModule extends Module {
 	}
 
 	/** Part of a ring of radius r and thickness t, from angle a0 to a1 (radians, clockwise from the top). */
-	private static void ring(GuiGraphicsExtractor g, float r, int t, double a0, double a1, int c) {
+	static void ring(GuiGraphicsExtractor g, float r, int t, double a0, double a1, int c) {
 		if ((c >>> 24) == 0) return;
 		double outer = r + t / 2.0, inner = r - t / 2.0;
 		int lim = (int) Math.ceil(outer);
@@ -235,7 +235,7 @@ public class CrosshairIndicatorsModule extends Module {
 		}
 	}
 
-	private static int withAlpha(int c, float a) {
+	static int withAlpha(int c, float a) {
 		int alpha = Math.max(0, Math.min(255, Math.round(((c >>> 24) & 255) * a)));
 		return alpha << 24 | (c & 0xFFFFFF);
 	}

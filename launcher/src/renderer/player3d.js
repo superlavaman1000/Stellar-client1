@@ -215,8 +215,8 @@ const Player3D = (() => {
 
   /**
    * A cape texture in the standard 64 x 32 layout (at K times the size), like the game's CosmeticTextures:
-   * the art on the outer face at (1, 1), a darker mirror on the inner face at (12, 1), edges in the art's
-   * average colour, darkened.
+   * the art on the outer face at (1, 1), a darker mirror on the inner face at (12, 1), and edges that carry
+   * on the art's border.
    */
   function artCapeCanvas(img) {
     const K = Math.max(1, Math.min(16, Math.round(img.naturalWidth / 10)));
@@ -241,6 +241,17 @@ const Player3D = (() => {
     g.restore();
     g.fillStyle = 'rgba(0,0,0,0.45)';
     g.fillRect(12 * K, K, 10 * K, 16 * K);
+    // The cloth's thickness carries on the art's own border, a little darker: the sides at (0, 1) and
+    // (11, 1), the shoulders at (1, 0) and the hem at (11, 0).
+    const W = img.naturalWidth, H = img.naturalHeight;
+    g.drawImage(img, 0, 0, 1, H, 0, K, K, 16 * K);
+    g.drawImage(img, W - 1, 0, 1, H, 11 * K, K, K, 16 * K);
+    g.drawImage(img, 0, 0, W, 1, K, 0, 10 * K, K);
+    g.drawImage(img, 0, H - 1, W, 1, 11 * K, 0, 10 * K, K);
+    g.fillStyle = 'rgba(0,0,0,0.18)';
+    g.fillRect(0, K, K, 16 * K);
+    g.fillRect(11 * K, K, K, 16 * K);
+    g.fillRect(K, 0, 20 * K, K);
     return c;
   }
 

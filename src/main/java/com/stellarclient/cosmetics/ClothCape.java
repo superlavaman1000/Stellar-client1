@@ -58,10 +58,13 @@ public final class ClothCape {
 		// Vanilla's swing: lean from moving forward, flap from moving up and down and from walking.
 		float top = 6.0F + state.capeLean / 2.0F + state.capeFlap * 0.55F;
 		top = Math.min(top, room);
-		float lagged = lag(state.id, top, age);
 		float side = state.capeLean2 / 2.0F;
 		float speed = 0.16F + 0.34F * move + 0.3F * flying;
-		float phase = age * speed;
+		float[] cloth = step(state.id, top, speed, age);
+		float lagged = cloth[0];
+		// The ripples' phase moves on by speed x time: never age x speed, which jumps (and the hem thrashes)
+		// whenever the speed changes on a player who has been around a while.
+		float phase = cloth[3];
 
 		// The inside face's centre line and its outward normal, row by row.
 		float[] cy = new float[ROWS + 1], cz = new float[ROWS + 1], cx = new float[ROWS + 1];
@@ -132,28 +135,38 @@ public final class ClothCape {
 		poseStack.popPose();
 	}
 
+	/** The ripples' phase wraps at a whole number of turns for both ripples (x 1 and x 1.35), so wrapping never shows. */
+	private static final float PHASE_WRAP = 40 * Mth.PI;
+
 	/**
-	 * The lower cape's angle, easing towards {@code target}: it trails the top by a moment, which is what makes
-	 * the cloth drag and swing.
+	 * Moves one player's cloth on to {@code age}: {lower cape angle, age, its speed, ripple phase}. The lower
+	 * cape eases towards {@code target}, trailing the top by a moment (that's what makes the cloth drag and
+	 * swing), and the ripples move on at {@code speed} per tick.
 	 */
-	private static float lag(int id, float target, float age) {
+	private static float[] step(int id, float target, float speed, float age) {
 		if (LAG.size() > 256) LAG.clear();
 		float[] s = LAG.get(id);
 		if (s == null) {
-			LAG.put(id, new float[] {target, age, 0});
-			return target;
+			s = new float[] {target, age, 0, 0};
+			LAG.put(id, s);
+			return s;
 		}
 		float dt = Mth.clamp(age - s[1], 0, 3);
 		s[1] = age;
-		// a damped spring, so the bottom overshoots a little and settles
-		float accel = (target - s[0]) * 0.09F - s[2] * 0.32F;
-		s[2] += accel * dt;
-		s[0] += s[2] * dt;
+		s[3] = (s[3] + speed * dt) % PHASE_WRAP;
+		// a damped spring, so the bottom overshoots a little and settles; in steps of at most half a tick so
+		// a slow frame can't make it shake
+		for (float left = dt; left > 0; left -= 0.5F) {
+			float h = Math.min(0.5F, left);
+			float accel = (target - s[0]) * 0.09F - s[2] * 0.32F;
+			s[2] += accel * h;
+			s[0] += s[2] * h;
+		}
 		if (Float.isNaN(s[0]) || Math.abs(s[0] - target) > 120) {
 			s[0] = target;
 			s[2] = 0;
 		}
-		return s[0];
+		return s;
 	}
 
 	/**

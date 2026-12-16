@@ -77,6 +77,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
 				ctx.waitTicks(40);
 				crosshairIndicators(ctx, world);
+				bowCharge(ctx, world);
+				othersShield(ctx, world);
 			}
 			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
@@ -3717,6 +3719,57 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> Modules.CROSSHAIR_INDICATORS.setEnabled(false));
 	}
 
+	/** Bow Charge while drawing a bow: red just after you start, orange nearly drawn, green when full. */
+	private static void bowCharge(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		world.getServer().runCommand("kill @e[type=minecraft:zombie]");
+		world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:bow");
+		world.getServer().runCommand("give @a minecraft:arrow 16");
+		ctx.runOnClient(mc -> mc.player.setXRot(-4));
+		ctx.waitTicks(5);
+		ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		int[] at = {3, 16, 26};
+		int[] want = {0xFFFF4A4A, 0xFFFF9A2E, 0xFF5BE37A};
+		String[] name = {"bow-1-fresh", "bow-2-almost", "bow-3-done"};
+		int waited = 0;
+		for (int i = 0; i < at.length; i++) {
+			ctx.waitTicks(at[i] - waited);
+			waited = at[i];
+			int c = ctx.computeOnClient(mc -> com.stellarclient.pvp.BowChargeModule.color(com.stellarclient.pvp.BowChargeModule.charge(mc.player, 0)));
+			ctx.takeScreenshot(name[i]);
+			if (c != want[i]) throw new AssertionError(name[i] + ": colour " + Integer.toHexString(c));
+		}
+		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		ctx.waitTicks(2);
+		float after = ctx.computeOnClient(mc -> com.stellarclient.pvp.BowChargeModule.charge(mc.player, 0));
+		if (after >= 0) throw new AssertionError("Bow Charge still showing after the shot");
+	}
+
+	/**
+	 * Someone else's shield: green while it works, red once the server plays the shield-disabled sound where
+	 * they stand (what an axe hit on their shield sends everyone).
+	 */
+	private static void othersShield(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:air");
+		world.getServer().runCommand("tp @a 0 100 0 180 0");
+		world.getServer().runCommand("summon minecraft:mannequin 0 100 -2.2 {Tags:[\"stellar_shield\"],Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:shield\",count:1}}}");
+		ctx.runOnClient(mc -> mc.player.setXRot(20));
+		ctx.waitTicks(20);
+		int id = ctx.computeOnClient(mc -> {
+			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+				if (e.getType() == net.minecraft.world.entity.EntityTypes.MANNEQUIN) return e.getId();
+			}
+			return -1;
+		});
+		if (id < 0) throw new AssertionError("No mannequin to hold the shield");
+		ctx.takeScreenshot("shield-1-ready");
+		world.getServer().runCommand("playsound minecraft:item.shield.break player @a 0 100 -2.2");
+		ctx.waitTicks(3);
+		boolean down = ctx.computeOnClient(mc -> com.stellarclient.pvp.PvpOptimizerModule.othersDisabled(mc, id));
+		ctx.takeScreenshot("shield-2-disabled");
+		if (!down) throw new AssertionError("Didn't notice the mannequin's shield being disabled");
+		world.getServer().runCommand("kill @e[tag=stellar_shield]");
+	}
+
 	/**
 	 * Cosmetics close-ups for STELLAR_GAMETEST_ONLY=cosmetics: each outfit (STELLAR_OUTFITS=a,b picks some) from
 	 * behind, the side, the front and three-quarters, then running past the camera and just after stopping.
@@ -3740,7 +3793,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		outfits.put("demon", new Cosmetic[] {Cosmetic.RED_TIDE, Cosmetic.DEMON_WINGS, Cosmetic.VIKING_HELM});
 		outfits.put("frost", new Cosmetic[] {Cosmetic.WINTER_AURORA, Cosmetic.FROST_WINGS, Cosmetic.FROST_CROWN, Cosmetic.HOLIDAY_PENGUIN});
 		outfits.put("dragon", new Cosmetic[] {Cosmetic.NEBULA, Cosmetic.DRAGON_WINGS, Cosmetic.WIZARD_HAT, Cosmetic.MINI_DRAGON});
-		outfits.put("phoenix", new Cosmetic[] {Cosmetic.VOLCANO, Cosmetic.PHOENIX_WINGS, Cosmetic.ROYAL_CROWN, Cosmetic.FOX_KIT});
+		outfits.put("phoenix", new Cosmetic[] {Cosmetic.EMBER_MOON, Cosmetic.PHOENIX_WINGS, Cosmetic.ROYAL_CROWN, Cosmetic.FOX_KIT});
 		outfits.put("butterfly", new Cosmetic[] {Cosmetic.SAKURA, Cosmetic.BUTTERFLY_WINGS, Cosmetic.CAT_EARS, Cosmetic.BUMBLEBEE});
 		outfits.put("hats1", new Cosmetic[] {Cosmetic.SANTA_HAT, Cosmetic.SNOWMAN});
 		outfits.put("hats2", new Cosmetic[] {Cosmetic.REINDEER_ANTLERS, Cosmetic.GINGERBREAD});
