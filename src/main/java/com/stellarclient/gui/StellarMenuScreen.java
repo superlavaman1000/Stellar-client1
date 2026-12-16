@@ -38,10 +38,8 @@ import net.minecraft.resources.Identifier;
  * against the areas from the last frame.
  */
 public class StellarMenuScreen extends Screen {
-	private static final Identifier LOGO = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "textures/gui/logo.png");
-	private static final int LOGO_SIZE = 128;
-	private static final int SIDEBAR = 104;
-	private static final int CARD_H = 50;
+	private static final int TOP_BAR = 32;
+	private static final int CARD_H = 76;
 	private static final int GAP = 6;
 	private static final int ROW_H = 20;
 
@@ -64,16 +62,12 @@ public class StellarMenuScreen extends Screen {
 	private String query = "";
 	private Module settingsFor;
 	private double scroll;
-	private double sidebarScroll;
-	private int sidebarMaxScroll;
-	private int listTop;
-	private int listBottom;
+	/** A tooltip to draw last, on top: text, x, y. */
+	private String[] tooltip;
 	private int maxScroll;
 	private final long openedAt = System.currentTimeMillis();
 	private boolean opened;
 	private int hoveredHit = -1;
-	/** Where the selected sidebar section was drawn last frame, for the sliding highlight. */
-	private int selectedY = Integer.MIN_VALUE;
 	/** When the visible cards last changed (section, group, search), for the staggered entrance. */
 	private long gridShownAt = System.currentTimeMillis();
 	private String gridKey = "";
@@ -99,11 +93,11 @@ public class StellarMenuScreen extends Screen {
 	// ---------- layout ----------
 
 	private int panelW() {
-		return Math.min(width - 24, 500);
+		return Math.min(width - 16, 660);
 	}
 
 	private int panelH() {
-		return Math.min(height - 24, 300);
+		return Math.min(height - 16, 400);
 	}
 
 	private int panelX() {
@@ -134,15 +128,24 @@ public class StellarMenuScreen extends Screen {
 		// A faint wash of the theme colour behind the title, like light from the top-left.
 		g.fillGradient(px + 3, py + 1, px + pw - 3, py + 34, Theme.withAlpha(Theme.PRIMARY, 0x12), 0);
 		Ui.hGradient(g, px + 3, py, pw - 6, 1, Theme.withAlpha(Theme.PRIMARY, 0xB0), Theme.withAlpha(Theme.SECONDARY, 0xB0), Theme.withAlpha(Theme.CYAN, 0x70));
-		g.fill(px + SIDEBAR, py + 8, px + SIDEBAR + 1, py + ph - 8, 0x14FFFFFF);
+		g.fill(px + 8, py + TOP_BAR, px + pw - 8, py + TOP_BAR + 1, 0x14FFFFFF);
+		tooltip = null;
 
-		drawSidebar(g, mouseX, mouseY, px, py, ph);
-		int cx = px + SIDEBAR + 10;
-		int cw = pw - SIDEBAR - 20;
+		drawTopBar(g, mouseX, mouseY, px, py, pw);
+		int cx = px + 10;
+		int cw = pw - 20;
 		if (settingsFor == null) {
-			drawGrid(g, mouseX, mouseY, cx, py, cw, ph);
+			drawGrid(g, mouseX, mouseY, cx, py + TOP_BAR + 7, cw, ph - TOP_BAR - 7);
 		} else {
-			drawSettings(g, mouseX, mouseY, cx, py, cw, ph);
+			drawSettings(g, mouseX, mouseY, cx, py + TOP_BAR - 4, cw, ph - TOP_BAR + 4);
+		}
+		if (tooltip != null) {
+			int tw = font.width(tooltip[0]) + 8;
+			int tx = Math.max(2, Integer.parseInt(tooltip[1]) - tw / 2);
+			int ty = Integer.parseInt(tooltip[2]);
+			Theme.rounded(g, tx, ty, tw, 12, 2, 0xF00B0A14);
+			g.outline(tx, ty, tw, 12, 0x30FFFFFF);
+			g.text(font, tooltip[0], tx + 4, ty + 2, Theme.TEXT, false);
 		}
 
 		// A quiet tick when the pointer moves onto something new.
@@ -181,106 +184,6 @@ public class StellarMenuScreen extends Screen {
 			for (Setting<?> s : m.settings()) if (s instanceof BooleanSetting b && b.get()) on++;
 		}
 		return on;
-	}
-
-	private void drawSidebar(GuiGraphicsExtractor g, int mx, int my, int px, int py, int ph) {
-		g.blit(RenderPipelines.GUI_TEXTURED, LOGO, px + 10, py + 10, 0, 0, 22, 22, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE);
-		g.text(font, "Stellar", px + 37, py + 12, Theme.TEXT, true);
-		g.text(font, "Client " + StellarClient.VERSION, px + 37, py + 22, Theme.TEXT_FAINT, false);
-
-		// Section list, scrollable when there are more sections than room.
-		listTop = py + 40;
-		listBottom = py + ph - 32;
-		g.enableScissor(px, listTop, px + SIDEBAR, listBottom);
-		int y = listTop - (int) sidebarScroll;
-		// The selection pill glides to the picked section instead of jumping.
-		if (selectedY != Integer.MIN_VALUE && settingsFor == null && openGroup == null) {
-			int sy = Math.round(Ui.approach("menu.sidebar", (float) selectedY, 220f));
-			Theme.rounded(g, px + 6, sy, SIDEBAR - 12, 16, 2, Theme.withAlpha(Theme.PRIMARY, 0x3D));
-			g.fill(px + 6, sy + 3, px + 8, sy + 13, Theme.LAVENDER);
-		}
-		selectedY = Integer.MIN_VALUE;
-		y = sidebarItem(g, mx, my, px, y, ALL, "All modules", entries(ALL, "", false).size());
-		y = sidebarItem(g, mx, my, px, y, FAVORITES, "★ Favorites", (int) Modules.all().stream().filter(m -> m.favorite).count());
-		y += 4;
-		for (ModuleGroups.Section sec : ModuleGroups.SECTIONS) {
-			int count = entries(sec.id(), "", false).size();
-			if (count > 0) y = sidebarItem(g, mx, my, px, y, sec.id(), sec.name(), count);
-		}
-		y += 4;
-		g.fill(px + 12, y - 3, px + SIDEBAR - 12, y - 2, 0x14FFFFFF);
-		int requests = SocialClient.incoming.size() + SocialClient.partyInvites.size();
-		y = navItem(g, mx, my, px, y, SocialClient.online() ? "● Friends" : "Friends", requests > 0 ? Integer.toString(requests) : "",
-			() -> minecraft.gui.setScreen(new SocialScreen(this)));
-		y = navItem(g, mx, my, px, y, "Wardrobe", "", () -> minecraft.gui.setScreen(new WardrobeScreen(this)));
-		y = navItem(g, mx, my, px, y, "Profiles", "", () -> minecraft.gui.setScreen(new ProfilesScreen(this)));
-		y = navItem(g, mx, my, px, y, "Keybinds", "", () -> minecraft.gui.setScreen(new com.stellarclient.movement.KeybindsScreen(this)));
-		if (com.stellarclient.data.Links.hasDiscord()) {
-			int dy = y;
-			y = navItem(g, mx, my, px, y, "Our Discord", "", () -> com.stellarclient.data.Links.openDiscord(this));
-			g.fill(px + 8, dy + 4, px + 10, dy + 12, 0xFF5865F2);
-		}
-		g.disableScissor();
-		int listH = listBottom - listTop;
-		int contentH = y + (int) sidebarScroll - listTop;
-		sidebarMaxScroll = Math.max(0, contentH - listH);
-		sidebarScroll = Math.max(0, Math.min(sidebarMaxScroll, sidebarScroll));
-		if (sidebarMaxScroll > 0) {
-			// Fade hint that there's more below or above.
-			if (sidebarScroll < sidebarMaxScroll) g.fillGradient(px + 4, listBottom - 10, px + SIDEBAR - 4, listBottom, 0, 0xEB0E0E18);
-			if (sidebarScroll > 0) g.fillGradient(px + 4, listTop, px + SIDEBAR - 4, listTop + 10, 0xEB0E0E18, 0);
-		}
-
-		// "Edit HUD" button at the bottom of the sidebar.
-		int bx = px + 8;
-		int by = py + ph - 26;
-		int bw = SIDEBAR - 16;
-		boolean hover = Ui.inside(mx, my, bx, by, bw, 18);
-		float bh = Ui.approach("menu.editHud", hover, 140f);
-		Theme.rounded(g, bx, by, bw, 18, 2, Theme.mix(Theme.PRIMARY, Theme.PRIMARY_HOVER, bh));
-		g.fill(bx + 2, by, bx + bw - 2, by + 1, Theme.withAlpha(0xFFFFFF, 0x30));
-		g.centeredText(font, "Edit HUD", bx + bw / 2, by + 5, Theme.TEXT);
-		hits.add(new Hit(bx, by, bw, 18, () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))));
-	}
-
-	/** A sidebar entry that opens another screen. */
-	private int navItem(GuiGraphicsExtractor g, int mx, int my, int px, int y, String label, String badge, Runnable action) {
-		int x = px + 6;
-		int w = SIDEBAR - 12;
-		if (Ui.inside(mx, my, x, y, w, 16) && my >= listTop && my < listBottom) Theme.rounded(g, x, y, w, 16, 2, 0x12FFFFFF);
-		g.text(font, label, x + 8, y + 4, Theme.TEXT_DIM, false);
-		if (label.startsWith("●")) g.text(font, "●", x + 8, y + 4, Theme.GOOD, false);
-		if (!badge.isEmpty()) {
-			int bw = font.width(badge) + 6;
-			Theme.rounded(g, x + w - 4 - bw, y + 3, bw, 10, 2, Theme.PRIMARY);
-			g.text(font, badge, x + w - 1 - bw, y + 4, Theme.TEXT, false);
-		}
-		g.text(font, "›", x + w - 8, y + 4, badge.isEmpty() ? Theme.TEXT_FAINT : 0, false);
-		int top = Math.max(y, listTop);
-		int bottom = Math.min(y + 16, listBottom);
-		if (bottom > top) hits.add(new Hit(x, top, w, bottom - top, action));
-		return y + 18;
-	}
-
-	private int sidebarItem(GuiGraphicsExtractor g, int mx, int my, int px, int y, String id, String label, int count) {
-		int x = px + 6;
-		int w = SIDEBAR - 12;
-		boolean selected = section.equals(id) && settingsFor == null && openGroup == null;
-		boolean hover = Ui.inside(mx, my, x, y, w, 16);
-		if (selected) selectedY = y;
-		else if (hover) Theme.rounded(g, x, y, w, 16, 2, 0x12FFFFFF);
-		g.text(font, label, x + 8, y + 4, selected ? Theme.TEXT : Theme.TEXT_DIM, false);
-		String n = Integer.toString(count);
-		g.text(font, n, x + w - 6 - font.width(n), y + 4, Theme.TEXT_FAINT, false);
-		int top = Math.max(y, listTop);
-		int bottom = Math.min(y + 16, listBottom);
-		if (bottom > top) hits.add(new Hit(x, top, w, bottom - top, () -> {
-			section = id;
-			settingsFor = null;
-			openGroup = null;
-			scroll = 0;
-		}));
-		return y + 18;
 	}
 
 	private static ModuleGroups.Section sectionById(String id) {
@@ -366,54 +269,166 @@ public class StellarMenuScreen extends Screen {
 		return sec == null ? "Modules" : sec.name();
 	}
 
-	private void drawGrid(GuiGraphicsExtractor g, int mx, int my, int cx, int py, int cw, int ph) {
-		int titleX = cx;
-		if (openGroup != null) {
-			boolean backHover = Ui.inside(mx, my, cx - 2, py + 11, 40, 14);
-			g.text(font, "‹ Back", cx, py + 14, backHover ? Theme.TEXT : Theme.TEXT_DIM, false);
-			hits.add(new Hit(cx - 2, py + 11, 40, 14, () -> {
-				openGroup = null;
-				scroll = 0;
-			}));
-			titleX = cx + 46;
-		}
-		g.text(font, sectionTitle(), titleX, py + 14, Theme.TEXT, true);
+	// ---------- top bar ----------
 
-		// "Show all" pill beside the title, when some modules are tucked away.
-		int hidden = hiddenCount();
-		if (openGroup == null && query.isEmpty() && !section.equals(FAVORITES) && hidden > 0) {
-			String label = StellarConfig.menuShowAll ? "Show fewer" : "Show all (+" + hidden + ")";
-			int lx = titleX + font.width(sectionTitle()) + 8;
-			int room = cx + cw - Math.min(140, cw / 2) - 6 - lx;
-			if (font.width(label) + 10 > room) label = StellarConfig.menuShowAll ? "Fewer" : "+" + hidden;
-			int lw = font.width(label) + 10;
-			boolean pillHover = Ui.inside(mx, my, lx, py + 11, lw, 14);
-			Theme.rounded(g, lx, py + 11, lw, 14, 2, pillHover ? 0x33FFFFFF : 0x14FFFFFF);
-			g.text(font, label, lx + 5, py + 14, pillHover ? Theme.TEXT : Theme.TEXT_DIM, false);
-			hits.add(new Hit(lx, py + 11, lw, 14, () -> {
-				StellarConfig.menuShowAll = !StellarConfig.menuShowAll;
-				scroll = 0;
-			}));
+	private record Tab(String id, String tip, String[] icon, Runnable action, int badge) {}
+
+	/** Tabs along the top: the mod menu itself, then quick ways into the other Stellar screens, search and close. */
+	private void drawTopBar(GuiGraphicsExtractor g, int mx, int my, int px, int py, int pw) {
+		int y = py + 7;
+		int x = px + 8;
+		String label = "MOD MENU";
+		int tw = font.width(label) + 28;
+		boolean onGrid = settingsFor == null && openGroup == null;
+		float a = Ui.approach("menu.tab.mods", Ui.inside(mx, my, x, y, tw, 20), 140f);
+		Theme.rounded(g, x - 1, y - 1, tw + 2, 22, 4, Theme.withAlpha(Theme.SECONDARY, 0x30 + Math.round(a * 0x30)));
+		Theme.rounded(g, x, y, tw, 20, 3, Theme.mix(Theme.PRIMARY, Theme.PRIMARY_HOVER, a));
+		g.fill(x + 2, y, x + tw - 2, y + 1, 0x40FFFFFF);
+		icon(g, ICON_GRID, x + 8, y + 7, 0xFFFFFFFF, 1);
+		g.text(font, label, x + 20, y + 6, 0xFFFFFFFF, true);
+		hits.add(new Hit(x, y, tw, 20, () -> {
+			settingsFor = null;
+			openGroup = null;
+			binding = false;
+			if (onGrid) section = ALL;
+			scroll = 0;
+		}));
+		x += tw + 5;
+
+		int closeX = px + pw - 8 - 20;
+		List<Tab> tabs = new ArrayList<>();
+		tabs.add(new Tab("hud", "Edit HUD", ICON_LAYOUT, () -> minecraft.gui.setScreen(new HudEditorScreen(this, null)), 0));
+		tabs.add(new Tab("friends", "Friends", ICON_CHAT, () -> minecraft.gui.setScreen(new SocialScreen(this)),
+			SocialClient.incoming.size() + SocialClient.partyInvites.size()));
+		tabs.add(new Tab("wardrobe", "Wardrobe", ICON_SHIRT, () -> minecraft.gui.setScreen(new WardrobeScreen(this)), 0));
+		tabs.add(new Tab("profiles", "Profiles", ICON_PERSON, () -> minecraft.gui.setScreen(new ProfilesScreen(this)), 0));
+		tabs.add(new Tab("keybinds", "Keybinds", ICON_KEYS, () -> minecraft.gui.setScreen(new com.stellarclient.movement.KeybindsScreen(this)), 0));
+		if (com.stellarclient.data.Links.hasDiscord()) {
+			tabs.add(new Tab("discord", "Our Discord", ICON_DISCORD, () -> com.stellarclient.data.Links.openDiscord(this), 0));
+		}
+		// Leave room for the search box; drop tabs from the end on narrow windows.
+		int searchMin = settingsFor == null ? 90 : 0;
+		int fit = Math.max(0, (closeX - 6 - searchMin - x) / 24);
+		for (int i = 0; i < Math.min(fit, tabs.size()); i++) {
+			Tab tab = tabs.get(i);
+			boolean over = Ui.inside(mx, my, x, y, 20, 20);
+			float h = Ui.approach("menu.tab." + tab.id(), over, 140f);
+			Theme.rounded(g, x, y, 20, 20, 3, Theme.mix(0x26FFFFFF, Theme.withAlpha(Theme.LAVENDER, 0xB0), h));
+			Theme.rounded(g, x + 1, y + 1, 18, 18, 2, Theme.mix(0xF0101019, 0xF01C1A30, h));
+			int iw = tab.icon()[0].length();
+			int color = tab.id().equals("discord") ? 0xFF8891F7 : Theme.mix(0xFFC8C8D4, 0xFFFFFFFF, h);
+			icon(g, tab.icon(), x + (20 - iw) / 2, y + (20 - tab.icon().length) / 2, color, 1);
+			if (tab.badge() > 0) {
+				g.fill(x + 14, y + 2, x + 18, y + 6, Theme.BAD);
+			}
+			if (over) tooltip = new String[] {tab.tip(), Integer.toString(x + 10), Integer.toString(y + 24)};
+			hits.add(new Hit(x, y, 20, 20, tab.action()));
+			x += 24;
 		}
 
 		// Search box (always focused: just start typing).
-		int sw = Math.min(140, cw / 2);
-		int sx = cx + cw - sw;
-		int sy = py + 9;
-		Theme.rounded(g, sx, sy, sw, 16, 2, 0x80000000);
-		g.outline(sx, sy, sw, 16, query.isEmpty() ? 0x1FFFFFFF : Theme.withAlpha(Theme.PRIMARY, 0x80));
-		boolean caret = (System.currentTimeMillis() / 500) % 2 == 0;
-		if (query.isEmpty()) {
-			g.text(font, "Search modules…", sx + 6, sy + 4, Theme.TEXT_FAINT, false);
-		} else {
-			String shown = query;
-			while (font.width(shown) > sw - 14 && shown.length() > 1) shown = shown.substring(1);
-			g.text(font, shown + (caret ? "_" : ""), sx + 6, sy + 4, Theme.TEXT, false);
+		if (settingsFor == null) {
+			int sw = Math.min(160, closeX - 6 - x);
+			int sx = closeX - 6 - sw;
+			Theme.rounded(g, sx, y, sw, 20, 3, query.isEmpty() ? 0xC0101019 : 0xE0141428);
+			g.outline(sx, y, sw, 20, query.isEmpty() ? 0x1FFFFFFF : Theme.withAlpha(Theme.PRIMARY, 0xA0));
+			icon(g, ICON_SEARCH, sx + 6, y + 7, query.isEmpty() ? Theme.TEXT_FAINT : Theme.LAVENDER, 1);
+			boolean caret = (System.currentTimeMillis() / 500) % 2 == 0;
+			if (query.isEmpty()) {
+				g.text(font, "Search", sx + 18, y + 6, Theme.TEXT_FAINT, false);
+			} else {
+				String shown = query;
+				while (font.width(shown) > sw - 26 && shown.length() > 1) shown = shown.substring(1);
+				g.text(font, shown + (caret ? "_" : ""), sx + 18, y + 6, Theme.TEXT, false);
+			}
 		}
 
-		int gy = py + 32;
-		int gh = py + ph - 8 - gy;
-		int cols = cw >= 330 ? 3 : 2;
+		// Close.
+		boolean overClose = Ui.inside(mx, my, closeX, y, 20, 20);
+		float c = Ui.approach("menu.close", overClose, 140f);
+		Theme.rounded(g, closeX, y, 20, 20, 3, Theme.mix(0x80F87171, 0xFFF87171, c));
+		Theme.rounded(g, closeX + 1, y + 1, 18, 18, 2, Theme.mix(0xF0180C12, 0xF0461620, c));
+		icon(g, ICON_CLOSE, closeX + 7, y + 7, Theme.mix(0xFFF87171, 0xFFFFFFFF, c), 1);
+		hits.add(new Hit(closeX, y, 20, 20, this::onClose));
+	}
+
+	/** A pill in the category row. Returns the x after it. */
+	private int chip(GuiGraphicsExtractor g, int mx, int my, String id, String label, int x, int y, boolean selected, Runnable action) {
+		int w = font.width(label) + 14;
+		boolean over = Ui.inside(mx, my, x, y, w, 16);
+		float h = Ui.approach("menu.chip." + id, over, 120f);
+		if (selected) {
+			Theme.rounded(g, x, y, w, 16, 3, Theme.mix(Theme.PRIMARY, Theme.PRIMARY_HOVER, h));
+			g.fill(x + 2, y, x + w - 2, y + 1, 0x40FFFFFF);
+		} else {
+			Theme.rounded(g, x, y, w, 16, 3, Theme.mix(0xC0181826, 0xE0262638, h));
+		}
+		g.text(font, label, x + 7, y + 4, selected ? 0xFFFFFFFF : Theme.mix(Theme.TEXT_DIM, Theme.TEXT, h), selected);
+		hits.add(new Hit(x, y, w, 16, action));
+		return x + w + 4;
+	}
+
+	private int chipWidth(String label) {
+		return font.width(label) + 18;
+	}
+
+	// ---------- grid ----------
+
+	private void drawGrid(GuiGraphicsExtractor g, int mx, int my, int cx, int py, int cw, int ph) {
+		int rowY = py;
+		if (openGroup != null) {
+			int x = chip(g, mx, my, "back", "‹ Back", cx, rowY, false, () -> {
+				openGroup = null;
+				scroll = 0;
+			});
+			g.text(font, openGroup.name(), x + 4, rowY + 4, Theme.TEXT, true);
+			String count = openGroup.enabledCount() + " of " + openGroup.members().size() + " on";
+			g.text(font, count, cx + cw - font.width(count), rowY + 4, Theme.TEXT_FAINT, false);
+		} else if (!query.isEmpty()) {
+			String label = "Results for \"" + Ui.ellipsize(font, query, cw / 2) + "\"";
+			g.text(font, label, cx + 2, rowY + 4, Theme.TEXT, true);
+			String clear = "Clear ✕";
+			chip(g, mx, my, "clear", clear, cx + cw - chipWidth(clear) + 4, rowY, false, () -> {
+				query = "";
+				scroll = 0;
+			});
+		} else {
+			// All, Favorites and each section, with "Show all" at the far right when modules are tucked away.
+			List<String[]> chips = new ArrayList<>();
+			chips.add(new String[] {ALL, "All"});
+			chips.add(new String[] {FAVORITES, "★ Favorites"});
+			for (ModuleGroups.Section sec : ModuleGroups.SECTIONS) {
+				if (!entries(sec.id(), "", false).isEmpty()) chips.add(new String[] {sec.id(), sec.name()});
+			}
+			int hidden = hiddenCount();
+			String more = !section.equals(FAVORITES) && hidden > 0 ? (StellarConfig.menuShowAll ? "Fewer" : "+" + hidden) : null;
+			int total = more == null ? 0 : chipWidth(more) + 6;
+			for (String[] c : chips) total += chipWidth(c[1]);
+			if (total > cw) {
+				// Tight: shorten the long labels rather than dropping chips.
+				chips.get(1)[1] = "★";
+				for (String[] c : chips) if (c[1].equals("Social & more")) c[1] = "More";
+			}
+			int x = cx;
+			for (String[] c : chips) {
+				String id = c[0];
+				if (x + chipWidth(c[1]) - 4 > cx + cw - (more == null ? 0 : chipWidth(more) + 2)) break;
+				x = chip(g, mx, my, "s_" + id, c[1], x, rowY, section.equals(id), () -> {
+					section = id;
+					scroll = 0;
+				});
+			}
+			if (more != null) {
+				chip(g, mx, my, "more", more, cx + cw - chipWidth(more) + 4, rowY, StellarConfig.menuShowAll, () -> {
+					StellarConfig.menuShowAll = !StellarConfig.menuShowAll;
+					scroll = 0;
+				});
+			}
+		}
+
+		int gy = py + 24;
+		int gh = py + ph - 6 - gy;
+		int cols = cw >= 470 ? 4 : cw >= 300 ? 3 : 2;
 		int cardW = (cw - GAP * (cols - 1)) / cols;
 		List<Entry> modules = entries(section, query, true);
 		String key = section + "|" + (openGroup == null ? "" : openGroup.id()) + "|" + query.isEmpty();
@@ -426,7 +441,7 @@ public class StellarMenuScreen extends Screen {
 		scroll = Math.max(0, Math.min(maxScroll, scroll));
 
 		if (modules.isEmpty()) {
-			String msg = section.equals(FAVORITES) && query.isEmpty() ? "Star a module to add it here." : "No modules match your search.";
+			String msg = section.equals(FAVORITES) && query.isEmpty() ? "Tap the ★ on a module to add it here." : "No modules match your search.";
 			g.centeredText(font, msg, cx + cw / 2, gy + gh / 2 - 4, Theme.TEXT_FAINT);
 			return;
 		}
@@ -448,11 +463,39 @@ public class StellarMenuScreen extends Screen {
 		g.disableScissor();
 
 		if (maxScroll > 0) {
-			int trackH = gh;
-			int thumbH = Math.max(16, trackH * gh / (gh + maxScroll));
-			int thumbY = gy + (int) ((trackH - thumbH) * (scroll / maxScroll));
-			g.fill(cx + cw + 4, thumbY, cx + cw + 6, thumbY + thumbH, 0x40FFFFFF);
+			int thumbH = Math.max(16, gh * gh / (gh + maxScroll));
+			int thumbY = gy + (int) ((gh - thumbH) * (scroll / maxScroll));
+			g.fill(cx + cw + 3, thumbY, cx + cw + 5, thumbY + thumbH, 0x40FFFFFF);
 		}
+	}
+
+	/** Card frame shared by modules and groups. */
+	private void cardFrame(GuiGraphicsExtractor g, int x, int y, int w, float hover, boolean lit) {
+		Theme.rounded(g, x, y, w, CARD_H, 3, Theme.mix(0x1CFFFFFF, Theme.withAlpha(Theme.LAVENDER, 0x90), hover));
+		Theme.rounded(g, x + 1, y + 1, w - 2, CARD_H - 2, 2, Theme.mix(0xF0121220, 0xF01A1A2C, hover));
+		if (lit) g.fillGradient(x + 1, y + 1, x + w - 1, y + 30, Theme.withAlpha(Theme.PRIMARY, 0x18), 0);
+	}
+
+	/** The middle of a card: the module's icon, or its description while hovered. */
+	private void cardMiddle(GuiGraphicsExtractor g, String[] icon, String description, int x, int y, int w, float hover, boolean lit, int descColor) {
+		int top = y + 19;
+		int h = CARD_H - 19 - 25;
+		if (hover > 0.6f) {
+			List<String> lines = wrap(description, w - 14, Math.max(1, h / 9));
+			int ly = top + (h - lines.size() * 9) / 2;
+			for (String line : lines) {
+				g.text(font, line, x + (w - font.width(line)) / 2, ly, descColor, false);
+				ly += 9;
+			}
+			return;
+		}
+		int scale = h >= 24 ? 3 : 2;
+		int iw = icon[0].length() * scale;
+		int ih = icon.length * scale;
+		int ix = x + (w - iw) / 2;
+		int iy = top + (h - ih) / 2;
+		if (lit) Ui.glow(g, x + w / 2, iy + ih / 2, iw, ih / 2 + 4, Theme.PRIMARY, 0x40);
+		icon(g, icon, ix, iy, lit ? 0xFFF2F0FF : 0xFF6E6E80, scale);
 	}
 
 	private void drawCard(GuiGraphicsExtractor g, int mx, int my, Module m, int x, int y, int w, int clipTop, int clipH) {
@@ -460,41 +503,48 @@ public class StellarMenuScreen extends Screen {
 		boolean hover = visibleArea && Ui.inside(mx, my, x, y, w, CARD_H);
 		float h = Ui.approach(m, hover, 140f);
 		float on = Ui.approach(m.name() + "#on", m.enabled, 180f);
-		Theme.rounded(g, x, y, w, CARD_H, 2, Theme.mix(0xE0141421, 0xF0222238, h));
-		if (h > 0.01f) g.outline(x, y, w, CARD_H, Theme.withAlpha(0xFFFFFF, Math.round(0x1C * h)));
-		// Enabled modules get a glowing accent edge that grows in when switched on.
-		if (on > 0.01f) {
-			int barH = Math.round((CARD_H - 8) * on);
-			int top = y + (CARD_H - barH) / 2;
-			g.fillGradient(x, top, x + 2, top + barH, Theme.PRIMARY, Theme.CYAN);
-			g.fillGradient(x + 2, top, x + 14, top + barH, Theme.withAlpha(Theme.PRIMARY, Math.round(0x22 * on)), 0);
-		}
+		boolean lit = !m.hasToggle() || m.enabled;
+		cardFrame(g, x, y, w, h, lit);
 
-		g.text(font, Ui.ellipsize(font, m.name(), w - 26), x + 8, y + 7, Theme.TEXT, false);
+		g.text(font, Ui.ellipsize(font, m.name(), w - 30), x + 7, y + 7, lit ? Theme.TEXT : Theme.TEXT_DIM, lit);
+
+		// Favorite (top right).
+		int starX = x + w - 18;
+		int starY = y + 4;
+		boolean starHover = visibleArea && Ui.inside(mx, my, starX, starY, 13, 13);
+		Theme.rounded(g, starX, starY, 13, 13, 2, starHover ? 0x40FFFFFF : 0x1CFFFFFF);
+		g.text(font, "★", starX + 3, starY + 3, m.favorite ? Theme.WARN : (starHover ? Theme.TEXT : 0xFF5A5A6A), false);
+
 		String blocked = com.stellarclient.data.ServerRules.blockedNote(m);
-		g.text(font, Ui.ellipsize(font, blocked != null ? blocked : m.description(), w - 14), x + 8, y + 19, blocked != null ? 0xFFFACC15 : Theme.TEXT_FAINT, false);
+		cardMiddle(g, iconFor(m), blocked != null ? blocked : m.description(), x, y, w, h, lit, blocked != null ? 0xFFFACC15 : Theme.TEXT_DIM);
 
-		// Favorite star (top right).
-		int starX = x + w - 15;
-		int starY = y + 5;
-		boolean starHover = visibleArea && Ui.inside(mx, my, starX - 2, starY - 2, 13, 13);
-		g.text(font, m.favorite ? "★" : "☆", starX, starY, m.favorite ? Theme.WARN : (starHover ? Theme.TEXT : Theme.TEXT_FAINT), false);
-
-		// Toggle (bottom left) and settings gear (bottom right).
-		int ty = y + CARD_H - 15;
-		if (m.hasToggle()) {
-			Ui.toggle(g, x + 8, ty, on);
-			g.text(font, m.enabled ? "On" : "Off", x + 32, ty + 1, m.enabled ? Theme.LAVENDER : Theme.TEXT_FAINT, false);
+		// Settings gear and the big on/off button along the bottom.
+		int by = y + CARD_H - 21;
+		int gearX = x + 6;
+		boolean gearHover = visibleArea && Ui.inside(mx, my, gearX, by, 16, 16);
+		Theme.rounded(g, gearX, by, 16, 16, 2, gearHover ? 0x40FFFFFF : 0x1CFFFFFF);
+		icon(g, ICON_GEAR, gearX + 4, by + 4, gearHover ? Theme.TEXT : Theme.TEXT_DIM, 1);
+		int bx = gearX + 20;
+		int bw = x + w - 6 - bx;
+		boolean btnHover = visibleArea && Ui.inside(mx, my, bx, by, bw, 16);
+		String label;
+		int textColor;
+		if (!m.hasToggle()) {
+			Theme.rounded(g, bx, by, bw, 16, 2, Theme.mix(Theme.withAlpha(Theme.PRIMARY, 0xC0), Theme.PRIMARY_HOVER, btnHover ? 1f : 0f));
+			label = "Open";
+			textColor = 0xFFFFFFFF;
 		} else {
-			g.text(font, "Open ›", x + 8, ty + 1, Theme.LAVENDER, false);
+			int offColor = btnHover ? 0xFF2C2C3E : 0xFF20202E;
+			int onColor = btnHover ? 0xFF6BE89A : Theme.GOOD;
+			Theme.rounded(g, bx, by, bw, 16, 2, Theme.mix(offColor, onColor, on));
+			label = m.enabled ? "Enabled" : "Disabled";
+			textColor = Theme.mix(0xFF9A9AAA, 0xFF0B2A16, on);
 		}
-		int gearX = x + w - 16;
-		boolean gearHover = visibleArea && Ui.inside(mx, my, gearX - 3, ty - 3, 15, 15);
-		g.text(font, "⚙", gearX, ty + 1, gearHover ? Theme.TEXT : Theme.TEXT_DIM, false);
+		g.text(font, label, bx + (bw - font.width(label)) / 2, by + 4, textColor, false);
 
 		if (!visibleArea) return;
-		// Order matters: later hits win, so the star and gear sit on top of the card.
-		hits.add(new Hit(Math.max(x, 0), Math.max(y, clipTop), w, Math.min(y + CARD_H, clipTop + clipH) - Math.max(y, clipTop), m.hasToggle() ? m::toggle : () -> {
+		// Order matters: later hits win, so the star, gear and button sit on top of the card.
+		Runnable open = () -> {
 			Screen own = m.screen(this);
 			if (own != null) {
 				minecraft.gui.setScreen(own);
@@ -502,37 +552,139 @@ public class StellarMenuScreen extends Screen {
 			}
 			settingsFor = m;
 			scroll = 0;
-		}));
-		hits.add(new Hit(starX - 2, starY - 2, 13, 13, () -> m.favorite = !m.favorite));
-		hits.add(new Hit(gearX - 3, ty - 3, 15, 15, () -> {
+		};
+		hits.add(new Hit(Math.max(x, 0), Math.max(y, clipTop), w, Math.min(y + CARD_H, clipTop + clipH) - Math.max(y, clipTop), m.hasToggle() ? () -> {
+			settingsFor = m;
+			scroll = 0;
+		} : open));
+		hits.add(new Hit(starX, starY, 13, 13, () -> m.favorite = !m.favorite));
+		hits.add(new Hit(gearX, by, 16, 16, () -> {
 			settingsFor = m;
 			scroll = 0;
 		}));
+		hits.add(new Hit(bx, by, bw, 16, m.hasToggle() ? m::toggle : open));
 	}
 
 	/** A card standing for several modules: shows how many are on, and opens to list them. */
 	private void drawGroupCard(GuiGraphicsExtractor g, int mx, int my, ModuleGroups.Group group, int x, int y, int w, int clipTop, int clipH) {
 		boolean visibleArea = my >= clipTop && my < clipTop + clipH;
 		boolean hover = visibleArea && Ui.inside(mx, my, x, y, w, CARD_H);
-		// A second card edge peeking out behind, so it reads as a stack.
-		Theme.rounded(g, x + 3, y + 2, w - 3, CARD_H - 2, 2, 0x90161624);
 		float h = Ui.approach(group, hover, 140f);
-		Theme.rounded(g, x, y, w - 3, CARD_H - 2, 2, Theme.mix(0xE0141421, 0xF0222238, h));
-		if (h > 0.01f) g.outline(x, y, w - 3, CARD_H - 2, Theme.withAlpha(0xFFFFFF, Math.round(0x1C * h)));
 		long on = group.enabledCount();
 		int total = group.members().size();
-		if (on > 0) g.fill(x, y + 4, x + 1, y + CARD_H - 6, Theme.LAVENDER);
-		g.text(font, Ui.ellipsize(font, group.name(), w - 30), x + 8, y + 7, Theme.TEXT, false);
-		g.text(font, Ui.ellipsize(font, group.description(), w - 17), x + 8, y + 19, Theme.TEXT_FAINT, false);
-		int ty = y + CARD_H - 15;
-		g.text(font, "Open ›", x + 8, ty + 1, Theme.LAVENDER, false);
-		String count = on + " of " + total + " on";
-		g.text(font, count, x + w - 9 - font.width(count), ty + 1, on > 0 ? Theme.TEXT_DIM : Theme.TEXT_FAINT, false);
+		// A second card edge peeking out behind, so it reads as a stack.
+		Theme.rounded(g, x + 3, y - 2, w - 6, 4, 2, 0x50FFFFFF);
+		cardFrame(g, x, y, w, h, on > 0);
+		g.text(font, Ui.ellipsize(font, group.name(), w - 14), x + 7, y + 7, on > 0 ? Theme.TEXT : Theme.TEXT_DIM, on > 0);
+		String[] icon = group.members().isEmpty() ? ICON_GRID : iconFor(group.members().get(0));
+		cardMiddle(g, icon, group.description(), x, y, w, h, on > 0, Theme.TEXT_DIM);
+		int by = y + CARD_H - 21;
+		int bx = x + 6;
+		int bw = w - 12;
+		boolean btnHover = visibleArea && Ui.inside(mx, my, bx, by, bw, 16);
+		Theme.rounded(g, bx, by, bw, 16, 2, btnHover ? 0xFF2C2C3E : 0xFF20202E);
+		String label = "Open  ·  " + on + "/" + total + " on";
+		g.text(font, label, bx + (bw - font.width(label)) / 2, by + 4, on > 0 ? Theme.LAVENDER : 0xFF9A9AAA, false);
 		if (!visibleArea) return;
 		hits.add(new Hit(Math.max(x, 0), Math.max(y, clipTop), w, Math.min(y + CARD_H, clipTop + clipH) - Math.max(y, clipTop), () -> {
 			openGroup = group;
 			scroll = 0;
 		}));
+	}
+
+	private List<String> wrap(String text, int w, int maxLines) {
+		List<String> lines = new ArrayList<>();
+		String cur = "";
+		String[] words = text.split(" ");
+		for (int i = 0; i < words.length; i++) {
+			String next = cur.isEmpty() ? words[i] : cur + " " + words[i];
+			if (font.width(next) <= w || cur.isEmpty()) {
+				cur = next;
+				continue;
+			}
+			if (lines.size() == maxLines - 1) {
+				StringBuilder rest = new StringBuilder(cur);
+				for (int j = i; j < words.length; j++) rest.append(' ').append(words[j]);
+				lines.add(Ui.ellipsize(font, rest.toString(), w));
+				return lines;
+			}
+			lines.add(cur);
+			cur = words[i];
+		}
+		if (!cur.isEmpty()) lines.add(Ui.ellipsize(font, cur, w));
+		return lines;
+	}
+
+	// ---------- icons ----------
+
+	private static final String[] ICON_GRID = {"###.###", "###.###", "###.###", ".......", "###.###", "###.###", "###.###"};
+	private static final String[] ICON_GEAR = {"#.###.#", ".#####.", "##...##", "##...##", "##...##", ".#####.", "#.###.#"};
+	private static final String[] ICON_LAYOUT = {"###.###", "#.#.#.#", "###.###", ".......", "#######", "#.....#", "#######"};
+	private static final String[] ICON_CHAT = {"#######", "#.....#", "#.###.#", "#.....#", "#######", ".##....", "#......"};
+	private static final String[] ICON_SHIRT = {"##...##", "#######", "#######", ".#####.", ".#####.", ".#####.", ".#####."};
+	private static final String[] ICON_PERSON = {"..###..", "..###..", "..###..", ".......", ".#####.", "#######", "#######"};
+	private static final String[] ICON_KEYS = {"..###..", "..#.#..", "..###..", ".......", "###.###", "#.#.#.#", "###.###"};
+	private static final String[] ICON_DISCORD = {".##...##.", "#########", "##.###.##", "##.###.##", "#########", ".##...##."};
+	private static final String[] ICON_SEARCH = {".###...", "#...#..", "#...#..", "#...#..", ".###...", "....##.", ".....##"};
+	private static final String[] ICON_CLOSE = {"#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"};
+	private static final String[] ICON_MONITOR = {"#######", "#.....#", "#.....#", "#.....#", "#######", "..###..", ".#####."};
+	private static final String[] ICON_SWORD = {"......#", ".....#.", "#...#..", ".#.#...", "..#....", ".#.#...", "#......"};
+	private static final String[] ICON_EYE = {".......", "..###..", ".#...#.", "#..#..#", ".#...#.", "..###..", "......."};
+	private static final String[] ICON_BOLT = {"...##..", "..##...", ".##....", "#####..", "...##..", "..##...", ".##...."};
+	private static final String[] ICON_TARGET = {"..###..", ".#...#.", "#..#..#", "#.###.#", "#..#..#", ".#...#.", "..###.."};
+	private static final String[] ICON_ARROW = {"...#...", "..###..", ".#.#.#.", "...#...", "...#...", "...#...", "...#..."};
+	private static final String[] ICON_CHEST = {"#######", "#.....#", "###.###", "#..#..#", "#.....#", "#.....#", "#######"};
+	private static final String[] ICON_GLOBE = {"..###..", ".#.#.#.", "#..#..#", "#######", "#..#..#", ".#.#.#.", "..###.."};
+	private static final String[] ICON_PEOPLE = {".#...#.", "###.###", ".#...#.", ".......", "###.###", "#######", "#######"};
+	private static final String[] ICON_PLAY = {".#.....", ".##....", ".###...", ".####..", ".###...", ".##....", ".#....."};
+	private static final String[] ICON_BARS = {"......#", "....#.#", "....#.#", "..#.#.#", "..#.#.#", "#.#.#.#", "#######"};
+	private static final String[] ICON_CROSSHAIR = {"...#...", "...#...", ".......", "##.#.##", ".......", "...#...", "...#..."};
+	private static final String[] ICON_PIN = {"..###..", ".#####.", ".##.##.", ".#####.", "..###..", "...#...", "...#..."};
+	private static final String[] ICON_CLOCK = {"..###..", ".#.#.#.", "#..#..#", "#..##.#", "#.....#", ".#...#.", "..###.."};
+	private static final String[] ICON_SUN = {"#..#..#", ".#...#.", "..###..", "####.##", "..###..", ".#...#.", "#..#..#"};
+	private static final String[] ICON_HEART = {".##.##.", "#######", "#######", "#######", ".#####.", "..###..", "...#..."};
+
+	/** A picture for the card: from what the module is about, else from its category. */
+	private static String[] iconFor(Module m) {
+		String id = m.id();
+		if (id.contains("crosshair")) return ICON_CROSSHAIR;
+		if (id.contains("zoom")) return ICON_SEARCH;
+		if (id.contains("keystroke") || id.contains("keybind") || id.contains("cps")) return ICON_KEYS;
+		if (id.contains("armor") || id.contains("cosmetic") || id.contains("wardrobe")) return ICON_SHIRT;
+		if (id.contains("map") || id.contains("waypoint") || id.contains("coord") || id.contains("biome") || id.contains("direction")) return ICON_PIN;
+		if (id.contains("clock") || id.contains("time") || id.contains("timer") || id.contains("session")) return ICON_CLOCK;
+		if (id.contains("speed")) return ICON_ARROW;
+		if (id.contains("bright") || id.contains("fullbright") || id.contains("fog") || id.contains("weather")) return ICON_SUN;
+		if (id.contains("health") || id.contains("hit") || id.contains("kill")) return ICON_HEART;
+		if (id.contains("fps") || id.contains("ping") || id.contains("stat")) return ICON_BARS;
+		if (id.contains("chat")) return ICON_CHAT;
+		if (id.contains("sprint") || id.contains("sneak")) return ICON_ARROW;
+		return switch (m.category()) {
+			case HUD -> ICON_MONITOR;
+			case PVP -> ICON_SWORD;
+			case PRACTICE -> ICON_TARGET;
+			case PERFORMANCE -> ICON_BOLT;
+			case VISUALS, ACCESSIBILITY -> ICON_EYE;
+			case MOVEMENT -> ICON_ARROW;
+			case INVENTORY -> ICON_CHEST;
+			case CHAT -> ICON_CHAT;
+			case WORLD -> ICON_GLOBE;
+			case MULTIPLAYER -> ICON_PEOPLE;
+			case COSMETICS -> ICON_SHIRT;
+			case RECORDING -> ICON_PLAY;
+			case STATISTICS -> ICON_BARS;
+			case PROFILES -> ICON_PERSON;
+			case SETTINGS -> ICON_GEAR;
+		};
+	}
+
+	private static void icon(GuiGraphicsExtractor g, String[] rows, int x, int y, int color, int scale) {
+		for (int r = 0; r < rows.length; r++) {
+			String row = rows[r];
+			for (int c = 0; c < row.length(); c++) {
+				if (row.charAt(c) == '#') g.fill(x + c * scale, y + r * scale, x + (c + 1) * scale, y + (r + 1) * scale, color);
+			}
+		}
 	}
 
 	private void drawSettings(GuiGraphicsExtractor g, int mx, int my, int cx, int py, int cw, int ph) {
@@ -693,7 +845,7 @@ public class StellarMenuScreen extends Screen {
 
 	private void drawRowLabel(GuiGraphicsExtractor g, int x, int y, String label) {
 		g.text(font, label, x, y + 6, Theme.TEXT, false);
-		g.fill(x, y + ROW_H - 1, x + panelW() - SIDEBAR - 20, y + ROW_H, 0x0DFFFFFF);
+		g.fill(x, y + ROW_H - 1, x + panelW() - 20, y + ROW_H, 0x0DFFFFFF);
 	}
 
 	// ---------- input ----------
@@ -750,11 +902,7 @@ public class StellarMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		if (mouseX < panelX() + SIDEBAR) {
-			sidebarScroll = Math.max(0, Math.min(sidebarMaxScroll, sidebarScroll - scrollY * 18));
-		} else {
-			scroll = Math.max(0, Math.min(maxScroll, scroll - scrollY * 18));
-		}
+		scroll = Math.max(0, Math.min(maxScroll, scroll - scrollY * 18));
 		return true;
 	}
 
