@@ -313,7 +313,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			// The equip moment: flash, orbit ring and sparkles on the preview, a pop on the card.
 			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).equipForTest(Cosmetic.POLAR_SKY));
 			ctx.waitTicks(5);
-			ctx.takeScreenshot("stellar-71-wardrobe-equip");
+			ctx.takeScreenshot("stellar-80-wardrobe-equip");
 			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> {
 				Wardrobe.clear();
@@ -1072,10 +1072,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 					ctx.waitTicks(12);
 					ctx.runOnClient(mc -> ((SocialScreen) mc.gui.screen()).answerForTest(SocialClient.incoming.getFirst().uuid(), true));
 					ctx.waitTicks(4);
-					ctx.takeScreenshot("stellar-72-friend-accept");
+					ctx.takeScreenshot("stellar-81-friend-accept");
 					waitFor(ctx, () -> SocialClient.friendByName("Nova_PvP") != null, "Nova to become a friend");
 					ctx.waitTicks(6);
-					ctx.takeScreenshot("stellar-73-friend-added");
+					ctx.takeScreenshot("stellar-82-friend-added");
 					ctx.setScreen(() -> null);
 
 					// Stellar Workshop: browse the bots' crosshairs and install one.

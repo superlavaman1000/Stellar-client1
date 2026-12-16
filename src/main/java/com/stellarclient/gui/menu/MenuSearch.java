@@ -48,7 +48,11 @@ public final class MenuSearch {
 
 		// Several words: every word has to appear somewhere.
 		if (q.indexOf(' ') > 0) {
-			String all = name + " " + alias + " " + m.description().toLowerCase(Locale.ROOT);
+			StringBuilder sb = new StringBuilder(name).append(' ').append(alias).append(' ')
+					.append(m.description().toLowerCase(Locale.ROOT)).append(' ').append(m.id());
+			if (group != null) sb.append(' ').append(group.name().toLowerCase(Locale.ROOT));
+			for (Setting<?> s : m.settings()) sb.append(' ').append(s.name().toLowerCase(Locale.ROOT));
+			String all = sb.toString();
 			boolean every = true;
 			for (String part : q.split("\\s+")) every &= all.contains(part);
 			if (every) return new Match(30, -1, 0, null);

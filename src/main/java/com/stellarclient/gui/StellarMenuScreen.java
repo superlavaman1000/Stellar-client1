@@ -515,24 +515,26 @@ public class StellarMenuScreen extends Screen {
 	private List<Entry> entries(String sectionId, String rawQuery, boolean grid) {
 		boolean searching = !rawQuery.isBlank();
 		List<Entry> list = new ArrayList<>();
-		if (!q.isEmpty()) {
-			// Searching looks everywhere, whatever section or group is open: names first, then descriptions and settings.
-			List<Module> found = new ArrayList<>();
-			for (Module m : Modules.all()) if (searchScore(m, q) > 0) found.add(m);
-			found.sort(java.util.Comparator.comparingInt((Module m) -> -searchScore(m, q)).thenComparing(Module::name));
-			for (Module m : found) list.add(new Entry(m, null));
+		if (searching) {
+			// The card grid searches everywhere, whatever section or group is open: best match first (see MenuSearch).
+			// Sidebar counts (grid == false) still count matches per section.
+			for (Module m : Modules.all()) {
+				if (!grid && !inSection(m, sectionId)) continue;
+				if (matchOf(m).hit()) list.add(new Entry(m, null));
+			}
+			list.sort(Comparator.comparingInt((Entry e) -> -matchOf(e.module()).score()).thenComparing(e -> e.module().name()));
 			return list;
 		}
 		if (grid && openGroup != null) {
 			for (Module m : openGroup.members()) list.add(new Entry(m, null));
 			return list;
 		}
-		boolean flat = searching || sectionId.equals(FAVORITES);
+		boolean flat = sectionId.equals(FAVORITES);
 		java.util.Set<ModuleGroups.Group> added = new java.util.HashSet<>();
 		for (Module m : Modules.all()) {
 			if (!inSection(m, sectionId)) continue;
 			if (flat) {
-				if (!searching || matchOf(m).hit()) list.add(new Entry(m, null));
+				list.add(new Entry(m, null));
 				continue;
 			}
 			ModuleGroups.Group group = ModuleGroups.groupOf(m);
@@ -543,25 +545,7 @@ public class StellarMenuScreen extends Screen {
 			if (!StellarConfig.menuShowAll && ModuleGroups.advanced(m)) continue;
 			list.add(new Entry(m, null));
 		}
-		if (searching) list.sort(Comparator.comparingInt((Entry e) -> -matchOf(e.module()).score()));
 		return list;
-	}
-
-	/**
-	 * How well a module matches a search: every word has to appear in its name, description, group or one of its
-	 * settings (so "slime" finds the Minimap and "totem" finds PvP Optimizer). Name matches rank highest.
-	 */
-	private static int searchScore(Module m, String q) {
-		String name = m.name().toLowerCase(Locale.ROOT);
-		StringBuilder all = new StringBuilder(name).append(' ').append(m.description().toLowerCase(Locale.ROOT)).append(' ').append(m.id());
-		ModuleGroups.Group group = ModuleGroups.groupOf(m);
-		if (group != null) all.append(' ').append(group.name().toLowerCase(Locale.ROOT));
-		for (com.stellarclient.setting.Setting<?> s : m.settings()) all.append(' ').append(s.name().toLowerCase(Locale.ROOT));
-		String haystack = all.toString();
-		for (String word : q.split("\\s+")) if (!haystack.contains(word)) return 0;
-		if (name.startsWith(q)) return 4;
-		if (name.contains(q)) return 3;
-		return m.description().toLowerCase(Locale.ROOT).contains(q) ? 2 : 1;
 	}
 
 	private int hiddenCount() {
