@@ -1,0 +1,436 @@
+{
+ "modules": {
+  "boost": [
+   "rocket-launch",
+   "one-click FPS boost"
+  ],
+  "background_fps": [
+   "moon-stars",
+   "FPS limit while tabbed out / idle"
+  ],
+  "performance_tweaks": [
+   "sliders-horizontal",
+   "fine-grained performance knobs"
+  ],
+  "frame_time": [
+   "chart-line",
+   "frame-time graph"
+  ],
+  "memory": [
+   "memory",
+   "RAM stick"
+  ],
+  "cpu": [
+   "cpu",
+   "processor"
+  ],
+  "fps": [
+   "gauge",
+   "frames-per-second gauge"
+  ],
+  "focus": [
+   "eye",
+   "competitive focus mode"
+  ],
+  "crosshair": [
+   "crosshair",
+   "custom crosshair"
+  ],
+  "pvp_optimizer": [
+   "lightning",
+   "1.8-style PvP tweaks"
+  ],
+  "pvp_engine": [
+   "sword",
+   "combat presets / particle limits"
+  ],
+  "hit_color": [
+   "palette",
+   "hit tint colour"
+  ],
+  "hit_effects": [
+   "sparkle",
+   "hit particles + sounds"
+  ],
+  "damage_indicators": [
+   "number-circle-nine",
+   "floating damage numbers"
+  ],
+  "kill_effects": [
+   "skull",
+   "kill burst"
+  ],
+  "potion_alerts": [
+   "bell-ringing",
+   "potion wearing-off alert"
+  ],
+  "nametag_pops": [
+   "tag",
+   "pops shown on nametags"
+  ],
+  "combo": [
+   "hand-fist",
+   "combo counter"
+  ],
+  "reach": [
+   "ruler",
+   "reach distance"
+  ],
+  "kill_streak": [
+   "fire",
+   "kill streak"
+  ],
+  "fight_timer": [
+   "timer",
+   "fight timer"
+  ],
+  "totem_pops": [
+   "heart-break",
+   "totems popped"
+  ],
+  "attack_cooldown": [
+   "hourglass-medium",
+   "attack charge bar"
+  ],
+  "cooldowns": [
+   "clock-countdown",
+   "item cooldowns"
+  ],
+  "low_health": [
+   "heartbeat",
+   "low health warning"
+  ],
+  "durability_warning": [
+   "shield-warning",
+   "gear about to break"
+  ],
+  "practice": [
+   "target",
+   "practice hub / sparring bot"
+  ],
+  "zoom": [
+   "magnifying-glass-plus",
+   "zoom"
+  ],
+  "freelook": [
+   "arrows-out-cardinal",
+   "look around freely"
+  ],
+  "camera": [
+   "camera",
+   "FOV / camera tweaks"
+  ],
+  "fullbright": [
+   "lightbulb",
+   "fullbright"
+  ],
+  "no_fog": [
+   "cloud-slash",
+   "no fog"
+  ],
+  "clear_water": [
+   "drop",
+   "clear water"
+  ],
+  "overlays": [
+   "eye-slash",
+   "remove pumpkin/fire overlays"
+  ],
+  "item_view": [
+   "hand-grabbing",
+   "held item position/size"
+  ],
+  "hunger_overlay": [
+   "fork-knife",
+   "hunger/saturation overlay"
+  ],
+  "cps": [
+   "cursor-click",
+   "clicks per second"
+  ],
+  "coordinates": [
+   "map-pin",
+   "XYZ"
+  ],
+  "keystrokes": [
+   "keyboard",
+   "WASD keystrokes"
+  ],
+  "potion_effects": [
+   "flask",
+   "active potion effects"
+  ],
+  "armor_status": [
+   "shield",
+   "armour + durability"
+  ],
+  "direction": [
+   "compass",
+   "compass ribbon"
+  ],
+  "inventory_hud": [
+   "squares-four",
+   "inventory grid preview"
+  ],
+  "mouse_movement": [
+   "mouse",
+   "input display"
+  ],
+  "ping": [
+   "cell-signal-high",
+   "latency"
+  ],
+  "speed": [
+   "speedometer",
+   "speedometer"
+  ],
+  "clock": [
+   "clock",
+   "real-world clock"
+  ],
+  "session": [
+   "hourglass-simple",
+   "session timer"
+  ],
+  "biome": [
+   "tree-evergreen",
+   "biome"
+  ],
+  "xp": [
+   "star",
+   "XP level"
+  ],
+  "resource_packs": [
+   "stack",
+   "active packs"
+  ],
+  "music": [
+   "music-notes",
+   "music track"
+  ],
+  "elytra": [
+   "airplane-tilt",
+   "elytra durability"
+  ],
+  "item_counter": [
+   "hash",
+   "count of held item"
+  ],
+  "held_item": [
+   "hand",
+   "held item name"
+  ],
+  "totem_counter": [
+   "shield-plus",
+   "totems = an extra life"
+  ],
+  "pearl_counter": [
+   "circle-half",
+   "ender pearls (round)"
+  ],
+  "arrow_counter": [
+   "arrow-up-right",
+   "arrows"
+  ],
+  "gapple_counter": [
+   "orange",
+   "golden apples (round fruit, no Apple logo)"
+  ],
+  "potion_counter": [
+   "flask",
+   "splash potions (same glyph as potion effects, different group)"
+  ],
+  "minimap": [
+   "map-trifold",
+   "minimap"
+  ],
+  "waypoints": [
+   "flag",
+   "waypoints list"
+  ],
+  "waypoint_markers": [
+   "map-pin-area",
+   "waypoint beams in world"
+  ],
+  "death_waypoints": [
+   "skull",
+   "death spot"
+  ],
+  "day": [
+   "sun-horizon",
+   "day counter"
+  ],
+  "nether_coords": [
+   "arrows-left-right",
+   "overworld <-> nether coords"
+  ],
+  "light_level": [
+   "sun-dim",
+   "block light level"
+  ],
+  "toggle_sprint": [
+   "person-simple-run",
+   "toggle sprint"
+  ],
+  "toggle_sneak": [
+   "person-simple-walk",
+   "toggle sneak (use 'arrow-fat-down' if preferred)"
+  ],
+  "keybinds": [
+   "keyboard",
+   "keybind manager"
+  ],
+  "inventory_tools": [
+   "package",
+   "inventory search / shulker preview"
+  ],
+  "cosmetics": [
+   "coat-hanger",
+   "capes / wardrobe"
+  ],
+  "badges": [
+   "seal-check",
+   "Stellar badges"
+  ],
+  "chat": [
+   "chat-centered-text",
+   "Stellar chat"
+  ],
+  "social": [
+   "users-three",
+   "friends & parties"
+  ],
+  "server": [
+   "hard-drives",
+   "server display"
+  ],
+  "players": [
+   "users",
+   "player count"
+  ],
+  "tps": [
+   "pulse",
+   "server TPS"
+  ],
+  "connection": [
+   "wifi-high",
+   "live ping / jitter"
+  ],
+  "streamer": [
+   "broadcast",
+   "streamer mode"
+  ],
+  "studio": [
+   "images",
+   "screenshot gallery"
+  ],
+  "statistics": [
+   "chart-bar",
+   "lifetime stats"
+  ],
+  "insights": [
+   "presentation-chart",
+   "fight reports"
+  ],
+  "workshop": [
+   "storefront",
+   "browse/share configs"
+  ],
+  "sync": [
+   "cloud-arrow-up",
+   "cloud backup"
+  ],
+  "stellar_settings": [
+   "gear-six",
+   "client settings"
+  ]
+ },
+ "groups": {
+  "info": [
+   "info",
+   "Info Displays"
+  ],
+  "counters": [
+   "stack-simple",
+   "Item Counters"
+  ],
+  "combat_stats": [
+   "chart-bar-horizontal",
+   "Combat Stats"
+  ],
+  "hit_effects": [
+   "sparkle",
+   "Hit & Kill Effects"
+  ],
+  "alerts": [
+   "warning",
+   "Alerts"
+  ],
+  "movement": [
+   "person-simple-run",
+   "Toggle Sprint & Sneak"
+  ]
+ },
+ "categories": {
+  "HUD": "monitor",
+  "PVP": "sword",
+  "PRACTICE": "target",
+  "PERFORMANCE": "lightning",
+  "VISUALS": "eye",
+  "MOVEMENT": "sneaker-move",
+  "INVENTORY": "backpack",
+  "CHAT": "chat-centered-text",
+  "WORLD": "globe-hemisphere-west",
+  "MULTIPLAYER": "users-three",
+  "COSMETICS": "coat-hanger",
+  "ACCESSIBILITY": "person-arms-spread",
+  "RECORDING": "video-camera",
+  "STATISTICS": "chart-bar",
+  "PROFILES": "user-circle",
+  "SETTINGS": "gear-six"
+ },
+ "sections": {
+  "all": "squares-four",
+  "favorites": "heart",
+  "hud": "monitor",
+  "pvp": "sword",
+  "visuals": "eye",
+  "performance": "lightning",
+  "utility": "wrench",
+  "more": "dots-three-circle"
+ },
+ "chrome": {
+  "menu_logo_grid": "squares-four",
+  "settings_gear": "gear-six",
+  "module_settings": "gear",
+  "search": "magnifying-glass",
+  "close": "x",
+  "back": "caret-left",
+  "back_arrow": "arrow-left",
+  "chevron_up": "caret-up",
+  "chevron_down": "caret-down",
+  "favorite_off": "heart",
+  "favorite_on": "heart",
+  "star_favorite_alt": "star",
+  "edit_hud": "layout",
+  "edit_hud_move": "arrows-out-cardinal",
+  "cosmetics_wardrobe": "coat-hanger",
+  "friends": "users-three",
+  "friend_add": "user-plus",
+  "messages": "chats-circle",
+  "profiles": "user-circle",
+  "keybinds_tab": "keyboard",
+  "discord": "discord-logo",
+  "show_all": "dots-nine",
+  "show_fewer": "dots-three",
+  "reset": "arrow-counter-clockwise",
+  "info_tooltip": "info",
+  "warning": "warning",
+  "lock": "lock",
+  "check": "check",
+  "external_link": "arrow-square-out",
+  "notifications": "bell",
+  "new_badge": "sparkle",
+  "screenshot": "camera"
+ }
+}

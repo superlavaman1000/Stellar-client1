@@ -3,7 +3,8 @@
     "sounds": [
       {
         "name": "stellar:ui/click",
-        "stream": false
+        "stream": false,
+        "preload": true
       }
     ]
   },
@@ -11,7 +12,8 @@
     "sounds": [
       {
         "name": "stellar:ui/hover",
-        "stream": false
+        "stream": false,
+        "preload": true
       }
     ]
   },
@@ -19,7 +21,8 @@
     "sounds": [
       {
         "name": "stellar:ui/toggle_on",
-        "stream": false
+        "stream": false,
+        "preload": true
       }
     ]
   },
@@ -27,23 +30,26 @@
     "sounds": [
       {
         "name": "stellar:ui/toggle_off",
-        "stream": false
+        "stream": false,
+        "preload": true
       }
     ]
   },
   "ui.open": {
     "sounds": [
       {
-        "name": "stellar:ui/open",
-        "stream": false
+        "name": "stellar:ui/menu_open",
+        "stream": false,
+        "preload": true
       }
     ]
   },
   "ui.close": {
     "sounds": [
       {
-        "name": "stellar:ui/close",
-        "stream": false
+        "name": "stellar:ui/menu_close",
+        "stream": false,
+        "preload": true
       }
     ]
   },
@@ -51,7 +57,8 @@
     "sounds": [
       {
         "name": "stellar:ui/notify",
-        "stream": false
+        "stream": false,
+        "preload": true
       }
     ]
   },
@@ -59,23 +66,98 @@
     "sounds": [
       {
         "name": "stellar:ui/friend",
-        "stream": false
+        "stream": false,
+        "preload": true
       }
     ]
   },
   "ui.startup": {
     "sounds": [
       {
-        "name": "stellar:ui/startup",
-        "stream": false
+        "name": "stellar:ui/launch",
+        "stream": false,
+        "preload": true
       }
     ]
   },
   "ui.whoosh": {
     "sounds": [
       {
-        "name": "stellar:ui/whoosh",
-        "stream": false
+        "name": "stellar:ui/transition",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "ui.back": {
+    "sounds": [
+      {
+        "name": "stellar:ui/back",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "ui.slider_tick": {
+    "sounds": [
+      {
+        "name": "stellar:ui/slider_tick",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "ui.tab": {
+    "sounds": [
+      {
+        "name": "stellar:ui/tab",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "ui.type": {
+    "sounds": [
+      {
+        "name": "stellar:ui/type",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "ui.success": {
+    "sounds": [
+      {
+        "name": "stellar:ui/success",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "ui.error": {
+    "sounds": [
+      {
+        "name": "stellar:ui/error",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "ui.transition": {
+    "sounds": [
+      {
+        "name": "stellar:ui/transition",
+        "stream": false,
+        "preload": true
+      }
+    ]
+  },
+  "ui.launch": {
+    "sounds": [
+      {
+        "name": "stellar:ui/launch",
+        "stream": false,
+        "preload": true
       }
     ]
   }
