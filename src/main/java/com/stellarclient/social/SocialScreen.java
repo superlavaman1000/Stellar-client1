@@ -262,7 +262,7 @@ public class SocialScreen extends UiScreen {
 				party.invites().forEach(p -> s.append('i').append(p.uuid()).append(','));
 			}
 			SocialClient.partyInvites.forEach(i -> s.append('v').append(i.id()).append(','));
-			if (party == null || SocialClient.isLeader()) SocialClient.friends.forEach(f -> s.append('c').append(f.uuid()).append(f.online()).append(','));
+			if (party == null || SocialClient.isLeader()) SocialClient.friends.forEach(f -> s.append('c').append(f.uuid()).append(f.online()).append(f.server()).append(f.status()).append(','));
 		} else {
 			SocialClient.incoming.forEach(p -> s.append('r').append(p.uuid()).append(','));
 			SocialClient.outgoing.forEach(p -> s.append('o').append(p.uuid()).append(','));
@@ -582,6 +582,16 @@ public class SocialScreen extends UiScreen {
 		dmLog.bounds(rx + 4, logTop, rwid - 8, message.y - 6 - logTop);
 		partyLog.bounds(rx + 4, logTop, rwid - 8, message.y - 6 - logTop);
 		noSelection.bounds(rx, top, rwid, bottom - top);
+	}
+
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		// Esc goes straight back, even while the (auto-focused) add or message field has focus.
+		if (event.isEscape() && !root.hasOverlay()) {
+			onClose();
+			return true;
+		}
+		return super.keyPressed(event);
 	}
 
 	@Override
