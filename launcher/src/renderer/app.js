@@ -2619,10 +2619,16 @@ api.updater.onStatus((u) => {
   if (state.view === 'settings') render();
 });
 
+/** What the Store and Cosmetics pages show from Social: whether it's online and the wallet (Stardust, owned items). */
+const walletKey = (snap) => `${snap.status}|${JSON.stringify(snap.wallet || null)}`;
+
 api.social.onUpdate((snap) => {
+  const walletChanged = walletKey(snap) !== walletKey(state.social);
   state.social = snap;
   if (state.socialSelected && !snap.friends.some((f) => f.uuid === state.socialSelected)) state.socialSelected = null;
-  if (state.view === 'friends' || state.view === 'shop') render();
+  // The Store and Cosmetics re-render (and their cards deal in again) only when the wallet or the
+  // connection changed, not on every friend coming and going.
+  if (state.view === 'friends' || ((state.view === 'shop' || state.view === 'wardrobe') && walletChanged)) render();
   else renderNav();
 });
 
