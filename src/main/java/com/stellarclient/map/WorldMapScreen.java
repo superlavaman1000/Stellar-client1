@@ -46,6 +46,8 @@ public class WorldMapScreen extends Screen {
 	/** GUI pixels per block; it opens at one real screen pixel per block (-1 until then). */
 	private double scale = -1;
 	private boolean dragging, dragged;
+	/** Shift+drag marks an area: the block where it started and where the pointer is now (null when not marking). */
+	private int[] markFrom, markTo;
 	private double dragStartX, dragStartY, dragCenterX, dragCenterZ;
 	/** The dimension shown (you can look at the Nether from the Overworld). */
 	private String dimension;
@@ -184,9 +186,28 @@ public class WorldMapScreen extends Screen {
 			}
 		}
 		Waypoints.Waypoint hovered = null;
+		// The area being marked with Shift+drag, with its size.
+		if (markFrom != null) {
+			int ax = Math.min(markFrom[0], markTo[0]), az = Math.min(markFrom[1], markTo[1]);
+			int aw = Math.abs(markTo[0] - markFrom[0]) + 1, al = Math.abs(markTo[1] - markFrom[1]) + 1;
+			int x0 = screenX(ax), x1 = Math.max(x0 + 1, screenX(ax + aw)), y0 = screenY(az), y1 = Math.max(y0 + 1, screenY(az + al));
+			g.fill(x0, y0, x1, y1, 0x60FACC15);
+			g.outline(x0, y0, x1 - x0, y1 - y0, 0xFFFACC15);
+			String size = aw + " × " + al;
+			Theme.rounded(g, x1 + 3, y1 + 2, font.width(size) + 6, 11, 2, 0xC0000000);
+			g.text(font, size, x1 + 6, y1 + 4, 0xFFFACC15, false);
+		}
+		// Marked areas first, under the markers: their blocks tinted in the waypoint's colour, with an edge.
+		for (Waypoints.Waypoint w : Waypoints.inDimension(minecraft, dimension)) {
+			if (w.hidden || !Waypoints.isArea(w)) continue;
+			int x0 = screenX(w.x), x1 = Math.max(x0 + 1, screenX(w.x + Waypoints.width(w)));
+			int y0 = screenY(w.z), y1 = Math.max(y0 + 1, screenY(w.z + Waypoints.length(w)));
+			g.fill(x0, y0, x1, y1, Theme.withAlpha(w.color, 0x80));
+			g.outline(x0, y0, x1 - x0, y1 - y0, Theme.withAlpha(w.color, 0xF0));
+		}
 		for (Waypoints.Waypoint w : Waypoints.inDimension(minecraft, dimension)) {
 			if (w.hidden) continue;
-			int wx = screenX(w.x + 0.5), wy = screenY(w.z + 0.5);
+			int wx = screenX(Waypoints.centerX(w)), wy = screenY(Waypoints.centerZ(w));
 			g.pose().pushMatrix();
 			g.pose().translate(wx, wy);
 			WaypointIcon.draw(g, font, w, 4, 0xFF);
@@ -300,7 +321,7 @@ public class WorldMapScreen extends Screen {
 
 		double px = scale * guiScale(); // screen pixels per block: 1:1 is one pixel for each block
 		String zoomText = px >= 1 ? trim(px) + ":1" : "1:" + trim(1 / px);
-		String help = "Right-click: add waypoint · Space: you · " + zoomText;
+		String help = "Right-click: waypoint · Shift+drag: area · Space: you · " + zoomText;
 		int hw = font.width(help) + 16;
 		int left = panel ? width - PANEL_W - 12 : width - 6;
 		if (infoW + 14 + hw < left) {
@@ -356,10 +377,10 @@ public class WorldMapScreen extends Screen {
 			g.text(font, eye, ex, ry + 5, eyeHover ? Theme.TEXT : Theme.TEXT_FAINT, false);
 			final Waypoints.Waypoint target = w;
 			hits.add(new Hit(x + 4, ry, PANEL_W - 26, rowH - 2, () -> {
-				centerX = target.x + 0.5;
-				centerZ = target.z + 0.5;
+				centerX = Waypoints.centerX(target);
+				centerZ = Waypoints.centerZ(target);
 				follow = false;
-				select(target, screenX(target.x + 0.5), screenY(target.z + 0.5));
+				select(target, screenX(Waypoints.centerX(target)), screenY(Waypoints.centerZ(target)));
 			}));
 			hits.add(new Hit(ex - 2, ry + 2, 12, 14, () -> {
 				target.hidden = !target.hidden;
@@ -570,6 +591,12 @@ public class WorldMapScreen extends Screen {
 			}
 			if (seedPrompt) return true;
 			selected = null;
+			if (event.hasShiftDown() && minecraft.level != null) {
+				int bx = (int) Math.floor(worldX(event.x())), bz = (int) Math.floor(worldZ(event.y()));
+				markFrom = new int[] {bx, bz};
+				markTo = new int[] {bx, bz};
+				return true;
+			}
 			dragging = true;
 			dragged = false;
 			dragStartX = event.x();
@@ -590,6 +617,10 @@ public class WorldMapScreen extends Screen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (markFrom != null) {
+			markTo = new int[] {(int) Math.floor(worldX(event.x())), (int) Math.floor(worldZ(event.y()))};
+			return true;
+		}
 		if (!dragging) return super.mouseDragged(event, dx, dy);
 		centerX = dragCenterX - (event.x() - dragStartX) / scale;
 		centerZ = dragCenterZ - (event.y() - dragStartY) / scale;
@@ -602,6 +633,16 @@ public class WorldMapScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
+		if (markFrom != null) {
+			int x0 = Math.min(markFrom[0], markTo[0]), z0 = Math.min(markFrom[1], markTo[1]);
+			int w = Math.abs(markTo[0] - markFrom[0]) + 1, l = Math.abs(markTo[1] - markFrom[1]) + 1;
+			markFrom = markTo = null;
+			int y = here() && minecraft.level.hasChunk(x0 >> 4, z0 >> 4)
+				? minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x0, z0) : minecraft.player.getBlockY();
+			selected = null;
+			minecraft.gui.setScreen(new WaypointEditorScreen(this, x0, y, z0, dimension).area(w, l));
+			return true;
+		}
 		dragging = false;
 		return super.mouseReleased(event);
 	}
@@ -695,6 +736,6 @@ public class WorldMapScreen extends Screen {
 
 	/** For tests: click a waypoint's icon on the map, to open its popup. */
 	public void testSelect(Waypoints.Waypoint w) {
-		select(w, screenX(w.x + 0.5), screenY(w.z + 0.5));
+		select(w, screenX(Waypoints.centerX(w)), screenY(Waypoints.centerZ(w)));
 	}
 }

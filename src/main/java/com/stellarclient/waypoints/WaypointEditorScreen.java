@@ -39,6 +39,9 @@ public class WaypointEditorScreen extends Screen {
 	private int color;
 	private String icon;
 	private boolean hidden, noBeam, noMarker;
+	/** Area size in blocks (1 x 1 is a plain waypoint). */
+	private int sizeX = 1, sizeZ = 1;
+	private static final int MAX_AREA = 64;
 	private boolean badCoordinates;
 
 	private int px, py, pw, ph;
@@ -59,6 +62,16 @@ public class WaypointEditorScreen extends Screen {
 		hidden = target.hidden;
 		noBeam = target.noBeam;
 		noMarker = target.noMarker;
+		sizeX = Waypoints.width(target);
+		sizeZ = Waypoints.length(target);
+	}
+
+	/** Starts the new waypoint as an area of this size (from the world map's Shift+drag). */
+	public WaypointEditorScreen area(int sizeX, int sizeZ) {
+		this.sizeX = Math.max(1, Math.min(MAX_AREA, sizeX));
+		this.sizeZ = Math.max(1, Math.min(MAX_AREA, sizeZ));
+		if (this.sizeX > 1 || this.sizeZ > 1) icon = "⚠";
+		return this;
 	}
 
 	/** Add a new waypoint at a spot. */
@@ -77,7 +90,7 @@ public class WaypointEditorScreen extends Screen {
 	@Override
 	protected void init() {
 		pw = Math.min(360, width - 12);
-		ph = Math.min(232, height - 8);
+		ph = Math.min(250, height - 8);
 		px = (width - pw) / 2;
 		py = (height - ph) / 2;
 		int x0 = px + 12, lw = leftWidth();
@@ -217,9 +230,32 @@ public class WaypointEditorScreen extends Screen {
 			hits.add(new Hit(ix, iy, iw - 1, 16, () -> icon = ic));
 		}
 
+		drawArea(g, mx, my, x0, py + 193, lw);
 		drawPreview(g, mx, my);
 		drawButtons(g, mx, my);
 		super.extractRenderState(g, mx, my, partialTick); // the text boxes
+	}
+
+	/** AREA: width x length steppers, for marking a trap, farm or zone instead of one spot. */
+	private void drawArea(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w) {
+		label(g, "AREA", x, y + 3);
+		int cx = x + font.width("AREA") + 8;
+		cx = stepper(g, mx, my, cx, y, sizeX, d -> sizeX = Math.max(1, Math.min(MAX_AREA, sizeX + d)));
+		g.text(font, "×", cx + 2, y + 3, Theme.TEXT_DIM, false);
+		cx = stepper(g, mx, my, cx + 10, y, sizeZ, d -> sizeZ = Math.max(1, Math.min(MAX_AREA, sizeZ + d)));
+		String note = sizeX == 1 && sizeZ == 1 ? "one spot" : sizeX * sizeZ + " blocks";
+		if (cx + 6 + font.width(note) <= x + w) g.text(font, note, cx + 6, y + 3, Theme.TEXT_FAINT, false);
+	}
+
+	/** − value + ; returns the x after it. */
+	private int stepper(GuiGraphicsExtractor g, int mx, int my, int x, int y, int value, java.util.function.IntConsumer change) {
+		String v = String.valueOf(value);
+		int vw = Math.max(14, font.width(v) + 6);
+		smallButton(g, mx, my, x, y, 12, 13, "−", false, () -> change.accept(-1));
+		Theme.rounded(g, x + 13, y, vw, 13, 2, 0x14FFFFFF);
+		g.centeredText(font, v, x + 13 + vw / 2, y + 3, Theme.TEXT);
+		smallButton(g, mx, my, x + 14 + vw, y, 12, 13, "+", false, () -> change.accept(1));
+		return x + 26 + vw;
 	}
 
 	private void label(GuiGraphicsExtractor g, String text, int x, int y) {
@@ -344,6 +380,8 @@ public class WaypointEditorScreen extends Screen {
 		w.hidden = hidden;
 		w.noBeam = noBeam;
 		w.noMarker = noMarker;
+		w.sizeX = sizeX > 1 || sizeZ > 1 ? sizeX : 0;
+		w.sizeZ = sizeX > 1 || sizeZ > 1 ? sizeZ : 0;
 		Waypoints.changed();
 		back();
 	}

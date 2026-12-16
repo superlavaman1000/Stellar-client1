@@ -332,7 +332,11 @@ public final class SocialClient {
 				RemoteCosmetics.clear();
 			}
 			case "state" -> readState(msg);
-			case "notify" -> Notifications.onSocial(msg);
+			case "notify" -> {
+				if ("stardust_daily".equals(msg.get("kind").getAsString())) com.stellarclient.cosmetics.Stardust.onDaily(msg);
+				else Notifications.onSocial(msg);
+			}
+			case "wallet" -> com.stellarclient.cosmetics.Stardust.receive(msg);
 			case "dm" -> {
 				Person from = person(msg.getAsJsonObject("from"));
 				boolean mine = self != null && from.uuid().equals(self.uuid());

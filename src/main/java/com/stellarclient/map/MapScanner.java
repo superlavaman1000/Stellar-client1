@@ -129,12 +129,13 @@ public final class MapScanner {
 		BlockState state = level.getBlockState(pos.set(x, y, z));
 		if (state.getFluidState().is(FluidTags.WATER)) {
 			int depth = 0;
-			while (depth < 12 && level.getBlockState(pos.set(x, y - depth - 1, z)).getFluidState().is(FluidTags.WATER)) depth++;
+			while (depth < 24 && level.getBlockState(pos.set(x, y - depth - 1, z)).getFluidState().is(FluidTags.WATER)) depth++;
 			int water = tint(mc, level, state, pos.set(x, y, z), 0xFF3F76E4);
 			BlockState floor = level.getBlockState(pos.set(x, y - depth - 1, z));
 			int floorColor = blockColor(mc, level, floor, pos);
-			float mix = Math.min(0.85f, 0.45f + depth * 0.05f); // deeper water hides the floor
-			return blend(floorColor, darken(water, 1f - Math.min(0.35f, depth * 0.03f)), mix);
+			// Shallows show the floor; deeper water hides it and gets darker, so depth reads at a glance.
+			float mix = Math.min(0.92f, 0.4f + depth * 0.06f);
+			return blend(floorColor, darken(water, 1f - Math.min(0.55f, depth * 0.035f)), mix);
 		}
 		return blockColor(mc, level, state, pos);
 	}
@@ -154,10 +155,14 @@ public final class MapScanner {
 		return darken(0xFF000000 | c, 0.86f);
 	}
 
-	/** Relief shading, lit from the north-west: brighter facing up a slope, darker going down. */
+	/**
+	 * Relief shading, lit from the north-west: brighter facing up a slope, darker going down, and a height
+	 * tint on top (valleys and pits darker, hills and peaks lighter) so the map shows depth, not just colour.
+	 */
 	private static int shade(int color, int y, int northY, int westY) {
-		float f = 1f + Math.max(-0.3f, Math.min(0.24f, (y - northY) * 0.06f + (y - westY) * 0.04f));
-		return darken(color, f);
+		float slope = Math.max(-0.42f, Math.min(0.34f, (y - northY) * 0.09f + (y - westY) * 0.06f));
+		float height = Math.max(-0.32f, Math.min(0.2f, (y - 64) * 0.006f));
+		return darken(color, Math.max(0.35f, 1f + slope + height));
 	}
 
 	static int darken(int argb, float f) {
@@ -167,7 +172,7 @@ public final class MapScanner {
 		return (argb & 0xFF000000) | r << 16 | g << 8 | b;
 	}
 
-	private static int blend(int a, int b, float t) {
+	static int blend(int a, int b, float t) {
 		int r = Math.round(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
 		int g = Math.round(((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t);
 		int bl = Math.round((a & 0xFF) * (1 - t) + (b & 0xFF) * t);

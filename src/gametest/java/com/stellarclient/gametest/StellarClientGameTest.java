@@ -354,6 +354,41 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			world.getServer().runCommand("item replace entity @a weapon.offhand with air");
 			ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.resetToDefaults());
 
+			// Armor beside the hotbar with durability numbers, and potion effects as cards.
+			world.getServer().runCommand("item replace entity @a armor.head with diamond_helmet");
+			world.getServer().runCommand("item replace entity @a armor.chest with netherite_chestplate[damage=300]");
+			world.getServer().runCommand("item replace entity @a armor.legs with iron_leggings[damage=180]");
+			world.getServer().runCommand("item replace entity @a armor.feet with diamond_boots");
+			world.getServer().runCommand("effect give @a minecraft:speed 90 1");
+			world.getServer().runCommand("effect give @a minecraft:strength 8 0");
+			ctx.runOnClient(mc -> {
+				var armor = (com.stellarclient.hud.modules.ArmorStatusModule) Modules.byId("armor_status");
+				armor.setEnabled(true);
+				armor.style.set("Next to hotbar");
+				var potions = (com.stellarclient.hud.modules.PotionEffectsModule) Modules.byId("potion_effects");
+				potions.setEnabled(true);
+				potions.style.set("Cards");
+			});
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("stellar-76-armor-hotbar-potion-cards");
+			ctx.runOnClient(mc -> {
+				Modules.byId("armor_status").resetToDefaults();
+				Modules.byId("potion_effects").resetToDefaults();
+			});
+			world.getServer().runCommand("effect clear @a");
+			// The wardrobe shop: balance, prices on locked capes, owned ones equip.
+			ctx.runOnClient(mc -> com.stellarclient.cosmetics.Stardust.receiveForTest(
+				"{\"stardust\":420,\"owned\":[\"SOLITUDE\",\"WEST_COAST\",\"GOLDEN_HOUR\",\"KOI\"],\"prices\":{},\"earnedToday\":64,\"dailyCap\":240}"));
+			String shopCheck = ctx.computeOnClient(mc -> com.stellarclient.cosmetics.Stardust.balance() + " "
+				+ com.stellarclient.cosmetics.Stardust.owns(com.stellarclient.cosmetics.Cosmetic.KOI) + " "
+				+ com.stellarclient.cosmetics.Stardust.owns(com.stellarclient.cosmetics.Cosmetic.FUJI) + " "
+				+ com.stellarclient.cosmetics.Stardust.price(com.stellarclient.cosmetics.Cosmetic.FUJI));
+			if (!shopCheck.equals("420 true false 500")) throw new AssertionError("Stardust wallet: " + shopCheck);
+			ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.CAPE));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-77-wardrobe-shop");
+			ctx.setScreen(() -> null);
+
 			// PvP Engine: a preset tunes it, PvP Optimizer and Tweaks together; changing a value by hand makes it Custom.
 			ctx.runOnClient(mc -> Modules.PVP_ENGINE.preset.set("Crystal PvP"));
 			ctx.waitTicks(3);
@@ -549,6 +584,29 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-71-waypoint-edit");
+			// A 3 x 3 trap area in red: tinted on the minimap and world map, with its marker in the middle.
+			String areaCheck = ctx.computeOnClient(mc -> {
+				var trap = com.stellarclient.waypoints.Waypoints.add(mc, "Trap", mc.player.getBlockX() + 3, mc.player.getBlockY(), mc.player.getBlockZ() - 6);
+				trap.sizeX = 3;
+				trap.sizeZ = 3;
+				trap.color = 0xFFEF4444;
+				trap.icon = "⚠";
+				trap.noBeam = true;
+				com.stellarclient.waypoints.Waypoints.changed();
+				return com.stellarclient.waypoints.Waypoints.covers(trap, trap.x + 2, trap.z + 2) + " " + com.stellarclient.waypoints.Waypoints.covers(trap, trap.x + 3, trap.z)
+					+ " " + com.stellarclient.waypoints.Waypoints.centerX(trap) + " " + (trap.x + 1.5);
+			});
+			String[] ac = areaCheck.split(" ");
+			if (!ac[0].equals("true") || !ac[1].equals("false") || !ac[2].equals(ac[3])) throw new AssertionError("Area waypoint: " + areaCheck);
+			ctx.setScreen(com.stellarclient.map.WorldMapScreen::new);
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-73-world-map-area");
+			ctx.setScreen(() -> new com.stellarclient.waypoints.WaypointEditorScreen(null, 0, 64, 0, "minecraft:overworld").area(2, 3));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-74-area-editor");
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-75-minimap-area");
 			// Slime chunks: Stellar's quick check matches Minecraft's, and the overlay draws on the map.
 			String slimeCheck = ctx.computeOnClient(mc -> {
 				Long seed = com.stellarclient.map.SlimeChunks.seed(mc);

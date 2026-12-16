@@ -36,6 +36,8 @@ public class WardrobeScreen extends Screen {
 	private int previewX, previewY, previewH;
 	private double scroll;
 	private int maxScroll;
+	/** A cape waiting for a second click to confirm buying it. */
+	private com.stellarclient.cosmetics.Cosmetic confirming;
 
 	public WardrobeScreen(Screen parent) {
 		super(Component.literal("Stellar Wardrobe"));
@@ -70,6 +72,7 @@ public class WardrobeScreen extends Screen {
 		int cw = pw - 24;
 		button(g, mx, my, cx, py + 9, 40, 14, "‹ Back", false, this::onClose);
 		g.text(font, "Wardrobe", cx + 48, py + 12, Theme.TEXT, true);
+		drawWallet(g, cx + 48 + font.width("Wardrobe") + 10, py + 9);
 
 		// Show cosmetics switch, top right.
 		boolean shown = Modules.COSMETICS.enabled;
@@ -132,6 +135,16 @@ public class WardrobeScreen extends Screen {
 		g.entity(state, size, translation, rotation, tilt, x0, y0, x1, y1);
 	}
 
+	/** Your Stardust balance as a pill next to the title. */
+	private void drawWallet(GuiGraphicsExtractor g, int x, int y) {
+		int bal = com.stellarclient.cosmetics.Stardust.balance();
+		String text = com.stellarclient.cosmetics.Stardust.SYMBOL + " " + (bal < 0 ? "?" : String.format(java.util.Locale.ROOT, "%,d", bal));
+		int w = font.width(text) + 12;
+		Theme.rounded(g, x, y, w, 14, 3, 0x40A78BFA);
+		Theme.rounded(g, x + 1, y + 1, w - 2, 12, 2, 0xE0140F28);
+		g.text(font, text, x + 6, y + 3, 0xFFE9D5FF, true);
+	}
+
 	private void drawCatalog(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {
 		// Slot tabs, or just a heading while capes are the only slot.
 		Cosmetic.Slot[] slots = Cosmetic.Slot.values();
@@ -175,6 +188,8 @@ public class WardrobeScreen extends Screen {
 			boolean visible = ky + cardH > top && ky < top + areaH;
 			boolean hover = visible && my >= top && my < top + areaH && Ui.inside(mx, my, kx, ky, cardW, cardH);
 			boolean on = Wardrobe.isEquipped(c);
+			boolean mine = com.stellarclient.cosmetics.Stardust.owns(c);
+			int price = com.stellarclient.cosmetics.Stardust.price(c);
 			int rarity = c.rarity.color();
 			Theme.rounded(g, kx, ky, cardW, cardH, 2, on ? Theme.withAlpha(rarity, 0x26) : hover ? 0xF0202034 : 0xE0161624);
 			g.fillGradient(kx, ky, kx + 2, ky + cardH, rarity, Theme.withAlpha(rarity, 0x40));
@@ -188,16 +203,40 @@ public class WardrobeScreen extends Screen {
 			g.text(font, Ui.ellipsize(font, c.displayName, cardW - 70 - (tx - kx - 9)), tx, ky + 6, Theme.TEXT, false);
 			g.text(font, c.rarity.displayName, tx, ky + 17, rarity, false);
 			g.text(font, Ui.ellipsize(font, c.description, cardW - 16 - (tx - kx - 9)), tx, ky + 31, Theme.TEXT_FAINT, false);
-			String action = on ? "Equipped" : hover ? "Equip" : "";
+			String action;
+			int actionBg;
+			if (!mine) {
+				// Not yours yet: its price, then a confirm step so one click can't spend Stardust by accident.
+				boolean afford = com.stellarclient.cosmetics.Stardust.balance() >= price;
+				action = confirming == c ? "Buy for " + price + " ✦?" : "✦ " + price;
+				actionBg = confirming == c ? Theme.PRIMARY : afford ? 0x40A78BFA : 0x40F87171;
+			} else {
+				action = on ? "Equipped" : hover ? "Equip" : price > 0 ? "Owned" : "";
+				actionBg = on ? Theme.withAlpha(rarity, 0x55) : 0x26FFFFFF;
+			}
 			if (!action.isEmpty()) {
 				int aw = font.width(action) + 10;
-				Theme.rounded(g, kx + cardW - aw - 6, ky + 5, aw, 13, 2, on ? Theme.withAlpha(rarity, 0x55) : 0x26FFFFFF);
-				g.centeredText(font, action, kx + cardW - aw / 2 - 6, ky + 8, Theme.TEXT);
+				Theme.rounded(g, kx + cardW - aw - 6, ky + 5, aw, 13, 2, actionBg);
+				g.centeredText(font, action, kx + cardW - aw / 2 - 6, ky + 8, mine || confirming == c ? Theme.TEXT : 0xFFE9D5FF);
 			}
 			if (visible) {
 				int clipTop = Math.max(ky, top);
 				int clipBottom = Math.min(ky + cardH, top + areaH);
-				hits.add(new Hit(kx, clipTop, cardW, clipBottom - clipTop, () -> Wardrobe.toggle(c)));
+				hits.add(new Hit(kx, clipTop, cardW, clipBottom - clipTop, () -> {
+					if (mine) {
+						confirming = null;
+						Wardrobe.toggle(c);
+						com.stellarclient.social.SocialClient.syncCosmetics();
+					} else if (confirming == c) {
+						confirming = null;
+						com.stellarclient.cosmetics.Stardust.buy(c);
+					} else if (com.stellarclient.cosmetics.Stardust.balance() >= price || !com.stellarclient.social.SocialClient.online()) {
+						if (com.stellarclient.social.SocialClient.online()) confirming = c;
+						else com.stellarclient.cosmetics.Stardust.buy(c); // explains why it can't
+					} else {
+						com.stellarclient.cosmetics.Stardust.buy(c); // explains how much more is needed
+					}
+				}));
 			}
 		}
 		g.disableScissor();
@@ -210,7 +249,10 @@ public class WardrobeScreen extends Screen {
 			button(g, mx, my, x + w - bw, footY, bw, 16, takeOff, false, () -> Wardrobe.toggle(Wardrobe.equipped(slot)));
 			noteW = w - bw - 8;
 		}
-		g.text(font, Ui.ellipsize(font, "Others see these once Stellar servers launch.", noteW), x, footY + 4, Theme.TEXT_FAINT, false);
+		String note = com.stellarclient.social.SocialClient.online()
+			? "Earn ✦ by playing: " + com.stellarclient.cosmetics.Stardust.earnedToday() + "/" + com.stellarclient.cosmetics.Stardust.dailyCap() + " today, plus a daily bonus."
+			: "Connect to Stellar Social to earn and spend ✦ Stardust.";
+		g.text(font, Ui.ellipsize(font, note, noteW), x, footY + 4, Theme.TEXT_FAINT, false);
 	}
 
 	private void button(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h, String label, boolean primary, Runnable action) {

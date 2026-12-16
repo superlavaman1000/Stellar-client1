@@ -193,6 +193,9 @@ public class MinimapModule extends HudModule {
 		Long slimeSeed = slimeChunks.get() && !cave && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? SlimeChunks.seed(mc) : null;
 		NativeImage img = texture.getPixels();
 		double th = tn / 2.0;
+		// Marked areas (traps, farms, zones) tint their blocks in the waypoint's colour.
+		List<Waypoints.Waypoint> areas = new ArrayList<>();
+		if (waypoints.get()) for (Waypoints.Waypoint w : Waypoints.nearby(mc)) if (Waypoints.isArea(w)) areas.add(w);
 		boolean round = circle();
 		MapStore.Region region = null;
 		int regionX = Integer.MIN_VALUE, regionZ = Integer.MIN_VALUE;
@@ -223,6 +226,12 @@ public class MinimapModule extends HudModule {
 				if (c == 0) c = UNEXPLORED;
 				if (slimeSeed != null && SlimeChunks.isSlime(slimeSeed, bx >> 4, bz >> 4)) c = slimeTint(c);
 				if (lines && ((bx & 15) == 0 || (bz & 15) == 0)) c = MapScanner.darken(c, 1.25f);
+				for (int k = 0; k < areas.size(); k++) {
+					Waypoints.Waypoint w = areas.get(k);
+					if (!Waypoints.covers(w, bx, bz)) continue;
+					boolean border = bx == w.x || bz == w.z || bx == w.x + Waypoints.width(w) - 1 || bz == w.z + Waypoints.length(w) - 1;
+					c = MapScanner.blend(c, 0xFF000000 | w.color, border ? 0.75f : 0.5f);
+				}
 				img.setPixel(i, j, c);
 			}
 		}
@@ -335,7 +344,7 @@ public class MinimapModule extends HudModule {
 	private void drawWaypoints(GuiGraphicsExtractor g, Minecraft mc, double[] a, double z, double half, int cx, int cy) {
 		double px = mc.player.getX(), pz = mc.player.getZ();
 		for (Waypoints.Waypoint w : Waypoints.nearby(mc)) {
-			double[] s = toScreen(a, w.x + 0.5 - px, w.z + 0.5 - pz, z);
+			double[] s = toScreen(a, Waypoints.centerX(w) - px, Waypoints.centerZ(w) - pz, z);
 			double sx = s[0], sy = s[1];
 			double limit = half - 4;
 			boolean edge = !inside(sx, sy, limit);
