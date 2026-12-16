@@ -50,7 +50,7 @@ public final class ModuleGroups {
 		"keybinds", "death_waypoints", "overlays", "streamer", "focus", "background_fps", "performance_tweaks");
 
 	/** Recently added modules: their cards wear a NEW! badge and the menu's "New" filter lists them. */
-	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators");
+	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators", "bow_charge");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -78,6 +78,7 @@ public final class ModuleGroups {
 		Map.entry("freelook", "perspective 360 snaplook look around"),
 		Map.entry("crosshair", "reticle aim dot"),
 		Map.entry("crosshair_indicators", "hitmarker hit marker kill marker attack indicator cooldown damage direction target hud"),
+		Map.entry("bow_charge", "bow indicator draw arrow power crossbow charge pull overlay"),
 		Map.entry("keystrokes", "wasd keys key display"),
 		Map.entry("cps", "clicks per second click counter"),
 		Map.entry("fps", "frames framerate frame rate"),

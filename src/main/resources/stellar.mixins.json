@@ -19,6 +19,7 @@
 		"GameRendererMixin",
 		"GuiSetScreenMixin",
 		"HudMixin",
+		"ItemInHandLayerMixin",
 		"ItemStackMixin",
 		"KeyboardHandlerMixin",
 		"LightmapMixin",

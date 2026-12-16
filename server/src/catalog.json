@@ -58,30 +58,6 @@
       "festive": false
     },
     {
-      "id": "LIGHTHOUSE",
-      "name": "Lighthouse",
-      "slot": "cape",
-      "rarity": "RARE",
-      "description": "A lighthouse sweeping its beam across a stormy sea.",
-      "festive": false
-    },
-    {
-      "id": "DUNES",
-      "name": "Dunes",
-      "slot": "cape",
-      "rarity": "RARE",
-      "description": "Desert dunes glowing at dusk under a crescent moon.",
-      "festive": false
-    },
-    {
-      "id": "VOLCANO",
-      "name": "Volcano",
-      "slot": "cape",
-      "rarity": "EPIC",
-      "description": "A volcano erupting into a dark red night.",
-      "festive": false
-    },
-    {
       "id": "CAPYBARA",
       "name": "Capybara",
       "slot": "cape",

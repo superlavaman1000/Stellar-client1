@@ -90,7 +90,7 @@ public final class CosmeticTextures {
 
 	/**
 	 * Lays the art out like a cape texture (64 x 32 at K times the size): the art on the outside face at
-	 * (1, 1), a darker mirror of it on the inside face at (12, 1), and the edges in the art's average colour.
+	 * (1, 1), a darker mirror of it on the inside face at (12, 1), and edges that carry on the art's border.
 	 */
 	private static void paintPicture(NativeImage face, NativeImage img) {
 		int fw = face.getWidth(), fh = face.getHeight();
@@ -113,6 +113,24 @@ public final class CosmeticTextures {
 				int p = face.getPixel(x * fw / w, y * fh / h) | 0xFF000000;
 				img.setPixel(K + x, K + y, p);
 				img.setPixel(12 * K + (w - 1 - x), K + y, Theme.mix(p, 0xFF000000, 0.45f));
+			}
+		}
+		// The cloth's thickness: each edge carries on the art's own border, a little darker, so the sides,
+		// hem and shoulders look like the same cloth rather than a flat strip.
+		for (int y = 0; y < h; y++) {
+			int right = Theme.mix(face.getPixel(0, y * fh / h) | 0xFF000000, 0xFF000000, 0.18f);
+			int left = Theme.mix(face.getPixel(fw - 1, y * fh / h) | 0xFF000000, 0xFF000000, 0.18f);
+			for (int i = 0; i < K; i++) {
+				img.setPixel(i, K + y, right); // (0, 1): the side next to the art's left column
+				img.setPixel(11 * K + i, K + y, left); // (11, 1): the side next to its right column
+			}
+		}
+		for (int x = 0; x < w; x++) {
+			int top = Theme.mix(face.getPixel(x * fw / w, 0) | 0xFF000000, 0xFF000000, 0.18f);
+			int hem = Theme.mix(face.getPixel(x * fw / w, fh - 1) | 0xFF000000, 0xFF000000, 0.18f);
+			for (int i = 0; i < K; i++) {
+				img.setPixel(K + x, i, top); // (1, 0): the shoulders
+				img.setPixel(11 * K + x, i, hem); // (11, 0): the hem
 			}
 		}
 	}

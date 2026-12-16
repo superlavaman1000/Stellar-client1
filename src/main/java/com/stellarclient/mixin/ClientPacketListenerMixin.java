@@ -36,6 +36,12 @@ public abstract class ClientPacketListenerMixin {
 		com.stellarclient.hud.ConnectionMonitor.onPong(packet.time());
 	}
 
+	/** Sounds from the server: an axe disabling someone else's shield (PvP Optimizer colours it red). */
+	@Inject(method = "handleSoundEvent", at = @At("TAIL"))
+	private void stellar$onSound(net.minecraft.network.protocol.game.ClientboundSoundPacket packet, CallbackInfo ci) {
+		com.stellarclient.pvp.PvpOptimizerModule.onSound(packet.getX(), packet.getY(), packet.getZ(), packet.getSound());
+	}
+
 	@Inject(method = "handleSetTime", at = @At("TAIL"))
 	private void stellar$onTime(ClientboundSetTimePacket packet, CallbackInfo ci) {
 		TpsTracker.onTime(packet.gameTime());
