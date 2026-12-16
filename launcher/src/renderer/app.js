@@ -841,11 +841,17 @@ function setLaunchTarget(id) {
 function launchPicker(target) {
   const label = target ? target.name : 'Stellar Client';
   const meta = target ? loaderLabel(target) : 'Fabric · 26.3';
+  // Until the first Stellar launch creates its instance, Stellar Client still has to be pickable
+  // (or choosing another instance would be a one-way trip).
+  const stellarRow = state.instances.some((i) => i.stellar)
+    ? ''
+    : `<button class="menu-row" role="menuitemradio" aria-checked="${!target}" data-launch-target="stellar">${tileHtml({ stellar: true })}<span class="grow"><span class="menu-title">Stellar Client</span><span class="menu-sub">Fabric · 26.3</span></span>${target ? '' : ICONS.check}</button>`;
   const menu = state.pickerOpen
     ? `<div class="picker-menu" role="menu">
         <div class="menu-head">Launch</div>
+        ${stellarRow}
         ${state.instances
-          .map((i) => `<button class="menu-row" role="menuitemradio" aria-checked="${target && i.id === target.id}" data-launch-target="${esc(i.id)}">${tileHtml(i)}<span class="grow"><span class="menu-title">${esc(i.name)}</span><span class="menu-sub">${esc(loaderLabel(i))}</span></span>${target && i.id === target.id ? ICONS.check : ''}</button>`)
+          .map((i) => `<button class="menu-row" role="menuitemradio" aria-checked="${!!target && i.id === target.id}" data-launch-target="${esc(i.id)}">${tileHtml(i)}<span class="grow"><span class="menu-title">${esc(i.name)}</span><span class="menu-sub">${esc(loaderLabel(i))}</span></span>${target && i.id === target.id ? ICONS.check : ''}</button>`)
           .join('')}
         <div class="menu-sep"></div>
         <button class="menu-row" role="menuitem" data-action="new"><span class="menu-plus">${ICONS.plus}</span><span class="grow">New instance</span></button>
