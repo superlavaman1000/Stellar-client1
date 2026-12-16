@@ -236,27 +236,30 @@ public final class Hats {
 		for (int x = -11; x <= 10; x++)
 			for (int y = 6; y <= 20; y++) {
 				double d = Voxels.squircle(x - C, (y - 6) * 1.0, 3);
-				if (d >= 9.0 && d <= 10.2) for (int z = 0; z <= 1; z++) band.set(x, y, z, shade(0xFF2A2A33, 0.9f + hash(x, y, z, 1) * 0.12f));
+				if (d >= 9.0 && d <= 10.2) for (int z = 0; z <= 1; z++) band.set(x, y, z, shade(0xFFF2A7C3, 0.9f + hash(x, y, z, 1) * 0.12f));
 			}
 		m.part(band, Anchor.HEAD);
 		for (int side = -1; side <= 1; side += 2) {
 			Voxels ear = new Voxels();
 			// A triangle, thick at the base, with a pink inner face.
-			for (int y = 0; y <= 9; y++) {
-				double half = 4.6 * (1 - y / 10.0);
+			// A rounded triangle, thick at the base: charcoal fur with a soft lighter rim, a pink inner face
+			// and white tufts.
+			for (int y = 0; y <= 12; y++) {
+				double half = 6.0 * Math.pow(1 - y / 13.0, 0.85);
 				for (int x = (int) Math.floor(-half); x <= (int) Math.ceil(half); x++) {
 					if (Math.abs(x) > half) continue;
 					for (int z = -1; z <= 1; z++) {
-						boolean inner = z == 1 && Math.abs(x) < half - 1.4 && y < 8 && y > 0;
-						ear.set(x, y, z, inner ? shade(0xFFF7A1C4, 0.92f + hash(x, y, z, 3) * 0.1f) : shade(0xFF22222B, 0.88f + hash(x, y, z, 2) * 0.2f));
+						boolean inner = z == 1 && Math.abs(x) < half - 1.5 && y < 10 && y > 0;
+						boolean rim = Math.abs(x) > half - 1 || y >= 11;
+						int fur = rim ? 0xFF4A4A5A : 0xFF2C2C38;
+						ear.set(x, y, z, inner ? shade(mix(0xFFF9B4CF, 0xFFE87FA8, y / 10f), 0.94f + hash(x, y, z, 3) * 0.08f) : shade(fur, 0.9f + hash(x, y, z, 2) * 0.18f));
 					}
 				}
 			}
-			// Fluffy tuft inside.
-			ear.set(0, 2, 2, 0xFFFFFFFF);
-			ear.set(-1, 1, 2, 0xFFF0F0F0);
+			// Fluffy tufts inside.
+			for (int[] p : new int[][] {{0, 1}, {0, 2}, {-1, 1}, {1, 1}}) ear.set(p[0], p[1], 2, 0xFFFBF4F8);
 			int s = side;
-			m.part(ear, Anchor.HEAD).at(s * 5.2f, 8.3f, 0.2f).rotate(-8, 0, -s * 14)
+			m.part(ear, Anchor.HEAD).at(s * 5.0f, 8.0f, 0.2f).rotate(-8, 0, -s * 14)
 				.motion((mm, t, move) -> {
 					// An occasional quick twitch.
 					float cycle = (t + (s > 0 ? 0 : 23)) % 70;
@@ -296,7 +299,7 @@ public final class Hats {
 
 	public static Model stellarHeadset() {
 		Voxels v = new Voxels();
-		Voxels.Paint shell = (x, y, z) -> shade(0xFF22232B, 0.9f + hash(x, y, z, 1) * 0.12f);
+		Voxels.Paint shell = (x, y, z) -> shade(0xFF423B70, 0.9f + hash(x, y, z, 1) * 0.12f);
 		// Band over the head.
 		for (int x = -11; x <= 10; x++)
 			for (int y = 6; y <= 20; y++) {
@@ -304,7 +307,7 @@ public final class Hats {
 				if (d >= 9.1 && d <= 10.6) for (int z = -2; z <= 1; z++) v.set(x, y, z, shell.at(x, y, z));
 			}
 		// Padded cushion under the band's top.
-		v.box(-4, 16, -2, 3, 16, 1, 0xFF3A3B46);
+		v.box(-4, 16, -2, 3, 16, 1, 0xFF1C1B2A);
 		// Ear cups with a glowing ring in the Stellar colours.
 		for (int side = -1; side <= 1; side += 2) {
 			double cx = C + side * 10.5;
@@ -322,7 +325,9 @@ public final class Hats {
 							float t = (float) ((Math.atan2(y - 7.5, z - C) / Math.PI + 1) / 2);
 							c = glow(mix(0xFF8B5CF6, 0xFF22D3EE, t));
 						} else if (center) {
-							c = 0xFFDADCE5;
+							c = 0xFFE9E5FF;
+						} else if (dxs < 0.5) {
+							c = shade(0xFF1C1B2A, 0.95f + hash(x, y, z, 4) * 0.1f); // cushion against the head
 						} else {
 							c = shell.at(x, y, z);
 						}
@@ -332,8 +337,9 @@ public final class Hats {
 		}
 		// Microphone boom on the left.
 		v.tube(C + 11.5, 5.5, C + 2, C + 7.5, 1, C + 10, 0.8, 0.8, shell);
-		v.sphere(C + 7, 1, C + 10.5, 1.5, 0xFF33343F);
-		v.set(-1, 1, 11, glow(0xFFF87171));
+		v.sphere(C + 7, 1, C + 10.5, 1.6, 0xFF1C1B2A);
+		// The mic's live light, on the tip facing forward.
+		v.recolor((x, y, z, c) -> z >= 11 && Math.hypot(x - (C + 7), y - 1) < 1.3, (x, y, z) -> glow(0xFFF87171));
 		Model m = new Model();
 		m.part(v, Anchor.HEAD);
 		return m.icon(-40, 10);

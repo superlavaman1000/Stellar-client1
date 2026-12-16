@@ -93,19 +93,31 @@ final class AuraIcons {
 				ring(px, size, "soul_fire_flame", 7, 30, 14, 3.2f, 0xFFFFFFFF, s);
 			}
 			case CHERRY_BLOSSOM -> {
-				glow(px, size, 0xFFFFA8C8, 0.55f);
-				float[][] petals = {{18, 16, 3, 0}, {56, 12, 3, 3}, {76, 36, 4, 6}, {34, 44, 4, 1}, {12, 66, 3, 8}, {62, 66, 4, 4}, {40, 80, 3, 10}};
-				for (float[] p : petals) sprite(px, size, "cherry_" + (int) p[3], p[0] * s, p[1] * s, p[2] * s, 0xFFFFFFFF);
+				glow(px, size, 0xFFFFA8C8, 0.6f);
+				int k = Math.max(1, Math.round(2 * s));
+				// Two blossoms and petals drifting down around them.
+				flower(px, size, 38 * s, 40 * s, 20 * s, 0.3, k);
+				flower(px, size, 68 * s, 66 * s, 13 * s, 1.1, k);
+				float[][] petals = {{70, 20, 0.9f}, {20, 72, 2.2f}, {82, 42, 4.0f}, {44, 82, 5.1f}, {14, 26, 1.6f}};
+				for (float[] p : petals) petal(px, size, p[0] * s, p[1] * s, 6.5f * s, p[2], k);
 			}
 			case ENCHANTED -> {
-				glow(px, size, 0xFFB18CF7, 0.65f);
-				String[] glyphs = {"sga_a", "sga_d", "sga_g", "sga_k", "sga_n", "sga_r", "sga_t", "sga_x"};
-				for (int i = 0; i < glyphs.length; i++) {
-					double a = i / (double) glyphs.length * Math.PI * 2;
-					float r = 22 + (i % 2) * 10;
-					sprite(px, size, glyphs[i], (float) (44 + Math.cos(a) * r) * s, (float) (44 + Math.sin(a) * r * 0.85) * s, 3 * s,
-						i % 2 == 0 ? 0xFFE9DDFF : 0xFFB18CF7);
-				}
+				glow(px, size, 0xFFB18CF7, 0.85f);
+				halo(px, size, 48 * s, 48 * s, 20 * s, 0xFFE9DDFF, 0.6f);
+				// Glyphs streaming in along three spiral arms, shrinking and turning lavender as they near the centre.
+				String[] glyphs = {"sga_a", "sga_d", "sga_g", "sga_k", "sga_n", "sga_r", "sga_t", "sga_x", "sga_e", "sga_m", "sga_p", "sga_v"};
+				int n = 0;
+				for (int arm = 0; arm < 4; arm++)
+					for (int j = 0; j < 4; j++) {
+						float t = j / 3f;
+						double a = arm * Math.PI / 2 + t * 1.7 + 0.3;
+						float r = 33 * (1 - 0.66f * t);
+						float k = Math.max(1, (1.5f - 0.6f * t) * s);
+						float gx = (float) (48 + Math.cos(a) * r) * s - 4 * Math.round(k), gy = (float) (48 + Math.sin(a) * r * 0.9) * s - 4 * Math.round(k);
+						sprite(px, size, glyphs[n++ % glyphs.length], gx, gy, k, Voxels.mix(0xFFFFFFFF, 0xFFB18CF7, t));
+					}
+				int k = Math.max(1, Math.round(2 * s));
+				pattern(px, size, SPARKLE, 48 * s - 3.5f * k, 48 * s - 3.5f * k, k, 0xFFFFFFFF, 0xFFFFFFFF);
 			}
 			case STARDUST_TRAIL -> {
 				glow(px, size, 0xFF8B5CF6, 0.75f);
@@ -159,6 +171,51 @@ final class AuraIcons {
 				if (d >= 1) continue;
 				blend(px, size, x, y, color | 0xFF000000, (float) ((1 - d) * (1 - d)) * strength);
 			}
+	}
+
+	/**
+	 * A five-petal blossom in chunky pixels (k screen pixels each): notched petals that are pale at the tips
+	 * and deeper pink inside, around a golden centre.
+	 */
+	private static void flower(int[] px, int size, float cx, float cy, float r, double rot, int k) {
+		for (int gy = (int) Math.floor((cy - r * 1.1f) / k); gy <= (int) Math.ceil((cy + r * 1.1f) / k); gy++)
+			for (int gx = (int) Math.floor((cx - r * 1.1f) / k); gx <= (int) Math.ceil((cx + r * 1.1f) / k); gx++) {
+				float x = (gx + 0.5f) * k - cx, y = (gy + 0.5f) * k - cy;
+				double d = Math.hypot(x, y) / r;
+				int col = 0;
+				if (d < 0.2) col = d < 0.1 ? 0xFFFFE9A8 : 0xFFF5B83D;
+				else {
+					for (int i = 0; i < 5; i++) {
+						double a = rot + i * Math.PI * 2 / 5;
+						double u = (x * Math.cos(a) + y * Math.sin(a)) / r, v = (-x * Math.sin(a) + y * Math.cos(a)) / r;
+						boolean in = Math.pow((u - 0.55) / 0.47, 2) + Math.pow(v / 0.34, 2) <= 1;
+						boolean notch = Math.hypot(u - 1.03, v) < 0.15;
+						if (in && !notch) {
+							col = Voxels.mix(0xFFE45C92, 0xFFFFDDEA, (float) Math.min(1, Math.max(0, (u - 0.15) / 0.8)));
+							// Darker veins near the centre.
+							if (Math.abs(v) < 0.04 && u < 0.5) col = Voxels.mix(col, 0xFFC93D76, 0.5f);
+							break;
+						}
+					}
+				}
+				if (col != 0) fillCell(px, size, gx, gy, k, col);
+			}
+	}
+
+	/** One falling petal: a notched oval pointing along angle rot. */
+	private static void petal(int[] px, int size, float cx, float cy, float r, double rot, int k) {
+		for (int gy = (int) Math.floor((cy - r) / k); gy <= (int) Math.ceil((cy + r) / k); gy++)
+			for (int gx = (int) Math.floor((cx - r) / k); gx <= (int) Math.ceil((cx + r) / k); gx++) {
+				float x = (gx + 0.5f) * k - cx, y = (gy + 0.5f) * k - cy;
+				double u = (x * Math.cos(rot) + y * Math.sin(rot)) / r, v = (-x * Math.sin(rot) + y * Math.cos(rot)) / r;
+				if (u * u + Math.pow(v / 0.62, 2) > 1 || Math.hypot(u - 1.0, v) < 0.28) continue;
+				fillCell(px, size, gx, gy, k, Voxels.mix(0xFFEC79A6, 0xFFFFD6E6, (float) Math.min(1, Math.max(0, (u + 1) / 2))));
+			}
+	}
+
+	private static void fillCell(int[] px, int size, int gx, int gy, int k, int col) {
+		for (int dy = 0; dy < k; dy++)
+			for (int dx = 0; dx < k; dx++) blend(px, size, gx * k + dx, gy * k + dy, col, 1f);
 	}
 
 	private static void fillCircle(int[] px, int size, float cx, float cy, float r, int color) {

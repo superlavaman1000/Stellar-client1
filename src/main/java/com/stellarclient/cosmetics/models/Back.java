@@ -263,10 +263,15 @@ public final class Back {
 		// From the lower left hip to over the right shoulder.
 		double ax = 9, ay = -26, bx = -13, by = 8;
 		double len = Math.hypot(bx - ax, by - ay);
-		v.sweep(t -> new double[] {ax + (bx - ax) * t, ay + (by - ay) * t, -7 + 0.5 * Math.sin(t * Math.PI)}, t -> t < 0.68 ? 1.6 : 1.35, 160,
+		v.sweep(t -> new double[] {ax + (bx - ax) * t, ay + (by - ay) * t, -7 + 0.5 * Math.sin(t * Math.PI)}, t -> t < 0.68 ? 2.0 : 1.7, 160,
 			(t, x, y, z) -> {
 				if (t < 0.02) return 0xFFC9A13B; // end cap
-				if (t < 0.66) return shade(mix(0xFF16131C, 0xFF2B1530, (float) t), 0.9f + hash(x, y, z, 1) * 0.12f); // lacquered sheath
+				if (t < 0.66) {
+					// Gold bands on a deep red lacquered sheath with a glossy streak.
+					if (Math.abs(t - 0.16) < 0.012 || Math.abs(t - 0.5) < 0.012) return 0xFFD9B44A;
+					int lacquer = mix(0xFF2A0C14, 0xFF6E1426, (float) (0.3 + 0.7 * t));
+					return z <= -8 && hash(x, y, z, 6) > 0.35 ? shade(lacquer, 1.35f) : shade(lacquer, 0.9f + hash(x, y, z, 1) * 0.12f);
+				}
 				if (t < 0.70) return 0xFFD9B44A; // guard
 				// Handle: wrapped diamonds.
 				double k = (t - 0.70) / 0.30 * len * 0.30;
@@ -278,8 +283,11 @@ public final class Back {
 		double gt = 0.68;
 		v.ellipsoid(ax + (bx - ax) * gt, ay + (by - ay) * gt, -7, 3.2, 3.2, 1.0, (x, y, z) -> shade(0xFFD9B44A, 0.9f + hash(x, y, z, 2) * 0.12f));
 		// Sash cord around the sheath.
-		v.tube(ax + (bx - ax) * 0.45 - 1, ay + (by - ay) * 0.45 - 1, -8.5, ax + (bx - ax) * 0.45 + 1.5, ay + (by - ay) * 0.45 + 1.5, -8.5, 0.7, 0.7,
-			(x, y, z) -> 0xFFB3122E);
+		// Silk cord (sageo) tied near the mouth of the sheath, hanging in a loop with a tassel.
+		double cx = ax + (bx - ax) * 0.58, cy = ay + (by - ay) * 0.58;
+		v.sweep(t -> new double[] {cx + 4 * Math.sin(t * Math.PI) - 1, cy - 9 * Math.sin(t * Math.PI * 0.5), -9.6 + t}, t -> 0.75, 40,
+			(t, x, y, z) -> shade(0xFF7C3AED, 0.9f + hash(x, y, z, 7) * 0.15f));
+		v.column(cx - 1, -8.6, (int) Math.round(cy - 9), (int) Math.round(cy - 14), 0.7, 1.4, (x, y, z) -> shade(0xFFFFD45A, 0.85f + hash(x, y, z, 8) * 0.2f));
 		Model m = new Model();
 		m.part(v, Anchor.BODY);
 		return m.icon(160, 6);
