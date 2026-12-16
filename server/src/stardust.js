@@ -4,36 +4,14 @@
 // Everything happens here on the server, so a modified client can't give itself Stardust.
 // Buying Stardust with real money can be added later as another way to call `grant`.
 
-/** Price by rarity. Uncommon capes stay free for everyone. Keep in step with the mod's Rarity. */
+/** Price by rarity. Uncommon cosmetics stay free for everyone. Keep in step with the mod's Stardust.DEFAULT_PRICES. */
 const RARITY_PRICE = { UNCOMMON: 0, RARE: 150, EPIC: 300, LEGENDARY: 500, CELESTIAL: 800 };
 
-/** Every cape's rarity, as in the mod's Cosmetic enum. */
-const CAPE_RARITY = {
-  CAPYBARA: 'RARE',
-  LANTERN_LANE: 'EPIC',
-  KOI: 'EPIC',
-  ABYSS: 'CELESTIAL',
-  FUJI: 'LEGENDARY',
-  NIGHT_SHIFT: 'EPIC',
-  LAVENDER_HAZE: 'RARE',
-  RONIN: 'LEGENDARY',
-  NEVERMORE: 'EPIC',
-  SOLITUDE: 'UNCOMMON',
-  GHOST: 'CELESTIAL',
-  SUMI: 'LEGENDARY',
-  WINDOW_SEAT: 'RARE',
-  POLAR_SKY: 'CELESTIAL',
-  RED_TIDE: 'LEGENDARY',
-  WEST_COAST: 'UNCOMMON',
-  ALPENGLOW: 'RARE',
-  EMBER_MOON: 'EPIC',
-  HOLIDAY_KITTEN: 'LEGENDARY',
-  TORII: 'RARE',
-  GOLDEN_HOUR: 'UNCOMMON',
-};
+/** Every cosmetic's rarity, from catalog.json (written from the mod's Cosmetic enum by tools/catalog/sync.js). */
+const RARITY = Object.fromEntries(require('./catalog.json').items.map((item) => [item.id, item.rarity]));
 
 /** Shop item id -> price in Stardust. */
-const PRICES = Object.fromEntries(Object.entries(CAPE_RARITY).map(([id, r]) => [id, RARITY_PRICE[r]]));
+const PRICES = Object.fromEntries(Object.entries(RARITY).filter(([, r]) => r in RARITY_PRICE).map(([id, r]) => [id, RARITY_PRICE[r]]));
 
 const EARN = {
   /** Stardust per minute with the game open. */

@@ -194,8 +194,8 @@ public class StellarTitleScreen extends Screen {
 		bigButton(g, mx, my, dt, "practice", "Practice Hub", ICON_SWORD, x, y, w, bh, false,
 			() -> PracticeWorld.open(minecraft));
 		y += bh + gap;
-		bigButton(g, mx, my, dt, "cosmetics", "Cosmetics", ICON_SHIRT, x, y, w, bh, false,
-			() -> minecraft.gui.setScreen(new WardrobeScreen(this)));
+		bigButton(g, mx, my, dt, "cosmetics", "Stellar Store", ICON_SHIRT, x, y, w, bh, false,
+			() -> minecraft.gui.setScreen(new ShopScreen(this)));
 		y += bh + gap;
 		bigButton(g, mx, my, dt, "mods", "Stellar Mods", ICON_GRID, x, y, w, bh, true,
 			() -> minecraft.gui.setScreen(new StellarMenuScreen(null)));

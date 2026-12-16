@@ -3,18 +3,26 @@ package com.stellarclient.cosmetics;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
+import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 
-/** Shows the capes you wear in the Wardrobe, and other Stellar players' capes. */
+/** Shows the cosmetics you wear in the Wardrobe (capes, hats, back items, pets, auras), and other Stellar players' too. */
 public class CosmeticsModule extends Module {
-	public final BooleanSetting showOthers = add(new BooleanSetting("show_others", "Show other players' capes", true));
+	public final BooleanSetting showOthers = add(new BooleanSetting("show_others", "Show other players' cosmetics", true));
+	public final BooleanSetting pets = add(new BooleanSetting("pets", "Show pets", true));
+	public final BooleanSetting auras = add(new BooleanSetting("auras", "Show auras", true));
+	public final NumberSetting auraAmount = add(new NumberSetting("aura_amount", "Aura particles", 100, 25, 200, 25, "%"));
+	public final BooleanSetting firstPersonAuras = add(new BooleanSetting("first_person_auras", "Your aura in first person", false));
+	public final BooleanSetting hideHatsUnderHelmets = add(new BooleanSetting("hide_hats_helmet", "Hide hats while wearing a helmet", true));
 
 	public CosmeticsModule() {
-		super("cosmetics", "Cosmetics", "Show your Stellar cape. Open the Wardrobe to choose one.", Category.COSMETICS, true);
+		super("cosmetics", "Cosmetics", "Show your Stellar capes, hats, wings, pets and auras. Open the Wardrobe or the Shop to choose them.",
+			Category.COSMETICS, true);
 	}
 
 	@Override
 	public void tick(Minecraft mc) {
 		RemoteCosmetics.tick(mc);
+		Auras.tick(mc);
 	}
 }

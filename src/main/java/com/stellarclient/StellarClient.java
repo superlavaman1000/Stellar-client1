@@ -48,6 +48,15 @@ public class StellarClient implements ClientModInitializer {
 		Modules.CROSSHAIR.register();
 		CombatTracker.register();
 		Wardrobe.load();
+		com.stellarclient.cosmetics.CosmeticModels.prepare();
+		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
+				@SuppressWarnings("unchecked")
+				net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState, net.minecraft.client.model.player.PlayerModel> parent =
+					(net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState, net.minecraft.client.model.player.PlayerModel>) (Object) avatar;
+				helper.register(new com.stellarclient.cosmetics.CosmeticsLayer(parent));
+			}
+		});
 		com.stellarclient.badges.Badges.load();
 		com.stellarclient.data.ServerRules.load();
 		com.stellarclient.data.Links.load();

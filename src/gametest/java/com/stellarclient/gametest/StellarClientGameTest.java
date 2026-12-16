@@ -316,6 +316,31 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-59-wardrobe-capes");
 			ctx.setScreen(() -> null);
+			// 3D cosmetics: a hat, wings and a pet on your player, plus an aura.
+			ctx.runOnClient(mc -> {
+				com.stellarclient.cosmetics.CosmeticModels.await();
+				Wardrobe.clear();
+				Wardrobe.toggle(Cosmetic.SANTA_HAT);
+				Wardrobe.toggle(Cosmetic.ANGEL_WINGS);
+				Wardrobe.toggle(Cosmetic.MINI_DRAGON);
+				Wardrobe.toggle(Cosmetic.SNOWFALL);
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			});
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("stellar-83-3d-cosmetics-back");
+			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("stellar-84-3d-cosmetics-front");
+			ctx.runOnClient(mc -> {
+				Wardrobe.clear();
+				Wardrobe.toggle(Cosmetic.ROYAL_CROWN);
+				Wardrobe.toggle(Cosmetic.PHOENIX_WINGS);
+				Wardrobe.toggle(Cosmetic.SNOWMAN);
+				Wardrobe.toggle(Cosmetic.SILENT_NIGHT);
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			});
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("stellar-85-3d-cosmetics-back-2");
 			ctx.runOnClient(mc -> {
 				Wardrobe.clear();
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -393,6 +418,40 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-77-wardrobe-shop");
 			ctx.setScreen(() -> null);
+			// The Stellar Store: featured Winter Festival, trying things on, the buy dialog.
+			ctx.runOnClient(mc -> com.stellarclient.cosmetics.CosmeticModels.await());
+			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).featured());
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("stellar-86-store-featured");
+			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(Cosmetic.SANTA_HAT));
+			ctx.waitTicks(8);
+			ctx.takeScreenshot("stellar-87-store-hats");
+			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(Cosmetic.MINI_DRAGON));
+			ctx.waitTicks(8);
+			ctx.takeScreenshot("stellar-88-store-pets");
+			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(Cosmetic.SNOWFALL));
+			ctx.waitTicks(30);
+			ctx.takeScreenshot("stellar-89-store-auras");
+			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(Cosmetic.ANGEL_WINGS));
+			ctx.waitTicks(8);
+			ctx.takeScreenshot("stellar-90-store-back");
+			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(Cosmetic.SYNTHWAVE));
+			ctx.waitTicks(8);
+			ctx.runOnClient(mc -> ((com.stellarclient.gui.ShopScreen) mc.gui.screen()).pressBuy());
+			ctx.waitTicks(3);
+			String storeState = ctx.computeOnClient(mc -> ((com.stellarclient.gui.ShopScreen) mc.gui.screen()).state());
+			if (!storeState.equals("CAPES SYNTHWAVE true")) throw new AssertionError("Store: " + storeState);
+			ctx.takeScreenshot("stellar-91-store-buy");
+			ctx.setScreen(() -> null);
+			// Shop pictures for the launcher.
+			int exported = ctx.computeOnClient(mc -> {
+				try {
+					return com.stellarclient.cosmetics.CosmeticIcons.export(java.nio.file.Path.of("../../shop-export"));
+				} catch (Exception e) {
+					throw new RuntimeException(e);
+				}
+			});
+			if (exported != Cosmetic.values().length) throw new AssertionError("Exported " + exported + " shop pictures");
 
 			// PvP Engine: a preset tunes it, PvP Optimizer and Tweaks together; changing a value by hand makes it Custom.
 			ctx.runOnClient(mc -> Modules.PVP_ENGINE.preset.set("Crystal PvP"));

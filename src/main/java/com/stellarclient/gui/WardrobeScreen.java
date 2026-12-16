@@ -72,7 +72,10 @@ public class WardrobeScreen extends Screen {
 		int cw = pw - 24;
 		button(g, mx, my, cx, py + 9, 40, 14, "‹ Back", false, this::onClose);
 		g.text(font, "Wardrobe", cx + 48, py + 12, Theme.TEXT, true);
-		drawWallet(g, cx + 48 + font.width("Wardrobe") + 10, py + 9);
+		int walletX = cx + 48 + font.width("Wardrobe") + 10;
+		drawWallet(g, walletX, py + 9);
+		int storeX = walletX + font.width(com.stellarclient.cosmetics.Stardust.SYMBOL + " 0,000") + 22;
+		button(g, mx, my, storeX, py + 9, font.width("✦ Store") + 14, 14, "✦ Store", true, () -> minecraft.gui.setScreen(new ShopScreen(this)));
 
 		// Show cosmetics switch, top right.
 		boolean shown = Modules.COSMETICS.enabled;
@@ -199,6 +202,13 @@ public class WardrobeScreen extends Screen {
 			if (c.art != null) {
 				g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, c.artTexture(), kx + 7, ky + 4, 0, 0, 24, 38, 160, 256, 160, 256);
 				tx = kx + 37;
+			} else {
+				net.minecraft.resources.Identifier icon = com.stellarclient.cosmetics.CosmeticIcons.icon(c);
+				if (icon != null) {
+					int s = cardH - 8;
+					g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, icon, kx + 5, ky + 4, 0, 0, s, s, 96, 96, 96, 96);
+				}
+				tx = kx + cardH;
 			}
 			g.text(font, Ui.ellipsize(font, c.displayName, cardW - 70 - (tx - kx - 9)), tx, ky + 6, Theme.TEXT, false);
 			g.text(font, c.rarity.displayName, tx, ky + 17, rarity, false);

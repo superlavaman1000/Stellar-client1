@@ -56,7 +56,7 @@ public class OrbitScreen extends Screen {
 			new Action("⚡", "Performance", () -> open(new BoostScreen(null)), () -> false),
 			new Action("▣", "Toggle HUD", () -> StellarHud.hidden = !StellarHud.hidden, () -> !StellarHud.hidden),
 			new Action("◉", "Streamer", () -> toggle(Modules.STREAMER), () -> Modules.STREAMER.enabled),
-			new Action("✧", "Wardrobe", () -> open(new WardrobeScreen(null)), () -> false),
+			new Action("✦", "Store", () -> open(new com.stellarclient.gui.ShopScreen(null)), () -> false),
 			new Action("⚙", "Settings", () -> open(new StellarMenuScreen(null)), () -> false));
 	}
 

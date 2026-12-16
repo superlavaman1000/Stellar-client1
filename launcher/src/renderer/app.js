@@ -17,6 +17,7 @@ const ICONS = {
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  shop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/><path d="m12 12.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="currentColor" stroke="none"/></svg>',
   friends: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
 };
@@ -161,6 +162,7 @@ const NAV = [
   ['home', 'Home'],
   ['library', 'Library'],
   ['browse', 'Browse'],
+  ['shop', 'Store'],
   ['friends', 'Friends'],
 ];
 
@@ -325,9 +327,9 @@ function badgeIcons(who) {
 // ---------- home ----------
 
 const NEWS = [
+  { tag: 'Store', title: 'The Winter Festival is here', text: '71 cosmetics in the new Stellar Store: 3D hats, wings, pets and auras, plus 16 holiday items.', art: 'shop/pictures/winter_aurora.png', action: 'news-store' },
   { tag: 'Cosmetics', title: '21 new picture capes', text: 'Koi, Fuji, Abyss, Polar Sky, Holiday Kitten and more. Try them on in the Wardrobe in game.', art: 'news-capes.png' },
   { tag: 'Launcher', title: 'Resource packs and shaders', text: 'Browse finds packs and shaders that fit your instance. Iris installs itself.', icon: 'browse', action: 'news-shaders' },
-  { tag: 'Client', title: 'Keybinds, rebuilt', text: 'Every key can be Hold or Toggle, mouse buttons work, and clashes are flagged.', icon: 'settings' },
   { tag: 'Practice', title: 'Combat Hub is built in', text: '31 kits, four arenas and a sparring bot. Press Practice to fight.', icon: 'swords', action: 'news-practice' },
 ];
 
@@ -1156,7 +1158,7 @@ function updateText() {
 function render() {
   renderNav();
   renderGate();
-  const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, friends: viewFriends, settings: viewSettings };
+  const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, shop: viewShop, friends: viewFriends, settings: viewSettings };
   // Social updates and game log lines re-render often; keep whatever is being typed (and where the caret is).
   const kept = {};
   for (const id of ['social-add', 'social-dm', 'social-party', 'browse-query']) {
@@ -1709,6 +1711,9 @@ document.addEventListener('click', (e) => {
     state.browse.type = 'shader';
     state.browse.results = null;
     go('browse');
+  } else if (t.dataset.action === 'news-store') {
+    shop.tab = 'featured';
+    go('shop');
   } else if (t.dataset.action === 'news-practice') {
     const s = state.instances.find((i) => i.stellar);
     if (s) play(s.id, { practice: true });
@@ -1809,7 +1814,7 @@ api.updater.onStatus((u) => {
 api.social.onUpdate((snap) => {
   state.social = snap;
   if (state.socialSelected && !snap.friends.some((f) => f.uuid === state.socialSelected)) state.socialSelected = null;
-  if (state.view === 'friends') render();
+  if (state.view === 'friends' || state.view === 'shop') render();
   else renderNav();
 });
 

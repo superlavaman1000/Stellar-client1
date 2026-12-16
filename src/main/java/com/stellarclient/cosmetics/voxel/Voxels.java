@@ -33,7 +33,12 @@ public final class Voxels {
 		return ((long) (x + 4096) << 42) | ((long) (y + 4096) << 21) | (z + 4096);
 	}
 
+	/** Sets a voxel; a colour of 0 removes it instead (so a paint can leave gaps). */
 	public void set(int x, int y, int z, int argb) {
+		if (argb == 0) {
+			cells.remove(key(x, y, z));
+			return;
+		}
 		cells.put(key(x, y, z), argb);
 		minX = Math.min(minX, x);
 		minY = Math.min(minY, y);
@@ -256,6 +261,63 @@ public final class Voxels {
 			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
 			set(-1 - x, y, z, e.getValue());
 		}
+		return this;
+	}
+
+
+	/** A point on a curve, for sweep: t goes 0 to 1. */
+	@FunctionalInterface
+	public interface Curve {
+		double[] at(double t);
+	}
+
+	/** Radius along a sweep. */
+	@FunctionalInterface
+	public interface Radius {
+		double at(double t);
+	}
+
+	/** Paint along a sweep: t along the curve plus the voxel. */
+	@FunctionalInterface
+	public interface SweepPaint {
+		int at(double t, int x, int y, int z);
+	}
+
+	/**
+	 * A smooth tapered tube along a curve (a bent Santa hat, a horn, a tail): spheres of radius r(t) placed
+	 * densely along curve(t). Later voxels keep the colour of the earliest sphere that reached them.
+	 */
+	public Voxels sweep(Curve curve, Radius radius, int steps, SweepPaint paint) {
+		java.util.Set<Long> done = new java.util.HashSet<>();
+		for (int i = 0; i <= steps; i++) {
+			double t = i / (double) steps;
+			double[] c = curve.at(t);
+			double r = radius.at(t);
+			for (int x = (int) Math.floor(c[0] - r); x <= (int) Math.ceil(c[0] + r); x++)
+				for (int y = (int) Math.floor(c[1] - r); y <= (int) Math.ceil(c[1] + r); y++)
+					for (int z = (int) Math.floor(c[2] - r); z <= (int) Math.ceil(c[2] + r); z++) {
+						double dx = x - c[0], dy = y - c[1], dz = z - c[2];
+						if (dx * dx + dy * dy + dz * dz > r * r) continue;
+						if (!done.add(key(x, y, z))) continue;
+						set(x, y, z, paint.at(t, x, y, z));
+					}
+		}
+		return this;
+	}
+
+	/** Distance in the rounded-square (superellipse) sense: p = 2 is a circle, higher is squarer. */
+	public static double squircle(double dx, double dz, double p) {
+		return Math.pow(Math.pow(Math.abs(dx), p) + Math.pow(Math.abs(dz), p), 1 / p);
+	}
+
+	/** A ring with rounded-square edges around the y axis, to fit snugly round the blocky head. */
+	public Voxels squareRing(double cx, double cz, int y0, int y1, double rIn, double rOut, double p, Paint paint) {
+		for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++)
+			for (int x = (int) Math.floor(cx - rOut); x <= (int) Math.ceil(cx + rOut); x++)
+				for (int z = (int) Math.floor(cz - rOut); z <= (int) Math.ceil(cz + rOut); z++) {
+					double d = squircle(x - cx, z - cz, p);
+					if (d <= rOut && d >= rIn) set(x, y, z, paint.at(x, y, z));
+				}
 		return this;
 	}
 

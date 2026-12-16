@@ -306,6 +306,7 @@ public class StellarMenuScreen extends Screen {
 		tabs.add(new Tab("hud", "Edit HUD", ICON_LAYOUT, () -> minecraft.gui.setScreen(new HudEditorScreen(this, null)), 0));
 		tabs.add(new Tab("friends", "Friends", ICON_CHAT, () -> minecraft.gui.setScreen(new SocialScreen(this)),
 			SocialClient.incoming.size() + SocialClient.partyInvites.size()));
+		tabs.add(new Tab("store", "Store", ICON_SHIRT, () -> minecraft.gui.setScreen(new ShopScreen(this)), 0));
 		tabs.add(new Tab("wardrobe", "Wardrobe", ICON_SHIRT, () -> minecraft.gui.setScreen(new WardrobeScreen(this)), 0));
 		tabs.add(new Tab("profiles", "Profiles", ICON_PERSON, () -> minecraft.gui.setScreen(new ProfilesScreen(this)), 0));
 		tabs.add(new Tab("keybinds", "Keybinds", ICON_KEYS, () -> minecraft.gui.setScreen(new com.stellarclient.movement.KeybindsScreen(this)), 0));

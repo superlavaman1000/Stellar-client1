@@ -37,6 +37,8 @@ const empty = () => ({
   dms: {},
   partyChat: [],
   reply: null,
+  /** Stardust balance, owned cosmetics and today's earnings, pushed by the server (null until then). */
+  wallet: null,
 });
 let snap = empty();
 
@@ -211,6 +213,16 @@ async function handle(msg, socket, who) {
       break;
     case 'notify':
       onNotify(msg);
+      break;
+    case 'wallet':
+      snap.wallet = {
+        stardust: msg.stardust,
+        owned: msg.owned || [],
+        earnedToday: msg.earnedToday,
+        dailyCap: msg.dailyCap,
+        perMinute: msg.perMinute,
+        streak: msg.streak,
+      };
       break;
     case 'ok':
     case 'error':

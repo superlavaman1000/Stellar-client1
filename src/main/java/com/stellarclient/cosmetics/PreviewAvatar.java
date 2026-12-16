@@ -18,12 +18,30 @@ import org.joml.Vector3f;
  */
 public final class PreviewAvatar {
 	/** Entity id no real entity uses. */
-	private static final int ID = Integer.MIN_VALUE + 4242;
+	public static final int ID = Integer.MIN_VALUE + 4242;
+	/** Cosmetics being tried on in the shop, shown instead of what you wear. */
+	private static final java.util.Map<Cosmetic.Slot, Cosmetic> TRY_ON = new java.util.EnumMap<>(Cosmetic.Slot.class);
 	private static Supplier<PlayerSkin> skin;
 	/** Whether we've already asked Mojang again for a profile that came without its skin. */
 	private static boolean refetched;
 
 	private PreviewAvatar() {
+	}
+
+	/** Shows c on the preview instead of what you wear in its slot (null clears every try-on). */
+	public static void tryOn(Cosmetic c) {
+		if (c == null) TRY_ON.clear();
+		else TRY_ON.put(c.slot, c);
+	}
+
+	public static void clearTryOn(Cosmetic.Slot slot) {
+		TRY_ON.remove(slot);
+	}
+
+	/** What the preview wears in a slot: a try-on, else your wardrobe. */
+	public static Cosmetic wearing(Cosmetic.Slot slot) {
+		Cosmetic c = TRY_ON.get(slot);
+		return c != null ? c : Wardrobe.equipped(slot);
 	}
 
 	/** Your skin, downloaded once and cached by Minecraft. Falls back to the default skin while it loads. */
@@ -75,7 +93,7 @@ public final class PreviewAvatar {
 		state.skin = base;
 		state.showCape = base.cape() != null;
 		if (Modules.COSMETICS.enabled) {
-			Cosmetic cape = Wardrobe.equipped(Cosmetic.Slot.CAPE);
+			Cosmetic cape = wearing(Cosmetic.Slot.CAPE);
 			Identifier id = cape == null ? null : CosmeticTextures.cape(cape);
 			if (id != null) {
 				state.skin = new PlayerSkin(base.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), base.model(), base.secure());

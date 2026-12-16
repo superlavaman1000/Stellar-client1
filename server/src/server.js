@@ -34,32 +34,13 @@ function cleanText(value, max) {
   return String(value || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
 }
 
-/** Cosmetic ids clients may wear; anything else is dropped. Exclusive ones need an entitlement. */
-const COSMETICS = {
-  cape: [
-    'CAPYBARA',
-    'LANTERN_LANE',
-    'KOI',
-    'ABYSS',
-    'FUJI',
-    'NIGHT_SHIFT',
-    'LAVENDER_HAZE',
-    'RONIN',
-    'NEVERMORE',
-    'SOLITUDE',
-    'GHOST',
-    'SUMI',
-    'WINDOW_SEAT',
-    'POLAR_SKY',
-    'RED_TIDE',
-    'WEST_COAST',
-    'ALPENGLOW',
-    'EMBER_MOON',
-    'HOLIDAY_KITTEN',
-    'TORII',
-    'GOLDEN_HOUR',
-  ],
-};
+/**
+ * Cosmetic ids clients may wear, by slot; anything else is dropped. Exclusive ones need an entitlement.
+ * From catalog.json, which tools/catalog/sync.js writes from the mod's Cosmetic enum.
+ */
+const CATALOG = require('./catalog.json').items;
+const COSMETICS = {};
+for (const item of CATALOG) (COSMETICS[item.slot] = COSMETICS[item.slot] || []).push(item.id);
 const EXCLUSIVE = new Set();
 
 function createServer(options = {}) {

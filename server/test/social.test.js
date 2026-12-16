@@ -357,6 +357,10 @@ test('Stardust: daily bonus, playtime, buying and owned capes', async () => {
     assert.match((await a.wait((m) => m.t === 'ok')).message, /Bought/);
     a.send({ t: 'shop_buy', id: 'CAPYBARA' });
     assert.match((await a.wait((m) => m.t === 'error')).message, /already own/);
+    // Every slot works: a free hat shows, a pet that isn't owned yet doesn't.
+    a.send({ t: 'cosmetics_set', equipped: { cape: 'CAPYBARA', hat: 'CAT_EARS', pet: 'SNOWMAN', aura: 'MELODY' } });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(server.store.get(A.uuid).cosmetics, { cape: 'CAPYBARA', hat: 'CAT_EARS', aura: 'MELODY' });
     // A second sign-in the same day gets no second bonus.
     a.ws.close();
     const again = await connect(port, A);
