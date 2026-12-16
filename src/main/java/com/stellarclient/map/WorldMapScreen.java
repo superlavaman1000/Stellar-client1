@@ -767,11 +767,6 @@ public class WorldMapScreen extends UiScreen {
 		super.removed();
 	}
 
-	/** For tests: the map's center and zoom. */
-	public String describe() {
-		return String.format(Locale.ROOT, "%.1f %.1f %.3f", centerX, centerZ, scale);
-	}
-
 	/** For tests: open the waypoint editor for a new waypoint at a spot. */
 	public void testAddWaypoint(int x, int y, int z) {
 		openEditor(null, x, y, z, dimension);

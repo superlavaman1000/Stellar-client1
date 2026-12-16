@@ -8,8 +8,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import org.joml.Matrix3x2f;
 
 /**
  * Every shape Stellar's UI draws: anti-aliased rounded rectangles, outlines, soft shadows and glows,
@@ -198,7 +200,10 @@ public final class Paint {
 			submit(g, ShapeState.of(g, UiPipelines.TEXTURED, TextureSetup.singleTexture(view, sampler), x, y, x + w, y + h, r, 0, 0,
 				tint, tint, tint, tint, u0, v0, u1, v1));
 		} else {
-			g.blit(view, sampler, Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), u0, u1, v0, v1);
+			// Vanilla's public blit has no tint, so submit the tinted blit it uses inside (keeps fades working).
+			g.guiRenderState.addGuiElement(new BlitRenderState(RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(view, sampler),
+				new Matrix3x2f(g.pose()), Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), u0, u1, v0, v1, tint,
+				g.scissorStack.peek()));
 		}
 	}
 

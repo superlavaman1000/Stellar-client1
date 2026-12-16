@@ -133,6 +133,14 @@ public class PvpEngineModule extends Module {
 		applied = null;
 	}
 
+	/**
+	 * Settings were loaded from a file or profile: take the loaded preset as already applied, so the next tick
+	 * doesn't mistake it for a menu change and switch modules on.
+	 */
+	public void resync() {
+		applied = null;
+	}
+
 	// ---------- hooks ----------
 
 	/** True when this particle should be skipped to keep the screen clear. */

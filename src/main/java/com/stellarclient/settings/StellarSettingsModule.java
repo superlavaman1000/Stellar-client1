@@ -14,7 +14,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 public class StellarSettingsModule extends Module {
 	public final ModeSetting theme = add(new ModeSetting("theme", "Theme", "Nebula", StellarTheme.names()));
 	public final BooleanSetting themeHud = add(new BooleanSetting("theme_hud", "Use theme colors on the HUD", true));
-	public final BooleanSetting starfield = add(new BooleanSetting("starfield", "Starfield behind menus", true));
 	public final BooleanSetting animations = add(new BooleanSetting("animations", "Menu animations", true));
 	public final BooleanSetting uiSounds = add(new BooleanSetting("ui_sounds", "Stellar interface sounds", true));
 	public final BooleanSetting clickEffects = add(new BooleanSetting("click_effects", "Click effects (sparks and rings)", true));

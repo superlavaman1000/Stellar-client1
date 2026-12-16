@@ -425,17 +425,6 @@ public class StellarTitleScreen extends UiScreen {
 		introPlayed = false;
 	}
 
-	/** For the game test: whether a part is shown (cards and the player drop out on small windows). */
-	public boolean shows(String part) {
-		return switch (part) {
-			case "avatar" -> avatar.visible;
-			case "news" -> newsCard.visible;
-			case "server" -> serverCard.visible;
-			case "boost" -> boostCard.visible;
-			default -> false;
-		};
-	}
-
 	@Override
 	public boolean shouldCloseOnEsc() {
 		return false;
