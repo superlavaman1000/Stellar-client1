@@ -483,7 +483,10 @@ public class WardrobeScreen extends UiScreen {
 			float ry = nameY + TextRole.LABEL.lineHeight() + TextRole.CAPTION.lineHeight() / 2f;
 			int rc = item.rarity.color();
 			Paint.circle(c.g, x + 7, ry, 1.6f, rc);
-			Text.drawEllipsized(c.g, TextRole.CAPTION, on ? item.rarity.displayName + "  ·  Equipped" : item.rarity.displayName, x + 11, ry, w - 16,
+			// "· Equipped" only when it fits whole; the green outline and check already say it on narrow tiles.
+			String rarityText = item.rarity.displayName;
+			if (on && Text.width(TextRole.CAPTION, rarityText + "  ·  Equipped") <= w - 16) rarityText += "  ·  Equipped";
+			Text.drawEllipsized(c.g, TextRole.CAPTION, rarityText, x + 11, ry, w - 16,
 				on ? Tokens.ENABLED_TEXT : Theme.mix(rc, Tokens.TEXT_LABEL, 0.35f));
 			if (showFocusRing()) Paint.outline(c.g, x - 1.5f, ty - 1.5f, w + 3, h + 3, r + 1.5f, 1, Tokens.accent());
 			if (scaled) c.g.pose().popMatrix();

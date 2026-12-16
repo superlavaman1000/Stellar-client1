@@ -289,7 +289,7 @@ public class KeybindsScreen extends UiScreen {
 	}
 
 	private void confirmReset() {
-		Modal.confirm(root, "Reset all keybinds?", "Every Minecraft, Stellar and module key goes back to its default. You can't undo this.",
+		Modal.confirmDanger(root, "Reset all keybinds?", "Every Minecraft, Stellar and module key goes back to its default. You can't undo this.",
 			"Reset all", this::resetAllKeys);
 	}
 

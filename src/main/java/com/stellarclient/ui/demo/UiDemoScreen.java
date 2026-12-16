@@ -235,7 +235,7 @@ public final class UiDemoScreen extends UiScreen {
 	public void showModal() {
 		Modal m = new Modal("Delete profile?", "This removes the profile and its HUD layout. You can't undo this.");
 		m.button(Button.secondary("Cancel", m::close).back());
-		m.button(Button.primary("Delete", m::close));
+		m.button(Button.destructive("Delete", m::close));
 		root.open(m);
 	}
 

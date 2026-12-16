@@ -272,7 +272,7 @@ public class WorkshopScreen extends UiScreen {
 			heart = add(new IconButton(Icons.HEART, () -> Workshop.like(this.item)).style(IconButton.Style.GHOST)
 				.toggleIcon(Icons.HEART, Tokens.DANGER, () -> this.item.liked()).tooltip("Like"));
 			install = add(Button.secondary("Install", () -> Workshop.install(this.item)));
-			remove = add(Button.danger("Delete", () -> Modal.confirm(root, "Delete " + this.item.name() + "?",
+			remove = add(Button.danger("Delete", () -> Modal.confirmDanger(root, "Delete " + this.item.name() + "?",
 				"It's removed from the Workshop for everyone. You can't undo this.", "Delete", () -> Workshop.delete(this.item))));
 			install.tooltip("Apply it to your settings");
 		}

@@ -435,7 +435,9 @@ public class StellarTitleScreen extends UiScreen {
 		iconTile(c, x + 8, y + (card.h - 20) / 2f, "rocket-launch", Tokens.SUCCESS);
 		float tx = x + 34;
 		float maxW = undoBoost.x - 6 - tx;
-		Text.drawEllipsized(c.g, TextRole.STRONG, "Tuned for your PC", tx, y + 13, maxW, Tokens.TEXT);
+		// The short title on narrow cards (big GUI scales), so it never ends in "...".
+		String title = Text.width(TextRole.STRONG, "Tuned for your PC") <= maxW ? "Tuned for your PC" : "Auto-tuned";
+		Text.drawEllipsized(c.g, TextRole.STRONG, title, tx, y + 13, maxW, Tokens.TEXT);
 		String preset = StellarBoost.autoTuned == null ? "" : StellarBoost.autoTuned.displayName;
 		Text.drawEllipsized(c.g, TextRole.CAPTION, preset, tx, y + 24, maxW, Tokens.SUCCESS);
 	}
@@ -471,6 +473,8 @@ public class StellarTitleScreen extends UiScreen {
 		Text.drawEllipsized(c.g, TextRole.SMALL, NEWS[index][1], x, y + 40, innerW, Tokens.TEXT_MUTED);
 		Paint.popAlpha();
 		float dotsY = card.bottom() - 5 - Tokens.H_SMALL / 2f;
+		// The page dots only when they clear the "See what's new" link (narrow cards at big GUI scales).
+		if (x + (NEWS.length - 1) * 8 + 10 > seeNews.x - 6) return;
 		for (int i = 0; i < NEWS.length; i++) {
 			boolean on = i == index;
 			Paint.pill(c.g, x + i * 8, dotsY - 1.5f, on ? 10 : 3, 3, on ? Tokens.accent() : 0x40FFFFFF);

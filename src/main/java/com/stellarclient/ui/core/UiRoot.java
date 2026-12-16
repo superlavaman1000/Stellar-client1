@@ -35,6 +35,9 @@ public final class UiRoot {
 	boolean keyboardNav;
 	private int width;
 	private int height;
+	/** Set by {@link UiScreen}: the tooltip waits for {@link #renderDeferredTooltip} (above in-game toasts). */
+	boolean deferTooltip;
+	private boolean tooltipPending;
 
 	public UiRoot() {
 		tree.root = this;
@@ -71,6 +74,7 @@ public final class UiRoot {
 		ctx.begin(g, mx, my, dt, time, width, height);
 		updateHover(mx, my);
 		tree.render(ctx);
+		boolean toastsDrawn = false;
 		for (int i = 0; i < overlays.size(); i++) {
 			Overlay o = overlays.get(i);
 			if (o.finished()) {
@@ -78,23 +82,43 @@ public final class UiRoot {
 				o.root = null;
 				continue;
 			}
+			// Toasts go under a modal dialog (its scrim dims them), so they never cover its buttons.
+			if (o.modal && !toastsDrawn) toastsDrawn = renderToasts(g);
 			g.nextStratum();
 			o.render(ctx);
 		}
+		if (!toastsDrawn) renderToasts(g);
+		String tip = hot == null ? null : hot.tooltip();
+		if (tip != null && captured == null && System.currentTimeMillis() - hotSince > Tokens.TOOLTIP_DELAY_MS) {
+			tooltip.show(tip, mx, my, width, height);
+			tooltipPending = true;
+			if (!deferTooltip) renderDeferredTooltip(g);
+		} else {
+			tooltip.hide();
+			tooltipPending = false;
+		}
+		if (hot != null && hot.enabled) ctx.cursor(hot.cursor());
+	}
+
+	private boolean renderToasts(GuiGraphicsExtractor g) {
 		if (!toasts.isEmpty()) {
 			g.nextStratum();
 			toasts.layoutIn(width, height);
 			toasts.render(ctx);
 		}
-		String tip = hot == null ? null : hot.tooltip();
-		if (tip != null && captured == null && System.currentTimeMillis() - hotSince > Tokens.TOOLTIP_DELAY_MS) {
-			g.nextStratum();
-			tooltip.show(tip, mx, my, width, height);
-			tooltip.render(ctx);
-		} else {
-			tooltip.hide();
-		}
-		if (hot != null && hot.enabled) ctx.cursor(hot.cursor());
+		return true;
+	}
+
+	/**
+	 * Draws this frame's tooltip in its own stratum. {@link #render} does it itself unless {@link UiScreen}
+	 * deferred it, so the tooltip lands above Stellar's in-game toasts too.
+	 */
+	public void renderDeferredTooltip(GuiGraphicsExtractor g) {
+		if (!tooltipPending) return;
+		tooltipPending = false;
+		Paint.resetAlpha();
+		g.nextStratum();
+		tooltip.render(ctx);
 	}
 
 	private void updateHover(float mx, float my) {
@@ -142,6 +166,12 @@ public final class UiRoot {
 
 	public boolean hasOverlay() {
 		for (Overlay o : overlays) if (!o.closing()) return true;
+		return false;
+	}
+
+	/** True while a modal dialog is open (in-game toasts wait until it closes). */
+	public boolean hasModal() {
+		for (Overlay o : overlays) if (o.modal && !o.closing()) return true;
 		return false;
 	}
 

@@ -84,7 +84,7 @@ public class SocialScreen extends UiScreen {
 		String here = Profiles.currentKey(minecraft);
 		if (here != null) SocialClient.send("party_warp", "server", here);
 	}).icon("arrow-up-right"));
-	private final Button leave = root.tree.add(Button.danger("Leave party", () -> Modal.confirm(root, "Leave the party?",
+	private final Button leave = root.tree.add(Button.danger("Leave party", () -> Modal.confirmDanger(root, "Leave the party?",
 		"You can rejoin if someone invites you again.", "Leave", () -> SocialClient.send("party_leave"))));
 
 	// Right pane.
@@ -211,7 +211,7 @@ public class SocialScreen extends UiScreen {
 	private void confirmRemove() {
 		SocialClient.Friend f = current();
 		if (f == null) return;
-		Modal.confirm(root, "Remove " + f.name() + "?", "You'll stop seeing each other online. You can add them again later.", "Remove", () -> {
+		Modal.confirmDanger(root, "Remove " + f.name() + "?", "You'll stop seeing each other online. You can add them again later.", "Remove", () -> {
 			SocialClient.send("friend_remove", "uuid", f.uuid());
 			selected = null;
 			signature = "";
@@ -221,7 +221,7 @@ public class SocialScreen extends UiScreen {
 	private void confirmBlock() {
 		SocialClient.Friend f = current();
 		if (f == null) return;
-		Modal.confirm(root, "Block " + f.name() + "?", "They're removed from your friends and can't message you or send requests.", "Block", () -> {
+		Modal.confirmDanger(root, "Block " + f.name() + "?", "They're removed from your friends and can't message you or send requests.", "Block", () -> {
 			SocialClient.send("block", "uuid", f.uuid());
 			selected = null;
 			signature = "";

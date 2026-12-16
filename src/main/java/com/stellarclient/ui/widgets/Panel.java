@@ -23,6 +23,11 @@ public class Panel extends Node {
 	public Style style;
 	public float radius = Tokens.R_PANEL;
 	public boolean shadow = true;
+	/**
+	 * Fully opaque fill in a world: for panels over content the screen draws itself (a map, a preview),
+	 * which the menu blur doesn't soften, so it would show through the usual ~92% panel.
+	 */
+	public boolean opaque;
 
 	public Panel(Style style) {
 		this.style = style;
@@ -33,12 +38,12 @@ public class Panel extends Node {
 		switch (style) {
 			case PANEL -> {
 				if (shadow) Paint.shadow(c.g, x, y, w, h, radius, 14, 4, Tokens.SHADOW);
-				Paint.rect(c.g, x, y, w, h, radius, Tokens.PANEL);
+				Paint.rect(c.g, x, y, w, h, radius, fill());
 			}
 			case GLASS -> {
 				if (shadow) Paint.shadow(c.g, x, y, w, h, radius, 14, 4, Tokens.SHADOW);
 				if (Minecraft.getInstance().level != null) {
-					Paint.rect(c.g, x, y, w, h, radius, Tokens.PANEL);
+					Paint.rect(c.g, x, y, w, h, radius, fill());
 					Paint.outline(c.g, x, y, w, h, radius, 1, Tokens.HAIRLINE);
 				} else {
 					Backdrop.shared().glass(c.g, x, y, w, h, radius);
@@ -51,5 +56,9 @@ public class Panel extends Node {
 			default -> {
 			}
 		}
+	}
+
+	private int fill() {
+		return opaque ? Tokens.PANEL | 0xFF000000 : Tokens.PANEL;
 	}
 }

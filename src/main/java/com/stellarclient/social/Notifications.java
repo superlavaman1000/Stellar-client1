@@ -6,6 +6,7 @@ import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Modules;
 import com.stellarclient.ui.Icons;
 import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.core.UiScreen;
 import com.stellarclient.ui.anim.Ease;
 import com.stellarclient.ui.render.Paint;
 import com.stellarclient.ui.text.Text;
@@ -13,10 +14,10 @@ import com.stellarclient.ui.text.TextRole;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -80,14 +81,29 @@ public final class Notifications {
 
 	public static void register() {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "notifications"), (g, delta) -> {
-			// With a screen open the toasts are drawn after it instead, so its blur never covers them.
+			// With a screen open the toasts are drawn over it instead (renderOverScreen), so its blur never covers them.
 			if (Minecraft.getInstance().gui.screen() == null) render(g, -1, -1);
 		});
-		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> ScreenEvents.afterExtract(screen).register((s, g, mx, my, pt) -> {
-			if (TOASTS.isEmpty()) return;
-			g.nextStratum();
-			render(g, mx, my);
-		}));
+	}
+
+	/**
+	 * Draws the toasts over an open screen, below its tooltips ({@code ScreenBackdropMixin}). While a toolkit
+	 * screen shows a modal dialog they wait (hidden, countdown paused) so they never cover its buttons.
+	 */
+	public static void renderOverScreen(Screen screen, GuiGraphicsExtractor g, int mx, int my) {
+		if (TOASTS.isEmpty()) return;
+		if (screen instanceof UiScreen ui && ui.modalOpen()) {
+			long nowNs = System.nanoTime();
+			long dt = Math.round(Math.min(100f, (nowNs - lastFrame) / 1_000_000f));
+			lastFrame = nowNs;
+			for (Toast t : TOASTS) {
+				t.at += dt;
+				if (t.leaving()) t.leavingAt += dt;
+			}
+			return;
+		}
+		g.nextStratum();
+		render(g, mx, my);
 	}
 
 	/** Set while a Stellar Social event is being shown, so Do Not Disturb can silence its toasts. */
@@ -353,7 +369,7 @@ public final class Notifications {
 	private static void drawToast(GuiGraphicsExtractor g, Toast t, float x, float y, int w, int h, long now, boolean hovered, String count) {
 		float r = Tokens.R_PANEL;
 		Paint.shadow(g, x, y, w, h, r, 8, 3, Tokens.SHADOW);
-		Paint.rect(g, x, y, w, h, r, hovered ? 0xF819191F : 0xF5111418);
+		Paint.rect(g, x, y, w, h, r, hovered ? 0xFF19191F : 0xFF111418);
 		Paint.outline(g, x, y, w, h, r, 1, hovered ? Theme.withAlpha(t.color, 0x50) : Tokens.HAIRLINE);
 		Paint.rect(g, x + 1, y + 4, 2, h - 8, 1, t.color);
 
