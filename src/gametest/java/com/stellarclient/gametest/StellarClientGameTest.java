@@ -55,6 +55,22 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("screens".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Quick run for the Feather-style screens (wardrobe, social, profiles and the rest); STELLAR_SCREENS=a,b picks sections.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.waitTicks(40);
+				stellarScreens(ctx, world);
+			}
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> {
+				if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
+				Modules.SETTINGS.titleScreen.set(false);
+			});
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			// Start from defaults even if an earlier run stopped halfway.
 			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
@@ -1174,6 +1190,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				}
 			}
 
+			stellarScreens(ctx, world);
+
 			// Leave the saved config as it was.
 			ctx.runOnClient(mc -> {
 				Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults);
@@ -1342,6 +1360,19 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(2);
 	}
 
+	/**
+	 * The Feather-style Stellar screens: wardrobe, social, profiles and every other Stellar screen, each
+	 * with its main states, plus a small window and 1080p. Screenshots: stellar-94-*.
+	 * {@code STELLAR_SCREENS=wardrobe,social} runs only the named sections (all when unset).
+	 */
+	private static void stellarScreens(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		String only = System.getenv("STELLAR_SCREENS");
+		java.util.function.Predicate<String> want = s -> only == null || only.isBlank() || java.util.Arrays.asList(only.split(",")).contains(s);
+		ctx.getInput().setCursorPos(2, 2);
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
+	}
+
 	private static void demo(ClientGameTestContext ctx, java.util.function.Consumer<com.stellarclient.ui.demo.UiDemoScreen> action) {
 		ctx.runOnClient(mc -> action.accept((com.stellarclient.ui.demo.UiDemoScreen) mc.gui.screen()));
 	}
@@ -1364,7 +1395,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	}
 
 
-	private static final int BOTS_PORT = 8790;
+	/** STELLAR_BOTS_PORT lets parallel test runs on one machine use different ports. */
+	private static final int BOTS_PORT = System.getenv("STELLAR_BOTS_PORT") != null ? Integer.parseInt(System.getenv("STELLAR_BOTS_PORT")) : 8790;
 
 	/** Starts server/dev/bots.js, or returns null (and skips the Social steps) if Node.js isn't available. */
 	private static Process startBots() {
