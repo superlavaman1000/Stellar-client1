@@ -118,7 +118,7 @@ h2 { font-size: 16px; font-weight: 600; }
   -webkit-app-region: drag;
   user-select: none;
 }
-.titlebar button, .titlebar #update, .titlebar .titlebar-account { -webkit-app-region: no-drag; }
+.titlebar button, .titlebar a, .titlebar #update, .titlebar .titlebar-account { -webkit-app-region: no-drag; }
 .titlebar-logo { width: 24px; height: 24px; }
 .titlebar-wordmark { height: 15px; width: auto; opacity: 0.95; }
 .hdr-btn {
@@ -134,6 +134,7 @@ h2 { font-size: 16px; font-weight: 600; }
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
+.hdr-btn[hidden] { display: none; }
 .hdr-btn svg { width: 18px; height: 18px; }
 .hdr-btn:hover, .hdr-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.06); color: #fff; }
 .bell-wrap { position: relative; }
