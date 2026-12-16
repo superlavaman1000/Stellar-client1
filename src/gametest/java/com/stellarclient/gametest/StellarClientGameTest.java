@@ -475,6 +475,19 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-60-badges");
 			ctx.setScreen(() -> null);
+			// The badge in the tab list (by profile, and by name for servers with made-up tab entries).
+			String tabCheck = ctx.computeOnClient(mc -> {
+				net.minecraft.client.multiplayer.PlayerInfo info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+				String real = mc.gui.hud.getTabList().getNameForDisplay(info).getString();
+				String fake = com.stellarclient.badges.Badges.decorateByText(net.minecraft.network.chat.Component.literal("[VIP] " + mc.getUser().getName() + " 12")).getString();
+				return real.charAt(0) + "|" + fake.charAt(0);
+			});
+			if (!tabCheck.equals("|")) throw new AssertionError("Tab badges: " + tabCheck);
+			// Your own nametag with its badge in third person.
+			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-79-own-nametag");
+			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 
 			// Server rules: a server that forbids Freelook switches it off while you're there, then gives it back.
 			String rulesCheck = ctx.computeOnClient(mc -> {
@@ -612,6 +625,39 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> null);
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-75-minimap-area");
+			// The trap area tinted on the ground in the world: look at it.
+			ctx.runOnClient(mc -> {
+				var trap = com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Trap")).findFirst().orElseThrow();
+				double dx = com.stellarclient.waypoints.Waypoints.centerX(trap) - mc.player.getX(), dz = com.stellarclient.waypoints.Waypoints.centerZ(trap) - mc.player.getZ();
+				mc.player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+				mc.player.setXRot(35);
+			});
+			ctx.waitTicks(5);
+			int areasShown = ctx.computeOnClient(mc -> com.stellarclient.waypoints.TrapAreas.areasShown);
+			if (areasShown < 1) throw new AssertionError("Trap areas drawn in the world: " + areasShown);
+			ctx.takeScreenshot("stellar-80-trap-area-world");
+			// Marking an area in first person: two right-clicks on corner blocks open the editor with its size.
+			ctx.runOnClient(mc -> {
+				com.stellarclient.waypoints.TrapAreas.toggle();
+				mc.player.setXRot(90);
+			});
+			ctx.waitTicks(2);
+			ctx.runOnClient(com.stellarclient.waypoints.TrapAreas::click);
+			ctx.runOnClient(mc -> {
+				mc.player.setYRot(mc.player.getYRot() - 40);
+				mc.player.setXRot(38);
+			});
+			ctx.waitTicks(3);
+			String firstCorner = ctx.computeOnClient(mc -> String.valueOf(com.stellarclient.waypoints.TrapAreas.firstCorner()));
+			if (firstCorner.equals("null")) throw new AssertionError("First corner not chosen");
+			ctx.takeScreenshot("stellar-81-marking-area");
+			ctx.runOnClient(com.stellarclient.waypoints.TrapAreas::click);
+			ctx.waitTicks(3);
+			String marked = ctx.computeOnClient(mc -> (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName()) + " " + com.stellarclient.waypoints.TrapAreas.marking());
+			if (!marked.equals("WaypointEditorScreen false")) throw new AssertionError("Marking an area: " + marked);
+			ctx.takeScreenshot("stellar-82-marked-area-editor");
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> mc.player.setXRot(0));
 			// Slime chunks: Stellar's quick check matches Minecraft's, and the overlay draws on the map.
 			String slimeCheck = ctx.computeOnClient(mc -> {
 				Long seed = com.stellarclient.map.SlimeChunks.seed(mc);

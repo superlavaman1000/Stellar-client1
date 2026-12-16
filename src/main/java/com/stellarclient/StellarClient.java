@@ -60,6 +60,7 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.chat.ChatFilter.register();
 		com.stellarclient.pvp.DamageIndicatorsModule.register();
 		com.stellarclient.waypoints.WaypointMarkersModule.register();
+		com.stellarclient.waypoints.TrapAreas.register();
 		com.stellarclient.performance.TweaksModule.register();
 		com.stellarclient.social.RecentPlayers.register();
 		com.stellarclient.hud.HudLayouts.register();

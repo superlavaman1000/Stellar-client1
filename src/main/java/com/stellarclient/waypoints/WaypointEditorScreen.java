@@ -41,7 +41,7 @@ public class WaypointEditorScreen extends Screen {
 	private boolean hidden, noBeam, noMarker;
 	/** Area size in blocks (1 x 1 is a plain waypoint). */
 	private int sizeX = 1, sizeZ = 1;
-	private static final int MAX_AREA = 64;
+	public static final int MAX_AREA = 64;
 	private boolean badCoordinates;
 
 	private int px, py, pw, ph;

@@ -1,0 +1,265 @@
+package com.stellarclient.cosmetics.voxel;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * A sparse grid of coloured voxels, plus the sculpting tools used to build cosmetics from it.
+ *
+ * <p>Coordinates are whole voxels in the "author" frame: +x is the wearer's left, +y is up, +z is forward
+ * (the way the wearer faces). A voxel's size in skin pixels is set by {@link #res} (0.5 = half a pixel, so
+ * curves come out smoother than the skin while still looking like Minecraft).
+ *
+ * <p>Colours are ARGB. The alpha byte also picks the material: 0xFF solid, {@link #GLOW} solid and lit at
+ * full brightness, anything lower is see-through glass of that opacity.
+ */
+public final class Voxels {
+	public static final int GLOW = 0xFE;
+
+	public final float res;
+	final Map<Long, Integer> cells = new HashMap<>();
+	int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+	int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+
+	public Voxels(float res) {
+		this.res = res;
+	}
+
+	public Voxels() {
+		this(0.5f);
+	}
+
+	static long key(int x, int y, int z) {
+		return ((long) (x + 4096) << 42) | ((long) (y + 4096) << 21) | (z + 4096);
+	}
+
+	public void set(int x, int y, int z, int argb) {
+		cells.put(key(x, y, z), argb);
+		minX = Math.min(minX, x);
+		minY = Math.min(minY, y);
+		minZ = Math.min(minZ, z);
+		maxX = Math.max(maxX, x);
+		maxY = Math.max(maxY, y);
+		maxZ = Math.max(maxZ, z);
+	}
+
+	public int get(int x, int y, int z) {
+		Integer c = cells.get(key(x, y, z));
+		return c == null ? 0 : c;
+	}
+
+	public boolean has(int x, int y, int z) {
+		return cells.containsKey(key(x, y, z));
+	}
+
+	public void clear(int x, int y, int z) {
+		cells.remove(key(x, y, z));
+	}
+
+	public int size() {
+		return cells.size();
+	}
+
+	// ---- colour helpers ----
+
+	/** A colour function of a voxel's position, so shapes can be shaded, striped or speckled. */
+	@FunctionalInterface
+	public interface Paint {
+		int at(int x, int y, int z);
+	}
+
+	public static Paint solid(int argb) {
+		return (x, y, z) -> argb;
+	}
+
+	/** Stable pseudo-random number in [0, 1) for a voxel and a salt. */
+	public static float hash(int x, int y, int z, int salt) {
+		int h = x * 374761393 + y * 668265263 + z * 2147483647 + salt * 1274126177;
+		h = (h ^ (h >>> 13)) * 1274126177;
+		h ^= h >>> 16;
+		return (h & 0xFFFFFF) / (float) 0x1000000;
+	}
+
+	/** The colour with a little random light/dark variation per voxel, like a Minecraft texture. */
+	public static Paint speckle(int argb, float amount, int salt) {
+		return (x, y, z) -> shade(argb, 1 + (hash(x, y, z, salt) - 0.5f) * 2 * amount);
+	}
+
+	/** Blends from a to b as t goes 0 to 1. Keeps a's alpha. */
+	public static int mix(int a, int b, float t) {
+		t = Math.max(0, Math.min(1, t));
+		int r = (int) (((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
+		int g = (int) (((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
+		int bl = (int) ((a & 255) + ((b & 255) - (a & 255)) * t);
+		return (a & 0xFF000000) | r << 16 | g << 8 | bl;
+	}
+
+	/** Brightens (k &gt; 1) or darkens (k &lt; 1) a colour, keeping alpha. */
+	public static int shade(int argb, float k) {
+		int r = Math.min(255, Math.max(0, (int) (((argb >> 16) & 255) * k)));
+		int g = Math.min(255, Math.max(0, (int) (((argb >> 8) & 255) * k)));
+		int b = Math.min(255, Math.max(0, (int) ((argb & 255) * k)));
+		return (argb & 0xFF000000) | r << 16 | g << 8 | b;
+	}
+
+	public static int glow(int rgb) {
+		return GLOW << 24 | (rgb & 0xFFFFFF);
+	}
+
+	public static int glass(int rgb, int alpha) {
+		return Math.min(0xFD, alpha) << 24 | (rgb & 0xFFFFFF);
+	}
+
+	// ---- shapes ----
+
+	/** Every voxel from (x0, y0, z0) to (x1, y1, z1), inclusive. */
+	public Voxels box(int x0, int y0, int z0, int x1, int y1, int z1, Paint p) {
+		for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++)
+			for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++)
+				for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) set(x, y, z, p.at(x, y, z));
+		return this;
+	}
+
+	public Voxels box(int x0, int y0, int z0, int x1, int y1, int z1, int argb) {
+		return box(x0, y0, z0, x1, y1, z1, solid(argb));
+	}
+
+	/** An ellipsoid centred on (cx, cy, cz) (voxel centres) with radii rx, ry, rz. */
+	public Voxels ellipsoid(double cx, double cy, double cz, double rx, double ry, double rz, Paint p) {
+		for (int x = (int) Math.floor(cx - rx); x <= (int) Math.ceil(cx + rx); x++)
+			for (int y = (int) Math.floor(cy - ry); y <= (int) Math.ceil(cy + ry); y++)
+				for (int z = (int) Math.floor(cz - rz); z <= (int) Math.ceil(cz + rz); z++) {
+					double dx = (x - cx) / rx, dy = (y - cy) / ry, dz = (z - cz) / rz;
+					if (dx * dx + dy * dy + dz * dz <= 1.0) set(x, y, z, p.at(x, y, z));
+				}
+		return this;
+	}
+
+	public Voxels sphere(double cx, double cy, double cz, double r, Paint p) {
+		return ellipsoid(cx, cy, cz, r, r, r, p);
+	}
+
+	public Voxels sphere(double cx, double cy, double cz, double r, int argb) {
+		return sphere(cx, cy, cz, r, solid(argb));
+	}
+
+	/** A shell: the ellipsoid minus a smaller one inside it (thickness in voxels). */
+	public Voxels shell(double cx, double cy, double cz, double rx, double ry, double rz, double thick, Paint p) {
+		for (int x = (int) Math.floor(cx - rx); x <= (int) Math.ceil(cx + rx); x++)
+			for (int y = (int) Math.floor(cy - ry); y <= (int) Math.ceil(cy + ry); y++)
+				for (int z = (int) Math.floor(cz - rz); z <= (int) Math.ceil(cz + rz); z++) {
+					double dx = (x - cx) / rx, dy = (y - cy) / ry, dz = (z - cz) / rz;
+					double ix = (x - cx) / (rx - thick), iy = (y - cy) / (ry - thick), iz = (z - cz) / (rz - thick);
+					if (dx * dx + dy * dy + dz * dz <= 1.0 && ix * ix + iy * iy + iz * iz > 1.0) set(x, y, z, p.at(x, y, z));
+				}
+		return this;
+	}
+
+	/** A vertical (y) cylinder or cone frustum: radius r0 at y0 to r1 at y1, centred on (cx, cz). */
+	public Voxels column(double cx, double cz, int y0, int y1, double r0, double r1, Paint p) {
+		int lo = Math.min(y0, y1), hi = Math.max(y0, y1);
+		double rmax = Math.max(r0, r1);
+		for (int y = lo; y <= hi; y++) {
+			double t = hi == lo ? 0 : (y - y0) / (double) (y1 - y0);
+			double r = r0 + (r1 - r0) * t;
+			for (int x = (int) Math.floor(cx - rmax); x <= (int) Math.ceil(cx + rmax); x++)
+				for (int z = (int) Math.floor(cz - rmax); z <= (int) Math.ceil(cz + rmax); z++) {
+					double dx = x - cx, dz = z - cz;
+					if (dx * dx + dz * dz <= r * r) set(x, y, z, p.at(x, y, z));
+				}
+		}
+		return this;
+	}
+
+	/** A flat ring around the y axis (a halo, a brim): radius rIn to rOut, from y0 to y1. */
+	public Voxels ring(double cx, double cz, int y0, int y1, double rIn, double rOut, Paint p) {
+		for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++)
+			for (int x = (int) Math.floor(cx - rOut); x <= (int) Math.ceil(cx + rOut); x++)
+				for (int z = (int) Math.floor(cz - rOut); z <= (int) Math.ceil(cz + rOut); z++) {
+					double d = Math.hypot(x - cx, z - cz);
+					if (d <= rOut && d >= rIn) set(x, y, z, p.at(x, y, z));
+				}
+		return this;
+	}
+
+	/** A torus around the y axis: ring radius R, tube radius r. */
+	public Voxels torus(double cx, double cy, double cz, double big, double small, Paint p) {
+		for (int x = (int) Math.floor(cx - big - small); x <= (int) Math.ceil(cx + big + small); x++)
+			for (int y = (int) Math.floor(cy - small); y <= (int) Math.ceil(cy + small); y++)
+				for (int z = (int) Math.floor(cz - big - small); z <= (int) Math.ceil(cz + big + small); z++) {
+					double q = Math.hypot(x - cx, z - cz) - big;
+					double dy = y - cy;
+					if (q * q + dy * dy <= small * small) set(x, y, z, p.at(x, y, z));
+				}
+		return this;
+	}
+
+	/** A round tube from a to b with radius r0 at a and r1 at b (branches, horns, antlers, handles). */
+	public Voxels tube(double ax, double ay, double az, double bx, double by, double bz, double r0, double r1, Paint p) {
+		double r = Math.max(r0, r1);
+		int x0 = (int) Math.floor(Math.min(ax, bx) - r), x1 = (int) Math.ceil(Math.max(ax, bx) + r);
+		int y0 = (int) Math.floor(Math.min(ay, by) - r), y1 = (int) Math.ceil(Math.max(ay, by) + r);
+		int z0 = (int) Math.floor(Math.min(az, bz) - r), z1 = (int) Math.ceil(Math.max(az, bz) + r);
+		double dx = bx - ax, dy = by - ay, dz = bz - az;
+		double len2 = dx * dx + dy * dy + dz * dz;
+		for (int x = x0; x <= x1; x++)
+			for (int y = y0; y <= y1; y++)
+				for (int z = z0; z <= z1; z++) {
+					double t = len2 == 0 ? 0 : ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / len2;
+					t = Math.max(0, Math.min(1, t));
+					double px = ax + dx * t - x, py = ay + dy * t - y, pz = az + dz * t - z;
+					double rr = r0 + (r1 - r0) * t;
+					if (px * px + py * py + pz * pz <= rr * rr) set(x, y, z, p.at(x, y, z));
+				}
+		return this;
+	}
+
+	/** A flat shape in the x-y plane at depth z0..z1: every (x, y) for which inside(x, y) is true. */
+	public Voxels slab(int x0, int y0, int x1, int y1, int z0, int z1, Mask inside, Paint p) {
+		for (int x = x0; x <= x1; x++)
+			for (int y = y0; y <= y1; y++)
+				if (inside.test(x, y)) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) set(x, y, z, p.at(x, y, z));
+		return this;
+	}
+
+	@FunctionalInterface
+	public interface Mask {
+		boolean test(int x, int y);
+	}
+
+	/** Paints a single voxel only where one already exists (for details on a surface). */
+	public Voxels paint(int x, int y, int z, int argb) {
+		if (has(x, y, z)) set(x, y, z, argb);
+		return this;
+	}
+
+	/** Repaints every voxel for which the predicate holds. */
+	public Voxels recolor(Where where, Paint p) {
+		for (Map.Entry<Long, Integer> e : cells.entrySet()) {
+			long k = e.getKey();
+			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
+			if (where.test(x, y, z, e.getValue())) e.setValue(p.at(x, y, z));
+		}
+		return this;
+	}
+
+	@FunctionalInterface
+	public interface Where {
+		boolean test(int x, int y, int z, int color);
+	}
+
+	/** Copies every voxel mirrored across x = 0 (x becomes -1 - x), for symmetric halves. */
+	public Voxels mirrorX() {
+		Map<Long, Integer> copy = new HashMap<>(cells);
+		for (Map.Entry<Long, Integer> e : copy.entrySet()) {
+			long k = e.getKey();
+			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
+			set(-1 - x, y, z, e.getValue());
+		}
+		return this;
+	}
+
+	public Mesh bake() {
+		return Mesh.bake(this);
+	}
+}

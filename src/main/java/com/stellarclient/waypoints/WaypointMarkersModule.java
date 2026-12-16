@@ -27,6 +27,7 @@ import org.joml.Vector3fc;
 public class WaypointMarkersModule extends Module {
 	public final BooleanSetting beams = add(new BooleanSetting("beams", "Beacon beams", true));
 	public final NumberSetting beamWidth = add(new NumberSetting("beam_width", "Beam width", 1, 0.5, 3, 0.25, "x"));
+	public final BooleanSetting areas = add(new BooleanSetting("areas", "Show trap areas on the ground", true));
 	public final BooleanSetting distance = add(new BooleanSetting("distance", "Show distance", true));
 	public final BooleanSetting names = add(new BooleanSetting("names", "Show names", true));
 	public final NumberSetting maxDistance = add(new NumberSetting("max_distance", "Hide past (0 = never)", 0, 0, 5000, 100, "m"));
@@ -35,6 +36,15 @@ public class WaypointMarkersModule extends Module {
 	public WaypointMarkersModule() {
 		super("waypoint_markers", "Waypoint Markers", "Your waypoints in the world: a beacon beam in their colour, and their name and distance through walls.",
 			Category.WORLD, true);
+	}
+
+	@Override
+	public String description() {
+		String key = boundKey(TrapAreas.MARK);
+		String mark = key == null || key.isEmpty() || TrapAreas.MARK.isUnbound()
+			? " Set a Mark area key in Controls to mark trap areas in first person."
+			: " Press " + key + ", then right-click two corners, to mark a trap area.";
+		return super.description() + mark;
 	}
 
 	public static void register() {
