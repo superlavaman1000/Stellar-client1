@@ -3,7 +3,6 @@ package com.stellarclient;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.StellarConfig;
 import com.stellarclient.cosmetics.Wardrobe;
-import com.stellarclient.gui.StellarMenuScreen;
 import com.stellarclient.hud.Stats;
 import com.stellarclient.hud.StellarHud;
 import com.stellarclient.input.Keybinds;
@@ -82,7 +81,8 @@ public class StellarClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (OPEN_MENU.consumeClick()) {
-				if (mc.gui.screen() == null) mc.gui.setScreen(new StellarMenuScreen(null));
+				// Feather-style: Right Shift opens the HUD editor; its STELLAR SETTINGS button opens the mod menu.
+				if (mc.gui.screen() == null) mc.gui.setScreen(new com.stellarclient.gui.HudEditorScreen(null, null));
 			}
 			while (OPEN_ORBIT.consumeClick()) {
 				if (mc.gui.screen() == null && mc.player != null) mc.gui.setScreen(new com.stellarclient.orbit.OrbitScreen());

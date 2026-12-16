@@ -2,19 +2,22 @@ package com.stellarclient.hud.editor;
 
 import com.stellarclient.gui.Ui;
 import com.stellarclient.hud.Theme;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * The HUD editor's motion layer: positions that glide instead of jumping, snap guides that fade in and
- * out, drop / undo pulses and the status pill. Everything is time-based and jumps straight to the end
- * when menu animations are off in Stellar Settings.
+ * out, drop / undo pulses and the status pill. Everything is frame-time based and jumps straight to the
+ * end when Reduce motion is on (or menu animations are off).
  */
 public final class EditorFx {
 	private static final class Glide {
@@ -29,7 +32,7 @@ public final class EditorFx {
 		long born;
 	}
 
-	private record Pulse(int x, int y, int w, int h, int color, long born, int ms) {
+	private record Pulse(float x, float y, float w, float h, int color, long born, int ms) {
 	}
 
 	private final Map<Object, Glide> glides = new HashMap<>();
@@ -40,7 +43,7 @@ public final class EditorFx {
 	private String flash;
 	private int flashColor;
 	private long flashAt;
-	private static final long FLASH_MS = 1600;
+	private static final long FLASH_MS = 1700;
 
 	public static boolean motion() {
 		return Ui.animations();
@@ -116,6 +119,11 @@ public final class EditorFx {
 		for (GuideFx fx : guides.values()) fx.live = false;
 	}
 
+	/** True while any guide is visible (live or fading out). */
+	public boolean anyGuide() {
+		return !guides.isEmpty();
+	}
+
 	/** The elements a live guide lines up with, so the editor can light them up. */
 	public List<Object> guideTargets() {
 		List<Object> out = new ArrayList<>(2);
@@ -125,6 +133,10 @@ public final class EditorFx {
 		return out;
 	}
 
+	/**
+	 * Feather-style guides: a 1 px line across the whole screen, brighter between the two things being
+	 * lined up, with a small dot at each end of that span. Edges use the secondary colour, centres the accent.
+	 */
 	public void drawGuides(GuiGraphicsExtractor g, int screenW, int screenH) {
 		long nowNs = System.nanoTime();
 		float dt = Math.min(100f, (nowNs - guidesAt) / 1_000_000f);
@@ -134,60 +146,43 @@ public final class EditorFx {
 			GuideFx fx = it.next();
 			float target = fx.live ? 1f : 0f;
 			if (!motion()) fx.alpha = target;
-			else fx.alpha += (target - fx.alpha) * (1f - (float) Math.exp(-dt / (fx.live ? 22f : 40f)));
+			else fx.alpha += (target - fx.alpha) * (1f - (float) Math.exp(-dt / (fx.live ? 22f : 45f)));
 			if (!fx.live && fx.alpha < 0.02f) {
 				it.remove();
 				continue;
 			}
 			SnapEngine.Guide gd = fx.guide;
-			int color = gd.centre() ? Theme.LAVENDER : Theme.CYAN;
+			int color = gd.centre() ? Tokens.accent() : Tokens.accent2();
 			float a = fx.alpha;
-			// Brief brighter flare when the snap first catches.
-			float flare = motion() ? Math.max(0f, 1f - (now - fx.born) / 220f) : 0f;
-			int full = Theme.withAlpha(color, Math.round(0x2C * a));
-			// Screen-wide guides (centre, edges) are calmer than element-to-element ones.
-			int bright = Theme.withAlpha(color, Math.round((gd.target() == null ? 0x9A : 0xE6) * a));
-			int glow = Theme.withAlpha(color, Math.round((0x26 + 0x50 * flare) * a));
+			// A brief brighter glow when the snap first catches.
+			float flare = motion() ? Math.max(0f, 1f - (now - fx.born) / 260f) : 0f;
+			int full = Theme.withAlpha(color, Math.round(0x55 * a));
+			int bright = Theme.withAlpha(color, Math.round(0xF0 * a));
+			int glow = Theme.withAlpha(color, Math.round((0x18 + 0x40 * flare) * a));
 			if (gd.vertical()) {
-				int x = gd.pos();
-				dashed(g, x, 0, screenH, true, full);
-				g.fill(x, gd.start(), x + 1, gd.end(), bright);
-				g.fill(x - 1, gd.start(), x, gd.end(), glow);
-				g.fill(x + 1, gd.start(), x + 2, gd.end(), glow);
-				diamond(g, x, gd.start(), bright);
-				diamond(g, x, gd.end() - 1, bright);
+				float x = gd.pos();
+				Paint.vline(g, x, 0, screenH, 1, full);
+				Paint.rect(g, x - 1, gd.start(), 3, gd.end() - gd.start(), 1, glow);
+				Paint.vline(g, x, gd.start(), gd.end() - gd.start(), 1, bright);
+				Paint.circle(g, x + 0.5f, gd.start(), 1.5f, bright);
+				Paint.circle(g, x + 0.5f, gd.end(), 1.5f, bright);
 			} else {
-				int y = gd.pos();
-				dashed(g, y, 0, screenW, false, full);
-				g.fill(gd.start(), y, gd.end(), y + 1, bright);
-				g.fill(gd.start(), y - 1, gd.end(), y, glow);
-				g.fill(gd.start(), y + 1, gd.end(), y + 2, glow);
-				diamond(g, gd.start(), y, bright);
-				diamond(g, gd.end() - 1, y, bright);
+				float y = gd.pos();
+				Paint.hline(g, 0, y, screenW, 1, full);
+				Paint.rect(g, gd.start(), y - 1, gd.end() - gd.start(), 3, 1, glow);
+				Paint.hline(g, gd.start(), y, gd.end() - gd.start(), 1, bright);
+				Paint.circle(g, gd.start(), y + 0.5f, 1.5f, bright);
+				Paint.circle(g, gd.end(), y + 0.5f, 1.5f, bright);
 			}
 		}
-	}
-
-	private static void dashed(GuiGraphicsExtractor g, int at, int from, int to, boolean vertical, int color) {
-		for (int i = from; i < to; i += 6) {
-			int e = Math.min(to, i + 3);
-			if (vertical) g.fill(at, i, at + 1, e, color);
-			else g.fill(i, at, e, at + 1, color);
-		}
-	}
-
-	/** A tiny 3x3 plus-shaped marker, like a star point. */
-	private static void diamond(GuiGraphicsExtractor g, int x, int y, int color) {
-		g.fill(x - 1, y, x + 2, y + 1, color);
-		g.fill(x, y - 1, x + 1, y + 2, color);
 	}
 
 	// ---------- pulses ----------
 
 	/** An outline that swells out from a rectangle and fades: drop, undo and reset feedback. */
-	public void pulse(int x, int y, int w, int h, int color) {
+	public void pulse(float x, float y, float w, float h, int color) {
 		if (!motion()) return;
-		pulses.add(new Pulse(x, y, w, h, color, System.currentTimeMillis(), 380));
+		pulses.add(new Pulse(x, y, w, h, color, System.currentTimeMillis(), 420));
 		if (pulses.size() > 64) pulses.removeFirst();
 	}
 
@@ -200,12 +195,12 @@ public final class EditorFx {
 				it.remove();
 				continue;
 			}
-			int grow = 1 + Math.round(Ui.ease(t) * 4);
-			int alpha = Math.round(0xD0 * (1 - t) * (1 - t));
-			g.outline(p.x - grow, p.y - grow, p.w + grow * 2, p.h + grow * 2, Theme.withAlpha(p.color, alpha));
+			float grow = 1 + Ui.ease(t) * 4;
+			int alpha = Math.round(0xC0 * (1 - t) * (1 - t));
+			Paint.outline(g, p.x - grow, p.y - grow, p.w + grow * 2, p.h + grow * 2, 2 + grow, 1, Theme.withAlpha(p.color, alpha));
 			if (t < 0.4f) {
-				int fillA = Math.round(0x30 * (1 - t / 0.4f));
-				g.fill(p.x, p.y, p.x + p.w, p.y + p.h, Theme.withAlpha(p.color, fillA));
+				int fillA = Math.round(0x26 * (1 - t / 0.4f));
+				Paint.rect(g, p.x, p.y, p.w, p.h, 2, Theme.withAlpha(p.color, fillA));
 			}
 		}
 	}
@@ -218,7 +213,13 @@ public final class EditorFx {
 		flashAt = System.currentTimeMillis();
 	}
 
-	public void drawFlash(GuiGraphicsExtractor g, Font font, int screenW, int y) {
+	/** The last status message, for tests. */
+	public String flashText() {
+		return flash;
+	}
+
+	/** A small pill at the top centre: "Undo · FPS", "Grid on", ... */
+	public void drawFlash(GuiGraphicsExtractor g, int screenW, float y) {
 		if (flash == null) return;
 		long age = System.currentTimeMillis() - flashAt;
 		if (age > FLASH_MS) {
@@ -226,19 +227,20 @@ public final class EditorFx {
 			return;
 		}
 		float in = motion() ? Ui.ease(age / 160f) : 1f;
-		float out = motion() ? Math.max(0f, (age - (FLASH_MS - 260)) / 260f) : 0f;
+		float out = motion() ? Math.max(0f, (age - (FLASH_MS - 240)) / 240f) : 0f;
 		float vis = in * (1 - out);
 		if (vis <= 0.02f) return;
-		int w = font.width(flash) + 22;
-		int x = (screenW - w) / 2;
-		int py = y - Math.round((1 - in) * 8) - Math.round(out * 4);
-		if (vis > 0.6f) Ui.shadow(g, x, py, w, 16);
-		Theme.rounded(g, x, py, w, 16, 2, Theme.withAlpha(0x0E0E18, Math.round(0xE8 * vis)));
-		// Accent star point on the left, then the message.
-		int c = Theme.withAlpha(flashColor, Math.round(0xFF * vis));
-		g.fill(x + 6, py + 7, x + 11, py + 8, c);
-		g.fill(x + 8, py + 5, x + 9, py + 10, c);
-		g.fill(x + 1, py + 15, x + w - 1, py + 16, Theme.withAlpha(flashColor, Math.round(0x70 * vis)));
-		g.text(font, flash, x + 15, py + 4, Theme.withAlpha(Theme.TEXT, Math.max(8, Math.round(0xFF * vis))), false);
+		TextRole role = TextRole.LABEL;
+		float h = 16;
+		float w = Text.width(role, flash) + 24;
+		float x = (screenW - w) / 2f;
+		float py = y - (1 - in) * 6 - out * 3;
+		Paint.pushAlpha(vis);
+		Paint.shadow(g, x, py, w, h, h / 2f, 8, 2, Tokens.SHADOW);
+		Paint.pill(g, x, py, w, h, 0xF2111418);
+		Paint.outline(g, x, py, w, h, h / 2f, 1, Tokens.HAIRLINE);
+		Paint.circle(g, x + 9, py + h / 2f, 2.5f, flashColor);
+		Text.drawMid(g, role, flash, x + 15, py + h / 2f, Tokens.TEXT_BODY);
+		Paint.popAlpha();
 	}
 }

@@ -15,8 +15,8 @@ import java.util.List;
 
 /**
  * A short notification card in the bottom-right corner: icon, title, one line of text, an accent strip
- * and a shrinking progress line; it slides in, stays {@link Tokens#TOAST_MS} and slides out. Click to
- * dismiss early. Show one with {@code root.toast(Toast.info("Saved", "Profile created"))}.
+ * and a shrinking progress line; it slides in, stays {@link Tokens#TOAST_MS} and slides out. Hovering
+ * pauses the countdown (Essential-style); click to dismiss early. Show one with {@code root.toast(Toast.info("Saved", "Profile created"))}.
  */
 public final class Toast extends Node {
 	public enum Kind { INFO, SUCCESS, ERROR }
@@ -24,7 +24,8 @@ public final class Toast extends Node {
 	private final String title;
 	private final String body;
 	private final Kind kind;
-	private final long born = System.currentTimeMillis();
+	/** Time shown so far (ms); it stops counting while the mouse rests on the toast. */
+	private float elapsed;
 	private final float lifeMs;
 	private final Spring slide = new Spring(300, 0.95f);
 	private final Spring lift = Spring.smooth();
@@ -76,11 +77,13 @@ public final class Toast extends Node {
 
 	@Override
 	protected void draw(Ctx c) {
-		float age = System.currentTimeMillis() - born;
-		if (age > lifeMs) leaving = true;
 		float s = slide.update(leaving ? 0 : 1, c.dt);
 		float ly = lift.update(targetY, c.dt);
 		float dx = (1 - s) * (w + 12);
+		boolean paused = !leaving && c.mx >= x + dx && c.mx < x + dx + w && c.my >= ly && c.my < ly + h;
+		if (!paused) elapsed += c.dt * 1000f;
+		float age = elapsed;
+		if (age > lifeMs) leaving = true;
 		Paint.pushAlpha(Math.max(0, Math.min(1, s * 1.4f - 0.2f)));
 		float px = x + dx;
 		float py = ly;
@@ -98,7 +101,8 @@ public final class Toast extends Node {
 			Text.drawEllipsized(c.g, TextRole.SMALL, body, tx, py + 22, tw, Tokens.TEXT_LABEL);
 		}
 		float left = 1f - Math.min(1f, age / lifeMs);
-		Paint.rect(c.g, px + 4, py + h - 1.5f, (w - 8) * left, 1, 0, Theme.withAlpha(color(), 0x90));
+		Paint.rect(c.g, px + 4, py + h - 1.5f, w - 8, 1, 0, Tokens.HAIRLINE);
+		Paint.rect(c.g, px + 4, py + h - 1.5f, (w - 8) * left, 1, 0, Theme.withAlpha(color(), paused ? 0xFF : 0xA0));
 		Paint.popAlpha();
 	}
 

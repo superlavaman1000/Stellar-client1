@@ -142,7 +142,8 @@ error() transition() launch()`. Each event has a rate limit and slight pitch jit
 `Node` is the base: box `x y w h`, `visible`, `enabled`, `opacity`, `offsetX/Y` (visual only), children
 (`add`, `remove`, `clearChildren`), `bounds(x, y, w, h)` (runs `layout()`), `prefWidth()/prefHeight()`,
 `tooltip(text)`. Override `draw(Ctx)` (below children), `drawOver(Ctx)` (above), `layout()`, and input:
-`mouseDown(lx, ly, button)` (return true to take the press and get `mouseDrag`/`mouseUp(..., inside)`),
+`mouseDown(lx, ly, button)` (return true to take the press and get `mouseDrag`/`mouseUp(..., inside)`; `button` is
+0 left, 1 right, 2 middle: `UiRoot` maps 26.3's SDL numbers 1/3/2 to these),
 `scroll`, `keyDown(KeyEvent)`, `charTyped`, `activate()` (Enter/Space), `interactive()`, `focusable()`, `cursor()`.
 State: `hoverAmount()` / `pressAmount()` (eased 0..1), `isHovered() isFocused() isPressed()`, `showFocusRing()`.
 `Ctx` has `g`, `dt`, `time`, `width`, `height`, `mouseX(node)/mouseY(node)` (scroll-aware), `cursor(type)`.
@@ -179,7 +180,7 @@ State: `hoverAmount()` / `pressAmount()` (eased 0..1), `isHovered() isFocused() 
 | `TextBlock` | `new TextBlock(text, role, colour)` | Static text; `.wrap()` for paragraphs, `.tracking(px)` for CAPS. |
 | `AvatarView` | `new AvatarView().draggable()` | Your skin + cape in a fixed box; follows the mouse, idle sway, drag to spin; `.tryOn(supplier)`. |
 | `Tooltip` | `node.tooltip("text")` | Shown by the root after 350 ms. |
-| `Toast` | `root.toast(Toast.info/success/error(title, body))` | Bottom-right, slides in, auto-dismiss, click to close, plays notify/success/error. |
+| `Toast` | `root.toast(Toast.info/success/error(title, body))` | Bottom-right, slides in, auto-dismiss (hovering pauses the countdown), click to close, plays notify/success/error. In-game toasts from anywhere: `social.Notifications.toast(title, body, colour)` (same look, drawn above every screen). |
 | `Modal` | `Modal.confirm(root, title, body, confirmText, onConfirm)`, `Modal.alert(...)`, or `new Modal(title, body)` + `.button(b)` + `.content(node, h)` | Centred over a dim scrim; Esc / outside click closes. |
 
 Every interactive widget has hover, press, disabled (`node.enabled = false` → 40% alpha, no input) and keyboard
