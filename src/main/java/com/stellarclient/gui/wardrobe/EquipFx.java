@@ -77,15 +77,14 @@ public final class EquipFx {
 			float ry = rx * 0.26f;
 			int alpha = Math.round((equip ? 220 : 110) * (1 - rt));
 			int c = Theme.withAlpha(equip ? Theme.mix(color, 0xFFFFFFFF, 0.25f) : 0xFF71717A, alpha);
-			int cx = x + w / 2;
-			int cy = y + Math.round(h * 0.86f);
-			int points = Math.max(20, Math.round(rx * 3));
-			for (int i = 0; i < points; i++) {
-				double a = Math.PI * 2 * i / points;
-				int px = Math.round(cx + (float) Math.cos(a) * rx);
-				int py = Math.round(cy + (float) Math.sin(a) * ry);
-				g.fill(px, py, px + 1, py + 1, c);
-			}
+			float cx = x + w / 2f;
+			float cy = y + h * 0.86f;
+			// A smooth ellipse: a circle ring squashed vertically, so it lies flat round the feet.
+			g.pose().pushMatrix();
+			g.pose().translate(cx, cy);
+			g.pose().scale(1f, ry / rx);
+			com.stellarclient.ui.render.Paint.ring(g, 0, 0, rx, 1.8f, c);
+			g.pose().popMatrix();
 		}
 		for (Iterator<Sparkle> it = sparkles.iterator(); it.hasNext();) {
 			Sparkle s = it.next();

@@ -339,7 +339,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			if (!capeTexture.equals("stellar:cosmetics/koi")) throw new AssertionError("Koi cape art did not load: " + capeTexture);
 			ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.CAPE).spin(180));
 			ctx.waitTicks(10);
-			ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() * 0.7, mc.getWindow().getGuiScaledHeight() * 0.5, 0, -4));
+			ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() * 0.35, mc.getWindow().getGuiScaledHeight() * 0.5, 0, -4));
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-59-wardrobe-capes");
 			// The equip moment: flash, orbit ring and sparkles on the preview, a pop on the card.
@@ -1380,6 +1380,164 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	private static void stellarScreens(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		String only = System.getenv("STELLAR_SCREENS");
 		java.util.function.Predicate<String> want = s -> only == null || only.isBlank() || java.util.Arrays.asList(only.split(",")).contains(s);
+		boolean resize = !"vulkan".equals(System.getProperty("stellar.graphicsBackend"));
+		if (want.test("wardrobe")) {
+			// Wardrobe: the capes tab, a rarity filter, search, hover try-on, preview, the equip moment, 1080p.
+			ctx.runOnClient(mc -> {
+				Wardrobe.clear();
+				Wardrobe.toggle(Cosmetic.ABYSS);
+			});
+			ctx.setScreen(() -> new WardrobeScreen(new StellarMenuScreen(null)).slot(Cosmetic.Slot.CAPE).spin(160));
+			animate(ctx, 600);
+			ctx.takeScreenshot("stellar-94-wardrobe");
+			float[] koi = ctx.computeOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).tileCentre(Cosmetic.KOI));
+			if (koi == null) throw new AssertionError("Koi has no tile in the wardrobe");
+			int scale = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
+			ctx.getInput().setCursorPos(koi[0] * scale, koi[1] * scale);
+			animate(ctx, 600);
+			ctx.takeScreenshot("stellar-94-wardrobe-hover");
+			ctx.getInput().setCursorPos(2, 2);
+			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).previewForTest(Cosmetic.FUJI));
+			animate(ctx, 500);
+			ctx.takeScreenshot("stellar-94-wardrobe-preview");
+			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).equipForTest(Cosmetic.FUJI));
+			animate(ctx, 250);
+			ctx.takeScreenshot("stellar-94-wardrobe-equip");
+			if (!ctx.computeOnClient(mc -> Wardrobe.isEquipped(Cosmetic.FUJI) && !Wardrobe.isEquipped(Cosmetic.ABYSS))) throw new AssertionError("Equip didn't swap Abyss for Fuji");
+			animate(ctx, 1800);
+			ctx.takeScreenshot("stellar-94-wardrobe-equipped");
+			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).rarityForTest("Legendary"));
+			animate(ctx, 500);
+			ctx.takeScreenshot("stellar-94-wardrobe-legendary");
+			ctx.runOnClient(mc -> {
+				WardrobeScreen w = (WardrobeScreen) mc.gui.screen();
+				w.rarityForTest("All rarities");
+				w.searchForTest("moon");
+			});
+			animate(ctx, 500);
+			ctx.takeScreenshot("stellar-94-wardrobe-search");
+			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).searchForTest("zzz"));
+			animate(ctx, 300);
+			ctx.takeScreenshot("stellar-94-wardrobe-empty");
+			if (resize) {
+				ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).searchForTest(""));
+				ctx.getInput().resizeWindow(1920, 1080);
+				animate(ctx, 600);
+				ctx.takeScreenshot("stellar-94-wardrobe-1080p");
+				ctx.getInput().resizeWindow(854, 480);
+				animate(ctx, 200);
+			}
+			ctx.runOnClient(mc -> mc.gui.screen().onClose());
+			ctx.waitTicks(2);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof StellarMenuScreen)) throw new AssertionError("Wardrobe Back didn't return to its parent");
+			ctx.runOnClient(mc -> Wardrobe.clear());
+			ctx.setScreen(() -> null);
+		}
+		if (want.test("profiles")) {
+			// Profiles: a list with an active and a linked profile, typing a name, presets, delete confirm, empty state.
+			ctx.runOnClient(mc -> {
+				Profiles.saveCurrent("Bedwars");
+				Profiles.saveCurrent("Practice");
+				Profiles.toggleLink("Practice", Profiles.SINGLEPLAYER);
+			});
+			ctx.setScreen(() -> new ProfilesScreen(null));
+			animate(ctx, 500);
+			ctx.getInput().typeChars("Ranked 1v1");
+			animate(ctx, 200);
+			ctx.takeScreenshot("stellar-94-profiles");
+			ctx.getInput().pressKey(InputConstants.KEY_RETURN);
+			animate(ctx, 400);
+			if (ctx.computeOnClient(mc -> Profiles.get("Ranked 1v1")) == null) throw new AssertionError("Enter didn't save the typed profile");
+			ctx.takeScreenshot("stellar-94-profiles-saved");
+			ctx.runOnClient(mc -> ((ProfilesScreen) mc.gui.screen()).confirmDeleteForTest("Bedwars"));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-profiles-delete");
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
+			animate(ctx, 300);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof ProfilesScreen && Profiles.get("Bedwars") != null)) throw new AssertionError("Esc on the delete dialog should keep the profile and the screen");
+			ctx.runOnClient(mc -> ((ProfilesScreen) mc.gui.screen()).presets(true));
+			animate(ctx, 500);
+			ctx.takeScreenshot("stellar-94-profiles-presets");
+			ctx.runOnClient(mc -> {
+				for (String n : List.of("Bedwars", "Practice", "Ranked 1v1")) Profiles.delete(n);
+			});
+			ctx.setScreen(() -> new ProfilesScreen(null));
+			animate(ctx, 500);
+			ctx.takeScreenshot("stellar-94-profiles-empty");
+			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+			ctx.setScreen(() -> null);
+		}
+		if (want.test("social")) {
+			// Social against the local dev server: friends with a request, a conversation, party invite, party chat,
+			// accepting a request, 1080p, then the offline card.
+			Process bots = startBots();
+			if (bots != null) {
+				try {
+					ctx.runOnClient(mc -> {
+						System.setProperty("stellar.social.url", "ws://127.0.0.1:" + BOTS_PORT);
+						SocialClient.stop();
+						SocialClient.start();
+					});
+					waitFor(ctx, SocialClient::online, "Stellar Social to connect");
+					ctx.runOnClient(mc -> SocialClient.send("friend_add", "name", "Orion"));
+					waitFor(ctx, () -> !SocialClient.partyInvites.isEmpty() && !SocialClient.incoming.isEmpty() && SocialClient.friendByName("Orion") != null,
+						"Orion's party invite and Nova's request");
+					String orion = ctx.computeOnClient(mc -> SocialClient.friendByName("Orion").uuid());
+					ctx.setScreen(() -> new SocialScreen(null).show(false, null));
+					animate(ctx, 600);
+					ctx.takeScreenshot("stellar-94-social-friends");
+					ctx.runOnClient(mc -> SocialClient.send("dm", "to", orion, "text", "gg! want to queue bedwars after this?"));
+					waitFor(ctx, () -> SocialClient.dms(orion).stream().filter(l -> !l.mine()).count() >= 2, "Orion's reply");
+					ctx.setScreen(() -> new SocialScreen(null).show(false, orion));
+					animate(ctx, 600);
+					ctx.takeScreenshot("stellar-94-social-chat");
+					ctx.setScreen(() -> new SocialScreen(null).show(true, null));
+					animate(ctx, 600);
+					ctx.takeScreenshot("stellar-94-social-party-invite");
+					ctx.runOnClient(mc -> SocialClient.send("party_accept", "id", SocialClient.partyInvites.getFirst().id()));
+					waitFor(ctx, () -> SocialClient.party != null && SocialClient.party.members().size() == 2, "joining Orion's party");
+					ctx.runOnClient(mc -> SocialClient.send("party_chat", "text", "queue up, warping in 10"));
+					waitFor(ctx, () -> SocialClient.PARTY_CHAT.size() >= 2, "Orion's party chat reply");
+					animate(ctx, 600);
+					ctx.takeScreenshot("stellar-94-social-party");
+					ctx.setScreen(() -> new SocialScreen(null).show(false, orion));
+					animate(ctx, 500);
+					ctx.runOnClient(mc -> ((SocialScreen) mc.gui.screen()).answerForTest(SocialClient.incoming.getFirst().uuid(), true));
+					animate(ctx, 150);
+					ctx.takeScreenshot("stellar-94-social-accept");
+					waitFor(ctx, () -> SocialClient.friendByName("Nova_PvP") != null, "Nova to become a friend");
+					animate(ctx, 700);
+					ctx.takeScreenshot("stellar-94-social-accepted");
+					if (resize) {
+						ctx.getInput().resizeWindow(1920, 1080);
+						animate(ctx, 500);
+						ctx.takeScreenshot("stellar-94-social-1080p");
+						ctx.getInput().resizeWindow(854, 480);
+						animate(ctx, 200);
+					}
+					ctx.runOnClient(mc -> SocialClient.send("party_leave"));
+					ctx.setScreen(() -> null);
+				} finally {
+					bots.destroyForcibly();
+					ctx.runOnClient(mc -> SocialClient.stop());
+				}
+			}
+			// Offline: a server that can't be reached, then Social not configured at all.
+			ctx.runOnClient(mc -> {
+				System.setProperty("stellar.social.url", "ws://127.0.0.1:1");
+				SocialClient.stop();
+				SocialClient.start();
+			});
+			waitFor(ctx, () -> SocialClient.status() == SocialClient.Status.OFFLINE, "Social to report it can't connect");
+			ctx.setScreen(() -> new SocialScreen(null));
+			animate(ctx, 500);
+			ctx.takeScreenshot("stellar-94-social-offline");
+			ctx.runOnClient(mc -> {
+				SocialClient.stop();
+				System.clearProperty("stellar.social.url");
+			});
+			ctx.setScreen(() -> null);
+		}
 		if (want.test("stats")) {
 			// Statistics: session, all-time (week chart, most played, reset confirm), Back returns to the parent, and 1080p.
 			ctx.setScreen(() -> new com.stellarclient.stats.StatisticsScreen(new StellarMenuScreen(null)));
@@ -1587,236 +1745,223 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 		}
 		ctx.getInput().setCursorPos(2, 2);
-		if (want.test("studio")) studioScreens(ctx);
-		if (want.test("workshop")) workshopScreen(ctx);
-		if (want.test("waypoints")) waypointScreens(ctx);
-		if (want.test("keybinds")) keybindsScreen(ctx);
-		if (want.test("map")) mapScreens(ctx);
-		ctx.getInput().setCursorPos(2, 2);
-		ctx.setScreen(() -> null);
-		ctx.waitTicks(2);
-	}
-
-	/** Stellar Studio: the gallery, the delete confirmation, the editor and the gallery at 1080p. */
-	private static void studioScreens(ClientGameTestContext ctx) {
-		// A few screenshots from different angles, so the gallery has something to show.
-		for (int i = 0; i < 4; i++) {
-			int turn = i;
+		if (want.test("studio")) {
+			// Stellar Studio: the gallery, the delete confirmation, the editor and the gallery at 1080p.
+			// A few screenshots from different angles, so the gallery has something to show.
+			for (int i = 0; i < 4; i++) {
+				int turn = i;
+				ctx.runOnClient(mc -> {
+					mc.player.setYRot(turn * 90f);
+					mc.player.setXRot(turn == 2 ? -30f : 10f);
+				});
+				ctx.waitTicks(3);
+				var grabbed = new java.util.concurrent.atomic.AtomicBoolean();
+				ctx.runOnClient(mc -> net.minecraft.client.Screenshot.grab(mc.gameDirectory, mc.gameRenderer.mainRenderTarget(),
+					message -> mc.execute(() -> grabbed.set(true))));
+				waitFor(ctx, grabbed::get, "a screenshot for Studio");
+			}
 			ctx.runOnClient(mc -> {
-				mc.player.setYRot(turn * 90f);
-				mc.player.setXRot(turn == 2 ? -30f : 10f);
+				mc.player.setYRot(0);
+				mc.player.setXRot(0);
 			});
-			ctx.waitTicks(3);
-			var grabbed = new java.util.concurrent.atomic.AtomicBoolean();
-			ctx.runOnClient(mc -> net.minecraft.client.Screenshot.grab(mc.gameDirectory, mc.gameRenderer.mainRenderTarget(),
-				message -> mc.execute(() -> grabbed.set(true))));
-			waitFor(ctx, grabbed::get, "a screenshot for Studio");
-		}
-		ctx.runOnClient(mc -> {
-			mc.player.setYRot(0);
-			mc.player.setXRot(0);
-		});
-		ctx.setScreen(() -> new com.stellarclient.studio.StudioScreen(null));
-		animate(ctx, 900); // thumbnails load in the background
-		ctx.takeScreenshot("stellar-94-studio");
-		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.studio.StudioScreen s && s.testSelected() != null)) {
-			throw new AssertionError("Studio opened with nothing selected");
-		}
-		ctx.runOnClient(mc -> ((com.stellarclient.studio.StudioScreen) mc.gui.screen()).testConfirmDelete());
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-studio-delete");
-		ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
-		animate(ctx, 300);
-		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.studio.StudioScreen)) {
-			throw new AssertionError("Esc on the delete dialog closed Studio");
-		}
-		if (!"vulkan".equals(System.getProperty("stellar.graphicsBackend"))) {
-			ctx.runOnClient(mc -> {
-				mc.options.guiScale().set(3);
-				mc.resizeGui();
-			});
-			ctx.getInput().resizeWindow(1920, 1080);
-			animate(ctx, 700);
-			ctx.takeScreenshot("stellar-94-studio-1080p");
-			ctx.runOnClient(mc -> {
-				mc.options.guiScale().set(0);
-				mc.resizeGui();
-			});
-			ctx.getInput().resizeWindow(854, 480);
-			animate(ctx, 200);
-		}
-		java.io.File shot = ctx.computeOnClient(mc -> ((com.stellarclient.studio.StudioScreen) mc.gui.screen()).testSelected());
-		ctx.setScreen(() -> new com.stellarclient.studio.StudioEditorScreen(new com.stellarclient.studio.StudioScreen(null), shot));
-		animate(ctx, 400);
-		ctx.runOnClient(mc -> {
-			var ed = (com.stellarclient.studio.StudioEditorScreen) mc.gui.screen();
-			int w = ed.imageWidth(), h = ed.imageHeight();
-			ed.blur(w / 10, h / 10, w / 3, h / 4);
-			ed.stroke(w * 0.45, h * 0.6, w * 0.8, h * 0.75);
-		});
-		animate(ctx, 200);
-		ctx.takeScreenshot("stellar-94-studio-editor");
-		ctx.runOnClient(mc -> mc.gui.screen().onClose());
-		ctx.waitTicks(2);
-		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.studio.StudioScreen)) throw new AssertionError("Editor didn't return to Studio");
-		ctx.setScreen(() -> null);
-		ctx.waitTicks(2);
-	}
-
-	/** Stellar Workshop against the local dev server's bots: crosshairs, then the share dialog. */
-	private static void workshopScreen(ClientGameTestContext ctx) {
-		Process bots = startBots();
-		if (bots == null) {
-			System.out.println("[stellar-test] Workshop screens skipped: no Node.js dev server");
-			return;
-		}
-		try {
-			ctx.runOnClient(mc -> {
-				System.setProperty("stellar.social.url", "ws://127.0.0.1:" + BOTS_PORT);
-				SocialClient.stop();
-				SocialClient.start();
-			});
-			waitFor(ctx, SocialClient::online, "Stellar Social to connect");
-			ctx.setScreen(() -> new com.stellarclient.workshop.WorkshopScreen(null).kind(com.stellarclient.workshop.Workshop.Kind.CROSSHAIR));
-			waitFor(ctx, () -> com.stellarclient.workshop.Workshop.items.size() >= 3, "Workshop crosshairs");
-			animate(ctx, 600);
-			ctx.takeScreenshot("stellar-94-workshop");
-			ctx.runOnClient(mc -> ((com.stellarclient.workshop.WorkshopScreen) mc.gui.screen()).testShare());
+			ctx.setScreen(() -> new com.stellarclient.studio.StudioScreen(null));
+			animate(ctx, 900); // thumbnails load in the background
+			ctx.takeScreenshot("stellar-94-studio");
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.studio.StudioScreen s && s.testSelected() != null)) {
+				throw new AssertionError("Studio opened with nothing selected");
+			}
+			ctx.runOnClient(mc -> ((com.stellarclient.studio.StudioScreen) mc.gui.screen()).testConfirmDelete());
 			animate(ctx, 400);
-			ctx.takeScreenshot("stellar-94-workshop-share");
+			ctx.takeScreenshot("stellar-94-studio-delete");
 			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
 			animate(ctx, 300);
-			ctx.setScreen(() -> new com.stellarclient.workshop.WorkshopScreen(null).kind(com.stellarclient.workshop.Workshop.Kind.HUD));
-			animate(ctx, 600);
-			ctx.takeScreenshot("stellar-94-workshop-hud");
-			ctx.setScreen(() -> null);
-		} finally {
-			bots.destroyForcibly();
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.studio.StudioScreen)) {
+				throw new AssertionError("Esc on the delete dialog closed Studio");
+			}
+			if (!"vulkan".equals(System.getProperty("stellar.graphicsBackend"))) {
+				ctx.runOnClient(mc -> {
+					mc.options.guiScale().set(3);
+					mc.resizeGui();
+				});
+				ctx.getInput().resizeWindow(1920, 1080);
+				animate(ctx, 700);
+				ctx.takeScreenshot("stellar-94-studio-1080p");
+				ctx.runOnClient(mc -> {
+					mc.options.guiScale().set(0);
+					mc.resizeGui();
+				});
+				ctx.getInput().resizeWindow(854, 480);
+				animate(ctx, 200);
+			}
+			java.io.File shot = ctx.computeOnClient(mc -> ((com.stellarclient.studio.StudioScreen) mc.gui.screen()).testSelected());
+			ctx.setScreen(() -> new com.stellarclient.studio.StudioEditorScreen(new com.stellarclient.studio.StudioScreen(null), shot));
+			animate(ctx, 400);
 			ctx.runOnClient(mc -> {
-				SocialClient.stop();
-				System.clearProperty("stellar.social.url");
+				var ed = (com.stellarclient.studio.StudioEditorScreen) mc.gui.screen();
+				int w = ed.imageWidth(), h = ed.imageHeight();
+				ed.blur(w / 10, h / 10, w / 3, h / 4);
+				ed.stroke(w * 0.45, h * 0.6, w * 0.8, h * 0.75);
 			});
+			animate(ctx, 200);
+			ctx.takeScreenshot("stellar-94-studio-editor");
+			ctx.runOnClient(mc -> mc.gui.screen().onClose());
+			ctx.waitTicks(2);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.studio.StudioScreen)) throw new AssertionError("Editor didn't return to Studio");
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(2);
 		}
-		// Offline: the empty state.
-		ctx.setScreen(() -> new com.stellarclient.workshop.WorkshopScreen(null));
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-workshop-offline");
-		ctx.setScreen(() -> null);
-		ctx.waitTicks(2);
-	}
-
-	/** The waypoint editor: a new waypoint, an existing one, and the delete confirmation. */
-	private static void waypointScreens(ClientGameTestContext ctx) {
-		ctx.setScreen(() -> new com.stellarclient.waypoints.WaypointEditorScreen(null, 120, 64, -340, "minecraft:overworld"));
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-waypoints-new");
-		String saved = ctx.computeOnClient(mc -> {
-			((com.stellarclient.waypoints.WaypointEditorScreen) mc.gui.screen()).testSave("Stellar Base", com.stellarclient.waypoints.Waypoints.PALETTE[8], "⌂", true);
-			return com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Stellar Base"))
-				.map(w -> w.x + " " + w.y + " " + w.z + " " + w.icon).findFirst().orElse("missing");
-		});
-		if (!saved.equals("120 64 -340 ⌂")) throw new AssertionError("Waypoint editor saved: " + saved);
-		ctx.runOnClient(mc -> {
-			var base = com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Stellar Base")).findFirst().orElseThrow();
-			mc.gui.setScreen(new com.stellarclient.waypoints.WaypointEditorScreen(null, base));
-		});
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-waypoints-edit");
-		ctx.runOnClient(mc -> ((com.stellarclient.waypoints.WaypointEditorScreen) mc.gui.screen()).testConfirmDelete());
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-waypoints-delete");
-		ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
-		animate(ctx, 300);
-		ctx.runOnClient(mc -> com.stellarclient.waypoints.Waypoints.remove(mc, "Stellar Base"));
-		ctx.setScreen(() -> null);
-		ctx.waitTicks(2);
-	}
-
-	/** The keybinds page: everything, a search, and the conflicts filter. */
-	private static void keybindsScreen(ClientGameTestContext ctx) {
-		ctx.setScreen(() -> new com.stellarclient.movement.KeybindsScreen(null));
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-keybinds");
-		ctx.runOnClient(mc -> mc.options.keyDrop.setKey(mc.options.keySwapOffhand.getDefaultKey()));
-		ctx.setScreen(() -> new com.stellarclient.movement.KeybindsScreen(null).conflictsOnly(true));
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-keybinds-conflicts");
-		ctx.setScreen(() -> new com.stellarclient.movement.KeybindsScreen(null).query("zoom"));
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-keybinds-search");
-		// Rebind with the real mouse and keyboard: click Zoom's key, press V.
-		double[] keyAt = ctx.computeOnClient(mc -> {
-			float[] c = ((com.stellarclient.movement.KeybindsScreen) mc.gui.screen()).testKeyCentre("Zoom");
-			int scale = mc.getWindow().getGuiScale();
-			return c == null ? null : new double[] {c[0] * scale, c[1] * scale};
-		});
-		if (keyAt == null) throw new AssertionError("No Zoom row in the keybinds search");
-		ctx.getInput().setCursorPos(keyAt[0], keyAt[1]);
-		ctx.getInput().pressMouse(0);
-		animate(ctx, 200);
-		ctx.takeScreenshot("stellar-94-keybinds-listening");
-		ctx.getInput().pressKey(InputConstants.KEY_V);
-		ctx.waitTicks(2);
-		String rebound = ctx.computeOnClient(mc -> Modules.ZOOM.key.saveString());
-		ctx.runOnClient(mc -> {
-			Modules.ZOOM.key.setKey(Modules.ZOOM.key.getDefaultKey());
-			net.minecraft.client.KeyMapping.resetMapping();
-		});
+		if (want.test("workshop")) {
+			// Stellar Workshop against the local dev server's bots: crosshairs, then the share dialog.
+			Process bots = startBots();
+			if (bots == null) System.out.println("[stellar-test] Workshop screens skipped: no Node.js dev server");
+			else try {
+				ctx.runOnClient(mc -> {
+					System.setProperty("stellar.social.url", "ws://127.0.0.1:" + BOTS_PORT);
+					SocialClient.stop();
+					SocialClient.start();
+				});
+				waitFor(ctx, SocialClient::online, "Stellar Social to connect");
+				ctx.setScreen(() -> new com.stellarclient.workshop.WorkshopScreen(null).kind(com.stellarclient.workshop.Workshop.Kind.CROSSHAIR));
+				waitFor(ctx, () -> com.stellarclient.workshop.Workshop.items.size() >= 3, "Workshop crosshairs");
+				animate(ctx, 600);
+				ctx.takeScreenshot("stellar-94-workshop");
+				ctx.runOnClient(mc -> ((com.stellarclient.workshop.WorkshopScreen) mc.gui.screen()).testShare());
+				animate(ctx, 400);
+				ctx.takeScreenshot("stellar-94-workshop-share");
+				ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
+				animate(ctx, 300);
+				ctx.setScreen(() -> new com.stellarclient.workshop.WorkshopScreen(null).kind(com.stellarclient.workshop.Workshop.Kind.HUD));
+				animate(ctx, 600);
+				ctx.takeScreenshot("stellar-94-workshop-hud");
+				ctx.setScreen(() -> null);
+			} finally {
+				bots.destroyForcibly();
+				ctx.runOnClient(mc -> {
+					SocialClient.stop();
+					System.clearProperty("stellar.social.url");
+				});
+			}
+			// Offline: the empty state.
+			ctx.setScreen(() -> new com.stellarclient.workshop.WorkshopScreen(null));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-workshop-offline");
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(2);
+		}
+		if (want.test("waypoints")) {
+			// The waypoint editor: a new waypoint, an existing one, and the delete confirmation.
+			ctx.setScreen(() -> new com.stellarclient.waypoints.WaypointEditorScreen(null, 120, 64, -340, "minecraft:overworld"));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-waypoints-new");
+			String saved = ctx.computeOnClient(mc -> {
+				((com.stellarclient.waypoints.WaypointEditorScreen) mc.gui.screen()).testSave("Stellar Base", com.stellarclient.waypoints.Waypoints.PALETTE[8], "⌂", true);
+				return com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Stellar Base"))
+					.map(w -> w.x + " " + w.y + " " + w.z + " " + w.icon).findFirst().orElse("missing");
+			});
+			if (!saved.equals("120 64 -340 ⌂")) throw new AssertionError("Waypoint editor saved: " + saved);
+			ctx.runOnClient(mc -> {
+				var base = com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Stellar Base")).findFirst().orElseThrow();
+				mc.gui.setScreen(new com.stellarclient.waypoints.WaypointEditorScreen(null, base));
+			});
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-waypoints-edit");
+			ctx.runOnClient(mc -> ((com.stellarclient.waypoints.WaypointEditorScreen) mc.gui.screen()).testConfirmDelete());
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-waypoints-delete");
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
+			animate(ctx, 300);
+			ctx.runOnClient(mc -> com.stellarclient.waypoints.Waypoints.remove(mc, "Stellar Base"));
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(2);
+		}
+		if (want.test("keybinds")) {
+			// The keybinds page: everything, a search, and the conflicts filter.
+			ctx.setScreen(() -> new com.stellarclient.movement.KeybindsScreen(null));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-keybinds");
+			ctx.runOnClient(mc -> mc.options.keyDrop.setKey(mc.options.keySwapOffhand.getDefaultKey()));
+			ctx.setScreen(() -> new com.stellarclient.movement.KeybindsScreen(null).conflictsOnly(true));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-keybinds-conflicts");
+			ctx.setScreen(() -> new com.stellarclient.movement.KeybindsScreen(null).query("zoom"));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-keybinds-search");
+			// Rebind with the real mouse and keyboard: click Zoom's key, press V.
+			double[] keyAt = ctx.computeOnClient(mc -> {
+				float[] c = ((com.stellarclient.movement.KeybindsScreen) mc.gui.screen()).testKeyCentre("Zoom");
+				int scale = mc.getWindow().getGuiScale();
+				return c == null ? null : new double[] {c[0] * scale, c[1] * scale};
+			});
+			if (keyAt == null) throw new AssertionError("No Zoom row in the keybinds search");
+			ctx.getInput().setCursorPos(keyAt[0], keyAt[1]);
+			ctx.getInput().pressMouse(0);
+			animate(ctx, 200);
+			ctx.takeScreenshot("stellar-94-keybinds-listening");
+			ctx.getInput().pressKey(InputConstants.KEY_V);
+			ctx.waitTicks(2);
+			String rebound = ctx.computeOnClient(mc -> Modules.ZOOM.key.saveString());
+			ctx.runOnClient(mc -> {
+				Modules.ZOOM.key.setKey(Modules.ZOOM.key.getDefaultKey());
+				net.minecraft.client.KeyMapping.resetMapping();
+			});
+			ctx.getInput().setCursorPos(2, 2);
+			if (!rebound.equals("key.keyboard.v")) throw new AssertionError("Keybinds page rebind: " + rebound);
+			ctx.runOnClient(mc -> ((com.stellarclient.movement.KeybindsScreen) mc.gui.screen()).testConfirmReset());
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-keybinds-reset");
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
+			animate(ctx, 300);
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> {
+				mc.options.keyDrop.setKey(mc.options.keyDrop.getDefaultKey());
+				net.minecraft.client.KeyMapping.resetMapping();
+			});
+			ctx.waitTicks(2);
+		}
+		if (want.test("map")) {
+			// The world map: chrome, the waypoint popup, the seed dialog and slime chunks.
+			ctx.runOnClient(mc -> {
+				com.stellarclient.waypoints.Waypoints.add(mc, "Home", mc.player.getBlockX() + 30, mc.player.getBlockY(), mc.player.getBlockZ() - 20);
+				com.stellarclient.waypoints.Waypoints.add(mc, "Mine", mc.player.getBlockX() - 25, mc.player.getBlockY(), mc.player.getBlockZ() + 15);
+			});
+			ctx.waitTicks(40); // let the map scan a little
+			ctx.setScreen(com.stellarclient.map.WorldMapScreen::new);
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-map");
+			ctx.runOnClient(mc -> {
+				var home = com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Home")).findFirst().orElseThrow();
+				((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testSelect(home);
+			});
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-map-popup");
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
+			animate(ctx, 300);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.map.WorldMapScreen)) throw new AssertionError("Esc on the popup closed the map");
+			// Right-click spot: the editor opens over the map, Esc goes back to the map.
+			ctx.runOnClient(mc -> ((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testAddWaypoint(mc.player.getBlockX() + 12, mc.player.getBlockY(), mc.player.getBlockZ() + 12));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-map-editor");
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
+			ctx.waitTicks(2);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.map.WorldMapScreen)) throw new AssertionError("Esc in the editor didn't go back to the map");
+			ctx.runOnClient(mc -> ((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testSeedPrompt());
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-map-seed");
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
+			animate(ctx, 300);
+			ctx.runOnClient(mc -> com.stellarclient.map.WorldMapScreen.testSlime(true));
+			animate(ctx, 200);
+			ctx.takeScreenshot("stellar-94-map-slime");
+			ctx.runOnClient(mc -> com.stellarclient.map.WorldMapScreen.testSlime(false));
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> {
+				com.stellarclient.waypoints.Waypoints.remove(mc, "Home");
+				com.stellarclient.waypoints.Waypoints.remove(mc, "Mine");
+			});
+			ctx.waitTicks(2);
+		}
 		ctx.getInput().setCursorPos(2, 2);
-		if (!rebound.equals("key.keyboard.v")) throw new AssertionError("Keybinds page rebind: " + rebound);
-		ctx.runOnClient(mc -> ((com.stellarclient.movement.KeybindsScreen) mc.gui.screen()).testConfirmReset());
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-keybinds-reset");
-		ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
-		animate(ctx, 300);
 		ctx.setScreen(() -> null);
-		ctx.runOnClient(mc -> {
-			mc.options.keyDrop.setKey(mc.options.keyDrop.getDefaultKey());
-			net.minecraft.client.KeyMapping.resetMapping();
-		});
-		ctx.waitTicks(2);
-	}
-
-	/** The world map: chrome, the waypoint popup, the seed dialog and slime chunks. */
-	private static void mapScreens(ClientGameTestContext ctx) {
-		ctx.runOnClient(mc -> {
-			com.stellarclient.waypoints.Waypoints.add(mc, "Home", mc.player.getBlockX() + 30, mc.player.getBlockY(), mc.player.getBlockZ() - 20);
-			com.stellarclient.waypoints.Waypoints.add(mc, "Mine", mc.player.getBlockX() - 25, mc.player.getBlockY(), mc.player.getBlockZ() + 15);
-		});
-		ctx.waitTicks(40); // let the map scan a little
-		ctx.setScreen(com.stellarclient.map.WorldMapScreen::new);
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-map");
-		ctx.runOnClient(mc -> {
-			var home = com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Home")).findFirst().orElseThrow();
-			((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testSelect(home);
-		});
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-map-popup");
-		ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
-		animate(ctx, 300);
-		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.map.WorldMapScreen)) throw new AssertionError("Esc on the popup closed the map");
-		// Right-click spot: the editor opens over the map, Esc goes back to the map.
-		ctx.runOnClient(mc -> ((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testAddWaypoint(mc.player.getBlockX() + 12, mc.player.getBlockY(), mc.player.getBlockZ() + 12));
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-map-editor");
-		ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
-		ctx.waitTicks(2);
-		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.map.WorldMapScreen)) throw new AssertionError("Esc in the editor didn't go back to the map");
-		ctx.runOnClient(mc -> ((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testSeedPrompt());
-		animate(ctx, 400);
-		ctx.takeScreenshot("stellar-94-map-seed");
-		ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
-		animate(ctx, 300);
-		ctx.runOnClient(mc -> com.stellarclient.map.WorldMapScreen.testSlime(true));
-		animate(ctx, 200);
-		ctx.takeScreenshot("stellar-94-map-slime");
-		ctx.runOnClient(mc -> com.stellarclient.map.WorldMapScreen.testSlime(false));
-		ctx.setScreen(() -> null);
-		ctx.runOnClient(mc -> {
-			com.stellarclient.waypoints.Waypoints.remove(mc, "Home");
-			com.stellarclient.waypoints.Waypoints.remove(mc, "Mine");
-		});
 		ctx.waitTicks(2);
 	}
 

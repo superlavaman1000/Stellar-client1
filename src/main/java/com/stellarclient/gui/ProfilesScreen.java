@@ -1,263 +1,382 @@
 package com.stellarclient.gui;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.Presets;
 import com.stellarclient.config.Profiles;
 import com.stellarclient.hud.Theme;
-import com.stellarclient.module.Modules;
+import com.stellarclient.ui.Icons;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.core.Ctx;
+import com.stellarclient.ui.core.Node;
+import com.stellarclient.ui.core.ScrollPanel;
+import com.stellarclient.ui.core.UiScreen;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
+import com.stellarclient.ui.widgets.Button;
+import com.stellarclient.ui.widgets.FilterTabs;
+import com.stellarclient.ui.widgets.IconButton;
+import com.stellarclient.ui.widgets.Modal;
+import com.stellarclient.ui.widgets.Panel;
+import com.stellarclient.ui.widgets.TextBlock;
+import com.stellarclient.ui.widgets.TextField;
+import com.stellarclient.ui.widgets.Toast;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Stellar Profiles and PvP presets: save, switch and auto-link whole client setups. */
-public class ProfilesScreen extends Screen {
-	private static final int ROW_H = 30;
-
-	private record Hit(int x, int y, int w, int h, Runnable action) {
-	}
+/**
+ * Stellar Profiles and PvP presets, Feather style: save, load, overwrite and auto-link whole client
+ * setups to the server you're on, or apply a game-mode preset. Type a name and press Enter to save.
+ */
+public class ProfilesScreen extends UiScreen {
+	private static final String MINE = "My profiles";
+	private static final String PRESETS = "PvP presets";
 
 	private final Screen parent;
-	private final List<Hit> hits = new ArrayList<>();
-	private boolean presetsTab;
-	private String name = "";
-	private String toast;
-	private long toastAt;
-	private double scroll;
-	private int maxScroll;
-	private List<Profiles.Profile> profiles = Profiles.list();
+	private String tab = MINE;
+
+	private final Panel panel = root.tree.add(new Panel(Panel.Style.GLASS));
+	private final IconButton back = root.tree.add(new IconButton(Icons.BACK, this::onClose).tooltip("Back"));
+	private final TextBlock title = root.tree.add(new TextBlock("PROFILES", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
+	private final FilterTabs tabs = root.tree.add(new FilterTabs(List.of(MINE, PRESETS), () -> tab, this::switchTab)
+		.icon(MINE, Icons.PROFILES).icon(PRESETS, "sword"));
+	private final Node divider = root.tree.add(new Divider());
+	private final TextField name = root.tree.add(new TextField("Name your current setup").icon(Icons.PROFILES).maxLength(32));
+	private final Button save = root.tree.add(Button.primary("Save current setup", this::saveNew).icon(Icons.CHECK));
+	private final TextBlock hint = root.tree.add(new TextBlock("", TextRole.SMALL, Tokens.TEXT_LABEL).wrap());
+	private final ScrollPanel list = root.tree.add(new ScrollPanel());
+	private final Empty empty = root.tree.add(new Empty());
+	private final List<Node> rows = new ArrayList<>();
 
 	public ProfilesScreen(Screen parent) {
 		super(Component.literal("Stellar Profiles"));
 		this.parent = parent;
+		name.onEnter(this::saveNew);
+		rebuild();
 	}
 
-	private void flash(String message) {
-		toast = message;
-		toastAt = System.currentTimeMillis();
-		profiles = Profiles.list();
+	/** Shows the presets tab (or My profiles); used by the game test. */
+	public ProfilesScreen presets(boolean on) {
+		switchTab(on ? PRESETS : MINE);
+		return this;
+	}
+
+	/** Opens the delete confirmation for a profile, as its delete button does; used by the game test. */
+	public void confirmDeleteForTest(String profile) {
+		for (Node r : rows) if (r instanceof ProfileRow pr && pr.profile.name().equals(profile)) pr.delete.activate();
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
-		super.extractRenderState(g, mx, my, partialTick);
-		hits.clear();
-		if (Modules.SETTINGS.starfield.get()) Starfield.draw(g, width, height, 0.9f);
-
-		int pw = Math.min(width - 24, 440);
-		int ph = Math.min(height - 24, 300);
-		int px = (width - pw) / 2;
-		int py = (height - ph) / 2;
-		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
-		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
-
-		// Header: back, title, tabs.
-		int cx = px + 12;
-		int cw = pw - 24;
-		button(g, mx, my, cx, py + 9, 40, 14, "‹ Back", false, this::onClose);
-		g.text(font, "Profiles", cx + 48, py + 12, Theme.TEXT, true);
-		int tabW = 64;
-		tab(g, mx, my, cx + cw - tabW * 2 - 4, py + 8, tabW, "My profiles", !presetsTab, () -> {
-			presetsTab = false;
-			scroll = 0;
-		});
-		tab(g, mx, my, cx + cw - tabW, py + 8, tabW, "PvP presets", presetsTab, () -> {
-			presetsTab = true;
-			scroll = 0;
-		});
-
-		if (presetsTab) drawPresets(g, mx, my, cx, py + 32, cw, ph - 40);
-		else drawProfiles(g, mx, my, cx, py + 32, cw, ph - 40);
-
-		if (toast != null && System.currentTimeMillis() - toastAt < 2200) {
-			int tw = font.width(toast) + 16;
-			Theme.rounded(g, (width - tw) / 2, py + ph - 24, tw, 16, 2, Theme.withAlpha(Theme.PRIMARY, 0xE6));
-			g.centeredText(font, toast, width / 2, py + ph - 20, Theme.TEXT);
-		}
-		ClickFx.draw(g);
+	protected void onOpened() {
+		if (tab.equals(MINE)) root.focus(name);
 	}
 
-	private void drawProfiles(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {
-		String here = Profiles.currentKey(minecraft);
-		String hereLabel = here == null ? null : here.equals(Profiles.SINGLEPLAYER) ? "singleplayer" : here;
-
-		// New profile: type a name, then save.
-		int bw = font.width("Save current setup") + 16;
-		int fw = w - bw - 6;
-		Theme.rounded(g, x, y, fw, 18, 2, 0x80000000);
-		g.outline(x, y, fw, 18, name.isEmpty() ? 0x1FFFFFFF : Theme.withAlpha(Theme.PRIMARY, 0x80));
-		boolean caret = (System.currentTimeMillis() / 500) % 2 == 0;
-		g.text(font, name.isEmpty() ? "Type a profile name…" : name + (caret ? "_" : ""), x + 6, y + 5, name.isEmpty() ? Theme.TEXT_FAINT : Theme.TEXT, false);
-		button(g, mx, my, x + fw + 6, y, bw, 18, "Save current setup", true, () -> {
-			String n = name.isBlank() ? "Profile " + (profiles.size() + 1) : name.trim();
-			Profiles.saveCurrent(n);
-			name = "";
-			flash("Saved " + n);
-		});
-
-		int listTop = y + 26;
-		int listH = h - 26 - 22;
-		if (profiles.isEmpty()) {
-			g.centeredText(font, "No profiles yet. Name your current setup and save it.", x + w / 2, listTop + 20, Theme.TEXT_FAINT);
-			g.centeredText(font, "Link a profile to a server and it switches on when you join.", x + w / 2, listTop + 34, Theme.TEXT_FAINT);
-			return;
-		}
-		maxScroll = Math.max(0, profiles.size() * (ROW_H + 4) - listH);
-		scroll = Math.max(0, Math.min(maxScroll, scroll));
-		g.enableScissor(x - 2, listTop, x + w + 2, listTop + listH);
-		int ry = listTop - (int) scroll;
-		for (Profiles.Profile p : profiles) {
-			boolean active = p.name().equals(Profiles.active());
-			Theme.rounded(g, x, ry, w, ROW_H, 2, active ? Theme.withAlpha(Theme.PRIMARY, 0x30) : 0xE0161624);
-			if (active) g.fill(x, ry + 4, x + 1, ry + ROW_H - 4, Theme.LAVENDER);
-			g.text(font, Ui.ellipsize(font, p.name(), w / 2 - 20), x + 8, ry + 6, Theme.TEXT, false);
-			String sub = p.servers().isEmpty() ? (active ? "Active" : "Not linked to a server")
-				: (active ? "Active · " : "") + "Auto: " + String.join(", ", p.servers());
-			g.text(font, Ui.ellipsize(font, sub, w / 2 - 10), x + 8, ry + 17, Theme.TEXT_FAINT, false);
-
-			boolean visible = ry + ROW_H > listTop && ry < listTop + listH;
-			int bx = x + w - 6;
-			bx = rowButton(g, mx, my, bx, ry + 7, "✕", visible, () -> {
-				Profiles.delete(p.name());
-				flash("Deleted " + p.name());
-			});
-			if (here != null) {
-				boolean linked = p.linkedTo(here);
-				bx = rowButton(g, mx, my, bx, ry + 7, linked ? "Unlink here" : "Link here", visible, () -> {
-					Profiles.toggleLink(p.name(), here);
-					flash((linked ? "Unlinked from " : "Linked to ") + hereLabel);
-				});
-			}
-			bx = rowButton(g, mx, my, bx, ry + 7, "Save", visible, () -> {
-				Profiles.saveCurrent(p.name());
-				flash("Saved " + p.name());
-			});
-			if (!active) {
-				rowButton(g, mx, my, bx, ry + 7, "Load", visible, () -> {
-					Profiles.load(p.name());
-					flash("Loaded " + p.name());
-				});
-			}
-			ry += ROW_H + 4;
-		}
-		g.disableScissor();
+	private void switchTab(String t) {
+		if (t.equals(tab)) return;
+		tab = t;
+		rebuild();
+		if (tab.equals(MINE)) root.focus(name);
+		else root.focus(null);
 	}
 
-	private void drawPresets(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {
-		g.text(font, "Presets turn on the HUD and PvP features for a game mode. Save a profile first to keep your layout.",
-			x, y, Theme.TEXT_FAINT, false);
-		int top = y + 14;
-		int areaH = h - 14 - 22;
-		int cols = 2;
-		int gap = 6;
-		int cardW = (w - gap) / cols;
-		int cardH = 34;
-		int rows = (Presets.ALL.size() + 1) / cols;
-		maxScroll = Math.max(0, rows * (cardH + gap) - areaH);
-		scroll = Math.max(0, Math.min(maxScroll, scroll));
-		g.enableScissor(x - 2, top, x + w + 2, top + areaH);
-		for (int i = 0; i < Presets.ALL.size(); i++) {
-			Presets.Preset preset = Presets.ALL.get(i);
-			int cx = x + (i % cols) * (cardW + gap);
-			int cy = top + (i / cols) * (cardH + gap) - (int) scroll;
-			boolean visible = cy + cardH > top && cy < top + areaH;
-			boolean hover = visible && my >= top && my < top + areaH && Ui.inside(mx, my, cx, cy, cardW, cardH);
-			Theme.rounded(g, cx, cy, cardW, cardH, 2, hover ? 0xF0202034 : 0xE0161624);
-			g.text(font, preset.name(), cx + 8, cy + 6, Theme.TEXT, false);
-			g.text(font, Ui.ellipsize(font, preset.description(), cardW - 14), cx + 8, cy + 19, Theme.TEXT_FAINT, false);
-			if (visible) {
-				int clipTop = Math.max(cy, top);
-				int clipBottom = Math.min(cy + cardH, top + areaH);
-				hits.add(new Hit(cx, clipTop, cardW, clipBottom - clipTop, () -> {
-					Profiles.applyPreset(preset);
-					flash(preset.name() + " applied");
-				}));
+	private void saveNew() {
+		String n = name.value().isBlank() ? "Profile " + (Profiles.list().size() + 1) : name.value().trim();
+		Profiles.saveCurrent(n);
+		name.setValue("");
+		root.toast(Toast.success("Profile saved", n));
+		rebuild();
+	}
+
+	private void rebuild() {
+		list.clearChildren();
+		rows.clear();
+		boolean mine = tab.equals(MINE);
+		name.visible = mine;
+		save.visible = mine;
+		if (mine) {
+			List<Profiles.Profile> profiles = Profiles.list();
+			for (int i = 0; i < profiles.size(); i++) rows.add(list.add(new ProfileRow(profiles.get(i))).enter(Math.min(i * Tokens.STAGGER_MS, Tokens.STAGGER_MAX_MS)));
+			hint.setText("");
+		} else {
+			for (int i = 0; i < Presets.ALL.size(); i++) rows.add(list.add(new PresetCard(Presets.ALL.get(i))).enter(Math.min(i * Tokens.STAGGER_MS, Tokens.STAGGER_MAX_MS)));
+			hint.setText("Presets turn on the HUD and PvP features for a game mode. Save a profile first to keep your layout.");
+		}
+		empty.visible = mine && rows.isEmpty();
+		list.scrollTo(0, true);
+		if (width > 0) layout(width, height);
+	}
+
+	@Override
+	protected void layout(int w, int h) {
+		float pw = Math.min(w - 20, 500);
+		float ph = Math.min(h - 16, 320);
+		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
+		float pad = Tokens.PAD_PANEL;
+		float px = panel.x + pad;
+		float inner = pw - pad * 2;
+		float hy = panel.y + 9;
+		back.bounds(px, hy, Tokens.H_CONTROL, Tokens.H_CONTROL);
+		title.bounds(back.right() + 8, hy + (Tokens.H_CONTROL - TextRole.HEADING.lineHeight()) / 2f, title.prefWidth(), TextRole.HEADING.lineHeight());
+		float tw = tabs.prefWidth();
+		tabs.bounds(panel.right() - pad - tw, hy, tw, Tokens.H_CONTROL);
+		divider.bounds(panel.x, hy + Tokens.H_CONTROL + 8, pw, 1);
+
+		float top = divider.y + 10;
+		if (tab.equals(MINE)) {
+			float bw = save.prefWidth();
+			save.bounds(panel.right() - pad - bw, top, bw, Tokens.H_CONTROL);
+			name.bounds(px, top, inner - bw - 6, Tokens.H_CONTROL);
+			top += Tokens.H_CONTROL + 10;
+		} else {
+			hint.bounds(px, top, inner, 1);
+			hint.bounds(px, top, inner, hint.prefHeight());
+			top = hint.bottom() + 8;
+		}
+		float bottom = panel.bottom() - pad + 4;
+		list.bounds(px - 2, top, inner + 4, bottom - top);
+		float y = top;
+		if (tab.equals(MINE)) {
+			for (Node r : rows) {
+				r.bounds(px, y, inner - 6, ProfileRow.H);
+				y += ProfileRow.H + 6;
+			}
+		} else {
+			int cols = inner >= 300 ? 2 : 1;
+			float cw = (inner - 6 - 6 * (cols - 1)) / cols;
+			for (int i = 0; i < rows.size(); i++) {
+				rows.get(i).bounds(px + (i % cols) * (cw + 6), top + (i / cols) * (PresetCard.H + 6), cw, PresetCard.H);
 			}
 		}
-		g.disableScissor();
-	}
-
-	/** A small button laid out right-to-left; returns the x where the next one should end. */
-	private int rowButton(GuiGraphicsExtractor g, int mx, int my, int right, int y, String label, boolean clickable, Runnable action) {
-		int bw = font.width(label) + 12;
-		int bx = right - bw;
-		boolean hover = clickable && Ui.inside(mx, my, bx, y, bw, 16);
-		Theme.rounded(g, bx, y, bw, 16, 2, hover ? 0x33FFFFFF : 0x1AFFFFFF);
-		g.centeredText(font, label, bx + bw / 2, y + 4, hover ? Theme.TEXT : Theme.TEXT_DIM);
-		if (clickable) hits.add(new Hit(bx, y, bw, 16, action));
-		return bx - 4;
-	}
-
-	private void button(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h, String label, boolean primary, Runnable action) {
-		boolean hover = Ui.inside(mx, my, x, y, w, h);
-		int color = primary ? (hover ? Theme.PRIMARY_HOVER : Theme.PRIMARY) : (hover ? 0x33FFFFFF : 0);
-		if (color != 0) Theme.rounded(g, x, y, w, h, 2, color);
-		g.centeredText(font, label, x + w / 2, y + (h - 8) / 2, primary || hover ? Theme.TEXT : Theme.TEXT_DIM);
-		hits.add(new Hit(x, y, w, h, action));
-	}
-
-	private void tab(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, String label, boolean selected, Runnable action) {
-		boolean hover = Ui.inside(mx, my, x, y, w, 16);
-		Theme.rounded(g, x, y, w, 16, 2, selected ? Theme.withAlpha(Theme.PRIMARY, 0x55) : hover ? 0x1AFFFFFF : 0);
-		g.centeredText(font, label, x + w / 2, y + 4, selected ? Theme.TEXT : Theme.TEXT_DIM);
-		hits.add(new Hit(x, y, w, 16, action));
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
-		for (int i = hits.size() - 1; i >= 0; i--) {
-			Hit hit = hits.get(i);
-			if (Ui.inside(event.x(), event.y(), hit.x(), hit.y(), hit.w(), hit.h())) {
-				hit.action().run();
-				Ui.click();
-				return true;
-			}
-		}
-		return super.mouseClicked(event, doubleClick);
-	}
-
-	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		scroll = Math.max(0, Math.min(maxScroll, scroll - scrollY * 18));
-		return true;
-	}
-
-	@Override
-	public boolean keyPressed(KeyEvent event) {
-		if (!presetsTab && event.key() == InputConstants.KEY_BACKSPACE && !name.isEmpty()) {
-			name = Ui.ctrl(event) ? "" : name.substring(0, name.length() - 1);
-			return true;
-		}
-		if (!presetsTab && event.key() == InputConstants.KEY_RETURN && !name.isBlank()) {
-			Profiles.saveCurrent(name.trim());
-			flash("Saved " + name.trim());
-			name = "";
-			return true;
-		}
-		return super.keyPressed(event);
-	}
-
-	@Override
-	public boolean charTyped(CharacterEvent event) {
-		if (!presetsTab && event.isAllowedChatCharacter() && name.length() < 24) {
-			name += event.codepointAsString();
-			return true;
-		}
-		return super.charTyped(event);
+		list.fitContent();
+		empty.bounds(px, top, inner, bottom - top - 10);
 	}
 
 	@Override
 	public void onClose() {
+		Sfx.close();
 		minecraft.gui.setScreen(parent);
 	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+	/** The empty list: an icon, a title and what to do, centred. */
+	private static final class Empty extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			float cx = x + w / 2f;
+			float cy = y + h / 2f - 14;
+			Paint.circle(c.g, cx, cy - 14, 14, Tokens.RAISED);
+			Icons.drawCentered(c.g, Icons.PROFILES, Icons.Weight.FILL, cx, cy - 14, 14, Tokens.TEXT_MUTED);
+			Text.drawCentered(c.g, TextRole.SUBTITLE, "No profiles yet", cx, cy + 10, Tokens.TEXT_BODY);
+			float ly = cy + 20;
+			for (var line : Text.wrap(TextRole.SMALL, "Name your current setup and save it. Link a profile to a server and it switches on when you join.", Math.min(w - 40, 250))) {
+				Text.drawMid(c.g, TextRole.SMALL, line, cx - Text.width(line) / 2f, ly + TextRole.SMALL.lineHeight() / 2f, Tokens.TEXT_LABEL);
+				ly += TextRole.SMALL.lineHeight();
+			}
+		}
+	}
+
+	private static final class Divider extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			Paint.hline(c.g, x, y, w, 1, Tokens.HAIRLINE);
+		}
+	}
+
+	/** One saved profile: name, what it's linked to, and Load / Save / Link here / delete. */
+	private final class ProfileRow extends Node {
+		static final float H = 34;
+		private final Profiles.Profile profile;
+		private final Button load;
+		private final Button overwrite;
+		private final Button link;
+		private final IconButton delete;
+
+		ProfileRow(Profiles.Profile p) {
+			this.profile = p;
+			load = add(Button.secondary("Load", () -> {
+				Profiles.load(p.name());
+				Sfx.success();
+				root.toast(Toast.info("Profile loaded", p.name()));
+				rebuild();
+			}));
+			overwrite = add(Button.ghost("Save", () -> {
+				Profiles.saveCurrent(p.name());
+				root.toast(Toast.success("Profile updated", p.name() + " now has your current setup"));
+				rebuild();
+			}));
+			overwrite.tooltip("Overwrite with your current setup");
+			String here = Profiles.currentKey(minecraft);
+			link = add(Button.ghost(here != null && p.linkedTo(here) ? "Unlink here" : "Link here", () -> {
+				String key = Profiles.currentKey(minecraft);
+				if (key == null) return;
+				boolean linked = p.linkedTo(key);
+				Profiles.toggleLink(p.name(), key);
+				String label = key.equals(Profiles.SINGLEPLAYER) ? "singleplayer" : key;
+				root.toast(Toast.info(linked ? "Unlinked" : "Linked", (linked ? p.name() + " no longer loads on " : p.name() + " loads when you join ") + label));
+				rebuild();
+			}).icon("map-pin"));
+			link.visible = here != null;
+			link.tooltip("Switch to this profile automatically when you join this " + (Profiles.SINGLEPLAYER.equals(here) ? "world type" : "server"));
+			delete = add(new IconButton(Icons.CLOSE, () -> Modal.confirm(root, "Delete " + p.name() + "?",
+				"The profile is removed. Your current settings stay as they are.", "Delete", () -> {
+					Profiles.delete(p.name());
+					root.toast(Toast.info("Profile deleted", p.name()));
+					rebuild();
+				})).style(IconButton.Style.GHOST).tooltip("Delete"));
+			load.visible = !active();
+		}
+
+		private boolean active() {
+			return profile.name().equals(Profiles.active());
+		}
+
+		@Override
+		protected void layout() {
+			float by = y + (h - Tokens.H_CONTROL) / 2f;
+			float bx = x + w - 8 - Tokens.H_CONTROL;
+			delete.bounds(bx, by, Tokens.H_CONTROL, Tokens.H_CONTROL);
+			bx -= 4;
+			if (link.visible) {
+				float lw = link.prefWidth();
+				link.bounds(bx - lw, by, lw, Tokens.H_CONTROL);
+				bx -= lw + 4;
+			}
+			float ow = overwrite.prefWidth();
+			overwrite.bounds(bx - ow, by, ow, Tokens.H_CONTROL);
+			bx -= ow + 4;
+			float lw = Math.max(48, load.prefWidth());
+			load.bounds(bx - lw, by, lw, Tokens.H_CONTROL);
+		}
+
+		private float textRight() {
+			return (load.visible ? load.x : overwrite.x) - 8;
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			boolean active = active();
+			float r = Tokens.R_PANEL;
+			int bg = active ? Theme.mix(Tokens.SURFACE, Tokens.accent(), 0.10f) : Tokens.SURFACE;
+			Paint.rect(c.g, x, y, w, h, r, bg);
+			Paint.outline(c.g, x, y, w, h, r, 1, active ? Theme.withAlpha(Tokens.accent(), 0x90) : Tokens.CARD_OUTLINE);
+			// Icon tile.
+			float is = h - 12;
+			Paint.rect(c.g, x + 6, y + 6, is, is, Tokens.R_CONTROL, active ? Tokens.accentDim() : Tokens.RAISED);
+			Icons.drawCentered(c.g, Icons.PROFILES, Icons.Weight.FILL, x + 6 + is / 2f, y + h / 2f, 12, active ? Tokens.TEXT : Tokens.TEXT_MUTED);
+			float tx = x + 6 + is + 8;
+			float maxW = textRight() - tx;
+			float nameMid = y + h / 2f - 4.5f;
+			Text.drawEllipsized(c.g, TextRole.STRONG, profile.name(), tx, nameMid, maxW - (active ? 40 : 0), Tokens.TEXT);
+			if (active) {
+				float nw = Math.min(Text.width(TextRole.STRONG, profile.name()), maxW - 40);
+				float cx = tx + nw + 6;
+				float cw = Text.width(TextRole.CAPTION, "ACTIVE") + 8;
+				Paint.pill(c.g, cx, nameMid - 5, cw, 10, Tokens.ENABLED_FILL);
+				Text.drawCentered(c.g, TextRole.CAPTION, "ACTIVE", cx + cw / 2f, nameMid, Tokens.ENABLED_TEXT);
+			}
+			String sub = profile.servers().isEmpty() ? "Not linked to a server" : "Loads on " + String.join(", ", profile.servers());
+			Text.drawEllipsized(c.g, TextRole.SMALL, sub, tx, y + h / 2f + 5, maxW, Tokens.TEXT_LABEL);
+		}
+	}
+
+	/** A preset card: click to apply. */
+	private final class PresetCard extends Node {
+		static final float H = 46;
+		private final Presets.Preset preset;
+
+		PresetCard(Presets.Preset preset) {
+			this.preset = preset;
+			tooltip(preset.description());
+		}
+
+		@Override
+		public boolean interactive() {
+			return true;
+		}
+
+		@Override
+		public boolean focusable() {
+			return true;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			return button == 0;
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (inside) activate();
+		}
+
+		@Override
+		public void activate() {
+			Profiles.applyPreset(preset);
+			Sfx.success();
+			root.toast(Toast.success(preset.name() + " applied", "HUD and PvP features switched for this mode"));
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			float hv = hoverAmount();
+			float r = Tokens.R_PANEL;
+			Paint.rect(c.g, x, y, w, h, r, Theme.mix(Tokens.SURFACE, Tokens.CARD_HOVER, hv));
+			Paint.outline(c.g, x, y, w, h, r, 1, hv > 0.02f ? Tokens.CARD_OUTLINE_HOVER : Tokens.CARD_OUTLINE);
+			float is = h - 14;
+			Paint.rect(c.g, x + 7, y + 7, is, is, Tokens.R_CONTROL, Theme.mix(Tokens.RAISED, Tokens.accentDim(), hv));
+			Icons.drawCentered(c.g, icon(), Icons.Weight.FILL, x + 7 + is / 2f, y + h / 2f, 12, Theme.mix(Tokens.TEXT_MUTED, Tokens.TEXT, hv));
+			float tx = x + 7 + is + 8;
+			float maxW = x + w - 8 - tx - (hv > 0.02f ? 36 : 0);
+			var desc = Text.wrap(TextRole.SMALL, preset.description(), x + w - 8 - tx);
+			float lh = TextRole.SMALL.lineHeight();
+			int n = Math.min(2, desc.size());
+			float blockH = TextRole.STRONG.lineHeight() + n * lh;
+			float top = y + (h - blockH) / 2f;
+			Text.drawEllipsized(c.g, TextRole.STRONG, preset.name(), tx, top + TextRole.STRONG.lineHeight() / 2f, maxW, Tokens.TEXT);
+			for (int i = 0; i < n; i++) {
+				String more = i == 1 && desc.size() > 2 ? "" : null;
+				if (more != null) {
+					// Third line and beyond: cut the second line short with an ellipsis.
+					String rest = preset.description();
+					Text.drawEllipsized(c.g, TextRole.SMALL, rest.substring(Math.min(rest.length(), approxCut(rest, desc.get(0)))), tx,
+						top + TextRole.STRONG.lineHeight() + lh * i + lh / 2f, x + w - 8 - tx, Tokens.TEXT_LABEL);
+				} else {
+					Text.drawMid(c.g, TextRole.SMALL, desc.get(i), tx, top + TextRole.STRONG.lineHeight() + lh * i + lh / 2f, Tokens.TEXT_LABEL);
+				}
+			}
+			if (hv > 0.02f) {
+				Paint.pushAlpha(hv);
+				Text.drawRight(c.g, TextRole.LABEL, "Apply", x + w - 8, top + TextRole.STRONG.lineHeight() / 2f, Tokens.accent());
+				Paint.popAlpha();
+			}
+			if (showFocusRing()) Paint.outline(c.g, x - 1.5f, y - 1.5f, w + 3, h + 3, r + 1.5f, 1, Tokens.accent());
+		}
+
+		/** Where the first wrapped line ends in the full text (by its visible length). */
+		private int approxCut(String text, net.minecraft.util.FormattedCharSequence first) {
+			StringBuilder b = new StringBuilder();
+			first.accept((i, style, cp) -> {
+				b.appendCodePoint(cp);
+				return true;
+			});
+			int cut = b.length();
+			while (cut < text.length() && text.charAt(cut) == ' ') cut++;
+			return cut;
+		}
+
+		private String icon() {
+			String n = preset.name().toLowerCase(java.util.Locale.ROOT);
+			if (n.contains("crystal")) return "sparkle";
+			if (n.contains("axe")) return "shield";
+			if (n.contains("mace")) return "hand-fist";
+			if (n.contains("spear")) return "target";
+			if (n.contains("netherite")) return "fire";
+			if (n.contains("uhc")) return "heart";
+			if (n.contains("smp")) return "tree-evergreen";
+			if (n.contains("bed")) return "shield-plus";
+			if (n.contains("bow")) return "crosshair";
+			return "sword";
+		}
 	}
 }
