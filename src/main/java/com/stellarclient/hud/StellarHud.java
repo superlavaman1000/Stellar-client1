@@ -50,6 +50,7 @@ public final class StellarHud {
 		// Server HUD: Minecraft's scoreboard and boss bar, placed with the HUD editor (drawn in Minecraft's own layer).
 		list.add(com.stellarclient.serverhud.ServerHud.SCOREBOARD);
 		list.add(com.stellarclient.serverhud.ServerHud.BOSS_BAR);
+		list.add(new com.stellarclient.pvp.JumpResetModule());
 		return List.copyOf(list);
 	}
 

@@ -24,6 +24,8 @@
 		"GuiSetScreenMixin",
 		"HudMixin",
 		"ItemInHandLayerMixin",
+		"HurtCameraMixin",
+		"JumpResetMixin",
 		"ItemStackMixin",
 		"KeyboardHandlerMixin",
 		"LightmapMixin",

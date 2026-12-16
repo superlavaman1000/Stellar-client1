@@ -2582,6 +2582,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			});
 			System.clearProperty("stellar.tiers.offline");
 		}
+		if (want.test("combatvisuals")) {
+			// Hitboxes, Block Outline, TNT Timer, Hurt Camera and the Jump Reset indicator in a small arena.
+			combatVisuals(ctx, world);
+		}
 		ctx.getInput().setCursorPos(2, 2);
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);
@@ -3923,6 +3927,195 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.takeScreenshot("shield-2-disabled");
 		if (!down) throw new AssertionError("Didn't notice the mannequin's shield being disabled");
 		world.getServer().runCommand("kill @e[tag=stellar_shield]");
+	}
+
+	/**
+	 * Combat visuals: hitboxes per entity kind (and hidden for invisible mobs), the custom block outline with its
+	 * fill, TNT and TNT minecart countdowns, the hurt camera at 0% and 100%, and each Jump Reset result.
+	 * Screenshots: cv-*.
+	 */
+	private static void combatVisuals(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("time set noon");
+		server.runCommand("weather clear");
+		server.runCommand("difficulty easy");
+		server.runCommand("fill -8 99 -14 8 99 6 minecraft:grass_block");
+		server.runCommand("fill -8 100 -14 8 108 6 minecraft:air");
+		server.runCommand("kill @e[type=!player]");
+		server.runCommand("gamemode survival @a");
+		server.runCommand("tp @a 0.5 100 0.5 180 0");
+		server.runCommand("summon minecraft:zombie 0.5 100 -4.5 {NoAI:1b,Rotation:[150f,10f],PersistenceRequired:1b}");
+		server.runCommand("summon minecraft:pig 3.5 100 -6.5 {NoAI:1b,Rotation:[90f,0f]}");
+		server.runCommand("summon minecraft:item -2 100 -3.5 {Item:{id:\"minecraft:diamond\",count:1},PickupDelay:32767,Age:-32768}");
+		server.runCommand("summon minecraft:arrow -1.5 101.2 -6 {NoGravity:1b,Motion:[0.0,0.0,0.0]}");
+		ctx.runOnClient(mc -> {
+			Modules.HITBOXES.setEnabled(true);
+			Modules.HITBOXES.items.set(true);
+			mc.player.setYRot(180);
+			mc.player.setXRot(18);
+		});
+		ctx.waitTicks(20);
+		int all = ctx.computeOnClient(mc -> Modules.HITBOXES.shown);
+		if (all != 4) throw new AssertionError("Hitboxes: drew " + all + ", want 4 (zombie, pig, item, arrow)");
+		ctx.takeScreenshot("cv-1-hitboxes");
+		ctx.runOnClient(mc -> {
+			Modules.HITBOXES.width.set(3.0);
+			Modules.HITBOXES.mobColor.set(0xFFF472B6);
+			Modules.HITBOXES.projectiles.set(false);
+		});
+		ctx.waitTicks(3);
+		int noArrow = ctx.computeOnClient(mc -> Modules.HITBOXES.shown);
+		if (noArrow != 3) throw new AssertionError("Hitboxes with projectiles off: drew " + noArrow + ", want 3");
+		ctx.takeScreenshot("cv-2-hitboxes-styled");
+		// Invisible mobs keep their secret, like vanilla F3 + B.
+		server.runCommand("effect give @e[type=minecraft:zombie] minecraft:invisibility 120 0 true");
+		ctx.waitTicks(5);
+		int invisible = ctx.computeOnClient(mc -> Modules.HITBOXES.shown);
+		if (invisible != 2) throw new AssertionError("Hitboxes drew an invisible zombie: " + invisible + " shown, want 2");
+		ctx.runOnClient(mc -> Modules.HITBOXES.resetToDefaults());
+		ctx.waitTicks(2);
+		if (ctx.computeOnClient(mc -> Modules.HITBOXES.shown) != 0) throw new AssertionError("Hitboxes still drawn after switching off");
+
+		// Block outline: a stone block in front of you, filled, then a thick red one on stairs.
+		server.runCommand("kill @e[type=!player]");
+		server.runCommand("setblock 0 100 -3 minecraft:stone");
+		server.runCommand("setblock 1 100 -3 minecraft:oak_stairs");
+		ctx.waitTicks(25); // let the killed mobs finish dying
+		server.runCommand("kill @e[type=minecraft:item]");
+		ctx.runOnClient(mc -> {
+			Modules.BLOCK_OUTLINE.setEnabled(true);
+			Modules.BLOCK_OUTLINE.fill.set(true);
+			mc.player.setYRot(180);
+			mc.player.setXRot(20.5f);
+		});
+		ctx.waitTicks(5);
+		String outlined = ctx.computeOnClient(mc -> String.valueOf(Modules.BLOCK_OUTLINE.lastDrawn));
+		if (!outlined.equals(String.valueOf(new net.minecraft.core.BlockPos(0, 100, -3)))) throw new AssertionError("Block outline drew " + outlined);
+		ctx.takeScreenshot("cv-3-block-outline-fill");
+		ctx.runOnClient(mc -> {
+			Modules.BLOCK_OUTLINE.fill.set(false);
+			Modules.BLOCK_OUTLINE.color.set(0xFFF87171);
+			Modules.BLOCK_OUTLINE.thickness.set(5.0);
+			mc.player.setYRot(198);
+			mc.player.setXRot(19.5f);
+		});
+		ctx.waitTicks(5);
+		String stairs = ctx.computeOnClient(mc -> String.valueOf(Modules.BLOCK_OUTLINE.lastDrawn));
+		if (!stairs.equals(String.valueOf(new net.minecraft.core.BlockPos(1, 100, -3)))) throw new AssertionError("Block outline on the stairs drew " + stairs);
+		ctx.takeScreenshot("cv-4-block-outline-thick");
+		ctx.runOnClient(mc -> Modules.BLOCK_OUTLINE.resetToDefaults());
+		ctx.waitTicks(2);
+		if (ctx.computeOnClient(mc -> Modules.BLOCK_OUTLINE.lastDrawn) != null) throw new AssertionError("Block outline still drawn after switching off");
+		server.runCommand("setblock 0 100 -3 minecraft:air");
+		server.runCommand("setblock 1 100 -3 minecraft:air");
+
+		// TNT Timer: lit TNT and a primed TNT minecart, green at first and red near the end.
+		server.runCommand("summon minecraft:tnt 2.5 100 -6.5 {fuse:80}");
+		server.runCommand("summon minecraft:tnt_minecart -1.5 100 -6.5");
+		server.runOnServer(s -> s.overworld().getEntities(net.minecraft.world.entity.EntityTypes.TNT_MINECART, e -> true)
+			.forEach(cart -> cart.primeFuse(null)));
+		ctx.runOnClient(mc -> {
+			Modules.TNT_TIMER.setEnabled(true);
+			mc.player.setYRot(180);
+			mc.player.setXRot(12);
+		});
+		ctx.waitTicks(20);
+		String early = ctx.computeOnClient(mc -> {
+			StringBuilder out = new StringBuilder();
+			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+				float left = Modules.TNT_TIMER.fuseLeft(e, 0);
+				if (left >= 0) out.append(Modules.TNT_TIMER.label(left)).append(' ');
+			}
+			return Modules.TNT_TIMER.shown + ": " + out.toString().trim();
+		});
+		if (!early.startsWith("2: ")) throw new AssertionError("TNT Timer: " + early + " (want 2 timers)");
+		for (String t : early.substring(3).split(" ")) {
+			double secs = Double.parseDouble(t.replace("s", ""));
+			if (secs < 2.0 || secs > 3.8) throw new AssertionError("TNT Timer after one second shows " + t);
+		}
+		int green = com.stellarclient.visual.TntTimerModule.color(70), red = com.stellarclient.visual.TntTimerModule.color(5);
+		if (((green >> 8) & 0xFF) <= ((green >> 16) & 0xFF) || ((red >> 16) & 0xFF) <= ((red >> 8) & 0xFF)) {
+			throw new AssertionError("TNT Timer colours: " + Integer.toHexString(green) + " / " + Integer.toHexString(red));
+		}
+		ctx.takeScreenshot("cv-5-tnt-timer");
+		ctx.waitTicks(38);
+		ctx.takeScreenshot("cv-6-tnt-timer-red");
+		server.runCommand("kill @e[type=minecraft:tnt]");
+		server.runCommand("kill @e[type=minecraft:tnt_minecart]");
+		ctx.runOnClient(mc -> Modules.TNT_TIMER.resetToDefaults());
+
+		// Hurt Camera: a real hit at 0% (the view stays level) and at 100% (vanilla's tilt).
+		server.runCommand("summon minecraft:husk 0.5 100 -2.5 {NoAI:1b,Rotation:[0f,0f],PersistenceRequired:1b}");
+		double vanillaTilt = ctx.computeOnClient(mc -> mc.options.damageTiltStrength().get());
+		ctx.runOnClient(mc -> {
+			Modules.HURT_CAMERA.setEnabled(true);
+			Modules.HURT_CAMERA.strength.set(0.0);
+			com.stellarclient.pvp.JumpResetModule.get().setEnabled(true);
+			com.stellarclient.pvp.JumpResetModule.get().testReset();
+			mc.player.setYRot(180);
+			mc.player.setXRot(5);
+		});
+		ctx.waitTicks(10);
+		server.runCommand("damage @p 1 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]");
+		ctx.waitFor(mc -> mc.player.hurtTime > 0 && mc.player.hurtTime <= 8);
+		ctx.takeScreenshot("cv-7-hurt-camera-0");
+		if (ctx.computeOnClient(mc -> Modules.HURT_CAMERA.tilt(vanillaTilt)) != 0) throw new AssertionError("Hurt Camera 0% still tilts");
+		if (ctx.computeOnClient(mc -> mc.options.damageTiltStrength().get()) != vanillaTilt) throw new AssertionError("Hurt Camera changed vanilla's Damage Tilt");
+
+		// Jump Reset: that real hit with no jump is "No jump", and doesn't count against you.
+		ctx.waitTicks(16);
+		String noJump = ctx.computeOnClient(mc -> com.stellarclient.pvp.JumpResetModule.get().lastResult() + " " + com.stellarclient.pvp.JumpResetModule.get().attempts());
+		if (!noJump.equals("NO_JUMP 0")) throw new AssertionError("Jump Reset after a hit with no jump: " + noJump);
+
+		ctx.runOnClient(mc -> Modules.HURT_CAMERA.strength.set(100.0));
+		ctx.waitTicks(10);
+		server.runCommand("damage @p 1 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]");
+		ctx.waitFor(mc -> mc.player.hurtTime > 0 && mc.player.hurtTime <= 8);
+		ctx.takeScreenshot("cv-8-hurt-camera-100");
+		ctx.runOnClient(mc -> Modules.HURT_CAMERA.resetToDefaults());
+		ctx.waitTicks(30);
+
+		// A jump on the tick the knockback arrives: a jump reset.
+		ctx.runOnClient(mc -> {
+			com.stellarclient.pvp.JumpResetModule.get().testReset();
+			com.stellarclient.pvp.JumpResetModule.get().testHit();
+			mc.player.jumpFromGround();
+		});
+		ctx.waitTicks(2);
+		String perfect = ctx.computeOnClient(mc -> com.stellarclient.pvp.JumpResetModule.get().lastResult() + " " + com.stellarclient.pvp.JumpResetModule.get().successes() + "/" + com.stellarclient.pvp.JumpResetModule.get().attempts());
+		if (!perfect.equals("PERFECT 1/1")) throw new AssertionError("Jump Reset on time: " + perfect);
+		ctx.takeScreenshot("cv-9-jump-reset-perfect");
+		ctx.waitTicks(25);
+
+		// Pressing jump three ticks after the hit: late.
+		ctx.runOnClient(mc -> com.stellarclient.pvp.JumpResetModule.get().testHit());
+		ctx.waitTicks(3);
+		ctx.getInput().holdKeyFor(o -> o.keyJump, 2);
+		ctx.waitTicks(2);
+		String late = ctx.computeOnClient(mc -> com.stellarclient.pvp.JumpResetModule.get().lastResult() + " " + com.stellarclient.pvp.JumpResetModule.get().lastTicks());
+		if (!late.startsWith("LATE ") || Integer.parseInt(late.substring(5)) < 2 || Integer.parseInt(late.substring(5)) > 6) {
+			throw new AssertionError("Jump Reset pressed late: " + late);
+		}
+		ctx.takeScreenshot("cv-10-jump-reset-late");
+		ctx.waitTicks(25);
+
+		// Jumping just before a real hit: early (you're already in the air when it lands).
+		ctx.runOnClient(mc -> mc.player.jumpFromGround());
+		ctx.waitTicks(2);
+		server.runCommand("damage @p 1 minecraft:mob_attack by @e[type=minecraft:husk,limit=1]");
+		ctx.waitFor(mc -> com.stellarclient.pvp.JumpResetModule.get().lastResult() == com.stellarclient.pvp.JumpResetModule.Result.EARLY, 20);
+		String rate = ctx.computeOnClient(mc -> com.stellarclient.pvp.JumpResetModule.get().successes() + "/" + com.stellarclient.pvp.JumpResetModule.get().attempts() + " early by "
+			+ com.stellarclient.pvp.JumpResetModule.get().lastTicks());
+		if (!rate.startsWith("1/3 ")) throw new AssertionError("Jump Reset rate after one of three: " + rate);
+		ctx.takeScreenshot("cv-11-jump-reset-early");
+
+		ctx.runOnClient(mc -> {
+			com.stellarclient.pvp.JumpResetModule.get().resetToDefaults();
+			com.stellarclient.pvp.JumpResetModule.get().testReset();
+		});
+		server.runCommand("kill @e[type=!player]");
+		server.runCommand("gamemode creative @a");
+		ctx.waitTicks(2);
 	}
 
 	/**
