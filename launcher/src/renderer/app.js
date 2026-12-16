@@ -2585,18 +2585,27 @@ document.addEventListener('submit', (e) => {
   const input = form.querySelector('input');
   const value = input.value.trim();
   if (!value) return;
-  if (form.dataset.form === 'add-friend') socialSend('friend_add', { name: value });
-  if (form.dataset.form === 'dm' && state.socialSelected) socialSend('dm', { to: state.socialSelected, text: value });
-  if (form.dataset.form === 'party') socialSend('party_chat', { text: value });
+  let sent = null;
+  if (form.dataset.form === 'add-friend') sent = socialSend('friend_add', { name: value });
+  if (form.dataset.form === 'dm' && state.socialSelected) sent = socialSend('dm', { to: state.socialSelected, text: value });
+  if (form.dataset.form === 'party') sent = socialSend('party_chat', { text: value });
   input.value = '';
+  // Couldn't go out: give the text back to try again (unless something new was typed meanwhile).
+  sent?.then((ok) => {
+    const now = document.getElementById(input.id);
+    if (!ok && now && !now.value) now.value = value;
+  });
 });
 
+/** Sends a Social request. Resolves false (after saying so) when it couldn't go out, e.g. while Social is offline. */
 async function socialSend(type, fields) {
   try {
-    await api.social.send(type, fields);
+    if (await api.social.send(type, fields)) return true;
+    toast("Stellar Social isn't connected right now. Try again in a moment.", 'error');
   } catch (err) {
     toast(cleanError(err), 'error');
   }
+  return false;
 }
 
 function confirmRemoveFriend(uuid) {
