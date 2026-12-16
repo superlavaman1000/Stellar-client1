@@ -277,7 +277,7 @@
    "toggle sneak (use 'arrow-fat-down' if preferred)"
   ],
   "keybinds": [
-   "keyboard",
+   "key",
    "keybind manager"
   ],
   "inventory_tools": [
@@ -419,7 +419,7 @@
   "friend_add": "user-plus",
   "messages": "chats-circle",
   "profiles": "user-circle",
-  "keybinds_tab": "keyboard",
+  "keybinds_tab": "key",
   "discord": "discord-logo",
   "show_all": "dots-nine",
   "show_fewer": "dots-three",

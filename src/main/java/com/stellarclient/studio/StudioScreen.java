@@ -229,7 +229,7 @@ public class StudioScreen extends UiScreen {
 	private void confirmDelete() {
 		if (selected == null) return;
 		File gone = selected;
-		Modal.confirm(root, "Delete screenshot?", gone.getName() + " will be deleted from your screenshots folder. You can't undo this.",
+		Modal.confirmDanger(root, "Delete screenshot?", gone.getName() + " will be deleted from your screenshots folder. You can't undo this.",
 			"Delete", () -> delete(gone));
 	}
 

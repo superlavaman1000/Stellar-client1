@@ -32,6 +32,8 @@ import net.minecraft.util.FormattedCharSequence;
 public class ChatSearchScreen extends UiScreen {
 	private static final SimpleDateFormat TIME = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
 	private static final float TIME_W = 40;
+	/** The "08:06 " Stellar Chat puts in front of a line; the row shows its own time column instead. */
+	private static final java.util.regex.Pattern CHAT_TIME = java.util.regex.Pattern.compile("\\d{1,2}:\\d{2}(:\\d{2})?( ?[AaPp][Mm])? ?");
 	/** Rows are built for at most this many matches (newest first); the count still shows them all. */
 	private static final int MAX_ROWS = 400;
 
@@ -136,8 +138,18 @@ public class ChatSearchScreen extends UiScreen {
 		minecraft.gui.setScreen(parent);
 	}
 
+	/** The line as shown in chat, minus Stellar Chat's leading timestamp. */
+	static Component withoutTimestamp(Component text) {
+		List<Component> parts = text.getSiblings();
+		if (parts.isEmpty() || !text.getContents().equals(Component.empty().getContents())
+			|| !CHAT_TIME.matcher(parts.getFirst().getString()).matches()) return text;
+		net.minecraft.network.chat.MutableComponent out = text.plainCopy().setStyle(text.getStyle());
+		for (int i = 1; i < parts.size(); i++) out.append(parts.get(i));
+		return out;
+	}
+
 	private void copy(StellarChat.Line line) {
-		String text = line.text().getString();
+		String text = withoutTimestamp(line.text()).getString();
 		minecraft.keyboardHandler.setClipboard(text);
 		root.toast(Toast.success("Copied", text));
 	}
@@ -202,7 +214,7 @@ public class ChatSearchScreen extends UiScreen {
 		private List<FormattedCharSequence> lines() {
 			float tw = Math.max(20, w - TIME_W - 12);
 			if (builtFor != tw || builtGen != Text.generation()) {
-				Component styled = Component.empty().withStyle(Text.style(TextRole.SMALL)).append(line.text());
+				Component styled = Component.empty().withStyle(Text.style(TextRole.SMALL)).append(withoutTimestamp(line.text()));
 				lines = new ArrayList<>(Text.font().split(styled, (int) Math.floor(tw)));
 				if (lines.isEmpty()) lines.add(FormattedCharSequence.EMPTY);
 				builtFor = tw;

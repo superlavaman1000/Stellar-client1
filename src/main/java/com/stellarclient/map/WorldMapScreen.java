@@ -91,6 +91,12 @@ public class WorldMapScreen extends UiScreen {
 	private final IconButton close = root.tree.add(new IconButton(Icons.CLOSE, this::onClose).style(IconButton.Style.CLOSE).tooltip("Close (Esc)"));
 
 	private final Panel side = root.tree.add(new Panel(Panel.Style.GLASS));
+
+	{
+		// The map under these isn't blurred, so it would show through the usual translucent panel.
+		side.opaque = true;
+		toolbar.opaque = true;
+	}
 	private final SideHeader sideHeader = root.tree.add(new SideHeader());
 	private final Button addHere = root.tree.add(Button.primary("Here", this::addHere).icon("map-pin-area"));
 	private final ScrollPanel sideList = root.tree.add(new ScrollPanel());
@@ -418,7 +424,7 @@ public class WorldMapScreen extends UiScreen {
 
 	private void confirmDelete(Waypoints.Waypoint w) {
 		closePopup();
-		Modal.confirm(root, "Delete waypoint?", "\"" + w.name + "\" is removed from this world's waypoints. You can't undo this.", "Delete", () -> {
+		Modal.confirmDanger(root, "Delete waypoint?", "\"" + w.name + "\" is removed from this world's waypoints. You can't undo this.", "Delete", () -> {
 			Waypoints.remove(minecraft, w);
 			syncRows();
 		});

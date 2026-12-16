@@ -71,6 +71,8 @@ public final class Icons {
 	public static final String MESSAGES = "chats-circle";
 	public static final String PROFILES = "user-circle";
 	public static final String KEYBOARD = "keyboard";
+	/** Keybinds (a key, so it isn't mistaken for the Keystrokes HUD's keyboard). */
+	public static final String KEYBINDS = "key";
 	public static final String DISCORD = "discord-logo";
 	public static final String SHOW_ALL = "dots-nine";
 	public static final String SHOW_FEWER = "dots-three";
@@ -160,7 +162,7 @@ public final class Icons {
 		m.put("light_level", "sun-dim");
 		m.put("toggle_sprint", "person-simple-run");
 		m.put("toggle_sneak", "person-simple-walk");
-		m.put("keybinds", "keyboard");
+		m.put("keybinds", KEYBINDS);
 		m.put("inventory_tools", "package");
 		m.put("cosmetics", "coat-hanger");
 		m.put("badges", "seal-check");

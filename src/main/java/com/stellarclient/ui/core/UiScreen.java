@@ -51,6 +51,20 @@ public abstract class UiScreen extends Screen {
 
 	protected UiScreen(Component title) {
 		super(title);
+		root.deferTooltip = true;
+	}
+
+	/** True while a modal dialog is open on this screen; Stellar's in-game toasts wait until it closes. */
+	public boolean modalOpen() {
+		return root.hasModal();
+	}
+
+	/**
+	 * The top layer, drawn after Stellar's in-game toasts and before vanilla's deferred tooltips
+	 * ({@code ScreenBackdropMixin}): this screen's tooltip, so a toast never covers it.
+	 */
+	public void extractTopLayer(GuiGraphicsExtractor g) {
+		root.renderDeferredTooltip(g);
 	}
 
 	@Override

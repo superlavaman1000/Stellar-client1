@@ -88,7 +88,7 @@ public class StatisticsScreen extends UiScreen {
 
 	/** Asks before clearing every statistic (the Reset button; public for the game test). */
 	public void confirmReset() {
-		Modal.confirm(root, "Reset statistics?", "This clears every all-time statistic, your playtime history and most played servers. "
+		Modal.confirmDanger(root, "Reset statistics?", "This clears every all-time statistic, your playtime history and most played servers. "
 			+ "You can't undo this.", "Reset", () -> {
 				StellarStats.reset();
 				root.toast(Toast.success("Statistics reset", "Every counter starts from zero."));

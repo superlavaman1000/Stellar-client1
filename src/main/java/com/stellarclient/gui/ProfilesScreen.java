@@ -218,7 +218,7 @@ public class ProfilesScreen extends UiScreen {
 			}).icon("map-pin"));
 			link.visible = here != null;
 			link.tooltip("Switch to this profile automatically when you join this " + (Profiles.SINGLEPLAYER.equals(here) ? "world type" : "server"));
-			delete = add(new IconButton(Icons.CLOSE, () -> Modal.confirm(root, "Delete " + p.name() + "?",
+			delete = add(new IconButton(Icons.CLOSE, () -> Modal.confirmDanger(root, "Delete " + p.name() + "?",
 				"The profile is removed. Your current settings stay as they are.", "Delete", () -> {
 					Profiles.delete(p.name());
 					root.toast(Toast.info("Profile deleted", p.name()));
@@ -238,7 +238,8 @@ public class ProfilesScreen extends UiScreen {
 			delete.bounds(bx, by, Tokens.H_CONTROL, Tokens.H_CONTROL);
 			bx -= 4;
 			if (link.visible) {
-				float lw = link.prefWidth();
+				// Sized for "Unlink here" either way, so Save and Load line up from row to row.
+				float lw = link.prefWidth() + Math.max(0, Text.width(TextRole.LABEL, "Unlink here") - Text.width(TextRole.LABEL, link.text()));
 				link.bounds(bx - lw, by, lw, Tokens.H_CONTROL);
 				bx -= lw + 4;
 			}

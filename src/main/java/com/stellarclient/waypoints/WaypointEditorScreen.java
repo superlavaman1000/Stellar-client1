@@ -305,7 +305,7 @@ public class WaypointEditorScreen extends UiScreen {
 
 	private void confirmDelete() {
 		if (target == null) return;
-		Modal.confirm(root, "Delete waypoint?", "\"" + target.name + "\" is removed from this world's waypoints. You can't undo this.", "Delete", () -> {
+		Modal.confirmDanger(root, "Delete waypoint?", "\"" + target.name + "\" is removed from this world's waypoints. You can't undo this.", "Delete", () -> {
 			Waypoints.remove(minecraft, target);
 			Notifications.toast("Waypoint deleted", target.name, Theme.BAD);
 			back();

@@ -18,6 +18,7 @@ import com.stellarclient.ui.text.TextRole;
  * <li>{@link Variant#GHOST}: no box until hovered (Feather's title-screen buttons, toolbar actions).</li>
  * <li>{@link Variant#LINK}: accent text only (Quit, "Reset", inline actions).</li>
  * <li>{@link Variant#DANGER}: ghost with red text and a red hover.</li>
+ * <li>{@link Variant#DESTRUCTIVE}: red fill, white text (the confirm button of a Delete/Remove/Block dialog).</li>
  * </ul>
  * Hover, press, disabled and keyboard focus states, the click sound and the hand cursor are built in.
  *
@@ -28,7 +29,7 @@ import com.stellarclient.ui.text.TextRole;
  * }</pre>
  */
 public class Button extends Node {
-	public enum Variant { PRIMARY, SECONDARY, GHOST, LINK, DANGER }
+	public enum Variant { PRIMARY, SECONDARY, GHOST, LINK, DANGER, DESTRUCTIVE }
 
 	protected Label label;
 	protected Variant variant;
@@ -70,6 +71,11 @@ public class Button extends Node {
 
 	public static Button danger(String text, Runnable onClick) {
 		return new Button(text, Variant.DANGER, onClick);
+	}
+
+	/** A filled red button: the confirm of a destructive dialog ({@link Modal#confirmDanger}). */
+	public static Button destructive(String text, Runnable onClick) {
+		return new Button(text, Variant.DESTRUCTIVE, onClick);
 	}
 
 	/** Adds a Phosphor icon before the label. */
@@ -197,6 +203,13 @@ public class Button extends Node {
 			case LINK -> {
 				text = Theme.mix(Tokens.accent(), Tokens.accentHover(), hv);
 				text = Theme.mix(text, Tokens.accentPressed(), pr);
+			}
+			case DESTRUCTIVE -> {
+				int base = Theme.mix(Tokens.DANGER, 0xFFF06A6E, hv);
+				base = Theme.mix(base, 0xFFC03539, pr);
+				if (hv > 0.01f) Paint.glow(c.g, x + w / 2f, y + h / 2f, w * 0.55f, h, Theme.withAlpha(Tokens.DANGER, Math.round(0x30 * hv)));
+				Paint.gradientV(c.g, x, y, w, h, r, Theme.mix(base, 0xFFFFFFFF, 0.08f), base);
+				text = Tokens.TEXT;
 			}
 			default -> { // DANGER
 				if (hv > 0.01f) Paint.rect(c.g, x, y, w, h, r, Theme.withAlpha(Tokens.DANGER, Math.round(0x26 * hv)));

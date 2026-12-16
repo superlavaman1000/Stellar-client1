@@ -18,7 +18,7 @@ import net.minecraft.util.FormattedCharSequence;
  * dialogs that need an answer).
  *
  * <pre>{@code
- * Modal.confirm(root, "Delete profile?", "This can't be undone.", "Delete", () -> delete(p));
+ * Modal.confirmDanger(root, "Delete profile?", "This can't be undone.", "Delete", () -> delete(p));
  *
  * Modal m = new Modal("Rename", null);
  * TextField name = m.content(new TextField("Name"), 18);
@@ -63,11 +63,23 @@ public class Modal extends Overlay {
 		return node;
 	}
 
-	/** A yes/no dialog: Cancel plus a red (or primary) confirm button. Returns the opened modal. */
+	/** A yes/no dialog: Cancel plus an accent confirm button. Returns the opened modal. */
 	public static Modal confirm(UiRoot root, String title, String body, String confirmText, Runnable onConfirm) {
+		return confirm(root, title, body, confirmText, onConfirm, false);
+	}
+
+	/**
+	 * A yes/no dialog for something that can't be taken back (Delete, Remove, Block, Leave, Reset all):
+	 * Cancel plus a red confirm button. Returns the opened modal.
+	 */
+	public static Modal confirmDanger(UiRoot root, String title, String body, String confirmText, Runnable onConfirm) {
+		return confirm(root, title, body, confirmText, onConfirm, true);
+	}
+
+	private static Modal confirm(UiRoot root, String title, String body, String confirmText, Runnable onConfirm, boolean danger) {
 		Modal m = new Modal(title, body);
 		m.button(Button.secondary("Cancel", m::close).back());
-		Button ok = Button.primary(confirmText, null);
+		Button ok = danger ? Button.destructive(confirmText, null) : Button.primary(confirmText, null);
 		ok.onClick(() -> {
 			m.close();
 			if (onConfirm != null) onConfirm.run();

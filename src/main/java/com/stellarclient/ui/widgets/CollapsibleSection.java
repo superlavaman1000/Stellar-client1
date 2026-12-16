@@ -43,7 +43,7 @@ public class CollapsibleSection extends Node {
 		this.header = add(new Header());
 	}
 
-	/** 1 (default) or 2 columns of rows. */
+	/** 1 (default) or 2 columns of rows (one column when the box is too narrow for every label and control). */
 	public CollapsibleSection columns(int n) {
 		this.columns = Math.max(1, n);
 		return this;
@@ -72,6 +72,7 @@ public class CollapsibleSection extends Node {
 	private float bodyHeight() {
 		int visible = 0;
 		for (SettingRow r : rows) if (r.visible) visible++;
+		int columns = columns();
 		int lines = (visible + columns - 1) / columns;
 		return lines == 0 ? 0 : PAD_Y * 2 + lines * Tokens.ROW + (lines - 1) * 2;
 	}
@@ -94,6 +95,7 @@ public class CollapsibleSection extends Node {
 		header.bounds(x, y, w, HEADER_H);
 		float bx = x + PAD_X;
 		float by = y + HEADER_H + 4 + PAD_Y;
+		int columns = columns();
 		float cw = (w - PAD_X * 2 - COL_GAP * (columns - 1)) / columns;
 		int i = 0;
 		for (SettingRow r : rows) {
@@ -103,6 +105,16 @@ public class CollapsibleSection extends Node {
 			r.bounds(bx + col * (cw + COL_GAP), by + line * (Tokens.ROW + 2), cw, Tokens.ROW);
 			i++;
 		}
+	}
+
+	/** The columns used at the current width: one when a row's label and control would not both fit. */
+	private int columns() {
+		if (columns == 1 || w <= 0) return columns;
+		float cw = (w - PAD_X * 2 - COL_GAP * (columns - 1)) / columns;
+		for (SettingRow r : rows) {
+			if (r.visible && r.labelWidth() + r.control().prefWidth() + 8 > cw) return 1;
+		}
+		return columns;
 	}
 
 	@Override

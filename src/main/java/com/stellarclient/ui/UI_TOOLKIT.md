@@ -20,7 +20,9 @@ halved, so they match Feather at GUI scale 2 on a 1080p window.
 5. **Sounds go through `Sfx`** (widgets already play theirs). Don't call `StellarSounds` from screens.
 6. **Animations use `Tween` / `Spring`** and frame time (`ctx.dt`), never tick counts. They snap
    automatically when Reduce motion is on.
-7. **One primary button per view.** Destructive actions use a `Modal.confirm`.
+7. **One primary button per view.** Destructive actions (Delete, Remove, Block, Leave, anything you can't
+   undo) ask first with `Modal.confirmDanger`, whose confirm button is red; `Modal.confirm` (accent) is for
+   the rest.
 8. **Never move a control to make room** for a popup: popups are `Overlay`s on top.
 9. Screens extend `UiScreen`; build nodes once in the constructor, place them in `layout(w, h)`.
 
@@ -162,7 +164,7 @@ State: `hoverAmount()` / `pressAmount()` (eased 0..1), `isHovered() isFocused() 
 
 | Widget | Make it | Notes |
 |---|---|---|
-| `Button` | `Button.primary/secondary/ghost/link/danger(text, onClick)` | `.icon(name)`, `.large()` (title-screen size), `.alignLeft()`, `.back()` (back sound), `.selected(bool)`, `setText`. Height `H_CONTROL` by default; width `prefWidth()`. |
+| `Button` | `Button.primary/secondary/ghost/link/danger/destructive(text, onClick)` (`danger` = red text, `destructive` = red fill) | `.icon(name)`, `.large()` (title-screen size), `.alignLeft()`, `.back()` (back sound), `.selected(bool)`, `setText`. Height `H_CONTROL` by default; width `prefWidth()`. |
 | `IconButton` | `new IconButton(icon, onClick)` | `.style(RAISED/GHOST/CLOSE)`, `.weight(w)`, `.selected(supplier)`, `.toggleIcon(iconOn, colourOn, supplier)` (favourite heart), `.color(argb)`, `.iconScale(f)`, `setBadge(n)`, `.tooltip(s)`. |
 | `Toggle` | `Toggle.of(booleanSetting)` or `new Toggle(get, set)` | 22x12 green switch, centred in its box. |
 | `Slider` | `Slider.of(numberSetting)` or `new Slider(min, max, step, get, set)` | Value chip + hairline track + knob; arrows (Shift = x10); `.format(fn)`. |
@@ -181,7 +183,7 @@ State: `hoverAmount()` / `pressAmount()` (eased 0..1), `isHovered() isFocused() 
 | `AvatarView` | `new AvatarView().draggable()` | Your skin + cape in a fixed box; follows the mouse, idle sway, drag to spin; `.tryOn(supplier)`. |
 | `Tooltip` | `node.tooltip("text")` | Shown by the root after 350 ms. |
 | `Toast` | `root.toast(Toast.info/success/error(title, body))` | Bottom-right, slides in, auto-dismiss (hovering pauses the countdown), click to close, plays notify/success/error. In-game toasts from anywhere: `social.Notifications.toast(title, body, colour)` (same look, drawn above every screen). |
-| `Modal` | `Modal.confirm(root, title, body, confirmText, onConfirm)`, `Modal.alert(...)`, or `new Modal(title, body)` + `.button(b)` + `.content(node, h)` | Centred over a dim scrim; Esc / outside click closes. |
+| `Modal` | `Modal.confirm(root, title, body, confirmText, onConfirm)`, `Modal.confirmDanger(...)` (red confirm), `Modal.alert(...)`, or `new Modal(title, body)` + `.button(b)` + `.content(node, h)` | Centred over a dim scrim; Esc / outside click closes. |
 
 Every interactive widget has hover, press, disabled (`node.enabled = false` → 40% alpha, no input) and keyboard
 focus states, plays its sound and shows the hand cursor (I-beam on text fields).

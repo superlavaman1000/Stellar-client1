@@ -26,6 +26,11 @@ public class SettingRow extends Node {
 		return control;
 	}
 
+	/** Width of the label text. */
+	public float labelWidth() {
+		return label.width();
+	}
+
 	@Override
 	protected void layout() {
 		float cw = control.prefWidth();
