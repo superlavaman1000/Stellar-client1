@@ -1,15 +1,17 @@
-// Stellar FX: synth sounds, click ripples and spark bursts, cursor trail, the 3D voxel logo,
+// Stellar FX: UI sounds, click ripples and spark bursts, cursor trail, the 3D voxel logo,
 // the boot splash and the launch (loading) screen. Loaded before app.js; exposes window.StellarFx.
 (() => {
   // ---------- UI preferences (kept in localStorage, applied live) ----------
 
   const PREF_KEY = 'stellar.ui';
-  const DEFAULT_PREFS = { v: 2, sound: true, soundPack: 'soft', volume: 0.6, animations: true, clickFx: true, trail: false, background: 'nebula', bootSplash: true, socialPane: true };
+  // soundPack: 'main' or 'alt' (the alternate recordings). hoverSounds: a soft tick when pointing at big targets.
+  const DEFAULT_PREFS = { v: 3, sound: true, soundPack: 'main', hoverSounds: false, volume: 0.6, animations: true, clickFx: false, trail: false, background: 'end', bootSplash: true, socialPane: true };
   let prefs = { ...DEFAULT_PREFS };
   try {
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
-    // 0.9.1 had the cursor trail on and the old beeps; start everyone on the new defaults once.
-    if (saved.v !== 2) Object.assign(saved, { v: 2, trail: false, soundPack: 'soft' });
+    // 0.9.3 replaced the synthesized sounds with recorded ones and restyled the launcher:
+    // start everyone on the new sound set, the End background and the calmer click effects once.
+    if (saved.v !== 3) Object.assign(saved, { v: 3, trail: false, soundPack: 'main', hoverSounds: false, clickFx: false, background: 'end' });
     prefs = { ...DEFAULT_PREFS, ...saved };
   } catch {
     // keep defaults
@@ -31,367 +33,123 @@
     prefs[key] = value;
     localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
     applyPrefs();
+    if (key === 'soundPack') preloadSounds();
   }
 
-  // ---------- Sounds: synthesized in code (no audio files) ----------
-  // Every sound is built from a few soft voices (a glassy bell, a pluck, a felt tap, breathy noise)
-  // in one key (A major pentatonic), through a gentle compressor and a short room reverb,
-  // so they sit together like one sound set instead of random beeps.
+  // ---------- Sounds: recorded CC0 UI sounds (sounds/*.ogg, credits in sounds/LICENSES.md) ----------
+  // Every file is decoded once into an AudioBuffer when the launcher opens, so a sound starts the
+  // moment it is asked for. Levels are baked into the files (the click peaks at -6 dBFS and the rest
+  // sit relative to it), so one master gain sets the loudness of the whole set.
+
+  const SOUND_FILES = ['click', 'hover', 'back', 'menu_open', 'menu_close', 'toggle_on', 'toggle_off', 'slider_tick', 'tab', 'type', 'notify', 'success', 'error', 'transition', 'launch'];
+  // The older names the UI still calls, mapped onto the recorded events.
+  const SOUND_ALIAS = {
+    nav: 'tab', on: 'toggle_on', off: 'toggle_off', open: 'menu_open', close: 'menu_close',
+    dialog: 'menu_open', dismiss: 'menu_close', ready: 'success', installed: 'success',
+    startup: 'transition', whoosh: 'transition', jump: 'transition', charge: 'hover',
+    stage: 'tab', voxel: 'slider_tick', tick: 'slider_tick', message: 'notify', request: 'friend',
+    send: 'tab', copy: 'click',
+  };
+  // friend has no file of its own in the main set: it is the brighter notify (the toy-bell arpeggio).
+  const SOUND_SRC = (name, alt) => (name === 'friend' ? 'sounds/alt/notify_alt.ogg' : alt ? `sounds/alt/${name}_alt.ogg` : `sounds/${name}.ogg`);
+  // The shortest gap between two plays of one sound; quick repeats (hovering down a list, a slider) thin out.
+  const SOUND_GAP = { hover: 70, click: 35, tab: 40, type: 25, slider_tick: 30, toggle_on: 40, toggle_off: 40 };
+  const SOUND_PITCH = { click: 0.03, tab: 0.03, type: 0.08, slider_tick: 0.08, hover: 0.04 }; // +/- random rate
+  const MASTER = 0.8; // volume 0.6 (the default) lands near Minecraft's own click
 
   let ctx = null;
   let master = null;
-  let dry = null;
-  let wet = null;
-
-  function impulse(c, seconds, decay) {
-    const len = Math.floor(c.sampleRate * seconds);
-    const buf = c.createBuffer(2, len, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
-    }
-    return buf;
-  }
+  const buffers = new Map(); // "name|alt" -> AudioBuffer
+  const lastPlayed = {};
+  let loading = null;
+  let stageNote = 0; // the launch screen's step; each step plays its tick a little higher
 
   function audio() {
     if (!ctx) {
       const A = window.AudioContext || window.webkitAudioContext;
       if (!A) return null;
-      ctx = new A();
+      ctx = new A({ latencyHint: 'interactive' });
       master = ctx.createGain();
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -18;
-      comp.knee.value = 12;
-      comp.ratio.value = 3;
-      // Take the harsh top off everything: a warm shelf at the end of the chain.
-      const warm = ctx.createBiquadFilter();
-      warm.type = 'highshelf';
-      warm.frequency.value = 6500;
-      warm.gain.value = -6;
-      master.connect(comp);
-      comp.connect(warm);
-      warm.connect(ctx.destination);
-      dry = ctx.createGain();
-      dry.connect(master);
-      const verb = ctx.createConvolver();
-      verb.buffer = impulse(ctx, 2.2, 3.2);
-      wet = ctx.createGain();
-      wet.gain.value = 0.32;
-      const pre = ctx.createBiquadFilter();
-      pre.type = 'lowpass';
-      pre.frequency.value = 5000;
-      wet.connect(pre);
-      pre.connect(verb);
-      verb.connect(master);
+      master.connect(ctx.destination);
     }
-    if (ctx.state === 'suspended') ctx.resume();
-    master.gain.value = prefs.volume * 2.6; // the voices are mixed quiet; this is the make-up gain
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    master.gain.value = prefs.volume * MASTER;
     return ctx;
   }
 
-  /** Routes a voice to the dry bus and, by `space` (0..1), to the reverb. */
-  function out(c, node, space = 0.2, pan = 0) {
-    let n = node;
-    if (pan) {
-      const p = c.createStereoPanner();
-      p.pan.value = pan;
-      n.connect(p);
-      n = p;
-    }
-    n.connect(dry);
-    if (space > 0) {
-      const s = c.createGain();
-      s.gain.value = space;
-      n.connect(s);
-      s.connect(wet);
-    }
+  function fetchBytes(url) {
+    // fetch() of file:// is not allowed everywhere; XHR works for a page loaded from disk.
+    return fetch(url)
+      .then((r) => (r.ok || r.status === 0 ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .catch(
+        () =>
+          new Promise((resolve, reject) => {
+            const x = new XMLHttpRequest();
+            x.open('GET', url);
+            x.responseType = 'arraybuffer';
+            x.onload = () => (x.response && x.response.byteLength ? resolve(x.response) : reject(new Error(`empty ${url}`)));
+            x.onerror = () => reject(new Error(`cannot load ${url}`));
+            x.send();
+          })
+      );
   }
 
-  function env(g, t, peak, attack, decay) {
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
-  }
-
-  // Glassy bell: a sine plus two inharmonic partials that die away faster (marimba/glass feel).
-  function bell(f, { at = 0, vol = 0.1, decay = 0.6, space = 0.35, pan = 0, bright = 1 } = {}) {
+  function loadSet(alt) {
     const c = audio();
-    if (!c) return;
-    const t = c.currentTime + at;
-    const bus = c.createGain();
-    out(c, bus, space, pan);
-    [[1, 1, decay], [2.76, 0.32 * bright, decay * 0.35], [5.4, 0.12 * bright, decay * 0.18]].forEach(([mul, amp, d]) => {
-      const o = c.createOscillator();
-      const g = c.createGain();
-      o.frequency.value = f * mul;
-      env(g, t, vol * amp, 0.004, d);
-      o.connect(g);
-      g.connect(bus);
-      o.start(t);
-      o.stop(t + d + 0.05);
-    });
+    if (!c) return Promise.resolve();
+    const names = [...SOUND_FILES, 'friend'];
+    return Promise.all(
+      names.map((name) => {
+        const key = `${name}|${alt ? 1 : 0}`;
+        if (buffers.has(key)) return null;
+        return fetchBytes(SOUND_SRC(name, alt))
+          .then((bytes) => c.decodeAudioData(bytes))
+          .then((buf) => buffers.set(key, buf))
+          .catch((err) => console.warn(`[sounds] ${name}${alt ? ' (alt)' : ''}: ${err.message}`));
+      })
+    );
   }
 
-  // Soft pluck: a sine whose pitch drops a touch as it starts, like a muted string.
-  function pluck(f, { at = 0, vol = 0.12, decay = 0.16, space = 0.12, pan = 0, bend = 1.5 } = {}) {
-    const c = audio();
-    if (!c) return;
-    const t = c.currentTime + at;
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(f * bend, t);
-    o.frequency.exponentialRampToValueAtTime(f, t + 0.025);
-    env(g, t, vol, 0.003, decay);
-    o.connect(g);
-    out(c, g, space, pan);
-    o.start(t);
-    o.stop(t + decay + 0.05);
+  function preloadSounds() {
+    loading = loadSet(prefs.soundPack === 'alt');
+    return loading;
   }
 
-  // Breathy noise: filtered white noise with a sweep, for taps, whooshes and risers.
-  function air({ at = 0, dur = 0.2, vol = 0.05, f0 = 1200, f1 = 1200, q = 0.8, type = 'bandpass', attack = 0.3, space = 0.2, pan = 0 } = {}) {
-    const c = audio();
-    if (!c) return;
-    const t = c.currentTime + at;
-    const buf = c.createBuffer(1, Math.ceil(c.sampleRate * (dur + 0.05)), c.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const src = c.createBufferSource();
-    src.buffer = buf;
-    const f = c.createBiquadFilter();
-    f.type = type;
-    f.Q.value = q;
-    f.frequency.setValueAtTime(f0, t);
-    f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + Math.max(0.002, dur * attack));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f);
-    f.connect(g);
-    out(c, g, space, pan);
-    src.start(t);
-    src.stop(t + dur + 0.05);
+  function resolveSound(name) {
+    const base = SOUND_ALIAS[name] || name;
+    return SOUND_FILES.includes(base) || base === 'friend' ? base : 'click';
   }
 
-  // Warm pad: detuned saws through a lowpass that opens up, for the launch swell and startup.
-  function pad(freqs, { at = 0, dur = 1.4, vol = 0.05, lp0 = 300, lp1 = 2400, space = 0.6 } = {}) {
-    const c = audio();
-    if (!c) return;
-    const t = c.currentTime + at;
-    const f = c.createBiquadFilter();
-    f.type = 'lowpass';
-    f.Q.value = 0.7;
-    f.frequency.setValueAtTime(lp0, t);
-    f.frequency.exponentialRampToValueAtTime(lp1, t + dur * 0.7);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.55);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    f.connect(g);
-    out(c, g, space);
-    freqs.forEach((fr, i) => {
-      for (const det of [-7, 7]) {
-        const o = c.createOscillator();
-        o.type = 'sawtooth';
-        o.frequency.value = fr;
-        o.detune.value = det + i;
-        o.connect(f);
-        o.start(t);
-        o.stop(t + dur + 0.05);
-      }
-    });
-  }
-
-  // Sub thump: a sine that drops in pitch, felt more than heard.
-  function thump(f0, f1, { at = 0, vol = 0.2, dur = 0.25 } = {}) {
-    const c = audio();
-    if (!c) return;
-    const t = c.currentTime + at;
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.frequency.setValueAtTime(f0, t);
-    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    env(g, t, vol, 0.005, dur);
-    o.connect(g);
-    out(c, g, 0.1);
-    o.start(t);
-    o.stop(t + dur + 0.05);
-  }
-
-  // A major pentatonic, so any combination stays in tune.
-  const N = { A3: 220, E4: 329.6, Fs4: 370, A4: 440, B4: 493.9, Cs5: 554.4, E5: 659.3, Fs5: 740, A5: 880, B5: 987.8, Cs6: 1108.7, E6: 1318.5, A6: 1760 };
-
-  const SOUNDS = {
-    hover: () => air({ dur: 0.03, vol: 0.03, f0: 5200, f1: 4200, q: 2, attack: 0.1, space: 0 }),
-    click: () => {
-      air({ dur: 0.025, vol: 0.09, f0: 3200, f1: 1800, q: 1.2, attack: 0.05, space: 0 });
-      pluck(N.E5, { vol: 0.14, decay: 0.07, space: 0.05, bend: 1.3 });
-    },
-    nav: () => {
-      air({ dur: 0.02, vol: 0.06, f0: 2800, f1: 2000, q: 1, attack: 0.05, space: 0 });
-      pluck(N.A5, { vol: 0.12, decay: 0.09, space: 0.12 });
-      pluck(N.E6, { vol: 0.06, decay: 0.12, space: 0.2, at: 0.035 });
-    },
-    on: () => {
-      pluck(N.Cs6, { vol: 0.1, decay: 0.08, space: 0.1 });
-      pluck(N.E6, { vol: 0.1, decay: 0.12, space: 0.15, at: 0.045 });
-    },
-    off: () => {
-      pluck(N.E5, { vol: 0.1, decay: 0.08, space: 0.1 });
-      pluck(N.Cs5, { vol: 0.09, decay: 0.12, space: 0.12, at: 0.045 });
-    },
-    open: () => {
-      air({ dur: 0.16, vol: 0.05, f0: 700, f1: 3200, q: 0.7, attack: 0.6, space: 0.2 });
-      bell(N.E6, { vol: 0.035, decay: 0.3, at: 0.05, space: 0.3 });
-    },
-    close: () => air({ dur: 0.14, vol: 0.07, f0: 2800, f1: 600, q: 0.7, attack: 0.2, space: 0.15 }),
-    launch: () => {
-      thump(110, 40, { vol: 0.28, dur: 0.45 });
-      pad([N.A3, N.E4, N.B4, N.Cs5], { dur: 1.6, vol: 0.045, lp0: 220, lp1: 3200 });
-      air({ dur: 1.2, vol: 0.05, f0: 300, f1: 7000, q: 0.6, attack: 0.85, space: 0.5 });
-      [N.A5, N.Cs6, N.E6, N.A6].forEach((f, i) => bell(f, { at: 1.0 + i * 0.06, vol: 0.05, decay: 1.1, space: 0.6, pan: (i - 1.5) * 0.3 }));
-    },
-    ready: () => [N.E5, N.A5, N.B5, N.E6].forEach((f, i) => bell(f, { at: i * 0.085, vol: 0.06, decay: 0.9, space: 0.5, pan: (i - 1.5) * 0.25 })),
-    notify: () => {
-      bell(N.A5, { vol: 0.07, decay: 0.7, space: 0.4 });
-      bell(N.E6, { vol: 0.05, decay: 0.9, space: 0.45, at: 0.09 });
-    },
-    friend: () => [N.Cs6, N.E6, N.A6].forEach((f, i) => bell(f, { at: i * 0.07, vol: 0.05, decay: 0.6, space: 0.45, pan: (i - 1) * 0.3 })),
-    startup: () => {
-      pad([N.A3, N.E4, N.Cs5, N.Fs5], { dur: 2.6, vol: 0.04, lp0: 180, lp1: 2600, space: 0.7 });
-      air({ dur: 1.4, vol: 0.03, f0: 400, f1: 6000, q: 0.5, attack: 0.9, space: 0.6 });
-      [N.E5, N.A5, N.B5, N.Cs6, N.E6].forEach((f, i) => bell(f, { at: 0.55 + i * 0.11, vol: 0.05, decay: 1.4, space: 0.7, pan: (i - 2) * 0.25 }));
-    },
-    voxel: () => pluck([N.A5, N.B5, N.Cs6, N.E6, N.Fs5][(Math.random() * 5) | 0], { vol: 0.05, decay: 0.06, space: 0.25 }),
-    whoosh: () => air({ dur: 0.45, vol: 0.05, f0: 3000, f1: 300, q: 0.6, attack: 0.3, space: 0.4 }),
-    error: () => {
-      thump(180, 120, { vol: 0.09, dur: 0.14 });
-      thump(140, 90, { vol: 0.09, dur: 0.2, at: 0.13 });
-      pluck(N.Fs4, { vol: 0.04, decay: 0.25, space: 0.2, at: 0.13, bend: 1 });
-    },
-    // Pointing at the big Launch button: a short breath that rises into a faint bell.
-    charge: () => {
-      air({ dur: 0.24, vol: 0.03, f0: 900, f1: 3800, q: 0.9, attack: 0.75, space: 0.3 });
-      bell(N.A5, { at: 0.07, vol: 0.022, decay: 0.4, space: 0.45 });
-    },
-    // The launch moves on to its next step; climbs the scale step by step.
-    stage: () => {
-      const f = STAGE_NOTES[Math.min(stageNote, STAGE_NOTES.length - 1)];
-      pluck(f, { vol: 0.07, decay: 0.1, space: 0.25 });
-      bell(f * 2, { at: 0.04, vol: 0.018, decay: 0.35, space: 0.4 });
-    },
-    // The game is ready: a riser that lands in a soft sub drop and a sparkle of air.
-    jump: () => {
-      air({ dur: 0.62, vol: 0.055, f0: 260, f1: 8000, q: 0.55, attack: 0.94, space: 0.5 });
-      thump(96, 36, { at: 0.58, vol: 0.24, dur: 0.5 });
-      air({ at: 0.58, dur: 0.7, vol: 0.04, f0: 7000, f1: 500, q: 0.6, attack: 0.04, space: 0.65 });
-    },
-    // Social: a rising "bloop" for a message in, a short lift for one sent, an open arpeggio for requests.
-    message: () => {
-      pluck(N.A5, { vol: 0.1, decay: 0.1, space: 0.2, bend: 0.72 });
-      pluck(N.E6, { vol: 0.07, decay: 0.18, space: 0.3, bend: 0.8, at: 0.075 });
-    },
-    send: () => {
-      air({ dur: 0.12, vol: 0.035, f0: 900, f1: 4200, q: 0.8, attack: 0.5, space: 0.12 });
-      pluck(N.B5, { vol: 0.07, decay: 0.08, space: 0.15, bend: 1.2, at: 0.05 });
-    },
-    request: () => {
-      [N.E5, N.A5, N.Cs6].forEach((f, i) => bell(f, { at: i * 0.09, vol: 0.05, decay: 0.7, space: 0.45, pan: (i - 1) * 0.25 }));
-      bell(N.E6, { vol: 0.03, decay: 1.0, space: 0.55, at: 0.3 });
-    },
-    // Settings + dialogs. `tick` follows StellarFx.tickLevel (0..1), stepping up the scale as a slider rises.
-    tick: () => {
-      const notes = [N.E5, N.Fs5, N.A5, N.B5, N.Cs6, N.E6];
-      const lv = Math.min(1, Math.max(0, Number(window.StellarFx?.tickLevel ?? 0.5)));
-      pluck(notes[Math.round(lv * (notes.length - 1))], { vol: 0.045, decay: 0.035, space: 0.03, bend: 1.12 });
-      air({ dur: 0.012, vol: 0.025, f0: 4200, f1: 3600, q: 2, attack: 0.1, space: 0 });
-    },
-    dialog: () => {
-      air({ dur: 0.22, vol: 0.04, f0: 500, f1: 2600, q: 0.7, attack: 0.7, space: 0.3 });
-      bell(N.A5, { vol: 0.035, decay: 0.45, at: 0.06, space: 0.4, pan: -0.15 });
-      bell(N.E6, { vol: 0.03, decay: 0.6, at: 0.12, space: 0.45, pan: 0.15 });
-    },
-    dismiss: () => {
-      air({ dur: 0.16, vol: 0.05, f0: 2400, f1: 500, q: 0.7, attack: 0.15, space: 0.2 });
-      pluck(N.E5, { vol: 0.05, decay: 0.1, space: 0.15, at: 0.02, bend: 1.05 });
-    },
-    // Something finished installing: two rising plucks land on a soft bell chord with a little shimmer.
-    installed: () => {
-      pluck(N.A5, { vol: 0.1, decay: 0.09, space: 0.15 });
-      pluck(N.Cs6, { vol: 0.09, decay: 0.1, space: 0.18, at: 0.06 });
-      bell(N.E6, { vol: 0.055, decay: 0.9, space: 0.5, at: 0.12, pan: 0.15 });
-      bell(N.A6, { vol: 0.028, decay: 1.1, space: 0.55, at: 0.16, pan: -0.15 });
-      air({ dur: 0.35, vol: 0.018, f0: 4000, f1: 8500, q: 0.8, attack: 0.3, space: 0.4, at: 0.1 });
-    },
-    copy: () => {
-      pluck(N.B5, { vol: 0.09, decay: 0.07, space: 0.1 });
-      pluck(N.Fs5, { vol: 0.06, decay: 0.1, space: 0.14, at: 0.045 });
-    },
-  };
-  const STAGE_NOTES = [N.E5, N.A5, N.B5, N.Cs6, N.E6];
-  let stageNote = 0;
-
-  // ---------- Retro pack: the 0.9.1 synth tones ----------
-  function tone(o) {
-    const c = audio();
-    if (!c) return;
-    const t = c.currentTime + (o.at || 0);
-    const d = o.dur || 0.1;
-    const osc = c.createOscillator();
-    const g = c.createGain();
-    osc.type = o.type || 'sine';
-    osc.frequency.setValueAtTime(o.f0, t);
-    if (o.f1) osc.frequency.exponentialRampToValueAtTime(o.f1, t + d);
-    env(g, t, (o.vol || 0.15), Math.min(0.015, d / 3), d);
-    osc.connect(g);
-    out(c, g, 0.05);
-    osc.start(t);
-    osc.stop(t + d + 0.05);
-  }
-  const RETRO = {
-    hover: () => tone({ f0: 2200, dur: 0.035, vol: 0.02 }),
-    click: () => tone({ type: 'triangle', f0: 700, f1: 320, dur: 0.07, vol: 0.16 }),
-    nav: () => tone({ type: 'triangle', f0: 520, f1: 780, dur: 0.08, vol: 0.12 }),
-    on: () => { tone({ type: 'square', f0: 660, dur: 0.06, vol: 0.05 }); tone({ type: 'square', f0: 990, dur: 0.08, vol: 0.05, at: 0.06 }); },
-    off: () => { tone({ type: 'square', f0: 990, dur: 0.06, vol: 0.05 }); tone({ type: 'square', f0: 560, dur: 0.09, vol: 0.05, at: 0.06 }); },
-    open: () => tone({ f0: 880, f1: 1320, dur: 0.14, vol: 0.08 }),
-    close: () => tone({ f0: 1320, f1: 660, dur: 0.12, vol: 0.07 }),
-    launch: () => [262, 330, 392, 523, 659, 784].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.1, vol: 0.05, at: i * 0.07 })),
-    ready: () => [784, 988, 1175, 1568].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.12, vol: 0.05, at: i * 0.08 })),
-    notify: () => { tone({ type: 'square', f0: 988, dur: 0.08, vol: 0.05 }); tone({ type: 'square', f0: 1319, dur: 0.16, vol: 0.05, at: 0.08 }); },
-    friend: () => [880, 1108, 1318].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.08, vol: 0.05, at: i * 0.08 })),
-    startup: () => [523, 659, 784, 1046].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.15, vol: 0.05, at: i * 0.1 })),
-    voxel: () => tone({ type: 'square', f0: 900 + Math.random() * 500, dur: 0.04, vol: 0.02 }),
-    whoosh: () => tone({ f0: 1600, f1: 200, dur: 0.3, vol: 0.05 }),
-    error: () => { tone({ type: 'square', f0: 220, dur: 0.12, vol: 0.06 }); tone({ type: 'square', f0: 165, dur: 0.18, vol: 0.06, at: 0.12 }); },
-    charge: () => tone({ f0: 620, f1: 1240, dur: 0.12, vol: 0.03 }),
-    stage: () => tone({ type: 'square', f0: [523, 587, 659, 784, 880][Math.min(stageNote, 4)], dur: 0.06, vol: 0.04 }),
-    jump: () => { tone({ f0: 220, f1: 2600, dur: 0.5, vol: 0.05 }); tone({ type: 'square', f0: 1046, dur: 0.12, vol: 0.05, at: 0.5 }); },
-    message: () => { tone({ type: 'triangle', f0: 880, f1: 1320, dur: 0.06, vol: 0.08 }); tone({ type: 'triangle', f0: 1320, dur: 0.08, vol: 0.06, at: 0.06 }); },
-    send: () => tone({ f0: 600, f1: 1400, dur: 0.09, vol: 0.06 }),
-    request: () => [660, 880, 1108, 1320].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.07, vol: 0.045, at: i * 0.07 })),
-    tick: () => tone({ type: 'square', f0: 600 + Math.min(1, Math.max(0, Number(window.StellarFx?.tickLevel ?? 0.5))) * 900, dur: 0.02, vol: 0.025 }),
-    dialog: () => { tone({ type: 'triangle', f0: 660, f1: 990, dur: 0.1, vol: 0.08 }); tone({ type: 'square', f0: 1320, dur: 0.08, vol: 0.035, at: 0.09 }); },
-    dismiss: () => tone({ type: 'triangle', f0: 990, f1: 440, dur: 0.12, vol: 0.07 }),
-    installed: () => [659, 880, 1108, 1318].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.09, vol: 0.045, at: i * 0.06 })),
-    copy: () => tone({ type: 'triangle', f0: 988, f1: 1318, dur: 0.07, vol: 0.1 }),
-  };
-
-  let lastPlayed = {};
   function play(name, force = false) {
     if (!prefs.sound && !force) return;
-    // Rapid repeats of the same short sound (hovering across a row) get thinned out.
+    if ((name === 'hover' || name === 'charge' || name === 'type') && !prefs.hoverSounds && !force) return;
+    const sound = resolveSound(name);
     const now = performance.now();
-    if (!force && (name === 'hover' || name === 'click') && now - (lastPlayed[name] || 0) < 45) return;
-    lastPlayed[name] = now;
-    const pack = prefs.soundPack === 'retro' ? RETRO : SOUNDS;
-    try {
-      (pack[name] || pack.click)();
-    } catch {
-      // audio unavailable
-    }
+    if (!force && now - (lastPlayed[sound] || 0) < (SOUND_GAP[sound] || 60)) return;
+    lastPlayed[sound] = now;
+    const alt = prefs.soundPack === 'alt';
+    let rateBoost = 1;
+    if (name === 'stage') rateBoost = 1 + Math.min(stageNote, 4) * 0.05;
+    if (name === 'tick' || name === 'voxel') rateBoost = 0.9 + Math.min(1, Math.max(0, Number(window.StellarFx?.tickLevel ?? 0.5))) * 0.25;
+    const go = () => {
+      const buf = buffers.get(`${sound}|${alt ? 1 : 0}`) || buffers.get(`${sound}|0`);
+      if (!buf) return;
+      try {
+        const c = audio();
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        const spread = SOUND_PITCH[sound] || 0;
+        src.playbackRate.value = rateBoost * (1 + (Math.random() * 2 - 1) * spread);
+        src.connect(master);
+        src.start();
+      } catch {
+        // audio unavailable
+      }
+    };
+    if (buffers.size) go();
+    // Asked for before the files finished decoding (the startup sound): play it once they land,
+    // unless that takes long enough that it would no longer match what happened.
+    else if (loading) loading.then(() => performance.now() - now < 600 && go());
   }
 
   // ---------- FX canvas: spark bursts, shockwave rings and the cursor trail ----------
@@ -561,16 +319,24 @@
       if (el.matches('.switch')) sound = el.classList.contains('on') ? 'off' : 'on';
       else if (el.matches('input[type="checkbox"]')) sound = el.checked ? 'off' : 'on';
       else if (el.matches('[data-play], [data-practice], [data-action="play-stellar"]')) sound = 'launch';
+      else if (el.matches('.back')) sound = 'back';
       else if (el.matches('[role="button"][data-open]')) sound = 'nav';
       else if (el.matches('[data-nav]')) sound = 'nav';
       else if (el.matches('[data-kill], .btn-danger')) sound = 'off';
-      else if (el.matches('input[type="range"]')) sound = 'hover';
+      else if (el.matches('input[type="range"]')) sound = 'tick';
       else sound = 'click';
     }
     play(sound);
     if (el.matches(RIPPLE_SEL)) ripple(el, e.clientX, e.clientY);
     // Sparks are saved for the moments that matter: launching the game.
     if (el.matches('.btn-play, [data-action="play-stellar"]')) burst(e.clientX, e.clientY, { count: 22, power: 1.5 });
+  });
+
+  // Typing in a search box: a soft key tick (off unless "Hover and typing sounds" is on).
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    if (!(e.key.length === 1 || e.key === 'Backspace')) return;
+    if (e.target.matches?.('input[type="text"], input[type="search"]')) play('type');
   });
 
   document.addEventListener('pointermove', (e) => trail(e.clientX, e.clientY), { passive: true });
@@ -1037,6 +803,7 @@
     sizeFx();
     window.addEventListener('resize', sizeFx);
     applyPrefs();
+    preloadSounds();
   }
   if (document.body) mount();
   else document.addEventListener('DOMContentLoaded', mount);
@@ -1056,30 +823,25 @@
     launchHide,
     launchPercent,
     enterView,
+    soundStatus: () => ({ loaded: [...buffers.keys()].sort(), context: ctx ? ctx.state : 'none' }),
+    // One row per recorded sound: [event, name, the moments that use it].
     SOUND_LIST: [
-      ['startup', 'Startup chime', 'Launcher opens'],
-      ['launch', 'Launch whoosh', 'Play pressed'],
-      ['ready', 'Ready', 'Game started'],
-      ['click', 'Click', 'Any button'],
+      ['click', 'Click', 'Buttons and links'],
+      ['tab', 'Tab', 'Changing pages and tabs'],
+      ['back', 'Back', 'Going back a page'],
+      ['menu_open', 'Open', 'A menu or dialog opens'],
+      ['menu_close', 'Close', 'A menu or dialog closes'],
+      ['toggle_on', 'Toggle on', 'A mod or option turned on'],
+      ['toggle_off', 'Toggle off', 'A mod or option turned off'],
+      ['slider_tick', 'Slider tick', 'Dragging a slider'],
+      ['type', 'Typing', 'Searching'],
       ['hover', 'Hover', 'Pointing at a big button'],
-      ['nav', 'Navigate', 'Changing pages'],
-      ['on', 'Toggle on', 'Mod or option enabled'],
-      ['off', 'Toggle off', 'Mod or option disabled'],
-      ['notify', 'Notification', 'News or update ready'],
-      ['open', 'Open', 'A window or menu opens'],
-      ['friend', 'Friend online', 'A friend comes online'],
+      ['notify', 'Notification', 'Messages and news'],
+      ['friend', 'Friend', 'Friends online and requests'],
+      ['success', 'Success', 'Game started, something installed'],
       ['error', 'Error', 'Something failed'],
-      ['charge', 'Launch hover', 'Pointing at the Launch button'],
-      ['stage', 'Launch step', 'A launch moves to its next step'],
-      ['jump', 'Hyperjump', 'The game is ready to open'],
-      ['message', 'Message', 'A friend messages you'],
-      ['send', 'Send', 'You send a message'],
-      ['request', 'Request', 'Friend request or party invite'],
-      ['dialog', 'Dialog open', 'A window pops up'],
-      ['dismiss', 'Dialog close', 'A window closes'],
-      ['tick', 'Slider tick', 'Dragging a slider'],
-      ['installed', 'Installed', 'A mod or pack finished installing'],
-      ['copy', 'Copied', 'Game output copied'],
+      ['launch', 'Launch', 'Play pressed'],
+      ['transition', 'Transition', 'Launcher opens, game ready'],
     ],
   };
 })();

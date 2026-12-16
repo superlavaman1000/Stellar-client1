@@ -3,23 +3,12 @@ const api = window.stellar;
 const Fx = window.StellarFx;
 const Shell = window.StellarShell;
 
+// Phosphor icons (icons.js). The "-on" variants are the filled ones the current page uses in the nav.
+const I = window.StellarIcons;
 const ICONS = {
-  repair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
-  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
-  library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
-  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
-  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
-  swords: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M9.5 6.5 13 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/></svg>',
-  stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>',
-  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
-  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
-  browse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
-  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-  friends: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>',
-  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  repair: I.repair, home: I.home, library: I.library, settings: I.settings, browse: I.browse, friends: I.friends,
+  play: I.play, swords: I.swords, stop: I.stop, plus: I.plus, folder: I.folder, trash: I.trash,
+  download: I.download, check: I.check, x: I.x, back: I.back,
 };
 
 const state = {
@@ -387,7 +376,7 @@ function renderUpdate() {
 }
 
 function navButton(id, label, current) {
-  return `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''} aria-label="${label}">${ICONS[id]}<span>${label}</span>${id === 'friends' ? socialBadge() : ''}</button>`;
+  return `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''} aria-label="${label}">${current === id ? I[`${id}-on`] || ICONS[id] : ICONS[id]}<span>${label}</span>${id === 'friends' ? socialBadge() : ''}</button>`;
 }
 
 function renderNav() {
@@ -417,7 +406,7 @@ function skinUrl(who) {
   return state.defaultSkin;
 }
 
-const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const CHEVRON = I.chevron.replace('class="ph"', 'class="ph chev"');
 
 function renderAccountChip() {
   const el = document.getElementById('account-chip');
@@ -618,7 +607,7 @@ function setDevOffline(on) {
   render();
 }
 
-const LOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const LOCK_ICON = I.lock;
 
 function renderGate() {
   const gate = document.getElementById('gate');
@@ -872,6 +861,7 @@ function viewHome() {
   queueMicrotask(StellarHome.mount);
   return `
     <section class="hero">
+      ${StellarHome.heroBackdrop()}
       <div class="hero-copy">
         <h1 class="sr-only">Stellar Client</h1>
         <div class="hero-kicker"><span class="hero-greet">${esc(StellarHome.greeting(who.name))}</span><i></i>Minecraft 26.3</div>
@@ -1002,7 +992,7 @@ function logLineHtml(line) {
   return `<div class="${cls}${hide ? ' is-hidden' : ''}">${Br.lineInner(line, q)}</div>`;
 }
 
-const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+const COPY_ICON = I.copy;
 
 function viewInstance() {
   const Br = window.StellarBrowse;
@@ -1071,7 +1061,7 @@ function viewInstance() {
       <div class="console panel lv-${esc(level)}" id="console">${
         logs.length ? logs.map(logLineHtml).join('') : '<div class="sys log-empty">Game output will appear here when you press Play.</div>'
       }</div>
-      <button class="log-jump" data-log-jump hidden>${ICONS.back.replace('<svg', '<svg class="log-jump-ic"')}<span>Jump to latest</span></button>
+      <button class="log-jump" data-log-jump hidden>${ICONS.back.replace('class="ph"', 'class="ph log-jump-ic"')}<span>Jump to latest</span></button>
     </div>`;
 }
 
@@ -1387,6 +1377,7 @@ function patchInstall(pid) {
 }
 
 const BACKGROUNDS = [
+  ['end', 'End', 'Your End scenes, softly blurred'],
   ['nebula', 'Nebula', 'Drifting gas clouds'],
   ['horizon', 'Horizon', 'A planet at dawn'],
   ['eclipse', 'Eclipse', 'Corona and diamond ring'],
@@ -1401,13 +1392,7 @@ const SET_SECTIONS = [
   ['advanced', 'Advanced'],
   ['about', 'About'],
 ];
-const SET_ICONS = {
-  appearance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>',
-  sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
-  game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></svg>',
-  advanced: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
-  about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
-};
+const SET_ICONS = { appearance: I.appearance, sound: I.sound, game: I.game, advanced: I.advanced, about: I.about };
 
 function settingsHead(id, title, sub) {
   return `<div class="settings-title"><span class="set-ico" aria-hidden="true">${SET_ICONS[id]}</span><div><h2>${title}</h2><p>${sub}</p></div></div>`;
@@ -1430,15 +1415,16 @@ function appearanceHtml() {
       ${opt('socialPane', 'Friends sidebar', 'Your friends list on the right of every page.', 'social panel')}
     </section>
     <section class="settings-panel set-sec" id="set-sound" data-k="audio">
-      ${settingsHead('sound', 'Sound', 'Every sound is synthesized live, so it stays crisp at any volume.')}
+      ${settingsHead('sound', 'Sound', 'Short, quiet recorded sounds (all CC0).')}
       ${opt('sound', 'Interface sounds', 'Clicks, toggles, launches and notifications.', 'audio mute sfx')}
       <div class="sound-dep">
-        <div class="opt-row set-item" data-k="sound pack soft retro chiptune"><div class="grow"><div class="opt-title">Sound pack</div><div class="opt-hint">Soft is the new default. Retro is the chiptune set from 0.9.</div></div>
-          <div class="seg seg-sm has-ind" role="radiogroup" aria-label="Sound pack">
+        <div class="opt-row set-item" data-k="sound pack set main alternate recorded"><div class="grow"><div class="opt-title">Sound set</div><div class="opt-hint">Two recorded sets. Alternate has woodier clicks and real switch sounds.</div></div>
+          <div class="seg seg-sm has-ind" role="radiogroup" aria-label="Sound set">
             <span class="seg-ind" aria-hidden="true"></span>
-            <button type="button" data-sound-pack="soft" aria-pressed="${p.soundPack !== 'retro'}">Soft</button>
-            <button type="button" data-sound-pack="retro" aria-pressed="${p.soundPack === 'retro'}">Retro</button>
+            <button type="button" data-sound-pack="main" aria-pressed="${p.soundPack !== 'alt'}">Main</button>
+            <button type="button" data-sound-pack="alt" aria-pressed="${p.soundPack === 'alt'}">Alternate</button>
           </div></div>
+        ${opt('hoverSounds', 'Hover and typing sounds', 'A soft tick when pointing at big buttons and when typing in a search box.', 'hover typing keys')}
         <div class="opt-row set-item" data-k="volume loud quiet audio"><div class="grow"><div class="opt-title">Volume</div><div class="opt-hint">Drag to hear it.</div></div>
           <div class="range-wrap vol-range"><input type="range" id="ui-volume" min="0" max="1" step="0.05" value="${p.volume}" data-unit="pct" aria-label="Interface volume"><output class="range-bubble" aria-hidden="true">${Math.round(p.volume * 100)}%</output></div></div>
         <div class="sound-grid set-item" data-k="preview test listen">${Fx.SOUND_LIST.map(([key, name, when]) => `<button class="sound-btn" data-test-sound="${key}" data-sound="hover"><span class="ic">${ICONS.play}<i class="eq" aria-hidden="true"><i></i><i></i><i></i></i></span><span class="grow"><span class="nm">${name}</span><span class="wh">${when}</span></span></button>`).join('')}</div>
@@ -1705,7 +1691,7 @@ function viewFriends() {
       connecting: 'Your friends list will appear in a moment.',
       offline: 'Check your connection. Stellar keeps trying in the background.',
     }[so.status] || '';
-    return `${head}<div class="panel empty">${ICONS.friends.replace('<svg', '<svg class="empty-icon"')}<h2>${esc(so.label || '')}</h2><p class="muted">${esc(detail)}</p></div>`;
+    return `${head}<div class="panel empty">${ICONS.friends.replace('class="ph"', 'class="ph empty-icon"')}<h2>${esc(so.label || '')}</h2><p class="muted">${esc(detail)}</p></div>`;
   }
 
   const sel = so.friends.find((f) => f.uuid === state.socialSelected);
@@ -1822,11 +1808,15 @@ function render() {
   const caret = document.activeElement && typeof document.activeElement.selectionStart === 'number'
     ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   const oldModel = document.getElementById('skin-slot');
+  const oldBackdrop = document.getElementById('hero-bg');
   Shell.beforeRender();
   document.getElementById('view').innerHTML = (views[state.view] || viewHome)();
   // Keep the same 3D player across re-renders (progress updates) so it doesn't jump.
   const newModel = document.getElementById('skin-slot');
   if (oldModel && newModel && oldModel.dataset.key === newModel.dataset.key) newModel.replaceWith(oldModel);
+  // The hero's End backdrop keeps crossfading through re-renders instead of starting over.
+  const newBackdrop = document.getElementById('hero-bg');
+  if (oldBackdrop && newBackdrop) newBackdrop.replaceWith(oldBackdrop);
   if (state.view === 'home') startSpin();
   for (const [id, value] of Object.entries(kept)) {
     const el = document.getElementById(id);

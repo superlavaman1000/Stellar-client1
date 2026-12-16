@@ -63,11 +63,11 @@ function createWindow() {
     height: 780,
     minWidth: 960,
     minHeight: 600,
-    backgroundColor: '#07070D',
+    backgroundColor: '#0A0C0F',
     title: 'Stellar Launcher',
     icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#07070D', symbolColor: '#E4E4E7', height: 52 },
+    titleBarOverlay: { color: '#0B0D10', symbolColor: '#E6E8EB', height: 52 },
     show: false,
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload.js'),

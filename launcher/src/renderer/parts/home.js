@@ -11,6 +11,27 @@
     return name ? `${part}, ${name}` : part;
   }
 
+  // ---------- hero backdrop: the owner's End scenes, crossfading slowly ----------
+
+  const HERO_IMAGES = ['img/end/end_forest.jpg', 'img/end/end_pillars.jpg', 'img/end/end_storm.jpg'];
+  const HERO_HOLD_MS = 9000;
+
+  function heroBackdrop() {
+    const layers = HERO_IMAGES.map((src, i) => `<i class="hero-img${i === 0 ? ' on' : ''}" style="background-image:url('${src}')"></i>`).join('');
+    return `<div class="hero-bg" id="hero-bg" aria-hidden="true">${layers}<i class="hero-shade"></i></div>`;
+  }
+
+  // One timer for the launcher's lifetime; it only moves the backdrop while Home is on screen and
+  // motion is on (reduced motion keeps the first scene, still).
+  setInterval(() => {
+    if (!Fx.motionOn() || document.hidden) return;
+    const imgs = document.querySelectorAll('#hero-bg .hero-img');
+    if (imgs.length < 2) return;
+    const cur = [...imgs].findIndex((el) => el.classList.contains('on'));
+    imgs.forEach((el) => el.classList.remove('on'));
+    imgs[(cur + 1) % imgs.length].classList.add('on');
+  }, HERO_HOLD_MS);
+
   // ---------- launch progress on the button ----------
 
   // One forward-only percentage per instance, so the button never jumps back when a new stage starts.
@@ -109,5 +130,5 @@
     }
   });
 
-  window.StellarHome = { greeting, percent, progress, mount };
+  window.StellarHome = { greeting, percent, progress, mount, heroBackdrop };
 })();

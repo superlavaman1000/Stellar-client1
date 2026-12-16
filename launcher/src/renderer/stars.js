@@ -1,12 +1,13 @@
 // Animated launcher backgrounds, drawn on one canvas behind everything.
-// Modes (Settings › Appearance): nebula (default), horizon, eclipse, aurora, warp.
+// Modes (Settings › Appearance): end (default: the owner's End art, drawn by CSS, so the canvas stays clear),
+// nebula, horizon, eclipse, aurora, warp.
 // Every mode sits on a 3-layer parallax starfield that leans toward the mouse a little.
 (() => {
   const canvas = document.getElementById('stars');
   const ctx = canvas.getContext('2d');
   const fx = () => window.StellarFx;
   const motion = () => (fx() ? fx().motionOn() : true);
-  const MODES = ['nebula', 'horizon', 'eclipse', 'aurora', 'warp'];
+  const MODES = ['end', 'nebula', 'horizon', 'eclipse', 'aurora', 'warp'];
   let mode = 'nebula';
   let stars = [];
   let shooting = [];
@@ -399,6 +400,12 @@
   let last = 0;
   function frame(t) {
     raf = 0;
+    if (mode === 'end') {
+      // The End background is a CSS image behind this canvas; nothing to draw or animate.
+      ctx.clearRect(0, 0, w, h);
+      last = 0;
+      return;
+    }
     const dt = Math.min(64, t - (last || t));
     last = t;
     // Ease the parallax toward the mouse.
