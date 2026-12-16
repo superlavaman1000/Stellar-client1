@@ -32,7 +32,7 @@ public class AvatarRendererMixin {
 		Identifier id = CosmeticTextures.cape(cape);
 		if (id == null) return;
 		PlayerSkin skin = state.skin;
-		state.skin = new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(id, id), skin.elytra(), skin.model(), skin.secure());
+		state.skin = new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), skin.model(), skin.secure());
 		state.showCape = true;
 	}
 }

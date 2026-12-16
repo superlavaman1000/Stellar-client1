@@ -78,7 +78,7 @@ public final class PreviewAvatar {
 			Cosmetic cape = Wardrobe.equipped(Cosmetic.Slot.CAPE);
 			Identifier id = cape == null ? null : CosmeticTextures.cape(cape);
 			if (id != null) {
-				state.skin = new PlayerSkin(base.body(), new ClientAsset.ResourceTexture(id, id), base.elytra(), base.model(), base.secure());
+				state.skin = new PlayerSkin(base.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), base.model(), base.secure());
 				state.showCape = true;
 			}
 		}

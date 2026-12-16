@@ -303,6 +303,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("stellar-58-picture-cape-back");
+			// An elytra over a picture cape shows the cape's art on its wings, not a flat blob.
+			world.getServer().runCommand("item replace entity @a armor.chest with elytra");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("stellar-78-elytra-picture-cape");
+			world.getServer().runCommand("item replace entity @a armor.chest with air");
 			String capeTexture = ctx.computeOnClient(mc -> com.stellarclient.cosmetics.CosmeticTextures.cape(Cosmetic.KOI).toString());
 			if (!capeTexture.equals("stellar:cosmetics/koi")) throw new AssertionError("Koi cape art did not load: " + capeTexture);
 			ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.CAPE).spin(180));
