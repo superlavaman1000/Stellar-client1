@@ -1,6 +1,7 @@
 package com.stellarclient.module;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -57,6 +58,46 @@ public final class ModuleGroups {
 			Category.ACCESSIBILITY)),
 		new Section("more", "Social & more", Set.of(Category.MULTIPLAYER, Category.RECORDING, Category.STATISTICS,
 			Category.PROFILES, Category.SETTINGS)));
+
+	/**
+	 * Other words players search for, by module id: common PvP slang and names other clients use, so the
+	 * menu search finds the module anyway.
+	 */
+	public static final Map<String, String> ALIASES = Map.ofEntries(
+		Map.entry("toggle_sprint", "togglesprint auto sprint ts"),
+		Map.entry("toggle_sneak", "togglesneak auto sneak crouch shift"),
+		Map.entry("fullbright", "gamma brightness night vision light"),
+		Map.entry("zoom", "optifine zoom spyglass"),
+		Map.entry("freelook", "perspective 360 snaplook look around"),
+		Map.entry("crosshair", "reticle aim dot"),
+		Map.entry("keystrokes", "wasd keys key display"),
+		Map.entry("cps", "clicks per second click counter"),
+		Map.entry("fps", "frames framerate frame rate"),
+		Map.entry("boost", "fps boost optimize lag performance"),
+		Map.entry("performance_tweaks", "fps lag optimize"),
+		Map.entry("armor_status", "armour hud gear"),
+		Map.entry("coordinates", "coords xyz position location"),
+		Map.entry("potion_effects", "potions status effects buffs"),
+		Map.entry("hit_color", "hurt color damage tint red"),
+		Map.entry("hit_effects", "hit particles crit sharpness"),
+		Map.entry("damage_indicators", "damage numbers"),
+		Map.entry("no_fog", "fog render distance"),
+		Map.entry("clear_water", "underwater fog water"),
+		Map.entry("minimap", "map radar"),
+		Map.entry("waypoints", "markers points"),
+		Map.entry("low_health", "health hp warning"),
+		Map.entry("streamer", "hide names privacy stream"),
+		Map.entry("ping", "latency ms"),
+		Map.entry("totem_counter", "totems"),
+		Map.entry("pearl_counter", "pearls ender"),
+		Map.entry("pvp_optimizer", "1.8 hit delay"),
+		Map.entry("item_view", "held item size item position"),
+		Map.entry("overlays", "fire overlay pumpkin"),
+		Map.entry("camera", "fov bobbing shake"));
+
+	public static String aliases(Module m) {
+		return ALIASES.getOrDefault(m.id(), "");
+	}
 
 	public static Group groupOf(Module m) {
 		for (Group g : GROUPS) if (g.memberIds().contains(m.id())) return g;

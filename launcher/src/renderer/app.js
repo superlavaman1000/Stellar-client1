@@ -1,6 +1,7 @@
 // Stellar Launcher UI: views, instance management and live game status.
 const api = window.stellar;
 const Fx = window.StellarFx;
+const Shell = window.StellarShell;
 
 const ICONS = {
   repair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
@@ -64,70 +65,257 @@ function cleanError(err) {
 const notices = []; // recent toasts, shown in the bell menu
 let unread = 0;
 
+let bellSeenAt = 0; // notices newer than this were unread when the bell last opened
+let bellShown = 0; // unread count the bell badge last showed
+const liveToasts = new Map(); // message -> its toast on screen, so repeats stack up as "x2" instead of piling up
+
+/** What a toast is about: Social notifications get a face, a title and somewhere to go when clicked. */
+function toastMeta(message, kind, sound) {
+  const n = window.StellarSocial.takeNotify(message);
+  const who = n?.who;
+  const social = {
+    friend_online: ['online', 'is now online', 'friend', 'chat'],
+    friend_request: ['request', 'sent you a friend request', 'request', 'friends'],
+    friend_accepted: ['online', 'accepted your friend request', 'friend', 'chat'],
+    party_invite: ['party', 'invited you to their party', 'request', 'friends'],
+    party_joined: ['party', 'joined your party', 'friend', 'friends'],
+    party_kicked: ['party', 'removed you from the party', null, 'friends'],
+    party_warp: ['party', `wants your party on ${n?.server || 'a server'}`, null, 'friends'],
+    dm: ['message', n?.text, 'message', 'chat'],
+  }[n?.kind];
+  if (social && who) {
+    const [icon, body, snd, go] = social;
+    return { icon, who, title: who.name, body: body || message, sound: snd || sound || 'notify', action: go === 'chat' ? `chat:${who.uuid}` : go };
+  }
+  return { icon: kind === 'error' ? 'error' : 'star', who: null, title: '', body: message, sound: sound || (kind === 'error' ? 'error' : 'notify'), action: null };
+}
+
+function toastIcon(meta, kind) {
+  const S = window.StellarSocial;
+  if (meta.who) return `<div class="toast-face">${personTile(meta.who.name)}<i class="toast-chip">${S.ICON[meta.icon] || ''}</i></div>`;
+  return `<div class="toast-icon ${kind}">${kind === 'error' ? S.ICON.error : S.ICON.online}</div>`;
+}
+
 function toast(message, kind = '', sound = null) {
-  const el = document.createElement('div');
-  el.className = `toast ${kind}`;
-  const text = document.createElement('span');
-  text.textContent = message;
-  el.append(text);
-  document.getElementById('toasts').append(el);
-  Fx.play(sound || (kind === 'error' ? 'error' : 'notify'));
-  setTimeout(() => {
-    el.classList.add('leaving');
-    setTimeout(() => el.remove(), 320);
-  }, 5000);
-  notices.unshift({ message, kind, at: Date.now() });
+  const S = window.StellarSocial;
+  const meta = toastMeta(message, kind, sound);
+  const same = liveToasts.get(message);
+  const live = same?.el.isConnected && !same.el.classList.contains('leaving') ? same : null;
+  const recent = notices[0]?.message === message && Date.now() - notices[0].at < 3000 ? notices[0] : null;
+  if (live || recent) {
+    // A repeat while the first is still up (or just went): count it there and in the bell, no new popup or sound.
+    const n = recent || notices.find((x) => x.message === message);
+    if (n) {
+      n.count = (n.count || 1) + 1;
+      n.at = Date.now();
+    }
+    live?.again();
+    renderBell();
+    return;
+  }
+  notices.unshift({ message, kind, at: Date.now(), icon: meta.icon, title: meta.title, body: meta.body, who: meta.who?.name || '' });
   notices.length = Math.min(notices.length, 30);
   unread++;
   renderBell();
+  // Do not disturb: it still lands in the bell, but nothing pops up or plays (errors you caused still show).
+  if (Fx.prefs().dnd && kind !== 'error') return;
+
+  const host = document.getElementById('toasts');
+  S.ping(meta.sound, kind === 'error' ? 'error' : 'notify');
+  S.replay(document.getElementById('bell'), 'ring');
+
+  const life = kind === 'error' ? 7000 : meta.who ? 6000 : 4500;
+  const el = document.createElement('div');
+  el.className = `toast sx ${kind} t-${meta.icon}${meta.action ? ' is-action' : ''}`;
+  el.style.setProperty('--life', `${life}ms`);
+  el.innerHTML = `${toastIcon(meta, kind)}
+    <div class="toast-copy">${meta.title ? `<b>${esc(meta.title)}</b>` : ''}<span>${esc(meta.body)}</span></div>
+    <span class="toast-count" hidden></span>
+    <button class="toast-x" aria-label="Dismiss" data-sound="close">${ICONS.x}</button>
+    <i class="toast-bar"></i>`;
+
+  let left = life;
+  let started = 0;
+  let timer = 0;
+  let count = 1;
+  const run = () => {
+    clearTimeout(timer);
+    started = performance.now();
+    timer = setTimeout(() => dismiss(), left);
+  };
+  const pause = () => {
+    clearTimeout(timer);
+    left = Math.max(800, left - (performance.now() - started));
+  };
+  const dismiss = (fling = false) => {
+    if (el.classList.contains('leaving')) return;
+    clearTimeout(timer);
+    if (liveToasts.get(message)?.el === el) liveToasts.delete(message);
+    el.classList.add('leaving');
+    if (fling) el.classList.add('flung');
+    if (!Fx.motionOn()) return el.remove();
+    // Slide out, then fold the gap so the rest of the stack glides down.
+    setTimeout(() => {
+      const h = el.offsetHeight;
+      el.animate([{ height: `${h}px`, marginTop: '0px' }, { height: '0px', marginTop: '-8px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = () => el.remove();
+    }, 220);
+  };
+  const again = () => {
+    count++;
+    const c = el.querySelector('.toast-count');
+    c.hidden = false;
+    c.textContent = `x${count}`;
+    S.replay(c, 'bump');
+    left = life;
+    const bar = el.querySelector('.toast-bar');
+    bar.style.animation = 'none';
+    void bar.offsetWidth;
+    bar.style.animation = '';
+    if (!el.matches(':hover')) run();
+  };
+  liveToasts.set(message, { el, again });
+
+  el.addEventListener('pointerenter', pause);
+  el.addEventListener('pointerleave', () => {
+    if (!el.classList.contains('leaving')) run();
+  });
+  el.querySelector('.toast-x').addEventListener('click', (e) => {
+    e.stopPropagation();
+    dismiss();
+  });
+  // Swipe right to throw it away; a plain click goes where it's about.
+  let drag = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('.toast-x')) return;
+    drag = { x: e.clientX, dx: 0 };
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    drag.dx = Math.max(0, e.clientX - drag.x);
+    if (drag.dx > 4) el.classList.add('dragging');
+    el.style.transform = drag.dx > 4 ? `translateX(${drag.dx}px)` : '';
+    el.style.opacity = drag.dx > 4 ? String(Math.max(0.2, 1 - drag.dx / 220)) : '';
+  });
+  el.addEventListener('pointerup', () => {
+    if (!drag) return;
+    const { dx } = drag;
+    drag = null;
+    el.classList.remove('dragging');
+    if (dx > 70) {
+      Fx.play('close');
+      return dismiss(true);
+    }
+    el.style.transform = '';
+    el.style.opacity = '';
+    if (dx > 4 || !meta.action) return;
+    if (meta.action.startsWith('chat:')) state.socialSelected = meta.action.slice(5);
+    dismiss();
+    go('friends');
+    document.getElementById('social-dm')?.focus();
+  });
+
+  host.append(el);
+  // Four at a time: the oldest makes room.
+  const showing = [...host.querySelectorAll('.toast:not(.leaving)')];
+  if (showing.length > 4) showing[0].dispatchEvent(new CustomEvent('toast-dismiss'));
+  el.addEventListener('toast-dismiss', () => dismiss());
+  run();
 }
 
 function renderBell() {
+  const S = window.StellarSocial;
   const dot = document.querySelector('.bell-dot');
-  if (dot) dot.hidden = unread === 0;
+  if (dot) {
+    dot.hidden = unread === 0;
+    dot.textContent = unread > 9 ? '9+' : String(unread || '');
+    dot.classList.add('bell-count');
+    if (unread > bellShown) S.replay(dot, 'bump');
+    bellShown = unread;
+  }
   const menu = document.getElementById('bell-menu');
   if (!menu || menu.hidden) return;
-  menu.innerHTML = `<div class="bell-head"><span>Notifications</span>${notices.length ? '<button class="btn btn-sm" data-action="bell-clear">Clear</button>' : ''}</div>${
+  const dnd = !!Fx.prefs().dnd;
+  const fresh = notices.filter((n) => n.at > bellSeenAt);
+  const item = (n, i) => {
+    const face = n.who ? personTile(n.who) : `<div class="bell-glyph ${n.kind}">${n.kind === 'error' ? S.ICON.error : S.ICON.online}</div>`;
+    const isNew = Date.now() - n.at < 700 ? ' is-new' : '';
+    return `<div class="bell-item t-${n.icon} ${n.kind}${n.at > bellSeenAt ? ' unread' : ''}${isNew}" style="--i:${Math.min(i, 8)}">
+      <div class="bell-face">${face}${n.who && S.ICON[n.icon] ? `<i class="toast-chip">${S.ICON[n.icon]}</i>` : ''}</div>
+      <div class="bell-copy">${n.title ? `<b>${esc(n.title)}</b> ` : ''}<span>${esc(n.title ? n.body : n.message)}</span>${n.count > 1 ? ` <span class="toast-count">x${n.count}</span>` : ''}</div>
+      <span class="when">${esc(timeAgo(n.at).replace(/^Played /, ''))}</span></div>`;
+  };
+  const older = notices.slice(fresh.length);
+  menu.innerHTML = `<div class="bell-head"><span>Notifications</span>
+      <span class="bell-tools"><span class="bell-dnd-label">Do not disturb</span><button class="switch switch-sm ${dnd ? 'on' : ''}" role="switch" aria-checked="${dnd}" aria-label="Do not disturb" title="Keep notifications in here without popups or sounds" data-pref="dnd"></button>
+      ${notices.length ? '<button class="btn btn-sm" data-action="bell-clear">Clear</button>' : ''}</span></div>${
     notices.length
-      ? notices.map((n, i) => `<div class="bell-item ${n.kind}" style="animation-delay:${Math.min(i, 8) * 30}ms"><span>${esc(n.message)}</span><span class="when">${esc(timeAgo(n.at))}</span></div>`).join('')
-      : '<div class="bell-empty">All quiet out here. ✦</div>'
+      ? `${fresh.length ? `<div class="bell-label">New</div>${fresh.map(item).join('')}` : ''}${older.length ? `<div class="bell-label">Earlier</div>${older.map((n, i) => item(n, i + fresh.length)).join('')}` : ''}`
+      : `<div class="bell-empty"><div class="pane-orbit" aria-hidden="true"><i></i></div><p>All quiet out here.</p></div>`
   }`;
 }
 
 function toggleBell(force) {
   const menu = document.getElementById('bell-menu');
-  const open = force ?? menu.hidden;
-  menu.hidden = !open;
+  const closing = menu.classList.contains('bell-leave');
+  const open = force ?? (menu.hidden || closing);
+  const wasOpen = !menu.hidden && !closing;
   document.getElementById('bell').setAttribute('aria-expanded', String(open));
   if (open) {
+    clearTimeout(menu.__closing);
+    menu.classList.remove('bell-leave');
+    menu.hidden = false;
+    if (!wasOpen) window.StellarSocial.replay(menu, 'bell-enter');
     unread = 0;
     renderBell();
+    // Highlight what was new this time; next time it counts as seen.
+    bellSeenAt = Date.now();
+  } else if (!menu.hidden) {
+    if (!Fx.motionOn()) {
+      menu.hidden = true;
+      return;
+    }
+    menu.classList.add('bell-leave');
+    clearTimeout(menu.__closing);
+    menu.__closing = setTimeout(() => {
+      menu.hidden = true;
+      menu.classList.remove('bell-leave');
+    }, 150);
   }
 }
 
-function tileStyle(name) {
+/** A stable hue for a name, between electric blue and cosmic purple. Stellar's own instance is brand purple. */
+function tileHue(name) {
   let hash = 0;
-  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  const hue = 200 + (hash % 80); // between electric blue and cosmic purple
+  for (const ch of String(name || '')) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return 200 + (hash % 80);
+}
+
+function tileStyle(name) {
+  const hue = tileHue(name);
   return `background: linear-gradient(135deg, hsl(${hue} 85% 62%), hsl(${hue + 30} 80% 45%))`;
 }
 
 function initials(name) {
-  const words = name.trim().split(/\s+/);
-  return esc((words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase());
+  const words = String(name || '?').trim().split(/\s+/).filter(Boolean);
+  const text = words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '?').slice(0, 2);
+  return esc(text.toUpperCase());
 }
 
 function tileHtml(inst, large = false) {
   const cls = `tile${large ? ' tile-lg' : ''}`;
   if (inst.stellar) return `<img class="${cls} tile-logo" src="logo.png" alt="">`;
   const icon = inst.modpack?.icon;
-  if (icon && /^https:\/\//.test(icon)) return `<img class="${cls}" src="${esc(icon)}" alt="">`;
+  if (icon && /^https:\/\//.test(icon)) return `<img class="${cls}" src="${esc(icon)}" alt="" decoding="async">`;
   return `<div class="${cls}" style="${tileStyle(inst.name)}">${initials(inst.name)}</div>`;
 }
 
 function formatCount(n) {
-  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
+  n = Number(n) || 0;
+  const short = (v, unit) => `${v >= 100 ? Math.round(v) : v.toFixed(1).replace(/\.0$/, '')}${unit}`;
+  if (n >= 1e9) return short(n / 1e9, 'B');
+  if (n >= 1e6) return short(n / 1e6, 'M');
+  if (n >= 1e3) return short(n / 1e3, 'K');
   return String(n);
 }
 
@@ -166,22 +354,33 @@ const NAV = [
 
 function go(view, instanceId = null) {
   const changed = state.view !== view || state.instanceId !== instanceId;
+  const from = state.view;
   state.view = view;
   state.instanceId = instanceId;
   render();
-  if (changed) Fx.enterView(document.getElementById('view'));
+  if (changed) Shell.enterView(document.getElementById('view'), from, view);
   document.getElementById('view').scrollTop = 0;
   if (view === 'instance') loadMods(instanceId);
   if (view === 'browse' && !state.browse.results) runSearch();
 }
 
+// The title-bar update pill. Rebuilt only when its state changes, so its entrance doesn't replay on every render.
 function renderUpdate() {
   const u = state.update;
   const el = document.getElementById('update');
+  const key = u.status === 'ready' || u.status === 'downloading' ? `${u.status}:${u.version || ''}` : '';
+  if (el.dataset.key === key) {
+    if (u.status === 'downloading') {
+      const bar = el.querySelector('.bar > div');
+      if (bar) bar.style.width = `${u.percent || 0}%`;
+    }
+    return;
+  }
+  el.dataset.key = key;
   if (u.status === 'ready') {
-    el.innerHTML = `<button class="update-pill ready" data-action="install-update">${ICONS.download}<span>Update ${esc(u.version)} ready<br><b>Restart to update</b></span></button>`;
+    el.innerHTML = `<button class="update-pill ready pill-in" data-action="install-update" data-sound="notify">${ICONS.download}<span>Update ${esc(u.version)} ready<br><b>Restart to update</b></span></button>`;
   } else if (u.status === 'downloading') {
-    el.innerHTML = `<div class="update-pill"><span>Downloading update ${esc(u.version || '')}</span><div class="bar"><div style="width:${u.percent || 0}%"></div></div></div>`;
+    el.innerHTML = `<div class="update-pill pill-in" role="progressbar" aria-label="Downloading update"><span>Downloading update ${esc(u.version || '')}</span><div class="bar"><div style="width:${u.percent || 0}%"></div></div></div>`;
   } else {
     el.innerHTML = '';
   }
@@ -194,28 +393,14 @@ function navButton(id, label, current) {
 function renderNav() {
   renderUpdate();
   const current = state.view === 'instance' ? 'library' : state.view;
-  const nav = document.getElementById('nav');
-  nav.innerHTML = `<span class="nav-ind" aria-hidden="true"></span>${NAV.map(([id, label]) => navButton(id, label, current)).join('')}`;
+  document.getElementById('nav').innerHTML = NAV.map(([id, label]) => navButton(id, label, current)).join('');
   document.getElementById('nav-foot').innerHTML = navButton('settings', 'Settings', current);
-  // The highlight pill slides from the last page's button to this one.
-  const ind = nav.querySelector('.nav-ind');
-  const active = nav.querySelector('[aria-current="page"]');
-  if (active) {
-    ind.style.transition = 'none';
-    ind.style.transform = `translateY(${navInd.y ?? active.offsetTop}px)`;
-    void ind.offsetWidth;
-    ind.style.transition = '';
-    ind.style.transform = `translateY(${active.offsetTop}px)`;
-    ind.style.opacity = '1';
-    navInd.y = active.offsetTop;
-  } else {
-    ind.style.opacity = '0';
-    navInd.y = null;
-  }
+  // One highlight for the whole rail: it glides (and stretches a little) from the last page's button
+  // to this one, down to Settings too. A dot on Settings means unsaved settings.
+  Shell.placeNav(current, Shell.settingsDirty());
   renderAccountChip();
   renderSocialPane();
 }
-const navInd = { y: null };
 
 // ---------- account (top right) ----------
 
@@ -237,33 +422,49 @@ const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="curre
 function renderAccountChip() {
   const el = document.getElementById('account-chip');
   if (!el) return;
+  const S = window.StellarSocial;
   const p = player();
   const accounts = state.auth.accounts || [];
   const active = state.auth.account;
+  // Switching accounts flips the face on the chip.
+  if (S.changed('account', p.name)) S.mark('swap');
+  const swap = S.moment('swap', 700, 'swapping');
+  const so = state.social;
+  const presence = so.status === 'online' ? 'online' : so.status === 'connecting' ? 'connecting' : 'offline';
+  const presenceText = { online: 'Online on Stellar', connecting: 'Connecting to Stellar…', offline: so.status === 'not_configured' ? 'Social not live yet' : 'Social offline' }[presence];
+  let i = 0;
+  const row = (html) => html.replace('class="menu-row', `style="--i:${i++}" class="menu-row`);
   const rows = accounts
     .map((a) => {
       const on = active && a.id === active.id;
-      return `<button class="menu-row" role="menuitem" ${on ? 'aria-current="true"' : `data-switch-account="${esc(a.id)}"`}>${avatar(a, 26)}<span class="grow">${esc(a.name)}</span>${on ? ICONS.check : ''}</button>`;
+      return row(`<button class="menu-row acct-row${on ? ' is-on' : ''}" role="menuitem" ${on ? 'aria-current="true"' : `data-switch-account="${esc(a.id)}" title="Switch to ${esc(a.name)}"`}>${avatar(a, 26)}<span class="grow">${esc(a.name)}</span>${on ? `<span class="acct-active">${ICONS.check}</span>` : `<span class="acct-swap">${S.ICON.swap}</span>`}</button>`);
     })
     .join('');
-  const offlineRow = active ? '' : `<div class="menu-row is-static">${avatar({ name: p.name }, 26)}<span class="grow">${esc(p.name)} <span class="faint">offline</span></span>${ICONS.check}</div>`;
-  const menu = state.accountMenu
-    ? `<div class="account-menu" role="menu">
-        <div class="menu-head">Playing as</div>
-        ${rankLine(p)}
+  const offlineRow = active ? '' : row(`<div class="menu-row is-static acct-row is-on">${avatar({ name: p.name }, 26)}<span class="grow">${esc(p.name)} <span class="faint">offline</span></span><span class="acct-active">${ICONS.check}</span></div>`);
+  const open = state.accountMenu;
+  const enter = S.moment('acct-open', 600, 'menu-enter');
+  const menu = open
+    ? `<div class="account-menu${enter.cls}" role="menu" style="${enter.style}">
+        <div class="acct-card">
+          <div class="acct-face is-${presence}">${avatar({ name: p.name, skin: p.skin }, 40)}<i class="chip-dot"></i></div>
+          <div class="grow"><div class="acct-name">${badgeIcons({ id: active?.id, name: p.name })}${esc(p.name)}</div>
+            ${rankLine(p)}
+            <div class="acct-sub"><i class="acct-led is-${presence}"></i>${esc(presenceText)}</div></div>
+        </div>
+        <div class="menu-head">${accounts.length > 1 ? 'Switch account' : 'Account'}</div>
         ${rows}${offlineRow}
         <div class="menu-sep"></div>
-        ${state.auth.configured ? `<button class="menu-row" role="menuitem" data-action="add-account">${MS_LOGO}<span class="grow">Add Microsoft account</span></button>` : ''}
-        ${accounts.length ? '<button class="menu-row" role="menuitem" data-action="account-menu"><span class="grow">Manage accounts</span></button>' : ''}
-        ${active ? '' : '<button class="menu-row" role="menuitem" data-nav="settings"><span class="grow">Change offline name</span></button>'}
+        ${state.auth.configured ? row(`<button class="menu-row" role="menuitem" data-action="add-account"><span class="acct-ico">${MS_LOGO}</span><span class="grow">Add Microsoft account</span></button>`) : ''}
+        ${accounts.length ? row(`<button class="menu-row" role="menuitem" data-action="account-menu"><span class="acct-ico">${S.ICON.user}</span><span class="grow">Manage accounts</span></button>`) : ''}
+        ${active ? '' : row(`<button class="menu-row" role="menuitem" data-nav="settings"><span class="acct-ico">${S.ICON.pen}</span><span class="grow">Change offline name</span></button>`)}
       </div>`
     : '';
-  el.innerHTML = `
-    <button class="account-chip" data-action="account-chip" aria-haspopup="menu" aria-expanded="${state.accountMenu}" aria-label="Account: ${esc(p.name)}">
-      ${avatar({ name: p.name, skin: p.skin }, 26)}
+  S.setHtml(el, `
+    <button class="account-chip${swap.cls}" style="${swap.style}" data-action="account-chip" aria-haspopup="menu" aria-expanded="${open}" aria-label="Account: ${esc(p.name)}" data-sound="${open ? 'close' : 'open'}">
+      <span class="chip-face is-${presence}">${avatar({ name: p.name, skin: p.skin }, 26)}<i class="chip-dot"></i></span>
       <span class="chip-text"><span class="account-name">${esc(p.name)}</span><span class="account-sub">${esc(p.sub)}</span></span>
       ${CHEVRON}
-    </button>${menu}`;
+    </button>${menu}`);
 }
 
 /** "Developer · Founder, Developer" under Playing as, for players with a rank or badges. */
@@ -271,12 +472,24 @@ function rankLine(p) {
   const b = badgesOf({ id: state.auth.account?.id, name: p.name });
   if (b.rank === 'member' && !b.badges.length) return '';
   const extra = b.badges.length ? ` · ${b.badges.map((x) => esc(BADGE_NAMES[x])).join(', ')}` : '';
-  return `<div class="menu-rank">${badgeIcons({ id: state.auth.account?.id, name: p.name })}<span style="color:${b.color}">${esc(b.rankLabel)}</span>${extra}</div>`;
+  // The star itself sits next to the name in the account card above.
+  return `<div class="menu-rank"><span style="color:${b.color}">${esc(b.rankLabel)}</span>${extra}</div>`;
 }
 
 function setAccountMenu(open) {
   if (state.accountMenu === open) return;
   state.accountMenu = open;
+  const menu = document.querySelector('#account-chip .account-menu');
+  if (open) window.StellarSocial.mark('acct-open');
+  else if (menu && Fx.motionOn()) {
+    // Fold away first, then drop it from the page.
+    menu.classList.add('menu-leave');
+    document.querySelector('#account-chip .account-chip')?.setAttribute('aria-expanded', 'false');
+    setTimeout(() => {
+      if (!state.accountMenu) renderAccountChip();
+    }, 140);
+    return;
+  }
   renderAccountChip();
 }
 
@@ -326,19 +539,20 @@ function badgeIcons(who) {
 
 const NEWS = [
   { tag: 'Cosmetics', title: '21 new picture capes', text: 'Koi, Fuji, Abyss, Polar Sky, Holiday Kitten and more. Try them on in the Wardrobe in game.', art: 'news-capes.png' },
-  { tag: 'Launcher', title: 'Resource packs and shaders', text: 'Browse finds packs and shaders that fit your instance. Iris installs itself.', icon: 'browse', action: 'news-shaders' },
+  { tag: 'Launcher', title: 'Resource packs and shaders', text: 'Browse finds packs and shaders that fit your instance. Iris installs itself.', icon: 'browse', action: 'news-shaders', cta: 'Browse shaders' },
   { tag: 'Client', title: 'Keybinds, rebuilt', text: 'Every key can be Hold or Toggle, mouse buttons work, and clashes are flagged.', icon: 'settings' },
-  { tag: 'Practice', title: 'Combat Hub is built in', text: '31 kits, four arenas and a sparring bot. Press Practice to fight.', icon: 'swords', action: 'news-practice' },
+  { tag: 'Practice', title: 'Combat Hub is built in', text: '31 kits, four arenas and a sparring bot. Press Practice to fight.', icon: 'swords', action: 'news-practice', cta: 'Fight a bot' },
 ];
 
-function recentCard(inst) {
+function recentCard(inst, i = 0) {
   const status = statusOf(inst.id);
   const action =
     status === 'running'
       ? `<button class="play-fab stop" data-kill="${esc(inst.id)}" aria-label="Stop ${esc(inst.name)}">${ICONS.stop}</button>`
       : `<button class="play-fab" data-play="${esc(inst.id)}" aria-label="Play ${esc(inst.name)}" ${status === 'installing' ? 'disabled' : ''}>${ICONS.play}</button>`;
+  const cls = `recent-card${i === 0 && inst.lastPlayed ? ' is-latest' : ''}${status === 'running' ? ' is-live' : status === 'installing' ? ' is-busy' : ''}`;
   return `
-    <div class="recent-card" role="button" tabindex="0" data-open="${esc(inst.id)}">
+    <div class="${cls}" role="button" tabindex="0" data-open="${esc(inst.id)}" style="--i:${i}">
       <div class="recent-art" style="${artStyle(inst)}">${tileHtml(inst)}</div>
       <div class="recent-body">
         <div class="card-name">${esc(inst.name)}</div>
@@ -374,6 +588,7 @@ function newsCard(n, i) {
       <div class="news-body">
         <div class="news-title">${esc(n.title)}</div>
         <div class="news-text">${esc(n.text)}</div>
+        ${n.cta ? `<span class="news-go">${esc(n.cta)}${ICONS.back}</span>` : ''}
       </div>
     </article>`;
 }
@@ -403,26 +618,46 @@ function setDevOffline(on) {
   render();
 }
 
+const LOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
 function renderGate() {
   const gate = document.getElementById('gate');
   const needed = state.auth.configured && !state.auth.account && !(state.auth.dev && devOffline());
-  gate.hidden = !needed;
   document.querySelector('.shell').inert = needed;
-  if (!needed) return;
+  const show = Shell.gateState(gate, needed, {
+    success: Boolean(state.auth.account),
+    onHidden: () => document.querySelector('.hero-logo-slot')?.append(heroLogo()),
+  });
+  if (!show) return;
+  // Rebuilt only when what it shows changes; every other render leaves it (and its motion) alone.
+  const key = JSON.stringify([state.signingIn, state.signInError, Boolean(state.auth.dev)]);
+  if (gate.dataset.key === key) return;
+  const newError = state.signInError && gate.dataset.err !== state.signInError;
+  gate.dataset.key = key;
+  gate.dataset.err = state.signInError || '';
   gate.innerHTML = `
-    <div class="gate-card">
+    <div class="gate-sky" aria-hidden="true"><i class="gate-orbit o1"><b></b></i><i class="gate-orbit o2"><b></b></i></div>
+    <div class="gate-card${state.signingIn ? ' busy' : ''}${newError ? ' shake' : ''}" role="dialog" aria-modal="true" aria-labelledby="gate-title">
       <div class="gate-logo-3d"></div>
       <img src="wordmark.png" alt="Stellar" class="gate-wordmark">
-      <div class="tagline">Light Years Ahead.</div>
+      <div class="tagline" id="gate-title">Light Years Ahead.</div>
       <p class="muted">Sign in with the Microsoft account you play Minecraft on.<br>You'll need one that owns Minecraft: Java Edition.</p>
-      <button class="btn btn-ms btn-lg" data-action="sign-in" ${state.signingIn ? 'disabled' : ''}>
-        ${MS_LOGO}<span>${state.signingIn ? 'Waiting for Microsoft…' : 'Sign in with Microsoft'}</span>
+      <ol class="gate-steps" aria-label="How signing in works">
+        <li class="${state.signingIn ? 'now' : ''}"><b>1</b>Sign in on Microsoft's page</li>
+        <li><b>2</b>We check you own Java Edition</li>
+        <li><b>3</b>Play</li>
+      </ol>
+      <button class="btn btn-ms btn-lg gate-go" data-action="sign-in" ${state.signingIn ? 'disabled aria-busy="true"' : ''}>
+        ${state.signingIn ? '<span class="gate-spin" aria-hidden="true"></span>' : MS_LOGO}<span>${state.signingIn ? 'Waiting for Microsoft…' : state.signInError ? 'Try again' : 'Sign in with Microsoft'}</span>
       </button>
-      ${state.signInError ? `<div class="error-box">${esc(state.signInError)}</div>` : ''}
+      ${state.signInError ? `<div class="error-box" role="alert">${esc(state.signInError)}</div>` : ''}
+      <div class="gate-trust">${LOCK_ICON}<span>Stellar never sees your password.</span></div>
       ${state.auth.dev ? `<button class="btn btn-quiet" data-action="dev-offline">Continue offline (developer mode)</button>
       <div class="gate-hint">Only shows when the launcher runs from source. Installed launchers always need Microsoft.</div>` : ''}
     </div>`;
   gate.querySelector('.gate-logo-3d').append(heroLogo());
+  if (newError) Fx.play('error');
+  if (!state.signingIn) gate.querySelector('.gate-go')?.focus({ preventScroll: true });
 }
 
 // One shared 3D logo element, moved between screens so its animation never restarts on re-render.
@@ -468,11 +703,11 @@ function openAccountMenu() {
     <div class="account-list">
       ${accounts
         .map(
-          (a) => `
-        <div class="account-row ${active && a.id === active.id ? 'is-active' : ''}">
+          (a, i) => `
+        <div class="account-row ${active && a.id === active.id ? 'is-active' : ''}" style="--i:${i}">
           ${avatar(a, 36)}
-          <div class="grow"><div class="account-name">${esc(a.name)}</div>
-            <div class="account-sub">${active && a.id === active.id ? 'Active' : 'Signed in'}</div></div>
+          <div class="grow"><div class="account-name">${badgeIcons(a)}${esc(a.name)}</div>
+            <div class="account-sub">${active && a.id === active.id ? '<span class="acct-pill">Playing</span>' : 'Signed in'}</div></div>
           ${active && a.id === active.id ? '' : `<button class="btn btn-sm" data-switch-account="${esc(a.id)}">Switch</button>`}
           <button class="btn btn-sm btn-ghost" data-remove-account="${esc(a.id)}" aria-label="Sign out ${esc(a.name)}">Sign out</button>
         </div>`
@@ -532,27 +767,34 @@ async function signOut() {
 // ---------- views ----------
 
 function instanceCard(inst) {
+  const Br = window.StellarBrowse;
   const status = statusOf(inst.id);
+  const p = state.progress[inst.id];
   const badge =
     status === 'running'
-      ? '<span class="badge running">Running</span>'
+      ? '<span class="badge running lib-live">Running</span>'
       : status === 'installing'
-        ? '<span class="badge installing">Installing</span>'
-        : `<span class="faint">${esc(timeAgo(inst.lastPlayed))}</span>`;
+        ? `<span class="badge installing">${esc(p?.stage || 'Installing')}</span>`
+        : `<span class="faint lib-when">${esc(timeAgo(inst.lastPlayed))}</span>`;
   const fab =
     status === 'running'
       ? `<button class="play-fab stop" data-kill="${esc(inst.id)}" aria-label="Stop ${esc(inst.name)}">${ICONS.stop}</button>`
       : `<button class="play-fab" data-play="${esc(inst.id)}" aria-label="Play ${esc(inst.name)}" ${status === 'installing' ? 'disabled' : ''}>${ICONS.play}</button>`;
+  const hue = inst.stellar ? 262 : tileHue(inst.name);
+  const hidden = Br && !Br.libMatches(inst.name) ? ' is-filtered' : '';
   return `
-    <div class="card panel" role="button" tabindex="0" data-open="${esc(inst.id)}">
-      <div class="row">
-        ${tileHtml(inst)}
-        <div style="min-width:0">
+    <div class="card panel lib-card is-${status}${inst.stellar ? ' is-stellar' : ''}${hidden}" role="button" tabindex="0" data-open="${esc(inst.id)}"
+      data-name="${esc(String(inst.name).toLowerCase())}" data-played="${Number(inst.lastPlayed || inst.created || 0)}" data-ver="${esc(inst.mcVersion)}" style="--hue:${hue}">
+      <div class="lib-art" aria-hidden="true"><i class="lib-orbit"></i></div>
+      <div class="row lib-id">
+        <div class="lib-tile">${tileHtml(inst)}</div>
+        <div class="lib-text">
           <div class="card-name">${esc(inst.name)}</div>
-          <div class="card-meta">${esc(loaderLabel(inst))}</div>
+          <div class="card-meta">${esc(loaderLabel(inst))}${inst.modpack ? ' · Modpack' : ''}</div>
         </div>
       </div>
       <div class="card-foot">${badge}${fab}</div>
+      ${status === 'installing' ? '<div class="lib-bar" aria-hidden="true"></div>' : ''}
     </div>`;
 }
 
@@ -603,35 +845,47 @@ function viewHome() {
   const target = launchTarget();
   const status = target ? statusOf(target.id) : 'idle';
   const p = target && state.progress[target.id];
+  const error = target && state.errors[target.id];
   let button;
   if (status === 'running') {
-    button = `<button class="btn-play stop" data-kill="${esc(target.id)}">${ICONS.stop}<span>Stop</span></button>`;
+    button = `<button class="btn-play stop" data-kill="${esc(target.id)}" aria-label="Stop ${esc(target.name)}">${ICONS.stop}<span>Stop</span></button>`;
   } else if (status === 'installing') {
-    const pct = p && p.total ? Math.round((p.done / p.total) * 100) : 0;
-    button = `<button class="btn-play busy" disabled><span class="spinner"></span><span>${esc(p?.stage || 'Preparing')}</span><span class="play-fill" style="width:${pct}%"></span></button>`;
+    const stage = p?.stage || 'Preparing';
+    const pct = StellarHome.percent(target.id, p);
+    button = `<button class="btn-play busy" disabled data-progress="${esc(target.id)}" aria-label="${esc(stage)}, ${pct}%">
+        <span class="play-orbit" aria-hidden="true"></span>
+        <span class="play-text"><span class="play-kicker">Launching</span><span class="play-stage">${esc(stage)}</span></span>
+        <span class="play-pct">${pct}%</span>
+        <span class="play-fill" style="transform:scaleX(${pct / 100})"></span>
+      </button>`;
   } else {
-    button = `<button class="btn-play" ${target && !target.stellar ? `data-play="${esc(target.id)}"` : 'data-action="play-stellar"'}>${ICONS.play}<span>Launch</span></button>`;
+    button = `<button class="btn-play" data-hover-sound="charge" ${target && !target.stellar ? `data-play="${esc(target.id)}"` : 'data-action="play-stellar"'}>${ICONS.play}<span>${error ? 'Try again' : 'Launch'}</span></button>`;
   }
-  const error = target && state.errors[target.id];
+  const playState = status === 'running' ? 'live' : status === 'installing' ? 'busy' : error ? 'error' : 'idle';
   const who = player();
+  const friendsOnline = state.social.friends.filter((f) => f.online).length;
   const url = skinUrl(who);
   const texH = state.skinHeights[url] || 64;
   const key = `${url ? url.slice(-48) : ''}|${who.slim}|${texH}`;
   const ready = status === 'running' ? ['live', 'In game'] : status === 'installing' ? ['busy', 'Getting things ready'] : error ? ['bad', 'Last launch failed'] : ['ok', 'Ready to launch'];
   const memory = state.settings ? `${(state.settings.memoryMb / 1024).toFixed(state.settings.memoryMb % 1024 ? 1 : 0)} GB memory` : '';
+  queueMicrotask(StellarHome.mount);
   return `
     <section class="hero">
       <div class="hero-copy">
         <h1 class="sr-only">Stellar Client</h1>
-        <div class="hero-kicker">Minecraft 26.3 · PvP client</div>
+        <div class="hero-kicker"><span class="hero-greet">${esc(StellarHome.greeting(who.name))}</span><i></i>Minecraft 26.3</div>
         <img src="wordmark.png" alt="" class="hero-wordmark">
         <p class="hero-tagline">Light Years Ahead.</p>
         <div class="hero-actions">
-          ${button}
+          <div class="play-wrap" data-state="${playState}">
+            <span class="play-halo" aria-hidden="true"></span>
+            ${button}
+          </div>
           ${launchPicker(target)}
           ${target && target.stellar && status === 'idle' ? `<button class="btn btn-square" data-practice="${esc(target.id)}" title="Practice: fight a bot in the Combat Hub" aria-label="Practice">${ICONS.swords}</button>` : ''}
         </div>
-        <div class="hero-status"><span class="state-dot ${ready[0]}"></span>${ready[1]}${memory ? `<i></i>${esc(memory)}` : ''}${target ? `<i></i><button class="link" data-open="${esc(target.id)}">Instance details</button>` : ''}</div>
+        <div class="hero-status"><span class="state-dot ${ready[0]}"></span>${ready[1]}${memory ? `<i></i>${esc(memory)}` : ''}${friendsOnline ? `<i></i><button class="link" data-nav="friends">${friendsOnline} ${friendsOnline === 1 ? 'friend' : 'friends'} online</button>` : ''}${target ? `<i></i><button class="link" data-open="${esc(target.id)}">Instance details</button>` : ''}</div>
         ${error ? `<div class="error-box">${esc(error)}</div>` : ''}
       </div>
       <div class="hero-stage" title="Drag to spin">
@@ -675,17 +929,53 @@ function discordBanner() {
     </section>`;
 }
 
+const LIB_SORTS = [
+  ['recent', 'Recent'],
+  ['name', 'Name'],
+  ['version', 'Version'],
+];
+
 function viewLibrary() {
+  const Br = window.StellarBrowse;
+  const list = Br ? Br.sortInstances(state.instances) : state.instances;
+  const sort = Br ? Br.libSort() : 'recent';
+  const n = state.instances.length;
+  const tools =
+    n > 1
+      ? `<div class="lib-tools">
+          ${
+            n >= 5
+              ? `<label class="br-search lib-search">${ICONS.browse}<input type="text" id="lib-filter" placeholder="Filter instances" value="${esc(Br ? Br.libFilter() : '')}" spellcheck="false" autocomplete="off" aria-label="Filter instances"></label>`
+              : '<span class="grow"></span>'
+          }
+          <div class="seg seg-sm br-seg" data-seg="lib-sort" role="group" aria-label="Sort instances">
+            <span class="br-seg-ind" aria-hidden="true"></span>
+            ${LIB_SORTS.map(([id, label]) => `<button type="button" data-lib-sort="${id}" aria-pressed="${sort === id}">${label}</button>`).join('')}
+          </div>
+        </div>`
+      : '';
   return `
     <div class="page-head">
-      <h1>Library</h1>
+      <h1>Library ${n ? `<span class="lib-count">${n}</span>` : ''}</h1>
       <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
     </div>
+    ${tools}
     ${
-      state.instances.length
-        ? `<div class="grid">${state.instances.map(instanceCard).join('')}</div>`
-        : `<div class="panel empty"><div class="muted">Your library is empty.</div>
-           <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`
+      n
+        ? `<div class="grid lib-grid" id="lib-grid">${list.map((inst) => instanceCard(inst)).join('')}
+            <button class="lib-new" data-action="new" data-sound="open">
+              <span class="lib-new-plus">${ICONS.plus}</span>
+              <span class="lib-new-title">New instance</span>
+              <span class="faint">Any version, Fabric or vanilla</span>
+            </button>
+          </div>
+          <div class="lib-none muted" id="lib-none" hidden>No instances match that filter.</div>`
+        : `<div class="panel empty lib-empty">
+            <div class="lib-empty-art" aria-hidden="true"><i></i><i></i><i></i></div>
+            <h2>Your library is empty</h2>
+            <p class="muted">An instance is its own Minecraft install with its own version, mods and worlds.</p>
+            <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+          </div>`
     }`;
 }
 
@@ -694,21 +984,28 @@ function progressHtml(id) {
   if (!state.installing.has(id) || !p) return '';
   const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
   return `
-    <div class="progress panel" id="progress">
+    <div class="progress panel inst-progress" id="progress">
       <div class="progress-row"><span>${esc(p.stage)}</span><span class="muted">${p.total > 1 ? `${p.done} / ${p.total}` : ''}</span></div>
       <div class="bar"><div style="width:${pct}%"></div></div>
     </div>`;
 }
 
 function logLineHtml(line) {
+  const Br = window.StellarBrowse;
   let cls = '';
   if (line.startsWith('[Stellar]')) cls = 'sys';
   else if (/\b(ERROR|FATAL)\b|Exception/.test(line)) cls = 'err';
   else if (/\bWARN\b/.test(line)) cls = 'warn';
-  return `<div class="${cls}">${esc(line)}</div>`;
+  if (!Br) return `<div class="${cls}">${esc(line)}</div>`;
+  const q = Br.logQuery();
+  const hide = q && !line.toLowerCase().includes(q.toLowerCase());
+  return `<div class="${cls}${hide ? ' is-hidden' : ''}">${Br.lineInner(line, q)}</div>`;
 }
 
+const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+
 function viewInstance() {
+  const Br = window.StellarBrowse;
   const inst = state.instances.find((i) => i.id === state.instanceId);
   if (!inst) return viewLibrary();
   const status = statusOf(inst.id);
@@ -717,13 +1014,37 @@ function viewInstance() {
       ? `<button class="btn btn-lg btn-stop" data-kill="${esc(inst.id)}">${ICONS.stop} Stop</button>`
       : `<button class="btn btn-primary btn-lg" data-play="${esc(inst.id)}" ${status === 'installing' ? 'disabled' : ''}>${ICONS.play} ${status === 'installing' ? 'Installing…' : 'Play'}</button>`;
   const logs = state.logs[inst.id] || [];
+  const mods = state.mods[inst.id];
+  const level = Br ? Br.logLevel() : 'all';
+  let warns = 0;
+  let errs = 0;
+  for (const line of logs) {
+    if (line.startsWith('[Stellar]')) continue;
+    if (/\b(ERROR|FATAL)\b|Exception/.test(line)) errs++;
+    else if (/\bWARN\b/.test(line)) warns++;
+  }
+  const chips = [
+    `<span class="inst-chip">${inst.loader === 'fabric' ? 'Fabric' : 'Vanilla'}</span>`,
+    `<span class="inst-chip">Minecraft ${esc(inst.mcVersion)}</span>`,
+    inst.loaderVersion ? `<span class="inst-chip">Loader ${esc(inst.loaderVersion)}</span>` : '',
+    mods && mods.length ? `<span class="inst-chip">${mods.length} mod${mods.length > 1 ? 's' : ''}</span>` : '',
+    status === 'running' ? '<span class="inst-chip is-live">In game</span>' : `<span class="inst-chip is-quiet">${esc(timeAgo(inst.lastPlayed))}</span>`,
+  ].join('');
+  const levelSeg = [
+    ['all', 'All', ''],
+    ['warn', 'Warnings', warns],
+    ['err', 'Errors', errs],
+  ]
+    .map(([id, label, count]) => `<button type="button" data-log-level="${id}" aria-pressed="${level === id}">${label}${id === 'all' ? '' : `<b class="log-n log-n-${id}" data-log-n="${id}" ${count ? '' : 'hidden'}>${count}</b>`}</button>`)
+    .join('');
   return `
     <button class="back" data-nav="library">${ICONS.back} Library</button>
-    <section class="instance-head panel">
-      ${tileHtml(inst, true)}
-      <div class="grow">
+    <section class="instance-head panel inst-hero is-${status}" data-inst="${esc(inst.id)}" style="--hue:${inst.stellar ? 262 : tileHue(inst.name)}">
+      <div class="inst-glow" aria-hidden="true"></div>
+      <div class="inst-tile">${tileHtml(inst, true)}</div>
+      <div class="grow inst-title">
         <h1>${esc(inst.name)}</h1>
-        <div class="muted">${esc(loaderLabel(inst))}${inst.loaderVersion ? ` · Loader ${esc(inst.loaderVersion)}` : ''} · ${esc(timeAgo(inst.lastPlayed))}</div>
+        <div class="inst-chips">${chips}</div>
       </div>
       <div class="actions">
         ${mainButton}
@@ -736,27 +1057,42 @@ function viewInstance() {
     ${progressHtml(inst.id)}
     ${state.errors[inst.id] ? `<div class="error-box row"><div class="grow">${esc(state.errors[inst.id])}</div>${state.diagnoses[inst.id] ? `<button class="btn btn-sm" data-action="diagnose">Stellar Diagnostics</button>` : ''}</div>` : ''}
     ${inst.loader === 'fabric' ? modsSectionHtml(inst) : ''}
-    <div class="section-head"><h2>Game output</h2></div>
-    <div class="console panel" id="console">${
-      logs.length ? logs.map(logLineHtml).join('') : '<div class="sys">Game output will appear here when you press Play.</div>'
-    }</div>`;
+    <div class="section-head log-head">
+      <h2>Game output ${status === 'running' ? '<span class="log-live">Live</span>' : ''}</h2>
+      <div class="row log-tools">
+        <div class="seg seg-sm br-seg" data-seg="log-level" role="group" aria-label="Show lines">
+          <span class="br-seg-ind" aria-hidden="true"></span>${levelSeg}
+        </div>
+        <label class="br-search log-search">${ICONS.browse}<input type="text" id="log-query" placeholder="Find in output" value="${esc(Br ? Br.logQuery() : '')}" spellcheck="false" autocomplete="off" aria-label="Find in output"></label>
+        <button class="btn btn-sm btn-icon-sm log-copy" data-log-copy data-sound="copy" title="Copy the lines shown (sign-in tokens and your user folder are hidden)" aria-label="Copy output">${COPY_ICON}${ICONS.check}</button>
+      </div>
+    </div>
+    <div class="log-wrap">
+      <div class="console panel lv-${esc(level)}" id="console">${
+        logs.length ? logs.map(logLineHtml).join('') : '<div class="sys log-empty">Game output will appear here when you press Play.</div>'
+      }</div>
+      <button class="log-jump" data-log-jump hidden>${ICONS.back.replace('<svg', '<svg class="log-jump-ic"')}<span>Jump to latest</span></button>
+    </div>`;
 }
 
 function modsSectionHtml(inst) {
+  const Br = window.StellarBrowse;
   const mods = state.mods[inst.id];
+  const enter = Br ? Br.modsEnter(inst.id, mods) : false;
   let body;
   if (!mods) body = '<div class="skel-row"><span class="skel-icon shimmer"></span><span class="skel-lines"><span class="shimmer" style="width:40%"></span><span class="shimmer" style="width:70%"></span></span></div>'.repeat(3);
-  else if (!mods.length) body = '<div class="muted pad">No mods yet.</div>';
+  else if (!mods.length)
+    body = `<div class="mod-empty"><span class="mod-empty-ic">${ICONS.browse}</span><div class="grow"><div class="mod-title">No mods yet</div><div class="faint">Find mods on Modrinth and they install straight into this instance.</div></div><button class="btn btn-sm btn-primary" data-action="add-mods">${ICONS.plus} Add mods</button></div>`;
   else
     body = mods
-      .map((m) => {
+      .map((m, i) => {
         const isStellar = inst.stellar && m.filename === 'stellar-client.jar';
-        let icon = '<div class="mod-icon mod-icon-blank"></div>';
+        let icon = `<div class="mod-icon mod-icon-blank">${initials(m.title || m.filename)}</div>`;
         if (isStellar) icon = '<img class="mod-icon tile-logo" src="logo.png" alt="">';
         else if (m.icon && /^https:\/\//.test(m.icon)) icon = `<img class="mod-icon" src="${esc(m.icon)}" alt="">`;
         const update = (state.updates[inst.id] || []).find((u) => u.filename === m.filename);
         return `
-        <div class="mod-row ${m.enabled === false ? 'is-off' : ''}">
+        <div class="mod-row ${m.enabled === false ? 'is-off' : ''}${isStellar ? ' is-stellar' : ''}${enter ? ' mod-in' : ''}" style="--i:${Math.min(i, 14)}" data-mod-name="${esc(String(isStellar ? 'Stellar Client' : m.title || m.filename).toLowerCase())}">
           ${icon}
           <div class="grow">
             <div class="mod-title">${isStellar ? 'Stellar Client' : esc(m.title)}</div>
@@ -772,61 +1108,178 @@ function modsSectionHtml(inst) {
         </div>`;
       })
       .join('');
+  const checking = state.checking.has(inst.id);
   return `
     <div class="section-head">
       <h2>Mods ${mods ? `<span class="faint">${mods.length}</span>` : ''}</h2>
       <div class="row">
-        ${(state.updates[inst.id] || []).length ? `<button class="btn btn-update" data-action="update-all" ${state.checking.has(inst.id) ? 'disabled' : ''}>Update all (${state.updates[inst.id].length})</button>` : ''}
-        <button class="btn" data-action="check-updates" ${state.checking.has(inst.id) ? 'disabled' : ''}>${state.checking.has(inst.id) ? 'Checking…' : 'Check for updates'}</button>
+        ${mods && mods.length > 8 ? `<label class="br-search mod-search">${ICONS.browse}<input type="text" id="mod-filter" placeholder="Filter mods" value="${esc(Br ? Br.modFilter() : '')}" spellcheck="false" autocomplete="off" aria-label="Filter mods"></label>` : ''}
+        ${(state.updates[inst.id] || []).length ? `<button class="btn btn-update" data-action="update-all" ${checking ? 'disabled' : ''}>Update all (${state.updates[inst.id].length})</button>` : ''}
+        <button class="btn${checking ? ' is-checking' : ''}" data-action="check-updates" ${checking ? 'disabled' : ''}>${checking ? '<span class="br-spin" aria-hidden="true"></span>Checking…' : 'Check for updates'}</button>
         <button class="btn" data-action="add-mods">${ICONS.plus} Add mods</button>
       </div>
     </div>
-    <div class="panel mod-list">${body}</div>`;
+    <div class="panel mod-list">${body}<div class="mod-none muted" hidden>No mods match that filter.</div></div>`;
 }
 
-function viewBrowse() {
+const BROWSE_SORTS = [
+  ['relevance', 'Relevance'],
+  ['downloads', 'Downloads'],
+  ['follows', 'Followers'],
+  ['newest', 'Newest'],
+  ['updated', 'Updated'],
+];
+const BROWSE_TYPE_WORD = { mod: 'mods', modpack: 'modpacks', resourcepack: 'resource packs', shader: 'shaders' };
+// Modrinth lists loaders among a project's categories; they say nothing a player browses by.
+const BROWSE_LOADER_TAGS = new Set(['fabric', 'forge', 'neoforge', 'quilt', 'iris', 'optifine', 'canvas', 'vanilla', 'minecraft', 'liteloader', 'modloader', 'rift', 'babric', 'bta-babric', 'legacy-fabric', 'ornithe', 'nilloader', 'java-agent', 'bukkit', 'spigot', 'paper', 'purpur', 'folia', 'sponge', 'velocity', 'bungeecord', 'waterfall', 'datapack']);
+
+function browseTagLabel(tag) {
+  const t = String(tag).replace(/-/g, ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** What Browse installs into, worked out once per render. Mods and shaders need Fabric; resource packs work anywhere. */
+function browseContext() {
   const b = state.browse;
   const fabricInstances = state.instances.filter((i) => i.loader === 'fabric');
-  // Mods and shaders need Fabric; resource packs work in any instance.
   const targets = b.type === 'resourcepack' ? state.instances : fabricInstances;
   const needsTarget = ['mod', 'resourcepack', 'shader'].includes(b.type);
   if (needsTarget && (!b.target || !targets.some((i) => i.id === b.target))) {
     b.target = targets[0]?.id || null;
   }
   const target = state.instances.find((i) => i.id === b.target);
+  return { b, targets, needsTarget, target };
+}
 
-  let results;
-  if (b.loading && !b.results) results = '<div class="panel empty muted">Searching Modrinth…</div>';
-  else if (b.error) results = `<div class="error-box">${esc(b.error)}</div>`;
-  else if (needsTarget && !target)
-    results = `<div class="panel empty"><div class="muted">${b.type === 'resourcepack' ? 'Resource packs need an instance' : b.type === 'shader' ? 'Shaders need a Fabric instance' : 'Mods need a Fabric instance'}. Create one first.</div>
-      <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`;
-  else if (b.results && !b.results.length) results = '<div class="panel empty muted">Nothing found. Try another search.</div>';
-  else
-    results = (b.results || [])
-      .map((h) => {
-        const installedHere = (b.type === 'mod' && target?.mods && target.mods[h.id]) || (needsTarget && b.type !== 'mod' && target?.packs && target.packs[h.id]);
-        const busy = b.busy.has(h.id);
-        const done = b.done.has(`${b.target}:${h.id}`) || installedHere;
-        const label = b.type === 'modpack' ? 'Create instance' : 'Install';
-        const action = done
-          ? `<button class="btn" disabled>${ICONS.check} Installed</button>`
-          : `<button class="btn btn-primary" data-install="${esc(h.id)}" ${busy ? 'disabled' : ''}>${busy ? 'Installing…' : `${ICONS.download} ${label}`}</button>`;
-        return `
-          <div class="result panel">
-            ${h.icon && /^https:\/\//.test(h.icon) ? `<img class="result-icon" src="${esc(h.icon)}" alt="">` : '<div class="result-icon mod-icon-blank"></div>'}
-            <div class="grow">
-              <div class="result-title">${esc(h.title)} <span class="faint">by ${esc(h.author)}</span></div>
-              <div class="result-desc">${esc(h.description)}</div>
-              <div class="faint">${ICONS.download.replace('<svg', '<svg class="inline-icon"')} ${formatCount(h.downloads)} downloads</div>
-            </div>
-            ${action}
-          </div>`;
-      })
-      .join('');
+function browseInstalled(pid, ctx) {
+  const { b, needsTarget, target } = ctx;
+  const installedHere = (b.type === 'mod' && target?.mods && target.mods[pid]) || (needsTarget && b.type !== 'mod' && target?.packs && target.packs[pid]);
+  return !!(b.done.has(`${b.target}:${pid}`) || installedHere);
+}
+
+/** Install button: idle, installing (a fill that creeps forward, or real modpack progress), installed. */
+function installButtonHtml(pid, ctx = browseContext()) {
+  const Br = window.StellarBrowse;
+  const { b } = ctx;
+  if (browseInstalled(pid, ctx)) {
+    const fresh = Br && Br.isFresh(pid) ? ' is-fresh' : '';
+    return `<button class="btn br-install is-done${fresh}" disabled>${ICONS.check}<span>${b.type === 'modpack' ? 'Created' : 'Installed'}</span></button>`;
+  }
+  if (b.busy.has(pid)) {
+    const pp = b.type === 'modpack' ? b.packProgress : null;
+    const real = pp && pp.pct != null;
+    const fill = real ? `width:${pp.pct}%` : `animation-delay:-${Br ? Br.installElapsed(pid) : 0}ms`;
+    const label = pp ? `${pp.stage}${real ? ` ${pp.pct}%` : ''}` : 'Installing';
+    return `<button class="btn br-install is-busy${real ? ' is-real' : ''}" disabled aria-busy="true" data-install="${esc(pid)}"><span class="br-fill" style="${fill}"></span><span class="br-spin" aria-hidden="true"></span><span class="br-label">${esc(label)}</span></button>`;
+  }
+  const label = b.type === 'modpack' ? 'Create instance' : 'Install';
+  return `<button class="btn btn-primary br-install" data-install="${esc(pid)}">${ICONS.download}<span class="br-label">${label}</span></button>`;
+}
+
+function browseCardHtml(h, i, from, ctx) {
+  const { b } = ctx;
+  const icon =
+    h.icon && /^https:\/\//.test(h.icon)
+      ? `<img class="br-icon" src="${esc(h.icon)}" alt="" loading="lazy">`
+      : `<div class="br-icon br-icon-blank" style="${tileStyle(h.title)}">${initials(h.title)}</div>`;
+  const tags = (h.categories || []).filter((t) => !BROWSE_LOADER_TAGS.has(t));
+  const rest = tags.slice(2);
+  const url = h.slug ? `https://modrinth.com/${b.type}/${encodeURIComponent(h.slug)}` : '';
+  const title = url
+    ? `<a class="br-title" href="${esc(url)}" target="_blank" rel="noopener" title="Open on Modrinth">${esc(h.title)}</a>`
+    : `<div class="br-title">${esc(h.title)}</div>`;
+  const animate = i >= from;
+  return `
+    <article class="br-card${animate ? ' br-in' : ''}${browseInstalled(h.id, ctx) ? ' is-installed' : ''}" data-pid="${esc(h.id)}"${animate ? ` style="--i:${Math.min(i - from, 11)}"` : ''}>
+      <div class="br-card-top">
+        <div class="br-icon-wrap">${icon}</div>
+        <div class="br-head">
+          ${title}
+          <div class="br-author">by ${esc(h.author)}</div>
+        </div>
+      </div>
+      <p class="br-desc">${esc(h.description)}</p>
+      <div class="br-foot">
+        <span class="br-stat" title="${esc(Number(h.downloads || 0).toLocaleString())} downloads">${ICONS.download}${formatCount(h.downloads)}</span>
+        ${tags
+          .slice(0, 2)
+          .map((t) => `<span class="br-tag">${esc(browseTagLabel(t))}</span>`)
+          .join('')}${rest.length ? `<span class="br-tag br-tag-more" title="${esc(rest.map(browseTagLabel).join(', '))}">+${rest.length}</span>` : ''}
+        <span class="grow"></span>
+        ${installButtonHtml(h.id, ctx)}
+      </div>
+    </article>`;
+}
+
+function browseSkeletonHtml(count) {
+  return Array.from(
+    { length: count },
+    (_, i) => `
+    <div class="br-card br-skel" style="--i:${i}" aria-hidden="true">
+      <div class="br-card-top"><span class="br-icon shimmer"></span><span class="skel-lines"><span class="shimmer" style="width:58%"></span><span class="shimmer" style="width:32%"></span></span></div>
+      <span class="br-skel-line shimmer"></span><span class="br-skel-line shimmer" style="width:72%"></span>
+      <div class="br-foot"><span class="br-skel-chip shimmer"></span><span class="br-skel-chip shimmer"></span><span class="grow"></span><span class="br-skel-btn shimmer"></span></div>
+    </div>`
+  ).join('');
+}
+
+function browseResultsHtml(ctx) {
+  const Br = window.StellarBrowse;
+  const { b, needsTarget, target } = ctx;
+  if (b.error)
+    return `<div class="br-span br-state">
+        <div class="br-state-art is-bad" aria-hidden="true">${ICONS.x}</div>
+        <h2>Modrinth didn't answer</h2>
+        <p class="muted">${esc(b.error)}</p>
+        <button class="btn" data-br-retry>Try again</button>
+      </div>`;
+  if (needsTarget && !target)
+    return `<div class="br-span br-state">
+        <div class="br-state-art" aria-hidden="true">${ICONS.library}</div>
+        <h2>${b.type === 'resourcepack' ? 'Resource packs need an instance' : b.type === 'shader' ? 'Shaders need a Fabric instance' : 'Mods need a Fabric instance'}</h2>
+        <p class="muted">Create one first, then come back to fill it up.</p>
+        <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+      </div>`;
+  if (!b.results) return browseSkeletonHtml(8);
+  if (!b.results.length)
+    return `<div class="br-span br-state">
+        <div class="br-state-art" aria-hidden="true">${ICONS.browse}</div>
+        <h2>Nothing out here</h2>
+        <p class="muted">${b.query ? `No ${BROWSE_TYPE_WORD[b.type] || 'results'} match “${esc(b.query)}”${target ? ` for Minecraft ${esc(target.mcVersion)}` : ''}.` : 'Nothing is available for this version yet.'}</p>
+        ${b.query ? '<button class="btn" data-br-clear>Clear search</button>' : ''}
+      </div>`;
+  const from = Br ? Br.enterFrom(b.results) : Infinity;
+  return b.results.map((h, i) => browseCardHtml(h, i, from, ctx)).join('') + (b.appending ? browseSkeletonHtml(4) : '');
+}
+
+function browseMetaHtml(ctx) {
+  const { b, needsTarget, target } = ctx;
+  if (b.error || (needsTarget && !target)) return '';
+  const count = b.results
+    ? `<span class="br-count"><b>${b.total.toLocaleString()}</b> ${b.total === 1 ? 'result' : 'results'}${needsTarget && target ? ` <span class="faint">for ${esc(target.mcVersion)}</span>` : ''}</span>`
+    : '<span class="br-count br-count-wait">Searching Modrinth…</span>';
+  const sort = b.sort || (b.query ? 'relevance' : 'downloads');
+  return `${count}
+    <div class="seg seg-sm br-seg" data-seg="br-sort" role="group" aria-label="Sort by">
+      <span class="br-seg-ind" aria-hidden="true"></span>
+      ${BROWSE_SORTS.map(([id, label]) => `<button type="button" data-br-sort="${id}" aria-pressed="${sort === id}">${label}</button>`).join('')}
+    </div>`;
+}
+
+function browseMoreHtml(ctx) {
+  const { b } = ctx;
+  if (!b.results || !b.results.length || b.error) return '';
+  if (b.results.length >= b.total) return b.results.length > 8 ? '<div class="br-end"><span>✦</span> That\'s everything</div>' : '';
+  return `<button class="btn br-more-btn" data-br-more ${b.appending ? 'disabled' : ''}>${b.appending ? '<span class="br-spin" aria-hidden="true"></span>Loading more…' : 'Load more'}</button>`;
+}
+
+function viewBrowse() {
+  const ctx = browseContext();
+  const { b, targets, needsTarget } = ctx;
 
   const tabs = `
-      <div class="seg" id="browse-type">
+      <div class="seg br-seg br-tabs" id="browse-type" data-seg="br-type" role="group" aria-label="What to browse">
+        <span class="br-seg-ind" aria-hidden="true"></span>
         <button type="button" data-type="stellar" aria-pressed="${b.type === 'stellar'}"><img src="logo.png" alt="" class="seg-logo">Stellar Mods</button>
         <button type="button" data-type="mod" aria-pressed="${b.type === 'mod'}">Mods</button>
         <button type="button" data-type="modpack" aria-pressed="${b.type === 'modpack'}">Modpacks</button>
@@ -836,37 +1289,101 @@ function viewBrowse() {
 
   if (b.type === 'stellar') {
     return `
-      <div class="page-head"><h1>Browse</h1></div>
-      <div class="browse-bar">${tabs}</div>
-      <section class="stellar-hub panel">
-        <img src="logo.png" alt="" class="stellar-hub-logo">
-        <div class="grow">
-          <h2>Stellar Mods</h2>
-          <p class="muted">Mods made by the Stellar community, built for Stellar Client. Creators will be able to upload their own mods here, and players install them with one click.</p>
+      <div class="br-page">
+        <div class="page-head"><h1>Browse</h1></div>
+        <div class="br-sticky"><div class="browse-bar">${tabs}</div></div>
+        <section class="stellar-hub panel br-hub">
+          <div class="br-hub-logo"><img src="logo.png" alt="" class="stellar-hub-logo"></div>
+          <div class="grow">
+            <h2>Stellar Mods</h2>
+            <p class="muted">Mods made by the Stellar community, built for Stellar Client. Creators will be able to upload their own mods here, and players install them with one click.</p>
+          </div>
+        </section>
+        <div class="panel empty">
+          <div class="muted">No Stellar Mods yet. Uploads open soon.</div>
+          <button class="btn" disabled title="Coming soon">${ICONS.plus} Upload a mod</button>
         </div>
-      </section>
-      <div class="panel empty">
-        <div class="muted">No Stellar Mods yet. Uploads open soon.</div>
-        <button class="btn" disabled title="Coming soon">${ICONS.plus} Upload a mod</button>
       </div>`;
   }
 
+  const searching = b.loading && !b.appending;
   return `
-    <div class="page-head"><h1>Browse</h1></div>
-    <div class="browse-bar">
-      ${tabs}
-      <input type="text" id="browse-query" placeholder="Search Modrinth…" value="${esc(b.query)}" spellcheck="false">
-      ${
-        needsTarget && targets.length
-          ? `<select id="browse-target" aria-label="Install into">${targets
-              .map((i) => `<option value="${esc(i.id)}" ${i.id === b.target ? 'selected' : ''}>Into: ${esc(i.name)} (${esc(i.mcVersion)})</option>`)
-              .join('')}</select>`
-          : ''
-      }
-    </div>
-    <div class="results">${results}</div>
-    ${b.type === 'shader' ? '<div class="faint" style="margin-top:12px">Shaders run on Iris. Stellar installs it for you with the first shader pack.</div>' : ''}
-    <div class="faint" style="margin-top:16px">Mods, modpacks, resource packs and shaders are provided by Modrinth.</div>`;
+    <div class="br-page${b.query ? ' has-query' : ''}">
+      <div class="page-head"><h1>Browse</h1></div>
+      <div class="br-sticky">
+        <div class="browse-bar">${tabs}</div>
+        <div class="br-tools">
+          <label class="br-search br-main-search${searching ? ' is-busy' : ''}" id="br-search">
+            ${ICONS.browse}
+            <input type="text" id="browse-query" placeholder="Search ${BROWSE_TYPE_WORD[b.type] || 'Modrinth'}…" value="${esc(b.query)}" spellcheck="false" autocomplete="off" aria-label="Search ${BROWSE_TYPE_WORD[b.type] || 'Modrinth'}">
+            <span class="br-spin" aria-hidden="true"></span>
+            <button type="button" class="br-clear" data-br-clear data-sound="close" aria-label="Clear search" title="Clear (Esc)">${ICONS.x}</button>
+          </label>
+          ${
+            needsTarget && targets.length
+              ? `<select id="browse-target" class="br-target" aria-label="Install into">${targets
+                  .map((i) => `<option value="${esc(i.id)}" ${i.id === b.target ? 'selected' : ''}>Into: ${esc(i.name)} (${esc(i.mcVersion)})</option>`)
+                  .join('')}</select>`
+              : ''
+          }
+        </div>
+        <div class="br-line${searching ? ' is-on' : ''}" id="br-line" aria-hidden="true"></div>
+      </div>
+      <div class="br-meta" id="br-meta">${browseMetaHtml(ctx)}</div>
+      <div class="br-grid${searching && b.results ? ' is-loading' : ''}" id="br-results" data-type="${esc(b.type)}" aria-busy="${searching}">${browseResultsHtml(ctx)}</div>
+      <div class="br-more" id="br-more">${browseMoreHtml(ctx)}</div>
+      ${b.type === 'shader' ? '<div class="faint br-note">Shaders run on Iris. Stellar installs it for you with the first shader pack.</div>' : ''}
+      <div class="faint br-note">Mods, modpacks, resource packs and shaders are provided by Modrinth.</div>
+    </div>`;
+}
+
+/**
+ * Updates the Browse results in place (no full re-render), so the search box keeps focus and
+ * nothing above the results moves. Returns false when the page isn't showing this tab.
+ */
+function refreshBrowse(mode = 'all') {
+  const grid = document.getElementById('br-results');
+  if (state.view !== 'browse' || !grid || grid.dataset.type !== state.browse.type) return false;
+  const ctx = browseContext();
+  const { b } = ctx;
+  const searching = b.loading && !b.appending;
+  document.getElementById('br-search')?.classList.toggle('is-busy', searching);
+  document.getElementById('br-line')?.classList.toggle('is-on', searching);
+  document.querySelector('.br-page')?.classList.toggle('has-query', !!b.query);
+  grid.setAttribute('aria-busy', String(searching));
+  if (mode === 'busy') {
+    grid.classList.toggle('is-loading', searching && !!b.results);
+    if (b.appending) {
+      grid.insertAdjacentHTML('beforeend', browseSkeletonHtml(4));
+      document.getElementById('br-more').innerHTML = browseMoreHtml(ctx);
+    }
+    return true;
+  }
+  if (mode === 'append' && b.results) {
+    const Br = window.StellarBrowse;
+    const from = Br ? Br.enterFrom(b.results) : Infinity;
+    const start = grid.querySelectorAll('.br-card[data-pid]').length;
+    for (const s of grid.querySelectorAll('.br-skel')) s.remove();
+    grid.insertAdjacentHTML('beforeend', b.results.slice(start).map((h, i) => browseCardHtml(h, start + i, from, ctx)).join(''));
+  } else {
+    grid.innerHTML = browseResultsHtml(ctx);
+  }
+  grid.classList.toggle('is-loading', searching && !!b.results);
+  document.getElementById('br-meta').innerHTML = browseMetaHtml(ctx);
+  document.getElementById('br-more').innerHTML = browseMoreHtml(ctx);
+  window.StellarBrowse?.syncSegs(document.getElementById('br-meta'));
+  return true;
+}
+
+/** Swaps one card's install button for its current state, leaving the rest of the page alone. */
+function patchInstall(pid) {
+  const card = document.querySelector(`.br-card[data-pid="${CSS.escape(pid)}"]`);
+  const btn = card?.querySelector('.br-install');
+  if (!btn) return null;
+  const ctx = browseContext();
+  btn.outerHTML = installButtonHtml(pid, ctx);
+  card.classList.toggle('is-installed', browseInstalled(pid, ctx));
+  return card;
 }
 
 const BACKGROUNDS = [
@@ -877,63 +1394,103 @@ const BACKGROUNDS = [
   ['warp', 'Warp', 'Hyperspace streaks'],
 ];
 
+const SET_SECTIONS = [
+  ['appearance', 'Appearance'],
+  ['sound', 'Sound'],
+  ['game', 'Game'],
+  ['advanced', 'Advanced'],
+  ['about', 'About'],
+];
+const SET_ICONS = {
+  appearance: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>',
+  sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></svg>',
+  advanced: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+  about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+};
+
+function settingsHead(id, title, sub) {
+  return `<div class="settings-title"><span class="set-ico" aria-hidden="true">${SET_ICONS[id]}</span><div><h2>${title}</h2><p>${sub}</p></div></div>`;
+}
+
 function appearanceHtml() {
   const p = Fx.prefs();
   const bg = p.background === 'orbit' ? 'eclipse' : p.background;
-  const opt = (key, title, hint) => `
-    <div class="opt-row"><div class="grow"><div class="opt-title">${title}</div><div class="opt-hint">${hint}</div></div>
+  const opt = (key, title, hint, k = '') => `
+    <div class="opt-row set-item" data-k="${k}"><div class="grow"><div class="opt-title">${title}</div><div class="opt-hint">${hint}</div></div>
     <button class="switch ${p[key] ? 'on' : ''}" role="switch" aria-checked="${p[key]}" aria-label="${title}" data-pref="${key}"></button></div>`;
   return `
-    <section class="settings-panel">
-      <div class="settings-title"><h2>Appearance</h2><p>Changes apply right away.</p></div>
-      <div class="bg-grid">${BACKGROUNDS.map(([id, name, hint]) => `<button class="bg-pick" data-bg="${id}" aria-pressed="${bg === id}"><span class="art art-${id}"></span><span class="bg-label"><span class="name">${name}</span><span class="hint">${hint}</span></span></button>`).join('')}</div>
-      ${opt('animations', 'Animations', 'Page transitions, the sliding menu highlight and moving backgrounds.')}
-      ${opt('clickFx', 'Click effects', 'A soft ripple on buttons and a burst of stars when you launch.')}
-      ${opt('trail', 'Cursor stardust', 'A faint trail of stars follows your mouse.')}
-      ${opt('bootSplash', 'Startup animation', 'The 3D logo builds itself when the launcher opens.')}
-      ${opt('socialPane', 'Friends sidebar', 'Your friends list on the right of every page.')}
+    <section class="settings-panel set-sec" id="set-appearance" data-k="look theme">
+      ${settingsHead('appearance', 'Appearance', 'Changes apply right away.')}
+      <div class="bg-grid set-item" data-k="background wallpaper theme">${BACKGROUNDS.map(([id, name, hint]) => `<button class="bg-pick" data-bg="${id}" aria-pressed="${bg === id}"><span class="art art-${id}"></span><span class="bg-label"><span class="name">${name}</span><span class="hint">${hint}</span></span></button>`).join('')}</div>
+      ${opt('animations', 'Animations', 'Page transitions, the sliding menu highlight and moving backgrounds.', 'motion reduce effects')}
+      ${opt('clickFx', 'Click effects', 'A soft ripple on buttons and a burst of stars when you launch.', 'ripple sparkle particles')}
+      ${opt('trail', 'Cursor stardust', 'A faint trail of stars follows your mouse.', 'mouse pointer trail')}
+      ${opt('bootSplash', 'Startup animation', 'The 3D logo builds itself when the launcher opens.', 'splash intro boot')}
+      ${opt('socialPane', 'Friends sidebar', 'Your friends list on the right of every page.', 'social panel')}
     </section>
-    <section class="settings-panel">
-      <div class="settings-title"><h2>Sound</h2><p>Every sound is synthesized live, so it stays crisp at any volume.</p></div>
-      ${opt('sound', 'Interface sounds', 'Clicks, toggles, launches and notifications.')}
-      <div class="opt-row"><div class="grow"><div class="opt-title">Sound pack</div><div class="opt-hint">Soft is the new default. Retro is the chiptune set from 0.9.</div></div>
-        <div class="seg seg-sm" role="radiogroup" aria-label="Sound pack">
-          <button type="button" data-sound-pack="soft" aria-pressed="${p.soundPack !== 'retro'}">Soft</button>
-          <button type="button" data-sound-pack="retro" aria-pressed="${p.soundPack === 'retro'}">Retro</button>
-        </div></div>
-      <div class="opt-row"><div class="grow"><div class="opt-title">Volume</div></div>
-        <input type="range" id="ui-volume" min="0" max="1" step="0.05" value="${p.volume}" style="max-width:240px" aria-label="Interface volume"></div>
-      <div class="sound-grid">${Fx.SOUND_LIST.map(([key, name, when]) => `<button class="sound-btn" data-test-sound="${key}" data-sound="${key}"><span class="ic">${ICONS.play}</span><span class="grow"><span class="nm">${name}</span><span class="wh">${when}</span></span></button>`).join('')}</div>
+    <section class="settings-panel set-sec" id="set-sound" data-k="audio">
+      ${settingsHead('sound', 'Sound', 'Every sound is synthesized live, so it stays crisp at any volume.')}
+      ${opt('sound', 'Interface sounds', 'Clicks, toggles, launches and notifications.', 'audio mute sfx')}
+      <div class="sound-dep">
+        <div class="opt-row set-item" data-k="sound pack soft retro chiptune"><div class="grow"><div class="opt-title">Sound pack</div><div class="opt-hint">Soft is the new default. Retro is the chiptune set from 0.9.</div></div>
+          <div class="seg seg-sm has-ind" role="radiogroup" aria-label="Sound pack">
+            <span class="seg-ind" aria-hidden="true"></span>
+            <button type="button" data-sound-pack="soft" aria-pressed="${p.soundPack !== 'retro'}">Soft</button>
+            <button type="button" data-sound-pack="retro" aria-pressed="${p.soundPack === 'retro'}">Retro</button>
+          </div></div>
+        <div class="opt-row set-item" data-k="volume loud quiet audio"><div class="grow"><div class="opt-title">Volume</div><div class="opt-hint">Drag to hear it.</div></div>
+          <div class="range-wrap vol-range"><input type="range" id="ui-volume" min="0" max="1" step="0.05" value="${p.volume}" data-unit="pct" aria-label="Interface volume"><output class="range-bubble" aria-hidden="true">${Math.round(p.volume * 100)}%</output></div></div>
+        <div class="sound-grid set-item" data-k="preview test listen">${Fx.SOUND_LIST.map(([key, name, when]) => `<button class="sound-btn" data-test-sound="${key}" data-sound="hover"><span class="ic">${ICONS.play}<i class="eq" aria-hidden="true"><i></i><i></i><i></i></i></span><span class="grow"><span class="nm">${name}</span><span class="wh">${when}</span></span></button>`).join('')}</div>
+      </div>
     </section>`;
 }
 
 function viewSettings() {
   const s = state.settings;
+  const memMax = Math.max(2048, Math.floor(state.totalMemMb * 0.75 / 512) * 512);
+  const memRec = Shell.recommendedMemory(state.totalMemMb, memMax);
+  const memHalf = Math.floor(state.totalMemMb / 2 / 512) * 512;
+  const at = (mb) => Math.min(1, Math.max(0, (mb - 1024) / (memMax - 1024)));
+  const status = state.update.status || 'idle';
   return `
     <div class="page-head"><h1>Settings</h1></div>
+    <div class="set-bar">
+      <nav class="set-tabs" aria-label="Settings sections"><span class="set-tab-ind" aria-hidden="true"></span>${SET_SECTIONS.map(([id, label]) => `<button type="button" class="set-tab" data-set-jump="${id}">${label}</button>`).join('')}</nav>
+      <label class="set-search">${ICONS.browse}<input type="search" id="settings-search" placeholder="Search settings" spellcheck="false" autocomplete="off" aria-label="Search settings"><kbd>Ctrl F</kbd></label>
+    </div>
     <div class="settings-stack">
     ${appearanceHtml()}
-    <section class="settings-panel">
-      <div class="settings-title"><h2>Game</h2><p>How Minecraft starts and runs.</p></div>
+    <section class="settings-panel set-sec" id="set-game" data-k="minecraft launch">
+      ${settingsHead('game', 'Game', 'How Minecraft starts and runs.')}
       ${
         state.auth.configured && (state.auth.account || !state.auth.dev)
           ? ''
-          : `<div class="field">
+          : `<div class="field set-item" data-k="name offline player">
         <label for="username">Username</label>
         <input type="text" id="username" value="${esc(s.username)}" maxlength="16" spellcheck="false">
         <div class="hint">${state.auth.dev ? 'Developer mode: offline play without signing in. Works in singleplayer and on offline-mode servers.' : 'Offline test mode: works in singleplayer and on offline-mode servers.'}</div>
         ${state.auth.dev && state.auth.configured ? '<button class="btn" data-action="show-gate">Sign in with Microsoft instead</button>' : ''}
       </div>`
       }
-      <div class="field">
+      <div class="field set-item" data-k="ram memory allocation allocate gb">
         <label for="memory">Memory for Minecraft</label>
-        <div class="row">
-          <input type="range" id="memory" min="1024" max="${Math.max(2048, Math.floor(state.totalMemMb * 0.75 / 512) * 512)}" step="512" value="${s.memoryMb}">
+        <div class="row mem-row">
+          <div class="range-wrap mem-range" data-half="${memHalf}" style="--rec:${at(memRec)};--half:${at(memHalf)}">
+            <span class="mem-zone" aria-hidden="true"></span>
+            <span class="mem-mark" aria-hidden="true" title="Recommended"></span>
+            <input type="range" id="memory" min="1024" max="${memMax}" step="512" value="${s.memoryMb}" data-unit="gb" aria-describedby="mem-hint">
+            <output class="range-bubble" aria-hidden="true">${(s.memoryMb / 1024).toFixed(1)} GB</output>
+          </div>
           <span class="mem-value" id="memory-value">${(s.memoryMb / 1024).toFixed(1)} GB</span>
         </div>
-        <div class="hint">Your computer has ${(state.totalMemMb / 1024).toFixed(1)} GB. 4 GB suits most modded play.</div>
+        <div class="mem-foot">
+          <span class="hint" id="mem-hint">Your computer has ${(state.totalMemMb / 1024).toFixed(1)} GB. We recommend <b>${memRec / 1024} GB</b>, which suits most modded play.</span>
+          <button type="button" class="chip-btn" data-mem-rec="${memRec}">Use recommended</button>
+        </div>
+        <div class="mem-warn" id="mem-warn" role="status">More than half your memory. Windows may slow down while you play.</div>
       </div>
-      <div class="field">
+      <div class="field set-item" data-k="gc garbage collector zgc g1 stutter fps lag">
         <label for="gc">Java performance</label>
         <select id="gc">
           <option value="optimized" ${s.gcPreset === 'optimized' || !s.gcPreset ? 'selected' : ''}>Optimized: tuned G1 for fewer stutters (recommended)</option>
@@ -942,7 +1499,7 @@ function viewSettings() {
         </select>
         <div class="hint">Garbage collection pauses are a common cause of stutters in fights.</div>
       </div>
-      <div class="field">
+      <div class="field set-item" data-k="minimize tray close hide">
         <label for="after-launch">When the game starts</label>
         <select id="after-launch">
           <option value="keep" ${!s.afterLaunch || s.afterLaunch === 'keep' ? 'selected' : ''}>Keep the launcher open</option>
@@ -951,63 +1508,127 @@ function viewSettings() {
         </select>
         <div class="hint">It comes back when the game closes.</div>
       </div>
-      <div class="field">
-        <label for="jvm-args">Extra JVM arguments</label>
-        <input type="text" id="jvm-args" value="${esc(s.jvmArgs || '')}" placeholder="Optional, e.g. -XX:+AlwaysPreTouch" spellcheck="false">
-      </div>
-      <div class="field">
+      <div class="field set-item" data-k="auto join ip address multiplayer">
         <label for="join-server">Join a server on launch</label>
         <input type="text" id="join-server" value="${esc(s.joinServer || '')}" placeholder="Optional, e.g. play.example.net" spellcheck="false">
         <div class="hint">Minecraft connects straight to this server when it starts.</div>
       </div>
-      <div class="field">
+    </section>
+    <section class="settings-panel set-sec" id="set-advanced" data-k="expert">
+      ${settingsHead('advanced', 'Advanced', 'For tinkering. The defaults are fine for almost everyone.')}
+      <div class="field set-item" data-k="jvm flags arguments java">
+        <label for="jvm-args">Extra JVM arguments</label>
+        <input type="text" id="jvm-args" value="${esc(s.jvmArgs || '')}" placeholder="Optional, e.g. -XX:+AlwaysPreTouch" spellcheck="false">
+      </div>
+      <div class="field set-item" data-k="java jre jdk runtime path">
         <label for="java">Custom Java path</label>
         <input type="text" id="java" value="${esc(s.javaPath)}" placeholder="Leave empty: Stellar downloads the right Java automatically" spellcheck="false">
       </div>
-      <div class="field">
+      <div class="field set-item" data-k="social server websocket friends url">
         <label for="social-url">Stellar Social server</label>
         <input type="text" id="social-url" value="${esc(s.socialUrl || '')}" placeholder="Leave empty to use the official Stellar servers" spellcheck="false">
         <div class="hint">For testing your own server, e.g. ws://127.0.0.1:8787.</div>
       </div>
-      <div class="field">
-        <label class="check"><input type="checkbox" id="snapshots" ${s.showSnapshots ? 'checked' : ''}> Show snapshot versions when creating instances</label>
-      </div>
-      <div class="field">
-        <label>Stellar Launcher ${esc(state.version)}</label>
-        <div class="row">
-          <span class="muted grow">${esc(updateText())}</span>
-          ${state.update.status === 'ready' ? '<button class="btn btn-primary btn-sm" data-action="install-update">Restart to update</button>' : state.update.status === 'dev' ? '' : '<button class="btn btn-sm" data-action="check-update">Check for updates</button>'}
-        </div>
-      </div>
-      <div class="row" style="justify-content:space-between;margin-top:8px">
-        <button class="btn" data-action="open-root">${ICONS.folder} Open launcher folder</button>
-        <button class="btn btn-primary" data-action="save-settings">Save settings</button>
+      <div class="opt-row set-item" data-k="snapshots versions beta">
+        <div class="grow"><div class="opt-title">Show snapshot versions</div><div class="opt-hint">List Minecraft snapshots when you create an instance.</div></div>
+        <label class="switch-box"><input type="checkbox" id="snapshots" class="sr-only" role="switch" aria-label="Show snapshot versions" ${s.showSnapshots ? 'checked' : ''}><span class="switch ${s.showSnapshots ? 'on' : ''}" aria-hidden="true"></span></label>
       </div>
     </section>
+    <section class="settings-panel set-sec" id="set-about" data-k="version update">
+      ${settingsHead('about', 'About', 'Stellar Client. Light Years Ahead.')}
+      <div class="opt-row set-item about-row" data-k="version update upgrade">
+        <img src="logo.png" alt="" class="about-logo">
+        <div class="grow"><div class="opt-title">Stellar Launcher ${esc(state.version)}</div><div class="opt-hint upd-line"><span class="upd-dot upd-${esc(status)}" aria-hidden="true"></span>${esc(updateText())}</div></div>
+        ${state.update.status === 'ready' ? '<button class="btn btn-primary btn-sm" data-action="install-update">Restart to update</button>' : state.update.status === 'dev' ? '' : `<button class="btn btn-sm" data-action="check-update" ${state.update.status === 'checking' ? 'disabled' : ''}>Check for updates</button>`}
+      </div>
+      <div class="opt-row set-item" data-k="folder files data logs directory">
+        <div class="grow"><div class="opt-title">Launcher folder</div><div class="opt-hint">Instances, logs and settings live here.</div></div>
+        <button class="btn btn-sm" data-action="open-root">${ICONS.folder} Open folder</button>
+      </div>
+    </section>
+    <div class="set-empty" hidden><div class="set-empty-orbit" aria-hidden="true"><i></i></div>No settings match “<b></b>”.<button type="button" class="btn btn-sm" data-set-clear>Clear search</button></div>
+    </div>
+    <div class="save-bar" role="region" aria-label="Unsaved changes" inert>
+      <span class="save-dot" aria-hidden="true"></span><span class="save-count">Unsaved changes</span>
+      <span class="grow"></span>
+      <button type="button" class="btn btn-ghost btn-sm" data-set-reset>Reset</button>
+      <button type="button" class="btn btn-primary btn-sm" data-action="save-settings">${ICONS.check} Save changes</button>
     </div>`;
 }
 
 // ---------- friends (Stellar Social) ----------
 
 function socialBadge() {
-  const n = state.social.incoming.length + state.social.partyInvites.length;
-  if (n) return `<span class="nav-badge">${n}</span>`;
+  const S = window.StellarSocial;
+  // The nav renders before the page: an open chat is read already.
+  if (state.view === 'friends' && state.socialSelected) S.read(state.socialSelected);
+  const n = state.social.incoming.length + state.social.partyInvites.length + S.totalUnread();
+  if (n) {
+    const b = S.bump('nav-badge', n);
+    return `<span class="nav-badge${b.cls}" style="${b.style}">${n > 99 ? '99+' : n}</span>`;
+  }
+  S.bump('nav-badge', 0);
   const online = state.social.friends.filter((f) => f.online).length;
-  return online ? `<span class="nav-count">${online}</span>` : '';
+  const b = S.bump('nav-online', online, 1200);
+  return online ? `<span class="nav-count${b.cls}" style="${b.style}">${online}</span>` : '';
+}
+
+/** Where a friend is, for the dot colour and the line under their name. Ordered by how available they are. */
+function presenceOf(f, long = false) {
+  if (!f.online) return { cls: 'offline', text: 'Offline', rank: 9 };
+  if (f.status === 'busy') return { cls: 'busy', text: f.server && long ? `Do not disturb · ${f.server}` : 'Do not disturb', rank: 3 };
+  if (f.status === 'away') return { cls: 'away', text: 'Away', rank: 2 };
+  if (f.server) return { cls: 'ingame', text: long ? `Playing on ${f.server}` : f.server, rank: 0 };
+  return { cls: 'online', text: long ? 'Online in the launcher' : 'In the launcher', rank: 1 };
+}
+
+function sortFriends(list) {
+  return list.slice().sort((a, b) => presenceOf(a).rank - presenceOf(b).rank || (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || a.name.localeCompare(b.name));
+}
+
+/** Rank star before a friend's name, only when they have more than the everyone-gets-it Member rank. */
+function friendBadge(f) {
+  const b = badgesOf({ id: f.uuid, name: f.name });
+  return b.rank === 'member' && !b.badges.length ? '' : badgeIcons({ id: f.uuid, name: f.name });
+}
+
+function unreadPill(uuid) {
+  const S = window.StellarSocial;
+  const n = S.unreadOf(uuid);
+  const b = S.bump(`unread:${uuid}`, n);
+  return n ? `<span class="unread-pill${b.cls}" style="${b.style}" aria-label="${n} unread">${n > 9 ? '9+' : n}</span>` : '';
+}
+
+/** One friend row's arrival effects: lights up when they come online, settles when they leave. */
+function friendFx(f) {
+  const S = window.StellarSocial;
+  const on = S.moment(`on:${f.uuid}`, 2000, 'just-online');
+  if (on.cls) return on;
+  const added = S.moment(`new:${f.uuid}`, 2000, 'just-online');
+  if (added.cls) return added;
+  const game = S.moment(`game:${f.uuid}`, 1200, 'just-game');
+  if (game.cls) return game;
+  return S.moment(`off:${f.uuid}`, 900, 'just-off');
 }
 
 /** The friends column on the right of every page, like a chat sidebar. */
 function renderSocialPane() {
   const el = document.getElementById('social-pane');
   if (!el) return;
+  const S = window.StellarSocial;
   const open = Fx.prefs().socialPane !== false;
   document.body.classList.toggle('pane-closed', !open);
   // The Friends page is the full version of this list; don't show it twice.
   document.body.classList.toggle('on-friends', state.view === 'friends');
   const so = state.social;
-  const toggle = `<button class="pane-toggle" data-action="toggle-pane" aria-label="${open ? 'Hide' : 'Show'} friends" title="${open ? 'Hide' : 'Show'} friends">${ICONS.friends}${!open && so.friends.some((f) => f.online) ? `<span class="pane-count">${so.friends.filter((f) => f.online).length}</span>` : ''}</button>`;
+  const onlineCount = so.friends.filter((f) => f.online).length;
+  const pc = S.bump('pane-count', onlineCount, 1200);
+  const waiting = so.incoming.length + so.partyInvites.length + S.totalUnread();
+  const toggle = `<button class="pane-toggle" data-action="toggle-pane" aria-label="${open ? 'Hide' : 'Show'} friends" title="${open ? 'Hide' : 'Show'} friends">${ICONS.friends}${
+    !open && waiting ? `<span class="pane-count is-alert${pc.cls}" style="${pc.style}">${waiting}</span>` : !open && onlineCount ? `<span class="pane-count${pc.cls}" style="${pc.style}">${onlineCount}</span>` : ''
+  }</button>`;
   if (!open) {
-    el.innerHTML = toggle;
+    S.setHtml(el, toggle);
     return;
   }
   let body;
@@ -1020,38 +1641,61 @@ function renderSocialPane() {
     }[so.status] || '';
     body = `<div class="pane-empty"><div class="pane-orbit" aria-hidden="true"><i></i></div><p>${esc(text)}</p></div>`;
   } else {
-    const sorted = so.friends.slice().sort((a, b) => (b.online - a.online) || (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || a.name.localeCompare(b.name));
+    const sorted = sortFriends(so.friends);
     const online = sorted.filter((f) => f.online);
     const offline = sorted.filter((f) => !f.online);
     const row = (f) => {
-      const where = !f.online ? 'Offline' : f.status === 'busy' ? 'Do not disturb' : f.server ? f.server : 'In the launcher';
-      return `<button class="pane-friend ${f.online ? '' : 'is-off'}" data-pane-friend="${esc(f.uuid)}" title="Message ${esc(f.name)}">${personTile(f.name, f.online)}<span class="grow"><span class="pf-name">${esc(f.name)}</span><span class="pf-where ${f.server ? 'playing' : ''}">${esc(where)}</span></span></button>`;
+      const p = presenceOf(f);
+      const fx = friendFx(f);
+      return `<button class="pane-friend is-${p.cls}${fx.cls}" style="${fx.style}" data-pane-friend="${esc(f.uuid)}" title="Message ${esc(f.name)}">${personTile(f.name, p.cls)}<span class="grow"><span class="pf-name">${friendBadge(f)}${esc(f.name)}</span><span class="pf-where ${p.cls === 'ingame' ? 'playing' : ''}">${p.cls === 'ingame' ? S.ICON.game : ''}${esc(p.text)}</span></span>${unreadPill(f.uuid)}</button>`;
     };
     const reqs = so.incoming.length + so.partyInvites.length;
+    const rq = S.moment('req', 1400, 'just-req');
     body = `
-      ${reqs ? `<button class="pane-alert" data-nav="friends"><span class="nav-badge">${reqs}</span>${reqs === 1 ? 'New request' : 'New requests'}</button>` : ''}
+      ${reqs ? `<button class="pane-alert${rq.cls}" style="${rq.style}" data-nav="friends" data-sound="nav"><span class="nav-badge">${reqs}</span>${reqs === 1 ? 'New request' : 'New requests'}<span class="pane-alert-go">${ICONS.back}</span></button>` : ''}
       ${online.length ? `<div class="pane-label">Online <span>${online.length}</span></div>${online.map(row).join('')}` : ''}
       ${offline.length ? `<div class="pane-label">Offline <span>${offline.length}</span></div>${offline.map(row).join('')}` : ''}
       ${so.friends.length ? '' : '<div class="pane-empty"><p>No friends yet. Add someone on the Friends page.</p></div>'}`;
   }
-  el.innerHTML = `
-    <div class="pane-head"><span>Friends</span>${toggle}</div>
+  S.setHtml(el, `
+    <div class="pane-head"><span>Friends${so.status === 'online' && so.friends.length ? ` <span class="pane-online"><i></i>${onlineCount}</span>` : ''}</span>${toggle}</div>
     <div class="pane-list">${body}</div>
-    <button class="pane-add" data-nav="friends">${ICONS.plus} Add friend</button>`;
+    <button class="pane-add" data-nav="friends">${ICONS.plus} Add friend</button>`, '[data-pane-friend]', 'data-pane-friend');
 }
 
-function personTile(name, online) {
-  return `<div class="ptile" style="${tileStyle(name)}">${initials(name)}${online === undefined ? '' : `<i class="pdot ${online ? 'on' : ''}"></i>`}</div>`;
+/** A player's coloured initials tile. presence: true/false (online/offline) or a presenceOf() class. */
+function personTile(name, presence) {
+  const cls = presence === undefined ? null : presence === true ? 'online' : presence === false ? 'offline' : presence;
+  return `<div class="ptile" style="${tileStyle(name)}">${initials(name)}${cls ? `<i class="pdot ${cls === 'offline' ? '' : 'on'} is-${cls}"></i>` : ''}</div>`;
 }
 
-function chatHtml(lines, empty) {
-  if (!lines.length) return `<div class="chat-empty faint">${esc(empty)}</div>`;
+function chatTime(at) {
+  return at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+}
+
+/**
+ * A chat log as bubbles. Messages from the same person within a few minutes group together;
+ * the newest just-arrived ones slide in. key = the friend's uuid or 'party'; names = show who said it.
+ */
+function chatHtml(lines, empty, key = '', names = true) {
+  const S = window.StellarSocial;
+  if (!lines.length) return `<div class="chat-empty faint"><span class="chat-empty-star" aria-hidden="true">${S.ICON.online}</span>${esc(empty)}</div>`;
+  const same = (a, b) => a && b && a.from === b.from && !!a.mine === !!b.mine && Math.abs((b.at || 0) - (a.at || 0)) < 5 * 60000;
   return lines
-    .map((l) => `<div class="chat-line ${l.mine ? 'mine' : ''}"><span class="chat-from">${esc(l.from)}</span><span class="chat-text">${esc(l.text)}</span></div>`)
+    .map((l, i) => {
+      const first = !same(lines[i - 1], l);
+      const last = !same(l, lines[i + 1]);
+      const fx = S.message(key, l);
+      const time = chatTime(l.at);
+      return `<div class="chat-line ${l.mine ? 'mine' : 'theirs'}${first ? ' head' : ' cont'}${last ? ' tail' : ''}${fx.cls}" style="${fx.style}"${time ? ` title="${esc(time)}"` : ''}>${
+        names && first && !l.mine ? `<span class="chat-from">${esc(l.from)}</span>` : ''
+      }<span class="chat-text">${esc(l.text)}</span>${last && time ? `<span class="chat-time">${esc(time)}</span>` : ''}</div>`;
+    })
     .join('');
 }
 
 function viewFriends() {
+  const S = window.StellarSocial;
   const so = state.social;
   const head = `<div class="page-head"><h1>Friends</h1><span class="social-status ${so.status}">${esc(so.label || '')}</span></div>`;
   if (so.status !== 'online') {
@@ -1064,42 +1708,53 @@ function viewFriends() {
     return `${head}<div class="panel empty">${ICONS.friends.replace('<svg', '<svg class="empty-icon"')}<h2>${esc(so.label || '')}</h2><p class="muted">${esc(detail)}</p></div>`;
   }
 
+  const sel = so.friends.find((f) => f.uuid === state.socialSelected);
+  // Opening a chat reads it.
+  if (sel) S.read(sel.uuid);
+  if (S.changed('friends-sel', state.socialSelected)) S.mark('friends-sel');
+
+  const rq = S.moment('req', 1400, 'just-req');
   const requests = so.incoming
-    .map((p) => `<div class="frow req">${personTile(p.name)}<div class="grow"><div class="fname">${esc(p.name)}</div><div class="faint">wants to be friends</div></div>
-      <button class="btn btn-sm btn-primary" data-social="friend_accept" data-uuid="${esc(p.uuid)}">Accept</button>
+    .map((p) => `<div class="frow req${rq.cls}" style="${rq.style}">${personTile(p.name)}<div class="grow"><div class="fname">${esc(p.name)}</div><div class="faint">wants to be friends</div></div>
+      <button class="btn btn-sm btn-primary" data-social="friend_accept" data-uuid="${esc(p.uuid)}" data-sound="on">Accept</button>
       <button class="btn btn-sm btn-icon-sm" data-social="friend_decline" data-uuid="${esc(p.uuid)}" aria-label="Decline">${ICONS.x}</button></div>`)
     .join('');
   const pending = so.outgoing
-    .map((p) => `<div class="frow dim">${personTile(p.name)}<div class="grow"><div class="fname">${esc(p.name)}</div><div class="faint">request sent</div></div>
+    .map((p) => `<div class="frow dim">${personTile(p.name)}<div class="grow"><div class="fname">${esc(p.name)}</div><div class="faint pending-dots">request sent<span aria-hidden="true"><i></i><i></i><i></i></span></div></div>
       <button class="btn btn-sm" data-social="friend_cancel" data-uuid="${esc(p.uuid)}">Cancel</button></div>`)
     .join('');
-  const friends = so.friends
-    .map((f) => {
-      const where = !f.online ? 'Offline' : f.status === 'busy' ? 'Do not disturb' : f.server ? `Playing on ${f.server}` : 'Online';
-      return `<button class="frow friend ${state.socialSelected === f.uuid ? 'selected' : ''}" data-select-friend="${esc(f.uuid)}">${personTile(f.name, f.online)}
-        <div class="grow"><div class="fname ${f.online ? '' : 'dim'}">${f.favorite ? '<span style="color:#FACC15">★</span> ' : ''}${esc(f.name)}</div><div class="faint ${f.server ? 'where' : ''}">${esc(where)}</div></div>
-        ${so.dms[f.uuid]?.length ? `<span class="faint">${so.dms[f.uuid].length}</span>` : ''}</button>`;
-    })
-    .join('');
-  const online = so.friends.filter((f) => f.online).length;
+  const friendRow = (f) => {
+    const p = presenceOf(f, true);
+    const fx = friendFx(f);
+    return `<button class="frow friend is-${p.cls}${state.socialSelected === f.uuid ? ' selected' : ''}${fx.cls}" style="${fx.style}" data-select-friend="${esc(f.uuid)}">${personTile(f.name, p.cls)}
+        <div class="grow"><div class="fname ${f.online ? '' : 'dim'}">${f.favorite ? '<span class="fav">★</span> ' : ''}${friendBadge(f)}${esc(f.name)}</div><div class="faint pf-where ${p.cls === 'ingame' ? 'playing' : ''}">${p.cls === 'ingame' ? S.ICON.game : ''}${esc(p.text)}</div></div>
+        ${unreadPill(f.uuid)}</button>`;
+  };
+  const sorted = sortFriends(so.friends);
+  const onlineList = sorted.filter((f) => f.online);
+  const offlineList = sorted.filter((f) => !f.online);
+  const online = onlineList.length;
 
-  const sel = so.friends.find((f) => f.uuid === state.socialSelected);
   const inParty = (uuid) => so.party?.members.some((m) => m.uuid === uuid);
   const leader = so.party && so.self && so.party.leader === so.self.uuid;
+  const enter = S.moment('friends-sel', 520, 'chat-enter');
   const messages = sel
-    ? `<div class="panel social-card msg-card">
-        <div class="row" style="justify-content:space-between">
-          <div class="row">${personTile(sel.name, sel.online)}<div><div class="fname">${esc(sel.name)}</div>
-          <div class="faint">${esc(!sel.online ? 'Offline' : sel.status === 'busy' ? 'Do not disturb' + (sel.server ? ' · ' + sel.server : '') : sel.server ? 'Playing on ' + sel.server : 'Online')}</div></div></div>
+    ? (() => {
+        const p = presenceOf(sel, true);
+        return `<div class="panel social-card msg-card${enter.cls}" style="${enter.style}">
+        <div class="row msg-head" style="justify-content:space-between">
+          <div class="row">${personTile(sel.name, p.cls)}<div><div class="fname">${friendBadge(sel)}${esc(sel.name)}</div>
+          <div class="faint pf-where ${p.cls === 'ingame' ? 'playing' : ''}">${p.cls === 'ingame' ? S.ICON.game : ''}${esc(p.text)}</div></div></div>
           <div class="row">
-            ${sel.online && !inParty(sel.uuid) && (!so.party || leader) ? `<button class="btn btn-sm" data-social="party_invite" data-uuid="${esc(sel.uuid)}">Invite to party</button>` : ''}
+            ${sel.online && !inParty(sel.uuid) && (!so.party || leader) ? `<button class="btn btn-sm" data-social="party_invite" data-uuid="${esc(sel.uuid)}" data-sound="send">Invite to party</button>` : ''}
             <button class="btn btn-sm btn-ghost" data-remove-friend="${esc(sel.uuid)}">Remove</button>
           </div>
         </div>
-        <div class="chat" id="dm-log">${chatHtml(so.dms[sel.uuid] || [], sel.online ? 'No messages yet. Say hi!' : sel.name + ' is offline.')}</div>
-        <form class="row chat-form" data-form="dm"><input type="text" id="social-dm" maxlength="256" placeholder="${sel.online ? 'Message ' + esc(sel.name) + '…' : "Can't message offline friends"}" ${sel.online ? '' : 'disabled'} autocomplete="off"><button class="btn btn-primary" ${sel.online ? '' : 'disabled'}>Send</button></form>
-      </div>`
-    : `<div class="panel social-card msg-card empty-sm"><p class="muted">Pick a friend to message them or invite them to your party.</p></div>`;
+        <div class="chat" id="dm-log" data-uuid="${esc(sel.uuid)}">${chatHtml(so.dms[sel.uuid] || [], sel.online ? `No messages yet. Say hi to ${sel.name}!` : sel.name + ' is offline.', sel.uuid, false)}</div>
+        <form class="chat-form" data-form="dm"><input type="text" id="social-dm" maxlength="256" placeholder="${sel.online ? 'Message ' + esc(sel.name) + '…' : "Can't message offline friends"}" ${sel.online ? '' : 'disabled'} autocomplete="off"><button class="btn btn-primary chat-send" aria-label="Send" data-sound="send" ${sel.online ? '' : 'disabled'}>${S.ICON.send}</button></form>
+      </div>`;
+      })()
+    : `<div class="panel social-card msg-card empty-sm"><div class="chat-pick"><span class="chat-empty-star" aria-hidden="true">${S.ICON.message}</span><p class="muted">Pick a friend to message them or invite them to your party.</p></div></div>`;
 
   let party;
   if (so.party) {
@@ -1107,22 +1762,22 @@ function viewFriends() {
       .map((m) => {
         const isLeader = m.uuid === so.party.leader;
         const me = so.self && m.uuid === so.self.uuid;
-        return `<div class="frow">${personTile(m.name, m.online)}<div class="grow"><div class="fname">${isLeader ? '<span class="crown">♛</span> ' : ''}${esc(m.name)}${me ? ' <span class="faint">(you)</span>' : ''}</div>
+        return `<div class="frow">${personTile(m.name, m.online ? (m.server ? 'ingame' : 'online') : 'offline')}<div class="grow"><div class="fname">${isLeader ? '<span class="crown">♛</span> ' : ''}${esc(m.name)}${me ? ' <span class="faint">(you)</span>' : ''}</div>
           <div class="faint">${esc(m.server || 'Online')}</div></div>
           ${leader && !me ? `<button class="btn btn-sm" data-social="party_promote" data-uuid="${esc(m.uuid)}">Make leader</button><button class="btn btn-sm btn-ghost" data-social="party_kick" data-uuid="${esc(m.uuid)}">Kick</button>` : ''}</div>`;
       })
       .join('');
-    const invited = so.party.invites.map((p) => `<div class="frow dim">${personTile(p.name)}<div class="grow"><div class="fname">${esc(p.name)}</div><div class="faint">invited</div></div></div>`).join('');
+    const invited = so.party.invites.map((p) => `<div class="frow dim">${personTile(p.name)}<div class="grow"><div class="fname">${esc(p.name)}</div><div class="faint pending-dots">invited<span aria-hidden="true"><i></i><i></i><i></i></span></div></div></div>`).join('');
     party = `<div class="panel social-card">
         <div class="row" style="justify-content:space-between"><h2>Party <span class="faint">${so.party.members.length}/8</span></h2><button class="btn btn-sm btn-ghost" data-social="party_leave">Leave</button></div>
         ${members}${invited}
-        <div class="chat chat-sm" id="party-log">${chatHtml(so.partyChat, 'Party chat shows here and in game.')}</div>
-        <form class="row chat-form" data-form="party"><input type="text" id="social-party" maxlength="256" placeholder="Message your party…" autocomplete="off"><button class="btn btn-primary">Send</button></form>
+        <div class="chat chat-sm" id="party-log">${chatHtml(so.partyChat, 'Party chat shows here and in game.', 'party', true)}</div>
+        <form class="chat-form" data-form="party"><input type="text" id="social-party" maxlength="256" placeholder="Message your party…" autocomplete="off"><button class="btn btn-primary chat-send" aria-label="Send" data-sound="send">${S.ICON.send}</button></form>
       </div>`;
   } else {
     const invites = so.partyInvites
-      .map((i) => `<div class="frow req">${personTile(i.from.name)}<div class="grow"><div class="fname">${esc(i.from.name)}'s party</div><div class="faint">${i.size} ${i.size === 1 ? 'player' : 'players'}</div></div>
-        <button class="btn btn-sm btn-primary" data-social="party_accept" data-id="${esc(i.id)}">Join</button>
+      .map((i) => `<div class="frow req${rq.cls}" style="${rq.style}">${personTile(i.from.name)}<div class="grow"><div class="fname">${esc(i.from.name)}'s party</div><div class="faint">${i.size} ${i.size === 1 ? 'player' : 'players'}</div></div>
+        <button class="btn btn-sm btn-primary" data-social="party_accept" data-id="${esc(i.id)}" data-sound="on">Join</button>
         <button class="btn btn-sm btn-icon-sm" data-social="party_decline" data-id="${esc(i.id)}" aria-label="Decline">${ICONS.x}</button></div>`)
       .join('');
     party = `<div class="panel social-card"><h2>Party</h2>${invites || '<p class="muted" style="margin:0">Not in a party. Pick an online friend and invite them, then queue together.</p>'}</div>`;
@@ -1131,11 +1786,11 @@ function viewFriends() {
   return `${head}
     <div class="social-grid">
       <div class="panel social-card">
-        <form class="row" data-form="add-friend"><input type="text" id="social-add" maxlength="16" placeholder="Add a friend by Minecraft name" spellcheck="false" autocomplete="off"><button class="btn btn-primary">Add</button></form>
+        <form class="row" data-form="add-friend"><input type="text" id="social-add" maxlength="16" placeholder="Add a friend by Minecraft name" spellcheck="false" autocomplete="off"><button class="btn btn-primary" data-sound="send">Add</button></form>
         ${requests ? `<div class="section-label">Requests</div>${requests}` : ''}
         ${pending}
         <div class="section-label">Friends <span class="faint">${online} of ${so.friends.length} online</span></div>
-        ${friends || '<p class="muted">No friends yet. Add someone by their Minecraft name.</p>'}
+        ${so.friends.length ? `${onlineList.map(friendRow).join('')}${online && offlineList.length ? '<div class="friend-sep" aria-hidden="true"></div>' : ''}${offlineList.map(friendRow).join('')}` : '<p class="muted">No friends yet. Add someone by their Minecraft name.</p>'}
       </div>
       <div class="social-side">${party}${messages}</div>
     </div>`;
@@ -1167,6 +1822,7 @@ function render() {
   const caret = document.activeElement && typeof document.activeElement.selectionStart === 'number'
     ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   const oldModel = document.getElementById('skin-slot');
+  Shell.beforeRender();
   document.getElementById('view').innerHTML = (views[state.view] || viewHome)();
   // Keep the same 3D player across re-renders (progress updates) so it doesn't jump.
   const newModel = document.getElementById('skin-slot');
@@ -1189,19 +1845,16 @@ function render() {
   }
   const consoleEl = document.getElementById('console');
   if (consoleEl) consoleEl.scrollTop = consoleEl.scrollHeight;
-  if (state.view === 'settings') {
-    const range = document.getElementById('memory');
-    range.addEventListener('input', () => {
-      document.getElementById('memory-value').textContent = `${(range.value / 1024).toFixed(1)} GB`;
-    });
-  }
   if (state.view === 'browse') bindBrowse();
   if (document.getElementById('gate').hidden) document.querySelector('.hero-logo-slot')?.append(heroLogo());
+  // Settings: tabs, search, slider bubbles, unsaved-changes bar (parts/settings.js).
+  Shell.afterRender(state.view);
   for (const r of document.querySelectorAll('input[type="range"]')) fillRange(r);
 }
 
 function fillRange(r) {
   r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
+  Shell.syncRange(r);
 }
 document.addEventListener('input', (e) => {
   if (e.target.matches?.('input[type="range"]')) fillRange(e.target);
@@ -1211,33 +1864,100 @@ document.addEventListener('input', (e) => {
 
 let searchTimer = null;
 let searchSeq = 0;
+let browseObserver = null;
 
 function bindBrowse() {
+  const b = state.browse;
+  const page = document.querySelector('.br-page');
   const input = document.getElementById('browse-query');
+  const clearSearch = () => {
+    if (!b.query) return;
+    b.query = '';
+    if (input) {
+      input.value = '';
+      input.focus();
+    }
+    clearTimeout(searchTimer);
+    runSearch();
+  };
   input?.addEventListener('input', () => {
-    state.browse.query = input.value;
+    b.query = input.value;
+    page?.classList.toggle('has-query', !!input.value);
     clearTimeout(searchTimer);
     searchTimer = setTimeout(runSearch, 300);
   });
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      clearTimeout(searchTimer);
+      runSearch();
+    } else if (e.key === 'Escape' && input.value) {
+      e.stopPropagation();
+      clearSearch();
+    }
+  });
   document.getElementById('browse-type').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-type]');
-    if (!btn || btn.dataset.type === state.browse.type) return;
-    state.browse.type = btn.dataset.type;
-    state.browse.results = null;
+    if (!btn || btn.dataset.type === b.type) return;
+    b.type = btn.dataset.type;
+    b.results = null;
+    b.error = null;
     render();
     runSearch();
   });
   document.getElementById('browse-target')?.addEventListener('change', (e) => {
-    state.browse.target = e.target.value;
-    state.browse.results = null;
-    render();
+    b.target = e.target.value;
+    b.results = null;
+    if (!refreshBrowse()) render();
     runSearch();
   });
+  page?.addEventListener('click', (e) => {
+    const sortBtn = e.target.closest('[data-br-sort]');
+    if (sortBtn) {
+      const current = b.sort || (b.query ? 'relevance' : 'downloads');
+      if (sortBtn.dataset.brSort === current) return;
+      b.sort = sortBtn.dataset.brSort;
+      for (const x of sortBtn.parentElement.querySelectorAll('[data-br-sort]')) x.setAttribute('aria-pressed', String(x === sortBtn));
+      window.StellarBrowse?.syncSegs(sortBtn.parentElement.parentElement);
+      runSearch();
+    } else if (e.target.closest('[data-br-clear]')) clearSearch();
+    else if (e.target.closest('[data-br-more]')) runSearch(true);
+    else if (e.target.closest('[data-br-retry]')) runSearch();
+  });
+  // Infinite scroll: the next page loads as the end of the list comes into view.
+  browseObserver?.disconnect();
+  browseObserver = null;
+  const more = document.getElementById('br-more');
+  if (more && 'IntersectionObserver' in window) {
+    browseObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((en) => en.isIntersecting) && more.querySelector('[data-br-more]:not([disabled])')) runSearch(true);
+      },
+      { root: document.getElementById('view'), rootMargin: '0px 0px 480px 0px' }
+    );
+    browseObserver.observe(more);
+  }
 }
 
-async function runSearch() {
+function browseSearchOpts(offset = 0) {
   const b = state.browse;
-  const seq = ++searchSeq;
+  const target = state.instances.find((i) => i.id === b.target);
+  return {
+    query: b.query,
+    type: b.type,
+    mcVersion: b.type !== 'modpack' ? target?.mcVersion : undefined,
+    loader: b.type === 'mod' ? 'fabric' : undefined,
+    sort: b.sort || (b.query ? 'relevance' : 'downloads'),
+    offset,
+  };
+}
+
+/** Searches Modrinth. append = fetch the next page onto the current results (infinite scroll). */
+async function runSearch(append = false) {
+  const b = state.browse;
+  if (append === true) {
+    if (b.loading || b.error || !b.results || b.results.length >= b.total) return;
+  } else append = false;
+  const seq = append ? searchSeq : ++searchSeq;
   if (b.type === 'stellar') {
     // Stellar Mods has no catalog yet; the upload system will feed this tab.
     b.results = [];
@@ -1251,66 +1971,102 @@ async function runSearch() {
     return;
   }
   b.loading = true;
+  b.appending = append;
   b.error = null;
+  if (state.view === 'browse') refreshBrowse('busy');
   try {
-    const res = await api.modrinth.search({
-      query: b.query,
-      type: b.type,
-      mcVersion: b.type !== 'modpack' ? target?.mcVersion : undefined,
-      loader: b.type === 'mod' ? 'fabric' : undefined,
-      sort: b.query ? 'relevance' : 'downloads',
-    });
+    const res = await api.modrinth.search(browseSearchOpts(append ? b.results.length : 0));
     if (seq !== searchSeq) return;
-    b.results = res.hits;
-    b.total = res.total;
+    if (append) {
+      const have = new Set(b.results.map((h) => h.id));
+      b.results = b.results.concat(res.hits.filter((h) => !have.has(h.id)));
+      // A page of nothing but repeats means the list ran out.
+      if (res.hits.every((h) => have.has(h.id))) b.total = b.results.length;
+      else b.total = res.total;
+    } else {
+      b.results = res.hits;
+      b.total = res.total;
+    }
   } catch (err) {
     if (seq !== searchSeq) return;
-    b.error = `Couldn't reach Modrinth: ${cleanError(err)}`;
+    if (append) toast(`Couldn't load more: ${cleanError(err)}`, 'error');
+    else b.error = `Couldn't reach Modrinth: ${cleanError(err)}`;
   } finally {
-    if (seq === searchSeq) b.loading = false;
-  }
-  if (state.view === 'browse') {
-    const focused = document.activeElement?.id === 'browse-query';
-    const caret = focused ? document.activeElement.selectionStart : null;
-    render();
-    document.getElementById('view').scrollTop = 0;
-    if (focused) {
-      const input = document.getElementById('browse-query');
-      input.focus();
-      input.setSelectionRange(caret, caret);
+    if (seq === searchSeq) {
+      b.loading = false;
+      b.appending = false;
     }
+  }
+  if (state.view !== 'browse') return;
+  if (refreshBrowse(append ? 'append' : 'all')) {
+    const view = document.getElementById('view');
+    if (!append) {
+      // Back to the top of the new results, unless the list is already in view.
+      const grid = document.getElementById('br-results');
+      const sticky = document.querySelector('.br-sticky');
+      if (grid && sticky && grid.getBoundingClientRect().top < sticky.getBoundingClientRect().bottom) {
+        view.scrollTo({ top: 0, behavior: Fx.motionOn() ? 'smooth' : 'auto' });
+      }
+    } else {
+      // Tall windows: keep filling until the list reaches past the bottom.
+      const more = document.getElementById('br-more');
+      if (more && more.getBoundingClientRect().top < view.getBoundingClientRect().bottom + 200) setTimeout(() => runSearch(true), 60);
+    }
+    return;
+  }
+  const focused = document.activeElement?.id === 'browse-query';
+  const caret = focused ? document.activeElement.selectionStart : null;
+  render();
+  document.getElementById('view').scrollTop = 0;
+  if (focused) {
+    const input = document.getElementById('browse-query');
+    input.focus();
+    input.setSelectionRange(caret, caret);
   }
 }
 
 async function installFromBrowse(projectId) {
   const b = state.browse;
+  const Br = window.StellarBrowse;
+  if (b.busy.has(projectId)) return;
   b.busy.add(projectId);
-  render();
+  Br?.installStart(projectId);
+  if (!patchInstall(projectId) && state.view === 'browse') render();
+  let ok = false;
   try {
     if (b.type === 'mod') {
       const added = await api.mods.install(b.target, projectId);
       b.done.add(`${b.target}:${projectId}`);
       const extra = added.length - 1;
-      toast(`Installed ${added[0]?.title || 'mod'}${extra > 0 ? ` and ${extra} required mod${extra > 1 ? 's' : ''}` : ''}`);
+      ok = true;
+      toast(`Installed ${added[0]?.title || 'mod'}${extra > 0 ? ` and ${extra} required mod${extra > 1 ? 's' : ''}` : ''}`, '', 'installed');
     } else if (b.type === 'resourcepack' || b.type === 'shader') {
       const res = await api.mods.installPack(b.target, projectId, b.type);
       b.done.add(`${b.target}:${projectId}`);
       const where = b.type === 'shader' ? 'Options > Video Settings > Shader Packs' : 'Options > Resource Packs';
       const extra = res.addedMods.length ? ` (and ${res.addedMods.join(', ')})` : '';
       const older = res.otherVersion ? ' It was made for another Minecraft version, so it may look a little off.' : '';
-      toast(`Installed ${res.title}${extra}. Turn it on in ${where}.${older}`);
+      ok = true;
+      toast(`Installed ${res.title}${extra}. Turn it on in ${where}.${older}`, '', 'installed');
     } else {
       toast('Downloading modpack. This can take a minute…');
       const inst = await api.modrinth.installModpack(projectId);
       b.done.add(`${b.target}:${projectId}`);
-      toast(`Created instance ${inst.name}`);
+      ok = true;
+      toast(`Created instance ${inst.name}`, '', 'installed');
     }
     await reloadInstances();
   } catch (err) {
     toast(cleanError(err), 'error');
   } finally {
     b.busy.delete(projectId);
-    if (state.view === 'browse') render();
+    if (b.type === 'modpack') b.packProgress = null;
+    Br?.installEnd(projectId, ok);
+    if (state.view === 'browse') {
+      const card = patchInstall(projectId);
+      if (card) Br?.[ok ? 'celebrate' : 'shake'](card);
+      else render();
+    }
   }
 }
 
@@ -1331,6 +2087,8 @@ function closeModal() {
   const root = document.getElementById('modal-root');
   const overlay = root.querySelector('.overlay');
   if (!overlay || overlay.classList.contains('closing')) return;
+  Fx.play('dismiss');
+  Shell.modalClosed(); // focus goes back to whatever opened the dialog
   if (!Fx.motionOn()) {
     root.innerHTML = '';
     return;
@@ -1338,14 +2096,18 @@ function closeModal() {
   overlay.classList.add('closing');
   setTimeout(() => {
     if (overlay.isConnected) overlay.remove();
-  }, 180);
+  }, 220);
 }
 
+/** Opens a dialog (synchronously, so callers can wire up its contents right after). Esc, the backdrop
+ *  and [data-action="close-modal"] close it; Tab stays inside it; [data-autofocus] picks the first focus. */
 function openModal(html) {
   const root = document.getElementById('modal-root');
-  Fx.play('open');
+  const prev = document.activeElement;
+  Fx.play('dialog');
   root.innerHTML = `<div class="overlay" data-overlay><div class="modal panel" role="dialog" aria-modal="true">${html}</div></div>`;
-  root.querySelector('input, select, button')?.focus();
+  Shell.modalOpened(root, prev, closeModal);
+  (root.querySelector('[data-autofocus]') || root.querySelector('input, select, button'))?.focus();
 }
 
 async function openNewInstance() {
@@ -1449,13 +2211,17 @@ function confirmDelete(id) {
   const inst = state.instances.find((i) => i.id === id);
   if (!inst) return;
   openModal(`
-    <h2>Delete ${esc(inst.name)}?</h2>
+    <div class="modal-head danger"><span class="modal-ico" aria-hidden="true">${ICONS.trash}</span><div><div class="faint">Delete instance</div><h2>Delete ${esc(inst.name)}?</h2></div></div>
+    <div class="modal-subject">${tileHtml(inst)}<div class="grow"><div class="opt-title">${esc(inst.name)}</div><div class="faint">${esc(loaderLabel(inst))} · ${esc(timeAgo(inst.lastPlayed))}</div></div></div>
     <p class="muted">This removes the instance folder, including its worlds, mods and settings. It can't be undone.</p>
     <div class="modal-actions">
-      <button class="btn" data-action="close-modal">Cancel</button>
-      <button class="btn btn-danger" id="confirm-delete">${ICONS.trash} Delete</button>
+      <button class="btn" data-action="close-modal" data-autofocus>Cancel</button>
+      <button class="btn btn-danger btn-danger-solid" id="confirm-delete">${ICONS.trash} Delete forever</button>
     </div>`);
-  document.getElementById('confirm-delete').addEventListener('click', async () => {
+  document.getElementById('confirm-delete').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.classList.add('busy');
     try {
       await api.instances.remove(id);
       closeModal();
@@ -1463,6 +2229,8 @@ function confirmDelete(id) {
       await reloadInstances();
       go('library');
     } catch (err) {
+      btn.disabled = false;
+      btn.classList.remove('busy');
       toast(cleanError(err), 'error');
     }
   });
@@ -1572,7 +2340,7 @@ function openDiagnosis(id) {
   const d = state.diagnoses[id];
   if (!d) return;
   openModal(`
-    <div class="diag-head"><span class="diag-icon">!</span><div><div class="faint">Stellar Diagnostics</div><h2>${esc(d.title)}</h2></div></div>
+    <div class="diag-head modal-head warn"><span class="diag-icon modal-ico" aria-hidden="true">!</span><div><div class="faint">Stellar Diagnostics</div><h2>${esc(d.title)}</h2></div></div>
     <p>${esc(d.explanation)}</p>
     ${d.fix ? '<p class="faint">The recommended fix makes a backup in the instance\'s stellar-backups folder before changing anything.</p>' : '<p class="faint">There\'s no automatic fix for this one.</p>'}
     <div class="modal-actions">
@@ -1836,8 +2604,7 @@ api.social.onNotify((n) => {
 api.game.onProgress(({ id, stage, done, total }) => {
   state.progress[id] = { stage, done, total };
   Fx.launchProgress(id, stage, done, total);
-  const fill = document.querySelector('.btn-play .play-fill');
-  if (fill && total) fill.style.width = `${Math.round((done / total) * 100)}%`;
+  StellarHome.progress(id, stage, done, total);
   const el = document.getElementById('progress');
   if (el && state.view === 'instance' && state.instanceId === id) {
     const pct = total ? Math.round((done / total) * 100) : 0;
@@ -1887,9 +2654,17 @@ api.game.onState(async ({ id, state: s, message, diagnosis }) => {
 });
 
 api.modrinth.onModpackProgress(({ stage, done, total }) => {
+  const pct = total > 1 ? Math.round((done / total) * 100) : null;
+  state.browse.packProgress = { stage, pct };
   if (state.view !== 'browse') return;
-  const pct = total > 1 ? ` ${Math.round((done / total) * 100)}%` : '';
-  for (const btn of document.querySelectorAll('[data-install][disabled]')) btn.textContent = `${stage}${pct}`;
+  for (const btn of document.querySelectorAll('.br-install.is-busy')) {
+    btn.querySelector('.br-label').textContent = `${stage}${pct != null ? ` ${pct}%` : ''}`;
+    const fill = btn.querySelector('.br-fill');
+    if (pct != null && fill) {
+      btn.classList.add('is-real');
+      fill.style.width = `${pct}%`;
+    }
+  }
 });
 
 // ---------- home player model ----------

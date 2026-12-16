@@ -1,0 +1,286 @@
+/* Stellar Home: the Launch button and its states, the home page's cards and entrance,
+   the boot splash meter and the launch screen's steps and ready moment.
+   Loaded after styles.css and fx.css. Everything moves with transform and opacity only, and
+   `.no-motion` (Settings or the OS reduced-motion setting) stills it all. */
+
+/* ---------- Hero greeting ---------- */
+
+.hero-kicker { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hero-kicker > i { flex: none; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+.hero-greet { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); }
+
+/* ---------- Launch button ---------- */
+
+.play-wrap { position: relative; display: flex; isolation: isolate; }
+.play-wrap > .btn-play { flex: 1; }
+
+/* The halo: a soft blurred copy of the gradient that breathes behind the button. The outer
+   element takes hover and press changes; the inner layer does the slow idle breathing. */
+.play-halo {
+  position: absolute;
+  inset: 2px 8px -10px;
+  z-index: -1;
+  border-radius: 18px;
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.35s, transform 0.5s var(--ease);
+}
+.play-halo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gradient);
+  filter: blur(22px);
+  will-change: opacity, transform;
+  animation: halo-breathe 3.8s ease-in-out infinite;
+}
+@keyframes halo-breathe { 0%, 100% { opacity: 0.55; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.03); } }
+.play-wrap:hover .play-halo { opacity: 1; transform: scale(1.06, 1.18); }
+.play-wrap[data-state="busy"] .play-halo { opacity: 0.3; }
+.play-wrap[data-state="live"] .play-halo { opacity: 0.35; }
+.play-wrap[data-state="live"] .play-halo::before { background: linear-gradient(135deg, #ef4444, #f97316); animation-duration: 2.4s; }
+.view-enter .play-halo { animation: halo-ignite 1.4s var(--ease) 0.35s both; }
+@keyframes halo-ignite { from { opacity: 0; transform: scale(0.7, 0.5); } 45% { opacity: 1; transform: scale(1.12, 1.25); } }
+
+/* Hover: a light that follows the cursor (fx.js sets --mx/--my) and a gentle tilt. */
+.btn-play::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(140px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.3), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.btn-play:hover:not(:disabled)::before { opacity: 1; }
+.play-wrap .btn-play:hover:not(:disabled) {
+  transform: perspective(700px) rotateX(calc(var(--tilt-x, 0deg) * 0.5)) rotateY(calc(var(--tilt-y, 0deg) * 0.35)) translateY(-2px);
+}
+.play-wrap .btn-play:active:not(:disabled) { transform: perspective(700px) translateY(0) scale(0.965); transition-duration: 0.08s; }
+.btn-play:focus-visible { outline: 2px solid #a5f3fc; outline-offset: 3px; }
+
+/* Press: the halo flares and a ring of light leaves the button. */
+.play-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 14px;
+  border: 2px solid rgba(165, 243, 252, 0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+.play-wrap.firing::after { animation: play-ring 0.7s var(--ease) forwards; }
+.play-wrap.firing .play-halo { animation: halo-fire 0.7s var(--ease); }
+@keyframes play-ring { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.12, 1.6); } }
+@keyframes halo-fire { 30% { opacity: 1; transform: scale(1.18, 1.45); } }
+
+/* State changes morph instead of swapping hard. */
+.morph-busy .btn-play, .morph-idle .btn-play { animation: play-morph 0.45s var(--spring) both; }
+.morph-live .btn-play { animation: play-morph 0.5s var(--spring) both; }
+.morph-live .play-halo { animation: halo-fire 0.9s var(--ease); }
+.morph-error .btn-play { animation: play-shake 0.45s ease-in-out; }
+@keyframes play-morph { from { opacity: 0.4; transform: scale(0.94); } }
+@keyframes play-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+
+/* Launching: stage and percent on the button, with a fill that moves forward only. */
+.btn-play.busy { min-width: 270px; gap: 12px; padding: 0 18px 0 16px; background: #14122a; }
+.play-orbit {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-top-color: #a5f3fc;
+  border-right-color: #8b5cf6;
+  animation: home-spin 0.9s linear infinite;
+}
+.play-orbit::after { content: ""; position: absolute; right: -3px; top: 1px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #a5f3fc; }
+@keyframes home-spin { to { transform: rotate(360deg); } }
+.play-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; text-align: left; }
+.play-kicker { font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #a5b4fc; }
+.play-stage { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: #fff; }
+.play-pct { flex: none; font-family: var(--display); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
+.btn-play .play-fill {
+  width: 100%;
+  overflow: hidden;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.6), rgba(59, 130, 246, 0.5), rgba(34, 211, 238, 0.55));
+  transition: transform 0.5s var(--ease);
+}
+.btn-play .play-fill::after { /* a sheen that runs along the filled part */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translateX(-100%);
+  animation: fill-sheen 1.6s var(--ease) infinite;
+}
+@keyframes fill-sheen { to { transform: translateX(260%); } }
+
+/* The instance picker opens with its rows dealt in. */
+.picker-menu .menu-row { animation: home-row-in 0.28s var(--ease) both; }
+.picker-menu .menu-row:nth-child(3) { animation-delay: 0.03s; }
+.picker-menu .menu-row:nth-child(4) { animation-delay: 0.06s; }
+.picker-menu .menu-row:nth-child(5) { animation-delay: 0.09s; }
+.picker-menu .menu-row:nth-child(n+6) { animation-delay: 0.12s; }
+@keyframes home-row-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* ---------- Cards: cursor light, entrance, states ---------- */
+
+.recent-card::before, .news-card::before, .discord-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at var(--lx, 50%) var(--ly, 50%), rgba(167, 139, 250, 0.16), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.recent-card:hover::before, .news-card:hover::before, .discord-banner:hover::before { opacity: 1; }
+
+.recent-card .recent-art { transition: transform 0.4s var(--spring), box-shadow 0.3s; }
+.recent-card:hover .recent-art { transform: scale(1.06) rotate(-3deg); box-shadow: 0 10px 22px -10px rgba(139, 92, 246, 0.8); }
+.recent-card:active { transform: translateY(0) scale(0.985); transition-duration: 0.08s; }
+.recent-card:focus-visible, .news-card:focus-visible { outline: 2px solid #a5f3fc; outline-offset: 2px; }
+.recent-card .play-fab { z-index: 2; }
+.recent-card.is-latest { border-color: rgba(167, 139, 250, 0.3); background: linear-gradient(120deg, rgba(139, 92, 246, 0.14), rgba(16, 16, 26, 0.72) 55%); }
+.recent-card.is-live { border-color: rgba(52, 211, 153, 0.4); }
+.recent-card.is-live::after, .recent-card.is-busy::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.5), 0 0 22px -4px rgba(52, 211, 153, 0.5);
+  animation: card-glow 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.recent-card.is-busy::after { box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.45), 0 0 22px -4px rgba(34, 211, 238, 0.5); }
+@keyframes card-glow { 50% { opacity: 0.35; } }
+
+.news-card { position: relative; }
+.news-card:active { transform: translateY(-1px) scale(0.99); transition-duration: 0.08s; }
+.news-go { display: inline-flex; align-items: center; gap: 3px; margin-top: 10px; font-size: 12px; font-weight: 600; color: #c4b5fd; transition: color 0.2s; }
+.news-go svg { width: 13px; height: 13px; transform: scaleX(-1); transition: transform 0.3s var(--spring); }
+.news-card:hover .news-go { color: #fff; }
+.news-card:hover .news-go svg { transform: scaleX(-1) translateX(-3px); }
+
+.discord-banner { position: relative; overflow: hidden; }
+.discord-banner::after { /* a light sweep across on hover */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.12) 50%, transparent 62%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.discord-banner:hover::after { transform: translateX(100%); transition: transform 0.9s var(--ease); }
+
+/* Entrance: once per visit (home.js drops .view-enter when it is done, so re-renders stay still). */
+.view-enter .recent-grid > .recent-card { animation: home-card-in 0.6s var(--ease) both; animation-delay: calc(0.22s + var(--i, 0) * 0.06s); }
+.view-enter .news-grid > .news-card { animation: home-card-in 0.7s var(--ease) both; animation-delay: calc(0.32s + var(--i, 0) * 0.07s); }
+.view-enter .news-card .news-glyph { animation: glyph-in 0.8s var(--spring) both; animation-delay: calc(0.5s + var(--i, 0) * 0.07s); }
+.view-enter .news-card .news-art img { animation: art-in 1.1s var(--ease) both; animation-delay: calc(0.32s + var(--i, 0) * 0.07s); }
+@keyframes home-card-in { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
+@keyframes glyph-in { from { opacity: 0; transform: scale(0.6) rotate(-10deg); } }
+@keyframes art-in { from { transform: scale(1.15); } }
+
+/* ---------- Boot splash ---------- */
+
+#boot .boot-status { margin-top: 20px; min-height: 18px; animation-delay: 0.6s; }
+#boot .boot-status::after { display: none; }
+.boot-step { display: inline-block; }
+.boot-step-in { animation: boot-step-in 0.35s var(--ease) both; }
+@keyframes boot-step-in { from { opacity: 0; transform: translateY(6px); } }
+.boot-meter {
+  position: relative;
+  width: 168px;
+  height: 2px;
+  margin-top: 12px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  animation: boot-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+.boot-meter i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #8b5cf6, #3b82f6, #22d3ee);
+  transition: transform 0.9s var(--ease);
+}
+.boot-ready .boot-step { color: #fff; }
+.boot-ready .boot-meter { box-shadow: 0 0 14px rgba(34, 211, 238, 0.6); transition: box-shadow 0.4s; }
+.boot-ver span { letter-spacing: 0.06em; }
+
+/* ---------- Launch screen ---------- */
+
+/* Room for the step row: a slightly smaller logo, the tip lower down. */
+.launch-logo { margin-top: -28px; }
+.launch-progress { margin-top: 28px; }
+.launch-tip { bottom: 34px; }
+
+.launch-row { align-items: center; gap: 10px; }
+.launch-stage { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.launch-pct { font-family: var(--display); font-size: 15px; }
+.launch-ok-icon { display: none; flex: none; width: 18px; height: 18px; border-radius: 50%; place-items: center; background: #34d399; color: #04030a; box-shadow: 0 0 14px rgba(52, 211, 153, 0.7); }
+.launch-ok-icon svg { width: 12px; height: 12px; }
+.launch-ok .launch-ok-icon { display: grid; animation: ok-pop 0.5s var(--spring) both; }
+@keyframes ok-pop { from { transform: scale(0) rotate(-40deg); } }
+
+.launch-steps { position: relative; display: flex; justify-content: space-between; margin: 4px 0 0; padding: 0; list-style: none; }
+.launch-steps::before { content: ""; position: absolute; left: 4px; right: 4px; top: 4px; height: 1px; background: rgba(255, 255, 255, 0.1); }
+.launch-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #4a4a60; transition: color 0.3s; }
+.launch-steps li:first-child { align-items: flex-start; }
+.launch-steps li:last-child { align-items: flex-end; }
+.launch-steps i { width: 9px; height: 9px; border-radius: 50%; background: #1a1929; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); transition: background 0.3s, box-shadow 0.3s, transform 0.35s var(--spring); }
+.launch-steps li.done { color: #8d8da6; }
+.launch-steps li.done i { background: #8b5cf6; box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.5); }
+.launch-steps li.active { color: #e0e7ff; }
+.launch-steps li.active i { background: #22d3ee; transform: scale(1.3); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2), 0 0 12px rgba(34, 211, 238, 0.85); animation: step-pulse 1.4s ease-in-out infinite; }
+.launch-steps li.failed { color: #fca5a5; }
+.launch-steps li.failed i { background: #f87171; box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2); }
+.launch-ok .launch-steps li i { background: #34d399; box-shadow: 0 0 0 1px rgba(110, 231, 183, 0.6); }
+.launch-ok .launch-steps li { color: #a7f3d0; }
+@keyframes step-pulse { 50% { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0), 0 0 12px rgba(34, 211, 238, 0.85); } }
+
+.launch-sub { display: flex; justify-content: space-between; gap: 12px; }
+.launch-stall { font-size: 12px; text-align: center; color: #c4b5fd; animation: boot-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* The ready moment: a flash from the logo and a ring of light that rushes outward. */
+.launch-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.7), rgba(165, 243, 252, 0.3) 16%, rgba(139, 92, 246, 0.14) 38%, transparent 62%);
+}
+.launch-flare .launch-flash { animation: launch-flash 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes launch-flash { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
+#launch::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
+  border-radius: 50%;
+  border: 2px solid rgba(165, 243, 252, 0.9);
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.6), inset 0 0 30px rgba(139, 92, 246, 0.4);
+  opacity: 0;
+  pointer-events: none;
+}
+#launch.launch-flare::after { animation: launch-ring 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes launch-ring { from { opacity: 1; transform: scale(0.3); } to { opacity: 0; transform: scale(5); } }
+.launch-flare .launch-wordmark { animation: launch-pop 0.6s cubic-bezier(0.34, 1.4, 0.5, 1); }

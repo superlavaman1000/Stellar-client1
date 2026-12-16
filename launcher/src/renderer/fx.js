@@ -271,7 +271,67 @@
       thump(140, 90, { vol: 0.09, dur: 0.2, at: 0.13 });
       pluck(N.Fs4, { vol: 0.04, decay: 0.25, space: 0.2, at: 0.13, bend: 1 });
     },
+    // Pointing at the big Launch button: a short breath that rises into a faint bell.
+    charge: () => {
+      air({ dur: 0.24, vol: 0.03, f0: 900, f1: 3800, q: 0.9, attack: 0.75, space: 0.3 });
+      bell(N.A5, { at: 0.07, vol: 0.022, decay: 0.4, space: 0.45 });
+    },
+    // The launch moves on to its next step; climbs the scale step by step.
+    stage: () => {
+      const f = STAGE_NOTES[Math.min(stageNote, STAGE_NOTES.length - 1)];
+      pluck(f, { vol: 0.07, decay: 0.1, space: 0.25 });
+      bell(f * 2, { at: 0.04, vol: 0.018, decay: 0.35, space: 0.4 });
+    },
+    // The game is ready: a riser that lands in a soft sub drop and a sparkle of air.
+    jump: () => {
+      air({ dur: 0.62, vol: 0.055, f0: 260, f1: 8000, q: 0.55, attack: 0.94, space: 0.5 });
+      thump(96, 36, { at: 0.58, vol: 0.24, dur: 0.5 });
+      air({ at: 0.58, dur: 0.7, vol: 0.04, f0: 7000, f1: 500, q: 0.6, attack: 0.04, space: 0.65 });
+    },
+    // Social: a rising "bloop" for a message in, a short lift for one sent, an open arpeggio for requests.
+    message: () => {
+      pluck(N.A5, { vol: 0.1, decay: 0.1, space: 0.2, bend: 0.72 });
+      pluck(N.E6, { vol: 0.07, decay: 0.18, space: 0.3, bend: 0.8, at: 0.075 });
+    },
+    send: () => {
+      air({ dur: 0.12, vol: 0.035, f0: 900, f1: 4200, q: 0.8, attack: 0.5, space: 0.12 });
+      pluck(N.B5, { vol: 0.07, decay: 0.08, space: 0.15, bend: 1.2, at: 0.05 });
+    },
+    request: () => {
+      [N.E5, N.A5, N.Cs6].forEach((f, i) => bell(f, { at: i * 0.09, vol: 0.05, decay: 0.7, space: 0.45, pan: (i - 1) * 0.25 }));
+      bell(N.E6, { vol: 0.03, decay: 1.0, space: 0.55, at: 0.3 });
+    },
+    // Settings + dialogs. `tick` follows StellarFx.tickLevel (0..1), stepping up the scale as a slider rises.
+    tick: () => {
+      const notes = [N.E5, N.Fs5, N.A5, N.B5, N.Cs6, N.E6];
+      const lv = Math.min(1, Math.max(0, Number(window.StellarFx?.tickLevel ?? 0.5)));
+      pluck(notes[Math.round(lv * (notes.length - 1))], { vol: 0.045, decay: 0.035, space: 0.03, bend: 1.12 });
+      air({ dur: 0.012, vol: 0.025, f0: 4200, f1: 3600, q: 2, attack: 0.1, space: 0 });
+    },
+    dialog: () => {
+      air({ dur: 0.22, vol: 0.04, f0: 500, f1: 2600, q: 0.7, attack: 0.7, space: 0.3 });
+      bell(N.A5, { vol: 0.035, decay: 0.45, at: 0.06, space: 0.4, pan: -0.15 });
+      bell(N.E6, { vol: 0.03, decay: 0.6, at: 0.12, space: 0.45, pan: 0.15 });
+    },
+    dismiss: () => {
+      air({ dur: 0.16, vol: 0.05, f0: 2400, f1: 500, q: 0.7, attack: 0.15, space: 0.2 });
+      pluck(N.E5, { vol: 0.05, decay: 0.1, space: 0.15, at: 0.02, bend: 1.05 });
+    },
+    // Something finished installing: two rising plucks land on a soft bell chord with a little shimmer.
+    installed: () => {
+      pluck(N.A5, { vol: 0.1, decay: 0.09, space: 0.15 });
+      pluck(N.Cs6, { vol: 0.09, decay: 0.1, space: 0.18, at: 0.06 });
+      bell(N.E6, { vol: 0.055, decay: 0.9, space: 0.5, at: 0.12, pan: 0.15 });
+      bell(N.A6, { vol: 0.028, decay: 1.1, space: 0.55, at: 0.16, pan: -0.15 });
+      air({ dur: 0.35, vol: 0.018, f0: 4000, f1: 8500, q: 0.8, attack: 0.3, space: 0.4, at: 0.1 });
+    },
+    copy: () => {
+      pluck(N.B5, { vol: 0.09, decay: 0.07, space: 0.1 });
+      pluck(N.Fs5, { vol: 0.06, decay: 0.1, space: 0.14, at: 0.045 });
+    },
   };
+  const STAGE_NOTES = [N.E5, N.A5, N.B5, N.Cs6, N.E6];
+  let stageNote = 0;
 
   // ---------- Retro pack: the 0.9.1 synth tones ----------
   function tone(o) {
@@ -306,6 +366,17 @@
     voxel: () => tone({ type: 'square', f0: 900 + Math.random() * 500, dur: 0.04, vol: 0.02 }),
     whoosh: () => tone({ f0: 1600, f1: 200, dur: 0.3, vol: 0.05 }),
     error: () => { tone({ type: 'square', f0: 220, dur: 0.12, vol: 0.06 }); tone({ type: 'square', f0: 165, dur: 0.18, vol: 0.06, at: 0.12 }); },
+    charge: () => tone({ f0: 620, f1: 1240, dur: 0.12, vol: 0.03 }),
+    stage: () => tone({ type: 'square', f0: [523, 587, 659, 784, 880][Math.min(stageNote, 4)], dur: 0.06, vol: 0.04 }),
+    jump: () => { tone({ f0: 220, f1: 2600, dur: 0.5, vol: 0.05 }); tone({ type: 'square', f0: 1046, dur: 0.12, vol: 0.05, at: 0.5 }); },
+    message: () => { tone({ type: 'triangle', f0: 880, f1: 1320, dur: 0.06, vol: 0.08 }); tone({ type: 'triangle', f0: 1320, dur: 0.08, vol: 0.06, at: 0.06 }); },
+    send: () => tone({ f0: 600, f1: 1400, dur: 0.09, vol: 0.06 }),
+    request: () => [660, 880, 1108, 1320].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.07, vol: 0.045, at: i * 0.07 })),
+    tick: () => tone({ type: 'square', f0: 600 + Math.min(1, Math.max(0, Number(window.StellarFx?.tickLevel ?? 0.5))) * 900, dur: 0.02, vol: 0.025 }),
+    dialog: () => { tone({ type: 'triangle', f0: 660, f1: 990, dur: 0.1, vol: 0.08 }); tone({ type: 'square', f0: 1320, dur: 0.08, vol: 0.035, at: 0.09 }); },
+    dismiss: () => tone({ type: 'triangle', f0: 990, f1: 440, dur: 0.12, vol: 0.07 }),
+    installed: () => [659, 880, 1108, 1318].forEach((f, i) => tone({ type: 'square', f0: f, dur: 0.09, vol: 0.045, at: i * 0.06 })),
+    copy: () => tone({ type: 'triangle', f0: 988, f1: 1318, dur: 0.07, vol: 0.1 }),
   };
 
   let lastPlayed = {};
@@ -477,7 +548,7 @@
   document.addEventListener('pointerover', (e) => {
     // Only the big targets tick on hover; ticking on every button gets tiring fast.
     const el = e.target.closest?.('.nav-item, .card, .news-card, .btn-play, .bg-pick, .recent-card, .rail-btn');
-    if (el && el !== hovered && !el.disabled) play('hover');
+    if (el && el !== hovered && !el.disabled) play(el.dataset.hoverSound || 'hover');
     hovered = el;
   });
 
@@ -604,9 +675,16 @@
 
   // ---------- Boot splash ----------
 
+  // [ms after start, text, how full the meter is]
+  const BOOT_STEPS = [[0, 'Starting up', 0.2], [650, 'Checking for updates', 0.5], [1300, 'Loading your library', 0.76]];
+
   function bootSplash(ready) {
+    const enterHome = () => enterView(document.getElementById('view'));
     if (!prefs.bootSplash) {
-      ready.then(() => play('startup'));
+      ready.then(() => {
+        play('startup');
+        enterHome();
+      });
       return;
     }
     const el = document.createElement('div');
@@ -616,23 +694,54 @@
       <div class="boot-shoot"></div><div class="boot-shoot" style="top:30%;left:70%;animation-delay:1.6s"></div>
       <div class="boot-logo"></div>
       <img src="wordmark.png" alt="Stellar" class="boot-wordmark">
-      <div class="boot-status">Starting up<span class="dots"><i></i><i></i><i></i></span></div>
-      <div class="boot-ver">LAUNCHER</div>`;
+      <div class="boot-status" role="status"><span class="boot-step">Starting up</span></div>
+      <div class="boot-meter" aria-hidden="true"><i></i></div>
+      <div class="boot-ver">LAUNCHER<span></span></div>`;
     el.querySelector('.boot-logo').append(voxelLogo(26, { fly: motionOn(), interactive: false, ring: true, onVoxel: () => play('voxel') }));
     document.body.append(el);
+    window.stellar?.version?.().then((v) => {
+      if (v) el.querySelector('.boot-ver span').textContent = ` v${v}`;
+    }).catch(() => {});
     const started = performance.now();
-    const status = el.querySelector('.boot-status');
-    setTimeout(() => {
-      status.firstChild.textContent = 'Checking for updates';
-    }, 700);
+    const meter = el.querySelector('.boot-meter i');
+    let stepEl = el.querySelector('.boot-step');
+    let ended = false;
+    let loaded = false;
+    const setStep = (text, fill) => {
+      meter.style.transform = `scaleX(${fill})`;
+      if (stepEl.textContent === text) return;
+      const next = document.createElement('span');
+      next.className = 'boot-step boot-step-in';
+      next.textContent = text;
+      stepEl.replaceWith(next);
+      stepEl = next;
+    };
+    // One frame at 0 first so the meter eases in instead of starting part-full.
+    requestAnimationFrame(() => requestAnimationFrame(() => !loaded && setStep(BOOT_STEPS[0][1], BOOT_STEPS[0][2])));
+    const timers = BOOT_STEPS.slice(1).map(([at, text, fill]) => setTimeout(() => !loaded && setStep(text, fill), at));
+    const exit = () => {
+      if (ended) return;
+      ended = true;
+      document.removeEventListener('keydown', onKey);
+      play('startup');
+      el.classList.add('boot-out');
+      // The home page rises in underneath while the splash zooms away.
+      enterHome();
+      setTimeout(() => el.remove(), 700);
+    };
+    // Once everything is loaded, any of these keys skips the rest of the intro.
+    const onKey = (e) => {
+      if (loaded && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) exit();
+    };
+    document.addEventListener('keydown', onKey);
     ready.then(() => {
-      status.firstChild.textContent = 'Ready';
-      const wait = Math.max(0, (motionOn() ? 2100 : 500) - (performance.now() - started));
-      setTimeout(() => {
-        play('startup');
-        el.classList.add('boot-out');
-        setTimeout(() => el.remove(), 700);
-      }, wait);
+      loaded = true;
+      timers.forEach(clearTimeout);
+      setStep('Ready', 1);
+      el.classList.add('boot-ready');
+      const elapsed = performance.now() - started;
+      const wait = motionOn() ? Math.max(420, 2100 - elapsed) : Math.max(0, 500 - elapsed);
+      setTimeout(exit, wait);
     });
   }
 
@@ -649,7 +758,42 @@
     'Profiles let you keep separate HUD layouts for each server.',
   ];
 
-  const launch = { el: null, id: null, tipTimer: null, pct: 0, hidden: false };
+  // A launch runs through these steps; the stage names the main process sends map onto them.
+  const LAUNCH_STEPS = ['Prepare', 'Java', 'Game files', 'Assets', 'Start'];
+  const STEP_SPAN = [[0, 8], [8, 18], [18, 50], [50, 94], [94, 99]];
+  const STALL_MS = 15000;
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  function launchStep(stage) {
+    const s = String(stage || '');
+    if (/starting/i.test(s)) return 4;
+    if (/assets/i.test(s)) return 3;
+    if (/game files|native|librar/i.test(s)) return 2;
+    if (/java|version info/i.test(s)) return 1;
+    return 0;
+  }
+
+  /** One percentage for the whole launch (stages each restart at 0), from the stage and its own progress. */
+  function launchPercent(stage, done, total) {
+    const [a, b] = STEP_SPAN[launchStep(stage)];
+    const frac = total ? Math.min(1, Math.max(0, done / total)) : 0;
+    return Math.round(a + (b - a) * frac);
+  }
+
+  const launch = { el: null, id: null, tipTimer: null, clock: null, pct: 0, step: -1, hidden: false, ended: false, started: 0, heard: 0, stageSound: 0, onKey: null };
+
+  function clockText(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function markSteps(el, step, failed = false) {
+    el.querySelectorAll('.launch-steps li').forEach((li, i) => {
+      li.classList.toggle('done', i < step);
+      li.classList.toggle('active', i === step && !failed);
+      li.classList.toggle('failed', i === step && failed);
+    });
+  }
 
   function launchShow(id, name) {
     if (launch.el && (launch.id === id || launch.id === 'pending')) {
@@ -657,9 +801,8 @@
       return;
     }
     launchHide(true);
-    launch.id = id;
-    launch.pct = 0;
-    launch.hidden = false;
+    const now = performance.now();
+    Object.assign(launch, { id, pct: 0, step: -1, hidden: false, ended: false, started: now, heard: now, stageSound: 0 });
     const el = document.createElement('div');
     el.id = 'launch';
     el.setAttribute('role', 'dialog');
@@ -667,19 +810,24 @@
     el.innerHTML = `
       <canvas class="warp" aria-hidden="true"></canvas>
       <div class="launch-nebula"></div>
+      <div class="launch-flash" aria-hidden="true"></div>
       <div class="launch-logo"></div>
       <img src="wordmark.png" alt="" class="launch-wordmark">
       <div class="launch-name">${String(name).replace(/[&<>"']/g, '')}</div>
       <div class="launch-progress">
-        <div class="launch-row"><span class="launch-stage">Preparing</span><span class="launch-pct">0%</span></div>
+        <div class="launch-row"><span class="launch-ok-icon">${CHECK_SVG}</span><span class="launch-stage" aria-live="polite">Preparing</span><span class="launch-pct">0%</span></div>
         <div class="launch-bar"><div></div></div>
-        <div class="launch-sub"></div>
+        <ol class="launch-steps" aria-hidden="true">${LAUNCH_STEPS.map((s, i) => `<li style="--i:${i}"><i></i><span>${s}</span></li>`).join('')}</ol>
+        <div class="launch-sub"><span class="launch-count"></span><span class="launch-time">0:00</span></div>
+        <div class="launch-stall" hidden>Still working on it. The first launch after an update can take a minute.</div>
       </div>
       <div class="launch-tip"><b>TIP</b><span></span></div>
-      <button class="btn launch-hide" data-sound="close">Hide</button>
+      <button class="btn launch-hide" data-sound="close" title="Hide (Esc). The game keeps launching.">Hide</button>
       <div class="launch-foot">STELLAR CLIENT</div>`;
-    el.querySelector('.launch-logo').append(voxelLogo(44, { fly: motionOn(), interactive: true }));
-    el.querySelector('.launch-hide').addEventListener('click', () => {
+    el.querySelector('.launch-logo').append(voxelLogo(38, { fly: motionOn(), interactive: true }));
+    markSteps(el, 0);
+    const hide = () => {
+      if (launch.el !== el || launch.hidden) return;
       launch.hidden = true;
       el.classList.add('launch-out');
       setTimeout(() => {
@@ -688,7 +836,13 @@
           stopWarp();
         }
       }, 400);
-    });
+    };
+    el.querySelector('.launch-hide').addEventListener('click', hide);
+    document.removeEventListener('keydown', launch.onKey);
+    launch.onKey = (e) => {
+      if (e.key === 'Escape') hide();
+    };
+    document.addEventListener('keydown', launch.onKey);
     document.body.append(el);
     startWarp(el.querySelector('.warp'));
     launch.el = el;
@@ -702,39 +856,81 @@
       tipEl.textContent = TIPS[tip];
       tipEl.classList.add('tip-in');
     }, 4500);
+    // The elapsed clock, and a calm note if nothing has moved for a while.
+    const timeEl = el.querySelector('.launch-time');
+    const stallEl = el.querySelector('.launch-stall');
+    launch.clock = setInterval(() => {
+      if (launch.el !== el || launch.ended) return;
+      const t = performance.now();
+      timeEl.textContent = clockText(t - launch.started);
+      stallEl.hidden = t - launch.heard < STALL_MS;
+    }, 1000);
   }
 
   function launchProgress(id, stage, done, total) {
-    if (!launch.el || launch.id !== id || launch.hidden) return;
-    const raw = total ? Math.round((done / total) * 100) : 0;
-    // Stages restart at 0; keep the big bar moving forward a little across stages.
-    launch.pct = Math.max(raw, Math.min(95, launch.pct + (raw < launch.pct ? 1 : 0)));
-    launch.el.querySelector('.launch-stage').textContent = stage;
-    launch.el.querySelector('.launch-pct').textContent = `${raw}%`;
-    launch.el.querySelector('.launch-bar > div').style.width = `${raw}%`;
-    launch.el.querySelector('.launch-sub').textContent = total > 1 ? `${done} / ${total}` : '';
+    if (!launch.el || launch.id !== id || launch.hidden || launch.ended) return;
+    const el = launch.el;
+    launch.heard = performance.now();
+    launch.pct = Math.max(launch.pct, launchPercent(stage, done, total));
+    const step = launchStep(stage);
+    if (step > launch.step) {
+      // Skipped steps (already installed) light up together; one soft tick per real move.
+      if (launch.step >= 0 && launch.heard - launch.stageSound > 220) {
+        stageNote = step;
+        play('stage');
+        launch.stageSound = launch.heard;
+      }
+      launch.step = step;
+      markSteps(el, step);
+    }
+    warp.target = 0.01 + 0.014 * (launch.pct / 100);
+    el.querySelector('.launch-stage').textContent = stage;
+    el.querySelector('.launch-pct').textContent = `${launch.pct}%`;
+    el.querySelector('.launch-bar > div').style.width = `${launch.pct}%`;
+    el.querySelector('.launch-count').textContent = total > 1 ? `${done.toLocaleString()} / ${total.toLocaleString()}` : '';
+    el.querySelector('.launch-stall').hidden = true;
   }
 
   function launchDone(id, ok, message) {
     if (!launch.el || launch.id !== id) return;
     const el = launch.el;
+    launch.ended = true;
+    el.querySelector('.launch-stall').hidden = true;
     if (ok) {
+      markSteps(el, LAUNCH_STEPS.length);
       el.querySelector('.launch-stage').textContent = 'Launched! Have fun out there.';
       el.querySelector('.launch-pct').textContent = '100%';
       el.querySelector('.launch-bar > div').style.width = '100%';
+      el.querySelector('.launch-count').textContent = '';
       el.classList.add('launch-ok');
-      if (!launch.hidden) play('ready');
-      setTimeout(() => launchHide(), 1300);
+      // The stars rush past, then a flash and the ready chime land together.
+      warp.target = 0.09;
+      if (!launch.hidden) play('jump');
+      setTimeout(() => {
+        if (launch.el !== el) return;
+        el.classList.add('launch-flare');
+        if (!launch.hidden) play('ready');
+      }, 560);
+      setTimeout(() => {
+        if (launch.el === el) launchHide();
+      }, motionOn() ? 1900 : 1500);
     } else {
       if (!launch.hidden) play('error');
+      markSteps(el, Math.max(0, launch.step), true);
+      warp.target = 0.004;
       el.classList.add('launch-err');
       el.querySelector('.launch-stage').textContent = message || 'Launch failed';
-      setTimeout(() => launchHide(), 1600);
+      setTimeout(() => {
+        if (launch.el === el) launchHide();
+      }, 2600);
     }
   }
 
   function launchHide(now = false) {
     clearInterval(launch.tipTimer);
+    clearInterval(launch.clock);
+    document.removeEventListener('keydown', launch.onKey);
+    launch.onKey = null;
     const el = launch.el;
     launch.el = null;
     launch.id = null;
@@ -752,7 +948,9 @@
   }
 
   // Warp speed: stars streaking out from the centre, drawn on the launch screen canvas.
-  let warpRaf = 0;
+  // Speed follows the launch progress and surges when the game is ready. With animations off
+  // it draws one still frame of stars and stops.
+  const warp = { raf: 0, target: 0.012 };
   function startWarp(canvas) {
     stopWarp();
     const c = canvas.getContext('2d');
@@ -765,18 +963,19 @@
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.lineCap = 'round';
     };
     size();
     const N = 420;
-    const stars = Array.from({ length: N }, () => ({ x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 2, z: Math.random() }));
+    const stars = Array.from({ length: N }, () => ({ x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 2, z: 0.05 + Math.random() * 0.95 }));
     let speed = 0.002;
-    const frame = () => {
-      if (canvas.clientWidth !== w) size();
-      speed = Math.min(motionOn() ? 0.022 : 0, speed * 1.035 + 0.0002);
-      c.fillStyle = 'rgba(4,3,10,0.35)';
+    warp.target = 0.012;
+    const draw = (fade) => {
+      c.fillStyle = `rgba(4,3,10,${fade})`;
       c.fillRect(0, 0, w, h);
       const cx = w / 2;
       const cy = h * 0.42;
+      const k = 0.25 * Math.max(w, h);
       for (const s of stars) {
         const pz = s.z;
         s.z -= speed;
@@ -786,27 +985,40 @@
           s.z = 1;
           continue;
         }
-        const k = 0.5 * Math.max(w, h);
-        const x1 = cx + (s.x / pz) * k * 0.5;
-        const y1 = cy + (s.y / pz) * k * 0.5;
-        const x2 = cx + (s.x / s.z) * k * 0.5;
-        const y2 = cy + (s.y / s.z) * k * 0.5;
         const a = Math.min(1, (1 - s.z) * 1.4);
-        const hue = s.x > 0 ? '165,243,252' : '196,181,253';
-        c.strokeStyle = `rgba(${hue},${a})`;
+        c.strokeStyle = `rgba(${s.x > 0 ? '165,243,252' : '196,181,253'},${a})`;
         c.lineWidth = (1 - s.z) * 2.4 + 0.3;
         c.beginPath();
-        c.moveTo(x1, y1);
-        c.lineTo(x2, y2);
+        c.moveTo(cx + (s.x / pz) * k, cy + (s.y / pz) * k);
+        c.lineTo(cx + (s.x / s.z) * k, cy + (s.y / s.z) * k);
         c.stroke();
       }
-      warpRaf = requestAnimationFrame(frame);
     };
-    warpRaf = requestAnimationFrame(frame);
+    if (!motionOn()) {
+      // One still frame: a field of stars, brighter and larger toward the viewer.
+      c.fillStyle = '#04030a';
+      c.fillRect(0, 0, w, h);
+      const k = 0.25 * Math.max(w, h);
+      for (const s of stars) {
+        const r = (1 - s.z) * 1.3 + 0.35;
+        c.fillStyle = `rgba(${s.x > 0 ? '165,243,252' : '196,181,253'},${Math.min(1, (1 - s.z) * 1.4 + 0.15)})`;
+        c.beginPath();
+        c.arc(w / 2 + (s.x / s.z) * k, h * 0.42 + (s.y / s.z) * k, r, 0, Math.PI * 2);
+        c.fill();
+      }
+      return;
+    }
+    const frame = () => {
+      if (canvas.clientWidth !== w) size();
+      speed += (warp.target - speed) * (warp.target > speed ? 0.035 : 0.06);
+      draw(0.35);
+      warp.raf = requestAnimationFrame(frame);
+    };
+    warp.raf = requestAnimationFrame(frame);
   }
   function stopWarp() {
-    cancelAnimationFrame(warpRaf);
-    warpRaf = 0;
+    cancelAnimationFrame(warp.raf);
+    warp.raf = 0;
   }
 
   // ---------- Page transitions ----------
@@ -842,6 +1054,7 @@
     launchProgress,
     launchDone,
     launchHide,
+    launchPercent,
     enterView,
     SOUND_LIST: [
       ['startup', 'Startup chime', 'Launcher opens'],
@@ -856,6 +1069,17 @@
       ['open', 'Open', 'A window or menu opens'],
       ['friend', 'Friend online', 'A friend comes online'],
       ['error', 'Error', 'Something failed'],
+      ['charge', 'Launch hover', 'Pointing at the Launch button'],
+      ['stage', 'Launch step', 'A launch moves to its next step'],
+      ['jump', 'Hyperjump', 'The game is ready to open'],
+      ['message', 'Message', 'A friend messages you'],
+      ['send', 'Send', 'You send a message'],
+      ['request', 'Request', 'Friend request or party invite'],
+      ['dialog', 'Dialog open', 'A window pops up'],
+      ['dismiss', 'Dialog close', 'A window closes'],
+      ['tick', 'Slider tick', 'Dragging a slider'],
+      ['installed', 'Installed', 'A mod or pack finished installing'],
+      ['copy', 'Copied', 'Game output copied'],
     ],
   };
 })();
