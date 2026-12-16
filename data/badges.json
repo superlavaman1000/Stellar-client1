@@ -1,6 +1,8 @@
 {
-  "_help": "Stellar ranks and badges. Key: a Minecraft UUID (best) or player name. rank: owner, co_owner, administrator, developer, manager, moderator, helper, designer, partner, creator, tester, og, stellar_plus, member. badges: founder, developer, tester, creator, bug_hunter, contributor, champion, staff, og. The first badge listed is the one shown next to the name. Clients download this file from GitHub, so changes reach players without a new release.",
+  "_help": "Stellar ranks and badges. Key: a Minecraft UUID (best) or player name. rank: owner, co_owner, administrator, developer, manager, moderator, helper, designer, partner, creator, tester, og, stellar_plus, member. badges: founder, developer, tester, creator, bug_hunter, contributor, champion, staff, og. The first badge listed is the one shown next to the name. Clients download this file from GitHub, so changes reach players without a new release. Players with the founder badge listed by UUID may also wear the Founder's Crown (Stellar Social reads this file).",
   "players": {
-    "FixzyYT": { "rank": "developer", "badges": ["founder", "developer"] }
+    "FixzyYT": { "rank": "developer", "badges": ["founder", "developer"] },
+    "41734dfe-e147-49ef-bbc0-638c1c50eb3c": { "rank": "developer", "badges": ["founder", "developer"] },
+    "8e510bad-44ab-4bbb-b0c0-932a6636d798": { "rank": "developer", "badges": ["founder", "developer"] }
   }
 }

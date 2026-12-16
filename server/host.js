@@ -108,10 +108,23 @@ function publish(url) {
 
 // ---------- the server and the tunnel ----------
 
+/** UUIDs with the founder badge in data/badges.json: they may wear the Founder's Crown. */
+function founders() {
+  try {
+    const players = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'badges.json'), 'utf8')).players || {};
+    return Object.entries(players)
+      .filter(([key, p]) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key) && (p.badges || []).includes('founder'))
+      .map(([key]) => key.toLowerCase())
+      .join(',');
+  } catch {
+    return '';
+  }
+}
+
 function startServer() {
   const child = spawn(process.execPath, [path.join(__dirname, 'src', 'server.js')], {
     cwd: __dirname,
-    env: { ...process.env, PORT: String(PORT) },
+    env: { ...process.env, PORT: String(PORT), STELLAR_FOUNDERS: process.env.STELLAR_FOUNDERS || founders() },
     stdio: ['ignore', 'inherit', 'inherit'],
   });
   child.on('exit', (code) => {

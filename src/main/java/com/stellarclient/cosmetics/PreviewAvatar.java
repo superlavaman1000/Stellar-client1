@@ -20,6 +20,8 @@ public final class PreviewAvatar {
 	/** Entity id no real entity uses. */
 	private static final int ID = Integer.MIN_VALUE + 4242;
 	private static Supplier<PlayerSkin> skin;
+	/** Whether we've already asked Mojang again for a profile that came without its skin. */
+	private static boolean refetched;
 
 	private PreviewAvatar() {
 	}
@@ -28,7 +30,24 @@ public final class PreviewAvatar {
 	public static PlayerSkin skin() {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player != null) return mc.player.getSkin();
-		if (skin == null) skin = mc.getSkinManager().createLookup(mc.getGameProfile(), false);
+		if (skin == null) {
+			com.mojang.authlib.GameProfile profile = mc.getGameProfile();
+			skin = mc.getSkinManager().createLookup(profile, false);
+			// Minecraft fetches your profile once at startup; if that came back without your skin (a slow or
+			// failed request), ask again so the title screen and wardrobe don't stay on the default skin.
+			if (!refetched && !profile.properties().containsKey("textures")) {
+				refetched = true;
+				java.util.UUID id = mc.getUser().getProfileId();
+				java.util.concurrent.CompletableFuture
+					.supplyAsync(() -> mc.services().sessionService().fetchProfile(id, false), net.minecraft.util.Util.nonCriticalIoPool())
+					.thenAccept(result -> {
+						if (result != null && result.profile().properties().containsKey("textures")) {
+							mc.execute(() -> skin = mc.getSkinManager().createLookup(result.profile(), false));
+						}
+					})
+					.exceptionally(e -> null);
+			}
+		}
 		return skin.get();
 	}
 

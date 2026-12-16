@@ -80,6 +80,10 @@ public class StellarTitleScreen extends Screen {
 	private String hovered;
 	private long lastFrame = System.currentTimeMillis();
 	private ServerData lastServer;
+	/** Your player on the right: drag to turn it. */
+	private int avatarX0, avatarY0, avatarX1, avatarY1;
+	private boolean dragging;
+	private float userSpin;
 
 	public StellarTitleScreen() {
 		super(Component.literal("Stellar Client"));
@@ -144,6 +148,7 @@ public class StellarTitleScreen extends Screen {
 			int newsH = drawNews(g, mouseX, mouseY, dt, PAD, sideW, now, true);
 			drawLeft(g, mouseX, mouseY, dt, PAD - rise, leftTop, sideW, height - 8 - newsH - 6);
 			drawBoost(g, mouseX, mouseY, dt, width - PAD - sideW + rise, sideW);
+			drawPlayer(g, mouseX, mouseY, dt, now, width - PAD - sideW + rise, sideW, PAD + ICON_BOX + 8, height - 8 - 40 - 6);
 		}
 		drawFooter(g, side ? PAD + sideW + 4 : 0, side ? width - PAD - sideW - 4 : width);
 
@@ -405,6 +410,65 @@ public class StellarTitleScreen extends Screen {
 		return h;
 	}
 
+	/**
+	 * Right side: your own player in 3D, with your real skin and equipped cosmetics, turning gently over a
+	 * glowing disc. Drag it to spin; your name, badges and rank sit under it with a Customize button.
+	 */
+	private void drawPlayer(GuiGraphicsExtractor g, int mx, int my, float dt, long now, int x, int w, int top, int bottom) {
+		int labelsH = 34;
+		int feet = bottom - labelsH;
+		int areaH = feet - top;
+		if (areaH < 50) {
+			avatarX1 = avatarX0;
+			return;
+		}
+		int size = Math.max(20, Math.min(64, Math.round(areaH / 2.35f)));
+		int cx = x + w / 2;
+		int bodyY = feet - Math.round(size * 0.96f);
+		int y0 = Math.max(top, bodyY - Math.round(size * 1.3f));
+		int y1 = bodyY + Math.round(size * 1.3f);
+
+		Ui.glow(g, cx, feet, size + 8, size / 4 + 4, Theme.PRIMARY, 0x60);
+		Ui.ellipse(g, cx, feet, size * 3 / 4, Math.max(4, size / 7), 0xB0151230);
+		Ui.ellipse(g, cx, feet - 1, size * 3 / 4 - 2, Math.max(3, size / 7 - 2), 0xD0201A44);
+
+		double t = (now - openedAt) / 1000.0;
+		float sway = animate() && !dragging ? (float) Math.sin(t * 0.55) * 22 : 0;
+		avatarX0 = x;
+		avatarX1 = x + w;
+		avatarY0 = y0;
+		avatarY1 = feet + 4;
+		PreviewAvatar.draw(g, 20 + sway + userSpin, now / 50f, x, y0, x + w, y1, size);
+
+		// Name with badges and rank, then Customize.
+		String name = minecraft.getUser().getName();
+		java.util.UUID uuid = minecraft.getUser().getProfileId();
+		Component tag = com.stellarclient.badges.Badges.decorate(Component.literal(name), uuid, name);
+		com.stellarclient.badges.Badges.Entry entry = com.stellarclient.badges.Badges.listed(uuid, name);
+		String rank = entry == null ? "" : entry.rank().label;
+		int rankColor = entry == null ? Theme.TEXT_FAINT : 0xFF000000 | entry.rank().color;
+		int lineW = font.width(tag) + (rank.isEmpty() ? 0 : 6 + font.width(rank));
+		if (lineW > w - 8) {
+			rank = "";
+			lineW = font.width(tag);
+		}
+		int ny = feet + Math.max(4, size / 7) + 4;
+		int lx = cx - lineW / 2;
+		Theme.rounded(g, lx - 6, ny - 3, lineW + 12, 14, 3, 0xC80C0B16);
+		g.text(font, tag, lx, ny, Theme.TEXT, true);
+		if (!rank.isEmpty()) g.text(font, rank, lx + font.width(tag) + 6, ny, rankColor, true);
+		String customize = "✦ Customize";
+		int pw = font.width(customize) + 14;
+		int px = cx - pw / 2;
+		int py = ny + 14;
+		boolean over = Ui.inside(mx, my, px, py, pw, 14);
+		float a = hover("wardrobe_pill", over, dt);
+		Theme.rounded(g, px, py, pw, 14, 3, Theme.mix(0x40A78BFA, 0xFFA78BFA, a));
+		Theme.rounded(g, px + 1, py + 1, pw - 2, 12, 2, Theme.mix(0xE0140F28, 0xF0281E50, a));
+		g.centeredText(font, customize, cx, py + 3, Theme.mix(Theme.LAVENDER, 0xFFFFFFFF, a));
+		buttons.add(new Button("wardrobe_pill", px, py, pw, 14, () -> minecraft.gui.setScreen(new WardrobeScreen(this))));
+	}
+
 	/** Bottom right: Stellar Boost. After the first-run auto-tune it shows what it applied, with Undo. */
 	private void drawBoost(GuiGraphicsExtractor g, int mx, int my, float dt, int x, int w) {
 		int h = 40;
@@ -488,7 +552,26 @@ public class StellarTitleScreen extends Screen {
 				return true;
 			}
 		}
+		if (avatarX1 > avatarX0 && Ui.inside(event.x(), event.y(), avatarX0, avatarY0, avatarX1 - avatarX0, avatarY1 - avatarY0)) {
+			dragging = true;
+			return true;
+		}
 		return super.mouseClicked(event, doubleClick);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (dragging) {
+			userSpin = (float) ((userSpin - dx * 2.2) % 360);
+			return true;
+		}
+		return super.mouseDragged(event, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		dragging = false;
+		return super.mouseReleased(event);
 	}
 
 	@Override
