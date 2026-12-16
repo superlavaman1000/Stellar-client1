@@ -22,6 +22,10 @@ Data is kept in `server/data/users.json`. `GET /health` returns `{ok, online, de
 
 Put it behind a TLS proxy (wss://) and point the client at it with `-Dstellar.social.url=wss://…` or `STELLAR_SOCIAL_URL`, or set `SocialClient.DEFAULT_URL` before a release.
 
+## Hosting from a PC
+
+Double-click `server/Start Stellar Social.cmd` (or run `node host.js`). It starts the server in normal mode, opens a free Cloudflare tunnel (downloading `cloudflared.exe` to `%LOCALAPPDATA%\StellarSocial` the first time) and publishes the tunnel's `wss://` address to `data/social.json` on GitHub, from its own clone in `%LOCALAPPDATA%\StellarSocial\publish`. The mod and launcher read that file, and look again after a few failed connections, so they follow the address when it changes. Social is online while the window is open.
+
 ## Signing in
 
 Like a Minecraft server: the client sends `hello` with its name, the server answers with a random `serverId`, the client calls Mojang's session `join` with its access token and that id, then sends `auth`. The server asks Mojang `hasJoined` and only then trusts the account. Access tokens never reach Stellar.

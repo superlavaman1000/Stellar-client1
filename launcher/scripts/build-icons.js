@@ -46,6 +46,10 @@ const ICONS = {
   swap: 'arrows-left-right',
   pen: 'pencil-simple',
   sparkle: 'sparkle',
+  shop: 'storefront', 'shop-on': 'storefront-fill',
+  stardust: 'sparkle-fill',
+  festive: 'tree-evergreen-fill',
+  'lock-on': 'lock-fill',
 };
 
 const entries = Object.entries(ICONS).map(([key, file]) => {

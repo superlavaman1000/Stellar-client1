@@ -98,12 +98,12 @@ test('friends, presence, messages, parties and cosmetics', async () => {
     a.send({ t: 'party_invite', uuid: C.uuid });
     assert.match((await a.wait((m) => m.t === 'error')).message, /only invite friends/);
 
-    // Cosmetics: unknown ids and slots are dropped; real capes are shared.
-    a.send({ t: 'cosmetics_set', equipped: { cape: 'KOI', head: 'FOUNDERS_CROWN', back: 'NOPE' } });
+    // Cosmetics: unknown ids and slots are dropped; real capes you own (free ones here) are shared.
+    a.send({ t: 'cosmetics_set', equipped: { cape: 'SOLITUDE', head: 'FOUNDERS_CROWN', back: 'NOPE' } });
     await new Promise((r) => setTimeout(r, 50));
     c.send({ t: 'cosmetics_get', uuids: [A.uuid, B.uuid] });
     const cos = await c.wait((m) => m.t === 'cosmetics');
-    assert.deepEqual(cos.players, { [A.uuid]: { cape: 'KOI' } });
+    assert.deepEqual(cos.players, { [A.uuid]: { cape: 'SOLITUDE' } });
 
     // The leader leaving hands the party to Bob; Alice going offline tells Bob.
     a.ws.close();
@@ -322,6 +322,51 @@ test('server invites, join requests and party waypoints', async () => {
     assert.match((await a.wait((m) => m.t === 'error')).message, /no position/);
     a.ws.close();
     b.ws.close();
+  } finally {
+    await server.close();
+  }
+});
+
+test('Stardust: daily bonus, playtime, buying and owned capes', async () => {
+  const server = createServer({ dev: true, dataFile: null, minuteMs: 40 });
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    const a = await connect(port, A);
+    // Daily bonus on the first sign-in of the day, then the wallet.
+    const daily = await a.wait((m) => m.t === 'notify' && m.kind === 'stardust_daily', 'daily bonus');
+    assert.equal(daily.amount, 50);
+    const w0 = await a.wait((m) => m.t === 'wallet', 'wallet');
+    assert.equal(w0.stardust, 50);
+    assert.ok(w0.owned.includes('SOLITUDE') && !w0.owned.includes('KOI'));
+    // Too poor for an Epic cape, and an unowned cape isn't shown to others.
+    a.send({ t: 'shop_buy', id: 'KOI' });
+    assert.match((await a.wait((m) => m.t === 'error')).message, /more Stardust/);
+    a.send({ t: 'cosmetics_set', equipped: { cape: 'KOI' } });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(server.store.get(A.uuid).cosmetics, {});
+    // Playtime adds up (a "minute" is 40 ms here) until the daily cap.
+    const capped = await new Promise((resolve, reject) => {
+      const check = () => a.wait((m) => m.t === 'wallet').then((w) => (w.earnedToday >= w.dailyCap ? resolve(w) : check()), reject);
+      check();
+    });
+    assert.equal(capped.stardust, 50 + capped.dailyCap);
+    // Now a Rare cape is affordable, and owned once bought.
+    a.send({ t: 'shop_buy', id: 'CAPYBARA' });
+    const bought = await a.wait((m) => m.t === 'wallet' && m.owned.includes('CAPYBARA'), 'wallet after buying');
+    assert.equal(bought.stardust, 50 + capped.dailyCap - 150);
+    assert.match((await a.wait((m) => m.t === 'ok')).message, /Bought/);
+    a.send({ t: 'shop_buy', id: 'CAPYBARA' });
+    assert.match((await a.wait((m) => m.t === 'error')).message, /already own/);
+    // Every slot works: a free hat shows, a pet that isn't owned yet doesn't.
+    a.send({ t: 'cosmetics_set', equipped: { cape: 'CAPYBARA', hat: 'CAT_EARS', pet: 'SNOWMAN', aura: 'MELODY' } });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(server.store.get(A.uuid).cosmetics, { cape: 'CAPYBARA', hat: 'CAT_EARS', aura: 'MELODY' });
+    // A second sign-in the same day gets no second bonus.
+    a.ws.close();
+    const again = await connect(port, A);
+    await again.wait((m) => m.t === 'wallet');
+    assert.ok(!again.inbox.some((m) => m.kind === 'stardust_daily'));
+    again.ws.close();
   } finally {
     await server.close();
   }

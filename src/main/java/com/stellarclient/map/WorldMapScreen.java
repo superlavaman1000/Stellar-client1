@@ -59,9 +59,11 @@ public class WorldMapScreen extends UiScreen {
 	private static final float M = 6;
 
 	private double centerX, centerZ;
-	/** Screen pixels per block. */
+	/** GUI pixels per block; it opens at one real screen pixel per block. */
 	private double scale = 1;
 	private boolean dragging;
+	/** Shift+drag marks an area: the block where it started and where the pointer is now (null when not marking). */
+	private int[] markFrom, markTo;
 	private double dragStartX, dragStartY, dragCenterX, dragCenterZ;
 	/** The dimension shown (you can look at the Nether from the Overworld). */
 	private String dimension;
@@ -106,6 +108,12 @@ public class WorldMapScreen extends UiScreen {
 		seedButton.tooltip("This server's world seed");
 		addHere.tooltip("Add a waypoint where you stand");
 		sideList.bottomPad = 2;
+		scale = 1.0 / guiScale();
+	}
+
+	/** Real screen pixels per GUI pixel. */
+	private double guiScale() {
+		return Math.max(1, net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale());
 	}
 
 	@Override
@@ -323,6 +331,27 @@ public class WorldMapScreen extends UiScreen {
 		boolean overChrome = overChrome(mx, my);
 		String hoverText = null;
 
+		// Marked areas first, under the markers: their blocks tinted in the waypoint's colour, with an edge.
+		for (Waypoints.Waypoint w : Waypoints.inDimension(minecraft, dimension)) {
+			if (w.hidden || !Waypoints.isArea(w)) continue;
+			int x0 = screenX(w.x), x1 = Math.max(x0 + 1, screenX(w.x + Waypoints.width(w)));
+			int y0 = screenY(w.z), y1 = Math.max(y0 + 1, screenY(w.z + Waypoints.length(w)));
+			Paint.rect(g, x0, y0, x1 - x0, y1 - y0, Theme.withAlpha(w.color, 0x80));
+			Paint.outline(g, x0, y0, x1 - x0, y1 - y0, 0, 1, Theme.withAlpha(w.color, 0xF0));
+		}
+		// The area being marked with Shift+drag, with its size.
+		if (markFrom != null) {
+			int ax = Math.min(markFrom[0], markTo[0]), az = Math.min(markFrom[1], markTo[1]);
+			int aw = Math.abs(markTo[0] - markFrom[0]) + 1, al = Math.abs(markTo[1] - markFrom[1]) + 1;
+			int x0 = screenX(ax), x1 = Math.max(x0 + 1, screenX(ax + aw)), y0 = screenY(az), y1 = Math.max(y0 + 1, screenY(az + al));
+			Paint.rect(g, x0, y0, x1 - x0, y1 - y0, 0x60FACC15);
+			Paint.outline(g, x0, y0, x1 - x0, y1 - y0, 0, 1, 0xFFFACC15);
+			String size = aw + " × " + al;
+			float sw = Text.width(TextRole.CAPTION, size) + 8;
+			Paint.rect(g, x1 + 3, y1 + 2, sw, 11, Tokens.R_CONTROL, Tokens.TOOLTIP);
+			Text.drawCentered(g, TextRole.CAPTION, size, x1 + 3 + sw / 2f, y1 + 7.5f, 0xFFFACC15);
+		}
+
 		// Other players (where the server allows it), then waypoints, then you.
 		if (here() && ServerRules.allows("minimap_radar")) {
 			for (Player p : minecraft.level.players()) {
@@ -335,7 +364,7 @@ public class WorldMapScreen extends UiScreen {
 		}
 		for (Waypoints.Waypoint w : Waypoints.inDimension(minecraft, dimension)) {
 			if (w.hidden) continue;
-			int wx = screenX(w.x + 0.5), wy = screenY(w.z + 0.5);
+			int wx = screenX(Waypoints.centerX(w)), wy = screenY(Waypoints.centerZ(w));
 			if (scale >= 0.25) {
 				float nw = Text.width(TextRole.CAPTION, w.name);
 				float lx = wx - nw / 2f - 4, ly = wy - 19;
@@ -364,7 +393,7 @@ public class WorldMapScreen extends UiScreen {
 		}
 
 		super.extractRenderState(g, mx, my, partialTick); // the chrome, popups and tooltips
-		if (hoverText != null && !busy && !overChrome && !dragging) {
+		if (hoverText != null && !busy && !overChrome && !dragging && markFrom == null) {
 			g.nextStratum();
 			float tw = Text.width(TextRole.SMALL, hoverText) + 12;
 			float tx = Math.min(width - tw - 4, mx + 10), ty = Math.max(4, my - 18);
@@ -379,7 +408,8 @@ public class WorldMapScreen extends UiScreen {
 	}
 
 	private String zoomText() {
-		return scale >= 1 ? trim(scale) + ":1" : "1:" + trim(1 / scale);
+		double px = scale * guiScale(); // screen pixels per block: 1:1 is one pixel for each block
+		return px >= 1 ? trim(px) + ":1" : "1:" + trim(1 / px);
 	}
 
 	// ---------- the waypoint popup ----------
@@ -611,12 +641,18 @@ public class WorldMapScreen extends UiScreen {
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			for (Waypoints.Waypoint w : Waypoints.inDimension(minecraft, dimension)) {
 				if (w.hidden) continue;
-				int wx = screenX(w.x + 0.5), wy = screenY(w.z + 0.5);
+				int wx = screenX(Waypoints.centerX(w)), wy = screenY(Waypoints.centerZ(w));
 				if (Math.abs(event.x() - wx - 0.5) <= 5.5 && Math.abs(event.y() - wy - 0.5) <= 5.5) {
 					Sfx.click();
 					select(w, wx, wy);
 					return true;
 				}
+			}
+			if (event.hasShiftDown() && minecraft.level != null) {
+				int bx = (int) Math.floor(worldX(event.x())), bz = (int) Math.floor(worldZ(event.y()));
+				markFrom = new int[] {bx, bz};
+				markTo = new int[] {bx, bz};
+				return true;
 			}
 			dragging = true;
 			dragStartX = event.x();
@@ -637,6 +673,10 @@ public class WorldMapScreen extends UiScreen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (markFrom != null) {
+			markTo = new int[] {(int) Math.floor(worldX(event.x())), (int) Math.floor(worldZ(event.y()))};
+			return true;
+		}
 		if (!dragging) return super.mouseDragged(event, dx, dy);
 		centerX = dragCenterX - (event.x() - dragStartX) / scale;
 		centerZ = dragCenterZ - (event.y() - dragStartY) / scale;
@@ -646,6 +686,19 @@ public class WorldMapScreen extends UiScreen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
+		if (markFrom != null) {
+			int x0 = Math.min(markFrom[0], markTo[0]), z0 = Math.min(markFrom[1], markTo[1]);
+			int w = Math.abs(markTo[0] - markFrom[0]) + 1, l = Math.abs(markTo[1] - markFrom[1]) + 1;
+			markFrom = markTo = null;
+			if (minecraft.level == null || minecraft.player == null) return true;
+			int y = here() && minecraft.level.hasChunk(x0 >> 4, z0 >> 4)
+				? minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x0, z0) : minecraft.player.getBlockY();
+			closePopup();
+			selected = null;
+			Sfx.transition();
+			minecraft.gui.setScreen(new WaypointEditorScreen(this, x0, y, z0, dimension).area(w, l));
+			return true;
+		}
 		if (dragging) {
 			dragging = false;
 			return true;
@@ -662,7 +715,9 @@ public class WorldMapScreen extends UiScreen {
 		double ax = follow ? width / 2.0 : mouseX, ay = follow ? height / 2.0 : mouseY;
 		double wx = worldX(ax), wz = worldZ(ay);
 		scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale * (scrollY > 0 ? 1.25 : 0.8)));
-		if (Math.abs(scale - Math.round(scale)) < 0.06 && scale >= 1) scale = Math.round(scale); // land on whole steps
+		// Land on whole steps of real screen pixels per block (1:1, 2:1...).
+		double px = scale * guiScale();
+		if (Math.abs(px - Math.round(px)) < 0.06 && px >= 1) scale = Math.round(px) / guiScale();
 		centerX = wx - (ax - width / 2.0) / scale;
 		centerZ = wz - (ay - height / 2.0) / scale;
 		return true;
@@ -723,7 +778,7 @@ public class WorldMapScreen extends UiScreen {
 
 	/** For tests: click a waypoint's icon on the map, to open its popup. */
 	public void testSelect(Waypoints.Waypoint w) {
-		select(w, screenX(w.x + 0.5), screenY(w.z + 0.5));
+		select(w, screenX(Waypoints.centerX(w)), screenY(Waypoints.centerZ(w)));
 	}
 
 	/** For tests: open the seed dialog. */
@@ -802,10 +857,10 @@ public class WorldMapScreen extends UiScreen {
 		public void mouseUp(float lx, float ly, int button, boolean inside) {
 			if (!inside) return;
 			Sfx.click();
-			centerX = wp.x + 0.5;
-			centerZ = wp.z + 0.5;
+			centerX = Waypoints.centerX(wp);
+			centerZ = Waypoints.centerZ(wp);
 			follow = false;
-			select(wp, screenX(wp.x + 0.5), screenY(wp.z + 0.5));
+			select(wp, screenX(Waypoints.centerX(wp)), screenY(Waypoints.centerZ(wp)));
 		}
 
 		@Override
@@ -906,7 +961,7 @@ public class WorldMapScreen extends UiScreen {
 		protected void draw(Ctx c) {
 			boxX = Float.MAX_VALUE;
 			if (minecraft.player == null || dimension == null) return;
-			String text = "Right-click to add a waypoint  ·  Space: you";
+			String text = "Right-click: waypoint  ·  Shift+drag: area  ·  Space: you";
 			String zoom = zoomText();
 			float tw = Text.width(TextRole.SMALL, text);
 			float zw = Text.width(TextRole.CAPTION, zoom) + 10;

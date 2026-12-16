@@ -38,10 +38,11 @@ import net.minecraft.world.entity.player.Player;
 public class MinimapModule extends HudModule {
 	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "minimap");
 	private static final int UNEXPLORED = 0xFF0C0C14;
-	private static final double[] ZOOMS = {0.25, 0.5, 1, 2, 4};
+	private static final double[] ZOOMS = {0.125, 0.25, 0.5, 1, 2, 3, 4, 6, 8};
 
 	public final NumberSetting size = add(new NumberSetting("size", "Size", 100, 60, 200, 5, ""));
-	public final NumberSetting zoom = add(new NumberSetting("zoom", "Zoom", 1, 0.25, 4, 0.25, "x"));
+	// Saved as map_zoom (was zoom) so everyone starts from the new, closer default.
+	public final NumberSetting zoom = add(new NumberSetting("map_zoom", "Zoom (1x = one pixel per block)", 2, 0.125, 8, 0.125, "x"));
 	public final BooleanSetting rotate = add(new BooleanSetting("rotate", "Turn with you (off: north up)", true));
 	public final ModeSetting shape = add(new ModeSetting("shape", "Shape", "Square", "Square", "Circle"));
 	public final ModeSetting caves = add(new ModeSetting("caves", "Cave mode", "Auto", "Auto", "Always", "Off"));
@@ -100,7 +101,7 @@ public class MinimapModule extends HudModule {
 		if (enabled && mc.player != null && showingCaves(mc)) CaveMap.tick(mc);
 	}
 
-	/** Zooms in (positive) or out (negative) by whole steps: 0.25x, 0.5x, 1x, 2x, 4x. */
+	/** Zooms in (positive) or out (negative) by whole steps: 0.125x up to 8x. */
 	public void stepZoom(int steps) {
 		double z = zoom.get();
 		int i = 0;
@@ -173,36 +174,65 @@ public class MinimapModule extends HudModule {
 		int n = mapSize();
 		MapStore store = MapStore.get(mc);
 		if (store == null) return;
-		if (texture == null || textureSize != n) {
+		// The map is drawn at the screen's real resolution, so at 1x one block is one screen pixel.
+		int scale = Math.max(1, mc.getWindow().getGuiScale());
+		int tn = Math.min(n * scale, 1024);
+		double ppg = tn / (double) n; // texture pixels per GUI pixel
+		if (texture == null || textureSize != tn) {
 			if (texture != null) mc.getTextureManager().release(TEXTURE);
-			texture = new DynamicTexture(() -> "Stellar minimap", new NativeImage(n, n, true));
-			textureSize = n;
+			texture = new DynamicTexture(() -> "Stellar minimap", new NativeImage(tn, tn, true));
+			textureSize = tn;
 			mc.getTextureManager().register(TEXTURE, texture);
 		}
 
-		double z = zoom.get();
+		double z = zoom.get() / ppg; // GUI pixels per block, used by markers and the grid
 		double[] a = axes(mc);
 		double px = mc.player.getX(), pz = mc.player.getZ();
 		double half = n / 2.0, r2 = half * half;
 		boolean cave = showingCaves(mc);
-		boolean lines = grid.get() && z >= 0.5;
+		boolean lines = grid.get() && zoom.get() >= 0.25;
 		Long slimeSeed = slimeChunks.get() && !cave && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? SlimeChunks.seed(mc) : null;
 		NativeImage img = texture.getPixels();
-		for (int j = 0; j < n; j++) {
-			double sy = j - half + 0.5;
-			for (int i = 0; i < n; i++) {
-				double sx = i - half + 0.5;
-				if (circle() && sx * sx + sy * sy > r2) {
+		double th = tn / 2.0;
+		// Marked areas (traps, farms, zones) tint their blocks in the waypoint's colour.
+		List<Waypoints.Waypoint> areas = new ArrayList<>();
+		if (waypoints.get()) for (Waypoints.Waypoint w : Waypoints.nearby(mc)) if (Waypoints.isArea(w)) areas.add(w);
+		boolean round = circle();
+		MapStore.Region region = null;
+		int regionX = Integer.MIN_VALUE, regionZ = Integer.MIN_VALUE;
+		for (int j = 0; j < tn; j++) {
+			double sy = (j - th + 0.5) / ppg;
+			for (int i = 0; i < tn; i++) {
+				double sx = (i - th + 0.5) / ppg;
+				if (round && sx * sx + sy * sy > r2) {
 					img.setPixel(i, j, 0);
 					continue;
 				}
 				// Screen right is a[0..1]; screen up is a[2..3].
 				int bx = (int) Math.floor(px + (sx * a[0] - sy * a[2]) / z);
 				int bz = (int) Math.floor(pz + (sx * a[1] - sy * a[3]) / z);
-				int c = cave ? CaveMap.color(bx, bz) : store.color(bx, bz);
+				int c;
+				if (cave) {
+					c = CaveMap.color(bx, bz);
+				} else {
+					// Neighbouring pixels nearly always share a region: look it up only when it changes.
+					int rx = Math.floorDiv(bx, MapStore.REGION), rz = Math.floorDiv(bz, MapStore.REGION);
+					if (rx != regionX || rz != regionZ) {
+						regionX = rx;
+						regionZ = rz;
+						region = store.region(rx, rz, false);
+					}
+					c = region == null ? 0 : region.color(bx, bz);
+				}
 				if (c == 0) c = UNEXPLORED;
 				if (slimeSeed != null && SlimeChunks.isSlime(slimeSeed, bx >> 4, bz >> 4)) c = slimeTint(c);
 				if (lines && ((bx & 15) == 0 || (bz & 15) == 0)) c = MapScanner.darken(c, 1.25f);
+				for (int k = 0; k < areas.size(); k++) {
+					Waypoints.Waypoint w = areas.get(k);
+					if (!Waypoints.covers(w, bx, bz)) continue;
+					boolean border = bx == w.x || bz == w.z || bx == w.x + Waypoints.width(w) - 1 || bz == w.z + Waypoints.length(w) - 1;
+					c = MapScanner.blend(c, 0xFF000000 | w.color, border ? 0.75f : 0.5f);
+				}
 				img.setPixel(i, j, c);
 			}
 		}
@@ -216,7 +246,7 @@ public class MinimapModule extends HudModule {
 		} else {
 			Theme.rounded(g, left, top, n + 4, n + 4, 2, 0xC0000000);
 		}
-		g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, mx, my, 0, 0, n, n, n, n, n, n);
+		g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, mx, my, 0, 0, n, n, tn, tn, tn, tn);
 		if (!circle()) g.outline(mx - 1, my - 1, n + 2, n + 2, Theme.withAlpha(accent(), 0x90));
 		int cx = mx + n / 2, cy = my + n / 2;
 
@@ -315,7 +345,7 @@ public class MinimapModule extends HudModule {
 	private void drawWaypoints(GuiGraphicsExtractor g, Minecraft mc, double[] a, double z, double half, int cx, int cy) {
 		double px = mc.player.getX(), pz = mc.player.getZ();
 		for (Waypoints.Waypoint w : Waypoints.nearby(mc)) {
-			double[] s = toScreen(a, w.x + 0.5 - px, w.z + 0.5 - pz, z);
+			double[] s = toScreen(a, Waypoints.centerX(w) - px, Waypoints.centerZ(w) - pz, z);
 			double sx = s[0], sy = s[1];
 			double limit = half - 4;
 			boolean edge = !inside(sx, sy, limit);

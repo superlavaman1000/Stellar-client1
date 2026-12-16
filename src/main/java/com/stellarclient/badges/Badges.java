@@ -146,6 +146,44 @@ public final class Badges {
 		return c;
 	}
 
+	/**
+	 * Some servers fill the tab list with made-up entries whose text holds the real name. Finds the Stellar
+	 * player whose name appears in text as a whole word: you, or a Stellar player on this server.
+	 */
+	public static Component decorateByText(Component name) {
+		if (name == null || !Modules.BADGES.enabled) return name;
+		Minecraft mc = Minecraft.getInstance();
+		String text = name.getString();
+		if (text.isEmpty()) return name;
+		String me = mc.getUser().getName();
+		if (containsWord(text, me)) return decorate(name, mc.player != null ? mc.player.getUUID() : mc.getUser().getProfileId(), me);
+		if (mc.getConnection() == null) return name;
+		for (net.minecraft.client.multiplayer.PlayerInfo info : mc.getConnection().getOnlinePlayers()) {
+			UUID id = info.getProfile().id();
+			String n = info.getProfile().name();
+			if (n.length() < 3 || !(RemoteCosmetics.isStellar(id) || listed(id, n) != null)) continue;
+			if (containsWord(text, n)) return decorate(name, id, n);
+		}
+		return name;
+	}
+
+	private static boolean containsWord(String text, String word) {
+		if (word == null || word.isEmpty()) return false;
+		int i = text.indexOf(word);
+		while (i >= 0) {
+			int end = i + word.length();
+			boolean before = i == 0 || !isNameChar(text.charAt(i - 1));
+			boolean after = end >= text.length() || !isNameChar(text.charAt(end));
+			if (before && after) return true;
+			i = text.indexOf(word, i + 1);
+		}
+		return false;
+	}
+
+	private static boolean isNameChar(char c) {
+		return Character.isLetterOrDigit(c) || c == '_';
+	}
+
 	/** name with the player's badges in front, or name unchanged. */
 	public static Component decorate(Component name, UUID uuid, String plainName) {
 		if (name == null) return null;

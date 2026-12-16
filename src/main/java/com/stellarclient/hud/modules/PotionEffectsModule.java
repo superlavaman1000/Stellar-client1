@@ -6,11 +6,28 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.stellarclient.setting.ModeSetting;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 
-/** Active potion effects with level and time left; turns red in the last 10 seconds. */
+/**
+ * Active potion effects with level and time left; turns red in the last 10 seconds. Shown as a compact list,
+ * or as cards in the style of the advancement pop-ups: the effect's icon, its name and how long it has left,
+ * with a bar that runs down as it wears off.
+ */
 public class PotionEffectsModule extends HudModule {
+	private static final Identifier CARD = Identifier.withDefaultNamespace("toast/advancement");
+	private static final int CARD_W = 160, CARD_H = 32, CARD_GAP = 2;
+
+	public final ModeSetting style = add(new ModeSetting("style", "Style", "List", "List", "Cards"));
+	/** The longest duration seen for each effect, so the card's bar can show how much is left. */
+	private final Map<Object, Integer> longest = new HashMap<>();
+
 	private static final String[] NUMERALS = {"", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX", " X"};
 	private static final int PAD_X = 5;
 	private static final int PAD_Y = 3;
@@ -44,8 +61,13 @@ public class PotionEffectsModule extends HudModule {
 		return !effects(mc).isEmpty();
 	}
 
+	private boolean cards() {
+		return style.is("Cards");
+	}
+
 	@Override
 	public int width(Minecraft mc) {
+		if (cards()) return CARD_W;
 		int w = 0;
 		for (MobEffectInstance effect : effects(mc)) {
 			w = Math.max(w, mc.font.width(name(effect) + "  " + time(mc, effect)));
@@ -55,11 +77,16 @@ public class PotionEffectsModule extends HudModule {
 
 	@Override
 	public int height(Minecraft mc) {
+		if (cards()) return Math.max(1, effects(mc).size()) * (CARD_H + CARD_GAP) - CARD_GAP;
 		return effects(mc).size() * (mc.font.lineHeight + 2) + PAD_Y * 2 - 2;
 	}
 
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
+		if (cards()) {
+			renderCards(g, mc, left, top);
+			return;
+		}
 		int w = width(mc);
 		accentPanel(g, left, top, w, height(mc));
 		int y = top + PAD_Y;
@@ -71,6 +98,30 @@ public class PotionEffectsModule extends HudModule {
 			g.text(mc.font, name, left + PAD_X, y, effectColor, true);
 			g.text(mc.font, time, left + w - PAD_X - mc.font.width(time), y, ending ? Theme.BAD : Theme.withAlpha(text(), 0xCC), true);
 			y += mc.font.lineHeight + 2;
+		}
+	}
+
+	private void renderCards(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
+		List<MobEffectInstance> list = effects(mc);
+		longest.keySet().removeIf(k -> list.stream().noneMatch(e -> e.getEffect().equals(k)));
+		int y = top;
+		for (MobEffectInstance effect : list) {
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, CARD, left, y, CARD_W, CARD_H);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(effect.getEffect()), left + 7, y + 7, 18, 18);
+			int effectColor = 0xFF000000 | effect.getEffect().value().getColor();
+			boolean ending = !effect.isInfiniteDuration() && effect.getDuration() < 200;
+			g.text(mc.font, name(effect), left + 30, y + 7, Theme.mix(effectColor, 0xFFFFFFFF, 0.35f), false);
+			String time = effect.isInfiniteDuration() ? "No time limit" : time(mc, effect) + " left";
+			g.text(mc.font, time, left + 30, y + 18, ending ? Theme.BAD : 0xFFFFFFFF, false);
+			if (!effect.isInfiniteDuration()) {
+				int max = Math.max(longest.getOrDefault(effect.getEffect(), 0), effect.getDuration());
+				longest.put(effect.getEffect(), max);
+				float left01 = max <= 0 ? 0 : effect.getDuration() / (float) max;
+				int bw = CARD_W - 8;
+				g.fill(left + 4, y + CARD_H - 4, left + 4 + bw, y + CARD_H - 3, 0x50000000);
+				g.fill(left + 4, y + CARD_H - 4, left + 4 + Math.round(bw * left01), y + CARD_H - 3, ending ? Theme.BAD : effectColor);
+			}
+			y += CARD_H + CARD_GAP;
 		}
 	}
 }

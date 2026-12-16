@@ -13,22 +13,67 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Draws your own player, with your skin and the cape you have equipped, without needing a world.
- * Used by the wardrobe and the title screen.
+ * Draws your own player, with your skin and the cosmetics you have equipped (cape here, hats, back items
+ * and pets through {@link CosmeticsLayer}, which asks {@link #wearing}), without needing a world.
+ * Used by the wardrobe, the store and the title screen.
  */
 public final class PreviewAvatar {
 	/** Entity id no real entity uses. */
-	private static final int ID = Integer.MIN_VALUE + 4242;
+	public static final int ID = Integer.MIN_VALUE + 4242;
+	/** Cosmetics being tried on (store, links), shown instead of what you wear in their slot. */
+	private static final java.util.Map<Cosmetic.Slot, Cosmetic> TRY_ON = new java.util.EnumMap<>(Cosmetic.Slot.class);
+	/** The item the last drawn preview is trying on (AvatarView's hover/selection), for the 3D layer. */
+	private static Cosmetic viewTryOn;
 	private static Supplier<PlayerSkin> skin;
+	/** Whether we've already asked Mojang again for a profile that came without its skin. */
+	private static boolean refetched;
 
 	private PreviewAvatar() {
+	}
+
+	/** Shows c on the preview instead of what you wear in its slot (null clears every try-on). */
+	public static void tryOn(Cosmetic c) {
+		if (c == null) TRY_ON.clear();
+		else TRY_ON.put(c.slot, c);
+	}
+
+	public static void clearTryOn(Cosmetic.Slot slot) {
+		TRY_ON.remove(slot);
+	}
+
+	/**
+	 * What the preview wears in a slot: the item the preview is trying on, else a store try-on, else your
+	 * wardrobe (when cosmetics are shown).
+	 */
+	public static Cosmetic wearing(Cosmetic.Slot slot) {
+		if (viewTryOn != null && viewTryOn.slot == slot) return viewTryOn;
+		Cosmetic c = TRY_ON.get(slot);
+		if (c != null) return c;
+		return Modules.COSMETICS.enabled ? Wardrobe.equipped(slot) : null;
 	}
 
 	/** Your skin, downloaded once and cached by Minecraft. Falls back to the default skin while it loads. */
 	public static PlayerSkin skin() {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player != null) return mc.player.getSkin();
-		if (skin == null) skin = mc.getSkinManager().createLookup(mc.getGameProfile(), false);
+		if (skin == null) {
+			com.mojang.authlib.GameProfile profile = mc.getGameProfile();
+			skin = mc.getSkinManager().createLookup(profile, false);
+			// Minecraft fetches your profile once at startup; if that came back without your skin (a slow or
+			// failed request), ask again so the title screen and wardrobe don't stay on the default skin.
+			if (!refetched && !profile.properties().containsKey("textures")) {
+				refetched = true;
+				java.util.UUID id = mc.getUser().getProfileId();
+				java.util.concurrent.CompletableFuture
+					.supplyAsync(() -> mc.services().sessionService().fetchProfile(id, false), net.minecraft.util.Util.nonCriticalIoPool())
+					.thenAccept(result -> {
+						if (result != null && result.profile().properties().containsKey("textures")) {
+							mc.execute(() -> skin = mc.getSkinManager().createLookup(result.profile(), false));
+						}
+					})
+					.exceptionally(e -> null);
+			}
+		}
 		return skin.get();
 	}
 
@@ -41,8 +86,8 @@ public final class PreviewAvatar {
 	}
 
 	/**
-	 * Same, wearing {@code tryOn} instead of the equipped cape when it isn't null (the wardrobe's hover
-	 * preview). {@code spinSpeed} is how fast the avatar is turning in degrees per millisecond: the cape
+	 * Same, wearing {@code tryOn} instead of what's equipped in its slot when it isn't null (the wardrobe's
+	 * hover preview). {@code spinSpeed} is how fast the avatar is turning in degrees per millisecond: the cape
 	 * swings out and trails to the side while it spins.
 	 */
 	public static void draw(GuiGraphicsExtractor g, float spin, float ageTicks, int x0, int y0, int x1, int y1, int size, Cosmetic tryOn, float spinSpeed) {
@@ -56,7 +101,8 @@ public final class PreviewAvatar {
 
 	/**
 	 * Builds the render state for your avatar without drawing it: skin, equipped (or tried-on) cape, idle
-	 * cape sway, body turned by {@code spin} degrees. Head angles are 0; callers may set yRot/xRot
+	 * cape sway, body turned by {@code spin} degrees. {@code tryOn} (any slot) replaces what's worn in its
+	 * slot; 3D items reach the model through {@link #wearing}. Head angles are 0; callers may set yRot/xRot
 	 * (see com.stellarclient.ui.AvatarView for mouse-follow).
 	 */
 	public static AvatarRenderState state(float spin, float ageTicks, Cosmetic tryOn, float spinSpeed) {
@@ -79,8 +125,8 @@ public final class PreviewAvatar {
 		PlayerSkin base = skin();
 		state.skin = base;
 		state.showCape = base.cape() != null;
-		Cosmetic cape = tryOn != null ? tryOn : Modules.COSMETICS.enabled ? Wardrobe.equipped(Cosmetic.Slot.CAPE) : null;
-		wear(state, cape);
+		viewTryOn = tryOn;
+		wear(state, wearing(Cosmetic.Slot.CAPE));
 		return state;
 	}
 
@@ -89,7 +135,8 @@ public final class PreviewAvatar {
 		Identifier id = cape == null ? null : CosmeticTextures.cape(cape);
 		if (id == null) return;
 		PlayerSkin base = state.skin;
-		state.skin = new PlayerSkin(base.body(), new ClientAsset.ResourceTexture(id, id), base.elytra(), base.model(), base.secure());
+		// The cape's picture goes on elytra wings too.
+		state.skin = new PlayerSkin(base.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), base.model(), base.secure());
 		state.showCape = true;
 	}
 

@@ -58,6 +58,7 @@ import net.minecraft.network.chat.Component;
 public class StellarTitleScreen extends UiScreen {
 	/** The "What's new" carousel: a headline and one line about it. */
 	private static final String[][] NEWS = {
+		{"The Stellar Store", "3D hats, wings, pets and auras for Stardust"},
 		{"A whole new look", "Every menu redone, smoother and cleaner"},
 		{"Right Shift: HUD editor", "Snap, resize, undo, then Stellar Settings"},
 		{"New sounds", "Soft recorded clicks, quiet by default"},
@@ -78,6 +79,9 @@ public class StellarTitleScreen extends UiScreen {
 	private final Node strip = root.tree.add(new ColumnStrip());
 	private final AvatarGlow avatarGlow = root.tree.add(new AvatarGlow());
 	private final AvatarView avatar = root.tree.add(new AvatarView().draggable());
+	/** Under the player: your name with badges and rank, then Customize (the wardrobe). */
+	private final NamePlate plate = root.tree.add(new NamePlate());
+	private final Button customize;
 	private final LogoLockup logo = root.tree.add(new LogoLockup());
 	private final Button singleplayer;
 	private final Button multiplayer;
@@ -111,10 +115,12 @@ public class StellarTitleScreen extends UiScreen {
 			.icon("person-simple-walk").large());
 		multiplayer = row(Button.ghost("Multiplayer", this::openMultiplayer).icon("globe-hemisphere-west").large());
 		practice = row(Button.ghost("Practice Hub", () -> PracticeWorld.open(minecraft)).icon("target").large());
-		cosmetics = row(Button.ghost("Cosmetics", () -> minecraft.gui.setScreen(new WardrobeScreen(this))).icon(Icons.COSMETICS).large());
+		cosmetics = row(Button.ghost("Stellar Store", () -> minecraft.gui.setScreen(new ShopScreen(this))).icon(Icons.STORE).large());
 		mods = row(MenuLinks.featherPrimary("Stellar Mods", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))).icon(Icons.GRID).large());
 		quit = root.tree.add(MenuLinks.glowLink("QUIT GAME", () -> minecraft.stop()).back());
 		version = root.tree.add(new TextBlock(versionText(true), TextRole.CAPTION, Tokens.TEXT_FAINT));
+		customize = root.tree.add(Button.secondary("Customize", () -> minecraft.gui.setScreen(new WardrobeScreen(this))).icon(Icons.COSMETICS));
+		customize.tooltip("Wardrobe: wear your capes, hats, pets and auras");
 
 		account = tool(new AccountChip(() -> minecraft.gui.setScreen(new SocialScreen(this))));
 		tool(icon(Icons.GRID, "Stellar Mods", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))));
@@ -269,10 +275,12 @@ public class StellarTitleScreen extends UiScreen {
 
 		// The player on the right (Feather keeps a promo card here; Stellar shows you).
 		float colRight = colX + colW;
-		float boxH = Math.min(h * 0.56f, h - barBottom - 16);
+		// Under the feet: the name plate and Customize.
+		float plateRoom = 4 + NamePlate.H + 4 + Tokens.H_CONTROL;
+		float feet = Math.min(h * 0.86f, h - bottomPad - plateRoom);
+		float boxH = Math.min(Math.min(h * 0.56f, h - barBottom - 16), feet - barBottom - 6);
 		float boxW = boxH * 0.62f;
 		float cx = w * 0.78f;
-		float feet = h * 0.86f;
 		if (cx - boxW / 2f < colRight + 14) cx = colRight + 14 + boxW / 2f;
 		if (cx + boxW / 2f > w - m) {
 			float room = Math.min(w - m - (colRight + 14), boxW);
@@ -288,6 +296,11 @@ public class StellarTitleScreen extends UiScreen {
 		// Whole pixels: the entity preview reallocates its texture whenever the box size changes.
 		avatar.bounds(Math.round(cx - boxW / 2f), Math.round(boxY), Math.round(boxW), Math.round(boxH));
 		avatarGlow.bounds(avatar.x, avatar.y, avatar.w, avatar.h);
+		float plateW = Math.max(avatar.w + 40, 120);
+		plate.bounds(Math.round(cx - plateW / 2f), Math.round(avatar.bottom() + 4), Math.round(plateW), NamePlate.H);
+		float custW = customize.prefWidth();
+		customize.bounds(Math.round(cx - custW / 2f), Math.round(plate.bottom() + 4), Math.round(custW), Tokens.H_CONTROL);
+		plate.visible = customize.visible = avatar.visible;
 
 		// Bottom-left cards, stacked up from the bottom; whatever doesn't fit beside the column is dropped.
 		float cardW = clamp(w * 0.17f, 128, 190);
@@ -360,7 +373,7 @@ public class StellarTitleScreen extends UiScreen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		if (introPending && minecraft.gui.overlay() == null) startIntro();
 		avatar.offsetX = avatarSlide.update(clock.dt);
-		avatarGlow.offsetX = avatar.offsetX;
+		avatarGlow.offsetX = plate.offsetX = customize.offsetX = avatar.offsetX;
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 	}
 
@@ -381,7 +394,7 @@ public class StellarTitleScreen extends UiScreen {
 		for (int i = 0; i < toolbar.size(); i++) toolbar.get(i).enter(320 + i * 20);
 		for (int i = 0; i < cards.size(); i++) cards.get(i).enter(400 + i * 40);
 		avatar.visible = avatarFits;
-		avatarGlow.visible = avatarFits;
+		avatarGlow.visible = plate.visible = customize.visible = avatarFits;
 		avatarSlide.from(36, 0, 650, Ease.OUT_CUBIC);
 		Sfx.launch();
 	}
@@ -399,6 +412,8 @@ public class StellarTitleScreen extends UiScreen {
 			case "quit" -> quit;
 			case "account" -> account;
 			case "avatar" -> avatar;
+			case "store" -> cosmetics;
+			case "customize" -> customize;
 			case "join" -> joinServer;
 			default -> toolbar.stream().filter(t -> part.equals(t.tooltip())).findFirst().orElseThrow();
 		};
@@ -535,6 +550,37 @@ public class StellarTitleScreen extends UiScreen {
 			Paint.gradientV(c.g, x, y, w, f, 0, 0x000D1316, mid);
 			Paint.rect(c.g, x, y + f, w, h - 2 * f, 0, mid);
 			Paint.gradientV(c.g, x, y + h - f, w, f, 0, mid, 0x000D1316);
+		}
+	}
+
+	/** Your name under the player: Stellar badges (their own font), the name, and your rank when you have one. */
+	private final class NamePlate extends Node {
+		static final float H = 14;
+
+		@Override
+		protected void draw(Ctx c) {
+			String name = minecraft.getUser().getName();
+			java.util.UUID uuid = minecraft.getUser().getProfileId();
+			Component icons = com.stellarclient.badges.Badges.icons(uuid, name);
+			com.stellarclient.badges.Badges.Entry entry = com.stellarclient.badges.Badges.listed(uuid, name);
+			String rank = entry == null ? "" : entry.rank().label;
+			int rankColor = entry == null ? Tokens.TEXT_FAINT : 0xFF000000 | entry.rank().color;
+			float iconsW = icons == null ? 0 : font.width(icons) + 3;
+			float nameW = Text.width(TextRole.STRONG, name);
+			float rankW = rank.isEmpty() ? 0 : 7 + Text.width(TextRole.CAPTION, rank);
+			if (iconsW + nameW + rankW > w - 12) rankW = 0;
+			float lineW = Math.min(w - 12, iconsW + nameW + rankW);
+			float bx = Math.round(x + (w - lineW) / 2f - 6);
+			Backdrop.shared().glass(c.g, bx, y, lineW + 12, h, Tokens.R_PANEL);
+			Paint.rect(c.g, bx, y, lineW + 12, h, Tokens.R_PANEL, 0x40000000);
+			float tx = bx + 6;
+			float mid = y + h / 2f;
+			if (icons != null) {
+				c.g.text(font, icons, Math.round(tx), Math.round(mid - 4), 0xFFFFFFFF, false);
+				tx += iconsW;
+			}
+			Text.drawEllipsized(c.g, TextRole.STRONG, name, tx, mid, lineW - iconsW - rankW, Tokens.TEXT);
+			if (rankW > 0) Text.drawMid(c.g, TextRole.CAPTION, rank, tx + nameW + 7, mid, rankColor);
 		}
 	}
 

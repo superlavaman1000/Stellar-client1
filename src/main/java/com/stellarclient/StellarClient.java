@@ -47,9 +47,19 @@ public class StellarClient implements ClientModInitializer {
 		Modules.CROSSHAIR.register();
 		CombatTracker.register();
 		Wardrobe.load();
+		com.stellarclient.cosmetics.CosmeticModels.prepare();
+		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
+				@SuppressWarnings("unchecked")
+				net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState, net.minecraft.client.model.player.PlayerModel> parent =
+					(net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState, net.minecraft.client.model.player.PlayerModel>) (Object) avatar;
+				helper.register(new com.stellarclient.cosmetics.CosmeticsLayer(parent));
+			}
+		});
 		com.stellarclient.badges.Badges.load();
 		com.stellarclient.data.ServerRules.load();
 		com.stellarclient.data.Links.load();
+		SocialClient.loadAddress();
 		Notifications.register();
 		com.stellarclient.performance.StellarBoost.register();
 		com.stellarclient.gui.title.MenuTransitions.register();
@@ -59,6 +69,7 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.chat.ChatFilter.register();
 		com.stellarclient.pvp.DamageIndicatorsModule.register();
 		com.stellarclient.waypoints.WaypointMarkersModule.register();
+		com.stellarclient.waypoints.TrapAreas.register();
 		com.stellarclient.performance.TweaksModule.register();
 		com.stellarclient.social.RecentPlayers.register();
 		com.stellarclient.hud.HudLayouts.register();

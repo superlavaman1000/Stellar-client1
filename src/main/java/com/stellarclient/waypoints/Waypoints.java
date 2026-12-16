@@ -33,6 +33,9 @@ public final class Waypoints {
 		/** Off switches (stored this way round so older saved waypoints keep them on). */
 		public boolean noBeam;
 		public boolean noMarker;
+		/** An area (a trap, a farm, a zone): how many blocks it covers east (x) and south (z) from x, z. 0 or 1 is a single spot. */
+		public int sizeX;
+		public int sizeZ;
 
 		public Waypoint(String name, int x, int y, int z, String dimension, int color) {
 			this.name = name;
@@ -54,7 +57,35 @@ public final class Waypoints {
 	};
 
 	/** Symbols a waypoint can use; null (the first choice) is the plain diamond. */
-	public static final String[] ICONS = {null, "★", "⌂", "❤", "⚔", "⚒", "⚑", "☀", "☾", "✦", "☠", "●"};
+	public static final String[] ICONS = {null, "★", "⌂", "❤", "⚔", "⚒", "⚑", "☀", "☾", "✦", "☠", "⚠", "●"};
+
+	/** Blocks an area covers east (x); 1 for a plain waypoint. */
+	public static int width(Waypoint w) {
+		return Math.max(1, w.sizeX);
+	}
+
+	/** Blocks an area covers south (z); 1 for a plain waypoint. */
+	public static int length(Waypoint w) {
+		return Math.max(1, w.sizeZ);
+	}
+
+	public static boolean isArea(Waypoint w) {
+		return width(w) > 1 || length(w) > 1;
+	}
+
+	/** The middle of the waypoint (of its area, for an area), where its marker and beam go. */
+	public static double centerX(Waypoint w) {
+		return w.x + width(w) / 2.0;
+	}
+
+	public static double centerZ(Waypoint w) {
+		return w.z + length(w) / 2.0;
+	}
+
+	/** Whether a block column is inside this waypoint's area. */
+	public static boolean covers(Waypoint w, int bx, int bz) {
+		return bx >= w.x && bx < w.x + width(w) && bz >= w.z && bz < w.z + length(w);
+	}
 
 	/** Whether this waypoint gets a beacon beam (the Waypoint Markers module also has a switch for all of them). */
 	public static boolean beam(Waypoint w) {
@@ -169,8 +200,8 @@ public final class Waypoints {
 	}
 
 	public static double distance(Minecraft mc, Waypoint w) {
-		double dx = w.x + 0.5 - mc.player.getX();
-		double dz = w.z + 0.5 - mc.player.getZ();
+		double dx = centerX(w) - mc.player.getX();
+		double dz = centerZ(w) - mc.player.getZ();
 		double dy = w.y - mc.player.getY();
 		return Math.sqrt(dx * dx + dy * dy + dz * dz);
 	}
@@ -216,8 +247,8 @@ public final class Waypoints {
 
 	/** An arrow pointing toward the waypoint, relative to where you're looking. */
 	public static String arrow(Minecraft mc, Waypoint w) {
-		double dx = w.x + 0.5 - mc.player.getX();
-		double dz = w.z + 0.5 - mc.player.getZ();
+		double dx = centerX(w) - mc.player.getX();
+		double dz = centerZ(w) - mc.player.getZ();
 		double target = Math.toDegrees(Math.atan2(-dx, dz)); // Minecraft yaw of the direction to the waypoint
 		double rel = ((target - mc.player.getYRot()) % 360 + 540) % 360 - 180; // -180..180, 0 = straight ahead
 		String[] arrows = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};

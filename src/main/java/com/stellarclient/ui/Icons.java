@@ -83,6 +83,7 @@ public final class Icons {
 	public static final String BELL = "bell";
 	public static final String SPARKLE = "sparkle";
 	public static final String CAMERA = "camera";
+	public static final String STORE = "storefront";
 
 	private static final Map<String, String> MODULES = new HashMap<>();
 	private static final Map<String, String> GROUPS = new HashMap<>();

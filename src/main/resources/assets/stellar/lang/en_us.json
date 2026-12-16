@@ -8,5 +8,6 @@
 	"key.stellar.world_map": "World map",
 	"key.stellar.minimap_zoom_in": "Minimap zoom in",
 	"key.stellar.minimap_zoom_out": "Minimap zoom out",
-	"key.stellar.freelook": "Freelook"
+	"key.stellar.freelook": "Freelook",
+	"key.stellar.mark_area": "Mark a trap area"
 }
