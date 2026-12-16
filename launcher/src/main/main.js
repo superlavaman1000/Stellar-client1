@@ -115,23 +115,32 @@ ipcMain.handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(
 
 ipcMain.handle('auth:status', () => auth.status());
 // Minecraft's default Steve skin, read from a downloaded game jar, for players without a skin of their own.
-// Stellar ranks and badges (data/badges.json in the repo): downloaded from GitHub, or read from the repo when running from source.
-let badgesCache = null;
-ipcMain.handle('badges:get', async () => {
-  if (badgesCache) return badgesCache;
+// Small JSON files from the repo's data folder (badges, links): downloaded from GitHub,
+// or read from the repo when offline or running from source.
+const dataCache = {};
+async function repoData(name) {
+  if (dataCache[name]) return dataCache[name];
   try {
-    const res = await fetch('https://raw.githubusercontent.com/superlavaman1000/Stellar-client1/main/data/badges.json', {
+    const res = await fetch(`https://raw.githubusercontent.com/superlavaman1000/Stellar-client1/main/data/${name}`, {
       signal: AbortSignal.timeout(6000),
     });
-    if (res.ok) return (badgesCache = await res.json());
+    if (res.ok) return (dataCache[name] = await res.json());
   } catch {
     // offline: try the local copy
   }
   try {
-    return JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', '..', '..', 'data', 'badges.json'), 'utf8'));
+    return JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', '..', '..', 'data', name), 'utf8'));
   } catch {
     return null;
   }
+}
+// Stellar ranks and badges (data/badges.json).
+ipcMain.handle('badges:get', () => repoData('badges.json'));
+// Community links (data/links.json): only a real Discord invite gets through.
+ipcMain.handle('links:get', async () => {
+  const links = (await repoData('links.json')) || {};
+  const discord = typeof links.discord === 'string' ? links.discord.trim() : '';
+  return { discord: /^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,32}$/.test(discord) ? discord : '' };
 });
 
 ipcMain.handle('skin:default', () => {

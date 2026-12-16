@@ -969,3 +969,22 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); box-sh
 }
 .menu-rank { display: flex; align-items: center; gap: 2px; padding: 0 10px 8px; font-size: 12px; color: var(--text-dim); }
 .menu-rank .badge-icons { vertical-align: 0; }
+
+/* Discord: titlebar button and the Home banner */
+.discord-btn { color: #c9cdfb; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.discord-btn:hover { color: #fff; background: #5865f2; }
+.discord-btn svg { width: 18px; height: 18px; }
+.discord-banner {
+  display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 14px; text-decoration: none; color: inherit;
+  background: linear-gradient(110deg, rgba(88, 101, 242, 0.32), rgba(88, 101, 242, 0.12) 55%, rgba(34, 211, 238, 0.1));
+  border: 1px solid rgba(120, 132, 255, 0.45); box-shadow: 0 10px 30px -14px rgba(88, 101, 242, 0.7);
+  transition: transform 0.2s var(--ease), border-color 0.2s, box-shadow 0.2s;
+}
+.discord-banner:hover { transform: translateY(-2px); border-color: rgba(150, 160, 255, 0.85); box-shadow: 0 16px 36px -14px rgba(88, 101, 242, 0.9); }
+.discord-logo { flex: none; width: 46px; height: 46px; border-radius: 12px; background: #5865f2; display: grid; place-items: center; color: #fff; }
+.discord-logo svg { width: 26px; height: 26px; }
+.discord-copy { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.discord-copy strong { font-size: 15px; }
+.discord-copy span { color: var(--text-dim, #a1a1aa); font-size: 13px; }
+.discord-join { flex: none; background: #5865f2; color: #fff; border: none; }
+.discord-banner:hover .discord-join { background: #6d78f5; }

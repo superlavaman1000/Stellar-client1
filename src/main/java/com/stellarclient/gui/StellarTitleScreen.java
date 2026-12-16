@@ -3,6 +3,7 @@ package com.stellarclient.gui;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.StellarClient;
 import com.stellarclient.badges.Badges;
+import com.stellarclient.data.Links;
 import com.stellarclient.cosmetics.PreviewAvatar;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Modules;
@@ -59,6 +60,8 @@ public class StellarTitleScreen extends Screen {
 	private static final String[] ICON_GEAR = {"#.###.#", ".#####.", "##...##", "##...##", "##...##", ".#####.", "#.###.#"};
 	private static final String[] ICON_POWER = {"...#...", ".#.#.#.", "#..#..#", "#.....#", "#.....#", ".#...#.", "..###.."};
 	private static final String[] ICON_BOLT = {"...##..", "..##...", ".##....", "#####..", "...##..", "..##...", ".##...."};
+	private static final String[] ICON_DISCORD = {".##...##.", "#########", "##.###.##", "##.###.##", "#########", ".##...##."};
+	private static final int BLURPLE = 0xFF5865F2;
 	private static final String[] ICON_PLAY = {".#.....", ".##....", ".###...", ".####..", ".###...", ".##....", ".#....."};
 
 	private record Button(String id, int x, int y, int w, int h, Runnable action) {
@@ -336,6 +339,16 @@ public class StellarTitleScreen extends Screen {
 		g.fill(x + 25, y + 15, x + 29, y + 19, dot);
 		g.text(font, sub, x + 32, y + 13, SocialClient.online() ? Theme.TEXT_DIM : Theme.TEXT_FAINT, false);
 		buttons.add(new Button("profile", x, y, w, 24, () -> minecraft.gui.setScreen(new SocialScreen(this))));
+		if (Links.hasDiscord()) {
+			int dx = x - 6 - 24;
+			boolean overD = Ui.inside(mx, my, dx, y, 24, 24);
+			float d = hover("discord_icon", overD, dt);
+			Theme.rounded(g, dx, y, 24, 24, 3, Theme.mix(0x605865F2, 0xFF7983F5, d));
+			Theme.rounded(g, dx + 1, y + 1, 22, 22, 2, Theme.mix(0xE0151838, BLURPLE, d));
+			icon(g, ICON_DISCORD, dx + 8, y + 9, 0xFFFFFFFF);
+			buttons.add(new Button("discord_icon", dx, y, 24, 24, () -> Links.openDiscord(this)));
+			if (overD) g.text(font, "Join our Discord", dx + 12 - font.width("Join our Discord") / 2, y + 28, Theme.TEXT_DIM, true);
+		}
 	}
 
 	private void drawCards(GuiGraphicsExtractor g, int mx, int my, float dt, int x, int y) {
@@ -358,6 +371,21 @@ public class StellarTitleScreen extends Screen {
 				StellarBoost.undo(minecraft);
 				StellarBoost.autoTuned = null;
 			}));
+			y += 46;
+		}
+		// Our Discord: the card is the first thing people see on the right.
+		if (Links.hasDiscord() && y + 40 <= limit) {
+			boolean over = Ui.inside(mx, my, x, y, CARD_W, 40);
+			float a = hover("discord", over, dt);
+			Theme.rounded(g, x, y, CARD_W, 40, 3, Theme.mix(0x905865F2, 0xFF8891F7, a));
+			Theme.rounded(g, x + 1, y + 1, CARD_W - 2, 38, 2, Theme.mix(0xF0161A3C, 0xF0222864, a));
+			Ui.glow(g, x + 18, y + 20, 22, 16, BLURPLE, 0x50);
+			Theme.rounded(g, x + 7, y + 9, 22, 22, 4, BLURPLE);
+			icon(g, ICON_DISCORD, x + 14, y + 17, 0xFFFFFFFF);
+			g.text(font, "Join our Discord", x + 35, y + 10, Theme.TEXT, false);
+			g.text(font, Ui.ellipsize(font, "News and giveaways", CARD_W - 40), x + 35, y + 22, Theme.mix(0xFFB9BEF9, 0xFFFFFFFF, a), false);
+			g.text(font, "›", x + CARD_W - 9, y + 16, Theme.withAlpha(0xFFFFFFFF, 0x80 + Math.round(a * 0x7F)), false);
+			buttons.add(new Button("discord", x, y, CARD_W, 40, () -> Links.openDiscord(this)));
 			y += 46;
 		}
 		// Jump back in.

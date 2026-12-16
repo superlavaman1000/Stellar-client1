@@ -1106,10 +1106,24 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			Wardrobe.clear();
 			for (Cosmetic c : List.of(Cosmetic.ASTRAL_CAPE, Cosmetic.ECLIPSE_HALO, Cosmetic.ORBIT)) Wardrobe.toggle(c);
 			com.stellarclient.performance.StellarBoost.autoTuned = com.stellarclient.performance.PerformancePreset.COMPETITIVE;
+			com.stellarclient.data.Links.setDiscordForTest("https://discord.gg/stellartest");
 		});
+		String linkCheck = ctx.computeOnClient(mc -> {
+			com.google.gson.JsonObject bad = new com.google.gson.JsonObject();
+			bad.addProperty("discord", "https://evil.example/discord.gg/x");
+			com.stellarclient.data.Links.read(bad);
+			boolean rejected = !com.stellarclient.data.Links.hasDiscord();
+			com.stellarclient.data.Links.setDiscordForTest("https://discord.gg/stellartest");
+			return rejected + " " + com.stellarclient.data.Links.discord();
+		});
+		if (!linkCheck.equals("true https://discord.gg/stellartest")) throw new AssertionError("Discord link check: " + linkCheck);
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("stellar-61-title-screen");
 		ctx.runOnClient(mc -> com.stellarclient.performance.StellarBoost.autoTuned = null);
+		ctx.setScreen(() -> new StellarMenuScreen(null));
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("stellar-69-menu-discord");
+		ctx.runOnClient(mc -> com.stellarclient.data.Links.setDiscordForTest(null));
 		ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.HEAD).spin(160));
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("stellar-68-wardrobe-no-world");

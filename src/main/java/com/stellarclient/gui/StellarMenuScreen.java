@@ -215,6 +215,11 @@ public class StellarMenuScreen extends Screen {
 		y = navItem(g, mx, my, px, y, "Wardrobe", "", () -> minecraft.gui.setScreen(new WardrobeScreen(this)));
 		y = navItem(g, mx, my, px, y, "Profiles", "", () -> minecraft.gui.setScreen(new ProfilesScreen(this)));
 		y = navItem(g, mx, my, px, y, "Keybinds", "", () -> minecraft.gui.setScreen(new com.stellarclient.movement.KeybindsScreen(this)));
+		if (com.stellarclient.data.Links.hasDiscord()) {
+			int dy = y;
+			y = navItem(g, mx, my, px, y, "Our Discord", "", () -> com.stellarclient.data.Links.openDiscord(this));
+			g.fill(px + 8, dy + 4, px + 10, dy + 12, 0xFF5865F2);
+		}
 		g.disableScissor();
 		int listH = listBottom - listTop;
 		int contentH = y + (int) sidebarScroll - listTop;

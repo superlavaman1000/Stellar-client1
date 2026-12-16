@@ -643,6 +643,7 @@ function viewHome() {
         </div>
       </div>
     </section>
+    ${state.links?.discord ? discordBanner() : ''}
     <section class="home-section">
       <div class="section-head"><h2>Jump back in</h2>${state.instances.length ? '<button class="link" data-nav="library">View library</button>' : ''}</div>
       ${
@@ -655,6 +656,22 @@ function viewHome() {
     <section class="home-section">
       <div class="section-head"><h2>What's new</h2></div>
       <div class="news-grid">${NEWS.map(newsCard).join('')}</div>
+    </section>`;
+}
+
+/** The "Join our Discord" banner on Home, shown once data/links.json has an invite. */
+function discordBanner() {
+  const icon = document.getElementById('discord-btn')?.querySelector('svg')?.outerHTML || '';
+  return `
+    <section class="home-section">
+      <a class="discord-banner" href="${esc(state.links.discord)}" target="_blank" rel="noopener">
+        <span class="discord-logo">${icon}</span>
+        <span class="discord-copy">
+          <strong>Join the Stellar Discord</strong>
+          <span>Updates first, giveaways, beta builds, support and people to play with.</span>
+        </span>
+        <span class="btn discord-join">Join Discord</span>
+      </a>
     </section>`;
 }
 
@@ -1932,6 +1949,15 @@ Fx.bootSplash(new Promise((resolve) => (bootDone = resolve)));
   state.settings = settings;
   state.auth = auth;
   state.defaultSkin = await api.auth.defaultSkin().catch(() => null);
+  api.stellar.links().then((l) => {
+    state.links = l || {};
+    const btn = document.getElementById('discord-btn');
+    if (btn && state.links.discord) {
+      btn.href = state.links.discord;
+      btn.hidden = false;
+    }
+    render();
+  }).catch(() => {});
   api.auth.badges().then((b) => {
     state.badges = b;
     render();
