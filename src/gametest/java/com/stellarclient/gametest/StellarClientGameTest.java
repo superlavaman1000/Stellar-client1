@@ -1170,6 +1170,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.setScreen(() -> new StellarMenuScreen(null));
 		ctx.waitTicks(5);
 		ctx.takeScreenshot("stellar-69-menu-discord");
+		// The Down key (like the down arrow) moves the cards a row at a time, past the category headings.
+		ctx.getInput().pressKey(InputConstants.KEY_DOWN);
+		ctx.getInput().pressKey(InputConstants.KEY_DOWN);
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("stellar-70-menu-scrolled");
 		ctx.runOnClient(mc -> com.stellarclient.data.Links.setDiscordForTest(null));
 		ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.CAPE).spin(160));
 		ctx.waitTicks(10);

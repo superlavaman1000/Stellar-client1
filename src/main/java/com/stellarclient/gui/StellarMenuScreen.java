@@ -42,6 +42,10 @@ public class StellarMenuScreen extends Screen {
 	private static final int CARD_H = 76;
 	private static final int GAP = 6;
 	private static final int ROW_H = 20;
+	/** Height of a category heading in the "All" view. */
+	private static final int HEAD_H = 18;
+	private static final String[] ICON_CHEVRON_UP = {"...#...", "..###..", ".##.##.", "##...##"};
+	private static final String[] ICON_CHEVRON_DOWN = {"##...##", ".##.##.", "..###..", "...#..."};
 
 	private static final String ALL = "all";
 	private static final String FAVORITES = "favorites";
@@ -62,6 +66,8 @@ public class StellarMenuScreen extends Screen {
 	private String query = "";
 	private Module settingsFor;
 	private double scroll;
+	/** Where an arrow click is gliding the cards to, or -1. */
+	private double scrollGoal = -1;
 	/** A tooltip to draw last, on top: text, x, y. */
 	private String[] tooltip;
 	private int maxScroll;
@@ -430,35 +436,79 @@ public class StellarMenuScreen extends Screen {
 		int gh = py + ph - 6 - gy;
 		int cols = cw >= 470 ? 4 : cw >= 300 ? 3 : 2;
 		int cardW = (cw - GAP * (cols - 1)) / cols;
-		List<Entry> modules = entries(section, query, true);
 		String key = section + "|" + (openGroup == null ? "" : openGroup.id()) + "|" + query.isEmpty();
 		if (!key.equals(gridKey)) {
 			gridKey = key;
 			gridShownAt = System.currentTimeMillis();
+			scrollGoal = -1;
 		}
-		int rows = (modules.size() + cols - 1) / cols;
-		maxScroll = Math.max(0, rows * (CARD_H + GAP) - GAP - gh);
+
+		// "All" is split into one block per category, each under its own heading; other views are one block.
+		List<ModuleGroups.Section> heads = new ArrayList<>();
+		List<List<Entry>> blocks = new ArrayList<>();
+		if (section.equals(ALL) && query.isEmpty() && openGroup == null) {
+			java.util.Set<ModuleGroups.Group> seen = new java.util.HashSet<>();
+			for (ModuleGroups.Section sec : ModuleGroups.SECTIONS) {
+				List<Entry> block = new ArrayList<>();
+				for (Entry e : entries(sec.id(), "", true)) if (e.group() == null || seen.add(e.group())) block.add(e);
+				if (block.isEmpty()) continue;
+				heads.add(sec);
+				blocks.add(block);
+			}
+		} else {
+			heads.add(null);
+			blocks.add(entries(section, query, true));
+		}
+
+		int contentH = 0;
+		int count = 0;
+		for (int b = 0; b < blocks.size(); b++) {
+			if (heads.get(b) != null) contentH += HEAD_H;
+			contentH += (blocks.get(b).size() + cols - 1) / cols * (CARD_H + GAP);
+			count += blocks.get(b).size();
+		}
+		maxScroll = Math.max(0, contentH - GAP - gh);
+		if (scrollGoal >= 0) {
+			// Arrow clicks glide to their target instead of jumping.
+			scrollGoal = Math.max(0, Math.min(maxScroll, scrollGoal));
+			scroll += (scrollGoal - scroll) * (Ui.animations() ? 0.3 : 1.0);
+			if (Math.abs(scrollGoal - scroll) < 0.5) {
+				scroll = scrollGoal;
+				scrollGoal = -1;
+			}
+		}
 		scroll = Math.max(0, Math.min(maxScroll, scroll));
 
-		if (modules.isEmpty()) {
+		if (count == 0) {
 			String msg = section.equals(FAVORITES) && query.isEmpty() ? "Tap the ★ on a module to add it here." : "No modules match your search.";
 			g.centeredText(font, msg, cx + cw / 2, gy + gh / 2 - 4, Theme.TEXT_FAINT);
 			return;
 		}
 
 		g.enableScissor(cx - 2, gy, cx + cw + 2, gy + gh);
-		for (int i = 0; i < modules.size(); i++) {
-			int x = cx + (i % cols) * (cardW + GAP);
-			int y = gy + (i / cols) * (CARD_H + GAP) - (int) scroll;
-			if (y + CARD_H < gy || y > gy + gh) continue;
-			// Cards rise into place one after another when the page changes.
-			if (Ui.animations()) {
-				float t = (System.currentTimeMillis() - gridShownAt - Math.min(i, 12) * 22) / 220f;
-				y += Math.round((1 - Ui.ease(t)) * 8);
+		int top = gy - (int) scroll;
+		int index = 0;
+		for (int b = 0; b < blocks.size(); b++) {
+			ModuleGroups.Section head = heads.get(b);
+			List<Entry> block = blocks.get(b);
+			if (head != null) {
+				if (top + HEAD_H > gy && top < gy + gh) drawCategoryHeading(g, mx, my, head, block, cx, top, cw, gy, gy + gh);
+				top += HEAD_H;
 			}
-			Entry e = modules.get(i);
-			if (e.group() != null) drawGroupCard(g, mx, my, e.group(), x, y, cardW, gy, gh);
-			else drawCard(g, mx, my, e.module(), x, y, cardW, gy, gh);
+			for (int i = 0; i < block.size(); i++, index++) {
+				int x = cx + (i % cols) * (cardW + GAP);
+				int y = top + (i / cols) * (CARD_H + GAP);
+				if (y + CARD_H < gy || y > gy + gh) continue;
+				// Cards rise into place one after another when the page changes.
+				if (Ui.animations()) {
+					float t = (System.currentTimeMillis() - gridShownAt - Math.min(index, 12) * 22) / 220f;
+					y += Math.round((1 - Ui.ease(t)) * 8);
+				}
+				Entry e = block.get(i);
+				if (e.group() != null) drawGroupCard(g, mx, my, e.group(), x, y, cardW, gy, gh);
+				else drawCard(g, mx, my, e.module(), x, y, cardW, gy, gh);
+			}
+			top += (block.size() + cols - 1) / cols * (CARD_H + GAP);
 		}
 		g.disableScissor();
 
@@ -466,7 +516,58 @@ public class StellarMenuScreen extends Screen {
 			int thumbH = Math.max(16, gh * gh / (gh + maxScroll));
 			int thumbY = gy + (int) ((gh - thumbH) * (scroll / maxScroll));
 			g.fill(cx + cw + 3, thumbY, cx + cw + 5, thumbY + thumbH, 0x40FFFFFF);
+			// Arrows above and below the cards: each click moves one row, to find more modules.
+			if (scroll > 0.5) scrollArrow(g, mx, my, cx, gy, cw, true);
+			if (scroll < maxScroll - 0.5) scrollArrow(g, mx, my, cx, gy + gh, cw, false);
 		}
+	}
+
+	/** A category's heading in "All": its name (click to open just that category), a rule and how many modules. */
+	private void drawCategoryHeading(GuiGraphicsExtractor g, int mx, int my, ModuleGroups.Section sec, List<Entry> block, int x, int y, int w, int clipTop, int clipBottom) {
+		int modules = 0;
+		for (Entry e : block) modules += e.group() != null ? e.group().members().size() : 1;
+		String label = sec.name();
+		String more = "See all ›";
+		int labelW = font.width(label);
+		boolean over = my >= clipTop && my < clipBottom && Ui.inside(mx, my, x, y + 1, labelW + 14 + font.width(more), 14);
+		float h = Ui.approach("menu.head." + sec.id(), over, 120f);
+		Theme.rounded(g, x, y + 4, 2, 9, 1, Theme.mix(Theme.PRIMARY, Theme.LAVENDER, h));
+		g.text(font, label, x + 6, y + 5, Theme.mix(Theme.TEXT, 0xFFFFFFFF, h), true);
+		int after = x + 6 + labelW + 6;
+		if (h > 0.05f) g.text(font, more, after, y + 5, Theme.withAlpha(Theme.LAVENDER, (int) (0xFF * h)), false);
+		String n = modules + (modules == 1 ? " module" : " modules");
+		int nx = x + w - font.width(n);
+		g.text(font, n, nx, y + 5, Theme.TEXT_FAINT, false);
+		int lineFrom = after + (h > 0.05f ? font.width(more) + 6 : 0);
+		if (nx - 6 > lineFrom) g.fill(lineFrom, y + 9, nx - 6, y + 10, 0x14FFFFFF);
+		addRowHit(x, y + 1, labelW + 14 + font.width(more), 14, clipTop, clipBottom, () -> {
+			section = sec.id();
+			scroll = 0;
+		});
+	}
+
+	/** A round arrow button on the top or bottom edge of the cards, over a fade so it reads clearly. */
+	private void scrollArrow(GuiGraphicsExtractor g, int mx, int my, int cx, int edgeY, int cw, boolean up) {
+		int fade = 16;
+		if (up) g.fillGradient(cx - 2, edgeY, cx + cw + 2, edgeY + fade, 0xF00C0C15, 0);
+		else g.fillGradient(cx - 2, edgeY - fade, cx + cw + 2, edgeY, 0, 0xF00C0C15);
+		int w = 34;
+		int h = 13;
+		int x = cx + (cw - w) / 2;
+		int y = up ? edgeY + 1 : edgeY - h - 1;
+		boolean over = Ui.inside(mx, my, x, y, w, h);
+		float t = Ui.approach("menu.arrow." + up, over, 120f);
+		Theme.rounded(g, x, y, w, h, 3, Theme.mix(Theme.withAlpha(Theme.LAVENDER, 0x70), Theme.LAVENDER, t));
+		Theme.rounded(g, x + 1, y + 1, w - 2, h - 2, 2, Theme.mix(0xF01A1A2C, Theme.PRIMARY, t));
+		icon(g, up ? ICON_CHEVRON_UP : ICON_CHEVRON_DOWN, x + (w - 7) / 2, y + (h - 4) / 2, 0xFFF2F0FF, 1);
+		hits.add(new Hit(x, y, w, h, () -> scrollRow(up ? -1 : 1)));
+		if (over) tooltip = new String[] {up ? "Scroll up" : "More modules", String.valueOf(x + w / 2), String.valueOf(up ? y + h + 3 : y - 15)};
+	}
+
+	/** Moves the cards one row up or down, smoothly. */
+	private void scrollRow(int dir) {
+		double from = scrollGoal >= 0 ? scrollGoal : scroll;
+		scrollGoal = Math.max(0, Math.min(maxScroll, from + dir * (CARD_H + GAP)));
 	}
 
 	/** Card frame shared by modules and groups. */
@@ -689,6 +790,7 @@ public class StellarMenuScreen extends Screen {
 
 	private void drawSettings(GuiGraphicsExtractor g, int mx, int my, int cx, int py, int cw, int ph) {
 		Module m = settingsFor;
+		scrollGoal = -1;
 		boolean backHover = Ui.inside(mx, my, cx - 2, py + 9, 40, 14);
 		g.text(font, "‹ Back", cx, py + 12, backHover ? Theme.TEXT : Theme.TEXT_DIM, false);
 		hits.add(new Hit(cx - 2, py + 9, 40, 14, () -> {
@@ -902,6 +1004,7 @@ public class StellarMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		scrollGoal = -1;
 		scroll = Math.max(0, Math.min(maxScroll, scroll - scrollY * 18));
 		return true;
 	}
@@ -929,6 +1032,10 @@ public class StellarMenuScreen extends Screen {
 		if (event.isEscape() && openGroup != null) {
 			openGroup = null;
 			scroll = 0;
+			return true;
+		}
+		if (settingsFor == null && (event.key() == InputConstants.KEY_UP || event.key() == InputConstants.KEY_DOWN)) {
+			scrollRow(event.key() == InputConstants.KEY_UP ? -1 : 1);
 			return true;
 		}
 		if (event.key() == InputConstants.KEY_BACKSPACE && settingsFor == null && !query.isEmpty()) {
