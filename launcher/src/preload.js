@@ -40,6 +40,7 @@ contextBridge.exposeInMainWorld('stellar', {
   stellar: {
     instance: () => ipcRenderer.invoke('stellar:instance'),
     links: () => ipcRenderer.invoke('links:get'),
+    news: () => ipcRenderer.invoke('news:get'),
   },
   updater: {
     status: () => ipcRenderer.invoke('updater:status'),
@@ -72,6 +73,7 @@ contextBridge.exposeInMainWorld('stellar', {
   diagnostics: {
     fix: (id, action) => ipcRenderer.invoke('diagnostics:fix', id, action),
     openReport: (id, file) => ipcRenderer.invoke('diagnostics:openReport', id, file),
+    shareLog: (text) => ipcRenderer.invoke('diagnostics:shareLog', text),
   },
   game: {
     launch: (id, options) => ipcRenderer.invoke('game:launch', id, options || {}),

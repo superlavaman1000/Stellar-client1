@@ -39,6 +39,7 @@ const state = {
   accountMenu: false, // the top-right account dropdown is open
   defaultSkin: null, // Minecraft's Steve skin as a data URL, for offline players
   badges: null, // data/badges.json: ranks and special badges
+  news: null, // data/news.json: the Home page's "What's new" cards (null: the built-in list)
   skinHeights: {}, // skin url -> 64, or 32 for old single-layer skins
   browse: { type: 'mod', query: '', target: null, results: null, total: 0, loading: false, busy: new Set(), done: new Set() },
 };
@@ -534,7 +535,8 @@ function badgeIcons(who) {
 
 // ---------- home ----------
 
-const NEWS = [
+/** Built-in "What's new" cards, shown until (or unless) data/news.json arrives from GitHub. */
+const BUNDLED_NEWS = [
   { tag: 'Store', title: 'The Winter Festival is here', text: '71 cosmetics in the new Stellar Store: 3D hats, wings, pets and auras, plus 16 holiday items.', art: 'shop/pictures/winter_aurora.png', action: 'news-store', cta: 'Open the Store' },
   { tag: 'Cosmetics', title: '21 new picture capes', text: 'Koi, Fuji, Abyss, Polar Sky, Holiday Kitten and more. Try them on in the Wardrobe in game.', art: 'news-capes.png' },
   { tag: 'Launcher', title: 'Resource packs and shaders', text: 'Browse finds packs and shaders that fit your instance. Iris installs itself.', icon: 'browse', action: 'news-shaders', cta: 'Browse shaders' },
@@ -576,11 +578,15 @@ const NEWS_ART = {
 
 function newsCard(n, i) {
   const art = n.art
-    ? `<img src="${n.art}" alt="">`
+    ? `<img src="${esc(n.art)}" alt="">`
     : `<div class="news-glyph">${ICONS[n.icon] || ''}</div>`;
-  const attrs = n.action ? `role="button" tabindex="0" data-action="${n.action}"` : '';
+  const attrs = n.action
+    ? `role="button" tabindex="0" data-action="${esc(n.action)}"`
+    : n.url
+      ? `role="link" tabindex="0" data-action="news-link" data-url="${esc(n.url)}"`
+      : '';
   return `
-    <article class="news-card ${n.action ? 'is-link' : ''}" ${attrs} style="--i:${i}">
+    <article class="news-card ${n.action || n.url ? 'is-link' : ''}" ${attrs} style="--i:${i}">
       <div class="news-art" style="${n.art ? '' : `background:${NEWS_ART[n.icon] || NEWS_ART.settings}`}">${art}<span class="news-tag">${esc(n.tag)}</span></div>
       <div class="news-body">
         <div class="news-title">${esc(n.title)}</div>
@@ -629,6 +635,7 @@ function resumePendingPlay() {
   renderGate();
   render();
   if (pending === 'stellar') playStellar();
+  else if (pending?.stellar) playStellar(pending.options);
   else if (pending) play(pending.id, pending.options);
 }
 
@@ -928,7 +935,7 @@ function viewHome() {
     </section>
     <section class="home-section">
       <div class="section-head"><h2>What's new</h2></div>
-      <div class="news-grid">${NEWS.map(newsCard).join('')}</div>
+      <div class="news-grid">${(state.news || BUNDLED_NEWS).map(newsCard).join('')}</div>
     </section>`;
 }
 
@@ -1084,6 +1091,7 @@ function viewInstance() {
         </div>
         <label class="br-search log-search">${ICONS.browse}<input type="text" id="log-query" placeholder="Find in output" value="${esc(Br ? Br.logQuery() : '')}" spellcheck="false" autocomplete="off" aria-label="Find in output"></label>
         <button class="btn btn-sm btn-icon-sm log-copy" data-log-copy data-sound="copy" title="Copy the lines shown (sign-in tokens and your user folder are hidden)" aria-label="Copy output">${COPY_ICON}${ICONS.check}</button>
+        <button class="btn btn-sm" data-action="share-log" title="Upload the game output to mclo.gs and copy a link to it, for asking for help">Get share link</button>
       </div>
     </div>
     <div class="log-wrap">
@@ -1528,6 +1536,10 @@ function viewSettings() {
         <input type="text" id="join-server" value="${esc(s.joinServer || '')}" placeholder="Optional, e.g. play.example.net" spellcheck="false">
         <div class="hint">Minecraft connects straight to this server when it starts.</div>
       </div>
+      <div class="opt-row set-item" data-k="discord rich presence status activity rpc">
+        <div class="grow"><div class="opt-title">Discord status</div><div class="opt-hint">Show "In the Stellar Launcher" and "Playing Minecraft" on your Discord profile, with the server you joined.</div></div>
+        <label class="switch-box"><input type="checkbox" id="discord-rpc" class="sr-only" role="switch" aria-label="Discord status" ${s.discordRpc !== false ? 'checked' : ''}><span class="switch ${s.discordRpc !== false ? 'on' : ''}" aria-hidden="true"></span></label>
+      </div>
     </section>
     <section class="settings-panel set-sec" id="set-advanced" data-k="expert">
       ${settingsHead('advanced', 'Advanced', 'For tinkering. The defaults are fine for almost everyone.')}
@@ -1597,6 +1609,26 @@ function presenceOf(f, long = false) {
   return { cls: 'online', text: long ? 'Online in the launcher' : 'In the launcher', rank: 1 };
 }
 
+/** The server a friend is playing on, if they share it and it can be joined (not singleplayer). */
+function joinableServer(f) {
+  if (!f?.online || typeof f.server !== 'string') return '';
+  const server = f.server.trim();
+  if (!server || /^singleplayer$/i.test(server)) return '';
+  return /^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(server) ? server : '';
+}
+
+/** Join: starts the current instance (the one Launch starts) straight into a friend's server. */
+async function joinFriend(uuid) {
+  const f = state.social.friends.find((x) => x.uuid === uuid);
+  const server = joinableServer(f);
+  if (!server) return toast(`${f ? f.name : 'Your friend'} isn't on a server you can join right now`, 'error');
+  if (state.running.size) return toast(`Minecraft is already running. Type /stellar join ${server} in game to join ${f.name}.`);
+  if (state.installing.size) return toast(`Minecraft is starting. Once it opens, type /stellar join ${server} to join ${f.name}.`);
+  const target = launchTarget();
+  if (target && !target.stellar) play(target.id, { join: server });
+  else playStellar({ join: server });
+}
+
 function sortFriends(list) {
   return list.slice().sort((a, b) => presenceOf(a).rank - presenceOf(b).rank || (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || a.name.localeCompare(b.name));
 }
@@ -1662,7 +1694,11 @@ function renderSocialPane() {
     const row = (f) => {
       const p = presenceOf(f);
       const fx = friendFx(f);
-      return `<button class="pane-friend is-${p.cls}${fx.cls}" style="${fx.style}" data-pane-friend="${esc(f.uuid)}" title="Message ${esc(f.name)}">${personTile(f.name, p.cls)}<span class="grow"><span class="pf-name">${friendBadge(f)}${esc(f.name)}</span><span class="pf-where ${p.cls === 'ingame' ? 'playing' : ''}">${p.cls === 'ingame' ? S.ICON.game : ''}${esc(p.text)}</span></span>${unreadPill(f.uuid)}</button>`;
+      const html = `<button class="pane-friend is-${p.cls}${fx.cls}" style="${fx.style}" data-pane-friend="${esc(f.uuid)}" title="Message ${esc(f.name)}">${personTile(f.name, p.cls)}<span class="grow"><span class="pf-name">${friendBadge(f)}${esc(f.name)}</span><span class="pf-where ${p.cls === 'ingame' ? 'playing' : ''}">${p.cls === 'ingame' ? S.ICON.game : ''}${esc(p.text)}</span></span>${unreadPill(f.uuid)}</button>`;
+      const server = joinableServer(f);
+      return server
+        ? `<div class="pane-row">${html}<button class="pane-join" data-join-friend="${esc(f.uuid)}" data-sound="on" title="Join ${esc(f.name)} on ${esc(server)}" aria-label="Join ${esc(f.name)} on ${esc(server)}">Join</button></div>`
+        : html;
     };
     const reqs = so.incoming.length + so.partyInvites.length;
     const rq = S.moment('req', 1400, 'just-req');
@@ -1761,6 +1797,7 @@ function viewFriends() {
           <div class="row">${personTile(sel.name, p.cls)}<div><div class="fname">${friendBadge(sel)}${esc(sel.name)}</div>
           <div class="faint pf-where ${p.cls === 'ingame' ? 'playing' : ''}">${p.cls === 'ingame' ? S.ICON.game : ''}${esc(p.text)}</div></div></div>
           <div class="row">
+            ${joinableServer(sel) ? `<button class="btn btn-sm btn-primary" data-join-friend="${esc(sel.uuid)}" data-sound="on" title="Start Minecraft and join ${esc(joinableServer(sel))}">${S.ICON.game} Join</button>` : ''}
             ${sel.online && !inParty(sel.uuid) && (!so.party || leader) ? `<button class="btn btn-sm" data-social="party_invite" data-uuid="${esc(sel.uuid)}" data-sound="send">Invite to party</button>` : ''}
             <button class="btn btn-sm btn-ghost" data-remove-friend="${esc(sel.uuid)}">Remove</button>
           </div>
@@ -2287,6 +2324,7 @@ async function saveSettings() {
       memoryMb: Number(document.getElementById('memory').value),
       javaPath: document.getElementById('java').value,
       showSnapshots: document.getElementById('snapshots').checked,
+      discordRpc: document.getElementById('discord-rpc').checked,
       socialUrl: document.getElementById('social-url').value,
       gcPreset: document.getElementById('gc').value,
       afterLaunch: document.getElementById('after-launch').value,
@@ -2303,9 +2341,9 @@ async function saveSettings() {
   }
 }
 
-async function playStellar() {
+async function playStellar(options = {}) {
   if (needsSignIn()) {
-    state.pendingPlay = 'stellar';
+    state.pendingPlay = { stellar: true, options };
     openGate();
     return;
   }
@@ -2313,7 +2351,7 @@ async function playStellar() {
     Fx.launchShow('pending', 'Stellar Client');
     const inst = await api.stellar.instance();
     await reloadInstances();
-    play(inst.id);
+    play(inst.id, options);
   } catch (err) {
     Fx.launchDone('pending', false, cleanError(err));
     toast(cleanError(err), 'error');
@@ -2376,6 +2414,7 @@ function openDiagnosis(id) {
     ${d.fix ? '<p class="faint">The recommended fix makes a backup in the instance\'s stellar-backups folder before changing anything.</p>' : '<p class="faint">There\'s no automatic fix for this one.</p>'}
     <div class="modal-actions">
       ${d.crashReport ? '<button class="btn" data-action="open-crash-report">Open crash report</button>' : ''}
+      ${(state.logs[id] || []).length ? `<button class="btn" data-action="share-log" data-instance="${esc(id)}" title="Upload the game output to mclo.gs and copy a link to it">Get share link</button>` : ''}
       <button class="btn" data-action="close-modal">Close</button>
       ${d.fix ? `<button class="btn btn-primary" data-action="diag-fix" data-instance="${esc(id)}">${esc(d.fix.label)}</button>` : ''}
     </div>`);
@@ -2394,6 +2433,33 @@ async function applyDiagnosisFix(id) {
     await reloadInstances();
     if (state.view === 'instance' && state.instanceId === id) await loadMods(id);
     render();
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  }
+}
+
+/** "Get share link": asks first, because anyone with the link can read the uploaded log. */
+function confirmShareLog(id) {
+  if (!(state.logs[id] || []).length) return toast('There is no game output to share yet. Press Play first.');
+  openModal(`
+    <h2>Share this log?</h2>
+    <p class="muted">The game output is uploaded to mclo.gs and becomes <b>public</b>: anyone with the link can read it. Sign-in tokens and your Windows user name are hidden first.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn" data-action="close-modal">Cancel</button>
+      <button class="btn btn-primary" data-action="share-log-yes" data-instance="${esc(id)}">Upload and copy link</button>
+    </div>`);
+}
+
+async function shareLog(id) {
+  closeModal();
+  const lines = state.logs[id] || [];
+  if (!lines.length) return;
+  const redact = window.StellarBrowse?.redact;
+  if (!redact) return toast("Couldn't hide sign-in details, so nothing was uploaded", 'error');
+  toast('Uploading the log to mclo.gs…');
+  try {
+    const url = await api.diagnostics.shareLog(redact(lines.join('\n')));
+    toast(`Share link copied: ${url}`);
   } catch (err) {
     toast(cleanError(err), 'error');
   }
@@ -2423,7 +2489,7 @@ document.addEventListener('click', (e) => {
   if (state.accountMenu && (!e.target.closest('#account-chip') || e.target.closest('.account-menu'))) {
     queueMicrotask(() => setAccountMenu(false));
   }
-  const t = e.target.closest('#bell,[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend]');
+  const t = e.target.closest('#bell,[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -2481,10 +2547,15 @@ document.addEventListener('click', (e) => {
     render();
     document.getElementById('social-dm')?.focus();
   } else if (t.dataset.removeFriend) confirmRemoveFriend(t.dataset.removeFriend);
+  else if (t.dataset.joinFriend) joinFriend(t.dataset.joinFriend);
   else if (t.dataset.action === 'check-updates') checkUpdates();
   else if (t.dataset.action === 'update-all') applyUpdates(null);
   else if (t.dataset.action === 'diagnose') openDiagnosis(state.instanceId);
   else if (t.dataset.action === 'diag-fix') applyDiagnosisFix(t.dataset.instance);
+  else if (t.dataset.action === 'share-log') {
+    // From the Diagnostics window too: the question replaces it.
+    confirmShareLog(t.dataset.instance || state.instanceId);
+  } else if (t.dataset.action === 'share-log-yes') shareLog(t.dataset.instance);
   else if (t.dataset.action === 'open-crash-report') {
     const d = state.diagnoses[state.instanceId];
     if (d?.crashReport) api.diagnostics.openReport(state.instanceId, d.crashReport);
@@ -2514,6 +2585,8 @@ document.addEventListener('click', (e) => {
   } else if (t.dataset.action === 'news-practice') {
     const s = state.instances.find((i) => i.stellar);
     if (s) play(s.id, { practice: true });
+  } else if (t.dataset.action === 'news-link') {
+    if (/^https:\/\//.test(t.dataset.url || '')) window.open(t.dataset.url, '_blank', 'noopener');
   }
   else if (t.dataset.action === 'sign-in') signIn();
   else if (t.dataset.action === 'dev-offline') resumePendingPlay();
@@ -2781,6 +2854,11 @@ Fx.bootSplash(new Promise((resolve) => (bootDone = resolve)));
       btn.hidden = false;
     }
     render();
+  }).catch(() => {});
+  api.stellar.news().then((list) => {
+    if (!Array.isArray(list) || !list.length) return;
+    state.news = list;
+    if (state.view === 'home') render();
   }).catch(() => {});
   api.auth.badges().then((b) => {
     state.badges = b;

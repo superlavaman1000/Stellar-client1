@@ -162,8 +162,10 @@ async function launchInstance(id, events, options = {}) {
     if (instance.stellar && options.practice) args.unshift('-Dstellar.practice=true');
     // Your own JVM arguments go before the main class with the rest.
     if (config.jvmArgs) args.unshift(...config.jvmArgs.split(' ').filter(Boolean));
-    // Join a server straight away (not with the Practice button).
-    if (config.joinServer && !options.practice) args.push(...joinArgs(version, config.joinServer));
+    // Join a server straight away (not with the Practice button): a friend's server from the Join button,
+    // else the one from Settings.
+    const joinServer = options.practice ? '' : options.join || config.joinServer;
+    if (joinServer) args.push(...joinArgs(version, joinServer));
 
     events.onProgress({ stage: 'Starting Minecraft', done: 1, total: 1 });
     events.onLog(`[Stellar] Launching ${instance.name} (${version.id}) with ${javaPath}`);
@@ -172,7 +174,7 @@ async function launchInstance(id, events, options = {}) {
     const child = spawn(javaPath, args, { cwd: gameDir, windowsHide: true });
     running.set(id, child);
     instances.update(id, { lastPlayed: Date.now() });
-    events.onState('running');
+    events.onState('running', null, null, { mcVersion: instance.mcVersion, joined: joinServer || null });
 
     const pipe = (stream) => {
       let buffer = '';

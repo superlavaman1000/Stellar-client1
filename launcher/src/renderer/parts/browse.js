@@ -495,5 +495,6 @@
     logLevel: () => log.level,
     logQuery: () => log.query,
     lineInner,
+    redact,
   };
 })();

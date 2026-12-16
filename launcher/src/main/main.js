@@ -1,5 +1,5 @@
 // Electron entry point: creates the window and connects the UI to the launcher back end.
-const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, clipboard } = require('electron');
 const os = require('os');
 const path = require('path');
 const paths = require('./paths');
@@ -14,6 +14,7 @@ const diagnostics = require('./diagnostics');
 const social = require('./social');
 const wardrobe = require('./wardrobe');
 const updater = require('./updater');
+const discord = require('./discord');
 
 // Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
 app.setName('Stellar Launcher');
@@ -96,6 +97,7 @@ ipcMain.handle('settings:save', (_e, patch) => {
   const before = social.url();
   const saved = settings.save(patch);
   if (social.url() !== before) social.restart();
+  discord.refresh();
   return saved;
 });
 ipcMain.handle('settings:system', () => ({ totalMemMb: Math.floor(os.totalmem() / 1048576) }));
@@ -142,6 +144,32 @@ ipcMain.handle('links:get', async () => {
   const links = (await repoData('links.json')) || {};
   const discord = typeof links.discord === 'string' ? links.discord.trim() : '';
   return { discord: /^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,32}$/.test(discord) ? discord : '' };
+});
+
+// The Home page's "What's new" cards (data/news.json). null: the launcher keeps its built-in list.
+const NEWS_ACTIONS = new Set(['news-store', 'news-shaders', 'news-practice']);
+const NEWS_ICONS = new Set(['browse', 'swords', 'settings', 'shop', 'wardrobe', 'friends', 'download', 'sparkle']);
+ipcMain.handle('news:get', async () => {
+  const data = await repoData('news.json');
+  const list = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : null;
+  if (!list) return null;
+  const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const items = [];
+  for (const n of list.slice(0, 8)) {
+    if (!n || typeof n !== 'object') continue;
+    const item = { tag: text(n.tag, 24), title: text(n.title, 80), text: text(n.text, 240) };
+    if (!item.title) continue;
+    // Pictures: one bundled with the launcher (a plain relative path) or any https image.
+    const art = text(n.art, 300);
+    if (/^(?!.*\.\.)[\w-]+(\/[\w-]+)*\.(png|jpe?g|webp|gif)$/i.test(art) || /^https:\/\/[^\s"'<>]+$/.test(art)) item.art = art;
+    if (NEWS_ICONS.has(n.icon)) item.icon = n.icon;
+    // Clicking: a launcher page, or a web page opened in the browser.
+    if (NEWS_ACTIONS.has(n.action)) item.action = n.action;
+    else if (/^https:\/\/[^\s"'<>]+$/.test(text(n.url, 300))) item.url = text(n.url, 300);
+    if (item.action || item.url) item.cta = text(n.cta, 32);
+    items.push(item);
+  }
+  return items.length ? items : null;
 });
 
 ipcMain.handle('skin:default', () => {
@@ -221,27 +249,63 @@ ipcMain.handle('diagnostics:openReport', (_e, id, file) => {
   if (target.startsWith(root + require('path').sep)) return shell.openPath(target);
   return 'Not an instance file';
 });
+// "Get share link": uploads game output (already redacted by the window) to mclo.gs, copies the link and returns it.
+ipcMain.handle('diagnostics:shareLog', async (_e, text) => {
+  const content = String(text || '');
+  if (!content.trim()) throw new Error('There is no game output to share yet');
+  if (content.length > 10 * 1024 * 1024) throw new Error('The log is too big to upload');
+  let res;
+  try {
+    res = await fetch('https://api.mclo.gs/1/log', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ content }).toString(),
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch {
+    throw new Error("Couldn't reach mclo.gs. Check your internet connection and try again.");
+  }
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.success || !/^https:\/\/mclo\.gs\/\w+$/.test(json.url || '')) {
+    throw new Error(`mclo.gs couldn't take the log${json?.error ? `: ${json.error}` : ` (${res.status})`}`);
+  }
+  clipboard.writeText(json.url);
+  return json.url;
+});
 ipcMain.handle('modpack:install', (_e, projectId) =>
   modrinth.installModpack(projectId, (p) => send('modpack:progress', { projectId, ...p }))
 );
 
 ipcMain.handle('game:launch', async (_e, id, options) => {
+  // Join: a friend's server from the Friends list, launched straight into it.
+  const join = typeof options?.join === 'string' ? options.join.trim() : '';
+  if (join && !settings.isServerAddress(join)) throw new Error("That server address can't be joined from the launcher");
   await launchInstance(id, {
     onProgress: (p) => send('game:progress', { id, ...p }),
-    onLog: (line) => send('game:log', { id, line }),
-    onState: (state, message, diagnosis) => {
-      send('game:state', { id, state, message, diagnosis });
-      if (state === 'running') hideForGame();
-      else if ((state === 'stopped' || state === 'error' || state === 'repaired') && activeIds().running.length === 0) showFromGame();
+    onLog: (line) => {
+      send('game:log', { id, line });
+      discord.gameLog(id, line);
     },
-  }, { practice: Boolean(options && options.practice), repair: Boolean(options && options.repair) });
+    onState: (state, message, diagnosis, session) => {
+      send('game:state', { id, state, message, diagnosis });
+      if (state === 'running') {
+        hideForGame();
+        discord.gameStarted(id, session || {});
+      } else if (state === 'stopped' || state === 'error') discord.gameStopped(id);
+      if ((state === 'stopped' || state === 'error' || state === 'repaired') && activeIds().running.length === 0) showFromGame();
+    },
+  }, { practice: Boolean(options && options.practice), repair: Boolean(options && options.repair), join });
 });
 ipcMain.handle('game:kill', (_e, id) => killInstance(id));
 ipcMain.handle('game:active', () => activeIds());
 
 app.whenReady().then(() => {
   createWindow();
-  social.start((snap) => send('social:update', snap), (note) => send('social:notify', note));
+  social.start((snap) => {
+    send('social:update', snap);
+    discord.socialChanged(snap);
+  }, (note) => send('social:notify', note));
+  discord.start();
   updater.start((status) => send('updater:status', status), {
     isBusy: () => {
       const a = activeIds();
@@ -252,6 +316,8 @@ app.whenReady().then(() => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
+
+app.on('before-quit', () => discord.stop());
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

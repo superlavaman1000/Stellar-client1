@@ -22,9 +22,16 @@ const DEFAULTS = {
   jvmArgs: '',
   joinServer: '',
   afterLaunch: 'keep',
+  /** Show "In the Stellar Launcher" / "Playing Minecraft" on your Discord profile. */
+  discordRpc: true,
 };
 
 let cache = null;
+
+/** A server address Minecraft can join: host name or IP, with an optional port. */
+function isServerAddress(value) {
+  return /^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(String(value));
+}
 
 const file = () => path.join(paths.root(), 'settings.json');
 
@@ -51,6 +58,7 @@ function save(patch) {
   if ('memoryMb' in patch) next.memoryMb = Math.max(1024, Math.min(65536, Math.round(Number(patch.memoryMb) || 4096)));
   if ('javaPath' in patch) next.javaPath = String(patch.javaPath).trim();
   if ('showSnapshots' in patch) next.showSnapshots = Boolean(patch.showSnapshots);
+  if ('discordRpc' in patch) next.discordRpc = Boolean(patch.discordRpc);
   if ('gcPreset' in patch) next.gcPreset = ['optimized', 'lowlatency', 'default'].includes(patch.gcPreset) ? patch.gcPreset : 'optimized';
   if ('afterLaunch' in patch) next.afterLaunch = ['keep', 'minimize', 'tray'].includes(patch.afterLaunch) ? patch.afterLaunch : 'keep';
   if ('jvmArgs' in patch) {
@@ -62,7 +70,7 @@ function save(patch) {
   }
   if ('joinServer' in patch) {
     const value = String(patch.joinServer).trim();
-    if (value && !/^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(value)) throw new Error('Server address should look like play.example.net or 1.2.3.4:25565');
+    if (value && !isServerAddress(value)) throw new Error('Server address should look like play.example.net or 1.2.3.4:25565');
     next.joinServer = value;
   }
   if ('socialUrl' in patch) {
@@ -77,4 +85,4 @@ function save(patch) {
   return { ...next };
 }
 
-module.exports = { get, save };
+module.exports = { get, save, isServerAddress };

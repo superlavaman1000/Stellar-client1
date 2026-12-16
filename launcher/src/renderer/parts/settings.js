@@ -200,7 +200,7 @@
 
   // ---------- Settings page ----------
 
-  const FIELD_IDS = ['username', 'memory', 'gc', 'after-launch', 'jvm-args', 'join-server', 'java', 'social-url', 'snapshots'];
+  const FIELD_IDS = ['username', 'memory', 'gc', 'after-launch', 'jvm-args', 'join-server', 'java', 'social-url', 'snapshots', 'discord-rpc'];
   const S = { draft: new Map(), baseline: new Map(), query: '', focus: null, observer: null, lastView: null, tickAt: 0, spyRaf: 0 };
   const valOf = (el) => (el.type === 'checkbox' ? el.checked : el.value);
   const isPage = () => !!document.getElementById('settings-search');
