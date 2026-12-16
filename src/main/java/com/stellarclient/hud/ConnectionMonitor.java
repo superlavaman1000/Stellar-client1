@@ -47,6 +47,12 @@ public final class ConnectionMonitor {
 			reset();
 			return;
 		}
+		if (mc.isPaused()) {
+			// A paused singleplayer server sends nothing: that silence isn't lag.
+			onPacket();
+			inSpike = false;
+			return;
+		}
 		if (++ticks % 20 == 0) mc.getConnection().send(new ServerboundPingRequestPacket(Util.getMillis()));
 		long silence = silenceMs();
 		if (silence > SPIKE_MS && !inSpike) {
