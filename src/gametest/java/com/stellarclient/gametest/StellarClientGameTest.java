@@ -215,6 +215,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new StellarMenuScreen(null).openGroup("info"));
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-47-menu-group");
+			modMenu(ctx);
 
 			world.getServer().runCommand("gamemode survival @a");
 			world.getServer().runCommand("give @a totem_of_undying 2");
@@ -1338,6 +1339,161 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.getInput().resizeWindow(854, 480);
 			animate(ctx, 200);
 		}
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
+	}
+
+	/**
+	 * The Feather-style mod menu and settings pages: grid, hover, list, search, a filter pill, favourites,
+	 * a settings page with every control type, the colour picker and dropdown, the reset dialog, a HUD mod's
+	 * preview pane, a search deep link, then smaller windows. Screenshots: stellar-92-menu-*.
+	 */
+	private static void modMenu(ClientGameTestContext ctx) {
+		String p = "stellar-92-menu-";
+		java.util.function.Consumer<java.util.function.Consumer<StellarMenuScreen>> menu =
+			action -> ctx.runOnClient(mc -> action.accept((StellarMenuScreen) mc.gui.screen()));
+		boolean resize = !"vulkan".equals(System.getProperty("stellar.graphicsBackend"));
+		if (resize) {
+			// Feather's reference size: 1080p at GUI scale 2.
+			ctx.runOnClient(mc -> {
+				mc.options.guiScale().set(2);
+				mc.resizeGui();
+			});
+			ctx.getInput().resizeWindow(1920, 1080);
+		}
+		ctx.runOnClient(mc -> {
+			Modules.CROSSHAIR.favorite = true;
+			Modules.ZOOM.favorite = true;
+			Modules.byId("keystrokes").favorite = true;
+		});
+		ctx.setScreen(() -> new StellarMenuScreen(null));
+		animate(ctx, 800);
+		ctx.takeScreenshot(p + "grid");
+
+		// Hover: rest the mouse on the second card.
+		double[] at = ctx.computeOnClient(mc -> {
+			StellarMenuScreen s = (StellarMenuScreen) mc.gui.screen();
+			com.stellarclient.ui.core.Node card = s.grid().itemFor(Modules.byId("keystrokes"));
+			if (card == null) card = s.grid().firstItem();
+			float[] c = s.centreOf(card);
+			int scale = mc.getWindow().getGuiScale();
+			return new double[] {c[0] * scale, c[1] * scale};
+		});
+		ctx.getInput().setCursorPos(at[0], at[1]);
+		animate(ctx, 700);
+		ctx.takeScreenshot(p + "hover");
+		ctx.getInput().setCursorPos(2, 2);
+
+		menu.accept(s -> s.grid().view(com.stellarclient.gui.menu.ModGridPage.View.LIST));
+		animate(ctx, 500);
+		ctx.takeScreenshot(p + "list");
+		menu.accept(s -> s.grid().view(com.stellarclient.gui.menu.ModGridPage.View.GRID));
+
+		// Typing anywhere goes to the search, ranked by name, initials, aliases and setting names.
+		ctx.getInput().typeChars("key");
+		animate(ctx, 500);
+		String found = ctx.computeOnClient(mc -> {
+			StellarMenuScreen s = (StellarMenuScreen) mc.gui.screen();
+			com.stellarclient.ui.core.Node first = s.grid().firstItem();
+			return s.grid().search.value() + "|" + (first instanceof com.stellarclient.gui.menu.MenuCard c && c.module() != null ? c.module().name() : "?");
+		});
+		if (!found.startsWith("key|Key")) throw new AssertionError("Menu search for key: " + found);
+		ctx.takeScreenshot(p + "search-key");
+		menu.accept(s -> s.search(""));
+
+		menu.accept(s -> s.grid().filter("pvp"));
+		animate(ctx, 500);
+		ctx.takeScreenshot(p + "filter-pvp");
+		menu.accept(s -> s.grid().favoritesOnly(true));
+		animate(ctx, 500);
+		ctx.takeScreenshot(p + "favourites");
+		menu.accept(s -> s.grid().filter("all"));
+
+		// A settings page with every control: toggle, slider, colour swatch, dropdown, segmented, keybind.
+		ctx.setScreen(() -> new StellarMenuScreen(Modules.CROSSHAIR));
+		animate(ctx, 600);
+		String controls = ctx.computeOnClient(mc -> {
+			com.stellarclient.gui.menu.ModSettingsPage page = ((StellarMenuScreen) mc.gui.screen()).settingsPage();
+			StringBuilder missing = new StringBuilder();
+			for (Class<? extends com.stellarclient.ui.core.Node> type : List.of(com.stellarclient.ui.widgets.Toggle.class,
+				com.stellarclient.ui.widgets.Slider.class, com.stellarclient.ui.widgets.ColorSwatch.class, com.stellarclient.ui.widgets.Dropdown.class,
+				com.stellarclient.ui.widgets.Segmented.class, com.stellarclient.ui.widgets.KeybindField.class)) {
+				if (page.firstControl(type) == null) missing.append(type.getSimpleName()).append(' ');
+			}
+			return missing.toString();
+		});
+		if (!controls.isEmpty()) throw new AssertionError("Crosshair settings page lacks: " + controls);
+		ctx.takeScreenshot(p + "settings");
+		menu.accept(s -> s.settingsPage().reveal(s.settingsPage().firstControl(com.stellarclient.ui.widgets.ColorSwatch.class).parent()));
+		animate(ctx, 100);
+		menu.accept(s -> s.settingsPage().firstControl(com.stellarclient.ui.widgets.ColorSwatch.class).activate());
+		animate(ctx, 500);
+		ctx.takeScreenshot(p + "colorpicker");
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		animate(ctx, 300);
+		menu.accept(s -> s.settingsPage().firstControl(com.stellarclient.ui.widgets.Dropdown.class).activate());
+		animate(ctx, 400);
+		ctx.takeScreenshot(p + "dropdown");
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		animate(ctx, 300);
+		menu.accept(s -> s.settingsPage().askReset());
+		animate(ctx, 400);
+		ctx.takeScreenshot(p + "reset-confirm");
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		animate(ctx, 300);
+		// Esc goes back to the grid, not out of the menu.
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		boolean backToGrid = ctx.computeOnClient(mc -> mc.gui.screen() instanceof StellarMenuScreen s && s.settingsPage() == null);
+		if (!backToGrid) throw new AssertionError("Esc on a settings page should go back to the grid");
+
+		// A HUD mod: the live preview pane next to its settings.
+		ctx.setScreen(() -> new StellarMenuScreen(Modules.byId("keystrokes")));
+		animate(ctx, 600);
+		ctx.takeScreenshot(p + "preview");
+		// A search that matched a setting opens the page on that row, flashing it.
+		menu.accept(s -> s.openSettings(Modules.byId("coordinates"), "Background opacity"));
+		animate(ctx, 600);
+		ctx.takeScreenshot(p + "deeplink");
+
+		if (resize) {
+			ctx.setScreen(() -> new StellarMenuScreen(null));
+			ctx.runOnClient(mc -> {
+				mc.options.guiScale().set(3);
+				mc.resizeGui();
+			});
+			animate(ctx, 600);
+			ctx.getInput().setCursorPos(1, 1);
+			animate(ctx, 100);
+			ctx.takeScreenshot(p + "1080p-scale3");
+			ctx.runOnClient(mc -> {
+				mc.options.guiScale().set(2);
+				mc.resizeGui();
+			});
+			ctx.getInput().resizeWindow(1280, 720);
+			animate(ctx, 600);
+			ctx.getInput().setCursorPos(1, 1);
+			animate(ctx, 100);
+			ctx.takeScreenshot(p + "720p");
+			ctx.runOnClient(mc -> {
+				mc.options.guiScale().set(0);
+				mc.resizeGui();
+			});
+			ctx.getInput().resizeWindow(854, 480);
+			animate(ctx, 600);
+			ctx.getInput().setCursorPos(1, 1);
+			animate(ctx, 100);
+			ctx.takeScreenshot(p + "small");
+			ctx.setScreen(() -> new StellarMenuScreen(Modules.CROSSHAIR));
+			animate(ctx, 600);
+			ctx.getInput().setCursorPos(1, 1);
+			animate(ctx, 100);
+			ctx.takeScreenshot(p + "small-settings");
+		}
+		ctx.runOnClient(mc -> {
+			Modules.CROSSHAIR.favorite = false;
+			Modules.ZOOM.favorite = false;
+			Modules.byId("keystrokes").favorite = false;
+		});
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);
 	}
