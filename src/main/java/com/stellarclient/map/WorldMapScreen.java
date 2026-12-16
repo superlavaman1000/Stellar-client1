@@ -3,21 +3,39 @@ package com.stellarclient.map;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.Profiles;
 import com.stellarclient.data.ServerRules;
-import com.stellarclient.gui.Ui;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.social.Notifications;
 import com.stellarclient.social.SocialClient;
+import com.stellarclient.ui.Icons;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.core.Ctx;
+import com.stellarclient.ui.core.Node;
+import com.stellarclient.ui.core.Overlay;
+import com.stellarclient.ui.core.ScrollPanel;
+import com.stellarclient.ui.core.UiScreen;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
+import com.stellarclient.ui.widgets.Button;
+import com.stellarclient.ui.widgets.FilterTabs;
+import com.stellarclient.ui.widgets.IconButton;
+import com.stellarclient.ui.widgets.Modal;
+import com.stellarclient.ui.widgets.Panel;
+import com.stellarclient.ui.widgets.SettingRow;
+import com.stellarclient.ui.widgets.TextField;
+import com.stellarclient.ui.widgets.Toggle;
 import com.stellarclient.waypoints.WaypointEditorScreen;
 import com.stellarclient.waypoints.WaypointIcon;
 import com.stellarclient.waypoints.Waypoints;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -33,49 +51,76 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * Drag to pan, scroll to zoom, right-click to add a waypoint, click one to edit, share or delete it.
  * Tabs switch dimension; the side panel lists every waypoint; F follows you, G shows a grid, S slime chunks.
  */
-public class WorldMapScreen extends Screen {
+public class WorldMapScreen extends UiScreen {
 	private static final double MIN_SCALE = 1 / 16.0, MAX_SCALE = 16;
 	private static final String OVERWORLD = "minecraft:overworld", NETHER = "minecraft:the_nether", END = "minecraft:the_end";
-	private static final int PANEL_W = 150;
+	private static final float PANEL_W = 150;
+	private static final float BAR = 22;
+	private static final float M = 6;
 
-	private record Hit(int x, int y, int w, int h, Runnable action) {
-	}
-
-	private final List<Hit> hits = new ArrayList<>();
 	private double centerX, centerZ;
 	/** Screen pixels per block. */
 	private double scale = 1;
-	private boolean dragging, dragged;
+	private boolean dragging;
 	private double dragStartX, dragStartY, dragCenterX, dragCenterZ;
 	/** The dimension shown (you can look at the Nether from the Overworld). */
 	private String dimension;
 	private boolean follow, grid, panel = true;
-	private int panelScroll;
 
 	private Waypoints.Waypoint selected;
-	private int popupX, popupY;
+	private WaypointPopup popup;
 
-	/** Slime chunks overlay (Overworld only), and the box for typing a server's seed. */
+	/** Slime chunks overlay (Overworld only). */
 	private static boolean slime;
-	private boolean seedPrompt;
-	private EditBox seedBox;
+
+	// Chrome.
+	private final TitleChip titleChip = root.tree.add(new TitleChip());
+	private FilterTabs dimTabs;
+	private List<String> dimIds = List.of();
+	private final Map<String, String> dimByName = new LinkedHashMap<>();
+	private final Panel toolbar = root.tree.add(new Panel(Panel.Style.PANEL));
+	private final IconButton followButton = root.tree.add(new IconButton("target", () -> follow = !follow).style(IconButton.Style.GHOST)
+		.selected(() -> follow).tooltip("Follow you (F)"));
+	private final IconButton gridButton = root.tree.add(new IconButton(Icons.GRID, () -> grid = !grid).style(IconButton.Style.GHOST)
+		.selected(() -> grid).tooltip("Chunk grid (G)"));
+	private final IconButton slimeButton = root.tree.add(new IconButton("drop", this::toggleSlime).style(IconButton.Style.GHOST)
+		.selected(() -> slime).tooltip("Slime chunks (S)"));
+	private final Button seedButton = root.tree.add(Button.ghost("Seed", this::openSeedPrompt));
+	private final IconButton listButton = root.tree.add(new IconButton("map-pin", () -> panel = !panel).style(IconButton.Style.GHOST)
+		.selected(() -> panel).tooltip("Waypoint list"));
+	private final IconButton close = root.tree.add(new IconButton(Icons.CLOSE, this::onClose).style(IconButton.Style.CLOSE).tooltip("Close (Esc)"));
+
+	private final Panel side = root.tree.add(new Panel(Panel.Style.GLASS));
+	private final SideHeader sideHeader = root.tree.add(new SideHeader());
+	private final Button addHere = root.tree.add(Button.primary("Here", this::addHere).icon("map-pin-area"));
+	private final ScrollPanel sideList = root.tree.add(new ScrollPanel());
+	private final List<WaypointRow> rows = new ArrayList<>();
+	private List<Waypoints.Waypoint> rowOrder = List.of();
+
+	private final InfoBar info = root.tree.add(new InfoBar());
+	private final HelpChip help = root.tree.add(new HelpChip());
 
 	public WorldMapScreen() {
 		super(Component.literal("World Map"));
+		worldDim = 0;
+		seedButton.tooltip("This server's world seed");
+		addHere.tooltip("Add a waypoint where you stand");
+		sideList.bottomPad = 2;
 	}
 
 	@Override
-	protected void init() {
+	protected void onOpened() {
 		if (minecraft.player != null && dimension == null) {
 			dimension = Waypoints.dimension(minecraft);
 			centerX = minecraft.player.getX();
 			centerZ = minecraft.player.getZ();
 		}
-		if (seedPrompt) openSeedPrompt(); // rebuild the seed box after a resize
+		syncDimensions();
+		syncRows();
 	}
 
 	private boolean here() {
-		return minecraft.level != null && Waypoints.dimension(minecraft).equals(dimension);
+		return minecraft.level != null && dimension != null && Waypoints.dimension(minecraft).equals(dimension);
 	}
 
 	private double worldX(double sx) {
@@ -94,12 +139,122 @@ public class WorldMapScreen extends Screen {
 		return (int) Math.floor(height / 2.0 + (wz - centerZ) * scale);
 	}
 
+	// ---------- layout ----------
+
+	@Override
+	protected void layout(int w, int h) {
+		titleChip.bounds(M, M, titleChip.prefWidth(), BAR);
+		if (dimTabs != null) dimTabs.bounds(titleChip.right() + 6, M + (BAR - Tokens.H_CONTROL) / 2f, dimTabs.prefWidth(), Tokens.H_CONTROL);
+		layoutToolbar();
+
+		float top = M + BAR + 6;
+		side.bounds(w - M - PANEL_W, top, PANEL_W, h - top - M - BAR - 6);
+		float aw = addHere.prefWidth();
+		addHere.bounds(side.right() - 8 - aw, side.y + 7, aw, Tokens.H_SMALL);
+		sideHeader.bounds(side.x + 10, side.y + 7, addHere.x - side.x - 16, Tokens.H_SMALL);
+		sideList.bounds(side.x + 4, side.y + 28, side.w - 8, side.h - 32);
+		sideList.edgeFade = Tokens.PANEL;
+		layoutRows();
+		info.bounds(M, h - M - BAR, w - M * 2, BAR);
+		help.bounds(M, h - M - BAR, w - M * 2, BAR);
+	}
+
+	/** The icon buttons in the top-right strip (the Seed button only shows while it applies). */
+	private void layoutToolbar() {
+		boolean overworld = OVERWORLD.equals(dimension);
+		followButton.visible = here();
+		slimeButton.visible = overworld;
+		seedButton.visible = overworld && slime && minecraft != null && !SlimeChunks.automatic(minecraft) && SlimeChunks.seed(minecraft) != null;
+		List<Node> items = new ArrayList<>();
+		if (seedButton.visible) items.add(seedButton);
+		if (followButton.visible) items.add(followButton);
+		items.add(gridButton);
+		if (slimeButton.visible) items.add(slimeButton);
+		items.add(listButton);
+		float s = Tokens.H_CONTROL;
+		float right = width - M;
+		close.bounds(right - BAR, M, BAR, BAR);
+		float x = close.x - 6;
+		float stripW = 4;
+		for (Node n : items) stripW += (n == seedButton ? seedButton.prefWidth() : s) + 2;
+		stripW += 2;
+		toolbar.bounds(x - stripW, M, stripW, BAR);
+		float bx = toolbar.x + 3;
+		for (Node n : items) {
+			float nw = n == seedButton ? seedButton.prefWidth() : s;
+			n.bounds(bx, M + 2, nw, s);
+			bx += nw + 2;
+		}
+	}
+
+	// ---------- per-tick sync of the parts that follow the world ----------
+
+	@Override
+	public void tick() {
+		syncDimensions();
+		syncRows();
+		if (minecraft != null) layoutToolbar();
+	}
+
+	/** Tabs for the dimensions you've explored (and the one you're in). */
+	private void syncDimensions() {
+		if (minecraft == null) return;
+		String current = minecraft.level == null ? OVERWORLD : Waypoints.dimension(minecraft);
+		List<String> ids = new ArrayList<>();
+		for (String dim : new String[] {OVERWORLD, NETHER, END}) {
+			if (dim.equals(current) || MapStore.explored(minecraft, dim)) ids.add(dim);
+		}
+		if (!ids.contains(current)) ids.add(current);
+		if (ids.equals(dimIds)) return;
+		dimIds = ids;
+		if (dimTabs != null) root.tree.remove(dimTabs);
+		dimByName.clear();
+		List<String> names = new ArrayList<>();
+		for (String id : ids) {
+			dimByName.put(dimensionName(id), id);
+			names.add(dimensionName(id));
+		}
+		dimTabs = root.tree.add(new FilterTabs(names, () -> dimension == null ? "" : dimensionName(dimension), n -> showDimension(dimByName.get(n))));
+		dimTabs.icon("Overworld", "globe-hemisphere-west");
+		dimTabs.icon("Nether", "fire");
+		dimTabs.icon("End", "moon-stars");
+		dimTabs.bounds(titleChip.right() + 6, M + (BAR - Tokens.H_CONTROL) / 2f, dimTabs.prefWidth(), Tokens.H_CONTROL);
+	}
+
+	/** The waypoint list, nearest first; rebuilt when the set or the order changes. */
+	private void syncRows() {
+		if (minecraft == null || dimension == null) return;
+		List<Waypoints.Waypoint> list = new ArrayList<>(Waypoints.inDimension(minecraft, dimension));
+		if (here()) list.sort(Comparator.comparingDouble(w -> Waypoints.distance(minecraft, w)));
+		if (list.equals(rowOrder)) return;
+		boolean first = rowOrder.isEmpty() && rows.isEmpty();
+		rowOrder = list;
+		for (WaypointRow r : rows) sideList.remove(r);
+		rows.clear();
+		for (int i = 0; i < list.size(); i++) {
+			WaypointRow r = sideList.add(new WaypointRow(list.get(i)));
+			if (first) r.enter(Math.min(i * Tokens.STAGGER_MS, Tokens.STAGGER_MAX_MS));
+			rows.add(r);
+		}
+		layoutRows();
+	}
+
+	private void layoutRows() {
+		float y = sideList.y;
+		for (WaypointRow r : rows) {
+			r.bounds(sideList.x + 2, y, sideList.w - 8, 22);
+			y += 23;
+		}
+		sideList.fitContent();
+	}
+
 	// ---------- drawing ----------
 
-	/** The map itself goes in the background layer, so the name box and buttons draw on top of it. */
+	/** The map itself is the background: no blur, the map covers the whole screen. */
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
-		g.fill(0, 0, width, height, 0xFF07070C);
+		clock.tick();
+		Paint.rect(g, 0, 0, width, height, 0xFF07070C);
 		MapStore store = dimension == null ? null : MapStore.viewing(minecraft, dimension);
 		if (store == null || minecraft.player == null) return;
 		if (follow && here()) {
@@ -137,8 +292,8 @@ public class WorldMapScreen extends Screen {
 			for (int cz = minCz; cz <= maxCz; cz++) {
 				if (!SlimeChunks.isSlime(seed, cx, cz)) continue;
 				int x0 = screenX(cx * 16.0), x1 = screenX(cx * 16.0 + 16), y0 = screenY(cz * 16.0), y1 = screenY(cz * 16.0 + 16);
-				g.fill(x0, y0, x1, y1, 0x5539D353);
-				if (edges) g.outline(x0, y0, x1 - x0, y1 - y0, 0xB04ADE80);
+				Paint.rect(g, x0, y0, x1 - x0, y1 - y0, Theme.withAlpha(Tokens.SUCCESS, 0x55));
+				if (edges) Paint.outline(g, x0, y0, x1 - x0, y1 - y0, 0, 1, Theme.withAlpha(Tokens.SUCCESS, 0xB0));
 			}
 		}
 	}
@@ -148,52 +303,55 @@ public class WorldMapScreen extends Screen {
 		int step = scale >= 1 ? 16 : MapStore.REGION;
 		int color = scale >= 1 ? 0x22FFFFFF : 0x40FFFFFF;
 		for (int x = Math.floorDiv((int) worldX(0), step) * step; x <= worldX(width); x += step) {
-			int sx = screenX(x);
-			g.fill(sx, 0, sx + 1, height, color);
+			g.fill(screenX(x), 0, screenX(x) + 1, height, color);
 		}
 		for (int z = Math.floorDiv((int) worldZ(0), step) * step; z <= worldZ(height); z += step) {
-			int sy = screenY(z);
-			g.fill(0, sy, width, sy + 1, color);
+			g.fill(0, screenY(z), width, screenY(z) + 1, color);
 		}
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
-		hits.clear();
+		side.visible = sideHeader.visible = sideList.visible = panel;
+		addHere.visible = panel && here();
 		if (minecraft.player == null || dimension == null) {
-			g.centeredText(font, "Join a world to see its map.", width / 2, height / 2, Theme.TEXT_DIM);
+			Text.drawCentered(g, TextRole.BODY, "Join a world to see its map.", width / 2f, height / 2f, Tokens.TEXT_LABEL);
 			super.extractRenderState(g, mx, my, partialTick);
 			return;
 		}
-		boolean busy = seedPrompt || selected != null;
+		boolean busy = root.hasOverlay();
+		boolean overChrome = overChrome(mx, my);
+		String hoverText = null;
 
 		// Other players (where the server allows it), then waypoints, then you.
 		if (here() && ServerRules.allows("minimap_radar")) {
 			for (Player p : minecraft.level.players()) {
 				if (p == minecraft.player || !(p instanceof AbstractClientPlayer cp)) continue;
 				int px = screenX(p.getX()), py = screenY(p.getZ());
-				g.fill(px - 6, py - 6, px + 6, py + 6, 0xE0000000);
+				Paint.rect(g, px - 6, py - 6, 12, 12, 2, 0xE0000000);
 				PlayerFaceExtractor.extractRenderState(g, cp.getSkin(), px - 5, py - 5, 10);
-				if (!busy && Ui.inside(mx, my, px - 6, py - 6, 12, 12)) tooltip(g, p.getName().getString(), mx, my);
+				if (Math.abs(mx - px) <= 6 && Math.abs(my - py) <= 6) hoverText = p.getName().getString();
 			}
 		}
-		Waypoints.Waypoint hovered = null;
 		for (Waypoints.Waypoint w : Waypoints.inDimension(minecraft, dimension)) {
 			if (w.hidden) continue;
 			int wx = screenX(w.x + 0.5), wy = screenY(w.z + 0.5);
+			if (scale >= 0.25) {
+				float nw = Text.width(TextRole.CAPTION, w.name);
+				float lx = wx - nw / 2f - 4, ly = wy - 19;
+				Paint.rect(g, lx, ly, nw + 8, 11, 2, 0xB00B0D10);
+				Paint.rect(g, lx + 2, ly + 10, nw + 4, 1, Theme.withAlpha(w.color, 0xD0));
+				Text.drawCentered(g, TextRole.CAPTION, w.name, wx, ly + 5.5f, Tokens.TEXT);
+			}
+			if (w == selected) Paint.ring(g, wx + 0.5f, wy + 0.5f, 8, 1.2f, Tokens.TEXT);
 			g.pose().pushMatrix();
 			g.pose().translate(wx, wy);
 			WaypointIcon.draw(g, font, w, 4, 0xFF);
 			g.pose().popMatrix();
-			if (scale >= 0.25) {
-				int nw = font.width(w.name);
-				Theme.rounded(g, wx - nw / 2 - 3, wy - 18, nw + 7, 11, 2, 0xA0000000);
-				g.fill(wx - nw / 2 - 3, wy - 8, wx + nw / 2 + 4, wy - 7, Theme.withAlpha(w.color, 0xC0));
-				g.text(font, w.name, wx - nw / 2, wy - 16, 0xFFFFFFFF, false);
+			if (Math.abs(mx - wx - 0.5f) <= 5.5f && Math.abs(my - wy - 0.5f) <= 5.5f) {
+				String dist = here() ? "  ·  " + Math.round(Waypoints.distance(minecraft, w)) + " m" : "";
+				hoverText = w.name + "  " + w.x + ", " + w.y + ", " + w.z + dist;
 			}
-			if (Ui.inside(mx, my, wx - 5, wy - 5, 11, 11)) hovered = w;
-			final Waypoints.Waypoint target = w;
-			hits.add(new Hit(wx - 5, wy - 5, 11, 11, () -> select(target, wx, wy)));
 		}
 		if (here()) {
 			int ppx = screenX(minecraft.player.getX()), ppy = screenY(minecraft.player.getZ());
@@ -205,100 +363,14 @@ public class WorldMapScreen extends Screen {
 			g.pose().popMatrix();
 		}
 
-		drawTopBar(g, mx, my);
-		drawBottomBar(g, mx, my);
-		if (panel) drawPanel(g, mx, my);
-
-		if (hovered != null && !busy) {
-			String dist = here() ? "  " + Math.round(Waypoints.distance(minecraft, hovered)) + " m" : "";
-			tooltip(g, hovered.name + "  " + hovered.x + ", " + hovered.y + ", " + hovered.z + dist, mx, my);
-		}
-		if (selected != null) drawPopup(g, mx, my);
-		if (seedPrompt) drawSeedPrompt(g, mx, my);
-		super.extractRenderState(g, mx, my, partialTick); // the name box, on top
-	}
-
-	private void drawTopBar(GuiGraphicsExtractor g, int mx, int my) {
-		int x = 6;
-		Theme.rounded(g, x, 6, font.width("World Map") + 14, 18, 2, 0xD00E0E18);
-		g.text(font, "World Map", x + 7, 11, Theme.TEXT, false);
-		x += font.width("World Map") + 20;
-		String current = minecraft.level == null ? OVERWORLD : Waypoints.dimension(minecraft);
-		for (String dim : new String[] {OVERWORLD, NETHER, END}) {
-			if (!dim.equals(current) && !MapStore.explored(minecraft, dim)) continue;
-			String label = dimensionName(dim);
-			x = chip(g, mx, my, x, 6, label, dim.equals(dimension), () -> showDimension(dim));
-		}
-		if (!current.equals(OVERWORLD) && !current.equals(NETHER) && !current.equals(END)) {
-			x = chip(g, mx, my, x, 6, dimensionName(current), current.equals(dimension), () -> showDimension(current));
-		}
-
-		// Right side: toggles.
-		int rx = width - 6;
-		rx = chipRight(g, mx, my, rx, "Waypoints", panel, () -> panel = !panel);
-		rx = chipRight(g, mx, my, rx, "Grid (G)", grid, () -> grid = !grid);
-		if (OVERWORLD.equals(dimension)) {
-			if (slime && !SlimeChunks.automatic(minecraft) && SlimeChunks.seed(minecraft) != null) rx = chipRight(g, mx, my, rx, "Seed", false, this::openSeedPrompt);
-			rx = chipRight(g, mx, my, rx, "Slime (S)", slime, this::toggleSlime);
-		}
-		if (here()) chipRight(g, mx, my, rx, "Follow (F)", follow, () -> follow = !follow);
-	}
-
-	private int chip(GuiGraphicsExtractor g, int mx, int my, int x, int y, String label, boolean on, Runnable action) {
-		int w = font.width(label) + 14;
-		boolean hover = Ui.inside(mx, my, x, y, w, 18);
-		Theme.rounded(g, x, y, w, 18, 2, on ? 0xE07C5CE0 : hover ? 0xE0262636 : 0xD00E0E18);
-		g.text(font, label, x + 7, y + 5, on || hover ? Theme.TEXT : Theme.TEXT_DIM, false);
-		hits.add(new Hit(x, y, w, 18, action));
-		return x + w + 4;
-	}
-
-	private int chipRight(GuiGraphicsExtractor g, int mx, int my, int right, String label, boolean on, Runnable action) {
-		int w = font.width(label) + 14;
-		chip(g, mx, my, right - w, 6, label, on, action);
-		return right - w - 4;
-	}
-
-	private void drawBottomBar(GuiGraphicsExtractor g, int mx, int my) {
-		int bx = (int) Math.floor(worldX(mx)), bz = (int) Math.floor(worldZ(my));
-		StringBuilder info = new StringBuilder().append(bx).append(", ").append(bz);
-		if (here() && minecraft.level.hasChunk(bx >> 4, bz >> 4)) {
-			int y = minecraft.level.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz) - 1;
-			info.setLength(0);
-			info.append(bx).append(", ").append(y).append(", ").append(bz);
-			minecraft.level.getBiome(new BlockPos(bx, y, bz)).unwrapKey().ifPresent(k ->
-				info.append("  ·  ").append(Component.translatable(k.identifier().toLanguageKey("biome")).getString()));
-		}
-		if (dimension.equals(NETHER)) info.append("  ·  Overworld ").append(bx * 8).append(", ").append(bz * 8);
-		info.append("  ·  Chunk ").append(bx >> 4).append(", ").append(bz >> 4);
-		Long seed = slime && OVERWORLD.equals(dimension) ? SlimeChunks.seed(minecraft) : null;
-		boolean slimeHere = seed != null && SlimeChunks.isSlime(seed, bx >> 4, bz >> 4);
-		String tag = slimeHere ? "Slime chunk" : "";
-		int infoW = font.width(info.toString()) + 16 + (slimeHere ? font.width(tag) + 12 : 0);
-		Theme.rounded(g, 6, height - 22, infoW, 16, 2, 0xD00E0E18);
-		g.text(font, info.toString(), 14, height - 18, Theme.TEXT, false);
-		if (slimeHere) {
-			int tx = 14 + font.width(info.toString()) + 6;
-			Theme.rounded(g, tx, height - 20, font.width(tag) + 8, 12, 2, 0xFF22A447);
-			g.text(font, tag, tx + 4, height - 18, 0xFFFFFFFF, false);
-		}
-		if (slime && OVERWORLD.equals(dimension) && seed == null && SlimeChunks.seed(minecraft) == null) {
-			String need = "Slime chunks need this server's seed: click Slime (S)";
-			Theme.rounded(g, 6, height - 40, font.width(need) + 16, 16, 2, 0xD0221A08);
-			g.text(font, need, 14, height - 36, Theme.WARN, false);
-		} else if (slime && OVERWORLD.equals(dimension) && scale * 16 < 3) {
-			String zoom = "Zoom in to see slime chunks";
-			Theme.rounded(g, 6, height - 40, font.width(zoom) + 16, 16, 2, 0xD00E0E18);
-			g.text(font, zoom, 14, height - 36, Theme.TEXT_DIM, false);
-		}
-
-		String zoomText = scale >= 1 ? trim(scale) + ":1" : "1:" + trim(1 / scale);
-		String help = "Right-click: add waypoint · Space: you · " + zoomText;
-		int hw = font.width(help) + 16;
-		int left = panel ? width - PANEL_W - 12 : width - 6;
-		if (infoW + 14 + hw < left) {
-			Theme.rounded(g, left - hw, height - 22, hw, 16, 2, 0xD00E0E18);
-			g.text(font, help, left - hw + 8, height - 18, Theme.TEXT_DIM, false);
+		super.extractRenderState(g, mx, my, partialTick); // the chrome, popups and tooltips
+		if (hoverText != null && !busy && !overChrome && !dragging) {
+			g.nextStratum();
+			float tw = Text.width(TextRole.SMALL, hoverText) + 12;
+			float tx = Math.min(width - tw - 4, mx + 10), ty = Math.max(4, my - 18);
+			Paint.rect(g, tx, ty, tw, 14, Tokens.R_CONTROL, Tokens.TOOLTIP);
+			Paint.outline(g, tx, ty, tw, 14, Tokens.R_CONTROL, 1, Tokens.HAIRLINE);
+			Text.drawMid(g, TextRole.SMALL, hoverText, tx + 6, ty + 7, Tokens.TEXT_BODY);
 		}
 	}
 
@@ -306,155 +378,144 @@ public class WorldMapScreen extends Screen {
 		return Math.abs(v - Math.round(v)) < 0.05 ? String.valueOf(Math.round(v)) : String.format(Locale.ROOT, "%.1f", v);
 	}
 
-	/** The waypoint list on the right: click one to go there on the map. */
-	private void drawPanel(GuiGraphicsExtractor g, int mx, int my) {
-		int x = width - PANEL_W - 6, y = 30, h = height - 58;
-		Theme.rounded(g, x, y, PANEL_W, h, 3, 0xE00E0E18);
-		g.text(font, "Waypoints", x + 8, y + 7, Theme.TEXT, false);
-		hits.add(new Hit(x, y, PANEL_W, h, () -> { })); // clicks on the panel don't drag the map
-		int addW = font.width("+ Here") + 10;
-		if (here()) {
-			boolean hover = Ui.inside(mx, my, x + PANEL_W - addW - 6, y + 4, addW, 14);
-			Theme.rounded(g, x + PANEL_W - addW - 6, y + 4, addW, 14, 2, hover ? 0xFF8B6CF0 : 0xFF7C5CE0);
-			g.text(font, "+ Here", x + PANEL_W - addW - 1, y + 7, 0xFFFFFFFF, false);
-			hits.add(new Hit(x + PANEL_W - addW - 6, y + 4, addW, 14, () -> openEditor(null, minecraft.player.getBlockX(),
-				minecraft.player.getBlockY(), minecraft.player.getBlockZ(), Waypoints.dimension(minecraft))));
-		}
-
-		List<Waypoints.Waypoint> list = new ArrayList<>(Waypoints.inDimension(minecraft, dimension));
-		if (here()) list.sort(Comparator.comparingDouble(w -> Waypoints.distance(minecraft, w)));
-		int rowH = 22, top = y + 24, rows = (h - 30) / rowH;
-		panelScroll = Math.max(0, Math.min(panelScroll, Math.max(0, list.size() - rows)));
-		if (list.isEmpty()) {
-			g.text(font, "Right-click the map", x + 8, top + 4, Theme.TEXT_FAINT, false);
-			g.text(font, "to add one.", x + 8, top + 14, Theme.TEXT_FAINT, false);
-		}
-		for (int i = panelScroll; i < list.size() && i < panelScroll + rows; i++) {
-			Waypoints.Waypoint w = list.get(i);
-			int ry = top + (i - panelScroll) * rowH;
-			boolean hover = Ui.inside(mx, my, x + 4, ry, PANEL_W - 8, rowH - 2);
-			if (hover || w == selected) Theme.rounded(g, x + 4, ry, PANEL_W - 8, rowH - 2, 2, 0x22FFFFFF);
-			int nameColor = w.hidden ? Theme.TEXT_FAINT : Theme.TEXT;
-			g.pose().pushMatrix();
-			g.pose().translate(x + 12, ry + 9);
-			WaypointIcon.draw(g, font, w, 3, w.hidden ? 0x60 : 0xFF);
-			g.pose().popMatrix();
-			g.text(font, Ui.ellipsize(font, w.name, PANEL_W - 50), x + 20, ry + 2, nameColor, false);
-			String sub = here() ? Math.round(Waypoints.distance(minecraft, w)) + " m" : w.x + ", " + w.z;
-			g.text(font, sub, x + 20, ry + 11, Theme.TEXT_FAINT, false);
-			// Eye: show or hide on the maps and in the world.
-			String eye = w.hidden ? "◌" : "◉";
-			int ex = x + PANEL_W - 18;
-			boolean eyeHover = Ui.inside(mx, my, ex - 2, ry + 2, 12, 14);
-			g.text(font, eye, ex, ry + 5, eyeHover ? Theme.TEXT : Theme.TEXT_FAINT, false);
-			final Waypoints.Waypoint target = w;
-			hits.add(new Hit(x + 4, ry, PANEL_W - 26, rowH - 2, () -> {
-				centerX = target.x + 0.5;
-				centerZ = target.z + 0.5;
-				follow = false;
-				select(target, screenX(target.x + 0.5), screenY(target.z + 0.5));
-			}));
-			hits.add(new Hit(ex - 2, ry + 2, 12, 14, () -> {
-				target.hidden = !target.hidden;
-				Waypoints.changed();
-			}));
-		}
-		if (list.size() > rows) {
-			String more = (panelScroll + 1) + "–" + Math.min(list.size(), panelScroll + rows) + " of " + list.size();
-			g.text(font, more, x + 8, y + h - 11, Theme.TEXT_FAINT, false);
-		}
+	private String zoomText() {
+		return scale >= 1 ? trim(scale) + ":1" : "1:" + trim(1 / scale);
 	}
 
-	private void tooltip(GuiGraphicsExtractor g, String text, int mx, int my) {
-		int w = font.width(text) + 10;
-		int x = Math.min(width - w - 2, mx + 10), y = Math.max(2, my - 16);
-		Theme.rounded(g, x, y, w, 14, 2, 0xF00E0E18);
-		g.text(font, text, x + 5, y + 3, Theme.TEXT, false);
-	}
+	// ---------- the waypoint popup ----------
 
 	private void select(Waypoints.Waypoint w, int wx, int wy) {
+		if (popup != null) popup.close();
 		selected = w;
-		popupX = Math.max(4, Math.min(width - 154, wx + 10));
-		popupY = Math.max(28, Math.min(height - 132, wy - 8));
+		popup = root.open(new WaypointPopup(w, wx, wy));
 	}
 
-	/** The clicked waypoint: its details and what you can do with it. */
-	private void drawPopup(GuiGraphicsExtractor g, int mx, int my) {
-		Waypoints.Waypoint w = selected;
-		int x = popupX, y = popupY, pw = 150, ph = 128;
-		Ui.shadow(g, x, y, pw, ph);
-		Theme.rounded(g, x, y, pw, ph, 3, Theme.withAlpha(w.color, 0x90));
-		Theme.rounded(g, x + 1, y + 1, pw - 2, ph - 2, 2, 0xF80E0E18);
-		hits.add(new Hit(x, y, pw, ph, () -> { }));
-		g.pose().pushMatrix();
-		g.pose().translate(x + 12, y + 12);
-		WaypointIcon.draw(g, font, w, 5, 0xFF);
-		g.pose().popMatrix();
-		g.text(font, Ui.ellipsize(font, w.name, pw - 32), x + 24, y + 5, Theme.TEXT, false);
-		String sub = dimensionName(w.dimension) + (here() && w.dimension.equals(Waypoints.dimension(minecraft))
-			? "  ·  " + Math.round(Waypoints.distance(minecraft, w)) + " m" : "");
-		g.text(font, sub, x + 24, y + 15, Theme.TEXT_FAINT, false);
-		g.text(font, "X " + w.x + "   Y " + w.y + "   Z " + w.z, x + 8, y + 29, Theme.TEXT_DIM, false);
-		// Little state pills: what's showing.
-		int sx = x + 8;
-		sx = pill(g, sx, y + 41, w.hidden ? "Hidden" : "Visible", !w.hidden);
-		sx = pill(g, sx, y + 41, "Beam", Waypoints.beam(w));
-		pill(g, sx, y + 41, "Marker", Waypoints.marker(w));
-
-		int by = y + 56, bw = pw - 16;
-		popupButton(g, mx, my, x + 8, by, bw, "✎  Edit waypoint", () -> {
-			Waypoints.Waypoint target = w;
-			selected = null;
-			minecraft.gui.setScreen(new WaypointEditorScreen(this, target));
-		});
-		int half = (bw - 4) / 2;
-		popupButton(g, mx, my, x + 8, by + 17, half, w.hidden ? "Show" : "Hide", () -> {
-			w.hidden = !w.hidden;
-			Waypoints.changed();
-		});
-		popupButton(g, mx, my, x + 12 + half, by + 17, half, w.noBeam ? "Beam: off" : "Beam: on", () -> {
-			w.noBeam = !w.noBeam;
-			Waypoints.changed();
-		});
-		popupButton(g, mx, my, x + 8, by + 34, bw, SocialClient.party != null ? "Share with party" : "Share (join a party)", () -> {
-			if (SocialClient.party == null) {
-				Notifications.toast("No party", "Join or start a party to share waypoints.", 0xFFFACC15);
-				return;
-			}
-			SocialClient.send("party_waypoint", "name", w.name, "x", w.x, "y", w.y, "z", w.z,
-				"server", String.valueOf(Profiles.currentKey(minecraft)), "dimension", w.dimension);
-			Notifications.toast("Waypoint shared", w.name + " sent to your party.", 0xFF4ADE80);
-			selected = null;
-		});
-		boolean delHover = Ui.inside(mx, my, x + 8, by + 51, bw, 14);
-		Theme.rounded(g, x + 8, by + 51, bw, 14, 2, delHover ? 0xFFDC2626 : 0x30F87171);
-		g.centeredText(font, "Delete", x + 8 + bw / 2, by + 54, delHover ? 0xFFFFFFFF : Theme.BAD);
-		hits.add(new Hit(x + 8, by + 51, bw, 14, () -> {
-			Waypoints.remove(minecraft, w);
-			selected = null;
-		}));
+	private void closePopup() {
+		if (popup != null) popup.close();
 	}
-
-	private int pill(GuiGraphicsExtractor g, int x, int y, String label, boolean on) {
-		int w = font.width(label) + 8;
-		Theme.rounded(g, x, y, w, 11, 2, on ? 0x3022C55E : 0x18FFFFFF);
-		g.text(font, label, x + 4, y + 2, on ? Theme.GOOD : Theme.TEXT_FAINT, false);
-		return x + w + 3;
-	}
-
-	private void popupButton(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, String label, Runnable action) {
-		boolean hover = Ui.inside(mx, my, x, y, w, 14);
-		Theme.rounded(g, x, y, w, 14, 2, hover ? 0x33FFFFFF : 0x1AFFFFFF);
-		g.centeredText(font, label, x + w / 2, y + 3, hover ? Theme.TEXT : Theme.TEXT_DIM);
-		hits.add(new Hit(x, y, w, 14, action));
-	}
-
-	// ---------- the waypoint editor and the seed box ----------
 
 	private void openEditor(Waypoints.Waypoint target, int x, int y, int z, String dim) {
-		selected = null;
+		closePopup();
+		Sfx.transition();
 		minecraft.gui.setScreen(target != null ? new WaypointEditorScreen(this, target) : new WaypointEditorScreen(this, x, y, z, dim));
 	}
+
+	private void addHere() {
+		if (minecraft.player == null) return;
+		openEditor(null, minecraft.player.getBlockX(), minecraft.player.getBlockY(), minecraft.player.getBlockZ(), Waypoints.dimension(minecraft));
+	}
+
+	private void share(Waypoints.Waypoint w) {
+		if (SocialClient.party == null) {
+			Notifications.toast("No party", "Join or start a party to share waypoints.", Tokens.WARNING);
+			return;
+		}
+		SocialClient.send("party_waypoint", "name", w.name, "x", w.x, "y", w.y, "z", w.z,
+			"server", String.valueOf(Profiles.currentKey(minecraft)), "dimension", w.dimension);
+		Notifications.toast("Waypoint shared", w.name + " sent to your party.", Tokens.SUCCESS);
+		closePopup();
+	}
+
+	private void confirmDelete(Waypoints.Waypoint w) {
+		closePopup();
+		Modal.confirm(root, "Delete waypoint?", "\"" + w.name + "\" is removed from this world's waypoints. You can't undo this.", "Delete", () -> {
+			Waypoints.remove(minecraft, w);
+			syncRows();
+		});
+	}
+
+	/** The clicked waypoint: its details, its switches and what you can do with it. */
+	private final class WaypointPopup extends Overlay {
+		private static final float W = 168;
+		private final Waypoints.Waypoint wp;
+		private final int anchorX, anchorY;
+		private final SettingRow show, beam, marker;
+		private final Button edit, shareButton, delete;
+
+		WaypointPopup(Waypoints.Waypoint wp, int anchorX, int anchorY) {
+			this.wp = wp;
+			this.anchorX = anchorX;
+			this.anchorY = anchorY;
+			show = add(new SettingRow("Show on maps", new Toggle(() -> !wp.hidden, v -> {
+				wp.hidden = !v;
+				Waypoints.changed();
+			})));
+			beam = add(new SettingRow("Beacon beam", new Toggle(() -> !wp.noBeam, v -> {
+				wp.noBeam = !v;
+				Waypoints.changed();
+			})));
+			marker = add(new SettingRow("Name marker", new Toggle(() -> !wp.noMarker, v -> {
+				wp.noMarker = !v;
+				Waypoints.changed();
+			})));
+			edit = add(Button.secondary("Edit", () -> openEditor(wp, 0, 0, 0, null)).icon("wrench"));
+			shareButton = add(Button.ghost("Share", () -> share(wp)).icon("broadcast"));
+			shareButton.tooltip(SocialClient.party != null ? "Send it to your party" : "Join a party to share");
+			delete = add(Button.danger("Delete", () -> confirmDelete(wp)));
+			onClose(() -> {
+				if (selected == wp) selected = null;
+				if (popup == this) popup = null;
+			});
+		}
+
+		private float height() {
+			return 10 + 24 + 14 + 3 * Tokens.ROW + 8 + Tokens.H_CONTROL + 10;
+		}
+
+		@Override
+		public void relayout(int screenW, int screenH) {
+			float h = height();
+			float px = anchorX + 14;
+			if (px + W > screenW - M) px = anchorX - 14 - W;
+			px = Math.max(M, Math.min(px, screenW - M - W));
+			float py = Math.max(M + BAR + 6, Math.min(anchorY - 16, screenH - M - h));
+			bounds(Math.round(px), Math.round(py), W, h);
+		}
+
+		@Override
+		protected void layout() {
+			float px = x + 10, pw = w - 20;
+			float ry = y + 10 + 24 + 14;
+			for (SettingRow r : new SettingRow[] {show, beam, marker}) {
+				r.bounds(px, ry, pw, Tokens.ROW);
+				ry += Tokens.ROW;
+			}
+			float by = ry + 8;
+			float ew = edit.prefWidth();
+			edit.bounds(px, by, ew, Tokens.H_CONTROL);
+			float sw = shareButton.prefWidth();
+			shareButton.bounds(edit.right() + 4, by, sw, Tokens.H_CONTROL);
+			float dw = delete.prefWidth();
+			delete.bounds(px + pw - dw, by, dw, Tokens.H_CONTROL);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			Paint.shadow(c.g, x, y, w, h, Tokens.R_PANEL, 14, 4, Tokens.SHADOW);
+			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, 0xFA111418);
+			Paint.outline(c.g, x, y, w, h, Tokens.R_PANEL, 1, Tokens.HAIRLINE);
+			Paint.rect(c.g, x + 1, y + 1, w - 2, 2, 1, Theme.withAlpha(wp.color, 0xC0));
+			// Icon, name and where it is.
+			float ix = x + 10, iy = y + 10;
+			Paint.rect(c.g, ix, iy, 22, 22, Tokens.R_CONTROL, Tokens.RAISED);
+			c.g.pose().pushMatrix();
+			c.g.pose().translate(Math.round(ix + 11), Math.round(iy + 11));
+			WaypointIcon.draw(c.g, font, wp, 5, 0xFF);
+			c.g.pose().popMatrix();
+			float tx = ix + 28, tw = x + w - 10 - tx;
+			Text.drawEllipsized(c.g, TextRole.STRONG, wp.name, tx, iy + 6, tw, Tokens.TEXT);
+			String sub = dimensionName(wp.dimension) + (here() && wp.dimension.equals(Waypoints.dimension(minecraft))
+				? "  ·  " + Math.round(Waypoints.distance(minecraft, wp)) + " m" : "");
+			Text.drawEllipsized(c.g, TextRole.CAPTION, sub, tx, iy + 16, tw, Tokens.TEXT_MUTED);
+			// Coordinates.
+			float cy = y + 10 + 24 + 6;
+			String coords = "X " + wp.x + "    Y " + wp.y + "    Z " + wp.z;
+			Text.drawMid(c.g, TextRole.SMALL, coords, x + 10, cy, Tokens.TEXT_BODY);
+			Paint.rect(c.g, x + 10, cy + 6, w - 20, 1, Tokens.HAIRLINE);
+		}
+	}
+
+	// ---------- slime chunks and the seed dialog ----------
 
 	private void toggleSlime() {
 		if (!slime && !SlimeChunks.automatic(minecraft) && SlimeChunks.seed(minecraft) == null) {
@@ -462,54 +523,39 @@ public class WorldMapScreen extends Screen {
 			return;
 		}
 		slime = !slime;
+		layoutToolbar();
 	}
 
 	private void openSeedPrompt() {
-		seedPrompt = true;
-		selected = null;
-		if (seedBox != null) removeWidget(seedBox);
-		String value = seedBox != null ? seedBox.getValue() : SlimeChunks.seed(minecraft) == null ? "" : String.valueOf(SlimeChunks.seed(minecraft));
-		seedBox = new EditBox(font, width / 2 - 100, height / 2 - 6, 200, 16, Component.literal("World seed"));
-		seedBox.setMaxLength(64);
-		seedBox.setValue(value);
-		seedBox.setHint(Component.literal("e.g. -4172144997902289642"));
-		addRenderableWidget(seedBox);
-		setFocused(seedBox);
-	}
-
-	private void closeSeedPrompt() {
-		seedPrompt = false;
-		if (seedBox != null) removeWidget(seedBox);
-		seedBox = null;
-	}
-
-	private void saveSeed() {
-		Long seed = SlimeChunks.parse(seedBox.getValue());
-		SlimeChunks.setSeed(minecraft, seed);
-		slime = seed != null;
-		closeSeedPrompt();
-	}
-
-	private void drawSeedPrompt(GuiGraphicsExtractor g, int mx, int my) {
-		int w = 220, h = 92, x = width / 2 - w / 2, y = height / 2 - 40;
-		g.fill(0, 0, width, height, 0x66000000);
-		Theme.rounded(g, x, y, w, h, 3, 0xF8121220);
-		hits.add(new Hit(0, 0, width, height, this::closeSeedPrompt));
-		hits.add(new Hit(x, y, w, h, () -> { }));
-		g.text(font, "Slime chunks", x + 10, y + 8, Theme.TEXT, false);
-		g.text(font, "Enter this server's world seed.", x + 10, y + 20, Theme.TEXT_FAINT, false);
-		popupButton(g, mx, my, x + 10, y + h - 22, 64, "Cancel", this::closeSeedPrompt);
-		if (SlimeChunks.seed(minecraft) != null) {
-			popupButton(g, mx, my, x + 78, y + h - 22, 64, "Forget", () -> {
+		closePopup();
+		Modal m = new Modal("Slime chunks", "Enter this server's world seed to see where slimes spawn.").width(230);
+		TextField seedField = m.content(new TextField("e.g. -4172144997902289642").maxLength(64), Tokens.H_CONTROL);
+		Long known = SlimeChunks.seed(minecraft);
+		if (known != null) seedField.setValue(String.valueOf(known));
+		Runnable save = () -> {
+			Long seed = SlimeChunks.parse(seedField.value());
+			if (seed == null && !seedField.value().isBlank()) {
+				Sfx.error();
+				return;
+			}
+			SlimeChunks.setSeed(minecraft, seed);
+			slime = seed != null;
+			layoutToolbar();
+			m.close();
+		};
+		seedField.onEnter(save);
+		m.button(Button.secondary("Cancel", m::close).back());
+		if (known != null) {
+			m.button(Button.ghost("Forget", () -> {
 				SlimeChunks.setSeed(minecraft, null);
 				slime = false;
-				closeSeedPrompt();
-			});
+				layoutToolbar();
+				m.close();
+			}));
 		}
-		boolean hover = Ui.inside(mx, my, x + w - 74, y + h - 22, 64, 14);
-		Theme.rounded(g, x + w - 74, y + h - 22, 64, 14, 2, hover ? 0xFF8B6CF0 : 0xFF7C5CE0);
-		g.centeredText(font, "Save", x + w - 42, y + h - 19, 0xFFFFFFFF);
-		hits.add(new Hit(x + w - 74, y + h - 22, 64, 14, this::saveSeed));
+		m.button(Button.primary("Save", save));
+		root.open(m);
+		root.focus(seedField);
 	}
 
 	// ---------- switching dimension ----------
@@ -527,11 +573,11 @@ public class WorldMapScreen extends Screen {
 	}
 
 	private void showDimension(String dim) {
-		if (dim.equals(dimension)) return;
+		if (dim == null || dim.equals(dimension)) return;
 		// Keep looking at the same place: the Nether is 8 times smaller.
 		double factor = dimension.equals(NETHER) && dim.equals(OVERWORLD) ? 8 : dimension.equals(OVERWORLD) && dim.equals(NETHER) ? 1 / 8.0 : 1;
 		dimension = dim;
-		selected = null;
+		closePopup();
 		follow = false;
 		if (dim.equals(END)) {
 			centerX = 0;
@@ -543,42 +589,50 @@ public class WorldMapScreen extends Screen {
 			centerX *= factor;
 			centerZ *= factor;
 		}
+		syncRows();
+		layoutToolbar();
 	}
 
 	// ---------- input ----------
 
+	/** True over a piece of chrome (panels, bars), where clicks and the wheel don't reach the map. */
+	private boolean overChrome(double mx, double my) {
+		float x = (float) mx, y = (float) my;
+		if (titleChip.hit(x, y) || toolbar.hit(x, y) || close.hit(x, y)) return true;
+		if (dimTabs != null && dimTabs.hit(x, y)) return true;
+		if (panel && side.hit(x, y)) return true;
+		return info.over(x, y) || help.over(x, y);
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (super.mouseClicked(event, doubleClick)) return true;
+		if (overChrome(event.x(), event.y()) || minecraft.player == null || dimension == null) return true;
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-			if (seedPrompt && seedBox != null && Ui.inside(event.x(), event.y(), seedBox.getX(), seedBox.getY(), seedBox.getWidth(), seedBox.getHeight())) {
-				return super.mouseClicked(event, doubleClick);
-			}
-			for (int i = hits.size() - 1; i >= 0; i--) {
-				Hit h = hits.get(i);
-				if (Ui.inside(event.x(), event.y(), h.x(), h.y(), h.w(), h.h())) {
-					h.action().run();
-					Ui.click();
+			for (Waypoints.Waypoint w : Waypoints.inDimension(minecraft, dimension)) {
+				if (w.hidden) continue;
+				int wx = screenX(w.x + 0.5), wy = screenY(w.z + 0.5);
+				if (Math.abs(event.x() - wx - 0.5) <= 5.5 && Math.abs(event.y() - wy - 0.5) <= 5.5) {
+					Sfx.click();
+					select(w, wx, wy);
 					return true;
 				}
 			}
-			if (seedPrompt) return true;
-			selected = null;
 			dragging = true;
-			dragged = false;
 			dragStartX = event.x();
 			dragStartY = event.y();
 			dragCenterX = centerX;
 			dragCenterZ = centerZ;
 			return true;
 		}
-		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && minecraft.level != null && !seedPrompt) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && minecraft.level != null) {
 			int x = (int) Math.floor(worldX(event.x())), z = (int) Math.floor(worldZ(event.y()));
 			int y = here() && minecraft.level.hasChunk(x >> 4, z >> 4)
 				? minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) : minecraft.player.getBlockY();
 			openEditor(null, x, y, z, dimension);
 			return true;
 		}
-		return super.mouseClicked(event, doubleClick);
+		return false;
 	}
 
 	@Override
@@ -586,26 +640,24 @@ public class WorldMapScreen extends Screen {
 		if (!dragging) return super.mouseDragged(event, dx, dy);
 		centerX = dragCenterX - (event.x() - dragStartX) / scale;
 		centerZ = dragCenterZ - (event.y() - dragStartY) / scale;
-		if (Math.abs(event.x() - dragStartX) + Math.abs(event.y() - dragStartY) > 3) {
-			dragged = true;
-			follow = false;
-		}
+		if (Math.abs(event.x() - dragStartX) + Math.abs(event.y() - dragStartY) > 3) follow = false;
 		return true;
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
-		dragging = false;
+		if (dragging) {
+			dragging = false;
+			return true;
+		}
 		return super.mouseReleased(event);
 	}
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		if (scrollY == 0 || seedPrompt) return false;
-		if (panel && mouseX >= width - PANEL_W - 6) {
-			panelScroll -= (int) Math.signum(scrollY);
-			return true;
-		}
+		if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
+		if (scrollY == 0 || root.hasOverlay() && popup == null || overChrome(mouseX, mouseY)) return true;
+		closePopup();
 		// Zoom around the cursor, so the spot under it stays put (or around you while following).
 		double ax = follow ? width / 2.0 : mouseX, ay = follow ? height / 2.0 : mouseY;
 		double wx = worldX(ax), wz = worldZ(ay);
@@ -618,42 +670,32 @@ public class WorldMapScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (seedPrompt) {
-			if (event.isEscape()) {
-				closeSeedPrompt();
+		boolean typing = root.focused() instanceof TextField;
+		if (!root.hasOverlay() && !typing && minecraft.player != null) {
+			if (event.key() == InputConstants.KEY_SPACE) {
+				showDimension(Waypoints.dimension(minecraft));
+				centerX = minecraft.player.getX();
+				centerZ = minecraft.player.getZ();
 				return true;
 			}
-			if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
-				saveSeed();
+			if (event.key() == InputConstants.KEY_F && here()) {
+				follow = !follow;
+				Sfx.toggle(follow);
 				return true;
 			}
-			return super.keyPressed(event); // typing in the seed box
-		}
-		if (event.isEscape() && selected != null) {
-			selected = null;
-			return true;
-		}
-		if (event.key() == InputConstants.KEY_SPACE && minecraft.player != null) {
-			showDimension(Waypoints.dimension(minecraft));
-			centerX = minecraft.player.getX();
-			centerZ = minecraft.player.getZ();
-			return true;
-		}
-		if (event.key() == InputConstants.KEY_F && here()) {
-			follow = !follow;
-			return true;
-		}
-		if (event.key() == InputConstants.KEY_G) {
-			grid = !grid;
-			return true;
-		}
-		if (event.key() == InputConstants.KEY_S && OVERWORLD.equals(dimension)) {
-			toggleSlime();
-			return true;
-		}
-		if (net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.isActiveAndMatches(com.stellarclient.StellarClient.OPEN_MAP, event)) {
-			onClose();
-			return true;
+			if (event.key() == InputConstants.KEY_G) {
+				grid = !grid;
+				Sfx.toggle(grid);
+				return true;
+			}
+			if (event.key() == InputConstants.KEY_S && OVERWORLD.equals(dimension)) {
+				toggleSlime();
+				return true;
+			}
+			if (net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.isActiveAndMatches(com.stellarclient.StellarClient.OPEN_MAP, event)) {
+				onClose();
+				return true;
+			}
 		}
 		return super.keyPressed(event);
 	}
@@ -662,11 +704,6 @@ public class WorldMapScreen extends Screen {
 	public void removed() {
 		MapStore.closeViewing();
 		super.removed();
-	}
-
-	@Override
-	public boolean isPauseScreen() {
-		return false;
 	}
 
 	/** For tests: the map's center and zoom. */
@@ -687,5 +724,214 @@ public class WorldMapScreen extends Screen {
 	/** For tests: click a waypoint's icon on the map, to open its popup. */
 	public void testSelect(Waypoints.Waypoint w) {
 		select(w, screenX(w.x + 0.5), screenY(w.z + 0.5));
+	}
+
+	/** For tests: open the seed dialog. */
+	public void testSeedPrompt() {
+		openSeedPrompt();
+	}
+
+	// ---------- chrome nodes ----------
+
+	/** "WORLD MAP" with the map icon, top-left. */
+	private static final class TitleChip extends Node {
+		private static final String TEXT = "WORLD MAP";
+
+		@Override
+		public float prefWidth() {
+			return (float) Math.ceil(10 + Tokens.ICON_MD + 6 + Text.widthTracked(TextRole.STRONG, TEXT, 0.6f) + 10);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			Paint.shadow(c.g, x, y, w, h, Tokens.R_PANEL, 10, 2, Tokens.SHADOW);
+			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, Tokens.PANEL);
+			Icons.draw(c.g, "map-trifold", Icons.Weight.FILL, x + 10, y + (h - Tokens.ICON_MD) / 2f, Tokens.ICON_MD, Tokens.accent());
+			Text.drawTracked(c.g, TextRole.STRONG, TEXT, x + 10 + Tokens.ICON_MD + 6, y + h / 2f, 0.6f, Tokens.TEXT);
+		}
+	}
+
+	/** "WAYPOINTS" and the count above the list. */
+	private final class SideHeader extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			float mid = y + h / 2f;
+			Text.drawTracked(c.g, TextRole.CAPTION, "WAYPOINTS", x, mid, 0.6f, Tokens.TEXT_BODY);
+			float cw = Text.widthTracked(TextRole.CAPTION, "WAYPOINTS", 0.6f);
+			String n = Integer.toString(rows.size());
+			float nw = Text.width(TextRole.CAPTION, n) + 8;
+			Paint.pill(c.g, x + cw + 5, mid - 5, nw, 10, Tokens.RAISED);
+			Text.drawCentered(c.g, TextRole.CAPTION, n, x + cw + 5 + nw / 2f, mid, Tokens.TEXT_MUTED);
+			if (rows.isEmpty()) {
+				float ty = sideList.y + 14;
+				Text.drawCentered(c.g, TextRole.SMALL, "No waypoints here yet.", side.x + side.w / 2f, ty, Tokens.TEXT_LABEL);
+				Text.drawCentered(c.g, TextRole.CAPTION, "Right-click the map to add one.", side.x + side.w / 2f, ty + 11, Tokens.TEXT_FAINT);
+			}
+		}
+	}
+
+	/** One waypoint in the side list: click to go there, the eye shows or hides it. */
+	private final class WaypointRow extends Node {
+		final Waypoints.Waypoint wp;
+		private final IconButton eye;
+
+		WaypointRow(Waypoints.Waypoint wp) {
+			this.wp = wp;
+			eye = add(new IconButton("eye", () -> {
+				wp.hidden = !wp.hidden;
+				Waypoints.changed();
+			}).style(IconButton.Style.GHOST).toggleIcon("eye-slash", Tokens.TEXT_FAINT, () -> wp.hidden).tooltip("Show or hide"));
+		}
+
+		@Override
+		protected void layout() {
+			eye.bounds(x + w - 16, y + (h - 14) / 2f, 14, 14);
+		}
+
+		@Override
+		public boolean interactive() {
+			return true;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			return button == 0;
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (!inside) return;
+			Sfx.click();
+			centerX = wp.x + 0.5;
+			centerZ = wp.z + 0.5;
+			follow = false;
+			select(wp, screenX(wp.x + 0.5), screenY(wp.z + 0.5));
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			float hv = hoverAmount();
+			boolean sel = wp == selected;
+			if (sel) Paint.rect(c.g, x, y, w, h, Tokens.R_CONTROL, Tokens.accentDim());
+			else if (hv > 0.01f) Paint.rect(c.g, x, y, w, h, Tokens.R_CONTROL, Theme.withAlpha(0xFFFFFF, Math.round(0x12 * hv)));
+			c.g.pose().pushMatrix();
+			c.g.pose().translate(Math.round(x + 10), Math.round(y + h / 2f));
+			WaypointIcon.draw(c.g, font, wp, 3, wp.hidden ? 0x60 : 0xFF);
+			c.g.pose().popMatrix();
+			float tx = x + 20, tw = eye.x - 4 - tx;
+			Text.drawEllipsized(c.g, TextRole.LABEL, wp.name, tx, y + 7, tw, wp.hidden ? Tokens.TEXT_FAINT : Tokens.TEXT_BODY);
+			String sub = here() ? Math.round(Waypoints.distance(minecraft, wp)) + " m" : wp.x + ", " + wp.z;
+			Text.drawEllipsized(c.g, TextRole.CAPTION, sub, tx, y + 16, tw, Tokens.TEXT_MUTED);
+		}
+	}
+
+	/** The coordinates under the cursor (biome, chunk, Overworld position in the Nether), bottom-left. */
+	private final class InfoBar extends Node {
+		private float boxW;
+		private float noteY = -1, noteW;
+
+		boolean over(float mx, float my) {
+			return mx >= x && mx < x + boxW && my >= y && my < y + h || noteY >= 0 && mx >= x && mx < x + noteW && my >= noteY && my < noteY + 16;
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			if (minecraft.player == null || dimension == null) return;
+			int bx = (int) Math.floor(worldX(c.mx)), bz = (int) Math.floor(worldZ(c.my));
+			StringBuilder line = new StringBuilder().append(bx).append(", ").append(bz);
+			String biome = null;
+			if (here() && minecraft.level.hasChunk(bx >> 4, bz >> 4)) {
+				int y = minecraft.level.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz) - 1;
+				line.setLength(0);
+				line.append(bx).append(", ").append(y).append(", ").append(bz);
+				biome = minecraft.level.getBiome(new BlockPos(bx, y, bz)).unwrapKey()
+					.map(k -> Component.translatable(k.identifier().toLanguageKey("biome")).getString()).orElse(null);
+			}
+			StringBuilder rest = new StringBuilder();
+			if (biome != null) rest.append(biome).append("  ·  ");
+			if (dimension.equals(NETHER)) rest.append("Overworld ").append(bx * 8).append(", ").append(bz * 8).append("  ·  ");
+			rest.append("Chunk ").append(bx >> 4).append(", ").append(bz >> 4);
+			Long seed = slime && OVERWORLD.equals(dimension) ? SlimeChunks.seed(minecraft) : null;
+			boolean slimeHere = seed != null && SlimeChunks.isSlime(seed, bx >> 4, bz >> 4);
+
+			String coords = line.toString();
+			float maxRight = panel ? side.x - 6 : x + w;
+			float cw = Text.width(TextRole.STRONG, coords);
+			float restW = Text.width(TextRole.SMALL, rest.toString());
+			float tagW = slimeHere ? Text.width(TextRole.CAPTION, "Slime chunk") + 10 : 0;
+			boxW = Math.min(maxRight - x, 10 + Tokens.ICON_SM + 5 + cw + 8 + restW + (slimeHere ? 6 + tagW : 0) + 10);
+			float mid = y + h / 2f;
+			Paint.rect(c.g, x, y, boxW, h, Tokens.R_PANEL, Tokens.PANEL);
+			Icons.draw(c.g, "map-pin", Icons.Weight.FILL, x + 10, mid - Tokens.ICON_SM / 2f, Tokens.ICON_SM, Tokens.accent());
+			float tx = x + 10 + Tokens.ICON_SM + 5;
+			Text.drawMid(c.g, TextRole.STRONG, coords, tx, mid, Tokens.TEXT);
+			tx += cw + 8;
+			float restRoom = x + boxW - 10 - tx - (slimeHere ? tagW + 6 : 0);
+			Text.drawEllipsized(c.g, TextRole.SMALL, rest.toString(), tx, mid, restRoom, Tokens.TEXT_MUTED);
+			if (slimeHere) {
+				float px = x + boxW - 10 - tagW;
+				Paint.pill(c.g, px, mid - 5, tagW, 10, Theme.withAlpha(Tokens.SUCCESS, 0x40));
+				Text.drawCentered(c.g, TextRole.CAPTION, "Slime chunk", px + tagW / 2f, mid, Tokens.TEXT);
+			}
+
+			// A note above when slime chunks can't show.
+			String note = null;
+			int noteColor = Tokens.TEXT_MUTED;
+			if (slime && OVERWORLD.equals(dimension) && SlimeChunks.seed(minecraft) == null) {
+				note = "Slime chunks need this server's seed: press S";
+				noteColor = Tokens.WARNING;
+			} else if (slime && OVERWORLD.equals(dimension) && scale * 16 < 3) {
+				note = "Zoom in to see slime chunks";
+			}
+			noteY = -1;
+			if (note != null) {
+				noteW = Text.width(TextRole.SMALL, note) + 20 + Tokens.ICON_SM;
+				noteY = y - 20;
+				Paint.rect(c.g, x, noteY, noteW, 16, Tokens.R_PANEL, Tokens.PANEL);
+				Icons.draw(c.g, Icons.WARNING, Icons.Weight.FILL, x + 8, noteY + 8 - Tokens.ICON_SM / 2f, Tokens.ICON_SM, noteColor);
+				Text.drawMid(c.g, TextRole.SMALL, note, x + 12 + Tokens.ICON_SM, noteY + 8, noteColor);
+			}
+		}
+	}
+
+	/** Mouse help and the zoom level, bottom-right (left of the list), when there's room. */
+	private final class HelpChip extends Node {
+		private float boxX = Float.MAX_VALUE, boxW;
+
+		boolean over(float mx, float my) {
+			return mx >= boxX && mx < boxX + boxW && my >= y && my < y + h;
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			boxX = Float.MAX_VALUE;
+			if (minecraft.player == null || dimension == null) return;
+			String text = "Right-click to add a waypoint  ·  Space: you";
+			String zoom = zoomText();
+			float tw = Text.width(TextRole.SMALL, text);
+			float zw = Text.width(TextRole.CAPTION, zoom) + 10;
+			float right = panel ? side.right() : x + w;
+			float bw = 10 + tw + 8 + zw + 4;
+			float left = right - bw;
+			if (left < info.x + info.boxW + 8) {
+				bw = zw + 8;
+				left = right - bw;
+				if (left < info.x + info.boxW + 8) return;
+				boxX = left;
+				boxW = bw;
+				Paint.rect(c.g, left, y, bw, h, Tokens.R_PANEL, Tokens.PANEL);
+				Paint.pill(c.g, left + 4, y + h / 2f - 6, zw, 12, Tokens.RAISED);
+				Text.drawCentered(c.g, TextRole.CAPTION, zoom, left + 4 + zw / 2f, y + h / 2f, Tokens.TEXT_BODY);
+				return;
+			}
+			boxX = left;
+			boxW = bw;
+			float mid = y + h / 2f;
+			Paint.rect(c.g, left, y, bw, h, Tokens.R_PANEL, Tokens.PANEL);
+			Text.drawMid(c.g, TextRole.SMALL, text, left + 10, mid, Tokens.TEXT_MUTED);
+			float zx = left + 10 + tw + 8;
+			Paint.pill(c.g, zx, mid - 6, zw, 12, Tokens.RAISED);
+			Text.drawCentered(c.g, TextRole.CAPTION, zoom, zx + zw / 2f, mid, Tokens.TEXT_BODY);
+		}
 	}
 }

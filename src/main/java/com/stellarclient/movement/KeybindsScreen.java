@@ -2,11 +2,28 @@ package com.stellarclient.movement;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.StellarConfig;
-import com.stellarclient.gui.Ui;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.input.Keybind;
 import com.stellarclient.input.Keybinds;
 import com.stellarclient.module.Module;
+import com.stellarclient.ui.Icons;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.core.Ctx;
+import com.stellarclient.ui.core.Node;
+import com.stellarclient.ui.core.ScrollPanel;
+import com.stellarclient.ui.core.UiScreen;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
+import com.stellarclient.ui.widgets.Button;
+import com.stellarclient.ui.widgets.IconButton;
+import com.stellarclient.ui.widgets.Modal;
+import com.stellarclient.ui.widgets.Panel;
+import com.stellarclient.ui.widgets.SearchField;
+import com.stellarclient.ui.widgets.Segmented;
+import com.stellarclient.ui.widgets.TextBlock;
+import com.stellarclient.ui.widgets.Toast;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -25,7 +42,7 @@ import net.minecraft.network.chat.Component;
  * marked. Click a key to rebind it (Esc unbinds), right-click to reset it. Keys that can act in more than one
  * way have a Hold / Toggle switch next to them.
  */
-public class KeybindsScreen extends Screen {
+public class KeybindsScreen extends UiScreen {
 	/**
 	 * One row. At most one of bind / toggle is used for the mode switch: bind for Stellar keys with modes,
 	 * toggle for Minecraft's own hold-or-toggle options (Attack, Use, Sprint, Sneak).
@@ -39,37 +56,63 @@ public class KeybindsScreen extends Screen {
 			if (toggle != null) return toggle.get() ? "Toggle" : "Hold";
 			return bind.mode().label;
 		}
+
+		List<String> modeLabels() {
+			if (toggle != null) return List.of("Hold", "Toggle");
+			return bind.modes().stream().map(m -> m.label).toList();
+		}
 	}
 
-	private record Row(int y, Entry entry) {
-	}
-
-	private static final int ROW_H = 16;
-	private static final int KEY_W = 86;
-	private static final int MODE_W = 46;
+	private static final float HEADER = 18;
+	private static final float ROW_H = 18;
+	private static final float CATEGORY_H = 20;
+	private static final float KEY_W = 78;
+	private static final float KEY_H = 13;
 
 	private final Screen parent;
 	private String query = "";
 	private boolean conflictsOnly;
 	private Entry editing;
-	private int scroll;
-	private int maxScroll;
-	private final List<Row> rows = new ArrayList<>();
-	private int filterX, filterY, filterW;
-	private int keyX, modeX;
+	private KeyMapping[] mappings = new KeyMapping[0];
+	private int conflictCount;
+	private boolean built;
+	/** When a key was last bound from the keyboard: the character that key types right after is not a search. */
+	private long boundKeyAt;
+
+	private final Panel panel = root.tree.add(new Panel(Panel.Style.GLASS));
+	private final IconButton back = root.tree.add(new IconButton(Icons.BACK, this::onClose).tooltip("Back"));
+	private final TextBlock title = root.tree.add(new TextBlock("KEYBINDS", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
+	private final TextBlock subtitle = root.tree.add(new TextBlock("Minecraft, Stellar and module keys", TextRole.SMALL, Tokens.TEXT_MUTED));
+	private final Button conflictsButton = root.tree.add(Button.secondary("Conflicts", this::toggleConflicts).icon(Icons.WARNING));
+	private final Button resetAll = root.tree.add(Button.ghost("Reset all", this::confirmReset).icon(Icons.RESET));
+	private final SearchField search = root.tree.add(new SearchField("Search keybinds"));
+	private final ScrollPanel list = root.tree.add(new ScrollPanel());
+	private final List<Node> rows = new ArrayList<>();
+	private final Footer footer = root.tree.add(new Footer());
 
 	public KeybindsScreen(Screen parent) {
 		super(Component.literal("Keybinds"));
 		this.parent = parent;
+		search.maxLength(40);
+		search.onChange(s -> {
+			query = s;
+			rebuild();
+		});
+		conflictsButton.tooltip("Show only keys that clash");
+		resetAll.tooltip("Put every key back to its default");
+		list.bottomPad = 4;
 	}
 
 	public KeybindsScreen query(String q) {
 		this.query = q;
+		search.setValue(q);
+		if (built) rebuild();
 		return this;
 	}
 
 	public KeybindsScreen conflictsOnly(boolean on) {
 		this.conflictsOnly = on;
+		if (built) rebuild();
 		return this;
 	}
 
@@ -125,98 +168,99 @@ public class KeybindsScreen extends Screen {
 		return out;
 	}
 
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
-		super.extractRenderState(g, mx, my, partialTick);
+	// ------------------------------------------------------------------ rows
+
+	/** Rebuilds the list for the search and the conflicts filter. */
+	private void rebuild() {
+		if (minecraft == null) return;
+		built = true;
+		editing = null;
+		for (Node n : rows) list.remove(n);
 		rows.clear();
-		int pw = Math.min(width - 24, 440);
-		int ph = Math.min(height - 16, 300);
-		int px = (width - pw) / 2;
-		int py = (height - ph) / 2;
-		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
-		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
-		int cx = px + 10, cw = pw - 20;
-
-		KeyMapping[] mappings = Keybinds.allMappings(minecraft);
-		List<Entry> all = entries();
-		int conflictCount = 0;
-		for (Entry e : all) {
-			if (!conflicts(mappings, e.mapping()).isEmpty()) conflictCount++;
-		}
-
-		// Search box and the conflicts filter.
-		String filter = conflictsOnly ? "Showing conflicts" : "Conflicts: " + conflictCount;
-		filterW = font.width(filter) + 12;
-		filterX = cx + cw - filterW;
-		filterY = py + 10;
-		int sw = cw - filterW - 6;
-		Theme.rounded(g, cx, py + 10, sw, 18, 2, 0x66000000);
-		g.outline(cx, py + 10, sw, 18, Theme.withAlpha(Theme.PRIMARY, editing == null ? 0x99 : 0x33));
-		boolean caret = editing == null && (System.currentTimeMillis() / 500) % 2 == 0;
-		g.text(font, "⌕ ", cx + 5, py + 15, Theme.TEXT_FAINT, false);
-		g.text(font, query + (caret ? "_" : ""), cx + 5 + font.width("⌕ "), py + 15, Theme.TEXT, false);
-		if (query.isEmpty()) g.text(font, "Search keybinds…", cx + 5 + font.width("⌕ _ "), py + 15, Theme.TEXT_FAINT, false);
-		boolean filterHover = Ui.inside(mx, my, filterX, filterY, filterW, 18);
-		int filterColor = conflictsOnly ? Theme.withAlpha(Theme.PRIMARY, 0xCC) : filterHover ? 0x33FFFFFF : 0x1AFFFFFF;
-		Theme.rounded(g, filterX, filterY, filterW, 18, 2, filterColor);
-		g.text(font, filter, filterX + 6, filterY + 5, conflictCount > 0 && !conflictsOnly ? 0xFFF87171 : Theme.TEXT, false);
-
-		int top = py + 34, bottom = py + ph - 16;
-		List<Entry> found = matches(all, mappings);
-		keyX = cx + cw - KEY_W;
-		modeX = keyX - MODE_W - 4;
-		g.enableScissor(cx, top, cx + cw, bottom);
-		int y = top - scroll;
+		mappings = Keybinds.allMappings(minecraft);
 		String lastCategory = null;
-		int total = 0;
-		for (Entry e : found) {
-			if (!conflictsOnly && query.isEmpty() && !e.category().equals(lastCategory)) {
+		boolean grouped = !conflictsOnly && query.isBlank();
+		for (Entry e : matches(entries(), mappings)) {
+			if (grouped && !e.category().equals(lastCategory)) {
 				lastCategory = e.category();
-				if (y + 14 >= top && y <= bottom) g.text(font, e.category(), cx + 2, y + 4, Theme.PRIMARY_HOVER, false);
-				y += 14;
-				total += 14;
+				rows.add(list.add(new CategoryHeader(e.category())));
 			}
-			if (y + ROW_H >= top && y <= bottom) drawRow(g, e, mappings, mx, my, cx, cw, y, top, bottom);
-			y += ROW_H;
-			total += ROW_H;
+			rows.add(list.add(new Row(e)));
 		}
-		g.disableScissor();
-		maxScroll = Math.max(0, total - (bottom - top));
-		if (found.isEmpty()) g.centeredText(font, conflictsOnly ? "No conflicts. Nice." : "No keybinds match.", px + pw / 2, top + 30, Theme.TEXT_FAINT);
-		String hint = editing != null ? "Press a key or mouse button · Esc to unbind"
-			: "Click a key to change it · right-click to reset · Hold/Toggle sets how it acts";
-		g.text(font, Ui.ellipsize(font, hint, cw), cx, py + ph - 12, Theme.TEXT_FAINT, false);
-		com.stellarclient.gui.ClickFx.draw(g);
+		layoutRows();
+		list.scrollTo(0, true);
 	}
 
-	private void drawRow(GuiGraphicsExtractor g, Entry e, KeyMapping[] mappings, int mx, int my, int cx, int cw, int y, int top, int bottom) {
-		KeyMapping k = e.mapping();
-		List<KeyMapping> clash = conflicts(mappings, k);
-		boolean hover = Ui.inside(mx, my, cx, y, cw, ROW_H) && my >= top && my < bottom;
-		if (hover) g.fill(cx, y, cx + cw, y + ROW_H, 0x14FFFFFF);
-		int nameW = modeX - cx - 8;
-		g.text(font, Ui.ellipsize(font, e.name(), nameW), cx + 4, y + 4, Theme.TEXT, false);
-		if (!clash.isEmpty() && hover) {
-			String with = "Also: " + Keybinds.displayName(clash.getFirst()) + (clash.size() > 1 ? " +" + (clash.size() - 1) : "");
-			int ww = Math.min(nameW, font.width(with));
-			g.text(font, Ui.ellipsize(font, with, nameW), cx + nameW - ww, y + 4, 0xFFF87171, false);
+	private void layoutRows() {
+		float y = list.y;
+		for (Node n : rows) {
+			float h = n instanceof CategoryHeader ? CATEGORY_H : ROW_H;
+			n.bounds(list.x, y, list.w - 6, h);
+			y += h;
 		}
+		list.fitContent();
+	}
 
-		if (e.hasModes()) {
-			boolean modeHover = Ui.inside(mx, my, modeX, y + 1, MODE_W, ROW_H - 2);
-			boolean toggle = e.modeLabel().equals("Toggle");
-			Theme.rounded(g, modeX, y + 1, MODE_W, ROW_H - 2, 2, modeHover ? 0x33FFFFFF : toggle ? Theme.withAlpha(Theme.PRIMARY, 0x55) : 0x14FFFFFF);
-			g.centeredText(font, e.modeLabel(), modeX + MODE_W / 2, y + 4, toggle ? Theme.TEXT : Theme.TEXT_DIM);
+	// ------------------------------------------------------------------ layout
+
+	@Override
+	protected void layout(int w, int h) {
+		if (!built) rebuild();
+		float pw = Math.min(w - 20, 480);
+		float ph = Math.min(h - 16, 360);
+		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
+		float px = panel.x + Tokens.PAD_PANEL;
+		float cw = pw - Tokens.PAD_PANEL * 2;
+		float hy = panel.y + 10;
+		back.bounds(px, hy, HEADER, HEADER);
+		title.bounds(back.right() + 8, hy + (HEADER - TextRole.HEADING.lineHeight()) / 2f, title.prefWidth(), TextRole.HEADING.lineHeight());
+		updateConflictButton();
+		float rw = resetAll.prefWidth();
+		resetAll.bounds(px + cw - rw, hy, rw, HEADER);
+		float cbw = Math.max(70, conflictsButton.prefWidth());
+		conflictsButton.bounds(resetAll.x - 4 - cbw, hy, cbw, HEADER);
+		subtitle.bounds(title.right() + 8, hy + (HEADER - TextRole.SMALL.lineHeight()) / 2f + 1,
+			Math.max(0, conflictsButton.x - 8 - title.right() - 8), TextRole.SMALL.lineHeight());
+
+		float sy = hy + HEADER + 8;
+		search.bounds(px, sy, cw, Tokens.H_CONTROL);
+		float footerH = 10;
+		float top = sy + Tokens.H_CONTROL + 6;
+		float bottom = panel.bottom() - Tokens.PAD_PANEL - footerH - 4;
+		list.bounds(px - 4, top, cw + 8, bottom - top);
+		list.edgeFade = inWorld() ? Tokens.PANEL : 0;
+		footer.bounds(px, panel.bottom() - Tokens.PAD_PANEL - footerH + 2, cw, footerH);
+		layoutRows();
+	}
+
+	private void updateConflictButton() {
+		String text = conflictsOnly ? "Showing conflicts" : conflictCount == 0 ? "No conflicts" : conflictCount + (conflictCount == 1 ? " conflict" : " conflicts");
+		conflictsButton.setText(text);
+		conflictsButton.icon(conflictCount == 0 && !conflictsOnly ? Icons.CHECK : Icons.WARNING);
+		conflictsButton.selected(conflictsOnly);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		mappings = Keybinds.allMappings(minecraft);
+		int count = 0;
+		for (KeyMapping k : mappings) if (!conflicts(mappings, k).isEmpty()) count++;
+		if (count != conflictCount) {
+			conflictCount = count;
+			updateConflictButton();
+			float old = conflictsButton.w;
+			float cbw = Math.max(70, conflictsButton.prefWidth());
+			conflictsButton.bounds(conflictsButton.x + old - cbw, conflictsButton.y, cbw, HEADER);
 		}
+		super.extractRenderState(g, mouseX, mouseY, partialTick);
+	}
 
-		boolean keyHover = Ui.inside(mx, my, keyX, y + 1, KEY_W, ROW_H - 2);
-		int bg = e == editing ? Theme.withAlpha(Theme.PRIMARY, 0xCC) : keyHover ? 0x33FFFFFF : 0x1AFFFFFF;
-		Theme.rounded(g, keyX, y + 1, KEY_W, ROW_H - 2, 2, bg);
-		if (!clash.isEmpty()) g.outline(keyX, y + 1, KEY_W, ROW_H - 2, 0xFFF87171);
-		String label = e == editing ? "> press a key <" : k.isUnbound() ? "None" : k.getTranslatedKeyMessage().getString();
-		int color = e == editing ? 0xFFFFFFFF : !clash.isEmpty() ? 0xFFF87171 : k.isDefault() ? Theme.TEXT_DIM : Theme.CYAN;
-		g.centeredText(font, Ui.ellipsize(font, label, KEY_W - 6), keyX + KEY_W / 2, y + 4, color);
-		rows.add(new Row(y, e));
+	// ------------------------------------------------------------------ actions
+
+	private void toggleConflicts() {
+		conflictsOnly = !conflictsOnly;
+		updateConflictButton();
+		rebuild();
 	}
 
 	private void bind(Entry e, InputConstants.Key key) {
@@ -229,68 +273,74 @@ public class KeybindsScreen extends Screen {
 		minecraft.options.save();
 		StellarConfig.save();
 		editing = null;
+		if (key == InputConstants.UNKNOWN) Sfx.back();
+		else Sfx.success();
 	}
 
-	private void cycleMode(Entry e) {
+	private void setMode(Entry e, String label) {
 		if (e.toggle() != null) {
-			e.toggle().set(!e.toggle().get());
+			e.toggle().set(label.equals("Toggle"));
 			minecraft.options.save();
 		} else {
-			e.bind().cycleMode();
+			Keybind.Mode m = Keybind.Mode.of(label);
+			if (m != null) e.bind().setMode(m);
 			StellarConfig.save();
 		}
 	}
 
+	private void confirmReset() {
+		Modal.confirm(root, "Reset all keybinds?", "Every Minecraft, Stellar and module key goes back to its default. You can't undo this.",
+			"Reset all", this::resetAllKeys);
+	}
+
+	private void resetAllKeys() {
+		for (Entry e : entries()) {
+			if (e.bind() != null) e.bind().setKey(e.mapping().getDefaultKey());
+			else e.mapping().setKey(e.mapping().getDefaultKey());
+		}
+		KeyMapping.resetMapping();
+		minecraft.options.save();
+		StellarConfig.save();
+		rebuild();
+		root.toast(Toast.success("Keybinds reset", "Every key is back to its default."));
+	}
+
+	/** For tests: the screen position (GUI px) of the key pill of the first row with this name, or null. */
+	public float[] testKeyCentre(String name) {
+		for (Node n : rows) {
+			if (n instanceof Row r && r.entry.name().equals(name)) {
+				return new float[] {r.key.x + r.key.w / 2f, r.key.y - list.scrollY() + r.key.h / 2f};
+			}
+		}
+		return null;
+	}
+
+	/** For tests: asks to reset every key (the dialog stays open). */
+	public void testConfirmReset() {
+		confirmReset();
+	}
+
+	// ------------------------------------------------------------------ input
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (editing != null) {
+		if (editing != null && !root.hasOverlay()) {
+			// While listening, any mouse button (left and right too) becomes the key.
 			bind(editing, InputConstants.Type.MOUSE.getOrCreate(event.button()));
 			return true;
-		}
-		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && Ui.inside(event.x(), event.y(), filterX, filterY, filterW, 18)) {
-			conflictsOnly = !conflictsOnly;
-			scroll = 0;
-			Ui.click();
-			return true;
-		}
-		for (Row row : rows) {
-			if (event.y() >= row.y() && event.y() < row.y() + ROW_H) {
-				Entry e = row.entry();
-				if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && e.hasModes() && event.x() >= modeX && event.x() < modeX + MODE_W) {
-					cycleMode(e);
-					Ui.click();
-					return true;
-				}
-				if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
-					bind(e, e.mapping().getDefaultKey());
-					Ui.click();
-					return true;
-				}
-				if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-					editing = e;
-					Ui.click();
-					return true;
-				}
-			}
 		}
 		return super.mouseClicked(event, doubleClick);
 	}
 
 	@Override
-	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		scroll = (int) Math.max(0, Math.min(maxScroll, scroll - scrollY * 20));
-		return true;
-	}
-
-	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (editing != null) {
+		if (editing != null && !root.hasOverlay()) {
 			bind(editing, event.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(event));
+			boundKeyAt = System.currentTimeMillis();
 			return true;
 		}
-		if (event.key() == InputConstants.KEY_BACKSPACE && !query.isEmpty()) {
-			query = Ui.ctrl(event) ? "" : query.substring(0, query.length() - 1);
-			scroll = 0;
+		if (event.isEscape() && !root.hasOverlay()) {
+			onClose();
 			return true;
 		}
 		return super.keyPressed(event);
@@ -298,21 +348,159 @@ public class KeybindsScreen extends Screen {
 
 	@Override
 	public boolean charTyped(CharacterEvent event) {
-		if (editing == null && event.isAllowedChatCharacter() && query.length() < 40) {
-			query += event.codepointAsString();
-			scroll = 0;
-			return true;
-		}
+		if (System.currentTimeMillis() - boundKeyAt < 150) return true; // the key just bound
+		// Typing anywhere goes to the search box.
+		if (editing == null && !root.hasOverlay() && root.focused() != search && event.isAllowedChatCharacter()) root.focus(search);
 		return super.charTyped(event);
 	}
 
 	@Override
 	public void onClose() {
+		Sfx.close();
 		minecraft.gui.setScreen(parent);
 	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+	// ------------------------------------------------------------------ nodes
+
+	/** A category name above its keys. */
+	private static final class CategoryHeader extends Node {
+		private final String text;
+
+		CategoryHeader(String text) {
+			this.text = text.toUpperCase(Locale.ROOT);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			float mid = y + h / 2f + 2;
+			Paint.rect(c.g, x + 4, mid - 4, 2, 8, 1, Tokens.accent());
+			Text.drawTracked(c.g, TextRole.CAPTION, text, x + 10, mid, 0.6f, Tokens.TEXT_BODY);
+		}
+	}
+
+	/** One key: its name, a clash note, the Hold/Toggle switch and the key itself. */
+	private final class Row extends Node {
+		final Entry entry;
+		private final Segmented mode;
+		private final KeyChip key;
+
+		Row(Entry entry) {
+			this.entry = entry;
+			this.mode = entry.hasModes() ? add(new Segmented(entry.modeLabels(), entry::modeLabel, s -> setMode(entry, s))) : null;
+			this.key = add(new KeyChip(entry));
+			if (mode != null) mode.tooltip("How the key acts: held down, or pressed once to switch");
+		}
+
+		@Override
+		protected void layout() {
+			float kx = x + w - 4 - KEY_W;
+			key.bounds(kx, y + (h - KEY_H) / 2f, KEY_W, KEY_H);
+			if (mode != null) {
+				float mw = mode.prefWidth();
+				mode.bounds(kx - 6 - mw, y + (h - Tokens.H_SMALL) / 2f, mw, Tokens.H_SMALL);
+			}
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			float hv = hoverAmount();
+			if (hv > 0.01f || entry == editing) {
+				Paint.rect(c.g, x, y, w, h, Tokens.R_CONTROL, Theme.withAlpha(0xFFFFFF, Math.round(0x0E * Math.max(hv, entry == editing ? 1 : 0))));
+			}
+			float mid = y + h / 2f;
+			float nameRight = (mode != null ? mode.x : key.x) - 8;
+			List<KeyMapping> clash = conflicts(mappings, entry.mapping());
+			float nameW = Text.width(TextRole.LABEL, entry.name());
+			if (!clash.isEmpty()) {
+				String with = "Also " + Keybinds.displayName(clash.getFirst()) + (clash.size() > 1 ? " +" + (clash.size() - 1) : "");
+				float room = nameRight - (x + 8 + Math.min(nameW, (nameRight - x - 8) * 0.55f) + 8);
+				float ww = Math.min(Text.width(TextRole.CAPTION, with), room);
+				if (ww > 20) {
+					Text.drawEllipsized(c.g, TextRole.CAPTION, with, nameRight - ww, mid, ww + 0.5f, Tokens.DANGER);
+					nameRight -= ww + 8;
+				}
+			}
+			Text.drawEllipsized(c.g, TextRole.LABEL, entry.name(), x + 8, mid, nameRight - x - 8, Tokens.TEXT_BODY);
+		}
+	}
+
+	/** The key: an outlined pill; click to listen, right-click to reset. Red when it clashes. */
+	private final class KeyChip extends Node {
+		final Entry entry;
+
+		KeyChip(Entry entry) {
+			this.entry = entry;
+		}
+
+		@Override
+		public boolean interactive() {
+			return true;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			return button == 0 || button == 1;
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (!inside) return;
+			if (button == 1) {
+				bind(entry, entry.mapping().getDefaultKey());
+			} else {
+				editing = entry;
+				Sfx.click();
+			}
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			KeyMapping k = entry.mapping();
+			boolean listening = entry == editing;
+			boolean clash = !listening && !conflicts(mappings, k).isEmpty();
+			float hv = hoverAmount();
+			float r = h / 2f;
+			String text;
+			int color;
+			int rim;
+			if (listening) {
+				float pulse = 0.55f + 0.45f * (float) Math.sin(c.time * 6);
+				Paint.pill(c.g, x, y, w, h, Tokens.accentDim());
+				rim = Theme.withAlpha(Tokens.accent(), Math.round(255 * pulse));
+				text = "PRESS A KEY";
+				color = Tokens.TEXT;
+			} else {
+				if (hv > 0.01f) Paint.pill(c.g, x, y, w, h, Theme.withAlpha(0xFFFFFF, Math.round(0x10 * hv)));
+				boolean none = k.isUnbound();
+				text = none ? "NONE" : k.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT);
+				if (clash) {
+					rim = Tokens.DANGER;
+					color = Tokens.DANGER;
+				} else {
+					rim = Theme.mix(Tokens.KEYBIND_OUTLINE, 0xFF5A5E62, hv);
+					color = none ? Tokens.TEXT_FAINT : k.isDefault() ? Theme.mix(Tokens.TEXT_BODY, Tokens.TEXT, hv) : Tokens.accentHover();
+				}
+			}
+			Paint.outline(c.g, x, y, w, h, r, 1, rim);
+			Text.drawCentered(c.g, TextRole.CAPTION, Text.ellipsize(TextRole.CAPTION, text, w - 8), x + w / 2f, y + h / 2f, color);
+		}
+	}
+
+	/** What you can do, or what to press while listening; the empty-list message. */
+	private final class Footer extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			float mid = y + h / 2f;
+			String hint = editing != null ? "Press a key or mouse button  ·  Esc to unbind"
+				: "Click a key to change it  ·  right-click to reset  ·  Hold/Toggle sets how it acts";
+			Icons.draw(c.g, Icons.INFO, Icons.Weight.BOLD, x, mid - Tokens.ICON_SM / 2f, Tokens.ICON_SM, editing != null ? Tokens.accent() : Tokens.TEXT_FAINT);
+			Text.drawEllipsized(c.g, TextRole.SMALL, hint, x + Tokens.ICON_SM + 4, mid, w - Tokens.ICON_SM - 4, editing != null ? Tokens.TEXT_BODY : Tokens.TEXT_LABEL);
+			if (rows.isEmpty()) {
+				float cx = list.x + list.w / 2f, cy = list.y + list.h / 2f - 6;
+				Paint.circle(c.g, cx, cy - 14, 14, Tokens.RAISED);
+				Icons.drawCentered(c.g, conflictsOnly ? Icons.CHECK : Icons.SEARCH, Icons.Weight.BOLD, cx, cy - 14, Tokens.ICON_LG, Tokens.TEXT_MUTED);
+				Text.drawCentered(c.g, TextRole.SUBTITLE, conflictsOnly ? "No conflicts. Nice." : "No keybinds match", cx, cy + 10, Tokens.TEXT);
+			}
+		}
 	}
 }
