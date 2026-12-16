@@ -47,6 +47,9 @@ public final class StellarHud {
 		list.add(new com.stellarclient.hud.modules.MouseMovementModule());
 		list.add(new com.stellarclient.map.MinimapModule());
 		list.addAll(PvpModules.create());
+		// Server HUD: Minecraft's scoreboard and boss bar, placed with the HUD editor (drawn in Minecraft's own layer).
+		list.add(com.stellarclient.serverhud.ServerHud.SCOREBOARD);
+		list.add(com.stellarclient.serverhud.ServerHud.BOSS_BAR);
 		return List.copyOf(list);
 	}
 
@@ -74,6 +77,7 @@ public final class StellarHud {
 			if (module.enabled) module.renderScreenOverlay(g, mc);
 		}
 		for (HudModule module : MODULES) {
+			if (module instanceof com.stellarclient.serverhud.VanillaHudElement) continue; // drawn in Minecraft's layer (ServerHud)
 			if (module.enabled && !com.stellarclient.module.Modules.FOCUS.hides(module) && module.shouldRender(mc)) {
 				module.draw(g, mc);
 			}

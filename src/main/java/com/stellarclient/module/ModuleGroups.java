@@ -42,6 +42,8 @@ public final class ModuleGroups {
 			List.of("crosshair_indicators", "hit_color", "hit_effects", "damage_indicators", "kill_effects")),
 		new Group("alerts", "Alerts", "Warnings for low health, breaking gear and running-out potions.",
 			List.of("low_health", "durability_warning", "potion_alerts")),
+		new Group("server_hud", "Server HUD", "The scoreboard, boss bars, titles, Tab list and toasts servers show.",
+			List.of("scoreboard", "boss_bar", "titles", "tab_list", "toasts")),
 		new Group("movement", "Toggle Sprint & Sneak", "Sprint and sneak without holding the keys.",
 			List.of("toggle_sprint", "toggle_sneak")));
 
@@ -96,6 +98,11 @@ public final class ModuleGroups {
 		Map.entry("low_health", "health hp warning"),
 		Map.entry("streamer", "hide names privacy stream"),
 		Map.entry("ping", "latency ms"),
+		Map.entry("scoreboard", "sidebar score numbers objective server hud"),
+		Map.entry("boss_bar", "bossbar boss health wither dragon server hud"),
+		Map.entry("titles", "title subtitle server hud"),
+		Map.entry("tab_list", "tab tablist player list ping heads server hud"),
+		Map.entry("toasts", "advancements recipes tutorial popups notifications"),
 		Map.entry("totem_counter", "totems"),
 		Map.entry("pearl_counter", "pearls ender"),
 		Map.entry("pvp_optimizer", "1.8 hit delay"),
