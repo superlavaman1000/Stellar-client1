@@ -47,6 +47,7 @@ public final class Modules {
 	public static final com.stellarclient.performance.BackgroundFpsModule BACKGROUND_FPS = new com.stellarclient.performance.BackgroundFpsModule();
 	public static final com.stellarclient.chat.ChatModule CHAT = new com.stellarclient.chat.ChatModule();
 	public static final com.stellarclient.pvp.PvpOptimizerModule PVP_OPTIMIZER = new com.stellarclient.pvp.PvpOptimizerModule();
+	public static final com.stellarclient.pvp.PvpEngineModule PVP_ENGINE = new com.stellarclient.pvp.PvpEngineModule();
 	public static final com.stellarclient.pvp.HitColorModule HIT_COLOR = new com.stellarclient.pvp.HitColorModule();
 	public static final com.stellarclient.pvp.DamageIndicatorsModule DAMAGE_INDICATORS = new com.stellarclient.pvp.DamageIndicatorsModule();
 	public static final com.stellarclient.pvp.HitEffectsModule HIT_EFFECTS = new com.stellarclient.pvp.HitEffectsModule();
@@ -70,6 +71,7 @@ public final class Modules {
 		ALL.add(TWEAKS);
 		ALL.add(FOCUS);
 		ALL.add(CROSSHAIR);
+		ALL.add(PVP_ENGINE);
 		ALL.add(PVP_OPTIMIZER);
 		ALL.add(HIT_COLOR);
 		ALL.add(HIT_EFFECTS);

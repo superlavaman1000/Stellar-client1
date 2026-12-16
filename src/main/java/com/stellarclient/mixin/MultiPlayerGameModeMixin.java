@@ -11,6 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Drop protection: valuable items need a second press of the drop key. */
 @Mixin(MultiPlayerGameMode.class)
 public abstract class MultiPlayerGameModeMixin {
+	/** PvP Engine's Crystal Optimizer: a crystal you hit disappears on your screen right away. */
+	@Inject(method = "attack", at = @At("TAIL"))
+	private void stellar$crystalOptimizer(net.minecraft.world.entity.player.Player player, net.minecraft.world.entity.Entity entity, CallbackInfo ci) {
+		com.stellarclient.module.Modules.PVP_ENGINE.afterAttack(player, entity);
+	}
+
 	@Inject(method = "dropItem", at = @At("HEAD"), cancellable = true)
 	private void stellar$confirmDrop(LocalPlayer player, boolean all, CallbackInfo ci) {
 		if (!InventoryTools.allowDrop(player.getInventory().getSelectedItem())) ci.cancel();

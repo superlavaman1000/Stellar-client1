@@ -59,7 +59,8 @@ public final class InfoModules {
 			new SimpleText("resource_packs", "Resource Pack Display", "The resource packs you have turned on.", Category.HUD, 4, row(14), true,
 				InfoModules::packs, mc -> "Packs", mc -> InfoModules.packs(mc) != null),
 			new SimpleText("music", "Music Display", "The name of the music track that's playing.", Category.HUD, 4, row(15), true,
-				InfoModules::music, mc -> "♪", mc -> mc.getMusicManager().getCurrentMusicTranslationKey() != null)
+				InfoModules::music, mc -> "♪", mc -> mc.getMusicManager().getCurrentMusicTranslationKey() != null),
+			connection(row(16))
 		);
 	}
 
@@ -122,6 +123,41 @@ public final class InfoModules {
 			@Override
 			protected String label(Minecraft mc) {
 				return "";
+			}
+		};
+	}
+
+	/** Ping measured every second, jitter, and lag spikes when the server goes quiet. */
+	private static TextModule connection(int y) {
+		return new TextModule("connection", "Connection",
+			"Live ping measured every second, jitter (how much it swings) and lag spikes when the server stops sending.",
+			Category.MULTIPLAYER, 4, y, true) {
+			private final BooleanSetting showJitter = add(new BooleanSetting("show_jitter", "Show jitter", true));
+			private final BooleanSetting showSpikes = add(new BooleanSetting("show_spikes", "Show lag spikes in the last minute", true));
+
+			@Override
+			public void tick(Minecraft mc) {
+				if (enabled) com.stellarclient.hud.ConnectionMonitor.tick(mc);
+			}
+
+			@Override
+			protected String value(Minecraft mc) {
+				if (com.stellarclient.hud.ConnectionMonitor.lagging()) {
+					return String.format(Locale.ROOT, "Lag spike %.1fs", com.stellarclient.hud.ConnectionMonitor.silenceMs() / 1000.0);
+				}
+				int ping = com.stellarclient.hud.ConnectionMonitor.ping();
+				return (ping < 0 ? ping(mc) : ping) + " ms";
+			}
+
+			@Override
+			protected String label(Minecraft mc) {
+				if (com.stellarclient.hud.ConnectionMonitor.lagging()) return "";
+				StringBuilder sb = new StringBuilder();
+				int jitter = com.stellarclient.hud.ConnectionMonitor.jitter();
+				if (showJitter.get() && jitter >= 0) sb.append("±").append(jitter);
+				int spikes = com.stellarclient.hud.ConnectionMonitor.spikesLastMinute();
+				if (showSpikes.get() && spikes > 0) sb.append(sb.isEmpty() ? "" : " · ").append(spikes).append(spikes == 1 ? " spike" : " spikes");
+				return sb.toString();
 			}
 		};
 	}

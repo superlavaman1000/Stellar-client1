@@ -21,6 +21,6 @@ public class EntityRendererMixin {
 	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
 	private void stellar$entityDistance(Entity entity, net.minecraft.client.renderer.culling.Frustum culler, double camX, double camY, double camZ,
 		float partialTicks, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
-		if (Modules.TWEAKS.hides(entity, camX, camY, camZ)) cir.setReturnValue(false);
+		if (Modules.TWEAKS.hides(entity, camX, camY, camZ) || Modules.PVP_ENGINE.hidesItem(entity, camX, camY, camZ)) cir.setReturnValue(false);
 	}
 }

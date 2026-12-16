@@ -354,6 +354,56 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			world.getServer().runCommand("item replace entity @a weapon.offhand with air");
 			ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.resetToDefaults());
 
+			// PvP Engine: a preset tunes it, PvP Optimizer and Tweaks together; changing a value by hand makes it Custom.
+			ctx.runOnClient(mc -> Modules.PVP_ENGINE.preset.set("Crystal PvP"));
+			ctx.waitTicks(3);
+			String presetCheck = ctx.computeOnClient(mc -> Modules.PVP_ENGINE.enabled + " " + Modules.PVP_ENGINE.crystalOptimizer.get() + " "
+				+ Modules.PVP_ENGINE.hitParticles.get() + " " + Modules.PVP_OPTIMIZER.totemPop.get() + " " + Modules.TWEAKS.maxParticles.get());
+			if (!presetCheck.equals("true true 40.0 30.0 1500.0")) throw new AssertionError("Crystal PvP preset: " + presetCheck);
+			ctx.setScreen(() -> new StellarMenuScreen(Modules.PVP_ENGINE));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-71-pvp-engine");
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> Modules.PVP_ENGINE.hitParticles.set(60.0));
+			ctx.waitTicks(2);
+			String custom = ctx.computeOnClient(mc -> Modules.PVP_ENGINE.preset.get());
+			if (!custom.equals("Custom")) throw new AssertionError("A hand change should switch to Custom, was " + custom);
+			// Fewer hit particles: at 0% a crit particle is skipped, at 100% it's made.
+			String hitCheck = ctx.computeOnClient(mc -> {
+				var p = mc.player.position();
+				Modules.PVP_ENGINE.hitParticles.set(0.0);
+				boolean skipped = mc.particleEngine.createParticle(net.minecraft.core.particles.ParticleTypes.CRIT, p.x, p.y + 1, p.z, 0, 0, 0) == null;
+				Modules.PVP_ENGINE.hitParticles.set(100.0);
+				boolean made = mc.particleEngine.createParticle(net.minecraft.core.particles.ParticleTypes.CRIT, p.x, p.y + 1, p.z, 0, 0, 0) != null;
+				return skipped + " " + made;
+			});
+			if (!hitCheck.equals("true true")) throw new AssertionError("Hit particles: " + hitCheck);
+			// Crystal Optimizer: a crystal you hit is gone on your screen at once (here only the local half runs, so nothing explodes).
+			world.getServer().runCommand("execute at @a run summon minecraft:end_crystal ~ ~ ~3 {ShowBottom:0b}");
+			ctx.waitTicks(10);
+			String crystalCheck = ctx.computeOnClient(mc -> {
+				net.minecraft.world.entity.Entity crystal = null;
+				for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal) crystal = e;
+				if (crystal == null) return "no crystal";
+				Modules.PVP_ENGINE.afterAttack(mc.player, crystal);
+				return "removed " + crystal.isRemoved();
+			});
+			world.getServer().runCommand("kill @e[type=minecraft:end_crystal]");
+			if (!crystalCheck.equals("removed true")) throw new AssertionError("Crystal Optimizer: " + crystalCheck);
+			// Connection HUD: ping requests every second come back with a measured ping.
+			ctx.runOnClient(mc -> Modules.byId("connection").setEnabled(true));
+			ctx.waitTicks(70);
+			String netCheck = ctx.computeOnClient(mc -> com.stellarclient.hud.ConnectionMonitor.ping() + " " + com.stellarclient.hud.ConnectionMonitor.jitter());
+			if (netCheck.startsWith("-1")) throw new AssertionError("Connection HUD got no ping answers: " + netCheck);
+			ctx.takeScreenshot("stellar-72-connection-hud");
+			ctx.runOnClient(mc -> {
+				Modules.byId("connection").setEnabled(false);
+				Modules.PVP_ENGINE.resetToDefaults();
+				Modules.PVP_ENGINE.setEnabled(false);
+				Modules.TWEAKS.resetToDefaults();
+				Modules.PVP_OPTIMIZER.resetToDefaults();
+			});
+
 			// Clear Water: underwater, vanilla fog first, then Clear Water with no water fog and no blue tint.
 			world.getServer().runCommand("execute at @a run fill ~-24 ~ ~-24 ~24 ~6 ~24 minecraft:water");
 			world.getServer().runCommand("execute at @a run fill ~-6 ~ ~10 ~6 ~5 ~12 minecraft:gold_block");

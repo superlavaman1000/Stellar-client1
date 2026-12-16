@@ -30,6 +30,12 @@ public abstract class ClientPacketListenerMixin {
 		if (entity != null) CombatTracker.onTotemPop(entity);
 	}
 
+	/** Answers to Stellar's (and F3's) ping requests: the Connection HUD's ping and jitter. Runs on the network thread. */
+	@Inject(method = "handlePongResponse", at = @At("HEAD"))
+	private void stellar$onPong(net.minecraft.network.protocol.ping.ClientboundPongResponsePacket packet, CallbackInfo ci) {
+		com.stellarclient.hud.ConnectionMonitor.onPong(packet.time());
+	}
+
 	@Inject(method = "handleSetTime", at = @At("TAIL"))
 	private void stellar$onTime(ClientboundSetTimePacket packet, CallbackInfo ci) {
 		TpsTracker.onTime(packet.gameTime());

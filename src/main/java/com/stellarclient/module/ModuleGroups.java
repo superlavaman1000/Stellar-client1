@@ -30,7 +30,7 @@ public final class ModuleGroups {
 
 	public static final List<Group> GROUPS = List.of(
 		new Group("info", "Info Displays", "Ping, speed, clock, biome, TPS, memory and other readouts.",
-			List.of("ping", "speed", "clock", "session", "biome", "direction", "nether_coords", "light_level", "day", "xp",
+			List.of("ping", "connection", "speed", "clock", "session", "biome", "direction", "nether_coords", "light_level", "day", "xp",
 				"server", "players", "tps", "memory", "cpu", "frame_time", "resource_packs", "music", "mouse_movement")),
 		new Group("counters", "Item Counters", "Totems, pearls, arrows, gapples, potions and your held item.",
 			List.of("totem_counter", "pearl_counter", "arrow_counter", "gapple_counter", "potion_counter", "item_counter",

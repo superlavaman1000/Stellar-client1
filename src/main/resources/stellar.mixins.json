@@ -12,6 +12,7 @@
 		"DeathScreenMixin",
 		"EntityRendererMixin",
 		"ClientPacketListenerMixin",
+		"ConnectionMixin",
 		"FirstPersonHandsMixin",
 		"FramerateLimitTrackerMixin",
 		"GameRendererMixin",
