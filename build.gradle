@@ -21,6 +21,14 @@ fabricApi {
 	}
 }
 
+// gradlew runClientGameTest -PgraphicsBackend=vulkan runs the game test on another graphics backend.
+loom.runs.configureEach {
+	if (name == 'clientGameTest' && project.hasProperty('graphicsBackend')) {
+		programArgs('--graphicsBackend', project.property('graphicsBackend').toString())
+		vmArg('-Dstellar.graphicsBackend=' + project.property('graphicsBackend'))
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"

@@ -40,11 +40,27 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public class StellarClientGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
+		if ("uikit".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Quick run for UI toolkit work: only the toolkit demo, in a world and on the title backdrop.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.waitTicks(40);
+				uiKit(ctx, "world");
+			}
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(5);
+			uiKit(ctx, "title");
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			// Start from defaults even if an earlier run stopped halfway.
 			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
 			ctx.waitTicks(60);
 			ctx.takeScreenshot("stellar-1-hud");
+			uiKit(ctx, "world");
 
 			// Right Shift opens the menu through the real keybind.
 			ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
@@ -1244,10 +1260,95 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("stellar-68-wardrobe-no-world");
 		ctx.runOnClient(mc -> Wardrobe.clear());
+		uiKit(ctx, "title");
 		// The test runner wants to end on Minecraft's own title screen, so switch the Stellar one off for the finish.
 		ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
 		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 		ctx.waitTicks(2);
+	}
+
+	/**
+	 * The UI toolkit demo ({@code /stellar uidemo}): every widget, then the overlays one at a time, the
+	 * fallback shapes, and (on the title screen) two more window sizes. Screenshots: stellar-90-ui-kit-*.
+	 */
+	private static void uiKit(ClientGameTestContext ctx, String where) {
+		String p = "stellar-90-ui-kit-" + where;
+		ctx.setScreen(com.stellarclient.ui.demo.UiDemoScreen::new);
+		animate(ctx, 600);
+		ctx.takeScreenshot(p);
+		boolean ok = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.ui.demo.UiDemoScreen);
+		if (!ok) throw new AssertionError("The UI demo screen did not open");
+		// Tooltip: rest the mouse on the heart button.
+		double[] at = ctx.computeOnClient(mc -> {
+			com.stellarclient.ui.demo.UiDemoScreen d = (com.stellarclient.ui.demo.UiDemoScreen) mc.gui.screen();
+			float[] c = d.centreOf(d.heart);
+			int scale = mc.getWindow().getGuiScale();
+			return new double[] {c[0] * scale, c[1] * scale};
+		});
+		ctx.getInput().setCursorPos(at[0], at[1]);
+		animate(ctx, 700);
+		ctx.takeScreenshot(p + "-tooltip");
+		ctx.getInput().setCursorPos(2, 2);
+		demo(ctx, d -> d.showModal());
+		animate(ctx, 400);
+		ctx.takeScreenshot(p + "-modal");
+		demo(ctx, d -> d.closeOverlays());
+		animate(ctx, 300);
+		demo(ctx, d -> d.reveal(d.swatch));
+		animate(ctx, 100);
+		demo(ctx, d -> d.openColorPicker());
+		animate(ctx, 400);
+		ctx.takeScreenshot(p + "-colorpicker");
+		demo(ctx, d -> d.closeOverlays());
+		animate(ctx, 300);
+		demo(ctx, d -> d.reveal(d.dropdown));
+		animate(ctx, 100);
+		demo(ctx, d -> d.openDropdown());
+		animate(ctx, 400);
+		ctx.takeScreenshot(p + "-dropdown");
+		demo(ctx, d -> d.closeOverlays());
+		demo(ctx, d -> d.reveal(d.firstCard));
+		animate(ctx, 300);
+		ctx.takeScreenshot(p + "-cards");
+		demo(ctx, d -> d.showToast());
+		demo(ctx, d -> d.scrollDemo(10000));
+		animate(ctx, 900);
+		ctx.takeScreenshot(p + "-scrolled-toast");
+		demo(ctx, d -> d.scrollDemo(0));
+		ctx.runOnClient(mc -> Modules.SETTINGS.smoothShapes.set(false));
+		animate(ctx, 300);
+		ctx.takeScreenshot(p + "-fallback");
+		ctx.runOnClient(mc -> Modules.SETTINGS.smoothShapes.set(true));
+		// Vanilla 26.3 loses the Vulkan device when the game test resizes the window, so only resize on OpenGL.
+		if (where.equals("title") && !"vulkan".equals(System.getProperty("stellar.graphicsBackend"))) {
+			ctx.getInput().resizeWindow(1280, 720);
+			animate(ctx, 500);
+			ctx.takeScreenshot(p + "-1280x720");
+			ctx.runOnClient(mc -> {
+				mc.options.guiScale().set(3);
+				mc.resizeGui();
+			});
+			ctx.getInput().resizeWindow(1920, 1080);
+			animate(ctx, 500);
+			ctx.takeScreenshot(p + "-1080p-scale3");
+			ctx.runOnClient(mc -> {
+				mc.options.guiScale().set(0);
+				mc.resizeGui();
+			});
+			ctx.getInput().resizeWindow(854, 480);
+			animate(ctx, 200);
+		}
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
+	}
+
+	private static void demo(ClientGameTestContext ctx, java.util.function.Consumer<com.stellarclient.ui.demo.UiDemoScreen> action) {
+		ctx.runOnClient(mc -> action.accept((com.stellarclient.ui.demo.UiDemoScreen) mc.gui.screen()));
+	}
+
+	/** Lets {@code ms} of wall-clock time pass in 50 ms frames, so toolkit animations (wall-clock based) run. */
+	private static void animate(ClientGameTestContext ctx, long ms) {
+		for (long t = 0; t < ms; t += 50) settle(ctx, 50);
 	}
 
 	/** Lets wall-clock time pass on the client thread, then draws a frame. */

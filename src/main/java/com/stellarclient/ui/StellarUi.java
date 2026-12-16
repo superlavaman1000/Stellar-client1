@@ -1,0 +1,38 @@
+package com.stellarclient.ui;
+
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
+
+import com.stellarclient.StellarClient;
+import com.stellarclient.ui.demo.UiDemoScreen;
+import com.stellarclient.ui.render.UiPipelines;
+import com.stellarclient.ui.text.Text;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+
+/** Starts the UI toolkit: shape pipelines, the reload hook for fonts and icons, and {@code /stellar uidemo}. */
+public final class StellarUi {
+	private StellarUi() {
+	}
+
+	/** Called once from {@code StellarClient.onInitializeClient}. */
+	public static void init() {
+		UiPipelines.init();
+		ResourceManagerReloadListener reload = manager -> {
+			Text.clearCaches();
+			Icons.reload(manager);
+		};
+		ResourceLoader.get(PackType.CLIENT_RESOURCES)
+			.registerReloadListener(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "ui_toolkit"), reload);
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(literal("stellar")
+			.then(literal("uidemo").executes(ctx -> {
+				Minecraft mc = Minecraft.getInstance();
+				// Opening a screen from a chat command must wait until the chat screen has closed.
+				mc.execute(() -> mc.gui.setScreen(new UiDemoScreen()));
+				return 1;
+			}))));
+	}
+}
