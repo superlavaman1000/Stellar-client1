@@ -1157,13 +1157,15 @@ function render() {
   renderNav();
   renderGate();
   const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, friends: viewFriends, settings: viewSettings };
-  // Social updates re-render often; keep whatever is being typed.
+  // Social updates and game log lines re-render often; keep whatever is being typed (and where the caret is).
   const kept = {};
-  for (const id of ['social-add', 'social-dm', 'social-party']) {
+  for (const id of ['social-add', 'social-dm', 'social-party', 'browse-query']) {
     const el = document.getElementById(id);
     if (el) kept[id] = el.value;
   }
   const focused = document.activeElement?.id;
+  const caret = document.activeElement && typeof document.activeElement.selectionStart === 'number'
+    ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   const oldModel = document.getElementById('skin-slot');
   document.getElementById('view').innerHTML = (views[state.view] || viewHome)();
   // Keep the same 3D player across re-renders (progress updates) so it doesn't jump.
@@ -1174,7 +1176,13 @@ function render() {
     const el = document.getElementById(id);
     if (el) el.value = value;
   }
-  if (focused && kept[focused] !== undefined) document.getElementById(focused)?.focus();
+  if (focused && kept[focused] !== undefined) {
+    const el = document.getElementById(focused);
+    if (el) {
+      el.focus();
+      if (caret) try { el.setSelectionRange(caret[0], caret[1]); } catch {}
+    }
+  }
   for (const id of ['dm-log', 'party-log']) {
     const el = document.getElementById(id);
     if (el) el.scrollTop = el.scrollHeight;
