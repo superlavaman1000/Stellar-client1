@@ -310,6 +310,8 @@ public final class ModSettingsPage extends Node {
 		if (conflictRow.visible != showClash) conflictRow.visible = showClash;
 		if (revealPending && highlight != null && highlight.h > 0) {
 			revealPending = false;
+			// Measure first: on the page's first frame the scroll area doesn't know its height yet and would stay at the top.
+			scroll.fitContent();
 			scroll.scrollTo(highlight.y - scroll.y - scroll.h / 3f, false);
 		}
 		super.render(c);
