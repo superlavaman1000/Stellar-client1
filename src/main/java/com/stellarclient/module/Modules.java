@@ -48,6 +48,10 @@ public final class Modules {
 	public static final com.stellarclient.performance.TweaksModule TWEAKS = new com.stellarclient.performance.TweaksModule();
 	public static final com.stellarclient.performance.BackgroundFpsModule BACKGROUND_FPS = new com.stellarclient.performance.BackgroundFpsModule();
 	public static final com.stellarclient.chat.ChatModule CHAT = new com.stellarclient.chat.ChatModule();
+	public static final com.stellarclient.chat.AutoTextModule AUTO_TEXT = new com.stellarclient.chat.AutoTextModule();
+	public static final com.stellarclient.chat.AutoGgModule AUTO_GG = new com.stellarclient.chat.AutoGgModule();
+	public static final com.stellarclient.connection.AutoReconnectModule AUTO_RECONNECT = new com.stellarclient.connection.AutoReconnectModule();
+	public static final com.stellarclient.connection.SmartDisconnectModule SMART_DISCONNECT = new com.stellarclient.connection.SmartDisconnectModule();
 	public static final com.stellarclient.pvp.PvpOptimizerModule PVP_OPTIMIZER = new com.stellarclient.pvp.PvpOptimizerModule();
 	public static final com.stellarclient.pvp.PvpEngineModule PVP_ENGINE = new com.stellarclient.pvp.PvpEngineModule();
 	public static final com.stellarclient.pvp.HitColorModule HIT_COLOR = new com.stellarclient.pvp.HitColorModule();
@@ -103,6 +107,10 @@ public final class Modules {
 		ALL.add(COSMETICS);
 		ALL.add(BADGES);
 		ALL.add(CHAT);
+		ALL.add(AUTO_TEXT);
+		ALL.add(AUTO_GG);
+		ALL.add(AUTO_RECONNECT);
+		ALL.add(SMART_DISCONNECT);
 		ALL.add(SOCIAL);
 		ALL.add(STREAMER);
 		ALL.add(STUDIO);
