@@ -909,6 +909,7 @@ function viewHome() {
           </div>
           ${launchPicker(target)}
           ${target && target.stellar && status === 'idle' ? `<button class="btn btn-square" data-practice="${esc(target.id)}" title="Practice: fight a bot in the Combat Hub" aria-label="Practice">${ICONS.swords}</button>` : ''}
+          ${target ? '' : `<button class="btn btn-square" data-action="practice-stellar" title="Practice: fight a bot in the Combat Hub" aria-label="Practice">${ICONS.swords}</button>`}
         </div>
         <div class="hero-status"><span class="state-dot ${ready[0]}"></span>${ready[1]}${memory ? `<i></i>${esc(memory)}` : ''}${friendsOnline ? `<i></i><button class="link" data-nav="friends">${friendsOnline} ${friendsOnline === 1 ? 'friend' : 'friends'} online</button>` : ''}${target ? `<i></i><button class="link" data-open="${esc(target.id)}">Instance details</button>` : ''}</div>
         ${error ? `<div class="error-box">${esc(error)}</div>` : ''}
@@ -2523,7 +2524,7 @@ document.addEventListener('click', (e) => {
   } else if (t.dataset.action === 'news-store') {
     shop.tab = 'featured';
     go('shop');
-  } else if (t.dataset.action === 'news-practice') {
+  } else if (t.dataset.action === 'news-practice' || t.dataset.action === 'practice-stellar') {
     // Works before the Stellar instance exists too: the first launch creates it.
     playStellar({ practice: true });
   }
