@@ -63,7 +63,9 @@ public final class StellarHud {
 		LEFT_CLICKS.update(mc.options.keyAttack);
 		RIGHT_CLICKS.update(mc.options.keyUse);
 
-		if (hidden || mc.player == null || mc.gui.hud.isHidden() || mc.getDebugOverlay().showDebugScreen()) {
+		// Only the open F3 screen hides the HUD. showDebugScreen() is also true while any debug entry is set to
+		// "always on" (hitboxes, chunk borders...), which would hide the whole HUD for good.
+		if (hidden || mc.player == null || mc.gui.hud.isHidden() || mc.debugEntries.isOverlayVisible()) {
 			return;
 		}
 		// The HUD editor draws the modules itself, with previews and selection outlines.
