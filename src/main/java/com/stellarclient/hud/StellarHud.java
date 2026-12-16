@@ -15,6 +15,7 @@ import com.stellarclient.hud.modules.FrameGraphModule;
 import com.stellarclient.hud.modules.InfoModules;
 import com.stellarclient.hud.modules.PvpModules;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -55,6 +56,16 @@ public final class StellarHud {
 
 	public static void register() {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "hud"), StellarHud::render);
+		// Vanilla's effect icons (top right) step aside while Potion Effects shows the same effects with timers.
+		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, vanilla -> (g, delta) -> {
+			// With F3 open the Stellar HUD steps aside, so vanilla's icons come back.
+			if (!potionEffects().hidesVanillaIcons() || Minecraft.getInstance().debugEntries.isOverlayVisible()) vanilla.extractRenderState(g, delta);
+		});
+	}
+
+	private static PotionEffectsModule potionEffects() {
+		for (HudModule m : MODULES) if (m instanceof PotionEffectsModule p) return p;
+		throw new IllegalStateException("no Potion Effects module");
 	}
 
 	private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
