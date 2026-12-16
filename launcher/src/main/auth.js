@@ -29,12 +29,17 @@ function isConfigured() {
   return Boolean(clientId);
 }
 
-/**
- * Developer mode: the launcher is running from source (npm start), not installed. Only then may it play
- * without a Microsoft account, for testing. Installed launchers always need a signed-in account.
- */
+/** Developer mode: the launcher is running from source (npm start), not installed. */
 function devMode() {
   return require('./devmode').devMode();
+}
+
+/**
+ * May this PC play without a Microsoft account? Developer mode, or the developer switch on an installed
+ * launcher (see devmode.js). Everyone else needs a signed-in account to play.
+ */
+function offlinePlay() {
+  return require('./devmode').offlinePlay();
 }
 
 function hasAccount() {
@@ -263,11 +268,12 @@ function switchAccount(id) {
 }
 
 function status() {
-  if (!isConfigured()) return { configured: false, dev: devMode(), account: null, accounts: [] };
+  if (!isConfigured()) return { configured: false, dev: devMode(), offline: offlinePlay(), account: null, accounts: [] };
   const store = readStore();
   return {
     configured: true,
     dev: devMode(),
+    offline: offlinePlay(),
     account: publicAccount(activeAccount(store)),
     accounts: store.accounts.map(publicAccount),
   };
@@ -291,4 +297,4 @@ async function getLaunchAccount() {
   return refreshed;
 }
 
-module.exports = { isConfigured, devMode, hasAccount, status, login, logout, switchAccount, getLaunchAccount };
+module.exports = { isConfigured, devMode, offlinePlay, hasAccount, status, login, logout, switchAccount, getLaunchAccount };

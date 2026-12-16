@@ -13,6 +13,10 @@ const ICONS = {
 
 const state = {
   view: 'home',
+  // The Microsoft sign-in card: shown when someone presses Play without an account, never on startup.
+  gateOpen: false,
+  // What to launch once that sign-in succeeds: 'stellar', or { id, options } for an instance.
+  pendingPlay: null,
   instanceId: null,
   instances: [],
   settings: null,
@@ -398,7 +402,7 @@ function renderNav() {
 function player() {
   const a = state.auth.account;
   if (a) return { name: a.name, skin: a.skin, slim: a.slim, sub: 'Microsoft account' };
-  return { name: state.settings?.username || 'Player', skin: null, slim: false, sub: state.auth.dev ? 'Offline · developer' : 'Offline mode' };
+  return { name: state.settings?.username || 'Player', skin: null, slim: false, sub: canPlayOffline() ? 'Offline · developer' : 'Not signed in' };
 }
 
 /** The skin texture to draw for someone: their own from Minecraft's skin server, else the default Steve. */
@@ -588,31 +592,48 @@ function newsCard(n, i) {
 const MS_LOGO =
   '<svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>';
 
-/** Developer mode only: the player chose to skip sign-in (remembered on this PC). */
-function devOffline() {
-  try {
-    return localStorage.getItem('stellar.devOffline') === '1';
-  } catch {
-    return false;
-  }
+/** May this PC play without a Microsoft account? Developer mode or the developer switch (main/devmode.js). */
+function canPlayOffline() {
+  return Boolean(state.auth.dev || state.auth.offline);
 }
 
-function setDevOffline(on) {
-  try {
-    if (on) localStorage.setItem('stellar.devOffline', '1');
-    else localStorage.removeItem('stellar.devOffline');
-  } catch {
-    // storage unavailable: the choice lasts until the launcher closes
-  }
+/** Pressing Play needs a Microsoft account first (players without the developer switch). */
+function needsSignIn() {
+  return Boolean(state.auth.configured && !state.auth.account && !canPlayOffline());
+}
+
+/** Shows the sign-in card; what to launch afterwards is remembered in state.pendingPlay. */
+function openGate() {
+  state.gateOpen = true;
+  state.signInError = null;
+  setAccountMenu(false);
+  renderGate();
+}
+
+function closeGate() {
+  if (!state.gateOpen) return;
+  state.gateOpen = false;
+  state.pendingPlay = null;
   renderGate();
   render();
+}
+
+/** After a successful sign-in: close the card and start whatever Play was pressed for. */
+function resumePendingPlay() {
+  const pending = state.pendingPlay;
+  state.pendingPlay = null;
+  state.gateOpen = false;
+  renderGate();
+  render();
+  if (pending === 'stellar') playStellar();
+  else if (pending) play(pending.id, pending.options);
 }
 
 const LOCK_ICON = I.lock;
 
 function renderGate() {
   const gate = document.getElementById('gate');
-  const needed = state.auth.configured && !state.auth.account && !(state.auth.dev && devOffline());
+  const needed = state.gateOpen && state.auth.configured && !state.auth.account;
   document.querySelector('.shell').inert = needed;
   const show = Shell.gateState(gate, needed, {
     success: Boolean(state.auth.account),
@@ -620,7 +641,7 @@ function renderGate() {
   });
   if (!show) return;
   // Rebuilt only when what it shows changes; every other render leaves it (and its motion) alone.
-  const key = JSON.stringify([state.signingIn, state.signInError, Boolean(state.auth.dev)]);
+  const key = JSON.stringify([state.signingIn, state.signInError, canPlayOffline()]);
   if (gate.dataset.key === key) return;
   const newError = state.signInError && gate.dataset.err !== state.signInError;
   gate.dataset.key = key;
@@ -642,8 +663,8 @@ function renderGate() {
       </button>
       ${state.signInError ? `<div class="error-box" role="alert">${esc(state.signInError)}</div>` : ''}
       <div class="gate-trust">${LOCK_ICON}<span>Stellar never sees your password.</span></div>
-      ${state.auth.dev ? `<button class="btn btn-quiet" data-action="dev-offline">Continue offline (developer mode)</button>
-      <div class="gate-hint">Only shows when the launcher runs from source. Installed launchers always need Microsoft.</div>` : ''}
+      ${canPlayOffline() ? `<button class="btn btn-quiet" data-action="dev-offline">Play offline instead (developer)</button>` : ''}
+      <button class="btn btn-quiet" data-action="gate-close">Not now</button>
     </div>`;
   gate.querySelector('.gate-logo-3d').append(heroLogo());
   if (newError) Fx.play('error');
@@ -669,6 +690,10 @@ async function signIn() {
     state.signInError = msg === 'Sign-in was cancelled' ? null : msg;
   } finally {
     state.signingIn = false;
+  }
+  if (state.auth.account && state.gateOpen) {
+    resumePendingPlay();
+    return;
   }
   render();
 }
@@ -1451,13 +1476,13 @@ function viewSettings() {
     <section class="settings-panel set-sec" id="set-game" data-k="minecraft launch">
       ${settingsHead('game', 'Game', 'How Minecraft starts and runs.')}
       ${
-        state.auth.configured && (state.auth.account || !state.auth.dev)
+        state.auth.configured && (state.auth.account || !canPlayOffline())
           ? ''
           : `<div class="field set-item" data-k="name offline player">
         <label for="username">Username</label>
         <input type="text" id="username" value="${esc(s.username)}" maxlength="16" spellcheck="false">
-        <div class="hint">${state.auth.dev ? 'Developer mode: offline play without signing in. Works in singleplayer and on offline-mode servers.' : 'Offline test mode: works in singleplayer and on offline-mode servers.'}</div>
-        ${state.auth.dev && state.auth.configured ? '<button class="btn" data-action="show-gate">Sign in with Microsoft instead</button>' : ''}
+        <div class="hint">${canPlayOffline() ? 'Developer: offline play without signing in. Works in singleplayer and on offline-mode servers.' : 'Offline test mode: works in singleplayer and on offline-mode servers.'}</div>
+        ${canPlayOffline() && state.auth.configured ? '<button class="btn" data-action="show-gate">Sign in with Microsoft instead</button>' : ''}
       </div>`
       }
       <div class="field set-item" data-k="ram memory allocation allocate gb">
@@ -2230,6 +2255,11 @@ function confirmDelete(id) {
 // ---------- actions ----------
 
 async function play(id, options = {}) {
+  if (needsSignIn()) {
+    state.pendingPlay = { id, options };
+    openGate();
+    return;
+  }
   const inst = state.instances.find((i) => i.id === id);
   if (!options.repair) Fx.launchShow(id, inst ? inst.name : 'Minecraft');
   delete state.errors[id];
@@ -2269,6 +2299,11 @@ async function saveSettings() {
 }
 
 async function playStellar() {
+  if (needsSignIn()) {
+    state.pendingPlay = 'stellar';
+    openGate();
+    return;
+  }
   try {
     Fx.launchShow('pending', 'Stellar Client');
     const inst = await api.stellar.instance();
@@ -2476,8 +2511,9 @@ document.addEventListener('click', (e) => {
     if (s) play(s.id, { practice: true });
   }
   else if (t.dataset.action === 'sign-in') signIn();
-  else if (t.dataset.action === 'dev-offline') setDevOffline(true);
-  else if (t.dataset.action === 'show-gate') setDevOffline(false);
+  else if (t.dataset.action === 'dev-offline') resumePendingPlay();
+  else if (t.dataset.action === 'gate-close') closeGate();
+  else if (t.dataset.action === 'show-gate') openGate();
   else if (t.dataset.action === 'account-menu') {
     setAccountMenu(false);
     openAccountMenu();
@@ -2514,6 +2550,10 @@ document.addEventListener('change', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && state.gateOpen && !state.signingIn) {
+    closeGate();
+    return;
+  }
   if (e.key === 'Escape') {
     if (document.getElementById('modal-root').innerHTML) Fx.play('close');
     toggleBell(false);
