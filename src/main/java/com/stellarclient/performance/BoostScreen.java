@@ -184,6 +184,9 @@ public class BoostScreen extends UiScreen {
 			float uw = undo.visible ? Tokens.H_CONTROL + 4 : 0;
 			float bw = bench.prefWidth();
 			float rw = w - bw - 4 - uw;
+			// Short label when the full one would be cut off (small windows).
+			String label = com.stellarclient.ui.text.Text.width(com.stellarclient.ui.text.TextRole.LABEL, "Run Stellar Boost") + 34 <= rw ? "Run Stellar Boost" : "Run Boost";
+			if (!label.equals(run.text())) run.setText(label);
 			run.bounds(x, y, rw, h);
 			bench.bounds(run.right() + 4, y, bw, h);
 			undo.bounds(x + w - Tokens.H_CONTROL, y, Tokens.H_CONTROL, h);
