@@ -215,6 +215,11 @@ public final class ModSettingsPage extends Node {
 		return null;
 	}
 
+	/** The row a setting sits on (for tests), or null. */
+	public SettingRow rowFor(Setting<?> s) {
+		return rows.get(s);
+	}
+
 	/** The first control of a type on the page, in page order (for tests), or null. */
 	public <T extends Node> T firstControl(Class<T> type) {
 		for (CollapsibleSection s : sections) {

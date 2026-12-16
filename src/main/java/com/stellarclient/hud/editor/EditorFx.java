@@ -213,6 +213,11 @@ public final class EditorFx {
 		flashAt = System.currentTimeMillis();
 	}
 
+	/** The last status message, for tests. */
+	public String flashText() {
+		return flash;
+	}
+
 	/** A small pill at the top centre: "Undo · FPS", "Grid on", ... */
 	public void drawFlash(GuiGraphicsExtractor g, int screenW, float y) {
 		if (flash == null) return;

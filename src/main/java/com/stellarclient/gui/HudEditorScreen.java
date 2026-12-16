@@ -724,6 +724,11 @@ public class HudEditorScreen extends UiScreen {
 		return new float[] {settings.x + settings.w / 2f, settings.y + settings.h / 2f};
 	}
 
+	/** The status pill's text right now (for the game test). */
+	public String statusText() {
+		return fx.flashText();
+	}
+
 	// ---------- actions ----------
 
 	/** Resizes an element around its top-left corner, keeping it on screen. */
