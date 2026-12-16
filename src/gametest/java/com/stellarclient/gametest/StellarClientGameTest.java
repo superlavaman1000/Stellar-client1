@@ -1587,6 +1587,158 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	}
 
 	/**
+	 * Server HUD: a sidebar scoreboard, a boss bar and a title made with server commands, first as Minecraft draws
+	 * them, then moved, resized, numbers hidden, hidden, shown again with a key, in the HUD editor, the Tab list
+	 * with ping in ms, and toasts hidden. Screenshots: stellar-95-serverhud-*.
+	 */
+	private static void serverHud(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		var sb = com.stellarclient.serverhud.ServerHud.SCOREBOARD;
+		var boss = com.stellarclient.serverhud.ServerHud.BOSS_BAR;
+		var titles = com.stellarclient.serverhud.ServerHud.TITLES;
+		var tab = com.stellarclient.serverhud.ServerHud.TAB_LIST;
+		var toasts = com.stellarclient.serverhud.ServerHud.TOASTS;
+		var minimap = Modules.byId("minimap");
+		boolean minimapWas = minimap != null && minimap.enabled;
+		ctx.runOnClient(mc -> {
+			for (var m : List.of(sb, boss, titles, tab, toasts)) m.resetToDefaults();
+			if (minimap != null) minimap.setEnabled(false); // it sits where Minecraft puts the scoreboard
+			mc.gui.toastManager().clear();
+		});
+		world.getServer().runCommand("time set noon");
+		world.getServer().runCommand("scoreboard objectives add stellar dummy \"Stellar Duels\"");
+		world.getServer().runCommand("scoreboard objectives setdisplay sidebar stellar");
+		world.getServer().runCommand("scoreboard players set Orion stellar 12");
+		world.getServer().runCommand("scoreboard players set Nova stellar 7");
+		world.getServer().runCommand("scoreboard players set Vega stellar 3");
+		world.getServer().runCommand("scoreboard players set @a stellar 1500");
+		world.getServer().runCommand("bossbar add stellar:test \"Stellar Boss\"");
+		world.getServer().runCommand("bossbar set stellar:test players @a");
+		world.getServer().runCommand("bossbar set stellar:test color purple");
+		world.getServer().runCommand("bossbar set stellar:test value 60");
+		world.getServer().runCommand("title @a times 0 1200 0");
+		world.getServer().runCommand("title @a subtitle \"Round 1\"");
+		world.getServer().runCommand("title @a title \"FIGHT!\"");
+		ctx.waitTicks(10);
+		animate(ctx, 200);
+
+		// 1. Minecraft's places: the scoreboard against the right edge, the boss bar centred at the top.
+		String vanilla = ctx.computeOnClient(mc -> {
+			int w = mc.getWindow().getGuiScaledWidth();
+			if (!sb.shouldRender(mc) || !boss.shouldRender(mc)) return "nothing to show: scoreboard " + sb.shouldRender(mc) + ", boss " + boss.shouldRender(mc);
+			if (!sb.atVanillaPlace() || sb.screenLeft(mc, w) + sb.screenWidth(mc) != w - 1) return "scoreboard not at Minecraft's place: " + sb.screenLeft(mc, w);
+			if (boss.screenLeft(mc, w) != (w - 182) / 2 || boss.screenTop(mc, mc.getWindow().getGuiScaledHeight()) != 3) return "boss bar not at Minecraft's place";
+			return "ok";
+		});
+		if (!vanilla.equals("ok")) throw new AssertionError("Server HUD defaults: " + vanilla);
+		ctx.takeScreenshot("stellar-95-serverhud-default");
+
+		// 2. Customised: scoreboard moved left, 1.5x, no red numbers, darker; boss bar moved and smaller; titles at half size.
+		int[] widths = ctx.computeOnClient(mc -> {
+			int before = sb.unscaledWidth(mc);
+			int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+			sb.hideNumbers.set(true);
+			sb.backgroundOpacity.set(100.0);
+			sb.scale.set(1.5);
+			sb.moveTo(mc, 160, 40, w, h);
+			boss.scale.set(0.75);
+			boss.moveTo(mc, 6, h - 40, w, h);
+			titles.scale.set(0.5);
+			return new int[] {before, sb.unscaledWidth(mc), sb.screenLeft(mc, w), sb.screenTop(mc, h), boss.screenLeft(mc, w)};
+		});
+		if (widths[1] >= widths[0]) throw new AssertionError("Hiding the numbers didn't narrow the scoreboard: " + widths[0] + " -> " + widths[1]);
+		if (widths[2] != 160 || widths[3] != 40 || widths[4] != 6) throw new AssertionError("Server HUD didn't move: " + java.util.Arrays.toString(widths));
+		if (ctx.computeOnClient(mc -> sb.atVanillaPlace() || boss.atVanillaPlace())) throw new AssertionError("Moved elements still at Minecraft's place");
+		animate(ctx, 150);
+		ctx.takeScreenshot("stellar-95-serverhud-custom");
+
+		// 3. Hidden, then the scoreboard comes back with its key (numpad 7 here) through the real keyboard.
+		ctx.runOnClient(mc -> {
+			sb.setEnabled(false);
+			boss.setEnabled(false);
+			titles.setEnabled(false);
+		});
+		animate(ctx, 150);
+		ctx.takeScreenshot("stellar-95-serverhud-hidden");
+		ctx.runOnClient(mc -> sb.bind().setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_NUMPAD7)));
+		ctx.getInput().pressKey(InputConstants.KEY_NUMPAD7);
+		ctx.waitTicks(3);
+		if (!ctx.computeOnClient(mc -> sb.enabled)) throw new AssertionError("The scoreboard key didn't show it again");
+		ctx.getInput().pressKey(InputConstants.KEY_NUMPAD7);
+		ctx.waitTicks(3);
+		if (ctx.computeOnClient(mc -> sb.enabled)) throw new AssertionError("The scoreboard key didn't hide it");
+		ctx.getInput().pressKey(InputConstants.KEY_NUMPAD7);
+		ctx.waitTicks(3);
+		ctx.runOnClient(mc -> {
+			sb.bind().setKey(InputConstants.UNKNOWN);
+			boss.setEnabled(true);
+			titles.setEnabled(true);
+		});
+
+		// 4. The HUD editor shows both as elements; Reset puts the scoreboard back in Minecraft's place.
+		ctx.setScreen(() -> new HudEditorScreen(null, sb));
+		animate(ctx, 500);
+		ctx.takeScreenshot("stellar-95-serverhud-editor");
+		ctx.runOnClient(mc -> {
+			sb.resetPosition();
+			sb.scale.reset();
+		});
+		if (!ctx.computeOnClient(mc -> sb.atVanillaPlace())) throw new AssertionError("Reset didn't return the scoreboard to Minecraft's place");
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
+
+		// 5. Tab list: Minecraft's bars, then ping in ms, no heads, bigger.
+		world.getServer().runCommand("scoreboard objectives setdisplay list stellar");
+		ctx.getInput().holdKey(InputConstants.KEY_TAB);
+		animate(ctx, 150);
+		ctx.takeScreenshot("stellar-95-serverhud-tab");
+		ctx.runOnClient(mc -> {
+			tab.setEnabled(true);
+			tab.heads.set(false);
+			tab.scale.set(1.5);
+		});
+		animate(ctx, 150);
+		ctx.takeScreenshot("stellar-95-serverhud-tab-custom");
+		ctx.getInput().releaseKey(InputConstants.KEY_TAB);
+		if (!ctx.computeOnClient(mc -> tab.numbers() && !tab.showHeads(true))) throw new AssertionError("Tab list options not on");
+
+		// 6. Toasts: an advancement and a recipe toast are dropped while hidden, and show again once allowed.
+		ctx.runOnClient(mc -> {
+			toasts.setEnabled(true);
+			mc.gui.toastManager().clear();
+		});
+		world.getServer().runCommand("advancement grant @a only minecraft:story/mine_stone");
+		world.getServer().runCommand("recipe give @a minecraft:diamond_sword");
+		ctx.waitTicks(10);
+		animate(ctx, 300);
+		ctx.takeScreenshot("stellar-95-serverhud-toast-hidden");
+		String hiddenToasts = ctx.computeOnClient(mc -> {
+			var tm = mc.gui.toastManager();
+			return (tm.getToast(net.minecraft.client.gui.components.toasts.AdvancementToast.class, net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN) != null ? "advancement " : "")
+				+ (tm.getToast(net.minecraft.client.gui.components.toasts.RecipeToast.class, net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN) != null ? "recipe" : "");
+		});
+		if (!hiddenToasts.isEmpty()) throw new AssertionError("Toasts showed while hidden: " + hiddenToasts);
+		ctx.runOnClient(mc -> toasts.setEnabled(false));
+		world.getServer().runCommand("advancement grant @a only minecraft:story/upgrade_tools");
+		ctx.waitTicks(10);
+		animate(ctx, 600);
+		boolean shown = ctx.computeOnClient(mc -> mc.gui.toastManager()
+			.getToast(net.minecraft.client.gui.components.toasts.AdvancementToast.class, net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN) != null);
+		ctx.takeScreenshot("stellar-95-serverhud-toast");
+		if (!shown) throw new AssertionError("An advancement toast didn't show with Toasts off");
+
+		// Clean up.
+		world.getServer().runCommand("title @a clear");
+		world.getServer().runCommand("bossbar remove stellar:test");
+		world.getServer().runCommand("scoreboard objectives remove stellar");
+		ctx.runOnClient(mc -> {
+			for (var m : List.of(sb, boss, titles, tab, toasts)) m.resetToDefaults();
+			if (minimap != null) minimap.setEnabled(minimapWas);
+			mc.gui.toastManager().clear();
+		});
+		ctx.waitTicks(2);
+	}
+
+	/**
 	 * The Feather-style Stellar screens: wardrobe, social, profiles and every other Stellar screen, each
 	 * with its main states, plus a small window and 1080p. Screenshots: stellar-94-*.
 	 * {@code STELLAR_SCREENS=wardrobe,social} runs only the named sections (all when unset).
@@ -2248,6 +2400,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		}
 		if (want.test("chatqol")) {
 			chatQol(ctx);
+		}
+		if (want.test("serverhud")) {
+			serverHud(ctx, world);
 		}
 		if (want.test("map")) {
 			// The world map: chrome, the waypoint popup, the seed dialog and slime chunks.

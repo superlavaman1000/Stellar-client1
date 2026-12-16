@@ -44,6 +44,7 @@ public class StellarClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		StellarConfig.load();
 		StellarHud.register();
+		com.stellarclient.serverhud.ServerHud.register();
 		Modules.CROSSHAIR.register();
 		Modules.CROSSHAIR_INDICATORS.register();
 		Modules.BOW_CHARGE.register();

@@ -100,6 +100,9 @@ public final class Modules {
 		ALL.add(OVERLAYS);
 		ALL.add(ITEM_VIEW);
 		ALL.addAll(StellarHud.MODULES);
+		ALL.add(com.stellarclient.serverhud.ServerHud.TITLES);
+		ALL.add(com.stellarclient.serverhud.ServerHud.TAB_LIST);
+		ALL.add(com.stellarclient.serverhud.ServerHud.TOASTS);
 		ALL.add(TOGGLE_SPRINT);
 		ALL.add(TOGGLE_SNEAK);
 		ALL.add(KEYBINDS);

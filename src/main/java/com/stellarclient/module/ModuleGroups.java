@@ -46,6 +46,8 @@ public final class ModuleGroups {
 			List.of("auto_text", "auto_gg")),
 		new Group("reconnect", "Reconnect & Disconnect", "Reconnect after losing connection, and a check before you disconnect.",
 			List.of("auto_reconnect", "smart_disconnect")),
+		new Group("server_hud", "Server HUD", "The scoreboard, boss bars, titles, Tab list and toasts servers show.",
+			List.of("scoreboard", "boss_bar", "titles", "tab_list", "toasts")),
 		new Group("movement", "Toggle Sprint & Sneak", "Sprint and sneak without holding the keys.",
 			List.of("toggle_sprint", "toggle_sneak")));
 
@@ -55,7 +57,7 @@ public final class ModuleGroups {
 
 	/** Recently added modules: their cards wear a NEW! badge and the menu's "New" filter lists them. */
 	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators", "bow_charge", "tier_tagger",
-		"auto_text", "auto_gg", "auto_reconnect", "smart_disconnect");
+		"auto_text", "auto_gg", "auto_reconnect", "smart_disconnect", "scoreboard", "boss_bar", "titles", "tab_list", "toasts");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -102,6 +104,11 @@ public final class ModuleGroups {
 		Map.entry("low_health", "health hp warning"),
 		Map.entry("streamer", "hide names privacy stream"),
 		Map.entry("ping", "latency ms"),
+		Map.entry("scoreboard", "sidebar score numbers objective server hud"),
+		Map.entry("boss_bar", "bossbar boss health wither dragon server hud"),
+		Map.entry("titles", "title subtitle server hud"),
+		Map.entry("tab_list", "tab tablist player list ping heads server hud"),
+		Map.entry("toasts", "advancements recipes tutorial popups notifications"),
 		Map.entry("totem_counter", "totems"),
 		Map.entry("pearl_counter", "pearls ender"),
 		Map.entry("pvp_optimizer", "1.8 hit delay"),

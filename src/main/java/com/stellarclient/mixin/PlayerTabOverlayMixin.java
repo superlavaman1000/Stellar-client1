@@ -1,14 +1,27 @@
 package com.stellarclient.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.stellarclient.module.Modules;
+import com.stellarclient.serverhud.ServerHud;
+import com.stellarclient.serverhud.TabListModule;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Streamer Mode: replaces player names in the tab list. Stellar badges go in front of names, Tier Tagger tiers by them. */
+/**
+ * Streamer Mode: replaces player names in the tab list. Stellar badges go in front of names, Tier Tagger tiers by them.
+ * Server HUD > Tab List: ping in milliseconds, heads on or off, and the list's size.
+ */
 @Mixin(PlayerTabOverlay.class)
 public class PlayerTabOverlayMixin {
 	@ModifyReturnValue(method = "getNameForDisplay", at = @At("RETURN"))
@@ -19,5 +32,35 @@ public class PlayerTabOverlayMixin {
 		Component decorated = com.stellarclient.badges.Badges.decorate(shown, info.getProfile().id(), info.getProfile().name());
 		// Servers with made-up tab entries: look for a Stellar player's name in the text instead.
 		return decorated != shown ? decorated : com.stellarclient.badges.Badges.decorateByText(shown);
+	}
+
+	/** The list is drawn scaled (ServerHud), so lay it out for the narrower or wider screen it gets. */
+	@ModifyVariable(method = "extractRenderState", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+	private int stellar$scaledWidth(int width) {
+		float s = ServerHud.TAB_LIST.scaleFactor();
+		return s == 1f ? width : Math.round(width / s);
+	}
+
+	/** Heads show only on online-mode servers; Tab List can switch them off. */
+	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
+	private boolean stellar$heads(boolean online) {
+		return ServerHud.TAB_LIST.showHeads(online);
+	}
+
+	/** Each column keeps 13 px for the ping bars and a gap; a number in ms needs a little more. */
+	@ModifyConstant(method = "extractRenderState", constant = @Constant(intValue = 13))
+	private int stellar$pingColumn(int bars) {
+		return ServerHud.TAB_LIST.numbers() ? Math.max(bars, ServerHud.TAB_LIST.pingColumn(Minecraft.getInstance())) : bars;
+	}
+
+	@Inject(method = "extractPingIcon", at = @At("HEAD"), cancellable = true)
+	private void stellar$numericPing(GuiGraphicsExtractor g, int width, int x, int y, PlayerInfo info, CallbackInfo ci) {
+		if (!ServerHud.TAB_LIST.numbers()) return;
+		Minecraft mc = Minecraft.getInstance();
+		int latency = info.getLatency();
+		String text = TabListModule.pingText(latency);
+		g.text(mc.font, text, x + width - 1 - mc.font.width(text), y, TabListModule.pingColor(latency), true);
+		ci.cancel();
 	}
 }
