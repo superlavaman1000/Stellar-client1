@@ -34,7 +34,7 @@ function isConfigured() {
  * without a Microsoft account, for testing. Installed launchers always need a signed-in account.
  */
 function devMode() {
-  return !app.isPackaged || process.env.STELLAR_DEV === '1';
+  return require('./devmode').devMode();
 }
 
 function hasAccount() {

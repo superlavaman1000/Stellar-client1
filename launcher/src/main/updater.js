@@ -13,7 +13,7 @@ function set(patch) {
 
 function start(onChange) {
   notify = onChange;
-  if (!app.isPackaged) {
+  if (require('./devmode').devMode()) {
     set({ status: 'dev' });
     return;
   }

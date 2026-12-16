@@ -271,7 +271,7 @@ public class StellarTitleScreen extends Screen {
 		int bottom = height - 18 - labelsH;
 		int areaH = bottom - top;
 		if (areaH < 60 || x1 - x0 < 60) return;
-		// The box is centred on the body, with room above the head for halos and crowns.
+		// The box is centred on the body, with a little room above the head.
 		int size = Math.max(24, Math.min(72, Math.round(areaH / 2.5f)));
 		int cx = (x0 + x1) / 2;
 		int boxW = Math.max(80, size * 2);

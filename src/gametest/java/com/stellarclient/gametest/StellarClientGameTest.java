@@ -278,9 +278,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			// 0.7: cosmetics on the wardrobe preview and in third person.
 			ctx.runOnClient(mc -> {
 				Wardrobe.clear();
-				for (Cosmetic c : List.of(Cosmetic.ASTRAL_CAPE, Cosmetic.ECLIPSE_HALO, Cosmetic.NEBULA_WINGS, Cosmetic.ORBIT, Cosmetic.STARFALL)) Wardrobe.toggle(c);
+				Wardrobe.toggle(Cosmetic.ABYSS);
 			});
-			ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.BACK).spin(150));
+			ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.CAPE).spin(150));
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("stellar-15-wardrobe");
 			ctx.setScreen(() -> null);
@@ -288,14 +288,12 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(30);
 			ctx.takeScreenshot("stellar-16-cosmetics-back");
 			ctx.runOnClient(mc -> {
-				Wardrobe.toggle(Cosmetic.SOLAR_CROWN);
-				Wardrobe.toggle(Cosmetic.EVENT_HORIZON);
-				Wardrobe.toggle(Cosmetic.SUPERNOVA_CAPE);
+				Wardrobe.toggle(Cosmetic.FUJI);
 				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
 			});
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("stellar-17-cosmetics-front");
-			if (!ctx.computeOnClient(mc -> Wardrobe.isEquipped(Cosmetic.SOLAR_CROWN))) throw new AssertionError("Crown was not equipped");
+			if (!ctx.computeOnClient(mc -> Wardrobe.isEquipped(Cosmetic.FUJI) && !Wardrobe.isEquipped(Cosmetic.ABYSS))) throw new AssertionError("Fuji did not replace Abyss");
 
 			// Picture capes: the art shows on the outside of the cape and on the Wardrobe cards.
 			ctx.runOnClient(mc -> {
@@ -337,6 +335,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				return shield.getItem() + " " + Integer.toHexString(ready) + " " + Integer.toHexString(disabled) + " " + outside;
 			});
 			if (!shieldCheck.equals("minecraft:shield ff5be37a ffff4d4d -1")) throw new AssertionError("Shield colours: " + shieldCheck);
+			// Smaller totem: the pop animation at 45% and a held totem at 0.65x; other items untouched.
+			String totemCheck = ctx.computeOnClient(mc -> Modules.PVP_OPTIMIZER.totemScale() + " "
+				+ Modules.PVP_OPTIMIZER.heldTotemScale(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) + " "
+				+ Modules.PVP_OPTIMIZER.heldTotemScale(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD)));
+			if (!totemCheck.equals("0.45 0.65 1.0")) throw new AssertionError("Totem sizes: " + totemCheck);
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-63-shield-disabled");
 			String boom = ctx.computeOnClient(mc -> {
@@ -1104,7 +1107,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		// Wear a few things so the title screen avatar and the wardrobe preview show cosmetics without a world.
 		ctx.runOnClient(mc -> {
 			Wardrobe.clear();
-			for (Cosmetic c : List.of(Cosmetic.ASTRAL_CAPE, Cosmetic.ECLIPSE_HALO, Cosmetic.ORBIT)) Wardrobe.toggle(c);
+			Wardrobe.toggle(Cosmetic.POLAR_SKY);
 			com.stellarclient.performance.StellarBoost.autoTuned = com.stellarclient.performance.PerformancePreset.COMPETITIVE;
 			com.stellarclient.data.Links.setDiscordForTest("https://discord.gg/stellartest");
 		});
@@ -1124,7 +1127,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(5);
 		ctx.takeScreenshot("stellar-69-menu-discord");
 		ctx.runOnClient(mc -> com.stellarclient.data.Links.setDiscordForTest(null));
-		ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.HEAD).spin(160));
+		ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.CAPE).spin(160));
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("stellar-68-wardrobe-no-world");
 		ctx.runOnClient(mc -> Wardrobe.clear());

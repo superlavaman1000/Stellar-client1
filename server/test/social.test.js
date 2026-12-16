@@ -98,12 +98,12 @@ test('friends, presence, messages, parties and cosmetics', async () => {
     a.send({ t: 'party_invite', uuid: C.uuid });
     assert.match((await a.wait((m) => m.t === 'error')).message, /only invite friends/);
 
-    // Cosmetics: exclusive ones are dropped without an entitlement; others are shared.
-    a.send({ t: 'cosmetics_set', equipped: { cape: 'ASTRAL_CAPE', head: 'FOUNDERS_CROWN', back: 'NOPE' } });
+    // Cosmetics: unknown ids and slots are dropped; real capes are shared.
+    a.send({ t: 'cosmetics_set', equipped: { cape: 'KOI', head: 'FOUNDERS_CROWN', back: 'NOPE' } });
     await new Promise((r) => setTimeout(r, 50));
     c.send({ t: 'cosmetics_get', uuids: [A.uuid, B.uuid] });
     const cos = await c.wait((m) => m.t === 'cosmetics');
-    assert.deepEqual(cos.players, { [A.uuid]: { cape: 'ASTRAL_CAPE' } });
+    assert.deepEqual(cos.players, { [A.uuid]: { cape: 'KOI' } });
 
     // The leader leaving hands the party to Bob; Alice going offline tells Bob.
     a.ws.close();

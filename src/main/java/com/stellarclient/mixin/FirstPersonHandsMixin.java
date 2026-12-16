@@ -20,6 +20,12 @@ public abstract class FirstPersonHandsMixin {
 		// PvP Optimizer: a lower shield.
 		float lower = Modules.PVP_OPTIMIZER.shieldOffset();
 		if (lower > 0 && view.drawing.is(net.minecraft.world.item.Items.SHIELD)) poseStack.translate(0, -lower, 0);
+		// PvP Optimizer: a smaller held totem, shrunk towards the bottom corner so it stays out of the way.
+		float totem = Modules.PVP_OPTIMIZER.heldTotemScale(view.drawing);
+		if (totem < 0.999f) {
+			poseStack.translate(0, -0.12f * (1 - totem), 0);
+			poseStack.scale(totem, totem, totem);
+		}
 		if (!view.enabled) return;
 		int side = arm == HumanoidArm.RIGHT ? 1 : -1;
 		poseStack.translate(side * view.x.get().floatValue(), view.y.get().floatValue(), view.z.get().floatValue());

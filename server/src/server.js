@@ -35,13 +35,31 @@ function cleanText(value, max) {
 
 /** Cosmetic ids clients may wear; anything else is dropped. Exclusive ones need an entitlement. */
 const COSMETICS = {
-  cape: ['STELLAR_CAPE', 'ASTRAL_CAPE', 'SUPERNOVA_CAPE'],
-  head: ['ECLIPSE_HALO', 'SOLAR_CROWN', 'FOUNDERS_CROWN', 'LUNAR_ECLIPSE'],
-  back: ['NEBULA_WINGS', 'EVENT_HORIZON'],
-  around: ['ORBIT'],
-  particles: ['COMET_TRAIL', 'STARFALL'],
+  cape: [
+    'CAPYBARA',
+    'LANTERN_LANE',
+    'KOI',
+    'ABYSS',
+    'FUJI',
+    'NIGHT_SHIFT',
+    'LAVENDER_HAZE',
+    'RONIN',
+    'NEVERMORE',
+    'SOLITUDE',
+    'GHOST',
+    'SUMI',
+    'WINDOW_SEAT',
+    'POLAR_SKY',
+    'RED_TIDE',
+    'WEST_COAST',
+    'ALPENGLOW',
+    'EMBER_MOON',
+    'HOLIDAY_KITTEN',
+    'TORII',
+    'GOLDEN_HOUR',
+  ],
 };
-const EXCLUSIVE = new Set(['FOUNDERS_CROWN']);
+const EXCLUSIVE = new Set();
 
 function createServer(options = {}) {
   const dev = !!options.dev;

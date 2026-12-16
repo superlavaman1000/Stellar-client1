@@ -40,7 +40,7 @@ public abstract class ScreenEffectRendererMixin {
 		target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
 	private void stellar$totemSize(net.minecraft.client.renderer.item.ItemStackRenderState item, PoseStack poseStack, SubmitNodeCollector collector,
 		int light, int overlay, int outline, Operation<Void> original) {
-		float s = Modules.OVERLAYS.totemScale();
+		float s = Modules.PVP_OPTIMIZER.totemScale();
 		if (s <= 0) return;
 		if (s < 0.999f) poseStack.scale(s, s, s);
 		original.call(item, poseStack, collector, light, overlay, outline);

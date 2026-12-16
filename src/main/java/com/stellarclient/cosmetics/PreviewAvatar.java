@@ -13,12 +13,12 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Draws your own player, with your skin and everything you have equipped, without needing a world.
- * Used by the wardrobe and the title screen. The cosmetics layer knows this avatar by {@link #ID}.
+ * Draws your own player, with your skin and the cape you have equipped, without needing a world.
+ * Used by the wardrobe and the title screen.
  */
 public final class PreviewAvatar {
-	/** Entity id no real entity uses: the cosmetics layer reads the wardrobe directly for it. */
-	public static final int ID = Integer.MIN_VALUE + 4242;
+	/** Entity id no real entity uses. */
+	private static final int ID = Integer.MIN_VALUE + 4242;
 	private static Supplier<PlayerSkin> skin;
 
 	private PreviewAvatar() {

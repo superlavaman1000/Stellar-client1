@@ -20,7 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** The Stellar Wardrobe: try on capes, halos, wings and particles on a live preview of your player. */
+/** The Stellar Wardrobe: try on capes on a live preview of your player. */
 public class WardrobeScreen extends Screen {
 	private static final int PREVIEW_W = 130;
 
@@ -133,9 +133,15 @@ public class WardrobeScreen extends Screen {
 	}
 
 	private void drawCatalog(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {
-		// Slot tabs.
+		// Slot tabs, or just a heading while capes are the only slot.
 		Cosmetic.Slot[] slots = Cosmetic.Slot.values();
-		int tabW = (w - (slots.length - 1) * 3) / slots.length;
+		if (slots.length == 1) {
+			g.text(font, slot.displayName, x + 2, y + 4, Theme.TEXT, false);
+			String count = Long.toString(Arrays.stream(Cosmetic.values()).filter(c -> c.slot == slot).count());
+			g.text(font, count, x + 2 + font.width(slot.displayName) + 6, y + 4, Theme.TEXT_FAINT, false);
+			slots = new Cosmetic.Slot[0];
+		}
+		int tabW = slots.length == 0 ? 0 : (w - (slots.length - 1) * 3) / slots.length;
 		for (int i = 0; i < slots.length; i++) {
 			Cosmetic.Slot s = slots[i];
 			int tx = x + i * (tabW + 3);

@@ -72,8 +72,7 @@ async function latestReleaseJar(progress) {
  */
 async function findModJar(progress) {
   if (process.env.STELLAR_MOD_JAR && fs.existsSync(process.env.STELLAR_MOD_JAR)) return process.env.STELLAR_MOD_JAR;
-  const { app } = require('electron');
-  const local = app.isPackaged ? null : localBuildJar();
+  const local = require('./devmode').devMode() ? localBuildJar() : null;
   if (local) return local;
   try {
     const released = await latestReleaseJar(progress);

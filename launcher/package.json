@@ -7,6 +7,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
+    "app": "node scripts/run-dev-app.js",
     "dist": "electron-builder --win --publish never",
     "release": "electron-builder --win --publish always"
   },

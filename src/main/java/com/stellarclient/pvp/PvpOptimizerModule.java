@@ -21,13 +21,15 @@ public class PvpOptimizerModule extends Module {
 	public final NumberSetting shieldLower = add(new NumberSetting("shield_lower", "Shield lowered by", 0.15, 0, 0.5, 0.01, ""));
 	public final NumberSetting fireLower = add(new NumberSetting("fire_lower", "Fire overlay lowered by", 30, 0, 60, 5, "%"));
 	public final BooleanSetting noExplosions = add(new BooleanSetting("no_explosions", "Hide explosion particles", true));
+	public final NumberSetting totemPop = add(new NumberSetting("totem_pop", "Totem pop animation size (0 hides it)", 45, 0, 100, 5, "%"));
+	public final NumberSetting heldTotem = add(new NumberSetting("held_totem", "Held totem size", 0.65, 0.3, 1, 0.05, "x"));
 
 	/** The first-person shield being drawn right now, so its renderer can be tinted. */
 	private static ItemStack drawingShield = ItemStack.EMPTY;
 
 	public PvpOptimizerModule() {
 		super("pvp_optimizer", "PvP Optimizer",
-			"Shield goes green when ready and red when an axe disables it, a lower shield and fire, and no explosion particles.",
+			"Shield goes green when ready and red when an axe disables it, a lower shield and fire, a smaller totem, and no explosion particles.",
 			Category.PVP, true);
 	}
 
@@ -54,6 +56,16 @@ public class PvpOptimizerModule extends Module {
 	}
 
 	/** How far to lower your shield in first person. */
+	/** How big to draw the totem pop animation: 1 is vanilla, 0 hides it. */
+	public float totemScale() {
+		return enabled ? totemPop.get().floatValue() / 100f : 1;
+	}
+
+	/** How big to draw a totem held in first person: 1 is vanilla. */
+	public float heldTotemScale(ItemStack stack) {
+		return enabled && stack.is(Items.TOTEM_OF_UNDYING) ? heldTotem.get().floatValue() : 1;
+	}
+
 	public float shieldOffset() {
 		return enabled ? shieldLower.get().floatValue() : 0;
 	}

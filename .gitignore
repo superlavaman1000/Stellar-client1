@@ -46,3 +46,6 @@ launcher/out/
 
 # social server
 server/data/
+
+# launcher: renamed Electron for "npm run app"
+launcher/.dev-app/

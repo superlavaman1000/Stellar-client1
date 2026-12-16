@@ -119,15 +119,7 @@ Press **Right Shift** in game to open the Stellar menu: toggle and configure eve
 
 ### Cosmetics
 
-Open **Wardrobe** from the Stellar menu or the title screen's Customize button to try on cosmetics on a live, spinnable preview of your player, in a world or straight from the main menu. One cosmetic per slot:
-
-| Slot | Cosmetics |
-|---|---|
-| Capes | Stellar Cape, Astral Cape (animated galaxy), Supernova Cape, and 21 picture capes (Koi, Fuji, Abyss, Polar Sky, Holiday Kitten...) |
-| Head | Eclipse Halo, Solar Crown, Founder's Crown, Lunar Eclipse |
-| Back | Nebula Wings (flap as you move), Event Horizon (rotating black hole) |
-| Around you | Orbit (planets circling you) |
-| Particles | Comet Trail, Starfall |
+Open **Wardrobe** from the Stellar menu or the title screen's Customize button to try on capes on a live, spinnable preview of your player, in a world or straight from the main menu. There are 21 picture capes (Koi, Fuji, Abyss, Polar Sky, Holiday Kitten, Ronin, Night Shift...).
 
 Your outfit is saved to `config/stellar/wardrobe.json`. For now cosmetics show on your own player; other Stellar players will see them once the Stellar cosmetics server is online. Turn them off with the **Cosmetics** module.
 
