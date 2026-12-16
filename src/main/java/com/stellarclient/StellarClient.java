@@ -52,6 +52,7 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.data.Links.load();
 		Notifications.register();
 		com.stellarclient.performance.StellarBoost.register();
+		com.stellarclient.gui.title.MenuTransitions.register();
 		com.stellarclient.focus.FocusModule.register();
 		com.stellarclient.streamer.StreamerChat.register();
 		com.stellarclient.chat.StellarChat.register();
@@ -100,10 +101,6 @@ public class StellarClient implements ClientModInitializer {
 			Stats.tick(mc);
 			com.stellarclient.data.ServerRules.tick(mc);
 			for (Module module : Modules.all()) module.tick(mc);
-			if (Modules.SETTINGS.titleScreen.get() && mc.gui.screen() != null
-				&& mc.gui.screen().getClass() == net.minecraft.client.gui.screens.TitleScreen.class) {
-				mc.gui.setScreen(new com.stellarclient.gui.StellarTitleScreen());
-			}
 			Keybinds.tick(mc);
 			String server = com.stellarclient.config.Profiles.currentKey(mc);
 			if (server != null && !server.equals(lastServer)) com.stellarclient.config.Profiles.onJoin(mc);

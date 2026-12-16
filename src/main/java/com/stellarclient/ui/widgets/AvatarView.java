@@ -99,8 +99,11 @@ public class AvatarView extends Node {
 		float fx = 0;
 		float fy = 0;
 		if (followMouse && (spin == null || !spin.dragging())) {
-			fx = (float) Math.atan((cx - c.mouseX(this)) / 40f);
-			fy = (float) Math.atan((headY - c.mouseY(this)) / 40f);
+			// Vanilla's 40 px suits its ~30 px inventory model; scale it with the box so a big model doesn't
+			// swing to its full angle as soon as the mouse leaves it.
+			float reach = Math.max(40f, h * 0.45f);
+			fx = (float) Math.atan((cx - c.mouseX(this)) / reach);
+			fy = (float) Math.atan((headY - c.mouseY(this)) / reach);
 		}
 		state.bodyRot += fx * 20f;
 		state.yRot = fx * 20f;

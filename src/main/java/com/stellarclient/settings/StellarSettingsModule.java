@@ -19,6 +19,8 @@ public class StellarSettingsModule extends Module {
 	public final BooleanSetting uiSounds = add(new BooleanSetting("ui_sounds", "Stellar interface sounds", true));
 	public final BooleanSetting clickEffects = add(new BooleanSetting("click_effects", "Click effects (sparks and rings)", true));
 	public final BooleanSetting titleScreen = add(new BooleanSetting("title_screen", "Stellar title screen", true));
+	/** Stellar's own Esc menu instead of Minecraft's (off = the vanilla pause screen). */
+	public final BooleanSetting pauseScreen = add(new BooleanSetting("pause_screen", "Stellar pause menu", true));
 	/** Blurs the world (or title background) behind Stellar menus. */
 	public final BooleanSetting menuBlur = add(new BooleanSetting("menu_blur", "Menu blur", true));
 	/** Everything appears instantly: no slides, fades, springs or parallax. */
