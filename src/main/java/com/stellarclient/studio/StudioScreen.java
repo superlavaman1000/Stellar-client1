@@ -1,11 +1,27 @@
 package com.stellarclient.studio;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.stellarclient.gui.Starfield;
 import com.stellarclient.gui.Ui;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Modules;
-import com.stellarclient.social.Notifications;
+import com.stellarclient.ui.Icons;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.anim.Ease;
+import com.stellarclient.ui.anim.Tween;
+import com.stellarclient.ui.core.Ctx;
+import com.stellarclient.ui.core.Node;
+import com.stellarclient.ui.core.ScrollPanel;
+import com.stellarclient.ui.core.UiScreen;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
+import com.stellarclient.ui.widgets.Button;
+import com.stellarclient.ui.widgets.IconButton;
+import com.stellarclient.ui.widgets.Modal;
+import com.stellarclient.ui.widgets.Panel;
+import com.stellarclient.ui.widgets.TextBlock;
+import com.stellarclient.ui.widgets.Toast;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -15,34 +31,49 @@ import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 
-/** Stellar Studio: a gallery of your screenshots with a large preview, copy to clipboard, open and delete. */
-public class StudioScreen extends Screen {
-	private record Hit(int x, int y, int w, int h, Runnable action) {
-	}
-
+/** Stellar Studio: a gallery of your screenshots with a large preview, copy to clipboard, edit, open and delete. */
+public class StudioScreen extends UiScreen {
 	private static final SimpleDateFormat DATE = new SimpleDateFormat("d MMM yyyy, HH:mm", Locale.ROOT);
-	private static final int COLUMNS = 3;
+	private static final float HEADER = 18;
+	private static final float GAP = 4;
 
 	private final Screen parent;
-	private final List<Hit> hits = new ArrayList<>();
 	private final Thumbnails thumbs = new Thumbnails("thumb", 192);
 	private final Thumbnails large = new Thumbnails("view", 720);
 	private List<File> files = List.of();
 	private File selected;
-	private int scroll;
-	private int maxScroll;
-	private long deleteArmedAt;
-	private String status = "";
-	private long statusAt;
+	private int columns = 3;
+	private boolean firstBuild = true;
+
+	private final Panel panel = root.tree.add(new Panel(Panel.Style.GLASS));
+	private final IconButton back = root.tree.add(new IconButton(Icons.BACK, this::onClose).tooltip("Back"));
+	private final TextBlock title = root.tree.add(new TextBlock("STUDIO", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
+	private final TextBlock count = root.tree.add(new TextBlock("", TextRole.SMALL, Tokens.TEXT_MUTED));
+	private final Button folder = root.tree.add(Button.secondary("Screenshots folder", Screenshots::openFolder).icon(Icons.EXTERNAL));
+	private final Panel galleryBox = root.tree.add(new Panel(Panel.Style.NONE));
+	private final ScrollPanel gallery = root.tree.add(new ScrollPanel());
+	private final List<Tile> tiles = new ArrayList<>();
+	private final EmptyState empty = root.tree.add(new EmptyState());
+	private final Preview preview = root.tree.add(new Preview());
+	private final Details details = root.tree.add(new Details());
+	private final Button addWaypoint = root.tree.add(Button.link("Add waypoint", this::addWaypoint).icon("map-pin"));
+	private final Button copy = root.tree.add(Button.primary("Copy", () -> copy(selected)));
+	private final Button edit = root.tree.add(Button.secondary("Edit", this::openEditor).icon("palette"));
+	private final Button open = root.tree.add(Button.secondary("Open", () -> Screenshots.open(selected)).icon(Icons.EXTERNAL));
+	private final Button delete = root.tree.add(Button.danger("Delete", this::confirmDelete));
 
 	public StudioScreen(Screen parent) {
 		super(Component.literal("Stellar Studio"));
 		this.parent = parent;
+		gallery.edgeFade = 0;
+		gallery.bottomPad = 4;
+		copy.tooltip("Copy the image to the clipboard (Ctrl+C)");
+		edit.tooltip("Crop, blur and draw on a copy");
+		open.tooltip("Open in your image viewer");
+		folder.tooltip("Open the screenshots folder");
 	}
 
 	/** Opens with this screenshot selected. */
@@ -57,203 +88,197 @@ public class StudioScreen extends Screen {
 		return this;
 	}
 
+	// ------------------------------------------------------------------ layout
+
 	@Override
-	protected void init() {
+	protected void layout(int w, int h) {
+		// Runs every time the screen is shown (also after the editor closes, which freed the textures).
 		thumbs.reopen();
 		large.reopen();
-		files = Screenshots.list();
+		List<File> now = Screenshots.list();
+		if (!now.equals(files) || tiles.size() != now.size()) {
+			files = now;
+			rebuildTiles();
+		}
 		if (selected == null || !files.contains(selected)) selected = files.isEmpty() ? null : files.getFirst();
-	}
 
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
-		super.extractRenderState(g, mx, my, partialTick);
-		hits.clear();
-		if (Modules.SETTINGS.starfield.get()) Starfield.draw(g, width, height, 0.9f);
+		float pw = Math.min(w - 20, 620);
+		float ph = Math.min(h - 20, 360);
+		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
+		float px = panel.x + Tokens.PAD_PANEL;
+		float cw = pw - Tokens.PAD_PANEL * 2;
+		float hy = panel.y + 10;
+		back.bounds(px, hy, HEADER, HEADER);
+		title.bounds(back.right() + 8, hy + (HEADER - TextRole.HEADING.lineHeight()) / 2f, title.prefWidth(), TextRole.HEADING.lineHeight());
+		updateCount();
+		float fw = folder.prefWidth();
+		boolean roomForLabel = title.right() + 8 + count.prefWidth() + 12 + fw <= px + cw;
+		folder.setText(roomForLabel ? "Screenshots folder" : "");
+		fw = folder.prefWidth();
+		folder.bounds(px + cw - fw, hy, fw, HEADER);
+		count.bounds(title.right() + 8, hy + (HEADER - TextRole.SMALL.lineHeight()) / 2f + 1, Math.max(0, folder.x - 8 - title.right() - 8), TextRole.SMALL.lineHeight());
 
-		int pw = Math.min(width - 24, 560);
-		int ph = Math.min(height - 24, 320);
-		int px = (width - pw) / 2;
-		int py = (height - ph) / 2;
-		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
-		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
+		float top = hy + HEADER + 10;
+		float bottom = panel.bottom() - Tokens.PAD_PANEL;
+		float galleryW = Math.round(Math.min(250, cw * 0.42f));
+		columns = galleryW >= 200 ? 3 : 2;
+		galleryBox.bounds(px, top, galleryW, bottom - top);
+		gallery.bounds(px - 2, top - 2, galleryW + 4, bottom - top + 4);
+		layoutTiles();
+		empty.bounds(px, top, cw, bottom - top);
 
-		int cx = px + 12;
-		int cw = pw - 24;
-		button(g, mx, my, cx, py + 9, 40, 14, "‹ Back", false, this::onClose);
-		g.text(font, "✦ Stellar Studio", cx + 48, py + 12, Theme.TEXT, true);
-		String count = files.size() + (files.size() == 1 ? " screenshot" : " screenshots");
-		g.text(font, count, cx + 48 + font.width("✦ Stellar Studio") + 8, py + 12, Theme.TEXT_FAINT, false);
-		button(g, mx, my, cx + cw - 70, py + 9, 70, 14, "Open folder", false, Screenshots::openFolder);
+		float rx = px + galleryW + 12;
+		float rw = px + cw - rx;
+		float buttonsY = bottom - Tokens.H_CONTROL;
+		float detailsH = TextRole.SUBTITLE.lineHeight() + TextRole.SMALL.lineHeight() * 2 + 4;
+		// The preview card fills the column; the image is letterboxed inside it.
+		float imageH = buttonsY - 8 - detailsH - 6 - top;
+		preview.bounds(rx, top, rw, imageH);
+		details.bounds(rx, preview.bottom() + 6, rw, detailsH);
 
-		int top = py + 30;
-		int galleryW = Math.min(250, cw / 2 - 4);
-		drawGallery(g, mx, my, cx, top, galleryW, ph - 38);
-		drawPreview(g, mx, my, cx + galleryW + 10, top, cw - galleryW - 10, ph - 38);
-		com.stellarclient.gui.ClickFx.draw(g);
-	}
-
-	private void drawGallery(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {
-		Theme.rounded(g, x, y, w, h, 2, 0x50000000);
-		if (files.isEmpty()) {
-			g.centeredText(font, "No screenshots yet.", x + w / 2, y + h / 2 - 10, Theme.TEXT_DIM);
-			String key = minecraft.options.keyScreenshot.getTranslatedKeyMessage().getString();
-			g.centeredText(font, "Press " + key + " in game to take one.", x + w / 2, y + h / 2 + 2, Theme.TEXT_FAINT);
-			return;
+		// Copy (the main action), Edit and Open on the left; Delete on its own at the right.
+		float bx = rx;
+		boolean roomy = rw >= 260;
+		for (Button b : new Button[] {copy, edit, open}) {
+			float bw = Math.max(roomy ? 64 : b == copy ? 48 : 0, b.prefWidth());
+			b.bounds(bx, buttonsY, bw, Tokens.H_CONTROL);
+			bx += bw + 6;
 		}
-		int gap = 4;
-		int tw = (w - 8 - gap * (COLUMNS - 1)) / COLUMNS;
-		int th = tw * 9 / 16;
-		int rows = (files.size() + COLUMNS - 1) / COLUMNS;
-		maxScroll = Math.max(0, rows * (th + gap) - (h - 8));
-		scroll = Math.max(0, Math.min(scroll, maxScroll));
-		g.enableScissor(x, y + 2, x + w, y + h - 2);
+		float dw = delete.prefWidth();
+		delete.bounds(rx + rw - dw, buttonsY, dw, Tokens.H_CONTROL);
+		updateSelection();
+	}
+
+	private void updateCount() {
+		count.setText(files.size() + (files.size() == 1 ? " screenshot" : " screenshots"));
+	}
+
+	private void rebuildTiles() {
+		for (Tile t : tiles) gallery.remove(t);
+		tiles.clear();
 		for (int i = 0; i < files.size(); i++) {
-			int tx = x + 4 + (i % COLUMNS) * (tw + gap);
-			int ty = y + 4 + (i / COLUMNS) * (th + gap) - scroll;
-			if (ty + th < y || ty > y + h) continue;
-			File f = files.get(i);
-			boolean sel = f.equals(selected);
-			boolean hover = Ui.inside(mx, my, tx, ty, tw, th) && my >= y && my < y + h;
-			g.fill(tx - 1, ty - 1, tx + tw + 1, ty + th + 1, sel ? Theme.PRIMARY : hover ? 0x66FFFFFF : 0x22FFFFFF);
-			drawImage(g, thumbs.get(f), tx, ty, tw, th);
-			if (ty + th > y && ty < y + h) hits.add(new Hit(tx, Math.max(ty, y), tw, Math.min(ty + th, y + h) - Math.max(ty, y), () -> {
-				selected = f;
-				deleteArmedAt = 0;
-			}));
+			Tile t = gallery.add(new Tile(files.get(i)));
+			if (firstBuild) t.enter(Math.min(i * Tokens.STAGGER_MS, Tokens.STAGGER_MAX_MS));
+			tiles.add(t);
 		}
-		g.disableScissor();
-		if (maxScroll > 0) {
-			int barH = Math.max(12, (h - 4) * (h - 8) / (h - 8 + maxScroll));
-			int barY = y + 2 + (int) ((h - 4 - barH) * (scroll / (double) maxScroll));
-			g.fill(x + w - 3, barY, x + w - 1, barY + barH, 0x66FFFFFF);
+		firstBuild = false;
+		updateCount();
+	}
+
+	private void layoutTiles() {
+		float x = galleryBox.x, w = galleryBox.w;
+		float tw = (w - GAP * (columns - 1)) / columns;
+		float th = Math.round(tw * 9 / 16f);
+		for (int i = 0; i < tiles.size(); i++) {
+			int col = i % columns, row = i / columns;
+			tiles.get(i).bounds(x + col * (tw + GAP), galleryBox.y + row * (th + GAP), tw, th);
+		}
+		gallery.fitContent();
+	}
+
+	/** Shows or hides the preview side and its buttons for the selection. */
+	private void updateSelection() {
+		boolean any = selected != null;
+		empty.visible = files.isEmpty();
+		gallery.visible = !files.isEmpty();
+		preview.visible = details.visible = copy.visible = edit.visible = open.visible = delete.visible = any;
+		ShotLocations.Location loc = any ? ShotLocations.get(selected.getName()) : null;
+		addWaypoint.visible = loc != null && !Modules.STREAMER.hidesCoords() && ShotLocations.here(loc);
+		if (addWaypoint.visible) {
+			float lw = addWaypoint.prefWidth();
+			addWaypoint.bounds(details.right() - lw + 6, details.y + details.h - TextRole.SMALL.lineHeight() - 4, lw, TextRole.SMALL.lineHeight() + 6);
 		}
 	}
 
-	/** Draws an image letterboxed into the box, or a loading placeholder. */
-	private void drawImage(GuiGraphicsExtractor g, Thumbnails.Thumb t, int x, int y, int w, int h) {
-		g.fill(x, y, x + w, y + h, 0xFF101018);
-		if (t == null) {
-			g.centeredText(font, "…", x + w / 2, y + h / 2 - 4, Theme.TEXT_FAINT);
-			return;
+	private void choose(File f) {
+		if (f == null || f.equals(selected)) return;
+		selected = f;
+		preview.swap();
+		updateSelection();
+		int i = files.indexOf(f);
+		if (i >= 0 && i < tiles.size()) {
+			Tile t = tiles.get(i);
+			gallery.reveal(t.y - 2, t.bottom() + 2);
 		}
-		double s = Math.min(w / (double) t.width(), h / (double) t.height());
-		int dw = (int) (t.width() * s), dh = (int) (t.height() * s);
-		int dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
-		g.blit(RenderPipelines.GUI_TEXTURED, t.id(), dx, dy, 0, 0, dw, dh, t.width(), t.height(), t.width(), t.height());
 	}
 
-	private void drawPreview(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {
+	// ------------------------------------------------------------------ actions
+
+	private void openEditor() {
 		if (selected == null) return;
-		int ih = Math.min(h - 70, w * 9 / 16);
-		drawImage(g, large.get(selected), x, y, w, ih);
-		int ty = y + ih + 6;
-		g.text(font, Ui.ellipsize(font, selected.getName(), w), x, ty, Theme.TEXT, false);
-		String meta = DATE.format(new Date(selected.lastModified())) + "  ·  " + Math.max(1, selected.length() / 1024) + " KB";
-		g.text(font, Ui.ellipsize(font, meta, w), x, ty + 11, Theme.TEXT_FAINT, false);
-		ShotLocations.Location loc = ShotLocations.get(selected.getName());
-		if (loc != null) {
-			boolean hidden = com.stellarclient.module.Modules.STREAMER.hidesCoords();
-			String where = "⚑ " + (hidden ? "Hidden" : loc.x() + ", " + loc.y() + ", " + loc.z()) + "  ·  " + loc.dimensionName();
-			boolean canMark = !hidden && ShotLocations.here(loc);
-			boolean hover = canMark && Ui.inside(mx, my, x, ty + 21, Math.min(w, font.width(where)), 10);
-			String text = canMark ? where + (hover ? "  · add waypoint" : "") : where;
-			g.text(font, Ui.ellipsize(font, text, w), x, ty + 22, hover ? Theme.CYAN : Theme.TEXT_DIM, false);
-			if (canMark) {
-				hits.add(new Hit(x, ty + 21, Math.min(w, font.width(where)), 10, () -> {
-					com.stellarclient.waypoints.Waypoints.add(minecraft, "Screenshot", loc.x(), loc.y(), loc.z());
-					status = "Waypoint added";
-					statusAt = System.currentTimeMillis();
-				}));
-			}
-		}
+		Sfx.transition();
+		minecraft.gui.setScreen(new StudioEditorScreen(this, selected));
+	}
 
-		int by = y + h - 18;
-		int bw = (w - 16) / 5;
-		File editing = selected;
-		button(g, mx, my, x, by, bw, 16, "Copy", true, () -> copy(selected));
-		button(g, mx, my, x + bw + 4, by, bw, 16, "Edit", false, () -> minecraft.gui.setScreen(new StudioEditorScreen(this, editing)));
-		button(g, mx, my, x + (bw + 4) * 2, by, bw, 16, "Open", false, () -> Screenshots.open(selected));
-		button(g, mx, my, x + (bw + 4) * 3, by, bw, 16, "Show", false, Screenshots::openFolder);
-		boolean armed = System.currentTimeMillis() - deleteArmedAt < 3000;
-		button(g, mx, my, x + (bw + 4) * 4, by, w - (bw + 4) * 4, 16, armed ? "Sure?" : "Delete", false, this::delete);
-		if (!status.isEmpty() && System.currentTimeMillis() - statusAt < 3000) {
-			g.text(font, status, x, by - 12, Theme.CYAN, false);
-		}
+	private void addWaypoint() {
+		ShotLocations.Location loc = selected == null ? null : ShotLocations.get(selected.getName());
+		if (loc == null) return;
+		com.stellarclient.waypoints.Waypoints.add(minecraft, "Screenshot", loc.x(), loc.y(), loc.z());
+		root.toast(Toast.success("Waypoint added", "\"Screenshot\" at " + loc.x() + ", " + loc.y() + ", " + loc.z()));
 	}
 
 	private void copy(File file) {
-		status = "Copying…";
-		statusAt = System.currentTimeMillis();
+		if (file == null) return;
 		Util.ioPool().execute(() -> {
 			boolean ok = Screenshots.copy(file);
-			minecraft.execute(() -> {
-				status = ok ? "Copied to clipboard" : "Couldn't copy on this system";
-				statusAt = System.currentTimeMillis();
-			});
+			minecraft.execute(() -> root.toast(ok ? Toast.success("Copied", "The screenshot is on your clipboard.")
+				: Toast.error("Couldn't copy", "This system's clipboard doesn't take images.")));
 		});
 	}
 
-	private void delete() {
-		if (System.currentTimeMillis() - deleteArmedAt > 3000) {
-			deleteArmedAt = System.currentTimeMillis();
-			return;
-		}
-		deleteArmedAt = 0;
+	private void confirmDelete() {
+		if (selected == null) return;
 		File gone = selected;
+		Modal.confirm(root, "Delete screenshot?", gone.getName() + " will be deleted from your screenshots folder. You can't undo this.",
+			"Delete", () -> delete(gone));
+	}
+
+	private void delete(File gone) {
 		int index = files.indexOf(gone);
 		if (!Screenshots.delete(gone)) {
-			Notifications.toast("Stellar Studio", "Couldn't delete " + gone.getName() + ".", Theme.BAD);
+			root.toast(Toast.error("Couldn't delete", gone.getName()));
 			return;
 		}
 		ShotLocations.forget(gone.getName());
 		thumbs.forget(gone);
 		large.forget(gone);
 		files = Screenshots.list();
-		selected = files.isEmpty() ? null : files.get(Math.min(index, files.size() - 1));
+		rebuildTiles();
+		selected = files.isEmpty() ? null : files.get(Math.max(0, Math.min(index, files.size() - 1)));
+		layoutTiles();
+		preview.swap();
+		updateSelection();
 	}
 
-	private void button(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h, String label, boolean primary, Runnable action) {
-		boolean hover = Ui.inside(mx, my, x, y, w, h);
-		int color = primary ? (hover ? Theme.PRIMARY_HOVER : Theme.PRIMARY) : (hover ? 0x33FFFFFF : 0x1AFFFFFF);
-		Theme.rounded(g, x, y, w, h, 2, color);
-		g.centeredText(font, label, x + w / 2, y + (h - 8) / 2, primary || hover ? Theme.TEXT : Theme.TEXT_DIM);
-		hits.add(new Hit(x, y, w, h, action));
+	/** For tests: the screenshot shown in the preview. */
+	public File testSelected() {
+		return selected;
 	}
 
-	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
-		for (int i = hits.size() - 1; i >= 0; i--) {
-			Hit hit = hits.get(i);
-			if (Ui.inside(event.x(), event.y(), hit.x(), hit.y(), hit.w(), hit.h())) {
-				hit.action().run();
-				Ui.click();
-				return true;
-			}
-		}
-		return super.mouseClicked(event, doubleClick);
+	/** For tests: asks to delete the selected screenshot (the dialog stays open). */
+	public void testConfirmDelete() {
+		confirmDelete();
 	}
 
-	@Override
-	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		scroll = (int) Math.max(0, Math.min(maxScroll, scroll - scrollY * 24));
-		return true;
-	}
+	// ------------------------------------------------------------------ input
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (selected != null && !files.isEmpty()) {
+		if (!root.hasOverlay() && selected != null && !files.isEmpty()) {
 			int i = files.indexOf(selected);
 			int key = event.key();
 			int next = key == InputConstants.KEY_RIGHT ? i + 1 : key == InputConstants.KEY_LEFT ? i - 1
-				: key == InputConstants.KEY_DOWN ? i + COLUMNS : key == InputConstants.KEY_UP ? i - COLUMNS : -2;
+				: key == InputConstants.KEY_DOWN ? i + columns : key == InputConstants.KEY_UP ? i - columns : -2;
 			if (next != -2) {
-				selected = files.get(Math.max(0, Math.min(files.size() - 1, next)));
+				choose(files.get(Math.max(0, Math.min(files.size() - 1, next))));
 				return true;
 			}
 			if (key == InputConstants.KEY_C && Ui.ctrl(event)) {
 				copy(selected);
+				return true;
+			}
+			if (key == InputConstants.KEY_DELETE) {
+				confirmDelete();
 				return true;
 			}
 		}
@@ -268,11 +293,148 @@ public class StudioScreen extends Screen {
 
 	@Override
 	public void onClose() {
+		Sfx.close();
 		minecraft.gui.setScreen(parent);
 	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+	// ------------------------------------------------------------------ drawing helpers
+
+	/** Draws an image scaled to cover (crop) or fit (letterbox) a box. */
+	private static void drawImage(GuiGraphicsExtractor g, Thumbnails.Thumb t, float x, float y, float w, float h, float r, boolean cover, int tint) {
+		float ia = t.width() / (float) t.height();
+		float ba = w / h;
+		if (cover) {
+			float u0 = 0, u1 = 1, v0 = 0, v1 = 1;
+			if (ia > ba) {
+				float f = ba / ia;
+				u0 = (1 - f) / 2f;
+				u1 = 1 - u0;
+			} else {
+				float f = ia / ba;
+				v0 = (1 - f) / 2f;
+				v1 = 1 - v0;
+			}
+			Paint.image(g, t.id(), x, y, w, h, r, u0, v0, u1, v1, tint);
+		} else {
+			float dw = ia > ba ? w : h * ia;
+			float dh = ia > ba ? w / ia : h;
+			Paint.image(g, t.id(), x + (w - dw) / 2f, y + (h - dh) / 2f, dw, dh, r, 0, 0, 1, 1, tint);
+		}
+	}
+
+	/** One screenshot in the gallery: click to preview, double-click to edit. */
+	private final class Tile extends Node {
+		final File file;
+		private long lastClick;
+
+		Tile(File file) {
+			this.file = file;
+		}
+
+		@Override
+		public boolean interactive() {
+			return true;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			return button == 0;
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (!inside) return;
+			long now = System.currentTimeMillis();
+			boolean twice = now - lastClick < 350 && file.equals(selected);
+			lastClick = now;
+			if (twice) {
+				openEditor();
+				return;
+			}
+			if (!file.equals(selected)) Sfx.click();
+			choose(file);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			boolean sel = file.equals(selected);
+			float hv = hoverAmount();
+			float r = Tokens.R_CONTROL;
+			Paint.rect(c.g, x, y, w, h, r, Tokens.RAISED);
+			Thumbnails.Thumb t = thumbs.get(file);
+			if (t != null) {
+				int shade = Math.round(200 + 55 * Math.max(hv, sel ? 1 : 0));
+				drawImage(c.g, t, x, y, w, h, r, true, 0xFF000000 | shade << 16 | shade << 8 | shade);
+			} else {
+				Icons.drawCentered(c.g, "images", Icons.Weight.BOLD, x + w / 2f, y + h / 2f, Tokens.ICON_MD, Tokens.TEXT_FAINT);
+			}
+			if (sel) {
+				Paint.outline(c.g, x - 1, y - 1, w + 2, h + 2, r + 1, 1.5f, Tokens.accent());
+			} else if (hv > 0.01f) {
+				Paint.outline(c.g, x, y, w, h, r, 1, Theme.withAlpha(0xFFFFFF, Math.round(0x50 * hv)));
+			}
+		}
+	}
+
+	/** The selected screenshot, large, letterboxed on a dark card. */
+	private final class Preview extends Node {
+		private final Tween fade = new Tween(1);
+
+		void swap() {
+			fade.from(0.35f, 1, Tokens.PAGE_MS, Ease.OUT_CUBIC);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			if (selected == null) return;
+			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, Tokens.SURFACE);
+			Thumbnails.Thumb t = large.get(selected);
+			if (t == null) t = thumbs.get(selected);
+			if (t != null) {
+				Paint.pushAlpha(fade.update(c.dt));
+				drawImage(c.g, t, x, y, w, h, Tokens.R_CONTROL, false, 0xFFFFFFFF);
+				Paint.popAlpha();
+			} else {
+				Text.drawCentered(c.g, TextRole.SMALL, "Loading...", x + w / 2f, y + h / 2f, Tokens.TEXT_FAINT);
+			}
+			Paint.outline(c.g, x, y, w, h, Tokens.R_PANEL, 1, Tokens.HAIRLINE);
+		}
+	}
+
+	/** Name, date and size, and where it was taken. */
+	private final class Details extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			if (selected == null) return;
+			float ty = y;
+			Text.drawEllipsized(c.g, TextRole.SUBTITLE, selected.getName(), x, ty + TextRole.SUBTITLE.lineHeight() / 2f, w, Tokens.TEXT);
+			ty += TextRole.SUBTITLE.lineHeight() + 2;
+			String meta = DATE.format(new Date(selected.lastModified())) + "  ·  " + Math.max(1, selected.length() / 1024) + " KB";
+			Text.drawEllipsized(c.g, TextRole.SMALL, meta, x, ty + TextRole.SMALL.lineHeight() / 2f, w, Tokens.TEXT_LABEL);
+			ty += TextRole.SMALL.lineHeight() + 2;
+			ShotLocations.Location loc = ShotLocations.get(selected.getName());
+			if (loc != null) {
+				boolean hidden = Modules.STREAMER.hidesCoords();
+				String where = (hidden ? "Hidden" : loc.x() + ", " + loc.y() + ", " + loc.z()) + "  ·  " + loc.dimensionName();
+				float mid = ty + TextRole.SMALL.lineHeight() / 2f;
+				Icons.draw(c.g, "map-pin", Icons.Weight.FILL, x, mid - Tokens.ICON_SM / 2f, Tokens.ICON_SM, Tokens.TEXT_MUTED);
+				float maxW = (addWaypoint.visible ? addWaypoint.x - 6 : x + w) - x - Tokens.ICON_SM - 3;
+				Text.drawEllipsized(c.g, TextRole.SMALL, where, x + Tokens.ICON_SM + 3, mid, maxW, Tokens.TEXT_MUTED);
+			}
+		}
+	}
+
+	/** Shown when the folder has no screenshots. */
+	private final class EmptyState extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			if (!files.isEmpty()) return;
+			float cx = x + w / 2f, cy = y + h / 2f;
+			Paint.circle(c.g, cx, cy - 18, 15, Tokens.RAISED);
+			Icons.drawCentered(c.g, "images", Icons.Weight.FILL, cx, cy - 18, Tokens.ICON_LG, Tokens.TEXT_MUTED);
+			Text.drawCentered(c.g, TextRole.SUBTITLE, "No screenshots yet", cx, cy + 6, Tokens.TEXT);
+			String key = minecraft.options.keyScreenshot.getTranslatedKeyMessage().getString();
+			Text.drawCentered(c.g, TextRole.SMALL, "Press " + key + " in game to take one.", cx, cy + 18, Tokens.TEXT_LABEL);
+		}
 	}
 }

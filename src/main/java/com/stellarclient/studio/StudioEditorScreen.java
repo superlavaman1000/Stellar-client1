@@ -2,9 +2,27 @@ package com.stellarclient.studio;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.cursor.CursorType;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.stellarclient.StellarClient;
 import com.stellarclient.gui.Ui;
 import com.stellarclient.hud.Theme;
+import com.stellarclient.ui.Icons;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.core.Ctx;
+import com.stellarclient.ui.core.Node;
+import com.stellarclient.ui.core.UiScreen;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
+import com.stellarclient.ui.widgets.Button;
+import com.stellarclient.ui.widgets.IconButton;
+import com.stellarclient.ui.widgets.Panel;
+import com.stellarclient.ui.widgets.Segmented;
+import com.stellarclient.ui.widgets.Slider;
+import com.stellarclient.ui.widgets.TextBlock;
+import com.stellarclient.ui.widgets.Toast;
 import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -15,8 +33,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -26,10 +42,7 @@ import net.minecraft.util.Util;
  * The Studio screenshot editor: crop, blur (pixelate) and draw on a screenshot, then save it as
  * a copy. The original file is never changed.
  */
-public class StudioEditorScreen extends Screen {
-	private record Hit(int x, int y, int w, int h, Runnable action) {
-	}
-
+public class StudioEditorScreen extends UiScreen {
 	public enum Tool {
 		CROP("Crop"), BLUR("Blur"), DRAW("Draw");
 
@@ -41,12 +54,13 @@ public class StudioEditorScreen extends Screen {
 	}
 
 	private static final int[] COLORS = {0xFFFFFFFF, 0xFFF87171, 0xFFFACC15, 0xFF4ADE80, 0xFF22D3EE, 0xFF8B5CF6, 0xFF000000};
+	private static final String[] COLOR_NAMES = {"White", "Red", "Yellow", "Green", "Cyan", "Purple", "Black"};
 	private static final int MAX_UNDO = 6;
+	private static final float HEADER = 18;
 	private static int counter;
 
 	private final Screen parent;
 	private final File file;
-	private final List<Hit> hits = new ArrayList<>();
 	private final Deque<NativeImage> undo = new ArrayDeque<>();
 	private NativeImage image;
 	private DynamicTexture texture;
@@ -55,29 +69,89 @@ public class StudioEditorScreen extends Screen {
 	private int color = COLORS[1];
 	private int brush = 2;
 	private boolean edited;
-	private String status = "";
-	private long statusAt;
 
-	// Where the image is on screen, and the drag in progress (image pixels).
-	private int ix, iy, iw, ih;
-	private boolean dragging;
-	private double startX, startY, lastX, lastY, nowX, nowY;
+	private final Panel panel = root.tree.add(new Panel(Panel.Style.GLASS));
+	private final IconButton back = root.tree.add(new IconButton(Icons.BACK, this::onClose).tooltip("Back to Studio"));
+	private final TextBlock title = root.tree.add(new TextBlock("EDIT SCREENSHOT", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
+	private final TextBlock name = root.tree.add(new TextBlock("", TextRole.SMALL, Tokens.TEXT_MUTED));
+	private final Button undoButton = root.tree.add(Button.ghost("Undo", this::undo).icon(Icons.RESET));
+	private final Button save = root.tree.add(Button.primary("Save copy", this::save).icon(Icons.CHECK));
+	private final Segmented tools = root.tree.add(new Segmented(List.of("Crop", "Blur", "Draw"), () -> tool.label, s -> {
+		for (Tool t : Tool.values()) if (t.label.equals(s)) tool = t;
+	}));
+	private final List<Dot> dots = new ArrayList<>();
+	private final TextBlock sizeLabel = root.tree.add(new TextBlock("Size", TextRole.LABEL, Tokens.TEXT_LABEL));
+	private final Slider size = root.tree.add(new Slider(1, 10, 1, () -> brush, v -> brush = (int) Math.round(v)));
+	private final Canvas canvas = root.tree.add(new Canvas());
+	private final Footer footer = root.tree.add(new Footer());
 
 	public StudioEditorScreen(Screen parent, File file) {
 		super(Component.literal("Edit screenshot"));
 		this.parent = parent;
 		this.file = file;
+		name.setText(file.getName());
+		for (int i = 0; i < COLORS.length; i++) {
+			Dot d = root.tree.add(new Dot(COLORS[i]));
+			d.tooltip(COLOR_NAMES[i]);
+			dots.add(d);
+		}
+		undoButton.tooltip("Undo (Ctrl+Z)");
+		save.tooltip("Save as a new file (Ctrl+S); the original stays as it is");
 	}
 
 	@Override
-	protected void init() {
-		if (image != null) return;
+	protected void onOpened() {
 		try (InputStream in = Files.newInputStream(file.toPath())) {
 			setImage(NativeImage.read(in));
 		} catch (Exception e) {
 			StellarClient.LOGGER.warn("Couldn't open {} for editing", file.getName(), e);
-			say("Couldn't open this screenshot");
+			root.toast(Toast.error("Couldn't open", "This screenshot can't be read."));
 		}
+	}
+
+	@Override
+	protected void layout(int w, int h) {
+		panel.bounds(8, 8, w - 16, h - 16);
+		float px = panel.x + Tokens.PAD_PANEL;
+		float cw = panel.w - Tokens.PAD_PANEL * 2;
+		float hy = panel.y + 10;
+		back.bounds(px, hy, HEADER, HEADER);
+		title.bounds(back.right() + 8, hy + (HEADER - TextRole.HEADING.lineHeight()) / 2f, title.prefWidth(), TextRole.HEADING.lineHeight());
+		float sw = save.prefWidth();
+		save.bounds(px + cw - sw, hy, sw, HEADER);
+		float uw = undoButton.prefWidth();
+		undoButton.bounds(save.x - 6 - uw, hy, uw, HEADER);
+		name.bounds(title.right() + 8, hy + (HEADER - TextRole.SMALL.lineHeight()) / 2f + 1, Math.max(0, undoButton.x - 8 - title.right() - 8),
+			TextRole.SMALL.lineHeight());
+
+		// Tool row: the tool, then (for Draw) the colours and the brush size.
+		float ty = hy + HEADER + 8;
+		float rowMid = ty + Tokens.H_CONTROL / 2f;
+		tools.bounds(px, rowMid - Tokens.H_SMALL / 2f, tools.prefWidth(), Tokens.H_SMALL);
+		float dx = tools.right() + 14;
+		for (Dot d : dots) {
+			d.bounds(dx, rowMid - 6, 12, 12);
+			dx += 15;
+		}
+		float slW = Math.min(Tokens.SLIDER_CHIP_W + 6 + 70, px + cw - dx - 40);
+		sizeLabel.bounds(dx + 10, rowMid - TextRole.LABEL.lineHeight() / 2f, sizeLabel.prefWidth(), TextRole.LABEL.lineHeight());
+		size.bounds(sizeLabel.right() + 6, rowMid - Tokens.H_SMALL / 2f, Math.max(40, slW), Tokens.H_SMALL);
+
+		float footerH = 12;
+		float top = ty + Tokens.H_CONTROL + 8;
+		float bottom = panel.bottom() - Tokens.PAD_PANEL + 2 - footerH - 6;
+		canvas.bounds(px, top, cw, bottom - top);
+		footer.bounds(px, panel.bottom() - Tokens.PAD_PANEL + 2 - footerH, cw, footerH);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		boolean draw = tool == Tool.DRAW;
+		for (Dot d : dots) d.visible = draw;
+		sizeLabel.visible = size.visible = draw;
+		undoButton.enabled = !undo.isEmpty();
+		save.enabled = image != null;
+		super.extractRenderState(g, mouseX, mouseY, partialTick);
 	}
 
 	public StudioEditorScreen tool(Tool tool) {
@@ -103,11 +177,6 @@ public class StudioEditorScreen extends Screen {
 		textureId = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "studio/editor_" + counter++);
 		texture = new DynamicTexture(() -> "Stellar Studio editor", image);
 		minecraft.getTextureManager().register(textureId, texture);
-	}
-
-	private void say(String text) {
-		status = text;
-		statusAt = System.currentTimeMillis();
 	}
 
 	private NativeImage copy(NativeImage src) {
@@ -208,7 +277,6 @@ public class StudioEditorScreen extends Screen {
 		for (int n = 2; out.exists(); n++) out = new File(file.getParentFile(), base + "-edited-" + n + ".png");
 		File target = out;
 		NativeImage snapshot = copy(image);
-		say("Saving…");
 		Util.ioPool().execute(() -> {
 			boolean ok;
 			try {
@@ -223,12 +291,12 @@ public class StudioEditorScreen extends Screen {
 			boolean saved = ok;
 			minecraft.execute(() -> {
 				if (!saved) {
-					say("Couldn't save the copy");
+					root.toast(Toast.error("Couldn't save", "The copy couldn't be written."));
 					return;
 				}
 				ShotLocations.copy(file.getName(), target.getName());
 				edited = false;
-				say("Saved as " + target.getName());
+				root.toast(Toast.success("Saved a copy", target.getName()));
 				lastSaved = target;
 			});
 		});
@@ -237,166 +305,19 @@ public class StudioEditorScreen extends Screen {
 	/** The copy saved most recently, or null. */
 	public File lastSaved;
 
-	// ---- drawing ----
-
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
-		super.extractRenderState(g, mx, my, partialTick);
-		hits.clear();
-		int pw = width - 16, ph = height - 16, px = 8, py = 8;
-		Theme.rounded(g, px, py, pw, ph, 3, 0xF00E0E18);
-		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
-
-		// Toolbar.
-		int x = px + 8, y = py + 7;
-		x = button(g, mx, my, x, y, "‹ Back", false, this::onClose) + 10;
-		for (Tool t : Tool.values()) x = button(g, mx, my, x, y, t.label, tool == t, () -> tool = t) + 3;
-		x += 7;
-		if (tool == Tool.DRAW) {
-			for (int c : COLORS) {
-				int cx = x;
-				boolean sel = c == color;
-				g.fill(cx, y + 2, cx + 10, y + 12, c);
-				g.outline(cx - 1, y + 1, 12, 12, sel ? 0xFFFFFFFF : 0x55FFFFFF);
-				hits.add(new Hit(cx, y, 10, 14, () -> color = c));
-				x += 12;
-			}
-			x += 4;
-			x = button(g, mx, my, x, y, "−", false, () -> brush = Math.max(1, brush - 1)) + 1;
-			String size = String.valueOf(brush);
-			g.centeredText(font, size, x + 6, y + 3, Theme.TEXT_DIM);
-			x += 12;
-			x = button(g, mx, my, x, y, "+", false, () -> brush = Math.min(10, brush + 1)) + 3;
-		}
-		int right = px + pw - 8;
-		int saveW = font.width("Save copy") + 12;
-		button(g, mx, my, right - saveW, y, "Save copy", true, this::save);
-
-		// The image, fitted into the space below.
-		int top = py + 28, bottom = py + ph - 16, left = px + 8, w = pw - 16, h = bottom - top;
-		if (image != null) {
-			double s = Math.min(w / (double) image.getWidth(), h / (double) image.getHeight());
-			iw = (int) (image.getWidth() * s);
-			ih = (int) (image.getHeight() * s);
-			ix = left + (w - iw) / 2;
-			iy = top + (h - ih) / 2;
-			g.blit(RenderPipelines.GUI_TEXTURED, textureId, ix, iy, 0, 0, iw, ih, image.getWidth(), image.getHeight(), image.getWidth(), image.getHeight());
-			g.outline(ix - 1, iy - 1, iw + 2, ih + 2, 0x33FFFFFF);
-			if (dragging && tool != Tool.DRAW) {
-				int ax = toScreenX(startX), ay = toScreenY(startY), bx = toScreenX(nowX), by = toScreenY(nowY);
-				int x0 = Math.min(ax, bx), y0 = Math.min(ay, by), x1 = Math.max(ax, bx), y1 = Math.max(ay, by);
-				if (tool == Tool.CROP) {
-					// Darken what the crop removes.
-					g.fill(ix, iy, ix + iw, y0, 0x99000000);
-					g.fill(ix, y1, ix + iw, iy + ih, 0x99000000);
-					g.fill(ix, y0, x0, y1, 0x99000000);
-					g.fill(x1, y0, ix + iw, y1, 0x99000000);
-				} else {
-					g.fill(x0, y0, x1, y1, 0x44FFFFFF);
-				}
-				g.outline(x0, y0, x1 - x0, y1 - y0, Theme.CYAN);
-			}
-		}
-
-		String hint = System.currentTimeMillis() - statusAt < 3000 ? status : switch (tool) {
-			case CROP -> "Drag over the part to keep";
-			case BLUR -> "Drag over names or anything private to blur it";
-			case DRAW -> "Drag to draw · Ctrl+Z to undo";
-		};
-		String info = image == null ? "" : image.getWidth() + " × " + image.getHeight() + (edited ? "  ·  unsaved" : "");
-		int undoW = undo.isEmpty() ? 0 : font.width("Undo") + 12;
-		if (undoW > 0) button(g, mx, my, px + pw - 8 - font.width(info) - 6 - undoW, py + ph - 15, "Undo", false, this::undo);
-		g.text(font, Ui.ellipsize(font, hint, pw - 30 - font.width(info) - undoW), px + 8, py + ph - 12,
-			System.currentTimeMillis() - statusAt < 3000 ? Theme.CYAN : Theme.TEXT_FAINT, false);
-		g.text(font, info, px + pw - 8 - font.width(info), py + ph - 12, Theme.TEXT_FAINT, false);
-	}
-
-	private int button(GuiGraphicsExtractor g, int mx, int my, int x, int y, String label, boolean selected, Runnable action) {
-		int w = font.width(label) + 12, h = 14;
-		boolean hover = Ui.inside(mx, my, x, y, w, h);
-		int bg = selected ? (hover ? Theme.PRIMARY_HOVER : Theme.PRIMARY) : (hover ? 0x33FFFFFF : 0x1AFFFFFF);
-		Theme.rounded(g, x, y, w, h, 2, bg);
-		g.centeredText(font, label, x + w / 2, y + 3, selected || hover ? Theme.TEXT : Theme.TEXT_DIM);
-		hits.add(new Hit(x, y, w, h, action));
-		return x + w;
-	}
-
-	private double toImageX(double sx) {
-		return (sx - ix) * image.getWidth() / (double) iw;
-	}
-
-	private double toImageY(double sy) {
-		return (sy - iy) * image.getHeight() / (double) ih;
-	}
-
-	private int toScreenX(double px) {
-		return ix + (int) Math.round(Math.max(0, Math.min(image.getWidth(), px)) * iw / image.getWidth());
-	}
-
-	private int toScreenY(double py) {
-		return iy + (int) Math.round(Math.max(0, Math.min(image.getHeight(), py)) * ih / image.getHeight());
-	}
-
 	// ---- input ----
 
 	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
-		for (int i = hits.size() - 1; i >= 0; i--) {
-			Hit hit = hits.get(i);
-			if (Ui.inside(event.x(), event.y(), hit.x(), hit.y(), hit.w(), hit.h())) {
-				Ui.click();
-				hit.action().run();
+	public boolean keyPressed(KeyEvent event) {
+		if (!root.hasOverlay()) {
+			if (event.key() == InputConstants.KEY_Z && Ui.ctrl(event)) {
+				undo();
 				return true;
 			}
-		}
-		if (image != null && Ui.inside(event.x(), event.y(), ix, iy, iw, ih)) {
-			dragging = true;
-			startX = lastX = nowX = toImageX(event.x());
-			startY = lastY = nowY = toImageY(event.y());
-			if (tool == Tool.DRAW) {
-				remember();
-				stroke(startX, startY, startX, startY);
+			if (event.key() == InputConstants.KEY_S && Ui.ctrl(event)) {
+				save();
+				return true;
 			}
-			return true;
-		}
-		return super.mouseClicked(event, doubleClick);
-	}
-
-	@Override
-	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-		if (!dragging) return super.mouseDragged(event, dx, dy);
-		nowX = toImageX(event.x());
-		nowY = toImageY(event.y());
-		if (tool == Tool.DRAW) {
-			stroke(lastX, lastY, nowX, nowY);
-			lastX = nowX;
-			lastY = nowY;
-		}
-		return true;
-	}
-
-	@Override
-	public boolean mouseReleased(MouseButtonEvent event) {
-		if (!dragging) return super.mouseReleased(event);
-		dragging = false;
-		nowX = toImageX(event.x());
-		nowY = toImageY(event.y());
-		int x0 = (int) Math.round(startX), y0 = (int) Math.round(startY), x1 = (int) Math.round(nowX), y1 = (int) Math.round(nowY);
-		if (tool == Tool.CROP) crop(x0, y0, x1, y1);
-		else if (tool == Tool.BLUR) blur(x0, y0, x1, y1);
-		return true;
-	}
-
-	@Override
-	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == InputConstants.KEY_Z && Ui.ctrl(event)) {
-			undo();
-			return true;
-		}
-		if (event.key() == InputConstants.KEY_S && Ui.ctrl(event)) {
-			save();
-			return true;
 		}
 		return super.keyPressed(event);
 	}
@@ -410,11 +331,187 @@ public class StudioEditorScreen extends Screen {
 
 	@Override
 	public void onClose() {
+		Sfx.close();
 		minecraft.gui.setScreen(parent instanceof StudioScreen studio && lastSaved != null ? studio.select(lastSaved).refresh() : parent);
 	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+	// ---- nodes ----
+
+	/** A paint colour: a round chip with a ring when chosen. */
+	private final class Dot extends Node {
+		final int value;
+
+		Dot(int value) {
+			this.value = value;
+		}
+
+		@Override
+		public boolean interactive() {
+			return true;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			return button == 0;
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (inside) {
+				if (color != value) Sfx.click();
+				color = value;
+			}
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			boolean on = color == value;
+			float cx = x + w / 2f, cy = y + h / 2f;
+			float r = 4.5f + hoverAmount() * 0.5f;
+			if (on) Paint.ring(c.g, cx, cy, 6.5f, 1.2f, Tokens.TEXT);
+			Paint.circle(c.g, cx, cy, r, value);
+			if ((value & 0xFFFFFF) == 0) Paint.ring(c.g, cx, cy, r, 1, Tokens.KEYBIND_OUTLINE);
+		}
+	}
+
+	/** The image: drag on it to crop, blur or draw. */
+	private final class Canvas extends Node {
+		private float ix, iy, iw, ih;
+		private boolean dragging;
+		private double startX, startY, lastX, lastY, nowX, nowY;
+
+		private void fit() {
+			if (image == null) return;
+			float s = Math.min(w / image.getWidth(), h / (float) image.getHeight());
+			iw = Math.round(image.getWidth() * s);
+			ih = Math.round(image.getHeight() * s);
+			ix = Math.round(x + (w - iw) / 2f);
+			iy = Math.round(y + (h - ih) / 2f);
+		}
+
+		private double toImageX(float sx) {
+			return (sx - ix) * image.getWidth() / (double) iw;
+		}
+
+		private double toImageY(float sy) {
+			return (sy - iy) * image.getHeight() / (double) ih;
+		}
+
+		private float toScreenX(double px) {
+			return ix + (float) (Math.max(0, Math.min(image.getWidth(), px)) * iw / image.getWidth());
+		}
+
+		private float toScreenY(double py) {
+			return iy + (float) (Math.max(0, Math.min(image.getHeight(), py)) * ih / image.getHeight());
+		}
+
+		private boolean overImage(float lx, float ly) {
+			return image != null && lx >= ix && ly >= iy && lx < ix + iw && ly < iy + ih;
+		}
+
+		@Override
+		public boolean interactive() {
+			return true;
+		}
+
+		@Override
+		public CursorType cursor() {
+			return CursorTypes.CROSSHAIR;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			fit();
+			if (button != 0 || !overImage(lx, ly)) return false;
+			dragging = true;
+			startX = lastX = nowX = toImageX(lx);
+			startY = lastY = nowY = toImageY(ly);
+			if (tool == Tool.DRAW) {
+				remember();
+				stroke(startX, startY, startX, startY);
+			}
+			return true;
+		}
+
+		@Override
+		public void mouseDrag(float lx, float ly, int button, double dx, double dy) {
+			if (!dragging) return;
+			nowX = toImageX(lx);
+			nowY = toImageY(ly);
+			if (tool == Tool.DRAW) {
+				stroke(lastX, lastY, nowX, nowY);
+				lastX = nowX;
+				lastY = nowY;
+			}
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (!dragging) return;
+			dragging = false;
+			nowX = toImageX(lx);
+			nowY = toImageY(ly);
+			int x0 = (int) Math.round(startX), y0 = (int) Math.round(startY), x1 = (int) Math.round(nowX), y1 = (int) Math.round(nowY);
+			if (tool == Tool.CROP) crop(x0, y0, x1, y1);
+			else if (tool == Tool.BLUR) blur(x0, y0, x1, y1);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, Tokens.SURFACE);
+			if (image == null || textureId == null) {
+				Text.drawCentered(c.g, TextRole.SMALL, "Loading...", x + w / 2f, y + h / 2f, Tokens.TEXT_FAINT);
+				return;
+			}
+			fit();
+			Paint.image(c.g, textureId, ix, iy, iw, ih, 0, 0, 0, 1, 1, 0xFFFFFFFF);
+			Paint.outline(c.g, ix - 1, iy - 1, iw + 2, ih + 2, 0, 1, Tokens.HAIRLINE);
+			if (dragging && tool != Tool.DRAW) {
+				float ax = toScreenX(startX), ay = toScreenY(startY), bx = toScreenX(nowX), by = toScreenY(nowY);
+				float x0 = Math.min(ax, bx), y0 = Math.min(ay, by), x1 = Math.max(ax, bx), y1 = Math.max(ay, by);
+				if (tool == Tool.CROP) {
+					// Darken what the crop removes.
+					Paint.rect(c.g, ix, iy, iw, y0 - iy, Tokens.SCRIM);
+					Paint.rect(c.g, ix, y1, iw, iy + ih - y1, Tokens.SCRIM);
+					Paint.rect(c.g, ix, y0, x0 - ix, y1 - y0, Tokens.SCRIM);
+					Paint.rect(c.g, x1, y0, ix + iw - x1, y1 - y0, Tokens.SCRIM);
+				} else {
+					Paint.rect(c.g, x0, y0, x1 - x0, y1 - y0, Theme.withAlpha(Tokens.accent(), 0x40));
+				}
+				Paint.outline(c.g, x0, y0, x1 - x0, y1 - y0, 0, 1, Tokens.accent());
+			}
+			// Brush outline under the cursor.
+			float mx = c.mouseX(this), my = c.mouseY(this);
+			if (tool == Tool.DRAW && overImage(mx, my)) {
+				float r = Math.max(1.5f, brushRadius() * iw / (float) image.getWidth());
+				Paint.ring(c.g, mx, my, r + 0.5f, 1, Theme.withAlpha(0xFFFFFF, 0xB0));
+			}
+		}
+	}
+
+	/** A hint for the tool on the left, the size and saved state on the right. */
+	private final class Footer extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			String hint = switch (tool) {
+				case CROP -> "Drag over the part to keep";
+				case BLUR -> "Drag over names or anything private to blur it";
+				case DRAW -> "Drag to draw  ·  Ctrl+Z to undo  ·  Ctrl+S to save";
+			};
+			float mid = y + h / 2f;
+			String info = image == null ? "" : image.getWidth() + " × " + image.getHeight();
+			float infoW = Text.width(TextRole.SMALL, info);
+			float right = x + w;
+			if (image != null && edited) {
+				String tag = "Unsaved";
+				float tw = Text.width(TextRole.CAPTION, tag) + 10;
+				Paint.pill(c.g, right - tw, mid - 5, tw, 10, Theme.withAlpha(Tokens.WARNING, 0x2A));
+				Text.drawCentered(c.g, TextRole.CAPTION, tag, right - tw / 2f, mid, Tokens.WARNING);
+				right -= tw + 6;
+			}
+			Text.drawRight(c.g, TextRole.SMALL, info, right, mid, Tokens.TEXT_MUTED);
+			Icons.draw(c.g, Icons.INFO, Icons.Weight.BOLD, x, mid - Tokens.ICON_SM / 2f, Tokens.ICON_SM, Tokens.TEXT_FAINT);
+			Text.drawEllipsized(c.g, TextRole.SMALL, hint, x + Tokens.ICON_SM + 4, mid, right - infoW - 12 - x - Tokens.ICON_SM - 4, Tokens.TEXT_LABEL);
+		}
 	}
 }

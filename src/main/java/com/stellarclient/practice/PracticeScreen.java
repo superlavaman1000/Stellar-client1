@@ -1,145 +1,258 @@
 package com.stellarclient.practice;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import com.stellarclient.gui.Starfield;
-import com.stellarclient.gui.Ui;
-import com.stellarclient.hud.Theme;
-import com.stellarclient.module.Modules;
+import com.stellarclient.config.StellarConfig;
+import com.stellarclient.ui.Icons;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.core.Ctx;
+import com.stellarclient.ui.core.Node;
+import com.stellarclient.ui.core.UiScreen;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
+import com.stellarclient.ui.widgets.Button;
+import com.stellarclient.ui.widgets.IconButton;
+import com.stellarclient.ui.widgets.Modal;
+import com.stellarclient.ui.widgets.Panel;
+import com.stellarclient.ui.widgets.TextBlock;
+import com.stellarclient.ui.widgets.Toast;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** Stellar Practice: opens Combat Hub, and inside it offers shortcuts to its kits, arenas and bot. */
-public class PracticeScreen extends Screen {
-	private record Hit(int x, int y, int w, int h, Runnable action) {
-	}
+public class PracticeScreen extends UiScreen {
+	private static final String[][] FEATURES = {
+		{"backpack", "31 kits", "Crystal, Sword, UHC, Pot, Mace…"},
+		{"map-trifold", "4 arenas", "Reset after every fight"},
+		{"person-arms-spread", "Sparring bot", "Set it up on the hub wall"},
+		{"wrench", "Kit room", "Edit kits at the forge"},
+	};
+	private static final String[][][] SHORTCUTS = {
+		{{"Kits"}, {"Kit menu", "kits", "backpack"}, {"Kit room", "kitroom", "storefront"}, {"Top up held", "more", "stack"},
+			{"Back to hub", "hub", "arrow-counter-clockwise"}},
+		{{"Arenas"}, {"Netherite", "arena netherite", "fire"}, {"Mushroom", "arena mushroom", "drop"}, {"Sand", "arena sand", "sun-horizon"},
+			{"Forest", "arena forest", "tree-evergreen"}},
+		{{"Bot"}, {"Spawn bot", "spawnbot", "user-plus"}, {"Remove bot", "removebot", "x"}, {"Bot options", "bot", "sliders-horizontal"},
+			{"Session stats", "bot stats", "chart-bar"}},
+		{{"Arena"}, {"Reset arena", "resetarena", "arrow-counter-clockwise"}, {"Resistance on", "resistance on", "shield-plus"},
+			{"Resistance off", "resistance off", "shield"}, {"Dummy bot", "bot dummy", "target"}},
+	};
 
 	private final Screen parent;
-	private final List<Hit> hits = new ArrayList<>();
+	private boolean here;
+	private boolean previewShortcuts;
+	private String status = "";
+
+	private final Panel panel = root.tree.add(new Panel(Panel.Style.GLASS));
+	private final IconButton back = root.tree.add(new IconButton(Icons.BACK, this::onClose).tooltip("Back"));
+	private final TextBlock title = root.tree.add(new TextBlock("PRACTICE", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
+	private final Chip chip = root.tree.add(new Chip("Combat Hub"));
+	private final Node divider = root.tree.add(new Divider());
+
+	// Outside Combat Hub.
+	private final Hero hero = root.tree.add(new Hero());
+	private final TextBlock intro = root.tree.add(new TextBlock("A practice world of its own, so your survival inventory stays safe. "
+		+ "Arenas reset after every fight.", TextRole.BODY, Tokens.TEXT_LABEL).wrap());
+	private final List<Feature> features = new ArrayList<>();
+	private final Button playButton = root.tree.add(Button.primary("Play Combat Hub", this::play).icon("sword"));
+	private final Button resetButton = root.tree.add(Button.secondary("Reset map", this::confirmReset).icon(Icons.RESET));
+	private final TextBlock statusText = root.tree.add(new TextBlock("", TextRole.SMALL, Tokens.SUCCESS));
+	private final TextBlock tip = root.tree.add(new TextBlock("Tip: the launcher's Practice button opens it straight away.", TextRole.CAPTION, Tokens.TEXT_FAINT));
+
+	// Inside Combat Hub.
+	private final List<TextBlock> rowLabels = new ArrayList<>();
+	private final List<List<Button>> rowButtons = new ArrayList<>();
+	private final TextBlock hint = root.tree.add(new TextBlock("Bot settings are the buttons on the hub's east wall. Kits: /kit 1-31 or /kit uhc.",
+		TextRole.CAPTION, Tokens.TEXT_FAINT));
 
 	public PracticeScreen(Screen parent) {
 		super(Component.literal("Stellar Practice"));
 		this.parent = parent;
-	}
-
-	private String status = "";
-
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
-		super.extractRenderState(g, mx, my, partialTick);
-		hits.clear();
-		if (Modules.SETTINGS.starfield.get()) Starfield.draw(g, width, height, 0.9f);
-
-		int pw = Math.min(width - 24, 440);
-		int ph = Math.min(height - 16, 226);
-		int px = (width - pw) / 2;
-		int py = (height - ph) / 2;
-		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
-		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
-		int cx = px + 12;
-		int cw = pw - 24;
-		button(g, mx, my, cx, py + 9, 40, 14, "‹ Back", false, this::onClose);
-		g.text(font, "⚔ Stellar Practice", cx + 48, py + 12, Theme.TEXT, true);
-		g.text(font, "Combat Hub", cx + 48 + font.width("⚔ Stellar Practice") + 8, py + 12, Theme.LAVENDER, false);
-
-		boolean here = PracticeWorld.inPracticeWorld(minecraft);
-		int y = py + 32;
-		if (!here) {
-			String[] lines = {
-				"A practice world of its own, so your survival inventory stays safe.",
-				"31 ready-made kits (Crystal, Sword, UHC, Pot, Mace and more) you can edit,",
-				"a kit room and forge, a sparring bot you set up on the wall, and four arenas:",
-				"Netherite, Mushroom, Sand and Forest. Arenas reset after every fight."};
-			for (String line : lines) {
-				g.text(font, Ui.ellipsize(font, line, cw), cx, y, Theme.TEXT_DIM, false);
-				y += 11;
+		for (String[] f : FEATURES) features.add(root.tree.add(new Feature(f[0], f[1], f[2])));
+		for (String[][] row : SHORTCUTS) {
+			rowLabels.add(root.tree.add(new TextBlock(row[0][0].toUpperCase(java.util.Locale.ROOT), TextRole.CAPTION, Tokens.TEXT_MUTED).tracking(0.6f)));
+			List<Button> buttons = new ArrayList<>();
+			for (int i = 1; i < row.length; i++) {
+				String command = row[i][1];
+				Button b = root.tree.add(Button.secondary(row[i][0], () -> run(command)).icon(row[i][2]));
+				buttons.add(b);
 			}
-			y += 8;
-			button(g, mx, my, cx, y, 150, 20, PracticeWorld.installed(minecraft) ? "Play Combat Hub" : "Install & play", true, () -> {
-				com.stellarclient.config.StellarConfig.save();
-				minecraft.gui.setScreen(null);
-				PracticeWorld.open(minecraft);
-			});
-			if (PracticeWorld.installed(minecraft)) {
-				button(g, mx, my, cx + 156, y, 150, 20, "Reset map (keeps backup)", false, () -> {
-					try {
-						String backup = PracticeWorld.reset(minecraft);
-						status = backup == null ? "Fresh copy installed." : "Fresh copy installed. Old one saved as \"" + backup + "\".";
-					} catch (java.io.IOException e) {
-						status = "Couldn't reset: " + e.getMessage();
-					}
-				});
-			}
-			y += 30;
-			if (!status.isEmpty()) g.text(font, Ui.ellipsize(font, status, cw), cx, y, Theme.GOOD, false);
-			g.text(font, "Tip: the launcher's Practice button opens it straight away.", cx, py + ph - 16, Theme.TEXT_FAINT, false);
-			return;
+			rowButtons.add(buttons);
 		}
-
-		// In Combat Hub: shortcuts for its commands.
-		int bw = (cw - 12) / 4;
-		y = row(g, mx, my, cx, y, bw, "Kits", new String[][] {{"Kit menu", "kits"}, {"Kit room", "kitroom"}, {"Top up held", "more"}, {"Back to hub", "hub"}});
-		y = row(g, mx, my, cx, y, bw, "Arenas", new String[][] {{"Netherite", "arena netherite"}, {"Mushroom", "arena mushroom"},
-			{"Sand", "arena sand"}, {"Forest", "arena forest"}});
-		y = row(g, mx, my, cx, y, bw, "Bot", new String[][] {{"Spawn bot", "spawnbot"}, {"Remove bot", "removebot"}, {"Bot options", "bot"},
-			{"Session stats", "bot stats"}});
-		y = row(g, mx, my, cx, y, bw, "Arena", new String[][] {{"Reset arena", "resetarena"}, {"Resistance on", "resistance on"},
-			{"Resistance off", "resistance off"}, {"Dummy bot", "bot dummy"}});
-		g.text(font, Ui.ellipsize(font, "Bot settings are the buttons on the hub's east wall. Kits: /kit 1-31 or /kit uhc.", cw), cx, y + 2, Theme.TEXT_FAINT, false);
 	}
 
-	/** A labelled row of four command buttons. */
-	private int row(GuiGraphicsExtractor g, int mx, int my, int x, int y, int bw, String label, String[][] buttons) {
-		g.text(font, label, x, y, Theme.TEXT_DIM, false);
-		for (int i = 0; i < buttons.length; i++) {
-			String command = buttons[i][1];
-			button(g, mx, my, x + i * (bw + 4), y + 10, bw, 18, buttons[i][0], false, () -> {
-				minecraft.gui.setScreen(null);
-				PracticeWorld.command(minecraft, command);
+	/** Shows the Combat Hub shortcuts even outside it (game test screenshots; the buttons still need the hub). */
+	public PracticeScreen previewShortcuts() {
+		this.previewShortcuts = true;
+		return this;
+	}
+
+	private void play() {
+		StellarConfig.save();
+		minecraft.gui.setScreen(null);
+		PracticeWorld.open(minecraft);
+	}
+
+	private void run(String command) {
+		minecraft.gui.setScreen(null);
+		PracticeWorld.command(minecraft, command);
+	}
+
+	/** Asks before installing a fresh Combat Hub (the Reset map button; public for the game test). */
+	public void confirmReset() {
+		Modal.confirm(root, "Reset Combat Hub?", "Installs a fresh copy of the practice map. Your current one is kept as a backup world.",
+			"Reset map", () -> {
+				try {
+					String backup = PracticeWorld.reset(minecraft);
+					status = backup == null ? "Fresh copy installed." : "Fresh copy installed. Old one saved as \"" + backup + "\".";
+					statusText.color = Tokens.SUCCESS;
+					root.toast(Toast.success("Combat Hub reset", "A fresh copy is installed."));
+				} catch (java.io.IOException e) {
+					status = "Couldn't reset: " + e.getMessage();
+					statusText.color = Tokens.DANGER;
+					root.toast(Toast.error("Couldn't reset", String.valueOf(e.getMessage())));
+				}
+				statusText.setText(status);
+				layout(width, height);
 			});
-		}
-		return y + 36;
-	}
-
-	private void toggle(GuiGraphicsExtractor g, int mx, int my, int x, int y, String label, boolean on, Runnable action) {
-		Ui.toggle(g, x, y, on);
-		g.text(font, label, x + Ui.TOGGLE_W + 6, y + 1, Theme.TEXT_DIM, false);
-		hits.add(new Hit(x, y - 2, Ui.TOGGLE_W + 8 + font.width(label), Ui.TOGGLE_H + 4, action));
-	}
-
-	private void button(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h, String label, boolean primary, Runnable action) {
-		boolean hover = Ui.inside(mx, my, x, y, w, h);
-		int color = primary ? (hover ? Theme.PRIMARY_HOVER : Theme.PRIMARY) : (hover ? 0x33FFFFFF : 0x1AFFFFFF);
-		Theme.rounded(g, x, y, w, h, 2, color);
-		g.centeredText(font, label, x + w / 2, y + (h - 8) / 2, primary || hover ? Theme.TEXT : Theme.TEXT_DIM);
-		hits.add(new Hit(x, y, w, h, action));
 	}
 
 	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
-		for (int i = hits.size() - 1; i >= 0; i--) {
-			Hit hit = hits.get(i);
-			if (Ui.inside(event.x(), event.y(), hit.x(), hit.y(), hit.w(), hit.h())) {
-				hit.action().run();
-				Ui.click();
-				return true;
+	protected void onOpened() {
+		for (int i = 0; i < features.size(); i++) features.get(i).enter(Math.min(i * Tokens.STAGGER_MS * 2, Tokens.STAGGER_MAX_MS));
+		int k = 0;
+		for (List<Button> row : rowButtons) for (Button b : row) b.enter(Math.min(k++ * Tokens.STAGGER_MS / 2f, Tokens.STAGGER_MAX_MS));
+	}
+
+	@Override
+	protected void layout(int w, int h) {
+		here = previewShortcuts || minecraft != null && PracticeWorld.inPracticeWorld(minecraft);
+		boolean installed = minecraft != null && PracticeWorld.installed(minecraft);
+		float pw = Math.min(w - 20, 460);
+		float ph = Math.min(h - 16, here ? 236 : 250);
+		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
+		float px = panel.x + Tokens.PAD_PANEL;
+		float cw = pw - Tokens.PAD_PANEL * 2;
+		float hy = panel.y + 10;
+		back.bounds(px, hy, Tokens.H_CONTROL, Tokens.H_CONTROL);
+		title.bounds(back.right() + 8, hy + (Tokens.H_CONTROL - TextRole.HEADING.lineHeight()) / 2f, title.prefWidth(), TextRole.HEADING.lineHeight());
+		chip.bounds(title.right() + 8, hy + (Tokens.H_CONTROL - 13) / 2f, chip.prefWidth(), 13);
+		divider.bounds(panel.x, hy + Tokens.H_CONTROL + 8, pw, 1);
+		float top = divider.y + 10;
+
+		boolean out = !here;
+		hero.visible = intro.visible = playButton.visible = tip.visible = out;
+		for (Feature f : features) f.visible = out;
+		resetButton.visible = out && installed;
+		statusText.visible = out && !status.isEmpty();
+		hint.visible = here;
+		for (TextBlock t : rowLabels) t.visible = here;
+		for (List<Button> row : rowButtons) for (Button b : row) b.visible = here;
+
+		if (out) {
+			hero.bounds(px, top, 34, 34);
+			intro.bounds(hero.right() + 10, top + 1, cw - 44, 0);
+			intro.bounds(intro.x, intro.y, intro.w, intro.prefHeight());
+			float fy = Math.max(hero.bottom(), intro.bottom()) + 10;
+			float gap = 6;
+			float fw = (cw - gap) / 2f;
+			for (int i = 0; i < features.size(); i++) {
+				features.get(i).bounds(px + (i % 2) * (fw + gap), fy + (i / 2) * (30 + gap), fw, 30);
 			}
+			float by = fy + 2 * (30 + gap) + 6;
+			playButton.setText(installed ? "Play Combat Hub" : "Install & play");
+			float bw = Math.max(110, playButton.prefWidth());
+			playButton.bounds(px, by, bw, Tokens.H_CONTROL);
+			resetButton.bounds(playButton.right() + 6, by, resetButton.prefWidth(), Tokens.H_CONTROL);
+			statusText.bounds(px, playButton.bottom() + 6, cw, TextRole.SMALL.lineHeight());
+			tip.bounds(px, panel.bottom() - 8 - TextRole.CAPTION.lineHeight(), cw, TextRole.CAPTION.lineHeight());
+		} else {
+			float gap = 6;
+			float bw = (cw - gap * 3) / 4f;
+			float y = top;
+			for (int r = 0; r < rowLabels.size(); r++) {
+				TextBlock label = rowLabels.get(r);
+				label.bounds(px, y, cw, TextRole.CAPTION.lineHeight());
+				y = label.bottom() + 3;
+				List<Button> row = rowButtons.get(r);
+				for (int i = 0; i < row.size(); i++) row.get(i).bounds(px + i * (bw + gap), y, bw, Tokens.H_CONTROL);
+				y += Tokens.H_CONTROL + 9;
+			}
+			hint.bounds(px, panel.bottom() - 8 - TextRole.CAPTION.lineHeight(), cw, TextRole.CAPTION.lineHeight());
 		}
-		return super.mouseClicked(event, doubleClick);
 	}
 
 	@Override
 	public void onClose() {
-		com.stellarclient.config.StellarConfig.save();
+		StellarConfig.save();
+		Sfx.close();
 		minecraft.gui.setScreen(parent);
 	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+	// ------------------------------------------------------------------ nodes
+
+	static final class Divider extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			Paint.hline(c.g, x, y, w, 1, Tokens.HAIRLINE);
+		}
+	}
+
+	/** A small accent pill next to the title. */
+	static final class Chip extends Node {
+		private final String text;
+
+		Chip(String text) {
+			this.text = text;
+		}
+
+		@Override
+		public float prefWidth() {
+			return (float) Math.ceil(Text.width(TextRole.CAPTION, text) + 12);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			Paint.pill(c.g, x, y, w, h, Tokens.accentDim());
+			Paint.outline(c.g, x, y, w, h, h / 2f, 1, com.stellarclient.hud.Theme.withAlpha(Tokens.accent(), 0x88));
+			Text.drawCentered(c.g, TextRole.CAPTION, text, x + w / 2f, y + h / 2f, Tokens.accentHover());
+		}
+	}
+
+	/** The big sword badge left of the intro text. */
+	static final class Hero extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			Paint.glow(c.g, x + w / 2f, y + h / 2f, w * 0.8f, h * 0.8f, com.stellarclient.hud.Theme.withAlpha(Tokens.accent(), 0x30));
+			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, Tokens.accentDim());
+			Paint.outline(c.g, x, y, w, h, Tokens.R_PANEL, 1, com.stellarclient.hud.Theme.withAlpha(Tokens.accent(), 0x99));
+			Icons.drawCentered(c.g, "sword", Icons.Weight.FILL, x + w / 2f, y + h / 2f, 18, Tokens.TEXT);
+		}
+	}
+
+	/** One thing Combat Hub has: icon, name, one line. */
+	static final class Feature extends Node {
+		private final String icon;
+		private final String name;
+		private final String line;
+
+		Feature(String icon, String name, String line) {
+			this.icon = icon;
+			this.name = name;
+			this.line = line;
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, Tokens.RAISED);
+			Paint.outline(c.g, x, y, w, h, Tokens.R_PANEL, 1, Tokens.HAIRLINE);
+			Paint.rect(c.g, x + 6, y + 6, h - 12, h - 12, Tokens.R_CONTROL, Tokens.CHIP);
+			Icons.drawCentered(c.g, icon, Icons.Weight.BOLD, x + h / 2f, y + h / 2f, 10, Tokens.accentHover());
+			float tx = x + h + 2;
+			Text.drawEllipsized(c.g, TextRole.STRONG, name, tx, y + h / 2f - 4.5f, w - (tx - x) - 6, Tokens.TEXT);
+			Text.drawEllipsized(c.g, TextRole.CAPTION, line, tx, y + h / 2f + 5f, w - (tx - x) - 6, Tokens.TEXT_LABEL);
+		}
 	}
 }

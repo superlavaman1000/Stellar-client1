@@ -1,813 +1,941 @@
 package com.stellarclient.social;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.Profiles;
-import com.stellarclient.gui.ClickFx;
-import com.stellarclient.gui.Starfield;
-import com.stellarclient.gui.StellarSounds;
-import com.stellarclient.gui.Ui;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Modules;
-import com.stellarclient.social.ui.ChatView;
+import com.stellarclient.social.ui.ChatLog;
 import com.stellarclient.social.ui.Presence;
+import com.stellarclient.ui.Icons;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.anim.Ease;
+import com.stellarclient.ui.anim.Tween;
+import com.stellarclient.ui.core.Ctx;
+import com.stellarclient.ui.core.Node;
+import com.stellarclient.ui.core.ScrollPanel;
+import com.stellarclient.ui.core.Stack;
+import com.stellarclient.ui.core.UiScreen;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
+import com.stellarclient.ui.widgets.Button;
+import com.stellarclient.ui.widgets.FilterTabs;
+import com.stellarclient.ui.widgets.IconButton;
+import com.stellarclient.ui.widgets.Modal;
+import com.stellarclient.ui.widgets.Panel;
+import com.stellarclient.ui.widgets.TextBlock;
+import com.stellarclient.ui.widgets.TextField;
+import com.stellarclient.ui.widgets.Toast;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.Font;
+import java.util.Set;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
- * Friends, requests, direct messages and your party, in one screen.
- * Rows fly in one after another, presence dots breathe (online) or ping (in a game), accepting a request
- * flashes the row green and folds it away, and messages rise into the chat as bubbles.
+ * Friends, requests, direct messages and your party, Feather style: a list of roomy cards on the left
+ * (requests first, then friends with presence dots), the conversation on the right, an add-friend field on
+ * top. Rows rise in one after another; accepting a request flashes it green and folds it away; a new
+ * message rises into the chat with the notify sound. When Stellar Social can't be reached the whole body
+ * becomes a calm offline card.
  */
-public class SocialScreen extends Screen {
-	private static final int ROW_H = 22;
-	private static final long DISMISS_MS = 560;
-
-	private enum Field { NONE, ADD, DM, PARTY }
-
-	private record Hit(int x, int y, int w, int h, Runnable action, boolean quiet) {
-	}
-
-	/** A request you just answered, kept on screen while it folds away. */
-	private record Dismiss(SocialClient.Person person, boolean accepted, long at) {
-	}
+public class SocialScreen extends UiScreen {
+	private static final String FRIENDS = "Friends";
+	private static final String PARTY = "Party";
+	private static final float ROW_H = 30;
+	private static final long FOLD_MS = 560;
 
 	private final Screen parent;
-	private final List<Hit> hits = new ArrayList<>();
-	private final ChatView chat = new ChatView();
-	private final Map<String, Long> rowSeen = new HashMap<>();
-	private final Map<String, Dismiss> dismissing = new LinkedHashMap<>();
+	private boolean partyTab;
+	private String selected;
+	private long seenReplyAt = SocialClient.lastReplyAt;
+	private String signature = "";
+	private final Set<String> shownKeys = new HashSet<>();
+	private boolean firstBuild = true;
+	/** Requests you just answered, kept on screen while they fold away. */
+	private final Map<String, Row> dismissing = new LinkedHashMap<>();
 	private final Map<String, Boolean> wasOnline = new HashMap<>();
 	private final Map<String, Long> cameOnline = new HashMap<>();
-	private boolean partyTab;
-	private String selected; // friend uuid
-	private Field focus = Field.ADD;
-	private String addText = "";
-	private String dmText = "";
-	private String partyText = "";
-	private String confirmRemove;
-	private String confirmBlock;
-	private double scroll, scrollTarget;
-	private int maxScroll;
-	private long openedAt = System.currentTimeMillis();
-	private long frameAt = System.nanoTime();
-	private float frameDt;
-	private float tabX = Float.NaN;
-	private float selY = Float.NaN;
-	private String selFor;
-	/** Alpha for whatever row is being drawn, so its buttons fade in with it. */
-	private float ink = 1;
-	private String hoverKey, frameHover;
-	private long seenReplyAt = SocialClient.lastReplyAt;
-	private double clickX, clickY;
-	// The message you just sent, lifting off the field.
-	private String sentText;
-	private Field sentFrom;
-	private long sentAt;
+
+	private final Panel panel = root.tree.add(new Panel(Panel.Style.GLASS));
+	private final IconButton back = root.tree.add(new IconButton(Icons.BACK, this::onClose).tooltip("Back"));
+	private final TextBlock title = root.tree.add(new TextBlock("FRIENDS", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
+	private final StatusChip status = root.tree.add(new StatusChip());
+	private final FilterTabs tabs = root.tree.add(new FilterTabs(List.of(FRIENDS, PARTY), () -> partyTab ? PARTY : FRIENDS, t -> switchTab(t.equals(PARTY)))
+		.icon(FRIENDS, Icons.FRIENDS).icon(PARTY, "sword"));
+	private final Badge requestsBadge = root.tree.add(new Badge(() -> SocialClient.online() ? SocialClient.incoming.size() : 0));
+	private final Badge partyBadge = root.tree.add(new Badge(() -> SocialClient.online() && SocialClient.party == null ? SocialClient.partyInvites.size() : 0));
+	private final Node divider = root.tree.add(new Divider());
+
+	// Left column.
+	private final TextField addField = root.tree.add(new TextField("Add a friend by name").icon(Icons.FRIEND_ADD).maxLength(16));
+	private final Button addButton = root.tree.add(Button.secondary("Add", this::addFriend));
+	private final ScrollPanel list = root.tree.add(new ScrollPanel());
+	private final Stack rows = list.add(new Stack(5));
+	private final TextBlock footer = root.tree.add(new TextBlock("", TextRole.CAPTION, Tokens.TEXT_FAINT));
+	private final Button warp = root.tree.add(Button.secondary("Warp here", () -> {
+		String here = Profiles.currentKey(minecraft);
+		if (here != null) SocialClient.send("party_warp", "server", here);
+	}).icon("arrow-up-right"));
+	private final Button leave = root.tree.add(Button.danger("Leave party", () -> Modal.confirm(root, "Leave the party?",
+		"You can rejoin if someone invites you again.", "Leave", () -> SocialClient.send("party_leave"))));
+
+	// Right pane.
+	private final Panel pane = root.tree.add(new Panel(Panel.Style.CARD));
+	private final PaneHeader paneHeader = root.tree.add(new PaneHeader());
+	private final IconButton star = root.tree.add(new IconButton(Icons.STAR, this::toggleFavourite)
+		.style(IconButton.Style.GHOST).toggleIcon(Icons.STAR, 0xFFFACC15, () -> current() != null && current().favorite()).tooltip("Favourite"));
+	private final Button join = root.tree.add(Button.primary("Join", () -> {
+		SocialClient.Friend f = current();
+		if (f != null && f.server() != null) SocialCommands.join(minecraft, f.server());
+	}).icon("arrow-up-right"));
+	private final IconButton invite = root.tree.add(new IconButton(Icons.FRIEND_ADD, () -> {
+		SocialClient.Friend f = current();
+		if (f != null) SocialClient.send("party_invite", "uuid", f.uuid());
+	}).style(IconButton.Style.GHOST).tooltip("Invite to your party"));
+	private final IconButton ask = root.tree.add(new IconButton("hand", () -> {
+		SocialClient.Friend f = current();
+		if (f != null) SocialClient.send("join_request", "to", f.uuid());
+	}).style(IconButton.Style.GHOST).tooltip("Ask to join them"));
+	private final IconButton remove = root.tree.add(new IconButton("heart-break", this::confirmRemove).style(IconButton.Style.GHOST).tooltip("Remove friend"));
+	private final IconButton block = root.tree.add(new IconButton("eye-slash", this::confirmBlock).style(IconButton.Style.GHOST).tooltip("Block"));
+	private final Node paneRule = root.tree.add(new Divider());
+	private final ChatLog dmLog = root.tree.add(new ChatLog(this::dmLines, () -> {
+		SocialClient.Friend f = current();
+		return f == null ? "" : f.online() ? "No messages yet. Say hi!" : f.name() + " is offline.";
+	}));
+	private final ChatLog partyLog = root.tree.add(new ChatLog(() -> SocialClient.PARTY_CHAT,
+		() -> SocialClient.party == null ? "Join or start a party to chat." : "No messages yet."));
+	private final TextField message = root.tree.add(new TextField("Message").maxLength(256));
+	private final IconButton send = root.tree.add(new IconButton("arrow-up-right", this::sendMessage).tooltip("Send"));
+	private final NoSelection noSelection = root.tree.add(new NoSelection());
+
+	// Offline.
+	private final Offline offline = root.tree.add(new Offline());
+	private final Button retry = root.tree.add(Button.secondary("Try again", () -> {
+		SocialClient.stop();
+		SocialClient.start();
+	}).icon(Icons.RESET));
 
 	public SocialScreen(Screen parent) {
 		super(Component.literal("Stellar Social"));
 		this.parent = parent;
 		SocialClient.friends.forEach(f -> wasOnline.put(f.uuid(), f.online()));
+		addField.onEnter(this::addFriend);
+		message.onEnter(this::sendMessage);
+		list.edgeFade = Tokens.PANEL;
 	}
 
 	/** Used by the game test to open a given tab and friend. */
 	public SocialScreen show(boolean party, String friendUuid) {
 		partyTab = party;
 		selected = friendUuid;
-		focus = party ? Field.PARTY : friendUuid != null ? Field.DM : Field.ADD;
+		signature = "";
 		return this;
 	}
 
 	/** Accepts or declines a request exactly as its buttons do; used by the game test. */
 	public void answerForTest(String uuid, boolean accept) {
-		clickX = width / 2.0;
-		clickY = height / 2.0;
 		SocialClient.incoming.stream().filter(p -> p.uuid().equals(uuid)).findFirst().ifPresent(p -> answer(p, accept));
 	}
 
 	@Override
-	protected void init() {
-		openedAt = System.currentTimeMillis();
-		rowSeen.clear();
+	protected void onOpened() {
+		focusField();
 	}
 
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
-		super.extractRenderState(g, mx, my, partialTick);
-		hits.clear();
-		frameHover = null;
-		long nowNs = System.nanoTime();
-		frameDt = Math.min(100f, (nowNs - frameAt) / 1_000_000f);
-		frameAt = nowNs;
-		if (Ui.animations()) {
-			scroll += (scrollTarget - scroll) * (1f - Math.exp(-frameDt / 70f));
-			if (Math.abs(scrollTarget - scroll) < 0.3) scroll = scrollTarget;
-		} else {
-			scroll = scrollTarget;
-		}
-		if (Modules.SETTINGS.starfield.get()) Starfield.draw(g, width, height, 0.9f);
-
-		int pw = Math.min(width - 24, 480);
-		int ph = Math.min(height - 24, 300);
-		int px = (width - pw) / 2;
-		int py = (height - ph) / 2;
-		Ui.shadow(g, px, py, pw, ph);
-		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
-		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
-
-		int cx = px + 12;
-		int cw = pw - 24;
-		button(g, mx, my, cx, py + 9, 40, 14, "‹ Back", false, this::onClose);
-		g.text(font, "Social", cx + 48, py + 12, Theme.TEXT, true);
-		drawStatus(g, cx + 48 + font.width("Social") + 10, py + 12);
-
-		int tabW = 64;
-		int requests = SocialClient.incoming.size();
-		String friendsLabel = requests > 0 ? "Friends (" + requests + ")" : "Friends";
-		String partyLabel = SocialClient.party != null ? "Party (" + SocialClient.party.members().size() + ")"
-			: SocialClient.partyInvites.isEmpty() ? "Party" : "Party (!)";
-		int tabsX = cx + cw - tabW * 2 - 4;
-		// The highlight glides between the two tabs.
-		float target = partyTab ? tabsX + tabW + 4 : tabsX;
-		tabX = Float.isNaN(tabX) || !Ui.animations() ? target : tabX + (target - tabX) * (1f - (float) Math.exp(-frameDt / 55f));
-		Theme.rounded(g, Math.round(tabX), py + 8, tabW, 16, 2, Theme.withAlpha(Theme.PRIMARY, 0x55));
-		g.fill(Math.round(tabX) + 6, py + 23, Math.round(tabX) + tabW - 6, py + 24, Theme.withAlpha(Theme.LAVENDER, 0xD0));
-		tab(g, mx, my, tabsX, py + 8, tabW, friendsLabel, !partyTab, requests > 0, () -> switchTab(false));
-		tab(g, mx, my, tabsX + tabW + 4, py + 8, tabW, partyLabel, partyTab, SocialClient.party == null && !SocialClient.partyInvites.isEmpty(), () -> switchTab(true));
-
-		int top = py + 32;
-		int bodyH = ph - 40;
-		if (!SocialClient.online()) {
-			drawOffline(g, cx, top, cw, bodyH);
-		} else if (partyTab) {
-			drawParty(g, mx, my, cx, top, cw, bodyH);
-		} else {
-			drawFriends(g, mx, my, cx, top, cw, bodyH);
-		}
-
-		drawReply(g, py + ph);
-		if (frameHover != null && !frameHover.equals(hoverKey)) StellarSounds.hover();
-		hoverKey = frameHover;
-		ClickFx.draw(g);
+	private void focusField() {
+		if (!SocialClient.online()) return;
+		if (partyTab) root.focus(SocialClient.party != null ? message : null);
+		else if (selected != null) root.focus(current() != null && current().online() ? message : null);
+		else root.focus(addField);
 	}
 
-	/** Replies to what we asked for ("Friend request sent", errors): a pill that rises in, then fades. */
-	private void drawReply(GuiGraphicsExtractor g, int panelBottom) {
-		if (SocialClient.lastReply == null) return;
-		if (SocialClient.lastReplyAt != seenReplyAt) {
-			seenReplyAt = SocialClient.lastReplyAt;
-			if (SocialClient.lastReplyError) StellarSounds.play(StellarSounds.TOGGLE_OFF, 0.7f, 0.6f);
-			else StellarSounds.play(StellarSounds.NOTIFY, 1.25f, 0.35f);
-		}
-		long age = System.currentTimeMillis() - SocialClient.lastReplyAt;
-		if (age >= 3000) return;
-		boolean anim = Ui.animations();
-		float in = anim ? Ui.ease(age / 220f) : 1;
-		float out = anim && age > 2600 ? 1 - (age - 2600) / 400f : 1;
-		float a = Math.max(0, Math.min(in, out));
-		String msg = SocialClient.lastReply;
-		boolean error = SocialClient.lastReplyError;
-		int tw = font.width(msg) + 22;
-		int y = panelBottom - 22 + Math.round((1 - in) * 10);
-		int x = (width - tw) / 2;
-		int color = error ? 0xE6B91C1C : Theme.withAlpha(Theme.PRIMARY, 0xE6);
-		Theme.rounded(g, x, y, tw, 16, 2, fade(color, a));
-		g.text(font, error ? "!" : "✓", x + 6, y + 4, fade(error ? 0xFFFECACA : Theme.TEXT, a), false);
-		if (a > 0.05f) g.text(font, msg, x + 16, y + 4, fade(Theme.TEXT, a), false);
+	private SocialClient.Friend current() {
+		return selected == null ? null : SocialClient.friend(selected);
+	}
+
+	private Collection<SocialClient.ChatLine> dmLines() {
+		return selected == null ? List.of() : SocialClient.dms(selected);
 	}
 
 	private void switchTab(boolean party) {
-		if (partyTab != party) {
-			rowSeen.clear();
-			openedAt = System.currentTimeMillis();
-		}
+		if (partyTab == party) return;
 		partyTab = party;
-		scroll = scrollTarget = 0;
-		focus = party ? Field.PARTY : selected != null ? Field.DM : Field.ADD;
+		signature = "";
+		shownKeys.clear();
+		firstBuild = true;
+		list.scrollTo(0, true);
+		focusField();
 	}
 
-	private void drawStatus(GuiGraphicsExtractor g, int x, int y) {
-		SocialClient.Status s = SocialClient.status();
-		int color = switch (s) {
-			case ONLINE -> Theme.GOOD;
-			case CONNECTING -> Theme.WARN;
-			case NOT_CONFIGURED, OFF -> Theme.TEXT_FAINT;
-			default -> Theme.BAD;
-		};
-		if (s == SocialClient.Status.CONNECTING && Ui.animations()) {
-			// Breathes while it connects.
-			float p = 0.5f + 0.5f * (float) Math.sin(System.currentTimeMillis() / 220.0);
-			color = Theme.mix(Theme.withAlpha(color, 0x60), color, p);
-		}
-		Theme.panel(g, x, y + 1, 5, 5, color);
-		String label = s == SocialClient.Status.ONLINE && SocialClient.self != null ? Modules.STREAMER.accountName(SocialClient.self.name()) : s.label;
-		g.text(font, label, x + 9, y, Theme.TEXT_DIM, false);
+	// ------------------------------------------------------------------ actions
+
+	private void addFriend() {
+		String name = addField.value().trim();
+		if (name.isEmpty()) return;
+		SocialClient.send("friend_add", "name", name);
+		addField.setValue("");
+		Sfx.click();
 	}
 
-	private void drawOffline(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		int cy = y + h / 2 - 24;
-		SocialClient.Status s = SocialClient.status();
-		g.centeredText(font, s.label, x + w / 2, cy, Theme.TEXT);
-		String detail = switch (s) {
-			case NOT_CONFIGURED -> "Friends, parties and messages turn on when Stellar servers launch.";
-			case OFF -> "Turn on Stellar Social in the Multiplayer section of the Stellar menu.";
-			case AUTH_FAILED -> "Sign in with a Microsoft account in the Stellar Launcher to use Social.";
-			default -> "Your friends list will appear as soon as you're connected.";
-		};
-		g.centeredText(font, detail, x + w / 2, cy + 14, Theme.TEXT_FAINT);
-	}
-
-	// ---- row animation ----
-
-	/**
-	 * How far a row has flown in (0..1). Rows there when the screen opens come in one after another;
-	 * rows that turn up later (a new request, a new friend) fly in when they arrive.
-	 */
-	private float appear(String key, int index) {
-		long now = System.currentTimeMillis();
-		Long t = rowSeen.get(key);
-		if (t == null) {
-			t = now - openedAt < 150 ? openedAt + Math.min(index, 12) * 30L : now;
-			rowSeen.put(key, t);
-		}
-		if (!Ui.animations()) return 1;
-		return Ui.ease((now - t) / 260f);
-	}
-
-	/** How brightly a row that turned up after the screen opened still glints (1 fading to 0). */
-	private float arrivalGlint(String key) {
-		Long t = rowSeen.get(key);
-		if (t == null || t - openedAt < 400 || !Ui.animations()) return 0;
-		return Math.max(0, 1 - (System.currentTimeMillis() - t) / 1300f);
-	}
-
-	private static Presence.Kind kind(SocialClient.Friend f) {
-		if (!f.online()) return Presence.Kind.OFFLINE;
-		if ("busy".equals(f.status())) return Presence.Kind.BUSY;
-		return f.server() != null ? Presence.Kind.IN_GAME : Presence.Kind.ONLINE;
-	}
-
-	private static float phase(String uuid) {
-		return (uuid.hashCode() & 0xFF) / 255f * 1.2f;
-	}
-
-	// ---- friends tab ----
-
-	private void drawFriends(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {
-		long now = System.currentTimeMillis();
-		int listW = Math.min(200, w / 2 - 4);
-		// Add friend.
-		int addW = 36;
-		field(g, mx, my, x, y, listW - addW - 4, addText, "Add a friend by name…", Field.ADD);
-		button(g, mx, my, x + listW - addW, y, addW, 16, "Add", true, this::addFriend);
-
-		// Requests, pending, then friends, in one scrolling list.
-		int top = y + 22;
-		int areaH = h - 22 - 22;
-		boolean inArea = my >= top && my < top + areaH;
-		g.enableScissor(x - 2, top, x + listW + 2, top + areaH);
-		int ry = top - (int) Math.round(scroll);
-		int index = 0;
-
-		// Requests you've just answered stay a moment to fold away, then the live ones.
-		dismissing.values().removeIf(d -> now - d.at() >= DISMISS_MS);
-		List<SocialClient.Person> requests = new ArrayList<>();
-		for (Dismiss d : dismissing.values()) {
-			if (SocialClient.incoming.stream().noneMatch(p -> p.uuid().equals(d.person().uuid()))) requests.add(d.person());
-		}
-		requests.addAll(SocialClient.incoming);
-		for (SocialClient.Person p : requests) {
-			ry = requestRow(g, mx, my, x, ry, listW, top, areaH, p, index++, now);
-		}
-		for (SocialClient.Person p : SocialClient.outgoing) {
-			float e = appear("out." + p.uuid(), index++);
-			ink = e;
-			int rx = x - Math.round((1 - e) * 12);
-			boolean visible = e >= 1 && rowVisible(ry, top, areaH);
-			Theme.rounded(g, rx, ry, listW, ROW_H, 2, fade(0x80161624, e));
-			g.text(font, Ui.ellipsize(font, p.name(), listW - 70), rx + 8, ry + 3, fade(Theme.TEXT_DIM, e), false);
-			// Three dots that wait for an answer.
-			String dots = ".".repeat(1 + (int) ((now / 450) % 3));
-			g.text(font, "request sent" + (Ui.animations() ? dots : ""), rx + 8, ry + 12, fade(Theme.TEXT_FAINT, e), false);
-			rowButton(g, mx, my, rx + listW - 4, ry + 4, "Cancel", visible, () -> {
-				SocialClient.send("friend_cancel", "uuid", p.uuid());
-				StellarSounds.play(StellarSounds.TOGGLE_OFF, 0.85f, 0.5f);
-			});
-			ink = 1;
-			ry += ROW_H + 3;
-		}
-		if (SocialClient.friends.isEmpty() && requests.isEmpty() && SocialClient.outgoing.isEmpty()) {
-			g.text(font, "No friends yet.", x + 4, ry + 4, Theme.TEXT_FAINT, false);
-			g.text(font, "Type a name above to add one.", x + 4, ry + 16, Theme.TEXT_FAINT, false);
-		}
-		int selRowY = Integer.MIN_VALUE;
-		for (SocialClient.Friend f : SocialClient.friends) {
-			Boolean before = wasOnline.put(f.uuid(), f.online());
-			if (before != null && !before && f.online()) cameOnline.put(f.uuid(), now);
-			String key = "f." + f.uuid();
-			float e = appear(key, index++);
-			int rx = x - Math.round((1 - e) * 12);
-			boolean visible = rowVisible(ry, top, areaH);
-			boolean isSel = f.uuid().equals(selected);
-			boolean hover = visible && e >= 1 && inArea && Ui.inside(mx, my, x, ry, listW, ROW_H);
-			if (hover) frameHover = key;
-			float hl = Ui.approach("social.row." + f.uuid(), hover, 120);
-			float sl = Ui.approach("social.sel." + f.uuid(), isSel, 180);
-			int bg = Theme.mix(Theme.mix(0xE0161624, 0xF0202034, hl), Theme.mix(0xE0161624, Theme.withAlpha(Theme.PRIMARY, 0xE0), 0.3f), sl);
-			Theme.rounded(g, rx, ry, listW, ROW_H, 2, fade(bg, e));
-			float glint = arrivalGlint(key);
-			if (glint > 0) Theme.rounded(g, rx, ry, listW, ROW_H, 2, Theme.withAlpha(Theme.GOOD, Math.round(0x45 * glint)));
-			Long came = cameOnline.get(f.uuid());
-			Presence.draw(g, rx + 8, ry + 10, kind(f), phase(f.uuid()), came == null ? 0 : came, e);
-			g.text(font, Ui.ellipsize(font, (f.favorite() ? "★ " : "") + f.name(), listW - 20), rx + 15, ry + 3, fade(f.online() ? Theme.TEXT : Theme.TEXT_DIM, e), false);
-			String sub = !f.online() ? "Offline" : "busy".equals(f.status()) ? "Do not disturb" : f.server() != null ? f.server() : "Online";
-			g.text(font, Ui.ellipsize(font, sub, listW - 20), rx + 15, ry + 12, fade(f.server() != null && f.online() ? Theme.LAVENDER : Theme.TEXT_FAINT, e), false);
-			if (isSel) selRowY = ry + (int) Math.round(scroll) - top;
-			if (visible && e >= 1) {
-				int clipTop = Math.max(ry, top);
-				hits.add(new Hit(x, clipTop, listW, Math.min(ry + ROW_H, top + areaH) - clipTop, () -> {
-					if (!f.uuid().equals(selected)) StellarSounds.play(StellarSounds.CLICK, 1.1f, 0.6f);
-					selected = f.uuid();
-					focus = Field.DM;
-					confirmRemove = null;
-				}, true));
-			}
-			ry += ROW_H + 3;
-		}
-		// The selection marker glides from row to row.
-		if (selRowY != Integer.MIN_VALUE) {
-			if (Float.isNaN(selY) || selFor == null || !Ui.animations()) selY = selRowY;
-			else selY += (selRowY - selY) * (1f - (float) Math.exp(-frameDt / 60f));
-			selFor = selected;
-			int sy = top - (int) Math.round(scroll) + Math.round(selY);
-			g.fill(x, sy + 3, x + 2, sy + ROW_H - 3, Theme.LAVENDER);
-			g.outline(x, sy, listW, ROW_H, Theme.withAlpha(Theme.PRIMARY, 0x90));
+	private void sendMessage() {
+		String text = message.value().trim();
+		if (text.isEmpty()) return;
+		if (partyTab) {
+			if (SocialClient.party == null) return;
+			SocialClient.send("party_chat", "text", text);
 		} else {
-			selFor = null;
+			SocialClient.Friend f = current();
+			if (f == null || !f.online()) return;
+			SocialClient.send("dm", "to", f.uuid(), "text", text);
 		}
-		g.disableScissor();
-		maxScroll = Math.max(0, ry + (int) Math.round(scroll) - top - areaH);
-		scrollTarget = Math.max(0, Math.min(maxScroll, scrollTarget));
-		scroll = Math.max(0, Math.min(maxScroll, scroll));
-		// Edges fade so rows slide under them.
-		if (scroll > 0.5) g.fillGradient(x - 2, top, x + listW + 2, top + 6, 0x800E0E18, 0x000E0E18);
-		if (scroll < maxScroll - 0.5) g.fillGradient(x - 2, top + areaH - 6, x + listW + 2, top + areaH, 0x000E0E18, 0x800E0E18);
-
-		long online = SocialClient.friends.stream().filter(SocialClient.Friend::online).count();
-		g.text(font, online + " of " + SocialClient.friends.size() + " online", x + 2, y + h - 14, Theme.TEXT_FAINT, false);
-
-		// Detail pane for the selected friend.
-		int dx = x + listW + 10;
-		int dw = w - listW - 10;
-		SocialClient.Friend f = selected == null ? null : SocialClient.friend(selected);
-		Theme.rounded(g, dx, y, dw, h - 4, 2, 0x80000000);
-		if (f == null) {
-			g.centeredText(font, "Pick a friend to message them,", dx + dw / 2, y + h / 2 - 12, Theme.TEXT_FAINT);
-			g.centeredText(font, "invite them or join their server.", dx + dw / 2, y + h / 2, Theme.TEXT_FAINT);
-			return;
-		}
-		// The pane eases in when you pick someone.
-		float pe = appear("detail." + f.uuid(), 0);
-		int ox = Math.round((1 - pe) * 8);
-		Presence.draw(g, dx + 10, y + 10, kind(f), phase(f.uuid()), cameOnline.getOrDefault(f.uuid(), 0L), pe);
-		g.text(font, f.name(), dx + 17 + ox, y + 7, fade(Theme.TEXT, pe), true);
-		int starX = dx + 17 + ox + font.width(f.name()) + 5;
-		boolean starHover = Ui.inside(mx, my, starX - 2, y + 5, 12, 12);
-		if (starHover) frameHover = "star";
-		g.text(font, f.favorite() ? "★" : "☆", starX, y + 7, fade(f.favorite() ? 0xFFFACC15 : starHover ? Theme.TEXT : Theme.TEXT_FAINT, pe), false);
-		hits.add(new Hit(starX - 2, y + 5, 12, 12, () -> {
-			SocialClient.send("friend_favorite", "uuid", f.uuid(), "on", !f.favorite());
-			StellarSounds.toggle(!f.favorite());
-			ClickFx.spawn(starX + 3, y + 10, f.favorite() ? 0.6f : 1.2f);
-		}, true));
-		String where = !f.online() ? "Offline" : "busy".equals(f.status()) ? "Do not disturb" : f.server() != null ? "Playing on " + f.server() : "Online in the launcher";
-		g.text(font, Ui.ellipsize(font, where, dw - 16), dx + 8 + ox, y + 19, fade(f.online() ? Theme.LAVENDER : Theme.TEXT_FAINT, pe), false);
-
-		int bx = dx + dw - 6;
-		boolean blockSure = f.uuid().equals(confirmBlock);
-		bx = rowButton(g, mx, my, bx, y + 6, blockSure ? "Block?" : "Block", true, blockSure, () -> {
-			if (f.uuid().equals(confirmBlock)) {
-				SocialClient.send("block", "uuid", f.uuid());
-				StellarSounds.play(StellarSounds.TOGGLE_OFF, 0.7f, 0.6f);
-				selected = null;
-				confirmBlock = null;
-			} else {
-				confirmBlock = f.uuid();
-			}
-		});
-		boolean sure = f.uuid().equals(confirmRemove);
-		bx = rowButton(g, mx, my, bx, y + 6, sure ? "Sure?" : "Remove", true, sure, () -> {
-			if (f.uuid().equals(confirmRemove)) {
-				SocialClient.send("friend_remove", "uuid", f.uuid());
-				StellarSounds.play(StellarSounds.TOGGLE_OFF, 0.8f, 0.6f);
-				selected = null;
-				confirmRemove = null;
-			} else {
-				confirmRemove = f.uuid();
-			}
-		});
-		boolean inParty = SocialClient.party != null && SocialClient.party.members().stream().anyMatch(m -> m.uuid().equals(f.uuid()));
-		if (f.online() && !inParty && (SocialClient.party == null || SocialClient.isLeader())) {
-			bx = rowButton(g, mx, my, bx, y + 6, "Invite", true, () -> SocialClient.send("party_invite", "uuid", f.uuid()));
-		}
-		if (f.online() && f.server() == null && !"busy".equals(f.status())) {
-			bx = rowButton(g, mx, my, bx, y + 6, "Ask to join", true, () -> SocialClient.send("join_request", "to", f.uuid()));
-		}
-		if (f.online() && f.server() != null && !f.server().equalsIgnoreCase("Singleplayer") && !f.server().equals(Profiles.currentKey(minecraft))) {
-			rowButton(g, mx, my, bx, y + 6, "Join", true, () -> SocialCommands.join(minecraft, f.server()));
-		}
-
-		chat.draw(g, font, mx, my, dx + 6, y + 32, dw - 12, h - 4 - 32 - 6, SocialClient.dms(f.uuid()),
-			f.online() ? "No messages yet. Say hi!" : f.name() + " is offline.");
-		field(g, mx, my, dx + 6, y + h - 4 - 22, dw - 12, dmText, f.online() ? "Message " + f.name() + "…" : "Can't message offline friends", Field.DM);
+		message.setValue("");
+		Sfx.click();
 	}
 
-	/** One incoming friend request; answered ones flash and fold away. Returns the next row's y. */
-	private int requestRow(GuiGraphicsExtractor g, int mx, int my, int x, int ry, int listW, int top, int areaH, SocialClient.Person p, int index, long now) {
-		Dismiss d = dismissing.get(p.uuid());
-		float e = appear("in." + p.uuid(), index);
-		if (d == null) {
-			ink = e;
-			int rx = x - Math.round((1 - e) * 12);
-			boolean visible = e >= 1 && rowVisible(ry, top, areaH);
-			// New requests pulse gently until you answer.
-			float pulse = Ui.animations() ? 0.5f + 0.5f * (float) Math.sin(now / 500.0) : 0.5f;
-			Theme.rounded(g, rx, ry, listW, ROW_H, 2, fade(Theme.withAlpha(Theme.CYAN, 0x1A + Math.round(0x14 * pulse)), e));
-			g.fill(rx, ry + 3, rx + 2, ry + ROW_H - 3, fade(Theme.withAlpha(Theme.CYAN, 0x90 + Math.round(0x50 * pulse)), e));
-			g.text(font, Ui.ellipsize(font, p.name(), listW - 90), rx + 8, ry + 3, fade(Theme.TEXT, e), false);
-			g.text(font, "wants to be friends", rx + 8, ry + 12, fade(Theme.TEXT_FAINT, e), false);
-			int bx = answerButton(g, mx, my, rx + listW - 4, ry + 4, "✕", visible, () -> answer(p, false));
-			answerButton(g, mx, my, bx, ry + 4, "Accept", visible, () -> answer(p, true));
-			ink = 1;
-			return ry + ROW_H + 3;
-		}
-		// Answered: flash (green for accept), then fold the row shut.
-		long age = now - d.at();
-		float flash = Math.max(0, 1 - age / 300f);
-		float fold = age < 220 ? 1 : 1 - Ui.ease((age - 220) / (float) (DISMISS_MS - 220));
-		int rowH = Math.max(0, Math.round(ROW_H * fold));
-		if (rowH <= 0) return ry;
-		int slide = d.accepted() ? 0 : Math.round((1 - fold) * 24);
-		int accent = d.accepted() ? Theme.GOOD : Theme.TEXT_FAINT;
-		g.enableScissor(x - 2, ry, x + listW + 2, ry + rowH);
-		Theme.rounded(g, x + slide, ry, listW, ROW_H, 2, fade(Theme.mix(0xE0161624, Theme.withAlpha(accent, 0xE0), 0.25f + 0.35f * flash), fold));
-		g.text(font, Ui.ellipsize(font, p.name(), listW - 90), x + 8 + slide, ry + 3, fade(Theme.TEXT, fold), false);
-		g.text(font, d.accepted() ? "✓ You're now friends" : "Request declined", x + 8 + slide, ry + 12, fade(accent, fold), false);
-		g.disableScissor();
-		return ry + Math.round((ROW_H + 3) * fold);
+	private void toggleFavourite() {
+		SocialClient.Friend f = current();
+		if (f == null) return;
+		SocialClient.send("friend_favorite", "uuid", f.uuid(), "on", !f.favorite());
+		Sfx.toggle(!f.favorite());
+	}
+
+	private void confirmRemove() {
+		SocialClient.Friend f = current();
+		if (f == null) return;
+		Modal.confirm(root, "Remove " + f.name() + "?", "You'll stop seeing each other online. You can add them again later.", "Remove", () -> {
+			SocialClient.send("friend_remove", "uuid", f.uuid());
+			selected = null;
+			signature = "";
+		});
+	}
+
+	private void confirmBlock() {
+		SocialClient.Friend f = current();
+		if (f == null) return;
+		Modal.confirm(root, "Block " + f.name() + "?", "They're removed from your friends and can't message you or send requests.", "Block", () -> {
+			SocialClient.send("block", "uuid", f.uuid());
+			selected = null;
+			signature = "";
+		});
 	}
 
 	private void answer(SocialClient.Person p, boolean accept) {
-		dismissing.put(p.uuid(), new Dismiss(p, accept, System.currentTimeMillis()));
 		SocialClient.send(accept ? "friend_accept" : "friend_decline", "uuid", p.uuid());
-		if (accept) {
-			StellarSounds.play(StellarSounds.FRIEND, 1.0f, 0.75f);
-			ClickFx.spawn(clickX, clickY, 1.5f);
+		Row row = null;
+		for (Node n : rows.children()) if (n instanceof Row r && r.key.equals("in." + p.uuid())) row = r;
+		if (row == null) row = requestRow(p);
+		row.dismiss(accept);
+		dismissing.put(p.uuid(), row);
+		if (accept) Sfx.success();
+		else Sfx.toggle(false);
+		signature = "";
+	}
+
+	private void select(String uuid) {
+		if (!uuid.equals(selected)) Sfx.click();
+		selected = uuid;
+		SocialClient.Friend f = SocialClient.friend(uuid);
+		root.focus(f != null && f.online() ? message : null);
+	}
+
+	// ------------------------------------------------------------------ list building
+
+	/** A string that changes whenever what the left list shows changes. */
+	private String currentSignature() {
+		StringBuilder s = new StringBuilder(partyTab ? "P|" : "F|");
+		dismissing.values().removeIf(Row::folded);
+		dismissing.keySet().forEach(k -> s.append("d").append(k).append(','));
+		if (partyTab) {
+			SocialClient.Party party = SocialClient.party;
+			if (party != null) {
+				s.append(party.leader()).append('|');
+				party.members().forEach(m -> s.append(m.uuid()).append(m.online()).append(m.server()).append(','));
+				party.invites().forEach(p -> s.append('i').append(p.uuid()).append(','));
+			}
+			SocialClient.partyInvites.forEach(i -> s.append('v').append(i.id()).append(','));
+			if (party == null || SocialClient.isLeader()) SocialClient.friends.forEach(f -> s.append('c').append(f.uuid()).append(f.online()).append(','));
 		} else {
-			StellarSounds.play(StellarSounds.TOGGLE_OFF, 0.8f, 0.6f);
-			ClickFx.spawn(clickX, clickY, 0.5f);
+			SocialClient.incoming.forEach(p -> s.append('r').append(p.uuid()).append(','));
+			SocialClient.outgoing.forEach(p -> s.append('o').append(p.uuid()).append(','));
+			SocialClient.friends.forEach(f -> s.append(f.uuid()).append(f.online()).append(f.server()).append(f.status()).append(f.favorite()).append(','));
+		}
+		return s.toString();
+	}
+
+	private void rebuildIfChanged() {
+		long now = System.currentTimeMillis();
+		for (SocialClient.Friend f : SocialClient.friends) {
+			Boolean before = wasOnline.put(f.uuid(), f.online());
+			if (before != null && !before && f.online()) cameOnline.put(f.uuid(), now);
+		}
+		String sig = currentSignature();
+		if (sig.equals(signature)) return;
+		signature = sig;
+		rows.clearChildren();
+		List<Node> out = new ArrayList<>();
+		if (partyTab) buildParty(out);
+		else buildFriends(out);
+		int i = 0;
+		Set<String> keys = new HashSet<>();
+		for (Node n : out) {
+			rows.add(n);
+			String key = n instanceof Row r ? r.key : n instanceof Section sec ? "s." + sec.text : null;
+			if (key != null) {
+				keys.add(key);
+				if (!shownKeys.contains(key)) {
+					// Rows there when the list first shows come in one after another; later arrivals rise in and glint.
+					n.enter(firstBuild ? Math.min(i * Tokens.STAGGER_MS, Tokens.STAGGER_MAX_MS) : 0);
+					if (!firstBuild && n instanceof Row r) r.glint = now;
+				}
+			}
+			i++;
+		}
+		shownKeys.clear();
+		shownKeys.addAll(keys);
+		firstBuild = false;
+	}
+
+	private Row requestRow(SocialClient.Person p) {
+		Row r = new Row("in." + p.uuid(), p.name(), p.uuid(), () -> null, () -> p.name(), () -> "Wants to be friends", () -> Tokens.TEXT_LABEL);
+		r.highlight = true;
+		r.action(new IconButton(Icons.CLOSE, () -> answer(p, false)).style(IconButton.Style.GHOST).tooltip("Decline"));
+		r.action(new IconButton(Icons.CHECK, () -> answer(p, true)).color(Tokens.SUCCESS).tooltip("Accept"));
+		return r;
+	}
+
+	private void buildFriends(List<Node> out) {
+		List<Row> requests = new ArrayList<>(dismissing.values());
+		for (SocialClient.Person p : SocialClient.incoming) if (!dismissing.containsKey(p.uuid())) requests.add(requestRow(p));
+		if (!requests.isEmpty()) {
+			out.add(new Section("REQUESTS", requests.size() - dismissing.size()));
+			out.addAll(requests);
+		}
+		if (!SocialClient.outgoing.isEmpty()) {
+			out.add(new Section("SENT", SocialClient.outgoing.size()));
+			for (SocialClient.Person p : SocialClient.outgoing) {
+				Row r = new Row("out." + p.uuid(), p.name(), p.uuid(), () -> null, () -> p.name(), () -> "Request sent", () -> Tokens.TEXT_FAINT);
+				r.dim = true;
+				r.action(Button.ghost("Cancel", () -> {
+					SocialClient.send("friend_cancel", "uuid", p.uuid());
+					Sfx.toggle(false);
+				}));
+				out.add(r);
+			}
+		}
+		out.add(new Section("FRIENDS", SocialClient.friends.size()));
+		if (SocialClient.friends.isEmpty()) {
+			out.add(new Hint("No friends yet. Type a name above to add one."));
+		}
+		List<SocialClient.Friend> sorted = new ArrayList<>(SocialClient.friends);
+		sorted.sort((a, b) -> {
+			if (a.online() != b.online()) return a.online() ? -1 : 1;
+			if (a.favorite() != b.favorite()) return a.favorite() ? -1 : 1;
+			return a.name().compareToIgnoreCase(b.name());
+		});
+		for (SocialClient.Friend f : sorted) {
+			String uuid = f.uuid();
+			Row r = new Row("f." + uuid, f.name(), uuid, () -> kindOf(SocialClient.friend(uuid)),
+				() -> {
+					SocialClient.Friend now = SocialClient.friend(uuid);
+					return now == null ? f.name() : now.name();
+				},
+				() -> whereShort(SocialClient.friend(uuid)),
+				() -> {
+					SocialClient.Friend now = SocialClient.friend(uuid);
+					return now != null && now.online() && now.server() != null ? Theme.mix(Tokens.accent2(), Tokens.TEXT_BODY, 0.25f) : Tokens.TEXT_LABEL;
+				});
+			r.favourite = f::favorite;
+			r.onClick = () -> select(uuid);
+			r.selected = () -> uuid.equals(selected);
+			out.add(r);
 		}
 	}
 
-	// ---- party tab ----
-
-	private void drawParty(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h) {
-		int listW = Math.min(200, w / 2 - 4);
+	private void buildParty(List<Node> out) {
 		SocialClient.Party party = SocialClient.party;
-		int ry = y;
-		int index = 0;
 		if (party == null) {
-			g.text(font, "You're not in a party.", x + 2, ry + 2, Theme.TEXT, false);
-			g.text(font, "Invite a friend to start one.", x + 2, ry + 13, Theme.TEXT_FAINT, false);
-			ry += 28;
-			long now = System.currentTimeMillis();
-			for (SocialClient.Invite inv : SocialClient.partyInvites) {
-				float e = appear("pi." + inv.id(), index++);
-				ink = e;
-				int rx = x - Math.round((1 - e) * 12);
-				float pulse = Ui.animations() ? 0.5f + 0.5f * (float) Math.sin(now / 500.0) : 0.5f;
-				Theme.rounded(g, rx, ry, listW, ROW_H, 2, fade(Theme.withAlpha(Theme.LAVENDER, 0x1A + Math.round(0x14 * pulse)), e));
-				g.fill(rx, ry + 3, rx + 2, ry + ROW_H - 3, fade(Theme.withAlpha(Theme.LAVENDER, 0x90 + Math.round(0x50 * pulse)), e));
-				g.text(font, Ui.ellipsize(font, inv.from().name() + "'s party", listW - 90), rx + 8, ry + 3, fade(Theme.TEXT, e), false);
-				g.text(font, inv.size() + (inv.size() == 1 ? " player" : " players"), rx + 8, ry + 12, fade(Theme.TEXT_FAINT, e), false);
-				int bx = answerButton(g, mx, my, rx + listW - 4, ry + 4, "✕", e >= 1, () -> {
-					SocialClient.send("party_decline", "id", inv.id());
-					StellarSounds.play(StellarSounds.TOGGLE_OFF, 0.8f, 0.6f);
-					ClickFx.spawn(clickX, clickY, 0.5f);
-				});
-				answerButton(g, mx, my, bx, ry + 4, "Join", e >= 1, () -> {
-					SocialClient.send("party_accept", "id", inv.id());
-					StellarSounds.play(StellarSounds.FRIEND, 1.1f, 0.75f);
-					ClickFx.spawn(clickX, clickY, 1.4f);
-				});
-				ink = 1;
-				ry += ROW_H + 3;
+			if (!SocialClient.partyInvites.isEmpty()) {
+				out.add(new Section("INVITES", SocialClient.partyInvites.size()));
+				for (SocialClient.Invite inv : SocialClient.partyInvites) {
+					Row r = new Row("pi." + inv.id(), inv.from().name(), inv.from().uuid(), () -> null,
+						() -> inv.from().name() + "'s party", () -> inv.size() + (inv.size() == 1 ? " player" : " players"), () -> Tokens.TEXT_LABEL);
+					r.highlight = true;
+					r.action(new IconButton(Icons.CLOSE, () -> {
+						SocialClient.send("party_decline", "id", inv.id());
+						Sfx.toggle(false);
+					}).style(IconButton.Style.GHOST).tooltip("Decline"));
+					r.action(new IconButton(Icons.CHECK, () -> {
+						SocialClient.send("party_accept", "id", inv.id());
+						Sfx.success();
+					}).color(Tokens.SUCCESS).tooltip("Join the party"));
+					out.add(r);
+				}
 			}
+			out.add(new Hint("You're not in a party. Invite a friend to start one."));
 		} else {
 			boolean leader = SocialClient.isLeader();
-			g.text(font, "Members " + party.members().size() + "/8", x + 2, ry + 2, Theme.TEXT_DIM, false);
-			ry += 13;
+			out.add(new Section("MEMBERS", -1, party.members().size() + "/8"));
 			for (SocialClient.PartyMember m : party.members()) {
-				String key = "m." + m.uuid();
-				float e = appear(key, index++);
-				ink = e;
-				int rx = x - Math.round((1 - e) * 12);
 				boolean isLeader = m.uuid().equals(party.leader());
 				boolean me = SocialClient.self != null && m.uuid().equals(SocialClient.self.uuid());
-				Theme.rounded(g, rx, ry, listW, ROW_H, 2, fade(0xE0161624, e));
-				float glint = arrivalGlint(key);
-				if (glint > 0) Theme.rounded(g, rx, ry, listW, ROW_H, 2, Theme.withAlpha(Theme.GOOD, Math.round(0x45 * glint)));
 				Presence.Kind kind = !m.online() ? Presence.Kind.OFFLINE : m.server() != null ? Presence.Kind.IN_GAME : Presence.Kind.ONLINE;
-				Presence.draw(g, rx + 8, ry + 10, kind, phase(m.uuid()), 0, e);
-				g.text(font, (isLeader ? "♛ " : "") + Ui.ellipsize(font, m.name() + (me ? " (you)" : ""), listW - 90), rx + 15, ry + 3,
-					fade(isLeader ? Theme.WARN : Theme.TEXT, e), false);
-				g.text(font, Ui.ellipsize(font, m.server() != null ? m.server() : "Online", listW - 90), rx + 15, ry + 12, fade(Theme.TEXT_FAINT, e), false);
+				Row r = new Row("m." + m.uuid(), m.name(), m.uuid(), () -> kind, () -> m.name() + (me ? " (you)" : ""),
+					() -> m.server() != null ? m.server() : m.online() ? "Online" : "Offline", () -> Tokens.TEXT_LABEL);
+				r.chip = isLeader ? "LEADER" : null;
 				if (leader && !me) {
-					int bx = rowButton(g, mx, my, rx + listW - 4, ry + 4, "Kick", e >= 1, () -> SocialClient.send("party_kick", "uuid", m.uuid()));
-					rowButton(g, mx, my, bx, ry + 4, "Lead", e >= 1, () -> SocialClient.send("party_promote", "uuid", m.uuid()));
+					r.action(Button.ghost("Kick", () -> SocialClient.send("party_kick", "uuid", m.uuid())));
+					r.action(Button.ghost("Lead", () -> SocialClient.send("party_promote", "uuid", m.uuid())).tooltip("Make party leader"));
 				}
-				ink = 1;
-				ry += ROW_H + 3;
+				out.add(r);
 			}
 			for (SocialClient.Person p : party.invites()) {
-				float e = appear("inv." + p.uuid(), index++);
-				ink = e;
-				int rx = x - Math.round((1 - e) * 12);
-				Theme.rounded(g, rx, ry, listW, ROW_H, 2, fade(0x80161624, e));
-				g.text(font, Ui.ellipsize(font, p.name(), listW - 70), rx + 15, ry + 3, fade(Theme.TEXT_DIM, e), false);
-				g.text(font, "invited", rx + 15, ry + 12, fade(Theme.TEXT_FAINT, e), false);
-				if (leader) rowButton(g, mx, my, rx + listW - 4, ry + 4, "Cancel", e >= 1, () -> SocialClient.send("party_kick", "uuid", p.uuid()));
-				ink = 1;
-				ry += ROW_H + 3;
+				Row r = new Row("inv." + p.uuid(), p.name(), p.uuid(), () -> null, () -> p.name(), () -> "Invited", () -> Tokens.TEXT_FAINT);
+				r.dim = true;
+				if (leader) r.action(Button.ghost("Cancel", () -> SocialClient.send("party_kick", "uuid", p.uuid())));
+				out.add(r);
 			}
 		}
-
-		// Friends you can invite.
 		if (party == null || SocialClient.isLeader()) {
-			ry += 4;
-			g.text(font, "Invite friends", x + 2, ry, Theme.TEXT_DIM, false);
-			ry += 12;
-			int shown = 0;
+			List<SocialClient.Friend> can = new ArrayList<>();
 			for (SocialClient.Friend f : SocialClient.friends) {
 				if (!f.online()) continue;
 				if (party != null && (party.members().stream().anyMatch(m -> m.uuid().equals(f.uuid()))
 					|| party.invites().stream().anyMatch(p -> p.uuid().equals(f.uuid())))) continue;
-				if (ry + 16 > y + h - 26) break;
-				float e = appear("can." + f.uuid(), index++);
-				ink = e;
-				int rx = x - Math.round((1 - e) * 12);
-				Presence.draw(g, rx + 4, ry + 7, kind(f), phase(f.uuid()), 0, e);
-				g.text(font, Ui.ellipsize(font, f.name(), listW - 60), rx + 11, ry + 4, fade(Theme.TEXT, e), false);
-				rowButton(g, mx, my, rx + listW - 4, ry, "Invite", e >= 1, () -> SocialClient.send("party_invite", "uuid", f.uuid()));
-				ink = 1;
-				ry += 18;
-				shown++;
+				can.add(f);
 			}
-			if (shown == 0) g.text(font, "No friends online right now.", x + 6, ry + 2, Theme.TEXT_FAINT, false);
-		}
-
-		// Bottom-left: warp and leave.
-		if (party != null) {
-			int by = y + h - 20;
-			String here = Profiles.currentKey(minecraft);
-			boolean canWarp = SocialClient.isLeader() && here != null && !here.equals(Profiles.SINGLEPLAYER);
-			int half = (listW - 4) / 2;
-			if (canWarp) button(g, mx, my, x, by, half, 16, "Warp here", true, () -> SocialClient.send("party_warp", "server", here));
-			button(g, mx, my, canWarp ? x + half + 4 : x, by, canWarp ? listW - half - 4 : half, 16, "Leave", false, () -> SocialClient.send("party_leave"));
-		}
-
-		// Party chat.
-		int dx = x + listW + 10;
-		int dw = w - listW - 10;
-		Theme.rounded(g, dx, y, dw, h - 4, 2, 0x80000000);
-		g.text(font, "Party chat", dx + 8, y + 7, Theme.TEXT, true);
-		g.text(font, "or /spc <message> in game", dx + 8, y + 19, Theme.TEXT_FAINT, false);
-		chat.draw(g, font, mx, my, dx + 6, y + 32, dw - 12, h - 4 - 32 - 6, SocialClient.PARTY_CHAT,
-			party == null ? "Join or start a party to chat." : "No messages yet.");
-		field(g, mx, my, dx + 6, y + h - 4 - 22, dw - 12, partyText, party == null ? "Not in a party" : "Message your party…", Field.PARTY);
-	}
-
-	// ---- widgets ----
-
-	private void field(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, String text, String placeholder, Field which) {
-		boolean focused = focus == which;
-		boolean hover = Ui.inside(mx, my, x, y, w, 16);
-		if (hover) frameHover = "field." + which;
-		float fl = Ui.approach("social.field." + which, focused, 160);
-		long now = System.currentTimeMillis();
-		// A send flashes the field's border.
-		float sent = which == sentFrom && Ui.animations() ? Math.max(0, 1 - (now - sentAt) / 450f) : 0;
-		Theme.rounded(g, x, y, w, 16, 2, 0x80000000);
-		int border = Theme.mix(hover ? 0x33FFFFFF : 0x1FFFFFFF, Theme.withAlpha(Theme.PRIMARY, 0x99), fl);
-		if (sent > 0) border = Theme.mix(border, Theme.LAVENDER, sent);
-		g.outline(x, y, w, 16, border);
-		if (fl > 0.02f) g.fill(x + 2, y + 15, x + 2 + Math.round((w - 4) * fl), y + 16, Theme.withAlpha(Theme.LAVENDER, Math.round(0xC0 * fl)));
-		String shown = text.isEmpty() ? placeholder : text;
-		// Keep the end of long text visible.
-		while (!text.isEmpty() && font.width(shown) > w - 12 && shown.length() > 1) shown = shown.substring(1);
-		String drawn = text.isEmpty() ? Ui.ellipsize(font, shown, w - 10) : shown;
-		g.text(font, drawn, x + 5, y + 4, text.isEmpty() ? Theme.TEXT_FAINT : Theme.TEXT, false);
-		if (focused) {
-			// A caret that fades in and out instead of blinking hard.
-			float c = Ui.animations() ? 0.5f + 0.5f * (float) Math.cos(now / 530.0 * Math.PI) : (now / 500) % 2 == 0 ? 1 : 0;
-			int cx = x + 5 + (text.isEmpty() ? 0 : font.width(drawn) + 1);
-			g.fill(cx, y + 3, cx + 1, y + 13, Theme.withAlpha(Theme.LAVENDER, Math.round(255 * Math.min(1, c * 1.4f))));
-		}
-		// The message you just sent lifts off the field and fades.
-		if (which == sentFrom && sentText != null && Ui.animations()) {
-			float t = (now - sentAt) / 260f;
-			if (t < 1) {
-				int lift = Math.round(Ui.ease(t) * 14);
-				int alpha = Math.round(255 * (1 - t));
-				if (alpha > 10) g.text(font, Ui.ellipsize(font, sentText, w - 10), x + 5, y + 4 - lift, Theme.withAlpha(Theme.LAVENDER, alpha), false);
-			}
-		}
-		hits.add(new Hit(x, y, w, 16, () -> focus = which, false));
-	}
-
-	private boolean rowVisible(int ry, int top, int areaH) {
-		return ry + ROW_H > top && ry < top + areaH;
-	}
-
-	private int rowButton(GuiGraphicsExtractor g, int mx, int my, int right, int y, String label, boolean clickable, Runnable action) {
-		return rowButton(g, mx, my, right, y, label, clickable, false, false, action);
-	}
-
-	private int rowButton(GuiGraphicsExtractor g, int mx, int my, int right, int y, String label, boolean clickable, boolean warn, Runnable action) {
-		return rowButton(g, mx, my, right, y, label, clickable, warn, false, action);
-	}
-
-	/** Accept / decline / join: these play their own sound and sparks instead of the plain click. */
-	private int answerButton(GuiGraphicsExtractor g, int mx, int my, int right, int y, String label, boolean clickable, Runnable action) {
-		return rowButton(g, mx, my, right, y, label, clickable, false, true, action);
-	}
-
-	/** A small row button; warn tints it red (a "Sure?" step). Returns the x to put the next button left of it. */
-	private int rowButton(GuiGraphicsExtractor g, int mx, int my, int right, int y, String label, boolean clickable, boolean warn, boolean quiet, Runnable action) {
-		int bw = font.width(label) + 10;
-		int bx = right - bw;
-		boolean hover = clickable && Ui.inside(mx, my, bx, y, bw, 14);
-		if (hover) frameHover = "btn." + label + bx + "," + y;
-		int bg = warn ? (hover ? 0x80B91C1C : 0x55B91C1C) : hover ? 0x33FFFFFF : 0x1AFFFFFF;
-		Theme.rounded(g, bx, y, bw, 14, 2, fade(bg, ink));
-		g.centeredText(font, label, bx + bw / 2, y + 3, fade(hover || warn ? Theme.TEXT : Theme.TEXT_DIM, ink));
-		if (clickable) hits.add(new Hit(bx, y, bw, 14, action, quiet));
-		return bx - 3;
-	}
-
-	private void button(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h, String label, boolean primary, Runnable action) {
-		boolean hover = Ui.inside(mx, my, x, y, w, h);
-		if (hover) frameHover = "button." + label;
-		float hl = Ui.approach("social.btn." + label, hover, 120);
-		int color = primary ? Theme.mix(Theme.PRIMARY, Theme.PRIMARY_HOVER, hl) : Theme.mix(0x1AFFFFFF, 0x33FFFFFF, hl);
-		Theme.rounded(g, x, y, w, h, 2, color);
-		g.centeredText(font, label, x + w / 2, y + (h - 8) / 2, primary ? Theme.TEXT : Theme.mix(Theme.TEXT_DIM, Theme.TEXT, hl));
-		hits.add(new Hit(x, y, w, h, action, false));
-	}
-
-	private void tab(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, String label, boolean selected, boolean alert, Runnable action) {
-		boolean hover = Ui.inside(mx, my, x, y, w, 16);
-		if (hover) frameHover = "tab." + label;
-		float hl = Ui.approach("social.tab." + x, hover && !selected, 120);
-		if (hl > 0.02f) Theme.rounded(g, x, y, w, 16, 2, Theme.withAlpha(0xFFFFFFFF, Math.round(0x1A * hl)));
-		int color = selected ? Theme.TEXT : Theme.mix(Theme.TEXT_DIM, Theme.TEXT, hl);
-		if (alert && !selected && Ui.animations()) {
-			// Something waiting there: the label glows on and off.
-			float p = 0.5f + 0.5f * (float) Math.sin(System.currentTimeMillis() / 400.0);
-			color = Theme.mix(color, Theme.CYAN, p * 0.8f);
-		}
-		g.centeredText(font, label, x + w / 2, y + 4, color);
-		hits.add(new Hit(x, y, w, 16, action, false));
-	}
-
-	/** Multiplies a color's alpha by a (0..1). */
-	private static int fade(int color, float a) {
-		return Theme.withAlpha(color, Math.round((color >>> 24) * Math.max(0, Math.min(1, a))));
-	}
-
-	// ---- input ----
-
-	private void addFriend() {
-		if (addText.isBlank()) return;
-		SocialClient.send("friend_add", "name", addText.trim());
-		markSent(addText.trim(), Field.ADD);
-		addText = "";
-	}
-
-	private void markSent(String text, Field from) {
-		sentText = text;
-		sentFrom = from;
-		sentAt = System.currentTimeMillis();
-		StellarSounds.play(StellarSounds.WHOOSH, 1.6f, 0.3f);
-	}
-
-	private void submit() {
-		switch (focus) {
-			case ADD -> addFriend();
-			case DM -> {
-				if (selected != null && !dmText.isBlank()) {
-					SocialClient.send("dm", "to", selected, "text", dmText.trim());
-					markSent(dmText.trim(), Field.DM);
-					dmText = "";
-				}
-			}
-			case PARTY -> {
-				if (SocialClient.party != null && !partyText.isBlank()) {
-					SocialClient.send("party_chat", "text", partyText.trim());
-					markSent(partyText.trim(), Field.PARTY);
-					partyText = "";
-				}
-			}
-			default -> {
+			out.add(new Section("INVITE FRIENDS", can.size()));
+			if (can.isEmpty()) out.add(new Hint("No friends online right now."));
+			for (SocialClient.Friend f : can) {
+				Row r = new Row("can." + f.uuid(), f.name(), f.uuid(), () -> kindOf(f), f::name, () -> whereShort(f), () -> Tokens.TEXT_LABEL);
+				r.action(Button.ghost("Invite", () -> {
+					SocialClient.send("party_invite", "uuid", f.uuid());
+					Sfx.click();
+				}).icon("user-plus"));
+				out.add(r);
 			}
 		}
 	}
 
-	private String text() {
-		return switch (focus) {
-			case ADD -> addText;
-			case DM -> dmText;
-			case PARTY -> partyText;
-			default -> null;
-		};
+	static Presence.Kind kindOf(SocialClient.Friend f) {
+		if (f == null || !f.online()) return Presence.Kind.OFFLINE;
+		if ("busy".equals(f.status())) return Presence.Kind.BUSY;
+		return f.server() != null ? Presence.Kind.IN_GAME : Presence.Kind.ONLINE;
 	}
 
-	private void setText(String value) {
-		switch (focus) {
-			case ADD -> addText = value;
-			case DM -> dmText = value;
-			case PARTY -> partyText = value;
-			default -> {
-			}
+	private static String whereShort(SocialClient.Friend f) {
+		if (f == null || !f.online()) return "Offline";
+		if ("busy".equals(f.status())) return "Do not disturb";
+		return f.server() != null ? f.server() : "Online";
+	}
+
+	private static String whereLong(SocialClient.Friend f) {
+		if (!f.online()) return "Offline";
+		if ("busy".equals(f.status())) return "Do not disturb";
+		return f.server() != null ? "Playing on " + f.server() : "Online in the launcher";
+	}
+
+	private static float phase(String uuid) {
+		return (uuid.hashCode() & 0xFF) / 255f;
+	}
+
+	// ------------------------------------------------------------------ frame
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		// Replies to what we asked for ("Friend request sent", errors) come up as toasts.
+		if (SocialClient.lastReply != null && SocialClient.lastReplyAt != seenReplyAt) {
+			seenReplyAt = SocialClient.lastReplyAt;
+			root.toast(SocialClient.lastReplyError ? Toast.error("Stellar Social", SocialClient.lastReply) : Toast.info("Stellar Social", SocialClient.lastReply));
 		}
+		boolean online = SocialClient.online();
+		if (online) rebuildIfChanged();
+		updateVisibility(online);
+		if (width > 0) layout(width, height);
+		super.extractRenderState(g, mouseX, mouseY, partialTick);
+	}
+
+	private void updateVisibility(boolean online) {
+		SocialClient.Friend f = online && !partyTab ? current() : null;
+		if (online && !partyTab && selected != null && f == null && !SocialClient.friends.isEmpty()) selected = null;
+		title.setText(partyTab ? "PARTY" : "FRIENDS");
+		for (Node n : List.of(addField, addButton, list, footer, pane, paneHeader, paneRule, message, send)) n.visible = online;
+		addField.visible = addButton.visible = online && !partyTab;
+		boolean inParty = SocialClient.party != null;
+		warp.visible = online && partyTab && inParty && canWarp();
+		leave.visible = online && partyTab && inParty;
+		offline.visible = retry.visible = !online;
+		retry.visible = !online && (SocialClient.status() == SocialClient.Status.OFFLINE || SocialClient.status() == SocialClient.Status.AUTH_FAILED);
+		boolean chatOn = online && (partyTab || f != null);
+		noSelection.visible = online && !partyTab && f == null;
+		paneHeader.visible = paneRule.visible = chatOn;
+		message.visible = send.visible = chatOn;
+		dmLog.visible = online && !partyTab && f != null;
+		partyLog.visible = online && partyTab;
+		star.visible = remove.visible = block.visible = f != null;
+		boolean inParty2 = f != null && SocialClient.party != null && SocialClient.party.members().stream().anyMatch(m -> m.uuid().equals(f.uuid()));
+		invite.visible = f != null && f.online() && !inParty2 && (SocialClient.party == null || SocialClient.isLeader());
+		ask.visible = f != null && f.online() && f.server() == null && !"busy".equals(f.status());
+		join.visible = f != null && f.online() && f.server() != null && !f.server().equalsIgnoreCase("Singleplayer")
+			&& !f.server().equals(Profiles.currentKey(minecraft));
+		boolean canSend = partyTab ? inParty : f != null && f.online();
+		message.enabled = send.enabled = canSend;
+		if (!canSend && root.focused() == message) root.focus(null);
+		message.setPlaceholder(partyTab ? (inParty ? "Message your party" : "Not in a party")
+			: f == null ? "Message" : f.online() ? "Message " + f.name() : "Can't message offline friends");
+		long onlineCount = SocialClient.friends.stream().filter(SocialClient.Friend::online).count();
+		footer.setText(partyTab ? (inParty ? "Party chat also works in game with /spc <message>" : "Party invites show up here and in chat")
+			: onlineCount + " of " + SocialClient.friends.size() + " friends online");
+	}
+
+	private boolean canWarp() {
+		String here = Profiles.currentKey(minecraft);
+		return SocialClient.isLeader() && here != null && !here.equals(Profiles.SINGLEPLAYER);
 	}
 
 	@Override
-	public boolean keyPressed(KeyEvent event) {
-		String text = text();
-		if (text != null && SocialClient.online()) {
-			if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
-				submit();
-				return true;
-			}
-			if (event.key() == InputConstants.KEY_BACKSPACE && !text.isEmpty()) {
-				setText(Ui.ctrl(event) ? "" : text.substring(0, text.length() - 1));
-				return true;
-			}
-		}
-		return super.keyPressed(event);
-	}
+	protected void layout(int w, int h) {
+		float pw = Math.min(w - 20, 620);
+		float ph = Math.min(h - 16, 350);
+		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
+		float pad = Tokens.PAD_PANEL;
+		float px = panel.x + pad;
+		float inner = pw - pad * 2;
+		float hy = panel.y + 9;
+		back.bounds(px, hy, Tokens.H_CONTROL, Tokens.H_CONTROL);
+		title.bounds(back.right() + 8, hy + (Tokens.H_CONTROL - TextRole.HEADING.lineHeight()) / 2f, title.prefWidth(), TextRole.HEADING.lineHeight());
+		status.bounds(title.right() + 10, hy + (Tokens.H_CONTROL - 12) / 2f, status.prefWidth(), 12);
+		float tw = tabs.prefWidth();
+		tabs.bounds(panel.right() - pad - tw, hy, tw, Tokens.H_CONTROL);
+		var pills = tabs.pills();
+		requestsBadge.bounds(pills.get(0).right() - 5, pills.get(0).y - 3, 10, 10);
+		partyBadge.bounds(pills.get(1).right() - 5, pills.get(1).y - 3, 10, 10);
+		divider.bounds(panel.x, hy + Tokens.H_CONTROL + 8, pw, 1);
 
-	@Override
-	public boolean charTyped(CharacterEvent event) {
-		String text = text();
-		if (text != null && SocialClient.online() && event.isAllowedChatCharacter()) {
-			int max = focus == Field.ADD ? 16 : 256;
-			if (text.length() < max) setText(text + event.codepointAsString());
-			return true;
-		}
-		return super.charTyped(event);
-	}
+		float top = divider.y + 10;
+		float bottom = panel.bottom() - pad;
+		offline.bounds(px, top, inner, bottom - top - 30);
+		float rw = retry.prefWidth();
+		retry.bounds(px + (inner - rw) / 2f, offline.bottom() - 14, rw, Tokens.H_CONTROL);
 
-	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
-		clickX = event.x();
-		clickY = event.y();
-		for (int i = hits.size() - 1; i >= 0; i--) {
-			Hit hit = hits.get(i);
-			if (Ui.inside(event.x(), event.y(), hit.x(), hit.y(), hit.w(), hit.h())) {
-				hit.action().run();
-				if (!hit.quiet()) Ui.click();
-				return true;
+		// Left column.
+		float lw = Math.max(150, Math.min(230, Math.round(inner * 0.40f)));
+		float y = top;
+		if (addField.visible) {
+			float bw = Math.max(40, addButton.prefWidth());
+			addButton.bounds(px + lw - bw, y, bw, Tokens.H_CONTROL);
+			addField.bounds(px, y, lw - bw - 4, Tokens.H_CONTROL);
+			y += Tokens.H_CONTROL + 8;
+		}
+		float listBottom = bottom - TextRole.CAPTION.lineHeight() - 6;
+		if (leave.visible) {
+			float by = bottom - Tokens.H_CONTROL;
+			if (warp.visible) {
+				float half = (lw - 4) / 2f;
+				warp.bounds(px, by, half, Tokens.H_CONTROL);
+				leave.bounds(px + half + 4, by, lw - half - 4, Tokens.H_CONTROL);
+			} else {
+				leave.bounds(px, by, lw, Tokens.H_CONTROL);
 			}
+			footer.bounds(px, by - 6 - TextRole.CAPTION.lineHeight(), lw, TextRole.CAPTION.lineHeight());
+			listBottom = footer.y - 6;
+		} else {
+			footer.bounds(px, bottom - TextRole.CAPTION.lineHeight(), lw, TextRole.CAPTION.lineHeight());
 		}
-		return super.mouseClicked(event, doubleClick);
-	}
+		list.bounds(px - 2, y, lw + 6, listBottom - y);
+		rows.bounds(px, y + 1, lw - 4, rows.prefHeight());
+		list.setContentHeight(rows.prefHeight() + 4);
 
-	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		scrollTarget = Math.max(0, Math.min(maxScroll, scrollTarget - scrollY * 22));
-		return true;
+		// Right pane.
+		float rx = px + lw + 12;
+		float rwid = panel.right() - pad - rx;
+		pane.bounds(rx, top, rwid, bottom - top);
+		float ip = 8;
+		float headH = 30;
+		paneHeader.bounds(rx + ip, top + ip, rwid - ip * 2, headH - 4);
+		float bx = pane.right() - ip;
+		for (Node n : List.of(block, remove, ask, invite)) {
+			if (!n.visible) continue;
+			n.bounds(bx - Tokens.H_CONTROL, top + ip + 2, Tokens.H_CONTROL, Tokens.H_CONTROL);
+			bx -= Tokens.H_CONTROL + 2;
+		}
+		if (join.visible) {
+			float bw = join.prefWidth();
+			join.bounds(bx - 4 - bw, top + ip + 2, bw, Tokens.H_CONTROL);
+			bx -= bw + 8;
+		}
+		paneHeader.actionsLeft = bx;
+		star.bounds(paneHeader.nameRight() + 2, top + ip + 2 + (Tokens.H_CONTROL - 16) / 2f, 16, 16);
+		paneRule.bounds(rx, top + ip + headH, rwid, 1);
+		float sendS = Tokens.H_CONTROL;
+		send.bounds(pane.right() - ip - sendS, pane.bottom() - ip - sendS, sendS, sendS);
+		message.bounds(rx + ip, send.y, send.x - 4 - rx - ip, Tokens.H_CONTROL);
+		float logTop = partyTab || paneHeader.visible ? paneRule.y + 4 : top + 4;
+		dmLog.bounds(rx + 4, logTop, rwid - 8, message.y - 6 - logTop);
+		partyLog.bounds(rx + 4, logTop, rwid - 8, message.y - 6 - logTop);
+		noSelection.bounds(rx, top, rwid, bottom - top);
 	}
 
 	@Override
 	public void onClose() {
+		Sfx.close();
 		minecraft.gui.setScreen(parent);
 	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+	// ------------------------------------------------------------------ nodes
+
+	private static final class Divider extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			Paint.hline(c.g, x, y, w, 1, Tokens.HAIRLINE);
+		}
+	}
+
+	/** A round initial-letter avatar in a colour from the player's id, with an optional presence dot. */
+	static void avatar(GuiGraphicsExtractor g, float x, float y, float size, String name, String uuid, Presence.Kind kind, long cameOnlineAt, int surface, boolean dim) {
+		float hue = ((uuid == null ? name : uuid).hashCode() & 0xFFFF) / 65535f;
+		int base = java.awt.Color.HSBtoRGB(hue, 0.42f, 0.55f) | 0xFF000000;
+		int fill = dim ? Theme.mix(base, Tokens.RAISED, 0.6f) : base;
+		Paint.rect(g, x, y, size, size, size * 0.3f, fill);
+		String initial = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+		Text.drawCentered(g, TextRole.STRONG, initial, x + size / 2f, y + size / 2f, dim ? Tokens.TEXT_MUTED : Tokens.TEXT);
+		if (kind != null) Presence.draw(g, x + size - 1.5f, y + size - 1.5f, 2.6f, kind, phase(uuid == null ? name : uuid), cameOnlineAt, surface);
+	}
+
+	/** "Connected as Name" with a dot, next to the title. */
+	private static final class StatusChip extends Node {
+		private String label() {
+			SocialClient.Status s = SocialClient.status();
+			return s == SocialClient.Status.ONLINE && SocialClient.self != null ? Modules.STREAMER.accountName(SocialClient.self.name()) : s.label;
+		}
+
+		@Override
+		public float prefWidth() {
+			return Math.min(200, Text.width(TextRole.CAPTION, label()) + 18);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			SocialClient.Status s = SocialClient.status();
+			int color = switch (s) {
+				case ONLINE -> Tokens.SUCCESS;
+				case CONNECTING -> Tokens.WARNING;
+				case NOT_CONFIGURED, OFF -> Tokens.TEXT_FAINT;
+				default -> Tokens.DANGER;
+			};
+			if (s == SocialClient.Status.CONNECTING && Tokens.motion()) {
+				float p = 0.5f + 0.5f * (float) Math.sin(c.time * 4.5);
+				color = Theme.mix(Theme.withAlpha(color, 0x60), color, p);
+			}
+			Paint.pill(c.g, x, y, w, h, Tokens.CHIP);
+			Paint.circle(c.g, x + 7, y + h / 2f, 2.2f, color);
+			Text.drawEllipsized(c.g, TextRole.CAPTION, label(), x + 12, y + h / 2f, w - 16, Tokens.TEXT_BODY);
+		}
+	}
+
+	/** A small accent count bubble on a tab. */
+	private static final class Badge extends Node {
+		private final Supplier<Integer> count;
+
+		Badge(Supplier<Integer> count) {
+			this.count = count;
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			int n = count.get();
+			if (n <= 0) return;
+			String s = n > 9 ? "9+" : String.valueOf(n);
+			float bw = Math.max(h, Text.width(TextRole.CAPTION, s) + 5);
+			Paint.pill(c.g, x + w - bw, y, bw, h, Tokens.DANGER);
+			Text.drawCentered(c.g, TextRole.CAPTION, s, x + w - bw / 2f, y + h / 2f, Tokens.TEXT);
+		}
+	}
+
+	/** A caps label with a count, between groups of rows. */
+	private static final class Section extends Node {
+		final String text;
+		private final int count;
+		private final String right;
+
+		Section(String text, int count) {
+			this(text, count, null);
+		}
+
+		Section(String text, int count, String right) {
+			this.text = text;
+			this.count = count;
+			this.right = right;
+		}
+
+		@Override
+		public float prefHeight() {
+			return 14;
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			float mid = y + h / 2f + 1;
+			String label = count > 0 ? text + "  " + count : text;
+			Text.drawTracked(c.g, TextRole.CAPTION, label, x + 2, mid, 0.5f, Tokens.TEXT_LABEL);
+			if (right != null) Text.drawRight(c.g, TextRole.CAPTION, right, x + w - 2, mid, Tokens.TEXT_FAINT);
+		}
+	}
+
+	/** A quiet line of help text in the list. */
+	private static final class Hint extends Node {
+		private final String text;
+
+		Hint(String text) {
+			this.text = text;
+		}
+
+		@Override
+		public float prefHeight() {
+			return Math.max(1, Text.wrap(TextRole.SMALL, text, Math.max(40, w - 4)).size()) * TextRole.SMALL.lineHeight() + 6;
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			Text.drawWrapped(c.g, TextRole.SMALL, Text.wrap(TextRole.SMALL, text, Math.max(40, w - 4)), x + 2, y + 2, Tokens.TEXT_FAINT);
+		}
+	}
+
+	/** One person card: avatar with presence, name, a status line, and action buttons on the right. */
+	private final class Row extends Node {
+		final String key;
+		private final String name;
+		private final String uuid;
+		private final Supplier<Presence.Kind> kind;
+		private final Supplier<String> titleText;
+		private final Supplier<String> sub;
+		private final Supplier<Integer> subColor;
+		private final List<Node> actions = new ArrayList<>();
+		Runnable onClick;
+		Supplier<Boolean> selected = () -> false;
+		Supplier<Boolean> favourite = () -> false;
+		boolean highlight;
+		boolean dim;
+		String chip;
+		long glint;
+		private Tween fold;
+		private boolean accepted;
+		private long dismissedAt;
+
+		Row(String key, String name, String uuid, Supplier<Presence.Kind> kind, Supplier<String> titleText, Supplier<String> sub, Supplier<Integer> subColor) {
+			this.key = key;
+			this.name = name;
+			this.uuid = uuid;
+			this.kind = kind;
+			this.titleText = titleText;
+			this.sub = sub;
+			this.subColor = subColor;
+		}
+
+		Row action(Node n) {
+			actions.add(add(n));
+			return this;
+		}
+
+		void dismiss(boolean accepted) {
+			this.accepted = accepted;
+			dismissedAt = System.currentTimeMillis();
+			fold = new Tween(1).from(1, 0, FOLD_MS - 220, Ease.OUT_CUBIC).delay(220);
+			for (Node a : actions) a.visible = false;
+		}
+
+		boolean folded() {
+			return fold != null && (fold.done() || !Tokens.motion()) && System.currentTimeMillis() - dismissedAt >= FOLD_MS;
+		}
+
+		@Override
+		public float prefHeight() {
+			return fold == null ? ROW_H : ROW_H * fold.value();
+		}
+
+		@Override
+		public boolean interactive() {
+			return onClick != null;
+		}
+
+		@Override
+		public boolean focusable() {
+			return onClick != null;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			return onClick != null && button == 0;
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (inside) activate();
+		}
+
+		@Override
+		public void activate() {
+			if (onClick != null) onClick.run();
+		}
+
+		@Override
+		protected void layout() {
+			float bx = x + w - 6;
+			for (Node a : actions) {
+				float aw = a instanceof Button b ? b.prefWidth() : Tokens.H_CONTROL;
+				a.bounds(bx - aw, y + (ROW_H - Tokens.H_CONTROL) / 2f, aw, Tokens.H_CONTROL);
+				bx -= aw + 3;
+			}
+		}
+
+		@Override
+		public void render(Ctx c) {
+			if (fold != null) fold.update(c.dt);
+			super.render(c);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			layout();
+			float r = Tokens.R_PANEL;
+			if (fold != null) {
+				// Answered: flash (green for accept), then fold the row shut.
+				float age = System.currentTimeMillis() - dismissedAt;
+				float flash = Math.max(0, 1 - age / 320f);
+				float f = fold.value();
+				c.g.enableScissor((int) x - 1, (int) y, (int) Math.ceil(x + w + 1), (int) Math.ceil(y + Math.max(0, h)));
+				Paint.pushAlpha(f);
+				int accent = accepted ? Tokens.SUCCESS : Tokens.TEXT_FAINT;
+				float slide = accepted ? 0 : (1 - f) * 20;
+				Paint.rect(c.g, x + slide, y, w, ROW_H, r, Theme.mix(Tokens.SURFACE, accent, 0.18f + 0.30f * flash));
+				avatar(c.g, x + slide + 7, y + 7, ROW_H - 14, name, uuid, null, 0, Tokens.SURFACE, false);
+				float tx = x + slide + ROW_H + 1;
+				Text.drawEllipsized(c.g, TextRole.STRONG, name, tx, y + ROW_H / 2f - 4.5f, w - (tx - x) - 8, Tokens.TEXT);
+				Text.drawEllipsized(c.g, TextRole.SMALL, accepted ? "You're now friends" : "Request declined", tx, y + ROW_H / 2f + 5, w - (tx - x) - 8, accent);
+				Paint.popAlpha();
+				c.g.disableScissor();
+				return;
+			}
+			boolean sel = selected.get();
+			float hv = onClick != null ? hoverAmount() : 0;
+			int bg = Theme.mix(Tokens.SURFACE, Tokens.CARD_HOVER, hv);
+			if (highlight) {
+				float p = Tokens.motion() ? 0.5f + 0.5f * (float) Math.sin(c.time * 2.0) : 0.5f;
+				bg = Theme.mix(bg, Tokens.accent2(), 0.07f + 0.04f * p);
+			}
+			if (sel) bg = Theme.mix(bg, Tokens.accent(), 0.16f);
+			Paint.rect(c.g, x, y, w, h, r, bg);
+			if (sel) Paint.outline(c.g, x, y, w, h, r, 1, Theme.withAlpha(Tokens.accent(), 0xB0));
+			else if (highlight) Paint.outline(c.g, x, y, w, h, r, 1, Theme.withAlpha(Tokens.accent2(), 0x60));
+			else Paint.outline(c.g, x, y, w, h, r, 1, hv > 0.02f ? Tokens.CARD_OUTLINE_HOVER : Tokens.CARD_OUTLINE);
+			float g0 = glint == 0 || !Tokens.motion() ? 0 : Math.max(0, 1 - (System.currentTimeMillis() - glint) / 1300f);
+			if (g0 > 0) Paint.rect(c.g, x, y, w, h, r, Theme.withAlpha(Tokens.SUCCESS, Math.round(0x40 * g0)));
+
+			Presence.Kind k = kind.get();
+			int surface = Theme.mix(bg, 0xFF000000, 0);
+			avatar(c.g, x + 7, y + 7, ROW_H - 14, name, uuid, k, uuid == null ? 0 : cameOnline.getOrDefault(uuid, 0L), surface | 0xFF000000, dim || k == Presence.Kind.OFFLINE);
+			float tx = x + ROW_H + 1;
+			float right = actions.isEmpty() ? x + w - 8 : actions.get(actions.size() - 1).x - 6;
+			float maxW = right - tx;
+			String t = titleText.get();
+			boolean fav = favourite.get();
+			float nameW = Math.min(Text.width(TextRole.STRONG, t), maxW - (fav ? 10 : 0) - (chip != null ? 36 : 0));
+			int nameColor = dim || k == Presence.Kind.OFFLINE ? Tokens.TEXT_MUTED : Tokens.TEXT;
+			Text.drawEllipsized(c.g, TextRole.STRONG, t, tx, y + ROW_H / 2f - 4.5f, nameW + 0.5f, nameColor);
+			float after = tx + nameW + 4;
+			if (fav) {
+				Icons.drawCentered(c.g, Icons.STAR, Icons.Weight.FILL, after + 3, y + ROW_H / 2f - 4.5f, 7, 0xFFFACC15);
+				after += 10;
+			}
+			if (chip != null) {
+				float cw = Text.width(TextRole.CAPTION, chip) + 8;
+				Paint.pill(c.g, after, y + ROW_H / 2f - 9.5f, cw, 10, Theme.withAlpha(Tokens.WARNING, 0x30));
+				Text.drawCentered(c.g, TextRole.CAPTION, chip, after + cw / 2f, y + ROW_H / 2f - 4.5f, Tokens.WARNING);
+			}
+			Text.drawEllipsized(c.g, TextRole.SMALL, sub.get(), tx, y + ROW_H / 2f + 5, maxW, subColor.get());
+			if (showFocusRing()) Paint.outline(c.g, x - 1.5f, y - 1.5f, w + 3, h + 3, r + 1.5f, 1, Tokens.accent());
+		}
+	}
+
+	/** The selected friend's name, presence and where they are, at the top of the chat pane (or "Party chat"). */
+	private final class PaneHeader extends Node {
+		float actionsLeft;
+
+		float nameRight() {
+			SocialClient.Friend f = current();
+			if (partyTab || f == null) return x;
+			float tx = x + 26;
+			return tx + Math.min(Text.width(TextRole.SUBTITLE, f.name()), Math.max(20, actionsLeft - tx - 24));
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			if (partyTab) {
+				Icons.drawCentered(c.g, Icons.MESSAGES, Icons.Weight.FILL, x + 10, y + h / 2f, 12, Tokens.TEXT_MUTED);
+				Text.drawMid(c.g, TextRole.SUBTITLE, "Party chat", x + 26, y + h / 2f - 4, Tokens.TEXT);
+				SocialClient.Party p = SocialClient.party;
+				Text.drawMid(c.g, TextRole.SMALL, p == null ? "Not in a party" : p.members().size() + " in the party", x + 26, y + h / 2f + 6, Tokens.TEXT_LABEL);
+				return;
+			}
+			SocialClient.Friend f = current();
+			if (f == null) return;
+			avatar(c.g, x, y + (h - 20) / 2f, 20, f.name(), f.uuid(), kindOf(f), cameOnline.getOrDefault(f.uuid(), 0L), Tokens.SURFACE, !f.online());
+			float tx = x + 26;
+			float nameW = nameRight() - tx;
+			Text.drawEllipsized(c.g, TextRole.SUBTITLE, f.name(), tx, y + h / 2f - 4, nameW + 0.5f, Tokens.TEXT);
+			int wc = f.online() && f.server() != null ? Theme.mix(Tokens.accent2(), Tokens.TEXT_BODY, 0.25f) : f.online() ? Tokens.SUCCESS : Tokens.TEXT_LABEL;
+			Text.drawEllipsized(c.g, TextRole.SMALL, whereLong(f), tx, y + h / 2f + 6, Math.max(20, actionsLeft - tx - 4), wc);
+		}
+	}
+
+	/** The empty chat pane before you pick someone. */
+	private final class NoSelection extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			float cx = x + w / 2f;
+			float cy = y + h / 2f;
+			Paint.circle(c.g, cx, cy - 16, 13, Tokens.RAISED);
+			Icons.drawCentered(c.g, Icons.MESSAGES, Icons.Weight.FILL, cx, cy - 16, 13, Tokens.TEXT_MUTED);
+			String head = SocialClient.friends.isEmpty() ? "Add your first friend" : "Pick a friend";
+			Text.drawCentered(c.g, TextRole.SUBTITLE, head, cx, cy + 6, Tokens.TEXT_BODY);
+			String body = SocialClient.friends.isEmpty() ? "Type their Minecraft name on the left." : "Message them, invite them or join their server.";
+			Text.drawCentered(c.g, TextRole.SMALL, Text.ellipsize(TextRole.SMALL, body, w - 16), cx, cy + 18, Tokens.TEXT_LABEL);
+		}
+	}
+
+	/** The body when Stellar Social isn't reachable: an icon, what's wrong and what to do. */
+	private static final class Offline extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			SocialClient.Status s = SocialClient.status();
+			float cx = x + w / 2f;
+			float cy = y + h / 2f - 12;
+			boolean connecting = s == SocialClient.Status.CONNECTING;
+			float pulse = connecting && Tokens.motion() ? 0.5f + 0.5f * (float) Math.sin(c.time * 3) : 0;
+			Paint.circle(c.g, cx, cy - 18, 18 + pulse * 2, Theme.mix(Tokens.RAISED, Tokens.accent(), 0.10f + 0.1f * pulse));
+			Icons.drawCentered(c.g, connecting ? "wifi-high" : "cloud-slash", Icons.Weight.FILL, cx, cy - 18, 16, Tokens.TEXT_MUTED);
+			Text.drawCentered(c.g, TextRole.TITLE, s.label, cx, cy + 10, Tokens.TEXT);
+			String detail = switch (s) {
+				case NOT_CONFIGURED -> "Friends, parties and messages turn on when Stellar servers launch.";
+				case OFF -> "Turn on Stellar Social in the Multiplayer section of the Stellar menu.";
+				case AUTH_FAILED -> "Sign in with a Microsoft account in the Stellar Launcher to use Social.";
+				case CONNECTING -> "Your friends list appears as soon as you're connected.";
+				default -> "Your friends, requests and messages come back as soon as it reconnects.";
+			};
+			var lines = Text.wrap(TextRole.SMALL, detail, Math.min(w - 20, 260));
+			float ty = cy + 20;
+			for (var line : lines) {
+				Text.drawMid(c.g, TextRole.SMALL, line, cx - Text.width(line) / 2f, ty + TextRole.SMALL.lineHeight() / 2f, Tokens.TEXT_LABEL);
+				ty += TextRole.SMALL.lineHeight();
+			}
+		}
 	}
 }
