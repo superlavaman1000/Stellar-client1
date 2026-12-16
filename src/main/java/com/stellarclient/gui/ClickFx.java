@@ -42,7 +42,7 @@ public final class ClickFx {
 	}
 
 	public static boolean enabled() {
-		return Modules.SETTINGS.clickEffects.get() && Modules.SETTINGS.animations.get();
+		return Modules.SETTINGS.clickEffects.get() && com.stellarclient.ui.Tokens.motion();
 	}
 
 	/** Bursts at the mouse pointer on the current screen. */
