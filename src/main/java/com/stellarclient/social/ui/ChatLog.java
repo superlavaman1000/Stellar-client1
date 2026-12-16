@@ -39,6 +39,8 @@ public final class ChatLog extends Node {
 	private float back;
 	private float backTarget;
 	private float maxBack;
+	/** When the log was last drawn: a hidden node isn't drawn, so lines that came in meanwhile aren't new. */
+	private long lastDrawn;
 
 	public ChatLog(Supplier<Collection<SocialClient.ChatLine>> log, Supplier<String> empty) {
 		this.log = log;
@@ -56,12 +58,16 @@ public final class ChatLog extends Node {
 	protected void draw(Ctx c) {
 		Collection<SocialClient.ChatLine> lines = log.get();
 		long now = System.currentTimeMillis();
+		boolean resumed = now - lastDrawn > 250;
+		lastDrawn = now;
 		if (lines != shownLog) {
 			// A different conversation: everything in it counts as already read.
 			shownLog = lines;
 			seen.clear();
 			for (SocialClient.ChatLine l : lines) seen.put(l, 0L);
 			back = backTarget = 0;
+		} else if (resumed) {
+			for (SocialClient.ChatLine l : lines) seen.putIfAbsent(l, 0L);
 		}
 		if (lines.isEmpty()) {
 			Icons.drawCentered(c.g, Icons.MESSAGES, Icons.Weight.FILL, x + w / 2f, y + h / 2f - 10, 16, Tokens.TEXT_FAINT);
@@ -133,7 +139,7 @@ public final class ChatLog extends Node {
 		backTarget = Math.min(backTarget, maxBack);
 		// Older messages fade under the top edge instead of being cut off hard.
 		if (total > h || back > 0.5f) Paint.gradientV(c.g, x, y, w, 16, 0, Tokens.SURFACE, Tokens.SURFACE & 0x00FFFFFF);
-		if (newFromOthers) Sfx.notifySound();
+		if (newFromOthers && !com.stellarclient.module.Modules.SOCIAL.doNotDisturb()) Sfx.notifySound();
 		if (seen.size() > 3000) {
 			seen.clear();
 			for (SocialClient.ChatLine l : lines) seen.put(l, 0L);
