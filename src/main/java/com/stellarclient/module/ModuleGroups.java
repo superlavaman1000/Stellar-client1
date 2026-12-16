@@ -50,7 +50,7 @@ public final class ModuleGroups {
 		"keybinds", "death_waypoints", "overlays", "streamer", "focus", "background_fps", "performance_tweaks");
 
 	/** Recently added modules: their cards wear a NEW! badge and the menu's "New" filter lists them. */
-	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators");
+	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators", "tier_tagger");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -101,7 +101,8 @@ public final class ModuleGroups {
 		Map.entry("pvp_optimizer", "1.8 hit delay"),
 		Map.entry("item_view", "held item size item position"),
 		Map.entry("overlays", "fire overlay pumpkin"),
-		Map.entry("camera", "fov bobbing shake"));
+		Map.entry("camera", "fov bobbing shake"),
+		Map.entry("tier_tagger", "mctiers tiers tier list tiertagger ranks ht1 lt3 nametag tab"));
 
 	public static String aliases(Module m) {
 		return ALIASES.getOrDefault(m.id(), "");

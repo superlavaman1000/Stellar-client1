@@ -2286,6 +2286,142 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(2);
 		}
+		if (want.test("tiertagger")) {
+			// Tier Tagger: fake MCTiers results in the cache (no network), the tag text and colour, the tab list with
+			// made-up players, your own nametag, and Streamer Mode still hiding the name. Screenshots: stellar-95-tiertagger-*.
+			System.setProperty("stellar.tiers.offline", "true");
+			String parsed = ctx.computeOnClient(mc -> {
+				// Shape of a real https://mctiers.net/api/v2/profile/<uuid> answer (trimmed).
+				com.stellarclient.tiers.Tiers.Result r = com.stellarclient.tiers.Tiers.parse("{\"uuid\":\"06ec3577-3299-45fa-bbdf-613b1f86c8ab\",\"name\":\"X\",\"region\":\"NA\",\"points\":330,\"overall\":1,"
+					+ "\"rankings\":{\"axe\":{\"tier\":2,\"pos\":1,\"peak_tier\":2,\"peak_pos\":1,\"attained\":1792525381,\"retired\":true},"
+					+ "\"sword\":{\"tier\":3,\"pos\":0,\"peak_tier\":2,\"peak_pos\":0,\"attained\":1792525381,\"retired\":false},"
+					+ "\"nethop\":{\"tier\":1,\"pos\":0,\"peak_tier\":null,\"peak_pos\":null,\"attained\":1792525381,\"retired\":true}},\"badges\":[],\"tests\":[]}", 1L);
+				return r.rankings().get("axe").label() + " " + r.rankings().get("sword").label() + " " + r.rankings().get("nethop").label() + " " + r.rankings().size();
+			});
+			if (!parsed.equals("RLT2 HT3 RHT1 3")) throw new AssertionError("Tier Tagger parser: " + parsed);
+			java.util.UUID[] fake = new java.util.UUID[6];
+			String[] fakeNames = {"Orion_PvP", "CrystalKing", "LunaMace", "AxeEnjoyer", "PotGod", "NoTierNate"};
+			String tagCheck = ctx.computeOnClient(mc -> {
+				com.stellarclient.tiers.TierTaggerModule tt = Modules.TIER_TAGGER;
+				tt.resetToDefaults();
+				tt.setEnabled(true);
+				java.util.function.BiFunction<Integer, Boolean, com.stellarclient.tiers.Tiers.Ranking> rank = (t, h) -> new com.stellarclient.tiers.Tiers.Ranking(t, h, false);
+				com.stellarclient.tiers.Tiers.put(mc.player.getUUID(), new com.stellarclient.tiers.Tiers.Result(System.currentTimeMillis(), java.util.Map.of(
+					"sword", rank.apply(3, true), "mace", rank.apply(2, false), "vanilla", new com.stellarclient.tiers.Tiers.Ranking(1, true, true))));
+				StringBuilder out = new StringBuilder();
+				java.util.function.Consumer<String> check = label -> {
+					Component tag = tt.tag(com.stellarclient.tiers.Tiers.get(mc.player.getUUID()));
+					out.append(label).append('=').append(tag == null ? "null" : tag.getString() + "#" + Integer.toHexString(tag.getStyle().getColor().getValue())).append(' ');
+				};
+				check.accept("highest");
+				tt.retired.set(false);
+				check.accept("active");
+				tt.gamemode.set("Sword");
+				check.accept("sword");
+				tt.gamemode.set("Axe");
+				check.accept("axe");
+				tt.unranked.set("-");
+				check.accept("axe-");
+				tt.resetToDefaults();
+				tt.setEnabled(true);
+				tt.gamemode.set("Sword");
+				// Made-up players in the tab list, each with a different tier; the last one isn't ranked.
+				int[][] tiers = {{1, 1}, {2, 0}, {3, 1}, {4, 0}, {5, 1}};
+				String[] modes = {"vanilla", "mace", "uhc", "axe", "pot"};
+				try {
+					java.lang.reflect.Field mapField = net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredField("playerInfoMap");
+					java.lang.reflect.Field listedField = net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredField("listedPlayers");
+					mapField.setAccessible(true);
+					listedField.setAccessible(true);
+					@SuppressWarnings("unchecked") java.util.Map<java.util.UUID, net.minecraft.client.multiplayer.PlayerInfo> map = (java.util.Map<java.util.UUID, net.minecraft.client.multiplayer.PlayerInfo>) mapField.get(mc.getConnection());
+					@SuppressWarnings("unchecked") java.util.Set<net.minecraft.client.multiplayer.PlayerInfo> listed = (java.util.Set<net.minecraft.client.multiplayer.PlayerInfo>) listedField.get(mc.getConnection());
+					for (int i = 0; i < fake.length; i++) {
+						fake[i] = java.util.UUID.randomUUID();
+						net.minecraft.client.multiplayer.PlayerInfo info = new net.minecraft.client.multiplayer.PlayerInfo(new com.mojang.authlib.GameProfile(fake[i], fakeNames[i]), false);
+						map.put(fake[i], info);
+						listed.add(info);
+						java.util.Map<String, com.stellarclient.tiers.Tiers.Ranking> r = i < tiers.length
+							? java.util.Map.of("sword", rank.apply(tiers[i][0], tiers[i][1] == 1), modes[i], rank.apply(Math.max(1, tiers[i][0] - 1), true))
+							: java.util.Map.of();
+						com.stellarclient.tiers.Tiers.put(fake[i], new com.stellarclient.tiers.Tiers.Result(System.currentTimeMillis(), r));
+					}
+				} catch (ReflectiveOperationException e) {
+					throw new RuntimeException(e);
+				}
+				net.minecraft.client.multiplayer.PlayerInfo me = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+				out.append("tab=").append(mc.gui.hud.getTabList().getNameForDisplay(me).getString());
+				return out.toString();
+			});
+			String myName = ctx.computeOnClient(mc -> mc.getUser().getName());
+			String wantTags = "highest=RHT1#a2d6ff active=LT2#a0a7b2 sword=HT3#f89f5a axe=null axe-=-#aaaaaa tab=";
+			if (!tagCheck.startsWith(wantTags) || !tagCheck.endsWith("HT3 | " + myName)) throw new AssertionError("Tier Tagger tags: " + tagCheck);
+			ctx.getInput().holdKey(InputConstants.KEY_TAB);
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-95-tiertagger-tab");
+			ctx.getInput().releaseKey(InputConstants.KEY_TAB);
+			ctx.runOnClient(mc -> {
+				Modules.TIER_TAGGER.gamemode.set("Highest");
+				Modules.TIER_TAGGER.showMode.set(true);
+				Modules.TIER_TAGGER.position.set("After name");
+				Modules.TIER_TAGGER.unranked.set("-");
+			});
+			ctx.getInput().holdKey(InputConstants.KEY_TAB);
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-95-tiertagger-tab-highest-after");
+			ctx.getInput().releaseKey(InputConstants.KEY_TAB);
+			ctx.runOnClient(mc -> {
+				Modules.TIER_TAGGER.resetToDefaults();
+				Modules.TIER_TAGGER.setEnabled(true);
+				Modules.TIER_TAGGER.gamemode.set("Sword");
+				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+			});
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-95-tiertagger-nametag");
+			// Streamer Mode: names are still replaced in the tab list and on nametags; the tag shows no name.
+			String streamerCheck = ctx.computeOnClient(mc -> {
+				Modules.STREAMER.setEnabled(true);
+				Modules.STREAMER.names.set("Everyone");
+				net.minecraft.client.multiplayer.PlayerInfo me = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+				net.minecraft.client.multiplayer.PlayerInfo other = mc.getConnection().getPlayerInfo(fake[0]);
+				return mc.gui.hud.getTabList().getNameForDisplay(me).getString() + "/" + mc.gui.hud.getTabList().getNameForDisplay(other).getString();
+			});
+			if (!streamerCheck.endsWith("HT3 | You/HT1 | Player") || streamerCheck.contains(myName) || streamerCheck.contains(fakeNames[0])) {
+				throw new AssertionError("Tier Tagger with Streamer Mode: " + streamerCheck);
+			}
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-95-tiertagger-nametag-streamer");
+			ctx.getInput().holdKey(InputConstants.KEY_TAB);
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-95-tiertagger-tab-streamer");
+			ctx.getInput().releaseKey(InputConstants.KEY_TAB);
+			ctx.runOnClient(mc -> {
+				Modules.STREAMER.resetToDefaults();
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
+			});
+			ctx.setScreen(() -> new StellarMenuScreen(Modules.TIER_TAGGER));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-95-tiertagger-settings");
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> {
+				try {
+					java.lang.reflect.Field mapField = net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredField("playerInfoMap");
+					java.lang.reflect.Field listedField = net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredField("listedPlayers");
+					mapField.setAccessible(true);
+					listedField.setAccessible(true);
+					java.util.Map<?, ?> map = (java.util.Map<?, ?>) mapField.get(mc.getConnection());
+					java.util.Set<?> listed = (java.util.Set<?>) listedField.get(mc.getConnection());
+					for (java.util.UUID id : fake) {
+						listed.remove(map.remove(id));
+						com.stellarclient.tiers.Tiers.forget(id);
+					}
+				} catch (ReflectiveOperationException e) {
+					throw new RuntimeException(e);
+				}
+				com.stellarclient.tiers.Tiers.forget(mc.player.getUUID());
+				Modules.TIER_TAGGER.resetToDefaults();
+			});
+			System.clearProperty("stellar.tiers.offline");
+		}
 		ctx.getInput().setCursorPos(2, 2);
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);

@@ -26,6 +26,7 @@ public final class Modules {
 	public static final com.stellarclient.visual.FreeLookModule FREELOOK = new com.stellarclient.visual.FreeLookModule();
 	public static final com.stellarclient.visual.HungerOverlayModule HUNGER_OVERLAY = new com.stellarclient.visual.HungerOverlayModule();
 	public static final com.stellarclient.pvp.NametagPopsModule NAMETAG_POPS = new com.stellarclient.pvp.NametagPopsModule();
+	public static final com.stellarclient.tiers.TierTaggerModule TIER_TAGGER = new com.stellarclient.tiers.TierTaggerModule();
 	public static final FullbrightModule FULLBRIGHT = new FullbrightModule();
 	public static final com.stellarclient.visual.NoFogModule NO_FOG = new com.stellarclient.visual.NoFogModule();
 	public static final com.stellarclient.visual.ClearWaterModule CLEAR_WATER = new com.stellarclient.visual.ClearWaterModule();
@@ -85,6 +86,7 @@ public final class Modules {
 		ALL.add(FREELOOK);
 		ALL.add(HUNGER_OVERLAY);
 		ALL.add(NAMETAG_POPS);
+		ALL.add(TIER_TAGGER);
 		ALL.add(CAMERA);
 		ALL.add(FULLBRIGHT);
 		ALL.add(NO_FOG);
