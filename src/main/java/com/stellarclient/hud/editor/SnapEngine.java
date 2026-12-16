@@ -9,8 +9,8 @@ import java.util.List;
  * candidate within reach, and reports the guide lines to draw.
  */
 public final class SnapEngine {
-	/** How close (in GUI pixels) an edge has to be before it snaps. */
-	public static final int REACH = 4;
+	/** Magnet radius: how close (in GUI pixels) an edge has to be before it snaps (Feather uses 6). */
+	public static final int REACH = 6;
 	/** The default distance HUD elements keep from the screen edge. */
 	public static final int MARGIN = 4;
 	/** Gap left between two elements stacked next to each other. */

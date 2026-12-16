@@ -28,7 +28,7 @@ public final class StellarConfig {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("stellar.json");
 
 	/** HUD editor: snap elements to a grid while dragging. */
-	public static boolean editorGrid = true;
+	public static boolean editorGrid = false;
 	/** Each GUI size keeps its own HUD layout (see HudLayouts). */
 	public static boolean perResolutionLayouts;
 	/** The menu lists rarely used modules too. */

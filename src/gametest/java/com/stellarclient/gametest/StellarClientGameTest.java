@@ -61,9 +61,12 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(60);
 			ctx.takeScreenshot("stellar-1-hud");
 			uiKit(ctx, "world");
+			hudEditorFeather(ctx);
 
-			// Right Shift opens the menu through the real keybind.
+			// Right Shift opens the HUD editor through the real keybind; its STELLAR SETTINGS button opens the menu.
 			ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
+			ctx.waitForScreen(HudEditorScreen.class);
+			ctx.runOnClient(mc -> ((HudEditorScreen) mc.gui.screen()).openSettings());
 			ctx.waitForScreen(StellarMenuScreen.class);
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("stellar-2-menu");
@@ -1339,6 +1342,162 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			animate(ctx, 200);
 		}
 		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
+	}
+
+	/**
+	 * The Feather-style HUD editor and toasts: Right Shift opens the editor (blurred world, labelled boxes,
+	 * STELLAR SETTINGS), hover and selection states, a mid-drag snap to the screen centre with its guide, scroll
+	 * scaling, the shortcut legend, the quick-options card, toasts that pause on hover, two window sizes, and the
+	 * STELLAR SETTINGS button opening the mod menu. Screenshots: stellar-93-hud-*.
+	 */
+	private static void hudEditorFeather(ClientGameTestContext ctx) {
+		String p = "stellar-93-hud-";
+		HudModule fps = StellarHud.MODULES.get(0);
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
+		ctx.getInput().setCursorPos(2, 2);
+		ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
+		ctx.waitForScreen(HudEditorScreen.class);
+		animate(ctx, 600);
+		ctx.takeScreenshot(p + "editor");
+
+		// Hover the FPS element: brighter box, its name tag grows a gear and a hide button.
+		int scale = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
+		int[] at = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, mc.getWindow().getGuiScaledWidth()),
+			fps.screenTop(mc, mc.getWindow().getGuiScaledHeight()), fps.screenWidth(mc), fps.screenHeight(mc)});
+		ctx.getInput().setCursorPos((at[0] + 4) * scale, (at[1] + 4) * scale);
+		animate(ctx, 300);
+		ctx.takeScreenshot(p + "hover");
+
+		// Click selects it: accent outline and resize handles.
+		ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTick();
+		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		animate(ctx, 300);
+		ctx.takeScreenshot(p + "selected");
+
+		// Drag it toward the screen centre: within the 6 px magnet it snaps there and the guide shows.
+		int[] screen = ctx.computeOnClient(mc -> new int[] {mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()});
+		int targetLeft = screen[0] / 2 - at[2] / 2 + 3;
+		int targetTop = screen[1] / 6;
+		ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTick();
+		int steps = 8;
+		for (int i = 1; i <= steps; i++) {
+			double cx = at[0] + 4 + (targetLeft - at[0]) * i / (double) steps;
+			double cy = at[1] + 4 + (targetTop - at[1]) * i / (double) steps;
+			ctx.getInput().setCursorPos(cx * scale, cy * scale);
+			ctx.waitTick();
+		}
+		animate(ctx, 250);
+		ctx.takeScreenshot(p + "snap");
+		int snapped = ctx.computeOnClient(mc -> fps.screenLeft(mc, mc.getWindow().getGuiScaledWidth()) + fps.screenWidth(mc) / 2);
+		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(2);
+		if (Math.abs(snapped - screen[0] / 2) > 1) {
+			throw new AssertionError("FPS should snap to the screen centre (" + screen[0] / 2 + "), its centre is at " + snapped);
+		}
+
+		// Scroll over it: +5% per notch, with the size chip.
+		double scaleBefore = ctx.computeOnClient(mc -> fps.scale.get());
+		int[] now = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, mc.getWindow().getGuiScaledWidth()),
+			fps.screenTop(mc, mc.getWindow().getGuiScaledHeight())});
+		ctx.getInput().setCursorPos((now[0] + 4) * scale, (now[1] + 4) * scale);
+		ctx.waitTick();
+		ctx.getInput().scroll(1);
+		ctx.getInput().scroll(1);
+		animate(ctx, 200);
+		double scaleAfter = ctx.computeOnClient(mc -> fps.scale.get());
+		if (Math.abs(scaleAfter - scaleBefore - 0.10) > 1e-6) throw new AssertionError("Two scroll notches should add 0.10, got " + scaleBefore + " -> " + scaleAfter);
+		ctx.takeScreenshot(p + "scaled");
+
+		// Undo both steps (the scroll burst, then the drag): back where it started.
+		for (int i = 0; i < 2; i++) {
+			ctx.getInput().holdControl();
+			ctx.getInput().pressKey(InputConstants.KEY_Z);
+			ctx.getInput().releaseControl();
+			ctx.waitTicks(2);
+		}
+		int[] back = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, mc.getWindow().getGuiScaledWidth()),
+			fps.screenTop(mc, mc.getWindow().getGuiScaledHeight()), (int) Math.round(fps.scale.get() * 100)});
+		if (back[0] != at[0] || back[1] != at[1] || back[2] != Math.round(scaleBefore * 100)) {
+			throw new AssertionError("Undo did not put FPS back: " + back[0] + "," + back[1] + " x" + back[2]);
+		}
+
+		// The "?" button opens the shortcut legend; Esc closes it and leaves the editor open.
+		ctx.getInput().setCursorPos(19 * scale, (screen[1] - 19) * scale);
+		ctx.waitTick();
+		ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTick();
+		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		animate(ctx, 400);
+		boolean legend = ctx.computeOnClient(mc -> mc.gui.screen() instanceof HudEditorScreen e && e.legendOpen());
+		if (!legend) throw new AssertionError("The ? button did not open the shortcut legend");
+		ctx.takeScreenshot(p + "legend");
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		animate(ctx, 300);
+		boolean stillOpen = ctx.computeOnClient(mc -> mc.gui.screen() instanceof HudEditorScreen e && !e.legendOpen());
+		if (!stillOpen) throw new AssertionError("Esc should close the legend first, not the editor");
+
+		// Right-click: the quick-options card.
+		ctx.getInput().setCursorPos((at[0] + 4) * scale, (at[1] + 4) * scale);
+		ctx.waitTick();
+		ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		ctx.waitTick();
+		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		animate(ctx, 400);
+		ctx.takeScreenshot(p + "popover");
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		animate(ctx, 300);
+
+		// Toasts: drawn above the editor (never blurred), and the time bar stops while the mouse rests on one.
+		ctx.runOnClient(mc -> {
+			com.stellarclient.social.Notifications.toast("PvP Engine", "Practice preset applied.", 0xFFA78BFA);
+			com.stellarclient.social.Notifications.toast("Stellar Sync", "Your settings were restored from the cloud.", 0xFF4ADE80);
+		});
+		animate(ctx, 500);
+		ctx.takeScreenshot(p + "toast");
+		ctx.getInput().setCursorPos((screen[0] - 40) * scale, (screen[1] - 52 - 16) * scale);
+		animate(ctx, 5600);
+		boolean held = ctx.computeOnClient(mc -> com.stellarclient.social.Notifications.showing("Stellar Sync"));
+		if (!held) throw new AssertionError("A hovered toast should not time out");
+		ctx.getInput().setCursorPos(2, 2);
+
+		// Window sizes: a small window and 1080p (OpenGL only; vanilla loses the Vulkan device on resize).
+		if (!"vulkan".equals(System.getProperty("stellar.graphicsBackend"))) {
+			ctx.getInput().resizeWindow(640, 400);
+			animate(ctx, 400);
+			ctx.takeScreenshot(p + "small");
+			ctx.getInput().resizeWindow(1920, 1080);
+			animate(ctx, 400);
+			ctx.takeScreenshot(p + "1080p");
+			ctx.getInput().resizeWindow(854, 480);
+			animate(ctx, 300);
+		}
+		ctx.setScreen(() -> null);
+		animate(ctx, 200);
+		ctx.runOnClient(mc -> com.stellarclient.social.Notifications.toast("Toggle Sprint", "On", 0xFF4ADE80));
+		animate(ctx, 500);
+		ctx.takeScreenshot(p + "toast-world");
+
+		// STELLAR SETTINGS, clicked with the mouse, opens the mod menu.
+		ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
+		ctx.waitForScreen(HudEditorScreen.class);
+		animate(ctx, 300);
+		double[] button = ctx.computeOnClient(mc -> {
+			float[] c = ((HudEditorScreen) mc.gui.screen()).settingsButtonCentre();
+			int s = mc.getWindow().getGuiScale();
+			return new double[] {c[0] * s, c[1] * s};
+		});
+		ctx.getInput().setCursorPos(button[0], button[1]);
+		animate(ctx, 200);
+		ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTick();
+		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitForScreen(StellarMenuScreen.class);
+		ctx.setScreen(() -> null);
+		ctx.getInput().setCursorPos(2, 2);
 		ctx.waitTicks(2);
 	}
 
