@@ -38,10 +38,11 @@ import net.minecraft.world.entity.player.Player;
 public class MinimapModule extends HudModule {
 	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "minimap");
 	private static final int UNEXPLORED = 0xFF0C0C14;
-	private static final double[] ZOOMS = {0.25, 0.5, 1, 2, 4};
+	private static final double[] ZOOMS = {0.125, 0.25, 0.5, 1, 2, 3, 4, 6, 8};
 
 	public final NumberSetting size = add(new NumberSetting("size", "Size", 100, 60, 200, 5, ""));
-	public final NumberSetting zoom = add(new NumberSetting("zoom", "Zoom (1x = one pixel per block)", 1, 0.25, 4, 0.25, "x"));
+	// Saved as map_zoom (was zoom) so everyone starts from the new, closer default.
+	public final NumberSetting zoom = add(new NumberSetting("map_zoom", "Zoom (1x = one pixel per block)", 2, 0.125, 8, 0.125, "x"));
 	public final BooleanSetting rotate = add(new BooleanSetting("rotate", "Turn with you (off: north up)", true));
 	public final ModeSetting shape = add(new ModeSetting("shape", "Shape", "Square", "Square", "Circle"));
 	public final ModeSetting caves = add(new ModeSetting("caves", "Cave mode", "Auto", "Auto", "Always", "Off"));
@@ -100,7 +101,7 @@ public class MinimapModule extends HudModule {
 		if (enabled && mc.player != null && showingCaves(mc)) CaveMap.tick(mc);
 	}
 
-	/** Zooms in (positive) or out (negative) by whole steps: 0.25x, 0.5x, 1x, 2x, 4x. */
+	/** Zooms in (positive) or out (negative) by whole steps: 0.125x up to 8x. */
 	public void stepZoom(int steps) {
 		double z = zoom.get();
 		int i = 0;
@@ -189,7 +190,7 @@ public class MinimapModule extends HudModule {
 		double px = mc.player.getX(), pz = mc.player.getZ();
 		double half = n / 2.0, r2 = half * half;
 		boolean cave = showingCaves(mc);
-		boolean lines = grid.get() && zoom.get() >= 0.5;
+		boolean lines = grid.get() && zoom.get() >= 0.25;
 		Long slimeSeed = slimeChunks.get() && !cave && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? SlimeChunks.seed(mc) : null;
 		NativeImage img = texture.getPixels();
 		double th = tn / 2.0;
