@@ -97,6 +97,7 @@ public final class CombatTracker {
 		float health = mc.player.getHealth();
 		if (hurt > lastPlayerHurt && hurt > 0) {
 			markCombat(now);
+			com.stellarclient.module.Modules.CROSSHAIR_INDICATORS.onHurt(mc);
 			com.stellarclient.insights.StellarInsights.onHurt(combo);
 			combo = 0;
 		}
@@ -112,6 +113,7 @@ public final class CombatTracker {
 			if (lastTarget.isDeadOrDying() && now - lastTargetHitAt <= KILL_CREDIT_MS) {
 				killStreak++;
 				com.stellarclient.module.Modules.KILL_EFFECTS.onKill(mc, lastTarget);
+				com.stellarclient.module.Modules.CROSSHAIR_INDICATORS.onKill();
 				com.stellarclient.stats.StellarStats.onKill(killStreak);
 				com.stellarclient.insights.StellarInsights.onKill();
 				lastTarget = null;
@@ -144,6 +146,7 @@ public final class CombatTracker {
 		com.stellarclient.insights.StellarInsights.onHit(combo, p.crit, p.healthBefore - p.target.getHealth());
 		com.stellarclient.stats.StellarStats.onHit(combo);
 		com.stellarclient.module.Modules.HIT_EFFECTS.onHit(net.minecraft.client.Minecraft.getInstance(), p.target, p.crit, combo);
+		com.stellarclient.module.Modules.CROSSHAIR_INDICATORS.onHit(p.crit);
 		lastHitAt = now;
 		lastReach = p.reach;
 		lastReachAt = now;

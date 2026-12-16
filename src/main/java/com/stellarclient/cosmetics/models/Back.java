@@ -99,7 +99,7 @@ public final class Back {
 	static Model wings(Plumage p, double span, float rest, float amount, float speed) {
 		Model m = new Model();
 		for (int side = -1; side <= 1; side += 2) {
-			m.part(featherWing(side, p, span), Anchor.BODY).at(side * 1.2f, -3.5f, -2.8f)
+			m.part(featherWing(side, p, span), Anchor.BODY).at(side * 1.2f, -3.5f, -2.8f).overCape(side * 1.8f)
 				.motion(Model.flap(rest, amount, speed, side));
 		}
 		return m.icon(150, 12);
@@ -175,7 +175,7 @@ public final class Back {
 	static Model batWings(int in, int out, int bone, boolean spikes, float rest) {
 		Model m = new Model();
 		for (int side = -1; side <= 1; side += 2) {
-			m.part(batWing(side, in, out, bone, spikes, 32), Anchor.BODY).at(side * 1.2f, -3.5f, -2.8f)
+			m.part(batWing(side, in, out, bone, spikes, 32), Anchor.BODY).at(side * 1.2f, -3.5f, -2.8f).overCape(side * 1.8f)
 				.motion(Model.flap(rest, 8, 0.1f, side));
 		}
 		return m.icon(150, 12);
@@ -215,7 +215,7 @@ public final class Back {
 				}
 			}
 			int s = side;
-			m.part(v, Anchor.BODY).at(s * 1.0f, -5f, -2.8f).motion((mm, t, move) -> {
+			m.part(v, Anchor.BODY).at(s * 1.0f, -5f, -2.8f).overCape(s * 1.6f).motion((mm, t, move) -> {
 				float beat = (float) Math.sin(t * 0.32) * 22;
 				mm.rotateY((float) Math.toRadians(s * (32 + beat)));
 			});

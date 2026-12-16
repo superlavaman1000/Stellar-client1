@@ -8,7 +8,6 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -22,7 +21,6 @@ import net.minecraft.resources.Identifier;
 public final class CosmeticIcons {
 	public static final int SIZE = 96;
 	private static final Map<Cosmetic, Identifier> ICONS = new EnumMap<>(Cosmetic.class);
-	private static final Map<String, NativeImage> SPRITES = new HashMap<>();
 
 	private CosmeticIcons() {
 	}
@@ -61,20 +59,6 @@ public final class CosmeticIcons {
 		for (int y = 0; y < size; y++) {
 			for (int x = 0; x < size; x++) img.setPixel(x, y, px[y * size + x]);
 		}
-		return img;
-	}
-
-	/** A vanilla particle sprite (ARGB pixels), loaded once; null if it can't be read. */
-	static NativeImage sprite(String name) {
-		if (SPRITES.containsKey(name)) return SPRITES.get(name);
-		NativeImage img = null;
-		try (InputStream in = Minecraft.getInstance().getResourceManager()
-			.getResource(Identifier.withDefaultNamespace("textures/particle/" + name + ".png")).orElseThrow().open()) {
-			img = NativeImage.read(in);
-		} catch (Exception e) {
-			StellarClient.LOGGER.debug("No particle sprite {}: {}", name, e.toString());
-		}
-		SPRITES.put(name, img);
 		return img;
 	}
 

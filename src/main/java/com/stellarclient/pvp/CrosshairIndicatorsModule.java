@@ -1,0 +1,247 @@
+package com.stellarclient.pvp;
+
+import com.stellarclient.StellarClient;
+import com.stellarclient.hud.Theme;
+import com.stellarclient.module.Category;
+import com.stellarclient.module.Module;
+import com.stellarclient.setting.BooleanSetting;
+import com.stellarclient.setting.ColorSetting;
+import com.stellarclient.setting.ModeSetting;
+import com.stellarclient.setting.NumberSetting;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Indicators around the crosshair: a hit marker when your hit lands (gold for crits, red for the kill), a
+ * ring that fills as your attack recharges, the health and distance of what you're aiming at, and red arcs
+ * pointing to where hits on you came from.
+ */
+public class CrosshairIndicatorsModule extends Module {
+	public final BooleanSetting hitMarker = add(new BooleanSetting("hit_marker", "Hit marker", true));
+	public final BooleanSetting killMarker = add(new BooleanSetting("kill_marker", "Kill marker", true));
+	public final ModeSetting charge = add(new ModeSetting("charge", "Attack charge", "Ring", "Ring", "Off"));
+	public final BooleanSetting targetInfo = add(new BooleanSetting("target_info", "Target health and distance", true));
+	public final BooleanSetting damageDirection = add(new BooleanSetting("damage_direction", "Show where hits come from", true));
+	public final ColorSetting hitColor = add(new ColorSetting("hit_color", "Hit marker color", 0xFFFFFFFF));
+	public final NumberSetting scale = add(new NumberSetting("scale", "Size", 100, 50, 200, 10, "%"));
+
+	private static final int CRIT = 0xFFFFC83D, KILL = 0xFFFF3B4E, HURT = 0xFFFF4A4A, IN_REACH = 0xFF5BE37A;
+
+	private long hitAt = -1, killAt = -1;
+	private boolean hitCrit;
+	private long fullAt = -1;
+	/** Hits taken: world direction (radians, atan2 of z and x) and when. */
+	private final List<double[]> hurts = new ArrayList<>();
+
+	public CrosshairIndicatorsModule() {
+		super("crosshair_indicators", "Crosshair Indicators",
+			"Hit and kill markers, an attack charge ring, your target's health and distance, and arrows to where hits come from.",
+			Category.PVP, false);
+	}
+
+	public void register() {
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "crosshair_indicators"),
+			this::render);
+	}
+
+	/** Your hit landed (from the combat tracker). */
+	public void onHit(boolean crit) {
+		hitAt = System.currentTimeMillis();
+		hitCrit = crit;
+	}
+
+	/** Your target died to your hits. */
+	public void onKill() {
+		killAt = System.currentTimeMillis();
+	}
+
+	/** You were hurt: remembers where the hit came from, if it came from somewhere. */
+	public void onHurt(Minecraft mc) {
+		if (mc.player == null) return;
+		DamageSource source = mc.player.getLastDamageSource();
+		Vec3 from = source == null ? null : source.getSourcePosition();
+		if (from == null) return;
+		double dx = from.x - mc.player.getX(), dz = from.z - mc.player.getZ();
+		if (dx * dx + dz * dz < 0.01) return;
+		hurts.add(new double[] {Math.atan2(dz, dx), System.currentTimeMillis()});
+		if (hurts.size() > 6) hurts.remove(0);
+	}
+
+	/** Test hook: a hit from the given world direction. */
+	public void hurtFromForTest(double worldAngle) {
+		hurts.add(new double[] {worldAngle, System.currentTimeMillis()});
+	}
+
+	private void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!enabled || mc.player == null || mc.gameMode == null || mc.gameMode.getPlayerMode() == GameType.SPECTATOR) return;
+		if (!mc.options.getCameraType().isFirstPerson()) return;
+		long now = System.currentTimeMillis();
+		float gs = (float) mc.getWindow().getGuiScale();
+		// u: real pixels per GUI pixel, times the size setting
+		float u = gs * scale.get().floatValue() / 100f;
+		int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
+
+		g.pose().pushMatrix();
+		g.pose().translate(cx, cy);
+		g.pose().scale(1 / gs, 1 / gs);
+
+		if (charge.is("Ring")) chargeRing(g, mc, u, now, delta.getGameTimeDeltaPartialTick(false));
+		if (damageDirection.get()) hurtArcs(g, mc, u, now);
+		if (hitMarker.get() && hitAt > 0) {
+			float age = (now - hitAt) / 1000f, life = hitCrit ? 0.42f : 0.32f;
+			if (age < life) {
+				float pop = age < 0.07f ? 1.25f - age / 0.07f * 0.25f : 1f;
+				float alpha = age > life - 0.14f ? (life - age) / 0.14f : 1f;
+				int c = hitCrit ? CRIT : hitColor.get();
+				cross(g, 3.2f * u * pop, (hitCrit ? 6.8f : 6.0f) * u * pop, Math.max(1, Math.round(u * (hitCrit ? 0.9f : 0.7f))), withAlpha(c, alpha));
+			}
+		}
+		if (killMarker.get() && killAt > 0) {
+			float age = (now - killAt) / 1000f;
+			if (age < 0.8f) {
+				float pop = age < 0.1f ? 1.4f - age / 0.1f * 0.4f : 1f;
+				float alpha = age > 0.5f ? (0.8f - age) / 0.3f : 1f;
+				cross(g, 3.6f * u * pop, 8.5f * u * pop, Math.max(2, Math.round(u * 1.1f)), withAlpha(KILL, alpha));
+				// a ring flashing outward
+				float r = (7 + age * 18) * u;
+				ring(g, r, Math.max(1, Math.round(u * 0.6f)), 0, Math.PI * 2, withAlpha(KILL, alpha * 0.6f));
+			}
+		}
+		g.pose().popMatrix();
+
+		if (targetInfo.get()) target(g, mc, cx, cy, u / gs);
+	}
+
+	/** The attack charge as a ring that fills clockwise from the top, fading out once full. */
+	private void chargeRing(GuiGraphicsExtractor g, Minecraft mc, float u, long now, float partial) {
+		float strength = mc.player.getAttackStrengthScale(partial);
+		float alpha;
+		if (strength < 1) {
+			fullAt = -1;
+			alpha = 1;
+		} else {
+			if (fullAt < 0) fullAt = now;
+			float since = (now - fullAt) / 1000f;
+			if (since > 0.3f) return;
+			alpha = 1 - since / 0.3f;
+		}
+		float r = 9.5f * u;
+		int t = Math.max(1, Math.round(u * 0.75f));
+		ring(g, r, t, 0, Math.PI * 2, withAlpha(0xFF000000, 0.35f * alpha));
+		int c = strength >= 1 ? IN_REACH : 0xFFFFFFFF;
+		ring(g, r, t, 0, Math.PI * 2 * strength, withAlpha(c, 0.9f * alpha));
+	}
+
+	/** Red arcs around the crosshair pointing towards recent hits on you. */
+	private void hurtArcs(GuiGraphicsExtractor g, Minecraft mc, float u, long now) {
+		double yaw = Math.toRadians(mc.player.getViewYRot(1f));
+		double fx = -Math.sin(yaw), fz = Math.cos(yaw), rx = -Math.cos(yaw), rz = -Math.sin(yaw);
+		for (Iterator<double[]> it = hurts.iterator(); it.hasNext(); ) {
+			double[] h = it.next();
+			float age = (now - (long) h[1]) / 1000f;
+			if (age > 1.6f) {
+				it.remove();
+				continue;
+			}
+			double dx = Math.cos(h[0]), dz = Math.sin(h[0]);
+			// clockwise from the top of the screen: 0 in front, a quarter turn to your right
+			double angle = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz);
+			float alpha = age < 0.08f ? age / 0.08f : age > 1.0f ? (1.6f - age) / 0.6f : 1;
+			// outside the ring and the health bar
+			float r = 25 * u;
+			double half = Math.toRadians(22);
+			ring(g, r, Math.max(2, Math.round(u * 1.4f)), angle - half, angle + half, withAlpha(HURT, 0.85f * alpha));
+		}
+	}
+
+	/** Health bar and distance under the crosshair for the living thing you're aiming at. */
+	private void target(GuiGraphicsExtractor g, Minecraft mc, int cx, int cy, float k) {
+		if (!(mc.crosshairPickEntity instanceof LivingEntity living) || !living.isAlive()) return;
+		float max = Math.max(1, living.getMaxHealth());
+		float health = Math.max(0, living.getHealth()), absorb = living.getAbsorptionAmount();
+		int w = Math.round(22 * k), h = Math.max(2, Math.round(2 * k));
+		int x = cx - w / 2, y = cy + Math.round(13 * k);
+		g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xA0000000);
+		float f = Math.min(1, health / max);
+		int col = f > 0.6f ? 0xFF5BE37A : f > 0.3f ? 0xFFFFC83D : 0xFFFF4A4A;
+		g.fill(x, y, x + Math.round(w * f), y + h, col);
+		if (absorb > 0) {
+			int aw = Math.round(w * Math.min(1, absorb / max));
+			g.fill(x, y, x + aw, y + Math.max(1, h / 2), 0xFFFFD45A);
+		}
+		double reach = Math.sqrt(living.getBoundingBox().distanceToSqr(mc.player.getEyePosition()));
+		boolean inReach = reach <= mc.player.entityInteractionRange();
+		String text = String.format(java.util.Locale.ROOT, "%.1f", reach);
+		var font = mc.font;
+		g.pose().pushMatrix();
+		float ts = Math.max(0.5f, k * 0.75f);
+		g.pose().translate(cx, y + h + 2);
+		g.pose().scale(ts, ts);
+		g.text(font, text, -font.width(text) / 2, 0, inReach ? IN_REACH : Theme.TEXT_DIM, true);
+		g.pose().popMatrix();
+	}
+
+	/** An X with a gap in the middle: arms from {@code inner} to {@code outer} pixels, t thick. */
+	private static void cross(GuiGraphicsExtractor g, float inner, float outer, int t, int c) {
+		for (int sx = -1; sx <= 1; sx += 2)
+			for (int sy = -1; sy <= 1; sy += 2) {
+				for (float d = inner; d <= outer; d += 0.5f) {
+					int px = Math.round(sx * d * 0.7071f), py = Math.round(sy * d * 0.7071f);
+					g.fill(px - t / 2, py - t / 2, px - t / 2 + t, py - t / 2 + t, c);
+				}
+			}
+	}
+
+	/** Part of a ring of radius r and thickness t, from angle a0 to a1 (radians, clockwise from the top). */
+	private static void ring(GuiGraphicsExtractor g, float r, int t, double a0, double a1, int c) {
+		if ((c >>> 24) == 0) return;
+		double outer = r + t / 2.0, inner = r - t / 2.0;
+		int lim = (int) Math.ceil(outer);
+		double span = a1 - a0;
+		for (int y = -lim; y <= lim; y++) {
+			int runStart = Integer.MIN_VALUE;
+			for (int x = -lim; x <= lim + 1; x++) {
+				boolean in = false;
+				if (x <= lim) {
+					double d = Math.sqrt((x + 0.5) * (x + 0.5) + (y + 0.5) * (y + 0.5));
+					if (d <= outer && d >= inner) {
+						if (span >= Math.PI * 2 - 1e-6) {
+							in = true;
+						} else {
+							double a = Math.atan2(x + 0.5, -(y + 0.5)) - a0;
+							a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+							in = a <= span;
+						}
+					}
+				}
+				if (in && runStart == Integer.MIN_VALUE) runStart = x;
+				if (!in && runStart != Integer.MIN_VALUE) {
+					g.fill(runStart, y, x, y + 1, c);
+					runStart = Integer.MIN_VALUE;
+				}
+			}
+		}
+	}
+
+	private static int withAlpha(int c, float a) {
+		int alpha = Math.max(0, Math.min(255, Math.round(((c >>> 24) & 255) * a)));
+		return alpha << 24 | (c & 0xFFFFFF);
+	}
+
+	@Override
+	public void tick(Minecraft mc) {
+		if (mc.player == null) hurts.clear();
+	}
+}

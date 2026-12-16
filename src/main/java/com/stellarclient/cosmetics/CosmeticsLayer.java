@@ -38,6 +38,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 		boolean preview = state.id == PreviewAvatar.ID;
+		boolean cape = cape(poseStack, collector, lightCoords, state, preview);
 		// Menu previews show what's being tried on even while cosmetics are hidden (wearing() handles that).
 		if (state.isInvisible || !preview && !Modules.COSMETICS.enabled) return;
 		Minecraft mc = Minecraft.getInstance();
@@ -78,12 +79,39 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				}
 				poseStack.scale(1 / 16f, -1 / 16f, -1 / 16f);
 				if (part.anchor == Model.Anchor.BODY && chestplate) poseStack.translate(0, 0, -0.9f);
+				// back items sit on top of a cape, not inside it
+				if (part.anchor == Model.Anchor.BODY && cape && c.slot == Cosmetic.Slot.BACK) poseStack.translate(part.capeSpread, 0, -0.75f);
 				if (part.anchor == Model.Anchor.HEAD && helmet) poseStack.scale(1.12f, 1.12f, 1.12f);
 				poseStack.mulPose(part.transform(t, move, scratch));
 				submit(collector, poseStack, part.mesh, lightCoords);
 				poseStack.popPose();
 			}
 		}
+	}
+
+	/**
+	 * Draws the cape as cloth (see {@link ClothCape}); true if a cape was drawn. With wings or another back
+	 * item on, the cape swings out less, so it stays underneath them.
+	 */
+	private boolean cape(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, boolean preview) {
+		if (!ClothCape.handles(state)) return false;
+		boolean elytra = state.chestEquipment.is(Items.ELYTRA);
+		if (elytra) return false;
+		boolean armor = !state.chestEquipment.isEmpty();
+		Cosmetic back = null;
+		if (preview) {
+			back = PreviewAvatar.wearing(Cosmetic.Slot.BACK);
+		} else if (Modules.COSMETICS.enabled) {
+			Minecraft mc = Minecraft.getInstance();
+			Entity entity = mc.level == null ? null : mc.level.getEntity(state.id);
+			if (entity != null && (entity == mc.player || Modules.COSMETICS.showOthers.get() && !Modules.FOCUS.hidesOthersCosmetics())) {
+				back = RemoteCosmetics.equipped(entity, Cosmetic.Slot.BACK);
+			}
+		}
+		// wings hang close behind the cape: it stays near the back instead of swinging through them
+		float room = back != null && CosmeticModels.get(back) != null ? 12.0F : 100.0F;
+		ClothCape.submit(poseStack, collector, light, state, getParentModel(), state.skin.cape().texturePath(), armor, room);
+		return true;
 	}
 
 	private static void submit(SubmitNodeCollector collector, PoseStack poseStack, Mesh mesh, int light) {

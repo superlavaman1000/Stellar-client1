@@ -30,6 +30,8 @@ public final class Model {
 		public final Anchor anchor;
 		final Matrix4f base = new Matrix4f();
 		Motion motion;
+		/** How far (pixels, +x the wearer's left) the part moves aside when a cape is worn too: wings move to the shoulder blades. */
+		public float capeSpread;
 
 		Part(Mesh mesh, Anchor anchor) {
 			this.mesh = mesh;
@@ -50,6 +52,12 @@ public final class Model {
 
 		public Part scale(float k) {
 			base.scale(k);
+			return this;
+		}
+
+		/** Moves aside by dx pixels over a cape (see {@link #capeSpread}). */
+		public Part overCape(float dx) {
+			capeSpread = dx;
 			return this;
 		}
 

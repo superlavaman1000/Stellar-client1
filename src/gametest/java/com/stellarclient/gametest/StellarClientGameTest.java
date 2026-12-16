@@ -71,6 +71,30 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("indicators".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Quick run for the crosshair indicators: hit and kill markers, charge ring, target info, hit directions.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.waitTicks(40);
+				crosshairIndicators(ctx, world);
+			}
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		if ("cosmetics".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Quick run for cosmetics work: outfits on your player from several sides, standing, running and stopping.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.waitTicks(40);
+				cosmeticsLab(ctx, world);
+			}
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("screens".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for the Feather-style screens (wardrobe, social, profiles and the rest); STELLAR_SCREENS=a,b picks sections.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
@@ -3220,6 +3244,121 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(1);
 	}
 
+
+	/** Crosshair indicators against a zombie: target info, charge ring after a swing, markers and hit arcs. */
+	private static void crosshairIndicators(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		world.getServer().runCommand("time set noon");
+		world.getServer().runCommand("fill -6 99 -12 6 99 6 minecraft:grass_block");
+		world.getServer().runCommand("fill -6 100 -12 6 106 6 minecraft:air");
+		world.getServer().runCommand("tp @a 0 100 0 180 0");
+		world.getServer().runCommand("summon minecraft:zombie 0 100 -2.6 {NoAI:1b,Rotation:[0f,0f],Health:14f}");
+		ctx.runOnClient(mc -> {
+			Modules.CROSSHAIR_INDICATORS.setEnabled(true);
+			mc.player.setXRot(18);
+		});
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("ind-1-target");
+		ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(2);
+		ctx.takeScreenshot("ind-2-hit-and-charge");
+		ctx.runOnClient(mc -> Modules.CROSSHAIR_INDICATORS.onHit(true));
+		ctx.takeScreenshot("ind-3-crit");
+		ctx.runOnClient(mc -> {
+			Modules.CROSSHAIR_INDICATORS.onKill();
+			// hits from your left and from behind
+			double yaw = Math.toRadians(mc.player.getYRot());
+			// your left is (cos yaw, sin yaw); behind you is (sin yaw, -cos yaw)
+			Modules.CROSSHAIR_INDICATORS.hurtFromForTest(Math.atan2(Math.sin(yaw), Math.cos(yaw)));
+			Modules.CROSSHAIR_INDICATORS.hurtFromForTest(Math.atan2(-Math.cos(yaw), Math.sin(yaw)));
+		});
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("ind-4-kill-and-hurt");
+		ctx.runOnClient(mc -> Modules.CROSSHAIR_INDICATORS.setEnabled(false));
+	}
+
+	/**
+	 * Cosmetics close-ups for STELLAR_GAMETEST_ONLY=cosmetics: each outfit (STELLAR_OUTFITS=a,b picks some) from
+	 * behind, the side, the front and three-quarters, then running past the camera and just after stopping.
+	 */
+	private static void cosmeticsLab(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		world.getServer().runCommand("time set noon");
+		world.getServer().runCommand("weather clear");
+		world.getServer().runCommand("fill -12 99 -40 12 99 12 minecraft:smooth_stone");
+		world.getServer().runCommand("fill -12 100 -40 12 110 12 minecraft:air");
+		world.getServer().runCommand("tp @a 0 100 0 180 0");
+		ctx.runOnClient(mc -> {
+			com.stellarclient.cosmetics.CosmeticModels.await();
+			mc.options.fov().set(55);
+			if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+			Modules.FREELOOK.setEnabled(true);
+		});
+		ctx.waitTicks(40);
+		java.util.LinkedHashMap<String, Cosmetic[]> outfits = new java.util.LinkedHashMap<>();
+		outfits.put("cape", new Cosmetic[] {Cosmetic.SYNTHWAVE});
+		outfits.put("cape-wings", new Cosmetic[] {Cosmetic.SILENT_NIGHT, Cosmetic.ANGEL_WINGS});
+		outfits.put("demon", new Cosmetic[] {Cosmetic.RED_TIDE, Cosmetic.DEMON_WINGS, Cosmetic.VIKING_HELM});
+		outfits.put("frost", new Cosmetic[] {Cosmetic.WINTER_AURORA, Cosmetic.FROST_WINGS, Cosmetic.FROST_CROWN, Cosmetic.HOLIDAY_PENGUIN});
+		outfits.put("dragon", new Cosmetic[] {Cosmetic.NEBULA, Cosmetic.DRAGON_WINGS, Cosmetic.WIZARD_HAT, Cosmetic.MINI_DRAGON});
+		outfits.put("phoenix", new Cosmetic[] {Cosmetic.VOLCANO, Cosmetic.PHOENIX_WINGS, Cosmetic.ROYAL_CROWN, Cosmetic.FOX_KIT});
+		outfits.put("butterfly", new Cosmetic[] {Cosmetic.SAKURA, Cosmetic.BUTTERFLY_WINGS, Cosmetic.CAT_EARS, Cosmetic.BUMBLEBEE});
+		outfits.put("hats1", new Cosmetic[] {Cosmetic.SANTA_HAT, Cosmetic.SNOWMAN});
+		outfits.put("hats2", new Cosmetic[] {Cosmetic.REINDEER_ANTLERS, Cosmetic.GINGERBREAD});
+		outfits.put("hats3", new Cosmetic[] {Cosmetic.SERAPH_HALO, Cosmetic.GHOSTY});
+		outfits.put("hats4", new Cosmetic[] {Cosmetic.TOP_HAT, Cosmetic.OWL});
+		outfits.put("hats5", new Cosmetic[] {Cosmetic.STELLAR_HEADSET, Cosmetic.STAR_SPRITE, Cosmetic.JETPACK});
+		outfits.put("misc", new Cosmetic[] {Cosmetic.GIFT_PACK, Cosmetic.SLIME});
+		outfits.put("misc2", new Cosmetic[] {Cosmetic.CANDY_CANES, Cosmetic.KATANA});
+		for (Cosmetic c : Cosmetic.values()) if (c.slot == Cosmetic.Slot.AURA) outfits.put("aura-" + c.name().toLowerCase(), new Cosmetic[] {c});
+		String only = System.getenv("STELLAR_OUTFITS");
+		java.util.Set<String> pick = only == null ? null : java.util.Set.of(only.split(","));
+		boolean motion = !"0".equals(System.getenv("STELLAR_MOTION"));
+		for (var e : outfits.entrySet()) {
+			if (pick != null && !pick.contains(e.getKey())) continue;
+			String name = e.getKey();
+			ctx.runOnClient(mc -> {
+				Wardrobe.clear();
+				for (Cosmetic c : e.getValue()) Wardrobe.toggle(c);
+			});
+			world.getServer().runCommand("tp @a 0 100 0 180 0");
+			ctx.waitTicks(2);
+			ctx.runOnClient(mc -> {
+				mc.player.setYRot(180);
+				mc.player.setYHeadRot(180);
+				mc.player.setYBodyRot(180);
+				mc.player.yBodyRotO = 180;
+			});
+			String[] views = {"back", "side", "front", "three-quarter", "top"};
+			float[][] angles = {{180, 22}, {270, 16}, {0, 16}, {225, 24}, {180, 60}};
+			for (int i = 0; i < views.length; i++) {
+				if (name.startsWith("aura") && i != 0 && i != 3) continue;
+				float[] a = angles[i];
+				ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(true, a[0], a[1]));
+				ctx.waitTicks(8);
+				ctx.takeScreenshot("cos-" + name + "-" + views[i]);
+			}
+			if (!motion || !(name.startsWith("cape") || name.equals("demon") || name.equals("frost") || name.equals("aura-stardust_trail"))) continue;
+			// Running away from the camera's side, then stopping.
+			ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(true, 250, 10));
+			ctx.getInput().holdKey(InputConstants.KEY_LCONTROL);
+			ctx.getInput().holdKey(InputConstants.KEY_W);
+			ctx.waitTicks(14);
+			ctx.takeScreenshot("cos-" + name + "-run");
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("cos-" + name + "-run2");
+			ctx.getInput().releaseKey(InputConstants.KEY_W);
+			ctx.getInput().releaseKey(InputConstants.KEY_LCONTROL);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("cos-" + name + "-stop");
+			ctx.waitTicks(25);
+			ctx.takeScreenshot("cos-" + name + "-settle");
+		}
+		ctx.runOnClient(mc -> {
+			Modules.FREELOOK.viewForTest(false, 0, 0);
+			Wardrobe.clear();
+			if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+		});
+		ctx.waitTicks(2);
+	}
 
 	/** STELLAR_BOTS_PORT lets parallel test runs on one machine use different ports. */
 	private static final int BOTS_PORT = System.getenv("STELLAR_BOTS_PORT") != null ? Integer.parseInt(System.getenv("STELLAR_BOTS_PORT")) : 8790;

@@ -33,7 +33,15 @@ public final class Voxels {
 		return ((long) (x + 4096) << 42) | ((long) (y + 4096) << 21) | (z + 4096);
 	}
 
-	/** Sets a voxel; a colour of 0 removes it instead (so a paint can leave gaps). */
+	/**
+	 * Shapes paint through this: a colour of 0 leaves the voxel as it was, so a paint can leave gaps without
+	 * cutting holes in what was built before it (the Santa hat's cone used to bite into its fur band).
+	 */
+	private void fill(int x, int y, int z, int argb) {
+		if (argb != 0) set(x, y, z, argb);
+	}
+
+	/** Sets a voxel; a colour of 0 removes it instead (to carve on purpose). */
 	public void set(int x, int y, int z, int argb) {
 		if (argb == 0) {
 			cells.remove(key(x, y, z));
@@ -121,7 +129,7 @@ public final class Voxels {
 	public Voxels box(int x0, int y0, int z0, int x1, int y1, int z1, Paint p) {
 		for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++)
 			for (int y = Math.min(y0, y1); y <= Math.max(y0, y1); y++)
-				for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) set(x, y, z, p.at(x, y, z));
+				for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) fill(x, y, z, p.at(x, y, z));
 		return this;
 	}
 
@@ -135,7 +143,7 @@ public final class Voxels {
 			for (int y = (int) Math.floor(cy - ry); y <= (int) Math.ceil(cy + ry); y++)
 				for (int z = (int) Math.floor(cz - rz); z <= (int) Math.ceil(cz + rz); z++) {
 					double dx = (x - cx) / rx, dy = (y - cy) / ry, dz = (z - cz) / rz;
-					if (dx * dx + dy * dy + dz * dz <= 1.0) set(x, y, z, p.at(x, y, z));
+					if (dx * dx + dy * dy + dz * dz <= 1.0) fill(x, y, z, p.at(x, y, z));
 				}
 		return this;
 	}
@@ -155,7 +163,7 @@ public final class Voxels {
 				for (int z = (int) Math.floor(cz - rz); z <= (int) Math.ceil(cz + rz); z++) {
 					double dx = (x - cx) / rx, dy = (y - cy) / ry, dz = (z - cz) / rz;
 					double ix = (x - cx) / (rx - thick), iy = (y - cy) / (ry - thick), iz = (z - cz) / (rz - thick);
-					if (dx * dx + dy * dy + dz * dz <= 1.0 && ix * ix + iy * iy + iz * iz > 1.0) set(x, y, z, p.at(x, y, z));
+					if (dx * dx + dy * dy + dz * dz <= 1.0 && ix * ix + iy * iy + iz * iz > 1.0) fill(x, y, z, p.at(x, y, z));
 				}
 		return this;
 	}
@@ -170,7 +178,7 @@ public final class Voxels {
 			for (int x = (int) Math.floor(cx - rmax); x <= (int) Math.ceil(cx + rmax); x++)
 				for (int z = (int) Math.floor(cz - rmax); z <= (int) Math.ceil(cz + rmax); z++) {
 					double dx = x - cx, dz = z - cz;
-					if (dx * dx + dz * dz <= r * r) set(x, y, z, p.at(x, y, z));
+					if (dx * dx + dz * dz <= r * r) fill(x, y, z, p.at(x, y, z));
 				}
 		}
 		return this;
@@ -182,7 +190,7 @@ public final class Voxels {
 			for (int x = (int) Math.floor(cx - rOut); x <= (int) Math.ceil(cx + rOut); x++)
 				for (int z = (int) Math.floor(cz - rOut); z <= (int) Math.ceil(cz + rOut); z++) {
 					double d = Math.hypot(x - cx, z - cz);
-					if (d <= rOut && d >= rIn) set(x, y, z, p.at(x, y, z));
+					if (d <= rOut && d >= rIn) fill(x, y, z, p.at(x, y, z));
 				}
 		return this;
 	}
@@ -194,7 +202,7 @@ public final class Voxels {
 				for (int z = (int) Math.floor(cz - big - small); z <= (int) Math.ceil(cz + big + small); z++) {
 					double q = Math.hypot(x - cx, z - cz) - big;
 					double dy = y - cy;
-					if (q * q + dy * dy <= small * small) set(x, y, z, p.at(x, y, z));
+					if (q * q + dy * dy <= small * small) fill(x, y, z, p.at(x, y, z));
 				}
 		return this;
 	}
@@ -214,7 +222,7 @@ public final class Voxels {
 					t = Math.max(0, Math.min(1, t));
 					double px = ax + dx * t - x, py = ay + dy * t - y, pz = az + dz * t - z;
 					double rr = r0 + (r1 - r0) * t;
-					if (px * px + py * py + pz * pz <= rr * rr) set(x, y, z, p.at(x, y, z));
+					if (px * px + py * py + pz * pz <= rr * rr) fill(x, y, z, p.at(x, y, z));
 				}
 		return this;
 	}
@@ -223,7 +231,7 @@ public final class Voxels {
 	public Voxels slab(int x0, int y0, int x1, int y1, int z0, int z1, Mask inside, Paint p) {
 		for (int x = x0; x <= x1; x++)
 			for (int y = y0; y <= y1; y++)
-				if (inside.test(x, y)) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) set(x, y, z, p.at(x, y, z));
+				if (inside.test(x, y)) for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) fill(x, y, z, p.at(x, y, z));
 		return this;
 	}
 
@@ -299,7 +307,7 @@ public final class Voxels {
 						double dx = x - c[0], dy = y - c[1], dz = z - c[2];
 						if (dx * dx + dy * dy + dz * dz > r * r) continue;
 						if (!done.add(key(x, y, z))) continue;
-						set(x, y, z, paint.at(t, x, y, z));
+						fill(x, y, z, paint.at(t, x, y, z));
 					}
 		}
 		return this;
@@ -316,7 +324,7 @@ public final class Voxels {
 			for (int x = (int) Math.floor(cx - rOut); x <= (int) Math.ceil(cx + rOut); x++)
 				for (int z = (int) Math.floor(cz - rOut); z <= (int) Math.ceil(cz + rOut); z++) {
 					double d = squircle(x - cx, z - cz, p);
-					if (d <= rOut && d >= rIn) set(x, y, z, paint.at(x, y, z));
+					if (d <= rOut && d >= rIn) fill(x, y, z, paint.at(x, y, z));
 				}
 		return this;
 	}

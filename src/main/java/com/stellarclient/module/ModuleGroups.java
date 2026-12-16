@@ -38,8 +38,8 @@ public final class ModuleGroups {
 				"held_item", "elytra", "inventory_hud")),
 		new Group("combat_stats", "Combat Stats", "Combo, reach, kill streak, fight timer, totem pops and cooldowns.",
 			List.of("combo", "reach", "kill_streak", "fight_timer", "totem_pops", "nametag_pops", "attack_cooldown", "cooldowns")),
-		new Group("hit_effects", "Hit & Kill Effects", "Hit color, hit particles and sounds, damage numbers and kill effects.",
-			List.of("hit_color", "hit_effects", "damage_indicators", "kill_effects")),
+		new Group("hit_effects", "Hit & Kill Effects", "Hit markers, hit color, hit particles and sounds, damage numbers and kill effects.",
+			List.of("crosshair_indicators", "hit_color", "hit_effects", "damage_indicators", "kill_effects")),
 		new Group("alerts", "Alerts", "Warnings for low health, breaking gear and running-out potions.",
 			List.of("low_health", "durability_warning", "potion_alerts")),
 		new Group("movement", "Toggle Sprint & Sneak", "Sprint and sneak without holding the keys.",
@@ -50,7 +50,7 @@ public final class ModuleGroups {
 		"keybinds", "death_waypoints", "overlays", "streamer", "focus", "background_fps", "performance_tweaks");
 
 	/** Recently added modules: their cards wear a NEW! badge and the menu's "New" filter lists them. */
-	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water");
+	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -77,6 +77,7 @@ public final class ModuleGroups {
 		Map.entry("zoom", "optifine zoom spyglass"),
 		Map.entry("freelook", "perspective 360 snaplook look around"),
 		Map.entry("crosshair", "reticle aim dot"),
+		Map.entry("crosshair_indicators", "hitmarker hit marker kill marker attack indicator cooldown damage direction target hud"),
 		Map.entry("keystrokes", "wasd keys key display"),
 		Map.entry("cps", "clicks per second click counter"),
 		Map.entry("fps", "frames framerate frame rate"),
