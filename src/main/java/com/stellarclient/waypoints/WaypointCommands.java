@@ -11,12 +11,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
-/** /stellar waypoint add [name] | remove <name> | list | clear */
+/** /stellar waypoint add [name] | remove <name> | list | clear, and /stellar seed <seed> | clear for slime chunks. */
 public final class WaypointCommands {
 	private WaypointCommands() {
 	}
 
 	public static void register() {
+		registerSeed();
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(literal("stellar")
 			.then(literal("waypoint")
 				.then(literal("add")
@@ -53,6 +54,33 @@ public final class WaypointCommands {
 				}))
 				.then(literal("clear").executes(c -> {
 					say("Removed " + Waypoints.clear(Minecraft.getInstance()) + " waypoints on this server.");
+					return 1;
+				})))));
+	}
+
+	/** /stellar seed: the world seed for this server, so the maps can show slime chunks. */
+	private static void registerSeed() {
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(literal("stellar")
+			.then(literal("seed")
+				.executes(c -> {
+					Long seed = com.stellarclient.map.SlimeChunks.seed(Minecraft.getInstance());
+					say(seed == null ? "No seed saved for this server. Use /stellar seed <seed>." : "Seed: " + seed);
+					return 1;
+				})
+				.then(literal("clear").executes(c -> {
+					com.stellarclient.map.SlimeChunks.setSeed(Minecraft.getInstance(), null);
+					say("Forgot the seed for this server.");
+					return 1;
+				}))
+				.then(argument("seed", StringArgumentType.greedyString()).executes(c -> {
+					Minecraft mc = Minecraft.getInstance();
+					if (com.stellarclient.map.SlimeChunks.automatic(mc)) {
+						say("In singleplayer Stellar already knows the seed.");
+						return 1;
+					}
+					Long seed = com.stellarclient.map.SlimeChunks.parse(StringArgumentType.getString(c, "seed"));
+					com.stellarclient.map.SlimeChunks.setSeed(mc, seed);
+					say("Saved. Press S on the world map, or turn on Slime chunks in the Minimap, to see slime chunks.");
 					return 1;
 				})))));
 	}
