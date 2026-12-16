@@ -16,7 +16,7 @@ This repo has two parts:
 
 An Electron app in the style of the Modrinth App:
 
-- **Play Stellar Client:** one button sets up Minecraft 26.3 + Fabric + Fabric API + the Stellar mod + Sodium and Lithium, then launches.
+- **Play Stellar Client:** one button sets up Minecraft 26.3 + Fabric + Fabric API + the Stellar mod + performance mods (Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast, whichever have a 26.3 build), then launches.
 - **Library:** any number of instances (profiles), each with its own Minecraft version (any release or snapshot), vanilla or Fabric, and its own mods, worlds and settings.
 - **Browse:** search Modrinth for mods (installed with their required dependencies), modpacks (each becomes a new instance), resource packs and shaders (Iris is added automatically with the first shader pack).
 - **Downloads everything itself:** Minecraft, libraries, assets and the right Java version from Mojang. Players don't need Java installed.
@@ -97,7 +97,7 @@ Beyond the HUD:
 - **Minimap and world map:** a minimap with cave mode (underground and in the Nether it shows the caves at your level), player faces, mobs, waypoints, a chunk grid, zoom keys (= and -) and coordinates, facing, biome and time under it. Waypoint Markers show your waypoints in the world with their distance. The world map (M) has Overworld, Nether and End tabs, a waypoint list, a box to name and colour new waypoints, editing and hiding, follow (F), a grid (G) and the biome under the cursor.
 - **Stellar Boost, Focus, Orbit and Streamer Mode:** a one-click performance optimizer, a distraction-free competitive mode, a radial quick menu (hold Z), and hiding of servers, coordinates and names.
 
-**Performance:** Stellar Client works alongside [Sodium](https://modrinth.com/mod/sodium) and [Lithium](https://modrinth.com/mod/lithium). Install them next to Stellar for the biggest FPS boost.
+**Performance:** Stellar Client works alongside [Sodium](https://modrinth.com/mod/sodium) and [Lithium](https://modrinth.com/mod/lithium). Install them next to Stellar for the biggest FPS boost. On first start, if your video settings are still Minecraft's defaults, Stellar Boost applies the preset that suits your PC (the title screen shows which, with Undo).
 
 ### Settings
 
@@ -119,7 +119,7 @@ Press **Right Shift** in game to open the Stellar menu: toggle and configure eve
 
 ### Cosmetics
 
-Open **Wardrobe** from the Stellar menu to try on cosmetics on a live, spinnable preview of your player. One cosmetic per slot:
+Open **Wardrobe** from the Stellar menu or the title screen's Customize button to try on cosmetics on a live, spinnable preview of your player, in a world or straight from the main menu. One cosmetic per slot:
 
 | Slot | Cosmetics |
 |---|---|

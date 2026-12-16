@@ -10,6 +10,10 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * One-click optimization: measure the current settings, apply the preset this PC should use,
@@ -75,6 +79,30 @@ public final class StellarBoost {
 		undo = OptionsSnapshot.take(mc);
 		preset.apply(mc);
 		applied = preset;
+	}
+
+	private static final Path TUNED_MARKER = FabricLoader.getInstance().getConfigDir().resolve("stellar").resolve("auto-tuned");
+	/** The preset applied by {@link #autoTune} this session, so the title screen can say so (with Undo); null otherwise. */
+	public static PerformancePreset autoTuned;
+
+	/**
+	 * Once per install: if the video settings are still Minecraft's defaults (VSync on, 120 FPS cap), apply the
+	 * preset this PC should use, so everyone starts at high FPS without hunting through menus. Never touches
+	 * settings someone chose, and Undo puts the old ones back.
+	 */
+	public static void autoTune(Minecraft mc) {
+		if (FabricLoader.getInstance().isDevelopmentEnvironment() || Files.exists(TUNED_MARKER)) return;
+		try {
+			Files.createDirectories(TUNED_MARKER.getParent());
+			Files.writeString(TUNED_MARKER, "Stellar Boost tuned the video settings once. Delete this file to let it run again.\n");
+		} catch (IOException e) {
+			return;
+		}
+		if (!mc.options.enableVsync().get() || mc.options.framerateLimit().get() != 120) return;
+		PerformancePreset preset = recommend(null);
+		applyPreset(mc, preset);
+		autoTuned = preset;
+		StellarClient.LOGGER.info("Stellar Boost: first run, applied the {} preset for this PC", preset.displayName);
 	}
 
 	public static void undo(Minecraft mc) {

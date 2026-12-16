@@ -12,7 +12,9 @@ const MOD_ASSET = /^stellar-client-[\w.+-]+\.jar$/;
 const STELLAR_MC_VERSION = '26.3';
 const REQUIRED = ['fabric-api'];
 // Performance mods: added when Modrinth has a build for this Minecraft version, skipped otherwise.
-const PERFORMANCE = ['sodium', 'lithium'];
+// Sodium (rendering), Lithium (game logic), FerriteCore (memory), EntityCulling (skips hidden
+// entities), ImmediatelyFast (faster HUD and text drawing).
+const PERFORMANCE = ['sodium', 'lithium', 'ferrite-core', 'entityculling', 'immediatelyfast'];
 const MOD_FILE = 'stellar-client.jar';
 
 /** The mod built from this repo with "gradlew build" (used when running the launcher from source). */

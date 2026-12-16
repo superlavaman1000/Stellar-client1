@@ -30,15 +30,24 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 		Minecraft mc = Minecraft.getInstance();
-		if (state.isInvisible || mc.level == null || !Modules.COSMETICS.enabled) return;
-		Entity entity = mc.level.getEntity(state.id);
-		if (entity == null) return;
-		if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
+		if (state.isInvisible || !Modules.COSMETICS.enabled) return;
+		Cosmetic head, back, around;
+		if (state.id == PreviewAvatar.ID) {
+			// The wardrobe / title screen preview: no world needed.
+			head = Wardrobe.equipped(Cosmetic.Slot.HEAD);
+			back = Wardrobe.equipped(Cosmetic.Slot.BACK);
+			around = Wardrobe.equipped(Cosmetic.Slot.AROUND);
+		} else {
+			if (mc.level == null) return;
+			Entity entity = mc.level.getEntity(state.id);
+			if (entity == null) return;
+			if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
+			head = RemoteCosmetics.equipped(entity, Cosmetic.Slot.HEAD);
+			back = RemoteCosmetics.equipped(entity, Cosmetic.Slot.BACK);
+			around = RemoteCosmetics.equipped(entity, Cosmetic.Slot.AROUND);
+		}
 		float t = state.ageInTicks;
 
-		Cosmetic head = RemoteCosmetics.equipped(entity, Cosmetic.Slot.HEAD);
-		Cosmetic back = RemoteCosmetics.equipped(entity, Cosmetic.Slot.BACK);
-		Cosmetic around = RemoteCosmetics.equipped(entity, Cosmetic.Slot.AROUND);
 		if (head == null && back == null && around == null) return;
 		CosmeticTextures.ensure();
 

@@ -1,0 +1,72 @@
+package com.stellarclient.cosmetics;
+
+import com.stellarclient.module.Modules;
+import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.core.ClientAsset;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.player.PlayerSkin;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * Draws your own player, with your skin and everything you have equipped, without needing a world.
+ * Used by the wardrobe and the title screen. The cosmetics layer knows this avatar by {@link #ID}.
+ */
+public final class PreviewAvatar {
+	/** Entity id no real entity uses: the cosmetics layer reads the wardrobe directly for it. */
+	public static final int ID = Integer.MIN_VALUE + 4242;
+	private static Supplier<PlayerSkin> skin;
+
+	private PreviewAvatar() {
+	}
+
+	/** Your skin, downloaded once and cached by Minecraft. Falls back to the default skin while it loads. */
+	public static PlayerSkin skin() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null) return mc.player.getSkin();
+		if (skin == null) skin = mc.getSkinManager().createLookup(mc.getGameProfile(), false);
+		return skin.get();
+	}
+
+	/**
+	 * Draws the avatar inside the box. {@code spin} turns it (0 faces you), {@code size} is the scale
+	 * in GUI pixels per block, like the vanilla inventory player.
+	 */
+	public static void draw(GuiGraphicsExtractor g, float spin, float ageTicks, int x0, int y0, int x1, int y1, int size) {
+		AvatarRenderState state = new AvatarRenderState();
+		state.entityType = EntityTypes.PLAYER;
+		state.id = ID;
+		state.ageInTicks = ageTicks;
+		state.boundingBoxWidth = 0.6F;
+		state.boundingBoxHeight = 1.8F;
+		state.eyeHeight = 1.62F;
+		state.bodyRot = 180.0F + spin;
+		state.yRot = 0;
+		state.xRot = 0;
+		state.scale = 1.0F;
+		// A gentle idle sway for the cape.
+		state.capeLean = 6.0F + (float) Math.sin(ageTicks * 0.06F) * 3.0F;
+		state.capeFlap = (float) Math.sin(ageTicks * 0.09F) * 4.0F;
+		state.capeLean2 = 0;
+		PlayerSkin base = skin();
+		state.skin = base;
+		state.showCape = base.cape() != null;
+		if (Modules.COSMETICS.enabled) {
+			Cosmetic cape = Wardrobe.equipped(Cosmetic.Slot.CAPE);
+			Identifier id = cape == null ? null : CosmeticTextures.cape(cape);
+			if (id != null) {
+				state.skin = new PlayerSkin(base.body(), new ClientAsset.ResourceTexture(id, id), base.elytra(), base.model(), base.secure());
+				state.showCape = true;
+			}
+		}
+		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
+		Quaternionf tilt = new Quaternionf().rotateX(-8 * (float) (Math.PI / 180.0));
+		rotation.mul(tilt);
+		Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight / 2.0F + 0.0625F, 0.0F);
+		g.entity(state, size, translation, rotation, tilt, x0, y0, x1, y1);
+	}
+}

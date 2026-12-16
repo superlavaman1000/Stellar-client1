@@ -97,13 +97,14 @@ public class WardrobeScreen extends Screen {
 		g.fillGradient(x, y, x + w, y + previewH, 0xE0161624, Theme.withAlpha(Theme.PRIMARY, 0x30));
 		g.outline(x, y, w, previewH, 0x1FFFFFFF);
 		LivingEntity player = minecraft.player;
+		int size = (int) Math.min(58, previewH * 0.33f);
 		if (player == null) {
-			g.centeredText(font, "Join a world to", x + w / 2, y + previewH / 2 - 8, Theme.TEXT_FAINT);
-			g.centeredText(font, "see your player", x + w / 2, y + previewH / 2 + 4, Theme.TEXT_FAINT);
+			// No world: draw your skin and equipped cosmetics on a stand-in avatar.
+			com.stellarclient.cosmetics.PreviewAvatar.draw(g, spin, System.currentTimeMillis() / 50f, x, y + 4, x + w, y + previewH - 4, size);
 		} else {
-			drawPlayer(g, player, x, y + 4, x + w, y + previewH - 4, (int) Math.min(58, previewH * 0.33f));
-			g.centeredText(font, "Drag to spin", x + w / 2, y + previewH - 12, Theme.TEXT_FAINT);
+			drawPlayer(g, player, x, y + 4, x + w, y + previewH - 4, size);
 		}
+		g.centeredText(font, "Drag to spin", x + w / 2, y + previewH - 12, Theme.TEXT_FAINT);
 		int by = y + previewH + 6;
 		int half = (w - 4) / 2;
 		button(g, mx, my, x, by, half, 16, "Front", false, () -> spin = 0);

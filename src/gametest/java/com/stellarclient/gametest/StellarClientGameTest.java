@@ -1101,8 +1101,19 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> {
 			if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
 		});
+		// Wear a few things so the title screen avatar and the wardrobe preview show cosmetics without a world.
+		ctx.runOnClient(mc -> {
+			Wardrobe.clear();
+			for (Cosmetic c : List.of(Cosmetic.ASTRAL_CAPE, Cosmetic.ECLIPSE_HALO, Cosmetic.ORBIT)) Wardrobe.toggle(c);
+			com.stellarclient.performance.StellarBoost.autoTuned = com.stellarclient.performance.PerformancePreset.COMPETITIVE;
+		});
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("stellar-61-title-screen");
+		ctx.runOnClient(mc -> com.stellarclient.performance.StellarBoost.autoTuned = null);
+		ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.HEAD).spin(160));
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("stellar-68-wardrobe-no-world");
+		ctx.runOnClient(mc -> Wardrobe.clear());
 		// The test runner wants to end on Minecraft's own title screen, so switch the Stellar one off for the finish.
 		ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
 		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);

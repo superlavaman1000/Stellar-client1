@@ -1,11 +1,20 @@
 // Launcher settings, saved as settings.json in the launcher folder.
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const paths = require('./paths');
+
+/** Memory for Minecraft that leaves the rest of the PC room to breathe: 4 GB, less on small machines. */
+function defaultMemoryMb() {
+  const totalGb = os.totalmem() / 1024 ** 3;
+  if (totalGb <= 6) return 2048;
+  if (totalGb <= 8) return 3072;
+  return 4096;
+}
 
 const DEFAULTS = {
   username: 'Player',
-  memoryMb: 4096,
+  memoryMb: defaultMemoryMb(),
   javaPath: '',
   showSnapshots: false,
   socialUrl: '',
