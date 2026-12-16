@@ -43,8 +43,8 @@ public class WorldMapScreen extends Screen {
 
 	private final List<Hit> hits = new ArrayList<>();
 	private double centerX, centerZ;
-	/** Screen pixels per block. */
-	private double scale = 1;
+	/** GUI pixels per block; it opens at one real screen pixel per block (-1 until then). */
+	private double scale = -1;
 	private boolean dragging, dragged;
 	private double dragStartX, dragStartY, dragCenterX, dragCenterZ;
 	/** The dimension shown (you can look at the Nether from the Overworld). */
@@ -66,12 +66,18 @@ public class WorldMapScreen extends Screen {
 
 	@Override
 	protected void init() {
+		if (scale < 0) scale = 1.0 / guiScale();
 		if (minecraft.player != null && dimension == null) {
 			dimension = Waypoints.dimension(minecraft);
 			centerX = minecraft.player.getX();
 			centerZ = minecraft.player.getZ();
 		}
 		if (seedPrompt) openSeedPrompt(); // rebuild the seed box after a resize
+	}
+
+	/** Real screen pixels per GUI pixel. */
+	private double guiScale() {
+		return Math.max(1, minecraft.getWindow().getGuiScale());
 	}
 
 	private boolean here() {
@@ -292,7 +298,8 @@ public class WorldMapScreen extends Screen {
 			g.text(font, zoom, 14, height - 36, Theme.TEXT_DIM, false);
 		}
 
-		String zoomText = scale >= 1 ? trim(scale) + ":1" : "1:" + trim(1 / scale);
+		double px = scale * guiScale(); // screen pixels per block: 1:1 is one pixel for each block
+		String zoomText = px >= 1 ? trim(px) + ":1" : "1:" + trim(1 / px);
 		String help = "Right-click: add waypoint · Space: you · " + zoomText;
 		int hw = font.width(help) + 16;
 		int left = panel ? width - PANEL_W - 12 : width - 6;
@@ -610,7 +617,9 @@ public class WorldMapScreen extends Screen {
 		double ax = follow ? width / 2.0 : mouseX, ay = follow ? height / 2.0 : mouseY;
 		double wx = worldX(ax), wz = worldZ(ay);
 		scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale * (scrollY > 0 ? 1.25 : 0.8)));
-		if (Math.abs(scale - Math.round(scale)) < 0.06 && scale >= 1) scale = Math.round(scale); // land on whole steps
+		// Land on whole steps of real screen pixels per block (1:1, 2:1...).
+		double px = scale * guiScale();
+		if (Math.abs(px - Math.round(px)) < 0.06 && px >= 1) scale = Math.round(px) / guiScale();
 		centerX = wx - (ax - width / 2.0) / scale;
 		centerZ = wz - (ay - height / 2.0) / scale;
 		return true;

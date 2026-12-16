@@ -19,6 +19,10 @@ let ws = null;
 let generation = 0;
 let retryTimer = null;
 let retryDelay = 3000;
+/** The address published in the repo's data/social.json (the server's tunnel address changes when it restarts). */
+const PUBLISHED = 'https://raw.githubusercontent.com/superlavaman1000/Stellar-client1/main/data/social.json';
+let publishedUrl = '';
+let failures = 0;
 let onUpdate = () => {};
 let onNotify = () => {};
 
@@ -37,7 +41,24 @@ const empty = () => ({
 let snap = empty();
 
 function url() {
-  return (process.env.STELLAR_SOCIAL_URL || settings.get().socialUrl || DEFAULT_URL).trim();
+  return (process.env.STELLAR_SOCIAL_URL || settings.get().socialUrl || publishedUrl || DEFAULT_URL).trim();
+}
+
+/** Looks up the published Social address; reconnects when it changed and we're not online. */
+async function lookUpAddress() {
+  try {
+    const res = await fetch(PUBLISHED, { headers: { 'Cache-Control': 'no-cache' } });
+    if (!res.ok) return;
+    const json = await res.json();
+    const next = typeof json.url === 'string' ? json.url.trim() : '';
+    if (next && !/^wss?:\/\/\S+$/.test(next)) return;
+    if (next === publishedUrl) return;
+    publishedUrl = next;
+    if (snap.status !== 'online') {
+      retryDelay = 3000;
+      connect();
+    }
+  } catch {}
 }
 
 function snapshot() {
@@ -77,6 +98,8 @@ function send(type, fields = {}) {
 
 function scheduleRetry() {
   clearTimeout(retryTimer);
+  // Every few failures, check whether the server has a new address.
+  if (++failures % 3 === 0) lookUpAddress();
   retryTimer = setTimeout(connect, retryDelay);
   retryDelay = Math.min(60000, retryDelay * 2);
 }
@@ -157,6 +180,7 @@ async function handle(msg, socket, who) {
     }
     case 'welcome':
       retryDelay = 3000;
+      failures = 0;
       snap.self = msg.self;
       snap.status = 'online';
       socket.send(JSON.stringify({ t: 'presence', status: 'online' }));
@@ -205,6 +229,7 @@ module.exports = {
     onUpdate = update;
     onNotify = notify;
     connect();
+    lookUpAddress();
   },
   /** Reconnects, e.g. after switching accounts or changing the server address. */
   restart() {

@@ -21,7 +21,7 @@ import net.minecraft.world.level.material.MapColor;
  * and shading from the height difference to the block north, like a relief map.
  */
 public final class MapScanner {
-	private static final int PER_TICK = 6;
+	private static final int PER_TICK = 10;
 	private static final Map<Long, Long> scannedAt = new HashMap<>();
 	private static String storeKey;
 

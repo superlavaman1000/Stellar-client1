@@ -35,6 +35,12 @@ import net.minecraft.client.User;
 public final class SocialClient {
 	/** Where Stellar Social runs. Empty until the Stellar servers launch; override with -Dstellar.social.url or STELLAR_SOCIAL_URL. */
 	public static final String DEFAULT_URL = "";
+	/** The address published in data/social.json: the Social server's tunnel address changes when it restarts. */
+	private static volatile String publishedUrl = "";
+	/** Failed connection attempts in a row, to look the address up again now and then. */
+	private static int failures;
+	/** Set once the game first asks to connect; addresses read before then just wait for it. */
+	private static volatile boolean begun;
 
 	public enum Status {
 		NOT_CONFIGURED("Stellar Social isn't live yet"),
@@ -117,12 +123,31 @@ public final class SocialClient {
 	public static String url() {
 		String url = System.getProperty("stellar.social.url");
 		if (url == null || url.isBlank()) url = System.getenv("STELLAR_SOCIAL_URL");
+		if (url == null || url.isBlank()) url = publishedUrl;
 		if (url == null || url.isBlank()) url = DEFAULT_URL;
 		return url.trim();
 	}
 
+	/** Reads the published Social address (built-in, cached, then fresh from GitHub). */
+	public static void loadAddress() {
+		com.stellarclient.data.StellarData.load("social.json", SocialClient::readAddress);
+	}
+
+	private static void readAddress(JsonObject json) {
+		String u = json.has("url") && json.get("url").isJsonPrimitive() ? json.get("url").getAsString().trim() : "";
+		if (!u.isEmpty() && !u.matches("wss?://\\S+")) return;
+		if (u.equals(publishedUrl)) return;
+		publishedUrl = u;
+		// The server moved (or went live): reconnect to the new address unless we're already connected.
+		if (begun && !online()) {
+			stop();
+			start();
+		}
+	}
+
 	/** Connects if Social is on and configured; safe to call repeatedly. */
 	public static synchronized void start() {
+		begun = true;
 		if (!Modules.SOCIAL.enabled) {
 			status = Status.OFF;
 			return;
@@ -193,6 +218,8 @@ public final class SocialClient {
 		reconnectQueued = true;
 		int delay = retryDelay;
 		retryDelay = Math.min(60, retryDelay * 2);
+		// Every few failures, check whether the server has a new address.
+		if (++failures % 3 == 0) com.stellarclient.data.StellarData.fetch("social.json", SocialClient::readAddress);
 		EXEC.schedule(() -> {
 			synchronized (SocialClient.class) {
 				reconnectQueued = false;
@@ -298,6 +325,7 @@ public final class SocialClient {
 			case "welcome" -> {
 				status = Status.ONLINE;
 				retryDelay = 3;
+				failures = 0;
 				self = person(msg.getAsJsonObject("self"));
 				updatePresence(presenceServer);
 				syncCosmetics();

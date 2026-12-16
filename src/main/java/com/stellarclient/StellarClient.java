@@ -51,6 +51,7 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.badges.Badges.load();
 		com.stellarclient.data.ServerRules.load();
 		com.stellarclient.data.Links.load();
+		SocialClient.loadAddress();
 		Notifications.register();
 		com.stellarclient.performance.StellarBoost.register();
 		com.stellarclient.focus.FocusModule.register();

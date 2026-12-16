@@ -40,6 +40,11 @@ public final class MapStore {
 	public static final class Region {
 		final int rx, rz;
 		final int[] colors = new int[REGION * REGION];
+
+		/** The color of a block inside this region, 0 when it hasn't been mapped. */
+		public int color(int x, int z) {
+			return colors[Math.floorMod(z, REGION) * REGION + Math.floorMod(x, REGION)];
+		}
 		boolean dirty;
 		/** A GPU copy for the world map, made on demand. */
 		DynamicTexture texture;
