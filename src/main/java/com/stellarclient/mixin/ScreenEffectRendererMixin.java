@@ -16,7 +16,7 @@ public abstract class ScreenEffectRendererMixin {
 	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
 	private void stellar$lowFire(PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite sprite, Operation<Void> original) {
-		float offset = Modules.OVERLAYS.fireOffset();
+		float offset = Modules.PVP_OPTIMIZER.fireOffset();
 		if (offset <= 0) {
 			original.call(poseStack, collector, sprite);
 			return;

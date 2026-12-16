@@ -318,6 +318,39 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
 			});
 
+			// PvP Optimizer: shield green when ready, red while an axe has it disabled; explosion particles hidden.
+			world.getServer().runCommand("item replace entity @a weapon.offhand with shield");
+			ctx.runOnClient(mc -> {
+				Modules.PVP_OPTIMIZER.setEnabled(true);
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
+			});
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("stellar-62-shield-ready");
+			String shieldCheck = ctx.computeOnClient(mc -> {
+				net.minecraft.world.item.ItemStack shield = mc.player.getOffhandItem();
+				com.stellarclient.pvp.PvpOptimizerModule.beginHand(shield);
+				int ready = Modules.PVP_OPTIMIZER.shieldTint();
+				mc.player.getCooldowns().addCooldown(shield, 200);
+				int disabled = Modules.PVP_OPTIMIZER.shieldTint();
+				com.stellarclient.pvp.PvpOptimizerModule.endHand();
+				int outside = Modules.PVP_OPTIMIZER.shieldTint();
+				return shield.getItem() + " " + Integer.toHexString(ready) + " " + Integer.toHexString(disabled) + " " + outside;
+			});
+			if (!shieldCheck.equals("minecraft:shield ff5be37a ffff4d4d -1")) throw new AssertionError("Shield colours: " + shieldCheck);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-63-shield-disabled");
+			String boom = ctx.computeOnClient(mc -> {
+				var p = mc.player.position();
+				boolean hidden = mc.particleEngine.createParticle(net.minecraft.core.particles.ParticleTypes.EXPLOSION, p.x, p.y + 1, p.z, 1, 0, 0) == null;
+				Modules.PVP_OPTIMIZER.noExplosions.set(false);
+				boolean shown = mc.particleEngine.createParticle(net.minecraft.core.particles.ParticleTypes.EXPLOSION, p.x, p.y + 1, p.z, 1, 0, 0) != null;
+				Modules.PVP_OPTIMIZER.noExplosions.reset();
+				return hidden + " " + shown;
+			});
+			if (!boom.equals("true true")) throw new AssertionError("Explosion particles: " + boom);
+			world.getServer().runCommand("item replace entity @a weapon.offhand with air");
+			ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.resetToDefaults());
+
 			// Stellar badges: the built-in list loads, and a listed player gets the star plus their special badge.
 			String badgeCheck = ctx.computeOnClient(mc -> {
 				if (com.stellarclient.data.StellarData.bundled("badges.json") == null) return "built-in badges.json missing";

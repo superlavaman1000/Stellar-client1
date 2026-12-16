@@ -17,6 +17,9 @@ public abstract class FirstPersonHandsMixin {
 	@Inject(method = "applyItemArmTransform", at = @At("TAIL"))
 	private void stellar$itemView(PoseStack poseStack, HumanoidArm arm, float inverseArmHeight, CallbackInfo ci) {
 		ItemViewModule view = Modules.ITEM_VIEW;
+		// PvP Optimizer: a lower shield.
+		float lower = Modules.PVP_OPTIMIZER.shieldOffset();
+		if (lower > 0 && view.drawing.is(net.minecraft.world.item.Items.SHIELD)) poseStack.translate(0, -lower, 0);
 		if (!view.enabled) return;
 		int side = arm == HumanoidArm.RIGHT ? 1 : -1;
 		poseStack.translate(side * view.x.get().floatValue(), view.y.get().floatValue(), view.z.get().floatValue());
@@ -26,7 +29,6 @@ public abstract class FirstPersonHandsMixin {
 		float s = view.size.get().floatValue();
 		poseStack.scale(s, s, s);
 		if (view.drawing.is(net.minecraft.world.item.Items.SHIELD)) {
-			poseStack.translate(0, -view.shieldLower.get().floatValue(), 0);
 			float shield = view.shieldSize.get().floatValue();
 			poseStack.scale(shield, shield, shield);
 		}
@@ -38,5 +40,14 @@ public abstract class FirstPersonHandsMixin {
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		Modules.ITEM_VIEW.drawing = itemStack;
+		com.stellarclient.pvp.PvpOptimizerModule.beginHand(itemStack);
+	}
+
+	@Inject(method = "submitArmWithItem", at = @At("TAIL"))
+	private void stellar$drawn(net.minecraft.client.renderer.state.level.PlayerRenderState playerState,
+		net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState state, float partialTicks, float xRot,
+		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
+		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
+		com.stellarclient.pvp.PvpOptimizerModule.endHand();
 	}
 }

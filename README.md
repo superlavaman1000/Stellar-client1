@@ -90,6 +90,7 @@ Beyond the HUD:
 - **Stellar Chat:** timestamps, stacked repeats, mention alerts, clickable coordinates that make waypoints, and `:emoji:` shortcodes.
 - **Stellar Social:** friends, parties, direct messages and joining friends' servers (`/stellar friend`, `/stellar party`, `/stellar msg`).
 - **PvP:** custom crosshair, hit color, kill effects, and combo, reach, kill streak and fight timer readouts.
+- **PvP Optimizer:** your shield turns green when it's ready and red while an axe has it disabled, a lower shield and fire overlay so you can see, and no explosion particles or smoke.
 - **Inventory Tools:** shulker box previews, durability percentages, and a second press before dropping valuable items.
 - **World:** waypoints (`/stellar waypoint`), death waypoints and nether coordinate conversion.
 - **Stellar Boost, Focus, Orbit and Streamer Mode:** a one-click performance optimizer, a distraction-free competitive mode, a radial quick menu (hold Z), and hiding of servers, coordinates and names.

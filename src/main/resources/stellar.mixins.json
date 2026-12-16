@@ -26,6 +26,8 @@
 		"ParticleEngineMixin",
 		"PlayerTabOverlayMixin",
 		"ScreenEffectRendererMixin",
+		"ShieldSpecialRendererMixin",
+		"ExplosionParticlesMixin",
 		"dojo.BlastHook",
 		"dojo.BlockHook",
 		"dojo.CommandHook",

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Performance Tweaks: the particle cap. */
+/** Performance Tweaks: the particle cap. PvP Optimizer: no explosion particles. */
 @Mixin(ParticleEngine.class)
 public abstract class ParticleEngineMixin {
 	@Shadow
@@ -23,6 +23,12 @@ public abstract class ParticleEngineMixin {
 	@Shadow
 	@Final
 	private Queue<Particle> particlesToAdd;
+
+	@Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
+	private void stellar$noExplosions(net.minecraft.core.particles.ParticleOptions options, double x, double y, double z, double xa, double ya, double za,
+		org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Particle> cir) {
+		if (Modules.PVP_OPTIMIZER.hides(options)) cir.setReturnValue(null);
+	}
 
 	@Inject(method = "add", at = @At("HEAD"), cancellable = true)
 	private void stellar$limit(Particle particle, CallbackInfo ci) {

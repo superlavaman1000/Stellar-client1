@@ -14,11 +14,10 @@ public class ItemViewModule extends Module {
 	public final NumberSetting rotY = add(new NumberSetting("rot_y", "Rotation Y", 0, -180, 180, 5, "°"));
 	public final NumberSetting rotZ = add(new NumberSetting("rot_z", "Rotation Z", 0, -180, 180, 5, "°"));
 	public final NumberSetting shieldSize = add(new NumberSetting("shield_size", "Shield size", 1, 0.4, 1, 0.05, "x"));
-	public final NumberSetting shieldLower = add(new NumberSetting("shield_lower", "Shield lowered by", 0, 0, 0.5, 0.02, ""));
 	public final NumberSetting swingSpeed = add(new NumberSetting("swing_speed", "Swing animation speed", 1, 0.25, 2, 0.05, "x"));
 
 	public ItemViewModule() {
-		super("item_view", "Item View", "Position, size and rotation of held items, a smaller or lower shield, and swing speed. Visual only.", Category.VISUALS, false);
+		super("item_view", "Item View", "Position, size and rotation of held items, a smaller shield, and swing speed. Visual only.", Category.VISUALS, false);
 	}
 
 	/** The item being drawn in first person right now, set by the hands mixin. */
