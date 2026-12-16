@@ -6,5 +6,7 @@
 	"key.stellar.social": "Stellar Social",
 	"key.stellar.orbit": "Stellar Orbit",
 	"key.stellar.world_map": "World map",
+	"key.stellar.minimap_zoom_in": "Minimap zoom in",
+	"key.stellar.minimap_zoom_out": "Minimap zoom out",
 	"key.stellar.freelook": "Freelook"
 }

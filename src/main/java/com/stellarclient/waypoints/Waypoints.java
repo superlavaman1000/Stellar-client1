@@ -26,6 +26,8 @@ public final class Waypoints {
 		public int z;
 		public String dimension;
 		public int color;
+		/** Hidden waypoints stay in the list but aren't drawn on the maps or in the world. */
+		public boolean hidden;
 
 		public Waypoint(String name, int x, int y, int z, String dimension, int color) {
 			this.name = name;
@@ -91,14 +93,54 @@ public final class Waypoints {
 		return all.getOrDefault(key(mc), List.of());
 	}
 
-	/** Waypoints in this dimension, nearest first. */
+	/** Visible waypoints in this dimension, nearest first. */
 	public static List<Waypoint> nearby(Minecraft mc) {
 		if (mc.player == null) return List.of();
 		String dim = dimension(mc);
 		List<Waypoint> out = new ArrayList<>();
-		for (Waypoint w : here(mc)) if (w.dimension.equals(dim)) out.add(w);
+		for (Waypoint w : here(mc)) if (w.dimension.equals(dim) && !w.hidden) out.add(w);
 		out.sort(Comparator.comparingDouble(w -> distance(mc, w)));
 		return out;
+	}
+
+	/** Every waypoint on this server in one dimension (hidden ones too), for the world map's list. */
+	public static List<Waypoint> inDimension(Minecraft mc, String dimension) {
+		List<Waypoint> out = new ArrayList<>();
+		for (Waypoint w : here(mc)) if (w.dimension.equals(dimension)) out.add(w);
+		return out;
+	}
+
+	/** Saves after a waypoint was renamed, recoloured or hidden. */
+	public static void changed() {
+		save();
+	}
+
+	/** Whether this is the death waypoint (drawn with a skull). */
+	public static boolean isDeath(Waypoint w) {
+		return w.name.equals(com.stellarclient.world.DeathWaypointsModule.NAME);
+	}
+
+	/** Adds a waypoint with a chosen name, colour and dimension. */
+	public static Waypoint add(Minecraft mc, String name, int x, int y, int z, String dimension, int color) {
+		ensureLoaded();
+		List<Waypoint> list = all.computeIfAbsent(key(mc), k -> new ArrayList<>());
+		if (name == null || name.isBlank()) name = "Waypoint " + (list.size() + 1);
+		Waypoint w = new Waypoint(name.trim(), x, y, z, dimension, color);
+		list.add(w);
+		save();
+		return w;
+	}
+
+	/** Removes this exact waypoint. */
+	public static void remove(Minecraft mc, Waypoint w) {
+		ensureLoaded();
+		List<Waypoint> list = all.get(key(mc));
+		if (list != null && list.remove(w)) save();
+	}
+
+	/** A colour for the next new waypoint. */
+	public static int nextColor(Minecraft mc) {
+		return COLORS[here(mc).size() % COLORS.length];
 	}
 
 	public static double distance(Minecraft mc, Waypoint w) {

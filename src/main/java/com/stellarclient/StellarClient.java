@@ -63,6 +63,7 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.chat.StellarChat.register();
 		com.stellarclient.chat.ChatFilter.register();
 		com.stellarclient.pvp.DamageIndicatorsModule.register();
+		com.stellarclient.waypoints.WaypointMarkersModule.register();
 		com.stellarclient.performance.TweaksModule.register();
 		com.stellarclient.social.RecentPlayers.register();
 		com.stellarclient.hud.HudLayouts.register();
@@ -85,6 +86,8 @@ public class StellarClient implements ClientModInitializer {
 		OPEN_SOCIAL = KeyMappingHelper.registerKeyMapping(Keybinds.SOCIAL);
 		OPEN_ORBIT = KeyMappingHelper.registerKeyMapping(Keybinds.ORBIT);
 		OPEN_MAP = KeyMappingHelper.registerKeyMapping(Keybinds.MAP);
+		KeyMappingHelper.registerKeyMapping(Keybinds.MINIMAP_ZOOM_IN);
+		KeyMappingHelper.registerKeyMapping(Keybinds.MINIMAP_ZOOM_OUT);
 		KeyMappingHelper.registerKeyMapping(Modules.FREELOOK.key);
 		com.stellarclient.map.MapScanner.register();
 

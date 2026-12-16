@@ -60,6 +60,7 @@ public final class Modules {
 	public static final com.stellarclient.workshop.WorkshopModule WORKSHOP = new com.stellarclient.workshop.WorkshopModule();
 	public static final com.stellarclient.stats.StatisticsModule STATISTICS = new com.stellarclient.stats.StatisticsModule();
 	public static final com.stellarclient.world.DeathWaypointsModule DEATH_WAYPOINTS = new com.stellarclient.world.DeathWaypointsModule();
+	public static final com.stellarclient.waypoints.WaypointMarkersModule WAYPOINT_MARKERS = new com.stellarclient.waypoints.WaypointMarkersModule();
 
 	private static final List<Module> ALL = new ArrayList<>();
 
@@ -92,6 +93,7 @@ public final class Modules {
 		ALL.add(KEYBINDS);
 		ALL.add(INVENTORY);
 		ALL.add(DEATH_WAYPOINTS);
+		ALL.add(WAYPOINT_MARKERS);
 		ALL.add(COSMETICS);
 		ALL.add(BADGES);
 		ALL.add(CHAT);

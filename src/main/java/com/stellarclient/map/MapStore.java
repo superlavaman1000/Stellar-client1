@@ -64,6 +64,12 @@ public final class MapStore {
 
 	/** A folder-safe name for the world (singleplayer save or server address) and dimension. */
 	static String keyFor(Minecraft mc) {
+		String world = worldKey(mc);
+		return world == null ? null : world + "/" + safe(mc.level.dimension().identifier().toString());
+	}
+
+	/** The folder-safe name of the world alone (singleplayer save or server address). */
+	static String worldKey(Minecraft mc) {
 		if (mc.level == null) return null;
 		String world;
 		if (mc.getSingleplayerServer() != null) {
@@ -74,7 +80,36 @@ public final class MapStore {
 		} else {
 			return null;
 		}
-		return safe(world) + "/" + safe(mc.level.dimension().identifier().toString());
+		return safe(world);
+	}
+
+	/** A second, read-only store for looking at another dimension's map on the world map. */
+	private static MapStore other;
+
+	/** The map of a dimension in this world: the live one for where you are, else the saved one. */
+	public static MapStore viewing(Minecraft mc, String dimension) {
+		String world = worldKey(mc);
+		if (world == null) return null;
+		String key = world + "/" + safe(dimension);
+		MapStore live = get(mc);
+		if (live != null && live.key.equals(key)) return live;
+		if (other == null || !other.key.equals(key)) {
+			if (other != null) other.close();
+			other = new MapStore(key, ROOT.resolve(key));
+		}
+		return other;
+	}
+
+	/** Lets go of the other dimension's map (when the world map closes). */
+	public static void closeViewing() {
+		if (other != null) other.close();
+		other = null;
+	}
+
+	/** Whether this world has a saved map for a dimension. */
+	public static boolean explored(Minecraft mc, String dimension) {
+		String world = worldKey(mc);
+		return world != null && Files.isDirectory(ROOT.resolve(world).resolve(safe(dimension)));
 	}
 
 	private static String safe(String s) {

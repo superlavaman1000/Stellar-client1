@@ -1,0 +1,95 @@
+package com.stellarclient.waypoints;
+
+import com.stellarclient.StellarClient;
+import com.stellarclient.hud.Theme;
+import com.stellarclient.module.Category;
+import com.stellarclient.module.Module;
+import com.stellarclient.module.Modules;
+import com.stellarclient.setting.BooleanSetting;
+import com.stellarclient.setting.NumberSetting;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3fc;
+
+/** Waypoints shown in the world: an icon with the name and distance, visible through walls. */
+public class WaypointMarkersModule extends Module {
+	public final BooleanSetting distance = add(new BooleanSetting("distance", "Show distance", true));
+	public final BooleanSetting names = add(new BooleanSetting("names", "Show names", true));
+	public final NumberSetting maxDistance = add(new NumberSetting("max_distance", "Hide past (0 = never)", 0, 0, 5000, 100, "m"));
+	public final NumberSetting scale = add(new NumberSetting("scale", "Size", 1, 0.5, 2, 0.1, "x"));
+
+	public WaypointMarkersModule() {
+		super("waypoint_markers", "Waypoint Markers", "Your waypoints in the world with their name and distance, seen through walls.",
+			Category.WORLD, true);
+	}
+
+	public static void register() {
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "waypoint_markers"),
+			(g, delta) -> Modules.WAYPOINT_MARKERS.render(g, delta));
+	}
+
+	private void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!enabled || mc.player == null || mc.level == null) return; // F1 already hides HUD elements
+		Camera camera = mc.gameRenderer.mainCamera();
+		Vec3 eye = camera.position();
+		Vector3fc forward = camera.forwardVector(), up = camera.upVector(), left = camera.leftVector();
+		double tanHalf = Math.tan(Math.toRadians(camera.getFov()) / 2);
+		int w = g.guiWidth(), h = g.guiHeight();
+		double aspect = (double) w / h;
+		double max = maxDistance.get();
+		float size = scale.get().floatValue();
+		// Farthest first, so nearer markers are drawn on top.
+		java.util.List<Waypoints.Waypoint> list = new java.util.ArrayList<>(Waypoints.nearby(mc));
+		java.util.Collections.reverse(list);
+		for (Waypoints.Waypoint wp : list) {
+			double dist = Waypoints.distance(mc, wp);
+			if (dist < 2 || max > 0 && dist > max) continue;
+			double rx = wp.x + 0.5 - eye.x, ry = wp.y + 1.2 - eye.y, rz = wp.z + 0.5 - eye.z;
+			double z = rx * forward.x() + ry * forward.y() + rz * forward.z();
+			if (z < 0.1) continue; // behind you
+			double x = -(rx * left.x() + ry * left.y() + rz * left.z());
+			double y = rx * up.x() + ry * up.y() + rz * up.z();
+			double sx = (x / (z * tanHalf * aspect) + 1) / 2 * w;
+			double sy = (1 - y / (z * tanHalf)) / 2 * h;
+			if (sx < -50 || sx > w + 50 || sy < -50 || sy > h + 50) continue;
+			// Brighter and bigger near the crosshair.
+			boolean focus = Math.abs(sx - w / 2.0) < 40 && Math.abs(sy - h / 2.0) < 40;
+			int alpha = focus ? 0xFF : 0xC0;
+			g.pose().pushMatrix();
+			g.pose().translate((float) sx, (float) sy);
+			g.pose().scale(size * (focus ? 1.1f : 0.9f), size * (focus ? 1.1f : 0.9f));
+			icon(g, mc, wp, alpha);
+			String label = (names.get() ? wp.name : "") + (distance.get() ? (names.get() ? "  " : "") + Math.round(dist) + "m" : "");
+			if (!label.isEmpty()) {
+				int lw = mc.font.width(label);
+				Theme.rounded(g, -lw / 2 - 3, 7, lw + 6, 11, 2, (alpha * 2 / 3) << 24);
+				g.text(mc.font, label, -lw / 2, 9, (alpha << 24) | 0xFFFFFF, false);
+			}
+			g.pose().popMatrix();
+		}
+	}
+
+	/** A diamond in the waypoint's colour, or a skull for where you died. */
+	private static void icon(GuiGraphicsExtractor g, Minecraft mc, Waypoints.Waypoint wp, int alpha) {
+		if (Waypoints.isDeath(wp)) {
+			g.fill(-5, -5, 5, 5, (alpha * 3 / 4) << 24);
+			g.centeredText(mc.font, "☠", 0, -4, (alpha << 24) | 0xFFFFFF);
+			return;
+		}
+		int color = (alpha << 24) | (wp.color & 0xFFFFFF);
+		for (int row = -5; row <= 5; row++) {
+			int half = 5 - Math.abs(row);
+			g.fill(-half - 1, row, half + 2, row + 1, (alpha * 3 / 4) << 24);
+		}
+		for (int row = -4; row <= 4; row++) {
+			int half = 4 - Math.abs(row);
+			g.fill(-half, row, half + 1, row + 1, color);
+		}
+	}
+}

@@ -454,7 +454,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				return store != null && store.color(mc.player.getBlockX(), mc.player.getBlockZ()) != 0
 					&& store.color(mc.player.getBlockX() + 40, mc.player.getBlockZ() - 40) != 0;
 			}, "the map to scan the area", 400);
-			ctx.runOnClient(mc -> com.stellarclient.waypoints.Waypoints.add(mc, "Spawn", mc.player.getBlockX() + 30, mc.player.getBlockY(), mc.player.getBlockZ() - 20));
+			ctx.runOnClient(mc -> {
+				com.stellarclient.waypoints.Waypoints.add(mc, "Spawn", mc.player.getBlockX() + 30, mc.player.getBlockY(), mc.player.getBlockZ() - 20);
+				// Ahead of you, so its marker shows in the world.
+				com.stellarclient.waypoints.Waypoints.add(mc, "Base", mc.player.getBlockX() + 4, mc.player.getBlockY(), mc.player.getBlockZ() + 25);
+				mc.player.setYRot(0);
+				mc.player.setXRot(0);
+				var minimap = (com.stellarclient.map.MinimapModule) Modules.byId("minimap");
+				minimap.time.set(true);
+			});
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-50-minimap");
 			ctx.runOnClient(mc -> ((com.stellarclient.map.MinimapModule) Modules.byId("minimap")).shape.set("Circle"));
@@ -464,8 +472,38 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(com.stellarclient.map.WorldMapScreen::new);
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-52-world-map");
+			// The add-waypoint box: a name and a colour, saved where you clicked.
+			ctx.runOnClient(mc -> ((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testAddWaypoint(mc.player.getBlockX() - 20, mc.player.getBlockY(), mc.player.getBlockZ() + 10));
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("stellar-66-waypoint-editor");
+			String savedColor = ctx.computeOnClient(mc -> {
+				((com.stellarclient.map.WorldMapScreen) mc.gui.screen()).testSaveWaypoint("Mine", com.stellarclient.waypoints.Waypoints.COLORS[3]);
+				return com.stellarclient.waypoints.Waypoints.nearby(mc).stream().filter(w -> w.name.equals("Mine"))
+					.map(w -> Integer.toHexString(w.color)).findFirst().orElse("missing");
+			});
+			if (!savedColor.equals(Integer.toHexString(com.stellarclient.waypoints.Waypoints.COLORS[3]))) throw new AssertionError("Waypoint editor: " + savedColor);
 			ctx.setScreen(() -> null);
-			ctx.runOnClient(mc -> com.stellarclient.waypoints.Waypoints.remove(mc, "Spawn"));
+			ctx.runOnClient(mc -> {
+				com.stellarclient.waypoints.Waypoints.remove(mc, "Spawn");
+				com.stellarclient.waypoints.Waypoints.remove(mc, "Base");
+				com.stellarclient.waypoints.Waypoints.remove(mc, "Mine");
+				((com.stellarclient.map.MinimapModule) Modules.byId("minimap")).time.reset();
+			});
+
+			// Cave mode: under a stone roof the minimap shows the tunnels at your level instead of the roof.
+			world.getServer().runCommand("execute at @a run fill ~-24 ~-1 ~-24 ~24 ~7 ~24 minecraft:stone");
+			world.getServer().runCommand("execute at @a run fill ~-18 ~ ~-2 ~18 ~2 ~2 minecraft:air");
+			world.getServer().runCommand("execute at @a run fill ~-2 ~ ~-18 ~2 ~2 ~18 minecraft:air");
+			world.getServer().runCommand("execute at @a run fill ~6 ~ ~6 ~12 ~2 ~12 minecraft:air");
+			world.getServer().runCommand("execute at @a run fill ~8 ~-1 ~8 ~10 ~-1 ~10 minecraft:water");
+			ctx.waitTicks(80);
+			boolean caves = ctx.computeOnClient(mc -> ((com.stellarclient.map.MinimapModule) Modules.byId("minimap")).showingCaves(mc)
+				&& com.stellarclient.map.CaveMap.color(mc.player.getBlockX() + 10, mc.player.getBlockZ()) != 0);
+			if (!caves) throw new AssertionError("Cave mode didn't turn on under the stone roof");
+			ctx.takeScreenshot("stellar-67-minimap-caves");
+			world.getServer().runCommand("execute at @a run fill ~-24 ~-1 ~-24 ~24 ~7 ~24 minecraft:air");
+			world.getServer().runCommand("execute at @a run fill ~-24 ~-1 ~-24 ~24 ~-1 ~24 minecraft:grass_block");
+			ctx.waitTicks(10);
 
 			// Hunger overlay: low food while holding steak shows the restore preview and saturation.
 			ctx.runOnClient(mc -> {

@@ -36,6 +36,8 @@ public final class Keybinds {
 	public static final KeyMapping SOCIAL = controls("key.stellar.social", InputConstants.KEY_O);
 	public static final KeyMapping ORBIT = controls("key.stellar.orbit", InputConstants.KEY_Z);
 	public static final KeyMapping MAP = controls("key.stellar.world_map", InputConstants.KEY_M);
+	public static final KeyMapping MINIMAP_ZOOM_IN = controls("key.stellar.minimap_zoom_in", InputConstants.KEY_EQUALS);
+	public static final KeyMapping MINIMAP_ZOOM_OUT = controls("key.stellar.minimap_zoom_out", InputConstants.KEY_MINUS);
 	/** Orbit: hold the key and let go to choose, or press it once and click to choose. */
 	public static final Keybind ORBIT_BIND = action(ORBIT, m -> m == Mode.HOLD ? "let go to choose" : "press, then click to choose", Mode.HOLD, Mode.TOGGLE);
 

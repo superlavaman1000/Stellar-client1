@@ -2,8 +2,10 @@ package com.stellarclient.map;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.stellarclient.StellarClient;
+import com.stellarclient.data.ServerRules;
 import com.stellarclient.hud.HudModule;
 import com.stellarclient.hud.Theme;
+import com.stellarclient.input.Keybinds;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.module.Modules;
@@ -11,10 +13,16 @@ import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
 import com.stellarclient.setting.NumberSetting;
 import com.stellarclient.waypoints.Waypoints;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,29 +30,39 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * A minimap in the corner, in the spirit of Xaero's: terrain colored by block and biome, turning with
- * you (or north up), with players, mobs and waypoints on it. Press M for the full world map.
+ * A minimap in the corner, in the spirit of Xaero's: terrain coloured by block and biome, turning with
+ * you (or north up), cave mode underground, player faces, mobs, waypoints and an info panel. M opens the
+ * full world map.
  */
 public class MinimapModule extends HudModule {
 	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "minimap");
 	private static final int UNEXPLORED = 0xFF0C0C14;
+	private static final double[] ZOOMS = {0.25, 0.5, 1, 2, 4};
 
 	public final NumberSetting size = add(new NumberSetting("size", "Size", 100, 60, 200, 5, ""));
 	public final NumberSetting zoom = add(new NumberSetting("zoom", "Zoom", 1, 0.25, 4, 0.25, "x"));
 	public final BooleanSetting rotate = add(new BooleanSetting("rotate", "Turn with you (off: north up)", true));
 	public final ModeSetting shape = add(new ModeSetting("shape", "Shape", "Square", "Square", "Circle"));
+	public final ModeSetting caves = add(new ModeSetting("caves", "Cave mode", "Auto", "Auto", "Always", "Off"));
 	public final BooleanSetting players = add(new BooleanSetting("players", "Show players", true));
+	public final BooleanSetting faces = add(new BooleanSetting("faces", "Players as their faces", true));
 	public final BooleanSetting mobs = add(new BooleanSetting("mobs", "Show hostile mobs", true));
 	public final BooleanSetting animals = add(new BooleanSetting("animals", "Show animals", false));
 	public final BooleanSetting waypoints = add(new BooleanSetting("waypoints", "Show waypoints", true));
-	public final BooleanSetting coordinates = add(new BooleanSetting("coordinates", "Coordinates under the map", true));
+	public final BooleanSetting grid = add(new BooleanSetting("grid", "Chunk grid", false));
+	public final BooleanSetting coordinates = add(new BooleanSetting("coordinates", "Coordinates", true));
+	public final BooleanSetting facing = add(new BooleanSetting("facing", "Facing direction", true));
+	public final BooleanSetting biome = add(new BooleanSetting("biome", "Biome", true));
+	public final BooleanSetting time = add(new BooleanSetting("time", "Time of day", false));
 	public final BooleanSetting alwaysRecord = add(new BooleanSetting("always_record", "Keep mapping while the minimap is hidden", true));
 
 	private DynamicTexture texture;
 	private int textureSize;
+	/** When the zoom last changed, to show the new zoom for a moment. */
+	private long zoomShownAt;
 
 	public MinimapModule() {
-		super("minimap", "Minimap", "A map in the corner with players, mobs and waypoints.",
+		super("minimap", "Minimap", "A map in the corner with caves, players, mobs and waypoints.",
 			Category.WORLD, true, 4, 4, true, false);
 	}
 
@@ -63,6 +81,33 @@ public class MinimapModule extends HudModule {
 		return size.get().intValue();
 	}
 
+	/** Whether the map shows the cave layer right now. */
+	public boolean showingCaves(Minecraft mc) {
+		if (caves.is("Off")) return false;
+		return caves.is("Always") || CaveMap.underground(mc);
+	}
+
+	@Override
+	public void tick(Minecraft mc) {
+		int in = 0, out = 0;
+		while (Keybinds.MINIMAP_ZOOM_IN.consumeClick()) in++;
+		while (Keybinds.MINIMAP_ZOOM_OUT.consumeClick()) out++;
+		if (enabled && mc.gui.screen() == null && in + out > 0) {
+			stepZoom(in - out);
+		}
+		if (enabled && mc.player != null && showingCaves(mc)) CaveMap.tick(mc);
+	}
+
+	/** Zooms in (positive) or out (negative) by whole steps: 0.25x, 0.5x, 1x, 2x, 4x. */
+	public void stepZoom(int steps) {
+		double z = zoom.get();
+		int i = 0;
+		for (int k = 0; k < ZOOMS.length; k++) if (Math.abs(ZOOMS[k] - z) < Math.abs(ZOOMS[i] - z)) i = k;
+		i = Math.max(0, Math.min(ZOOMS.length - 1, i + steps));
+		zoom.set(ZOOMS[i]);
+		zoomShownAt = System.currentTimeMillis();
+	}
+
 	@Override
 	public boolean shouldRender(Minecraft mc) {
 		return mc.player != null && mc.level != null;
@@ -75,7 +120,8 @@ public class MinimapModule extends HudModule {
 
 	@Override
 	public int height(Minecraft mc) {
-		return mapSize() + 4 + (coordinates.get() ? 12 : 0);
+		int lines = mc.player == null ? 0 : infoLines(mc).size();
+		return mapSize() + 4 + (lines > 0 ? lines * 10 + 2 : 0);
 	}
 
 	private boolean circle() {
@@ -97,6 +143,29 @@ public class MinimapModule extends HudModule {
 		return new double[] {sx, sy};
 	}
 
+	/** The lines under the map: coordinates, facing, biome, time. */
+	private List<String> infoLines(Minecraft mc) {
+		List<String> lines = new ArrayList<>();
+		if (coordinates.get()) lines.add(mc.player.getBlockX() + ", " + mc.player.getBlockY() + ", " + mc.player.getBlockZ());
+		if (facing.get()) {
+			float yaw = ((mc.player.getYRot() % 360) + 360) % 360; // 0 = south
+			String[] names = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
+			String dir = names[(int) Math.floor((yaw + 22.5) / 45) % 8];
+			int bearing = Math.round((yaw + 180) % 360); // compass bearing: 0 = north
+			lines.add(dir + "  " + bearing + "°");
+		}
+		if (biome.get() && mc.level != null) {
+			mc.level.getBiome(mc.player.blockPosition()).unwrapKey().ifPresent(k ->
+				lines.add(Component.translatable(k.identifier().toLanguageKey("biome")).getString()));
+		}
+		if (time.get() && mc.level != null) {
+			long t = (mc.level.getOverworldClockTime() + 6000) % 24000; // 0 = midnight
+			int hours = (int) (t / 1000), minutes = (int) (t % 1000 * 60 / 1000);
+			lines.add(String.format(Locale.ROOT, "%02d:%02d  Day %d", hours, minutes, mc.level.getOverworldClockTime() / 24000L + 1));
+		}
+		return lines;
+	}
+
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
 		int n = mapSize();
@@ -113,6 +182,8 @@ public class MinimapModule extends HudModule {
 		double[] a = axes(mc);
 		double px = mc.player.getX(), pz = mc.player.getZ();
 		double half = n / 2.0, r2 = half * half;
+		boolean cave = showingCaves(mc);
+		boolean lines = grid.get() && z >= 0.5;
 		NativeImage img = texture.getPixels();
 		for (int j = 0; j < n; j++) {
 			double sy = j - half + 0.5;
@@ -123,10 +194,12 @@ public class MinimapModule extends HudModule {
 					continue;
 				}
 				// Screen right is a[0..1]; screen up is a[2..3].
-				double wx = px + (sx * a[0] - sy * a[2]) / z;
-				double wz = pz + (sx * a[1] - sy * a[3]) / z;
-				int c = store.color((int) Math.floor(wx), (int) Math.floor(wz));
-				img.setPixel(i, j, c == 0 ? UNEXPLORED : c);
+				int bx = (int) Math.floor(px + (sx * a[0] - sy * a[2]) / z);
+				int bz = (int) Math.floor(pz + (sx * a[1] - sy * a[3]) / z);
+				int c = cave ? CaveMap.color(bx, bz) : store.color(bx, bz);
+				if (c == 0) c = UNEXPLORED;
+				if (lines && ((bx & 15) == 0 || (bz & 15) == 0)) c = MapScanner.darken(c, 1.25f);
+				img.setPixel(i, j, c);
 			}
 		}
 		texture.upload();
@@ -143,57 +216,8 @@ public class MinimapModule extends HudModule {
 		if (!circle()) g.outline(mx - 1, my - 1, n + 2, n + 2, Theme.withAlpha(accent(), 0x90));
 		int cx = mx + n / 2, cy = my + n / 2;
 
-		// Entities.
-		double range = half / z;
-		// Servers like Hypixel forbid showing players and mobs on a map ("radar").
-		boolean radar = com.stellarclient.data.ServerRules.allows("minimap_radar");
-		for (Entity e : radar ? mc.level.entitiesForRendering() : java.util.List.<Entity>of()) {
-			if (e == mc.player || !(e instanceof LivingEntity) || !e.isAlive()) continue;
-			int color;
-			int dot;
-			if (e instanceof Player) {
-				if (!players.get()) continue;
-				color = 0xFFFFFFFF;
-				dot = 3;
-			} else if (e instanceof Enemy) {
-				if (!mobs.get()) continue;
-				color = 0xFFF87171;
-				dot = 2;
-			} else {
-				if (!animals.get()) continue;
-				color = 0xFFFACC15;
-				dot = 2;
-			}
-			double dx = e.getX() - px, dz = e.getZ() - pz;
-			if (Math.abs(dx) > range * 1.5 || Math.abs(dz) > range * 1.5) continue;
-			double[] s = toScreen(a, dx, dz, z);
-			if (!inside(s[0], s[1], half - 2)) continue;
-			int ex = cx + (int) Math.round(s[0]), ey = cy + (int) Math.round(s[1]);
-			g.fill(ex - dot / 2 - 1, ey - dot / 2 - 1, ex - dot / 2 + dot + 1, ey - dot / 2 + dot + 1, 0xC0000000);
-			g.fill(ex - dot / 2, ey - dot / 2, ex - dot / 2 + dot, ey - dot / 2 + dot, color);
-		}
-
-		// Waypoints: on the map, or pinned to the edge in their direction.
-		if (waypoints.get()) {
-			for (Waypoints.Waypoint w : Waypoints.nearby(mc)) {
-				double[] s = toScreen(a, w.x + 0.5 - px, w.z + 0.5 - pz, z);
-				double sx = s[0], sy = s[1];
-				double limit = half - 4;
-				boolean edge = !inside(sx, sy, limit);
-				if (edge) {
-					double scale = circle() ? limit / Math.hypot(sx, sy) : limit / Math.max(Math.abs(sx), Math.abs(sy));
-					sx *= scale;
-					sy *= scale;
-				}
-				int wx = cx + (int) Math.round(sx), wy = cy + (int) Math.round(sy);
-				g.fill(wx - 3, wy - 3, wx + 3, wy + 3, 0xE0000000);
-				g.fill(wx - 2, wy - 2, wx + 2, wy + 2, w.color);
-				if (!edge && z >= 1) {
-					String initial = w.name.isEmpty() ? "" : w.name.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
-					g.text(mc.font, initial, wx - mc.font.width(initial) / 2, wy - 12, w.color, true);
-				}
-			}
-		}
+		drawEntities(g, mc, a, z, half, cx, cy);
+		if (waypoints.get()) drawWaypoints(g, mc, a, z, half, cx, cy);
 
 		// You: an arrow in the middle.
 		g.pose().pushMatrix();
@@ -220,10 +244,94 @@ public class MinimapModule extends HudModule {
 			g.text(mc.font, letters[i], lx - lw / 2, ly - 4, i == 0 ? 0xFFF87171 : 0xFFE4E4F0, true);
 		}
 
-		if (coordinates.get()) {
-			String text = mc.player.getBlockX() + ", " + mc.player.getBlockY() + ", " + mc.player.getBlockZ();
-			int tw = mc.font.width(text);
-			g.text(mc.font, text, left + (n + 4 - tw) / 2, top + n + 6, text(), true);
+		// Corner badges: cave mode, and the zoom for a moment after it changes.
+		if (cave) {
+			int inset = circle() ? n / 6 : 3; // clear of the round edge
+			g.text(mc.font, "Caves", mx + inset, my + inset, 0xFFB4B4C8, true);
+		}
+		if (System.currentTimeMillis() - zoomShownAt < 1500) {
+			String zt = (z >= 1 ? String.valueOf((int) z) : z == 0.5 ? "½" : "¼") + "x";
+			g.text(mc.font, zt, mx + n - mc.font.width(zt) - 3, my + 3, 0xFFFFFFFF, true);
+		}
+
+		// Info under the map.
+		int ly = top + n + 6;
+		for (String line : infoLines(mc)) {
+			int tw = mc.font.width(line);
+			g.text(mc.font, line, left + (n + 4 - tw) / 2, ly, text(), true);
+			ly += 10;
+		}
+	}
+
+	private void drawEntities(GuiGraphicsExtractor g, Minecraft mc, double[] a, double z, double half, int cx, int cy) {
+		// Servers like Hypixel forbid showing players and mobs on a map ("radar").
+		if (!ServerRules.allows("minimap_radar")) return;
+		double range = half / z;
+		double px = mc.player.getX(), py = mc.player.getY(), pz = mc.player.getZ();
+		List<AbstractClientPlayer> heads = new ArrayList<>();
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (e == mc.player || !(e instanceof LivingEntity) || !e.isAlive()) continue;
+			double dx = e.getX() - px, dz = e.getZ() - pz;
+			if (Math.abs(dx) > range * 1.5 || Math.abs(dz) > range * 1.5) continue;
+			double[] s = toScreen(a, dx, dz, z);
+			if (!inside(s[0], s[1], half - 3)) continue;
+			int ex = cx + (int) Math.round(s[0]), ey = cy + (int) Math.round(s[1]);
+			// Far above or below you: dimmer, so you can tell who's on your level.
+			boolean level = Math.abs(e.getY() - py) < 6;
+			if (e instanceof Player) {
+				if (!players.get()) continue;
+				if (faces.get() && e instanceof AbstractClientPlayer p) {
+					heads.add(p);
+					continue;
+				}
+				dot(g, ex, ey, 3, level ? 0xFFFFFFFF : 0x90FFFFFF);
+			} else if (e instanceof Enemy) {
+				if (mobs.get()) dot(g, ex, ey, 2, level ? 0xFFF87171 : 0x80F87171);
+			} else if (animals.get()) {
+				dot(g, ex, ey, 2, level ? 0xFFFACC15 : 0x80FACC15);
+			}
+		}
+		// Faces on top of the dots.
+		for (AbstractClientPlayer p : heads) {
+			double[] s = toScreen(a, p.getX() - px, p.getZ() - pz, z);
+			int ex = cx + (int) Math.round(s[0]), ey = cy + (int) Math.round(s[1]);
+			boolean level = Math.abs(p.getY() - py) < 6;
+			g.fill(ex - 5, ey - 5, ex + 5, ey + 5, level ? 0xE0000000 : 0x80000000);
+			PlayerFaceExtractor.extractRenderState(g, p.getSkin(), ex - 4, ey - 4, 8, level ? 0xFFFFFFFF : 0x99FFFFFF);
+		}
+	}
+
+	private static void dot(GuiGraphicsExtractor g, int x, int y, int size, int color) {
+		int alpha = color >>> 24;
+		g.fill(x - size / 2 - 1, y - size / 2 - 1, x - size / 2 + size + 1, y - size / 2 + size + 1, (alpha * 3 / 4) << 24);
+		g.fill(x - size / 2, y - size / 2, x - size / 2 + size, y - size / 2 + size, color);
+	}
+
+	/** Waypoints: on the map, or pinned to the edge in their direction. */
+	private void drawWaypoints(GuiGraphicsExtractor g, Minecraft mc, double[] a, double z, double half, int cx, int cy) {
+		double px = mc.player.getX(), pz = mc.player.getZ();
+		for (Waypoints.Waypoint w : Waypoints.nearby(mc)) {
+			double[] s = toScreen(a, w.x + 0.5 - px, w.z + 0.5 - pz, z);
+			double sx = s[0], sy = s[1];
+			double limit = half - 4;
+			boolean edge = !inside(sx, sy, limit);
+			if (edge) {
+				double scale = circle() ? limit / Math.hypot(sx, sy) : limit / Math.max(Math.abs(sx), Math.abs(sy));
+				sx *= scale;
+				sy *= scale;
+			}
+			int wx = cx + (int) Math.round(sx), wy = cy + (int) Math.round(sy);
+			if (Waypoints.isDeath(w)) {
+				g.fill(wx - 4, wy - 4, wx + 4, wy + 4, 0xE0000000);
+				g.centeredText(mc.font, "☠", wx, wy - 4, 0xFFFFFFFF);
+				continue;
+			}
+			g.fill(wx - 3, wy - 3, wx + 3, wy + 3, 0xE0000000);
+			g.fill(wx - 2, wy - 2, wx + 2, wy + 2, w.color);
+			if (!edge && z >= 1) {
+				String initial = w.name.isEmpty() ? "" : w.name.substring(0, 1).toUpperCase(Locale.ROOT);
+				g.text(mc.font, initial, wx - mc.font.width(initial) / 2, wy - 12, w.color, true);
+			}
 		}
 	}
 

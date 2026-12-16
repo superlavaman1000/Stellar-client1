@@ -32,6 +32,7 @@ public final class MapScanner {
 		ClientTickEvents.END_CLIENT_TICK.register(MapScanner::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> mc.execute(() -> {
 			MapStore.closeCurrent();
+			CaveMap.clear();
 			scannedAt.clear();
 			storeKey = null;
 		}));
@@ -92,7 +93,8 @@ public final class MapScanner {
 				int y = surface(level, pos, wx, wz, ceiling);
 				if (y == Integer.MIN_VALUE) continue;
 				int north = surface(level, pos, wx, wz - 1, ceiling);
-				out[z * 16 + x] = shade(columnColor(mc, level, pos, wx, y, wz), y, north == Integer.MIN_VALUE ? y : north);
+				int west = surface(level, pos, wx - 1, wz, ceiling);
+				out[z * 16 + x] = shade(columnColor(mc, level, pos, wx, y, wz), y, north == Integer.MIN_VALUE ? y : north, west == Integer.MIN_VALUE ? y : west);
 			}
 		}
 		return out;
@@ -152,9 +154,9 @@ public final class MapScanner {
 		return darken(0xFF000000 | c, 0.86f);
 	}
 
-	/** Relief shading: brighter facing up a slope, darker going down. */
-	private static int shade(int color, int y, int northY) {
-		float f = 1f + Math.max(-0.28f, Math.min(0.22f, (y - northY) * 0.07f));
+	/** Relief shading, lit from the north-west: brighter facing up a slope, darker going down. */
+	private static int shade(int color, int y, int northY, int westY) {
+		float f = 1f + Math.max(-0.3f, Math.min(0.24f, (y - northY) * 0.06f + (y - westY) * 0.04f));
 		return darken(color, f);
 	}
 

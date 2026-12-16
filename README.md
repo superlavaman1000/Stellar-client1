@@ -94,6 +94,7 @@ Beyond the HUD:
 - **PvP Optimizer:** your shield turns green when it's ready and red while an axe has it disabled, a lower shield and fire overlay so you can see, and no explosion particles or smoke.
 - **Inventory Tools:** shulker box previews, durability percentages, and a second press before dropping valuable items.
 - **World:** waypoints (`/stellar waypoint`), death waypoints and nether coordinate conversion.
+- **Minimap and world map:** a minimap with cave mode (underground and in the Nether it shows the caves at your level), player faces, mobs, waypoints, a chunk grid, zoom keys (= and -) and coordinates, facing, biome and time under it. Waypoint Markers show your waypoints in the world with their distance. The world map (M) has Overworld, Nether and End tabs, a waypoint list, a box to name and colour new waypoints, editing and hiding, follow (F), a grid (G) and the biome under the cursor.
 - **Stellar Boost, Focus, Orbit and Streamer Mode:** a one-click performance optimizer, a distraction-free competitive mode, a radial quick menu (hold Z), and hiding of servers, coordinates and names.
 
 **Performance:** Stellar Client works alongside [Sodium](https://modrinth.com/mod/sodium) and [Lithium](https://modrinth.com/mod/lithium). Install them next to Stellar for the biggest FPS boost.
