@@ -27,14 +27,17 @@ public final class Model {
 
 	public static final class Part {
 		public final Mesh mesh;
+		/** The voxels the mesh was baked from (for exporting the model). */
+		public final Voxels voxels;
 		public final Anchor anchor;
 		final Matrix4f base = new Matrix4f();
 		Motion motion;
 		/** How far (pixels, +x the wearer's left) the part moves aside when a cape is worn too: wings move to the shoulder blades. */
 		public float capeSpread;
 
-		Part(Mesh mesh, Anchor anchor) {
-			this.mesh = mesh;
+		Part(Voxels voxels, Anchor anchor) {
+			this.voxels = voxels;
+			this.mesh = voxels.bake();
 			this.anchor = anchor;
 		}
 
@@ -81,7 +84,7 @@ public final class Model {
 	public float iconTime = 0;
 
 	public Part part(Voxels voxels, Anchor anchor) {
-		Part p = new Part(voxels.bake(), anchor);
+		Part p = new Part(voxels, anchor);
 		parts.add(p);
 		return p;
 	}

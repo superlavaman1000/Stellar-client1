@@ -12,6 +12,7 @@ const stellar = require('./stellar');
 const auth = require('./auth');
 const diagnostics = require('./diagnostics');
 const social = require('./social');
+const wardrobe = require('./wardrobe');
 const updater = require('./updater');
 
 // Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
@@ -178,6 +179,8 @@ const SOCIAL_TYPES = new Set([
   'friend_add', 'friend_accept', 'friend_decline', 'friend_cancel', 'friend_remove', 'dm',
   'party_create', 'party_invite', 'party_accept', 'party_decline', 'party_leave', 'party_kick',
   'party_promote', 'party_chat',
+  // the Stellar Store and Wardrobe
+  'shop_buy', 'wallet_get', 'cosmetics_set',
 ]);
 ipcMain.handle('updater:status', () => updater.status());
 ipcMain.handle('updater:check', () => updater.check());
@@ -191,6 +194,14 @@ ipcMain.handle('social:send', (_e, type, fields) => {
 });
 
 ipcMain.handle('stellar:instance', () => stellar.getOrCreate());
+
+// The Wardrobe: what you wear, in the game's file and on the Social server.
+ipcMain.handle('wardrobe:get', () => wardrobe.get());
+ipcMain.handle('wardrobe:set', (_e, equipped) => {
+  const outfit = wardrobe.set(equipped);
+  social.send('cosmetics_set', { equipped: outfit });
+  return outfit;
+});
 
 ipcMain.handle('modrinth:search', (_e, opts) => modrinth.search(opts));
 ipcMain.handle('mods:list', (_e, id) => modrinth.listMods(id));

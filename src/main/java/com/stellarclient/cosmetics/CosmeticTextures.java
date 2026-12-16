@@ -47,10 +47,6 @@ public final class CosmeticTextures {
 	}
 
 	/**
-	 * Lays the art out like a cape texture (64 x 32 at K times the size): the art on the outside face at
-	 * (1, 1), a darker mirror of it on the inside face at (12, 1), and the edges in the art's average colour.
-	 */
-	/**
 	 * The elytra reads its texture from the cape's, but from the wing area (22, 0 to 46, 22), which a picture
 	 * cape otherwise leaves as one flat colour. Paint the art onto both faces of the wing there, cut to the
 	 * vanilla elytra's wing shape so it keeps its outline.
@@ -92,6 +88,10 @@ public final class CosmeticTextures {
 		}
 	}
 
+	/**
+	 * Lays the art out like a cape texture (64 x 32 at K times the size): the art on the outside face at
+	 * (1, 1), a darker mirror of it on the inside face at (12, 1), and the edges in the art's average colour.
+	 */
 	private static void paintPicture(NativeImage face, NativeImage img) {
 		int fw = face.getWidth(), fh = face.getHeight();
 		long r = 0, g = 0, b = 0;

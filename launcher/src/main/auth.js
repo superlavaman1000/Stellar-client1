@@ -48,7 +48,7 @@ function hasAccount() {
 
 // ---------- storage ----------
 // accounts.dat holds every signed-in account, encrypted with the OS keychain when available:
-// { active: "<uuid>", accounts: [{ id, name, skin, xuid, mcToken, mcExpires, msRefreshToken }] }
+// { active: "<uuid>", accounts: [{ id, name, skin, slim, cape, xuid, mcToken, mcExpires, msRefreshToken }] }
 
 function readEncrypted(f) {
   const raw = fs.readFileSync(f);
@@ -98,7 +98,7 @@ function saveAccount(account, makeActive) {
 }
 
 function publicAccount(account) {
-  return account ? { id: account.id, name: account.name, skin: account.skin || null, slim: Boolean(account.slim) } : null;
+  return account ? { id: account.id, name: account.name, skin: account.skin || null, slim: Boolean(account.slim), cape: account.cape || null } : null;
 }
 
 // ---------- HTTP ----------
@@ -229,6 +229,7 @@ async function minecraftLogin(msAccessToken) {
     mcExpires: Date.now() + (mc.body.expires_in || 86400) * 1000,
     skin: ((profile.skins || []).find((k) => k.state === 'ACTIVE') || {}).url || null,
     slim: ((profile.skins || []).find((k) => k.state === 'ACTIVE') || {}).variant === 'SLIM',
+    cape: ((profile.capes || []).find((k) => k.state === 'ACTIVE') || {}).url || null,
   };
 }
 

@@ -9,11 +9,14 @@
     "start": "electron .",
     "app": "node scripts/run-dev-app.js",
     "dist": "electron-builder --win --publish never",
-    "release": "electron-builder --win --publish always"
+    "release": "electron-builder --win --publish always",
+    "build:3d": "esbuild tools/player3d/entry.js --bundle --minify --format=iife --legal-comments=eof --banner:js=\"/*! The Stellar launcher 3D player: skinview3d (MIT License, Copyright (c) 2014-2018 Kent Rasmussen, Copyright (c) 2017-2022 Haowei Wen, Sean Boult and contributors) and three.js (MIT License). */\" --outfile=src/renderer/vendor/player3d.bundle.js"
   },
   "devDependencies": {
     "electron": "^45.7.0",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "skinview3d": "^3.4.2"
   },
   "dependencies": {
     "adm-zip": "^0.6.1",

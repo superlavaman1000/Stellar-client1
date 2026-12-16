@@ -71,8 +71,18 @@ public final class CosmeticIcons {
 		Files.createDirectories(dir);
 		Minecraft mc = Minecraft.getInstance();
 		int n = 0;
+		Path models = dir.resolve("models");
+		Files.createDirectories(models);
+		// the aura sprite sheet, for the launcher's 3D preview
+		NativeImage sheet = new NativeImage(AuraSprites.WIDTH, AuraSprites.HEIGHT, true);
+		int[] sp = AuraSprites.atlas();
+		for (int y = 0; y < AuraSprites.HEIGHT; y++) for (int x = 0; x < AuraSprites.WIDTH; x++) sheet.setPixel(x, y, sp[y * AuraSprites.WIDTH + x]);
+		sheet.writeToFile(dir.resolve("aura_sprites.png"));
+		sheet.close();
 		for (Cosmetic c : Cosmetic.values()) {
 			Path out = dir.resolve(c.name().toLowerCase() + ".png");
+			Model model = CosmeticModels.get(c);
+			if (model != null) Files.writeString(models.resolve(c.name().toLowerCase() + ".json"), com.stellarclient.cosmetics.voxel.ModelExport.json(model));
 			if (c.slot == Cosmetic.Slot.CAPE) {
 				try (InputStream in = mc.getResourceManager().getResource(c.artTexture()).orElseThrow().open()) {
 					Files.write(out, in.readAllBytes());

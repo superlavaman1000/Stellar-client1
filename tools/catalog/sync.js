@@ -52,4 +52,20 @@ if (process.argv.includes('--pictures')) {
     n++;
   }
   console.log('Copied ' + n + ' pictures to launcher/src/renderer/shop/pictures');
+
+  // The 3D models and the aura sprite sheet, for the launcher's 3D player. Models become small scripts
+  // (the launcher page is a file:// page, where fetch() can't read files but <script> tags can).
+  const models = path.join(root, 'launcher/src/renderer/shop/models');
+  fs.mkdirSync(models, { recursive: true });
+  let m = 0;
+  for (const it of items) {
+    const f = path.join(from, 'models', it.id.toLowerCase() + '.json');
+    if (!fs.existsSync(f)) continue;
+    const id = it.id.toLowerCase();
+    fs.writeFileSync(path.join(models, id + '.js'), '(window.STELLAR_MODELS = window.STELLAR_MODELS || {})[' + JSON.stringify(id) + '] = ' + fs.readFileSync(f, 'utf8').trim() + ';\n');
+    m++;
+  }
+  const sheet = path.join(from, 'aura_sprites.png');
+  if (fs.existsSync(sheet)) fs.copyFileSync(sheet, path.join(to, 'aura_sprites.png'));
+  console.log('Copied ' + m + ' models to launcher/src/renderer/shop/models');
 }

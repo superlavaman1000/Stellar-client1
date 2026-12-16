@@ -3352,6 +3352,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(25);
 			ctx.takeScreenshot("cos-" + name + "-settle");
 		}
+		// Shop pictures and 3D models for the launcher.
+		int exported = ctx.computeOnClient(mc -> {
+			try {
+				return com.stellarclient.cosmetics.CosmeticIcons.export(java.nio.file.Path.of("../../shop-export"));
+			} catch (Exception ex) {
+				throw new RuntimeException(ex);
+			}
+		});
+		if (exported != Cosmetic.values().length) throw new AssertionError("Exported " + exported + " shop pictures");
 		ctx.runOnClient(mc -> {
 			Modules.FREELOOK.viewForTest(false, 0, 0);
 			Wardrobe.clear();

@@ -33,6 +33,10 @@ contextBridge.exposeInMainWorld('stellar', {
     defaultSkin: () => ipcRenderer.invoke('skin:default'),
     badges: () => ipcRenderer.invoke('badges:get'),
   },
+  wardrobe: {
+    get: () => ipcRenderer.invoke('wardrobe:get'),
+    set: (equipped) => ipcRenderer.invoke('wardrobe:set', equipped),
+  },
   stellar: {
     instance: () => ipcRenderer.invoke('stellar:instance'),
     links: () => ipcRenderer.invoke('links:get'),

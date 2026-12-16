@@ -46,6 +46,7 @@ const ICONS = {
   swap: 'arrows-left-right',
   pen: 'pencil-simple',
   sparkle: 'sparkle',
+  wardrobe: 't-shirt', 'wardrobe-on': 't-shirt-fill',
   shop: 'storefront', 'shop-on': 'storefront-fill',
   stardust: 'sparkle-fill',
   festive: 'tree-evergreen-fill',
