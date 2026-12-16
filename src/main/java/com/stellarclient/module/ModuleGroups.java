@@ -49,6 +49,13 @@ public final class ModuleGroups {
 	public static final Set<String> ADVANCED = Set.of("cosmetics", "social", "sync", "workshop", "statistics", "insights",
 		"keybinds", "death_waypoints", "overlays", "streamer", "focus", "background_fps", "performance_tweaks");
 
+	/** Recently added modules: their cards wear a NEW! badge and the menu's "New" filter lists them. */
+	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water");
+
+	public static boolean isNew(Module m) {
+		return NEW.contains(m.id());
+	}
+
 	public static final List<Section> SECTIONS = List.of(
 		new Section("hud", "HUD", Set.of(Category.HUD)),
 		new Section("pvp", "PvP", Set.of(Category.PVP, Category.PRACTICE)),

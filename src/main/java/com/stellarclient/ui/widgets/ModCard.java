@@ -13,6 +13,7 @@ import com.stellarclient.ui.text.Text;
 import com.stellarclient.ui.text.TextRole;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Feather v2's mod card (about 150 x 102 GUI px): name top-left, favourite heart top-right, a big
@@ -42,6 +43,8 @@ public class ModCard extends Node {
 	private final StateButton state;
 	private boolean isNew;
 	private Consumer<PreviewArea> preview;
+	private Supplier<String> actionLabel;
+	private Runnable action;
 
 	/** Where a custom preview may draw (instead of the icon). */
 	public record PreviewArea(Ctx ctx, float x, float y, float w, float h, boolean enabled) {
@@ -82,9 +85,26 @@ public class ModCard extends Node {
 		return this;
 	}
 
+	/** Hides the heart (cards that can't be favourited, such as a group of mods). */
+	public ModCard noFavorite() {
+		heart.visible = false;
+		return this;
+	}
+
 	/** Shows the green "NEW!" badge. */
 	public ModCard markNew(boolean on) {
 		this.isNew = on;
+		return this;
+	}
+
+	/**
+	 * Turns the wide bottom button into a plain action ("Open", "Open · 3/9 on") for things without an
+	 * on/off state: mods that only open a page, and groups of mods. The label is read every frame.
+	 */
+	public ModCard action(Supplier<String> label, Runnable run) {
+		this.actionLabel = label;
+		this.action = run;
+		this.state.visible = true;
 		return this;
 	}
 
@@ -177,6 +197,11 @@ public class ModCard extends Node {
 
 		@Override
 		public void activate() {
+			if (action != null) {
+				Sfx.click();
+				action.run();
+				return;
+			}
 			toggle.run();
 			Sfx.toggle(enabledState.getAsBoolean());
 		}
@@ -186,6 +211,13 @@ public class ModCard extends Node {
 			boolean on = enabledState.getAsBoolean();
 			float hv = hoverAmount();
 			float pr = pressAmount();
+			if (actionLabel != null) {
+				int base = Theme.mix(Tokens.RAISED, Tokens.RAISED_HOVER, hv);
+				Paint.rect(c.g, x, y, w, h, Tokens.R_CONTROL, Theme.mix(base, 0xFF000000, 0.2f * pr));
+				Text.drawCentered(c.g, TextRole.LABEL, actionLabel.get(), x + w / 2f, y + h / 2f, Theme.mix(Tokens.TEXT_MUTED, Tokens.TEXT, hv));
+				if (showFocusRing()) Paint.outline(c.g, x - 1.5f, y - 1.5f, w + 3, h + 3, Tokens.R_CONTROL + 1.5f, 1, Tokens.accent());
+				return;
+			}
 			int fill = on ? Tokens.ENABLED_FILL : 0xFF181B1E;
 			fill = Theme.mix(fill, 0xFFFFFFFF, 0.06f * hv);
 			fill = Theme.mix(fill, 0xFF000000, 0.2f * pr);
