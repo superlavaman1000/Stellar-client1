@@ -205,7 +205,18 @@ public final class UiRoot {
 
 	// ------------------------------------------------------------------ events (screen space)
 
+	/**
+	 * Node mouse methods use 0 = left, 1 = right, 2 = middle (as every widget assumes). Minecraft 26.3's
+	 * SDL input numbers them 1 = left, 3 = right, 2 = middle, so screen events are mapped here.
+	 */
+	static int nodeButton(int button) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT) return 0;
+		if (button == InputConstants.MOUSE_BUTTON_RIGHT) return 1;
+		return button;
+	}
+
 	public boolean mouseClicked(double mx, double my, int button) {
+		button = nodeButton(button);
 		keyboardNav = false;
 		float fx = (float) mx;
 		float fy = (float) my;
@@ -244,12 +255,14 @@ public final class UiRoot {
 	}
 
 	public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+		button = nodeButton(button);
 		if (captured == null || button != capturedButton) return false;
 		captured.mouseDrag((float) mx + captured.scrollOffsetX(), (float) my + captured.scrollOffsetY(), button, dx, dy);
 		return true;
 	}
 
 	public boolean mouseReleased(double mx, double my, int button) {
+		button = nodeButton(button);
 		if (captured == null || button != capturedButton) return false;
 		Node n = captured;
 		captured = null;
