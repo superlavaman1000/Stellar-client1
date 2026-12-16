@@ -65,6 +65,7 @@ public final class StellarConfig {
 		for (Module module : Modules.all()) {
 			if (modules.has(module.id())) readModule(module, modules.getAsJsonObject(module.id()));
 		}
+		Modules.PVP_ENGINE.resync();
 	}
 
 	/**
