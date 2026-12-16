@@ -1655,6 +1655,120 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
 			ctx.setScreen(() -> null);
 		}
+		if (want.test("configs")) {
+			// Configs: save the current setup, change things, apply it back, share-code round trip, the public
+			// catalogue and a public config's details, download + apply, then the button on Minecraft's Options.
+			ctx.runOnClient(mc -> {
+				for (var c : com.stellarclient.configs.Configs.list()) com.stellarclient.configs.Configs.delete(c.name());
+				mc.options.fov().set(70);
+				mc.options.sensitivity().set(0.5);
+				mc.options.keyDrop.setKey(InputConstants.getKey("key.keyboard.q"));
+				net.minecraft.client.KeyMapping.resetMapping();
+			});
+			ctx.setScreen(() -> new com.stellarclient.configs.ConfigsScreen(null));
+			animate(ctx, 500);
+			ctx.takeScreenshot("stellar-95-configs-empty");
+			ctx.getInput().typeChars("Hypixel");
+			ctx.getInput().pressKey(InputConstants.KEY_RETURN);
+			animate(ctx, 400);
+			if (ctx.computeOnClient(mc -> com.stellarclient.configs.Configs.get("Hypixel")) == null) throw new AssertionError("Enter didn't save the typed config");
+			if (ctx.computeOnClient(mc -> com.stellarclient.configs.Configs.get("Hypixel").parts().size()) != 4) throw new AssertionError("A new config should hold all four parts");
+			// Change the setup, then apply the config: everything comes back, and the changed setup is the backup.
+			ctx.runOnClient(mc -> {
+				mc.options.fov().set(100);
+				mc.options.sensitivity().set(0.8);
+				mc.options.keyDrop.setKey(InputConstants.getKey("key.keyboard.r"));
+				net.minecraft.client.KeyMapping.resetMapping();
+				Modules.NO_FOG.setEnabled(!Modules.NO_FOG.enabled);
+			});
+			boolean fogBefore = ctx.computeOnClient(mc -> Modules.NO_FOG.enabled);
+			ctx.runOnClient(mc -> ((com.stellarclient.configs.ConfigsScreen) mc.gui.screen()).confirmApplyForTest("Hypixel"));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-95-configs-apply");
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
+			animate(ctx, 300);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.configs.ConfigsScreen && mc.options.fov().get() == 100)) throw new AssertionError("Esc on the apply dialog should change nothing");
+			ctx.runOnClient(mc -> com.stellarclient.configs.Configs.apply(com.stellarclient.configs.Configs.get("Hypixel")));
+			ctx.waitTicks(5);
+			String applied = ctx.computeOnClient(mc -> mc.options.fov().get() + " " + mc.options.sensitivity().get() + " " + mc.options.keyDrop.saveString() + " " + Modules.NO_FOG.enabled);
+			if (!applied.equals("70 0.5 key.keyboard.q " + !fogBefore)) throw new AssertionError("Applying the config gave " + applied);
+			if (ctx.computeOnClient(mc -> {
+				var b = com.stellarclient.configs.Configs.get(com.stellarclient.configs.Configs.BACKUP);
+				return b == null ? -1 : b.data().getAsJsonObject("game").get("fov").getAsInt();
+			}) != 100) throw new AssertionError("The backup should hold the setup from before the apply");
+			// Share code round trip.
+			String code = ctx.computeOnClient(mc -> com.stellarclient.configs.Configs.exportCode(com.stellarclient.configs.Configs.get("Hypixel")));
+			if (!code.startsWith(com.stellarclient.configs.Configs.CODE_PREFIX)) throw new AssertionError("Bad share code " + code);
+			var imported = ctx.computeOnClient(mc -> com.stellarclient.configs.Configs.importCode(code));
+			if (imported == null || !imported.name().equals("Hypixel 2") || imported.parts().size() != 4) throw new AssertionError("Share code didn't import as Hypixel 2");
+			if (ctx.computeOnClient(mc -> com.stellarclient.configs.Configs.importCode("not a code")) != null) throw new AssertionError("Junk imported as a config");
+			ctx.setScreen(() -> new com.stellarclient.configs.ConfigsScreen(null));
+			animate(ctx, 500);
+			ctx.takeScreenshot("stellar-95-configs-mine");
+			// Public configs: the catalogue, one config's details, download, apply now.
+			int count = ctx.computeOnClient(mc -> com.stellarclient.configs.PublicConfigs.all().size());
+			if (count < 4) throw new AssertionError("Public configs should list at least four players, has " + count);
+			ctx.runOnClient(mc -> ((com.stellarclient.configs.ConfigsScreen) mc.gui.screen()).showPublic(null));
+			animate(ctx, 600);
+			ctx.takeScreenshot("stellar-95-configs-public");
+			String first = ctx.computeOnClient(mc -> com.stellarclient.configs.PublicConfigs.all().get(0).id());
+			ctx.runOnClient(mc -> ((com.stellarclient.configs.ConfigsScreen) mc.gui.screen()).showPublic(first));
+			animate(ctx, 500);
+			ctx.takeScreenshot("stellar-95-configs-detail");
+			ctx.runOnClient(mc -> ((com.stellarclient.configs.ConfigsScreen) mc.gui.screen()).downloadForTest(first, false));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-95-configs-downloaded");
+			String from = ctx.computeOnClient(mc -> com.stellarclient.configs.PublicConfigs.byId(first).name());
+			var saved = ctx.computeOnClient(mc -> com.stellarclient.configs.Configs.list().stream().filter(c -> from.equals(c.from())).findFirst().orElse(null));
+			if (saved == null) throw new AssertionError("Download didn't save the public config");
+			ctx.runOnClient(mc -> com.stellarclient.configs.Configs.apply(saved));
+			ctx.waitTicks(10);
+			String wantFov = ctx.computeOnClient(mc -> {
+				var g = com.stellarclient.configs.PublicConfigs.byId(first).game();
+				return g.has("fov") ? String.valueOf(g.get("fov").getAsInt()) : String.valueOf(mc.options.fov().get());
+			});
+			if (!ctx.computeOnClient(mc -> String.valueOf(mc.options.fov().get())).equals(wantFov)) throw new AssertionError("Applying a public config didn't set its FOV " + wantFov);
+			// Every public config reads: names, a source, a settings value or a keybind.
+			String bad = ctx.computeOnClient(mc -> {
+				for (var pc : com.stellarclient.configs.PublicConfigs.all()) {
+					if (pc.sources().isEmpty()) return pc.id() + " has no source";
+					if (pc.game().size() == 0 && pc.keybinds().size() == 0 && pc.packs().isEmpty()) return pc.id() + " is empty";
+					for (var e : pc.keybinds().entrySet()) {
+						if (net.minecraft.client.KeyMapping.get(e.getKey()) == null) return pc.id() + " binds unknown action " + e.getKey();
+						if (InputConstants.getKey(e.getValue().getAsString()) == InputConstants.UNKNOWN && !"key.keyboard.unknown".equals(e.getValue().getAsString())) return pc.id() + " uses unknown key " + e.getValue();
+					}
+				}
+				return null;
+			});
+			if (bad != null) throw new AssertionError("Public config problem: " + bad);
+			// Back to the setup from before the public config.
+			ctx.runOnClient(mc -> com.stellarclient.configs.Configs.apply(com.stellarclient.configs.Configs.get(com.stellarclient.configs.Configs.BACKUP)));
+			ctx.waitTicks(10);
+			if (ctx.computeOnClient(mc -> mc.options.fov().get()) != 70) throw new AssertionError("Applying the backup didn't undo the public config");
+			// Minecraft's own Options screen has the Stellar Configs button, and it opens the screen.
+			ctx.setScreen(() -> new net.minecraft.client.gui.screens.options.OptionsScreen(null, net.minecraft.client.Minecraft.getInstance().options));
+			animate(ctx, 300);
+			ctx.takeScreenshot("stellar-95-configs-options-button");
+			float[] cfgButton = ctx.computeOnClient(mc -> {
+				for (var w : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(mc.gui.screen())) {
+					if (w.getMessage().getString().equals("Stellar Configs")) return new float[] {w.getX() + w.getWidth() / 2f, w.getY() + w.getHeight() / 2f};
+				}
+				return null;
+			});
+			if (cfgButton == null) throw new AssertionError("Minecraft's Options screen has no Stellar Configs button");
+			clickAt(ctx, cfgButton[0], cfgButton[1]);
+			ctx.waitTicks(3);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.configs.ConfigsScreen)) throw new AssertionError("Stellar Configs on the Options screen didn't open Configs");
+			ctx.runOnClient(mc -> mc.gui.screen().onClose());
+			ctx.waitTicks(2);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.options.OptionsScreen)) throw new AssertionError("Configs Back didn't return to Options");
+			ctx.waitTicks(2);
+			ctx.runOnClient(mc -> {
+				for (var c : com.stellarclient.configs.Configs.list()) com.stellarclient.configs.Configs.delete(c.name());
+				Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults);
+			});
+			ctx.setScreen(() -> null);
+		}
 		if (want.test("social")) {
 			// Social against the local dev server: friends with a request, a conversation, party invite, party chat,
 			// accepting a request, 1080p, then the offline card.

@@ -58,6 +58,7 @@ import net.minecraft.network.chat.Component;
 public class StellarTitleScreen extends UiScreen {
 	/** The "What's new" carousel: a headline and one line about it. */
 	private static final String[][] NEWS = {
+		{"Configs", "Save keys, packs and mods; try pro players' setups"},
 		{"The Stellar Store", "3D hats, wings, pets and auras for Stardust"},
 		{"A whole new look", "Every menu redone, smoother and cleaner"},
 		{"Right Shift: HUD editor", "Snap, resize, undo, then Stellar Settings"},

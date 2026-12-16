@@ -30,6 +30,7 @@
   "cloud-slash",
   "coat-hanger",
   "compass",
+  "copy",
   "cpu",
   "crosshair",
   "cursor-click",
@@ -37,12 +38,14 @@
   "dots-nine",
   "dots-three",
   "dots-three-circle",
+  "download-simple",
   "drop",
   "eye",
   "eye-slash",
   "fire",
   "flag",
   "flask",
+  "floppy-disk",
   "fork-knife",
   "gauge",
   "gear",
@@ -88,6 +91,7 @@
   "rocket-launch",
   "ruler",
   "seal-check",
+  "share-network",
   "shield",
   "shield-plus",
   "shield-warning",
@@ -116,7 +120,8 @@
   "warning",
   "wifi-high",
   "wrench",
-  "x"
+  "x",
+  "youtube-logo"
  ],
  "atlases": {
   "fill": [

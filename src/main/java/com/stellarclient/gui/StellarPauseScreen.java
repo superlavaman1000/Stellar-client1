@@ -98,6 +98,7 @@ public class StellarPauseScreen extends UiScreen {
 		tool(icon(Icons.COSMETICS, "Cosmetics", () -> minecraft.gui.setScreen(new WardrobeScreen(this))));
 		tool(icon(Icons.FRIENDS, "Stellar friends", () -> minecraft.gui.setScreen(new SocialScreen(this))));
 		tool(icon(Icons.PROFILES, "Profiles", () -> minecraft.gui.setScreen(new ProfilesScreen(this))));
+		tool(icon("sliders-horizontal", "Configs", () -> minecraft.gui.setScreen(new com.stellarclient.configs.ConfigsScreen(this))));
 	}
 
 	private Button row(Button b) {

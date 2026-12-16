@@ -1,0 +1,403 @@
+{
+	"revision": 1,
+	"updated": "2026-12-16",
+	"about": "Settings recreated from what each player has shared publicly. Sources per entry. Not made or endorsed by the players. Packs link to official pages only.",
+	"configs": [
+		{
+			"id": "flowtives",
+			"name": "Flowtives",
+			"mode": "Tier-list PvP · SMP and Lifesteal",
+			"client": "Lunar Client",
+			"channel": "https://www.youtube.com/@flowtives",
+			"note": "Brightness 10000% in his setup: turn on Stellar's Fullbright for the same look. DPI 3200, Freelook on Left Alt. His packs come from a 100+ pack folder; he doesn't say which one.",
+			"game": {
+				"fov": 90,
+				"sensitivity": 0.075,
+				"guiScale": 4,
+				"renderDistance": 20,
+				"simulationDistance": 12,
+				"gamma": 1.0,
+				"framerateLimit": 260,
+				"enableVsync": false,
+				"bobView": false,
+				"entityShadows": true,
+				"fovEffectScale": 0.0,
+				"screenEffectScale": 0.0,
+				"damageTiltStrength": 0.0,
+				"toggleSprint": false,
+				"toggleCrouch": false,
+				"autoJump": false
+			},
+			"keybinds": {
+				"key.hotbar.7": "key.mouse.4",
+				"key.hotbar.8": "key.keyboard.c",
+				"key.hotbar.9": "key.mouse.5",
+				"key.togglePerspective": "key.keyboard.f"
+			},
+			"packs": [],
+			"sources": [
+				{
+					"label": "His video: Mods, Packs, Settings (tivesflow)",
+					"url": "https://www.youtube.com/watch?v=q8FqU1fQNbA"
+				},
+				{
+					"label": "mcsettings.com profile",
+					"url": "https://mcsettings.com/p/flowtives"
+				}
+			],
+			"checked": "Dec 2026"
+		},
+		{
+			"id": "itzrealme",
+			"name": "ItzRealMe",
+			"mode": "Crystal and vanilla PvP · SMP",
+			"channel": "https://www.youtube.com/@ignItzRealMe",
+			"note": "Taken from a fan-made \"look like ItzRealMe\" video, so treat it as a close guess. Brightness 1500% in the video: turn on Stellar's Fullbright for the same look. No official pack; packs named after him are fan-made.",
+			"game": {
+				"fov": 87,
+				"guiScale": 3,
+				"renderDistance": 32,
+				"simulationDistance": 12,
+				"gamma": 1.0,
+				"framerateLimit": 260,
+				"enableVsync": false
+			},
+			"keybinds": {},
+			"packs": [],
+			"sources": [
+				{
+					"label": "mcsettings.com profile",
+					"url": "https://mcsettings.com/p/itzrealme"
+				},
+				{
+					"label": "Fan video it is based on (Nivan Xtra)",
+					"url": "https://www.youtube.com/watch?v=Ml0Ijfagmtg"
+				}
+			],
+			"checked": "Dec 2026"
+		},
+		{
+			"id": "coldified",
+			"name": "coldified",
+			"mode": "Tier 1 · UHC, Sword, Mace",
+			"client": "Fabric",
+			"channel": "https://www.youtube.com/@Coldifiedmc",
+			"note": "Brightness 1500% in his setup: turn on Stellar's Fullbright for the same look. He shares his texture packs in his Discord.",
+			"game": {
+				"fov": 100,
+				"sensitivity": 0.08,
+				"guiScale": 3,
+				"renderDistance": 12,
+				"simulationDistance": 12,
+				"gamma": 1.0,
+				"framerateLimit": 260,
+				"enableVsync": false,
+				"bobView": false,
+				"entityShadows": true,
+				"fovEffectScale": 0.0,
+				"screenEffectScale": 1.0,
+				"toggleSprint": false,
+				"toggleCrouch": false,
+				"autoJump": false
+			},
+			"keybinds": {
+				"key.hotbar.5": "key.keyboard.r",
+				"key.hotbar.6": "key.keyboard.x",
+				"key.hotbar.7": "key.keyboard.f",
+				"key.hotbar.8": "key.keyboard.c",
+				"key.hotbar.9": "key.keyboard.g",
+				"key.sprint": "key.keyboard.left.shift",
+				"key.sneak": "key.keyboard.left.control",
+				"key.drop": "key.keyboard.tab",
+				"key.swapOffhand": "key.mouse.5",
+				"key.playerlist": "key.keyboard.q",
+				"key.togglePerspective": "key.keyboard.f4"
+			},
+			"packs": [
+				{
+					"name": "FlameFrags SMP + ShieldCorrections [Colored]",
+					"url": "https://discord.gg/RSYTe5U4Rc"
+				}
+			],
+			"sources": [
+				{
+					"label": "His video: PvP Settings, Mods, Texture Packs (Coldi Extra)",
+					"url": "https://www.youtube.com/watch?v=vtZ7yLvIVPg"
+				},
+				{
+					"label": "mcsettings.com profile",
+					"url": "https://mcsettings.com/p/coldified"
+				}
+			],
+			"checked": "Dec 2026"
+		},
+		{
+			"id": "swight",
+			"name": "Swight",
+			"mode": "Tier 1 · Sword, Axe, UHC, Crystal",
+			"client": "Fabric",
+			"channel": "https://www.youtube.com/@IGNSwight",
+			"note": "From a fan video's description. DPI 600. Fire height and hurt cam at 0.3 (0 for crystal).",
+			"game": {
+				"fov": 87,
+				"sensitivity": 0.27,
+				"fovEffectScale": 0.0,
+				"damageTiltStrength": 0.3
+			},
+			"keybinds": {
+				"key.hotbar.5": "key.keyboard.c",
+				"key.hotbar.6": "key.keyboard.x",
+				"key.hotbar.7": "key.mouse.5",
+				"key.hotbar.8": "key.keyboard.f",
+				"key.hotbar.9": "key.keyboard.r",
+				"key.swapOffhand": "key.keyboard.z",
+				"key.togglePerspective": "key.keyboard.g"
+			},
+			"packs": [],
+			"sources": [
+				{
+					"label": "Fan video: Swight Settings And Mods (vDoomedSheep)",
+					"url": "https://www.youtube.com/watch?v=9A1RIt1dAvI"
+				},
+				{
+					"label": "mcsettings.com profile",
+					"url": "https://mcsettings.com/p/swight"
+				}
+			],
+			"checked": "Dec 2026"
+		},
+		{
+			"id": "marlowww",
+			"name": "Marlowww",
+			"mode": "Tier 1 · Sword, UHC, Crystal, Mace",
+			"channel": "https://www.youtube.com/@Marlowww",
+			"note": "Only his sensitivity (DPI 2000) and FOV are known.",
+			"game": {
+				"fov": 90,
+				"sensitivity": 0.5
+			},
+			"keybinds": {},
+			"packs": [],
+			"sources": [
+				{
+					"label": "Video on Marlow's sensitivity (Voyeo)",
+					"url": "https://www.youtube.com/watch?v=hDrOOJZ1ybE"
+				},
+				{
+					"label": "mcsettings.com profile",
+					"url": "https://mcsettings.com/p/marlowww"
+				}
+			],
+			"checked": "Dec 2026"
+		},
+		{
+			"id": "clownpierce",
+			"name": "ClownPierce",
+			"mode": "UHC, NethPot, Sword, Axe · Lifesteal SMP",
+			"client": "Fabric",
+			"channel": "https://www.youtube.com/@ClownPierce",
+			"note": "From a fan video. Pack: Default-Ferre-Edit (v2), which has no public page.",
+			"game": {
+				"fov": 100,
+				"sensitivity": 0.075,
+				"bobView": true,
+				"screenEffectScale": 1.0,
+				"fovEffectScale": 0.0,
+				"damageTiltStrength": 0.1,
+				"toggleSprint": false,
+				"toggleCrouch": false,
+				"autoJump": false
+			},
+			"keybinds": {
+				"key.hotbar.2": "key.mouse.5",
+				"key.hotbar.4": "key.mouse.4",
+				"key.hotbar.5": "key.keyboard.c",
+				"key.hotbar.6": "key.keyboard.f",
+				"key.hotbar.7": "key.keyboard.q",
+				"key.hotbar.8": "key.keyboard.r",
+				"key.hotbar.9": "key.keyboard.e",
+				"key.drop": "key.keyboard.v",
+				"key.swapOffhand": "key.keyboard.2",
+				"key.pickItem": "key.keyboard.x",
+				"key.inventory": "key.keyboard.4"
+			},
+			"packs": [
+				{
+					"name": "Default-Ferre-Edit (v2)"
+				}
+			],
+			"sources": [
+				{
+					"label": "Fan video: ClownPierce 2025 Mods and Settings (Oner)",
+					"url": "https://www.youtube.com/watch?v=ilibgmzPDhM"
+				},
+				{
+					"label": "mcsettings.com profile",
+					"url": "https://mcsettings.com/p/clownpierce"
+				}
+			],
+			"checked": "Dec 2026"
+		},
+		{
+			"id": "janekv",
+			"name": "janekv",
+			"mode": "1.21+ PvP",
+			"client": "Fabric",
+			"channel": "https://www.youtube.com/@janek216",
+			"note": "Brightness 1500% in his setup: turn on Stellar's Fullbright for the same look. DPI 800. Zoom on Left Ctrl, Freelook on Tab. His packs are in his Discord.",
+			"game": {
+				"fov": 100,
+				"sensitivity": 0.4,
+				"guiScale": 3,
+				"renderDistance": 8,
+				"simulationDistance": 12,
+				"gamma": 1.0,
+				"framerateLimit": 260,
+				"enableVsync": false,
+				"bobView": false,
+				"entityShadows": true,
+				"fovEffectScale": 0.0,
+				"screenEffectScale": 0.0,
+				"damageTiltStrength": 1.0,
+				"toggleSprint": true,
+				"toggleCrouch": false,
+				"autoJump": false
+			},
+			"keybinds": {
+				"key.hotbar.7": "key.keyboard.x",
+				"key.hotbar.8": "key.keyboard.r",
+				"key.hotbar.9": "key.keyboard.q",
+				"key.sprint": "key.keyboard.c",
+				"key.drop": "key.keyboard.g",
+				"key.playerlist": "key.keyboard.caps.lock"
+			},
+			"packs": [
+				{
+					"name": "coldified 200k + SmallerUtils",
+					"url": "https://discord.com/invite/XdPdwJmD8v"
+				}
+			],
+			"sources": [
+				{
+					"label": "His video: The Best Settings for Minecraft PvP (janekv2)",
+					"url": "https://www.youtube.com/watch?v=3G2epJW53Ns"
+				},
+				{
+					"label": "mcsettings.com profile",
+					"url": "https://mcsettings.com/p/janekv"
+				}
+			],
+			"checked": "Dec 2026"
+		},
+		{
+			"id": "spawnplayer",
+			"name": "Spawnplayer",
+			"mode": "SMP and UHC PvP",
+			"client": "Feather Client",
+			"channel": "https://www.youtube.com/@spawnplayer123",
+			"note": "DPI 800. Hotbar slots 1-3 aren't listed, so they stay default.",
+			"game": {
+				"fov": 95,
+				"guiScale": 3,
+				"renderDistance": 32,
+				"simulationDistance": 32,
+				"gamma": 1.0,
+				"framerateLimit": 260,
+				"enableVsync": false,
+				"bobView": false,
+				"entityShadows": true,
+				"fovEffectScale": 0.0,
+				"screenEffectScale": 0.0,
+				"damageTiltStrength": 0.0,
+				"toggleSprint": false,
+				"toggleCrouch": false,
+				"autoJump": false
+			},
+			"keybinds": {
+				"key.hotbar.6": "key.keyboard.g",
+				"key.hotbar.7": "key.keyboard.r",
+				"key.hotbar.8": "key.mouse.5",
+				"key.hotbar.9": "key.mouse.4"
+			},
+			"packs": [],
+			"sources": [
+				{
+					"label": "His video: Minecraft's Best Settings 1.21.4",
+					"url": "https://www.youtube.com/watch?v=9C_rarMj5Ug"
+				},
+				{
+					"label": "mcsettings.com profile",
+					"url": "https://mcsettings.com/p/spawnplayer"
+				}
+			],
+			"checked": "Dec 2026"
+		},
+		{
+			"id": "theobaldthebird",
+			"name": "TheobaldTheBird",
+			"mode": "1.9+ PvP · practice and tutorials",
+			"channel": "https://www.youtube.com/@TheobaldTheBird",
+			"note": "From his own keybind guide. DPI 800.",
+			"game": {
+				"sensitivity": 0.355
+			},
+			"keybinds": {
+				"key.hotbar.5": "key.keyboard.f",
+				"key.hotbar.6": "key.keyboard.x",
+				"key.hotbar.7": "key.mouse.4",
+				"key.hotbar.8": "key.mouse.5",
+				"key.hotbar.9": "key.keyboard.r",
+				"key.drop": "key.keyboard.g",
+				"key.swapOffhand": "key.keyboard.q"
+			},
+			"packs": [],
+			"sources": [
+				{
+					"label": "His video: The ULTIMATE Minecraft PVP Keybind Guide",
+					"url": "https://www.youtube.com/watch?v=471bVlFOpwY"
+				}
+			],
+			"checked": "Dec 2026"
+		},
+		{
+			"id": "drdonutt",
+			"name": "DrDonutt",
+			"mode": "DonutSMP · vanilla PvP",
+			"channel": "https://www.youtube.com/@DrDonutt",
+			"note": "Unusual on purpose: attack is on Space and jump is on left click. Hotbar 5 is changed but the key isn't known.",
+			"game": {
+				"fov": 90,
+				"toggleSprint": true,
+				"toggleCrouch": true,
+				"autoJump": false
+			},
+			"keybinds": {
+				"key.hotbar.1": "key.mouse.4",
+				"key.hotbar.2": "key.keyboard.left.shift",
+				"key.hotbar.3": "key.keyboard.f",
+				"key.hotbar.4": "key.mouse.5",
+				"key.hotbar.6": "key.keyboard.q",
+				"key.hotbar.7": "key.keyboard.r",
+				"key.hotbar.8": "key.keyboard.3",
+				"key.hotbar.9": "key.keyboard.tab",
+				"key.jump": "key.mouse.left",
+				"key.sprint": "key.keyboard.4",
+				"key.sneak": "key.keyboard.left.control",
+				"key.attack": "key.keyboard.space",
+				"key.drop": "key.keyboard.1"
+			},
+			"packs": [],
+			"sources": [
+				{
+					"label": "DrDonut Explains His Insane Keybinds (DrDonut Clips)",
+					"url": "https://www.youtube.com/watch?v=xXPHfmpSJTw"
+				},
+				{
+					"label": "mcsettings.com profile",
+					"url": "https://mcsettings.com/p/drdonutt"
+				}
+			],
+			"checked": "Dec 2026"
+		}
+	]
+}
