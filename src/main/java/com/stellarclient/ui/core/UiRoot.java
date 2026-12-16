@@ -314,10 +314,9 @@ public final class UiRoot {
 				top.close();
 				return true;
 			}
-			if (focused != null) {
-				focus(null);
-				return true;
-			}
+			// Drop the focus but leave Esc to the screen, so it still goes back even while a field has focus
+			// (several screens focus their text field on open).
+			focus(null);
 		}
 		return false;
 	}

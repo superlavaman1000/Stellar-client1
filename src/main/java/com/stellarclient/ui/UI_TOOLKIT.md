@@ -195,5 +195,8 @@ focus states, plays its sound and shows the hand cursor (I-beam on text fields).
 - Entity previews (`AvatarView`, any `g.entity`) are drawn by vanilla above every GUI layer. `AvatarView` hides
   itself while a modal is open or a popover overlaps it; tooltips and toasts can still pass under it.
 - Quick toolkit-only game test: set the environment variable `STELLAR_GAMETEST_ONLY=uikit`.
+- Real mouse and keyboard on the main screens (clicks, drags, wheel, Tab/Enter/Space, Esc back to the parent):
+  `STELLAR_GAMETEST_ONLY=input` (the `realInput` step). Point at a control in window pixels (GUI px x GUI scale)
+  and use `InputConstants.MOUSE_BUTTON_*`: 26.3 numbers the buttons 1 left, 2 middle, 3 right.
 - Glass panels on the title screen sample the pre-blurred image, not live content; anything drawn behind a glass
   panel other than the backdrop is not blurred.

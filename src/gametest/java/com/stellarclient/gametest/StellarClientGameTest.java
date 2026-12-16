@@ -63,6 +63,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("input".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Quick run for real mouse and keyboard input on the main screens.
+			realInput(ctx);
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("screens".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for the Feather-style screens (wardrobe, social, profiles and the rest); STELLAR_SCREENS=a,b picks sections.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
@@ -1288,6 +1296,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(10);
 		titleAndPause(ctx);
 		ctx.runOnClient(mc -> com.stellarclient.performance.StellarBoost.autoTuned = null);
+		realInput(ctx);
 		ctx.setScreen(() -> new StellarMenuScreen(null));
 		ctx.waitTicks(5);
 		ctx.takeScreenshot("stellar-69-menu-discord");
@@ -1905,7 +1914,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			});
 			if (keyAt == null) throw new AssertionError("No Zoom row in the keybinds search");
 			ctx.getInput().setCursorPos(keyAt[0], keyAt[1]);
-			ctx.getInput().pressMouse(0);
+			ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			animate(ctx, 200);
 			ctx.takeScreenshot("stellar-94-keybinds-listening");
 			ctx.getInput().pressKey(InputConstants.KEY_V);
@@ -2408,6 +2417,578 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		}
 		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 		animate(ctx, 400);
+	}
+
+	/**
+	 * Real mouse and keyboard only. Every press goes through the game's own input handlers (the cursor in window
+	 * pixels, 26.3's SDL button numbers), the way a player clicks; the test only reads the node tree to find where a
+	 * control is and to check the result. Title screen, HUD editor, mod menu and settings controls, Esc menu,
+	 * Wardrobe, Profiles and Social, plus Tab / Enter and Esc back to the right parent. Screenshots: stellar-95-input-*.
+	 */
+	private static void realInput(ClientGameTestContext ctx) {
+		String p = "stellar-95-input-";
+		ctx.runOnClient(mc -> {
+			Modules.SETTINGS.titleScreen.set(true);
+			Modules.SETTINGS.pauseScreen.set(true);
+		});
+
+		// ---- Title screen: hover + click Singleplayer, Esc back; Stellar Mods; a top-right icon; Tab + Enter.
+		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+		animate(ctx, 900);
+		expectScreen(ctx, com.stellarclient.gui.StellarTitleScreen.class, "the Stellar title screen");
+		pointAt(ctx, "Singleplayer", button("Singleplayer"));
+		animate(ctx, 300);
+		if (!ctx.computeOnClient(mc -> findUi(mc, button("Singleplayer")).isHovered())) throw new AssertionError("Singleplayer isn't hovered under the cursor");
+		ctx.takeScreenshot(p + "title-hover");
+		pressLeft(ctx);
+		expectWorldList(ctx, "Singleplayer to open the world list (or Create World, with no worlds yet)");
+		animate(ctx, 300);
+		ctx.takeScreenshot(p + "title-singleplayer");
+		escape(ctx);
+		expectScreen(ctx, com.stellarclient.gui.StellarTitleScreen.class, "Esc in the world list to return to the title screen");
+		animate(ctx, 400);
+		click(ctx, "Stellar Mods", button("Stellar Mods"));
+		expectScreen(ctx, StellarMenuScreen.class, "Stellar Mods to open the mod menu");
+		animate(ctx, 400);
+		ctx.takeScreenshot(p + "title-mods");
+		escape(ctx);
+		expectScreen(ctx, com.stellarclient.gui.StellarTitleScreen.class, "Esc in the mod menu to return to the title screen");
+		animate(ctx, 400);
+		click(ctx, "the Profiles icon", tooltip("Profiles"));
+		expectScreen(ctx, ProfilesScreen.class, "the Profiles icon to open Profiles");
+		animate(ctx, 300);
+		escape(ctx);
+		expectScreen(ctx, com.stellarclient.gui.StellarTitleScreen.class, "Esc in Profiles to return to the title screen");
+		animate(ctx, 400);
+		restCursor(ctx);
+		// Focus stays on the icon clicked last, so Tab carries on from there round to Singleplayer.
+		tabTo(ctx, "Button Singleplayer");
+		animate(ctx, 200);
+		ctx.takeScreenshot(p + "title-tab");
+		ctx.getInput().pressKey(InputConstants.KEY_RETURN);
+		expectWorldList(ctx, "Enter on Singleplayer to open the world list");
+		escape(ctx);
+		expectScreen(ctx, com.stellarclient.gui.StellarTitleScreen.class, "Esc to return to the title screen");
+
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+			ctx.waitTicks(20);
+
+			// ---- HUD editor: Right Shift, drag FPS to the centre (snaps), scroll to scale, Ctrl+Z twice, STELLAR SETTINGS.
+			ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
+			ctx.waitForScreen(HudEditorScreen.class);
+			animate(ctx, 400);
+			HudModule fps = StellarHud.MODULES.get(0);
+			int scale = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
+			int[] screen = ctx.computeOnClient(mc -> new int[] {mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()});
+			int[] at = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, screen[0]), fps.screenTop(mc, screen[1]), fps.screenWidth(mc), fps.screenHeight(mc)});
+			double scaleBefore = ctx.computeOnClient(mc -> fps.scale.get());
+			int targetLeft = screen[0] / 2 - at[2] / 2 + 3;
+			drag(ctx, at[0] + 4, at[1] + 4, targetLeft + 4, screen[1] / 5f + 4, 8, true);
+			int[] moved = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, screen[0]), fps.screenTop(mc, screen[1])});
+			if (moved[0] == at[0] && moved[1] == at[1]) throw new AssertionError("Dragging FPS with the mouse didn't move it");
+			if (Math.abs(moved[0] + at[2] / 2 - screen[0] / 2) > 1) throw new AssertionError("FPS didn't snap to the centre: left " + moved[0]);
+			ctx.takeScreenshot(p + "editor-dragged");
+			ctx.getInput().setCursorPos((moved[0] + 4) * scale, (moved[1] + 4) * scale);
+			ctx.waitTicks(2);
+			ctx.getInput().scroll(1);
+			animate(ctx, 150);
+			double scaled = ctx.computeOnClient(mc -> fps.scale.get());
+			if (Math.abs(scaled - scaleBefore - 0.05) > 1e-6) throw new AssertionError("Scrolling over FPS: scale " + scaleBefore + " -> " + scaled);
+			for (int i = 0; i < 2; i++) {
+				ctx.getInput().holdControl();
+				ctx.getInput().pressKey(InputConstants.KEY_Z);
+				ctx.getInput().releaseControl();
+				ctx.waitTicks(2);
+			}
+			int[] undone = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, screen[0]), fps.screenTop(mc, screen[1]), (int) Math.round(fps.scale.get() * 100)});
+			if (undone[0] != at[0] || undone[1] != at[1] || undone[2] != Math.round(scaleBefore * 100)) {
+				throw new AssertionError("Ctrl+Z twice didn't undo the drag and scale: " + undone[0] + "," + undone[1] + " x" + undone[2]);
+			}
+			click(ctx, "STELLAR SETTINGS", n -> n.getClass().getSimpleName().equals("SettingsButton"));
+			expectScreen(ctx, StellarMenuScreen.class, "STELLAR SETTINGS to open the mod menu");
+			animate(ctx, 500);
+
+			// ---- Mod menu: a filter pill, the search, a card's Enabled button, its gear. The pills need a wide
+			// window (narrow ones get a filter dropdown), so this part runs at 1080p, GUI scale 2.
+			boolean resize = !"vulkan".equals(System.getProperty("stellar.graphicsBackend"));
+			if (resize) {
+				guiScale(ctx, 2);
+				ctx.getInput().resizeWindow(1920, 1080);
+				animate(ctx, 500);
+				ctx.takeScreenshot(p + "menu");
+				com.stellarclient.ui.widgets.Pill pill = (com.stellarclient.ui.widgets.Pill) ctx.computeOnClient(mc ->
+					findAllUi(mc, n -> n instanceof com.stellarclient.ui.widgets.Pill).get(1));
+				String pillName = pill.text();
+				click(ctx, "the " + pillName + " filter pill", n -> n == pill);
+				String filter = ctx.computeOnClient(mc -> (String) read(menu(mc).grid(), "filter"));
+				if (filter.equals(com.stellarclient.gui.menu.ModGridPage.ALL)) throw new AssertionError("Clicking the " + pillName + " pill didn't change the filter");
+				animate(ctx, 300);
+				ctx.takeScreenshot(p + "menu-pill");
+			}
+			click(ctx, "the search field", n -> n instanceof com.stellarclient.ui.widgets.SearchField);
+			ctx.getInput().typeChars("crosshair");
+			animate(ctx, 400);
+			String searched = ctx.computeOnClient(mc -> menu(mc).grid().search.value() + "|" + (ui(mc).focused() == menu(mc).grid().search));
+			if (!searched.equals("crosshair|true")) throw new AssertionError("Typing in the clicked search field: " + searched);
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> card = n -> n instanceof com.stellarclient.gui.menu.MenuCard c && c.module() == Modules.CROSSHAIR;
+			boolean wasOn = ctx.computeOnClient(mc -> Modules.CROSSHAIR.enabled);
+			click(ctx, "Crosshair's Enabled button", n -> n.getClass().getSimpleName().equals("StateButton") && card.test(n.parent()));
+			if (ctx.computeOnClient(mc -> Modules.CROSSHAIR.enabled) == wasOn) throw new AssertionError("Crosshair's Enabled button didn't toggle the mod");
+			animate(ctx, 200);
+			ctx.takeScreenshot(p + "menu-toggled");
+			click(ctx, "Crosshair's gear", n -> n instanceof com.stellarclient.ui.widgets.IconButton && "Settings".equals(n.tooltip()) && card.test(n.parent()));
+			if (!ctx.computeOnClient(mc -> menu(mc).settingsPage() != null && menu(mc).settingsPage().module == Modules.CROSSHAIR)) {
+				throw new AssertionError("The gear didn't open Crosshair's settings");
+			}
+			animate(ctx, 500);
+			ctx.takeScreenshot(p + "settings");
+
+			// ---- Settings page: slider drag, toggle, segmented, colour swatch + picker, dropdown, keybind.
+			String settings = ctx.computeOnClient(mc -> settingsOf(Modules.CROSSHAIR));
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> slider = n -> n instanceof com.stellarclient.ui.widgets.Slider && ownSetting(n);
+			wheelTo(ctx, "a slider", slider);
+			float[] sl = box(ctx, slider);
+			drag(ctx, sl[0] + sl[2] * 0.7f, sl[1] + sl[3] / 2f, sl[0] + sl[2] - 1, sl[1] + sl[3] / 2f, 4, false);
+			settings = expectChange(ctx, settings, "Dragging the slider");
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> toggle = n -> n instanceof com.stellarclient.ui.widgets.Toggle && ownSetting(n);
+			wheelTo(ctx, "a toggle", toggle);
+			click(ctx, "a toggle", toggle);
+			settings = expectChange(ctx, settings, "Clicking a toggle");
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> segmented = n -> n instanceof com.stellarclient.ui.widgets.Segmented
+				&& n.parent() instanceof com.stellarclient.ui.widgets.SettingRow;
+			wheelTo(ctx, "a segmented control", segmented);
+			float[] seg = box(ctx, segmented);
+			clickAt(ctx, seg[0] + seg[2] * 0.92f, seg[1] + seg[3] / 2f);
+			String afterSeg = ctx.computeOnClient(mc -> settingsOf(Modules.CROSSHAIR));
+			if (afterSeg.equals(settings)) clickAt(ctx, seg[0] + seg[2] * 0.08f, seg[1] + seg[3] / 2f);
+			settings = expectChange(ctx, settings, "Clicking a segmented control");
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> swatch = n -> n instanceof com.stellarclient.ui.widgets.ColorSwatch && ownSetting(n);
+			wheelTo(ctx, "a colour swatch", swatch);
+			click(ctx, "a colour swatch", swatch);
+			animate(ctx, 300);
+			if (!ctx.computeOnClient(mc -> ((com.stellarclient.ui.widgets.ColorSwatch) findUi(mc, swatch)).isOpen())) throw new AssertionError("Clicking a swatch didn't open the colour picker");
+			float[] picker = box(ctx, n -> n instanceof com.stellarclient.ui.widgets.ColorPicker);
+			clickAt(ctx, picker[0] + 8 + 20, picker[1] + 8 + 15);
+			settings = expectChange(ctx, settings, "Clicking in the colour picker's square");
+			ctx.takeScreenshot(p + "colorpicker");
+			escape(ctx);
+			animate(ctx, 300);
+			if (ctx.computeOnClient(mc -> ((com.stellarclient.ui.widgets.ColorSwatch) findUi(mc, swatch)).isOpen() || !(mc.gui.screen() instanceof StellarMenuScreen))) {
+				throw new AssertionError("Esc should close only the colour picker");
+			}
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> dropdown = n -> n instanceof com.stellarclient.ui.widgets.Dropdown && ownSetting(n);
+			wheelTo(ctx, "a dropdown", dropdown);
+			click(ctx, "a dropdown", dropdown);
+			animate(ctx, 300);
+			int[] choice = ctx.computeOnClient(mc -> {
+				com.stellarclient.ui.widgets.Dropdown d = (com.stellarclient.ui.widgets.Dropdown) findUi(mc, dropdown);
+				List<String> options = read(d, "options");
+				int current = options.indexOf(((java.util.function.Supplier<String>) read(d, "get")).get());
+				return new int[] {d.isOpen() ? 1 : 0, current + 1 < options.size() ? current + 1 : current - 1};
+			});
+			if (choice[0] == 0) throw new AssertionError("Clicking the dropdown didn't open its list");
+			ctx.takeScreenshot(p + "dropdown");
+			click(ctx, "dropdown option " + choice[1], n -> n.getClass().getSimpleName().equals("Row") && n.parent() != null
+				&& n.parent().children().indexOf(n) == choice[1] && n.parent().parent() instanceof com.stellarclient.ui.core.Overlay);
+			animate(ctx, 300);
+			settings = expectChange(ctx, settings, "Picking a dropdown option");
+			if (ctx.computeOnClient(mc -> ((com.stellarclient.ui.widgets.Dropdown) findUi(mc, dropdown)).isOpen())) throw new AssertionError("The dropdown stayed open after picking");
+			// Keyboard: Tab to a setting's toggle, Space flips it.
+			restCursor(ctx);
+			for (int i = 0; i < 40 && !ctx.computeOnClient(mc -> toggle.test(ui(mc).focused())); i++) {
+				ctx.getInput().pressKey(InputConstants.KEY_TAB);
+				ctx.waitTicks(1);
+			}
+			if (!ctx.computeOnClient(mc -> toggle.test(ui(mc).focused()))) throw new AssertionError("Tab never reached a setting's toggle");
+			ctx.getInput().pressKey(InputConstants.KEY_SPACE);
+			ctx.waitTicks(2);
+			settings = expectChange(ctx, settings, "Space on a focused toggle");
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> keybind = n -> n instanceof com.stellarclient.ui.widgets.KeybindField;
+			wheelTo(ctx, "a keybind field", keybind);
+			click(ctx, "a keybind field", keybind);
+			if (!ctx.computeOnClient(mc -> ((com.stellarclient.ui.widgets.KeybindField) findUi(mc, keybind)).listening())) throw new AssertionError("Clicking a keybind field didn't start listening");
+			animate(ctx, 200);
+			ctx.takeScreenshot(p + "keybind-listening");
+			ctx.getInput().pressKey(InputConstants.KEY_K);
+			ctx.waitTicks(2);
+			String bound = ctx.computeOnClient(mc -> {
+				com.stellarclient.ui.widgets.KeybindField k = (com.stellarclient.ui.widgets.KeybindField) findUi(mc, keybind);
+				return k.listening() + " " + ((java.util.function.Supplier<InputConstants.Key>) read(k, "get")).get().getName();
+			});
+			if (!bound.equals("false key.keyboard.k")) throw new AssertionError("Pressing K on a listening keybind field: " + bound);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof StellarMenuScreen)) throw new AssertionError("Pressing a key to bind left the menu");
+			// The middle button binds while listening; a right-click clears the binding.
+			click(ctx, "the keybind field again", keybind);
+			ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_MIDDLE);
+			ctx.waitTicks(2);
+			String middle = ctx.computeOnClient(mc -> ((java.util.function.Supplier<InputConstants.Key>) read(findUi(mc, keybind), "get")).get().getName()
+				+ " " + InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_MIDDLE).getName());
+			if (!middle.split(" ")[0].equals(middle.split(" ")[1])) throw new AssertionError("Middle-click on a listening keybind field bound " + middle);
+			ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+			ctx.waitTicks(2);
+			String cleared = ctx.computeOnClient(mc -> ((java.util.function.Supplier<InputConstants.Key>) read(findUi(mc, keybind), "get")).get().getName());
+			if (!cleared.equals(InputConstants.UNKNOWN.getName())) throw new AssertionError("Right-click on a keybind field left " + cleared);
+			escape(ctx);
+			ctx.waitTicks(2);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof StellarMenuScreen s && s.settingsPage() == null)) throw new AssertionError("Esc on the settings page should go back to the grid");
+			escape(ctx);
+			ctx.waitTicks(2);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof StellarMenuScreen s && s.grid().search.value().isEmpty())) throw new AssertionError("Esc on the grid should clear the search first");
+			escape(ctx);
+			expectScreen(ctx, null, "Esc on the grid to close the menu");
+			ctx.runOnClient(mc -> {
+				Modules.CROSSHAIR.resetToDefaults();
+				net.minecraft.client.KeyMapping.resetMapping();
+			});
+			if (resize) {
+				guiScale(ctx, 0);
+				ctx.getInput().resizeWindow(854, 480);
+				ctx.waitTicks(5);
+			}
+
+			// ---- Esc menu: Back to Game, Options and back, Edit HUD and back, Tab + Enter.
+			escape(ctx);
+			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "Esc in game to open the Stellar pause menu");
+			animate(ctx, 400);
+			click(ctx, "Back to Game", button("Back to Game"));
+			expectScreen(ctx, null, "Back to Game to close the pause menu");
+			escape(ctx);
+			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "Esc in game to reopen the pause menu");
+			animate(ctx, 400);
+			click(ctx, "Options", button("Options"));
+			expectScreen(ctx, net.minecraft.client.gui.screens.options.OptionsScreen.class, "Options to open");
+			escape(ctx);
+			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "Esc in Options to return to the pause menu");
+			animate(ctx, 400);
+			click(ctx, "Edit HUD", button("Edit HUD"));
+			expectScreen(ctx, HudEditorScreen.class, "Edit HUD to open the editor");
+			animate(ctx, 300);
+			escape(ctx);
+			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "Esc in the HUD editor to return to the pause menu");
+			animate(ctx, 400);
+			restCursor(ctx);
+			tabTo(ctx, "Button Back to Game");
+			ctx.getInput().pressKey(InputConstants.KEY_RETURN);
+			expectScreen(ctx, null, "Enter on Back to Game to close the pause menu");
+
+			// ---- Wardrobe (from the pause menu): click a tile, Equip, drag the player round.
+			ctx.runOnClient(mc -> Wardrobe.clear());
+			escape(ctx);
+			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "the pause menu");
+			animate(ctx, 400);
+			click(ctx, "the Cosmetics icon", tooltip("Cosmetics"));
+			expectScreen(ctx, WardrobeScreen.class, "the Cosmetics icon to open the Wardrobe");
+			animate(ctx, 700);
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> tile = n -> n.getClass().getSimpleName().equals("Tile");
+			Cosmetic item = ctx.computeOnClient(mc -> (Cosmetic) read(findUi(mc, tile), "item"));
+			click(ctx, "the first tile", tile);
+			animate(ctx, 300);
+			String equipText = ctx.computeOnClient(mc -> describe(findUi(mc, n -> n instanceof com.stellarclient.ui.widgets.Button b && b.text().startsWith("Equip"))));
+			if (!equipText.equals("Button Equip " + item.displayName)) throw new AssertionError("After clicking " + item.displayName + " the button reads " + equipText);
+			click(ctx, "Equip", button("Equip " + item.displayName));
+			if (!ctx.computeOnClient(mc -> Wardrobe.isEquipped(item))) throw new AssertionError("Equip didn't put on " + item.displayName);
+			animate(ctx, 400);
+			ctx.takeScreenshot(p + "wardrobe-equipped");
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> avatar = n -> n instanceof com.stellarclient.ui.widgets.AvatarView;
+			float angleBefore = ctx.computeOnClient(mc -> ((com.stellarclient.ui.widgets.AvatarView) findUi(mc, avatar)).spinner().angle());
+			float[] av = box(ctx, avatar);
+			drag(ctx, av[0] + av[2] / 2f, av[1] + av[3] / 2f, av[0] + av[2] / 2f + 50, av[1] + av[3] / 2f, 5, false);
+			float angleAfter = ctx.computeOnClient(mc -> ((com.stellarclient.ui.widgets.AvatarView) findUi(mc, avatar)).spinner().angle());
+			if (Math.abs(angleAfter - angleBefore) < 10) throw new AssertionError("Dragging the player didn't spin it: " + angleBefore + " -> " + angleAfter);
+			animate(ctx, 300);
+			ctx.takeScreenshot(p + "wardrobe-spun");
+			escape(ctx);
+			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "Esc in the Wardrobe to return to the pause menu");
+			ctx.runOnClient(mc -> Wardrobe.clear());
+			animate(ctx, 400);
+
+			// ---- Profiles: type a name, click Save.
+			click(ctx, "the Profiles icon", tooltip("Profiles"));
+			expectScreen(ctx, ProfilesScreen.class, "the Profiles icon to open Profiles");
+			animate(ctx, 400);
+			click(ctx, "the profile name field", n -> n instanceof com.stellarclient.ui.widgets.TextField);
+			ctx.getInput().typeChars("Real Input");
+			click(ctx, "Save current setup", button("Save current setup"));
+			animate(ctx, 300);
+			if (ctx.computeOnClient(mc -> Profiles.get("Real Input")) == null) throw new AssertionError("Typing a name and clicking Save didn't save a profile");
+			ctx.takeScreenshot(p + "profiles-saved");
+			escape(ctx);
+			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "Esc in Profiles to return to the pause menu");
+			ctx.runOnClient(mc -> Profiles.delete("Real Input"));
+			animate(ctx, 400);
+
+			// ---- Social against the local dev server: the tabs, typing a name, Add.
+			Process bots = startBots();
+			if (bots == null) System.out.println("[stellar-test] Real-input Social steps skipped: no Node.js dev server");
+			else try {
+				ctx.runOnClient(mc -> {
+					System.setProperty("stellar.social.url", "ws://127.0.0.1:" + BOTS_PORT);
+					SocialClient.stop();
+					SocialClient.start();
+				});
+				waitFor(ctx, SocialClient::online, "Stellar Social to connect");
+				click(ctx, "the Stellar friends icon", tooltip("Stellar friends"));
+				expectScreen(ctx, SocialScreen.class, "the friends icon to open Social");
+				animate(ctx, 500);
+				java.util.function.Predicate<com.stellarclient.ui.core.Node> party = n -> n instanceof com.stellarclient.ui.widgets.Pill pl && pl.text().equals("Party");
+				click(ctx, "the Party tab", party);
+				if (!ctx.computeOnClient(mc -> (boolean) read(mc.gui.screen(), "partyTab"))) throw new AssertionError("Clicking Party didn't switch tabs");
+				animate(ctx, 300);
+				ctx.takeScreenshot(p + "social-party");
+				click(ctx, "the Friends tab", n -> n instanceof com.stellarclient.ui.widgets.Pill pl && pl.text().equals("Friends"));
+				if (ctx.computeOnClient(mc -> (boolean) read(mc.gui.screen(), "partyTab"))) throw new AssertionError("Clicking Friends didn't switch back");
+				animate(ctx, 300);
+				click(ctx, "the add-friend field", n -> n == read(Minecraft().gui.screen(), "addField"));
+				ctx.getInput().typeChars("Orion");
+				String typed = ctx.computeOnClient(mc -> ((com.stellarclient.ui.widgets.TextField) read(mc.gui.screen(), "addField")).value());
+				if (!typed.equals("Orion")) throw new AssertionError("Typing in the add-friend field gave '" + typed + "'");
+				ctx.takeScreenshot(p + "social-typed");
+				click(ctx, "Add", button("Add"));
+				waitFor(ctx, () -> SocialClient.friendByName("Orion") != null, "Orion to be added from the Add button");
+				animate(ctx, 300);
+				ctx.takeScreenshot(p + "social-added");
+				escape(ctx);
+				expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "Esc in Social to return to the pause menu");
+			} finally {
+				bots.destroyForcibly();
+				ctx.runOnClient(mc -> {
+					SocialClient.stop();
+					System.clearProperty("stellar.social.url");
+				});
+			}
+			escape(ctx);
+			expectScreen(ctx, null, "Esc on the pause menu to go back to the game");
+			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+		}
+		ctx.waitTicks(10);
+		ctx.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
+		});
+		ctx.waitTicks(2);
+		ctx.getInput().setCursorPos(2, 2);
+	}
+
+	/** Presses Tab until the focus lands on the named control (it must get there within one round). */
+	private static void tabTo(ClientGameTestContext ctx, String target) {
+		List<String> seen = new java.util.ArrayList<>();
+		for (int i = 0; i < 30; i++) {
+			ctx.getInput().pressKey(InputConstants.KEY_TAB);
+			ctx.waitTicks(1);
+			String now = ctx.computeOnClient(mc -> describe(ui(mc).focused()));
+			if (now.equals(target)) return;
+			seen.add(now);
+		}
+		throw new AssertionError("Tab never reached " + target + "; it went " + seen);
+	}
+
+	/** What Singleplayer opens: the world list, or Create World straight away when there are no worlds. */
+	private static void expectWorldList(ClientGameTestContext ctx, String what) {
+		for (int i = 0; i < 60; i++) {
+			if (ctx.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen
+				|| mc.gui.screen() instanceof net.minecraft.client.gui.screens.worldselection.CreateWorldScreen)) return;
+			ctx.waitTicks(2);
+		}
+		throw new AssertionError("Expected " + what + "; the screen is " + ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen())));
+	}
+
+	// ---- real-input helpers: find a node on the open toolkit screen, point the real cursor at it, click or drag.
+
+	private static net.minecraft.client.Minecraft Minecraft() {
+		return net.minecraft.client.Minecraft.getInstance();
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T> T read(Object o, String name) {
+		for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) {
+			try {
+				java.lang.reflect.Field f = c.getDeclaredField(name);
+				f.setAccessible(true);
+				return (T) f.get(o);
+			} catch (NoSuchFieldException e) {
+				// look in the superclass
+			} catch (IllegalAccessException e) {
+				throw new AssertionError(e);
+			}
+		}
+		throw new AssertionError("No field " + name + " on " + o.getClass().getName());
+	}
+
+	private static com.stellarclient.ui.core.UiRoot ui(net.minecraft.client.Minecraft mc) {
+		return mc.gui.screen() instanceof com.stellarclient.ui.core.UiScreen s ? read(s, "root") : null;
+	}
+
+	private static StellarMenuScreen menu(net.minecraft.client.Minecraft mc) {
+		return (StellarMenuScreen) mc.gui.screen();
+	}
+
+	/** Every shown node matching, top overlay first, then the screen's tree in drawing order. */
+	private static List<com.stellarclient.ui.core.Node> findAllUi(net.minecraft.client.Minecraft mc, java.util.function.Predicate<com.stellarclient.ui.core.Node> p) {
+		List<com.stellarclient.ui.core.Node> out = new java.util.ArrayList<>();
+		com.stellarclient.ui.core.UiRoot r = ui(mc);
+		if (r == null) return out;
+		List<com.stellarclient.ui.core.Overlay> overlays = read(r, "overlays");
+		for (int i = overlays.size() - 1; i >= 0; i--) {
+			if (!overlays.get(i).closing()) collect(overlays.get(i), p, out);
+		}
+		collect(r.tree, p, out);
+		return out;
+	}
+
+	private static com.stellarclient.ui.core.Node findUi(net.minecraft.client.Minecraft mc, java.util.function.Predicate<com.stellarclient.ui.core.Node> p) {
+		List<com.stellarclient.ui.core.Node> all = findAllUi(mc, p);
+		return all.isEmpty() ? null : all.getFirst();
+	}
+
+	private static void collect(com.stellarclient.ui.core.Node n, java.util.function.Predicate<com.stellarclient.ui.core.Node> p, List<com.stellarclient.ui.core.Node> out) {
+		if (!n.visible) return;
+		if (p.test(n)) out.add(n);
+		for (com.stellarclient.ui.core.Node c : n.children()) collect(c, p, out);
+	}
+
+	private static String describe(com.stellarclient.ui.core.Node n) {
+		if (n == null) return "nothing";
+		if (n instanceof com.stellarclient.ui.widgets.Button b) return "Button " + b.text();
+		return n.getClass().getSimpleName() + (n.tooltip() != null ? " (" + n.tooltip() + ")" : "");
+	}
+
+	private static java.util.function.Predicate<com.stellarclient.ui.core.Node> button(String text) {
+		return n -> n instanceof com.stellarclient.ui.widgets.Button b && b.text().equals(text);
+	}
+
+	private static java.util.function.Predicate<com.stellarclient.ui.core.Node> tooltip(String text) {
+		return n -> text.equals(n.tooltip()) && n.interactive();
+	}
+
+	/** Screen box (GUI px: x, y, w, h) of the first shown node matching. */
+	private static float[] box(ClientGameTestContext ctx, java.util.function.Predicate<com.stellarclient.ui.core.Node> p) {
+		float[] b = ctx.computeOnClient(mc -> {
+			com.stellarclient.ui.core.Node n = findUi(mc, p);
+			return n == null ? null : new float[] {n.x - n.scrollOffsetX(), n.y - n.scrollOffsetY(), n.w, n.h};
+		});
+		if (b == null) throw new AssertionError("Nothing on screen matches");
+		return b;
+	}
+
+	/**
+	 * Moves the real cursor to the middle of a control, after checking that the control is what the mouse
+	 * would hit there (not covered, not scrolled away).
+	 */
+	private static void pointAt(ClientGameTestContext ctx, String what, java.util.function.Predicate<com.stellarclient.ui.core.Node> p) {
+		Object[] r = ctx.computeOnClient(mc -> {
+			com.stellarclient.ui.core.Node n = findUi(mc, p);
+			if (n == null) return new Object[] {"not on screen (" + mc.gui.screen() + ")"};
+			float cx = n.x - n.scrollOffsetX() + n.w / 2f;
+			float cy = n.y - n.scrollOffsetY() + n.h / 2f;
+			com.stellarclient.ui.core.Node top = ui(mc).pick(cx, cy);
+			if (top != n) return new Object[] {"the mouse would hit " + describe(top) + " at its centre"};
+			return new Object[] {null, cx, cy};
+		});
+		if (r[0] != null) throw new AssertionError(what + ": " + r[0]);
+		moveCursor(ctx, (float) r[1], (float) r[2]);
+	}
+
+	private static void moveCursor(ClientGameTestContext ctx, float guiX, float guiY) {
+		int scale = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
+		ctx.getInput().setCursorPos(guiX * scale, guiY * scale);
+		ctx.waitTicks(2);
+	}
+
+	private static void click(ClientGameTestContext ctx, String what, java.util.function.Predicate<com.stellarclient.ui.core.Node> p) {
+		pointAt(ctx, what, p);
+		pressLeft(ctx);
+	}
+
+	private static void clickAt(ClientGameTestContext ctx, float guiX, float guiY) {
+		moveCursor(ctx, guiX, guiY);
+		pressLeft(ctx);
+	}
+
+	private static void pressLeft(ClientGameTestContext ctx) {
+		ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTick();
+		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(2);
+	}
+
+	/** Left-drag in GUI px, in {@code steps} moves; {@code hold} keeps the button down a moment at the end (snap guides). */
+	private static void drag(ClientGameTestContext ctx, float x0, float y0, float x1, float y1, int steps, boolean hold) {
+		moveCursor(ctx, x0, y0);
+		int scale = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
+		ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTick();
+		for (int i = 1; i <= steps; i++) {
+			ctx.getInput().setCursorPos((x0 + (x1 - x0) * i / steps) * scale, (y0 + (y1 - y0) * i / steps) * scale);
+			ctx.waitTick();
+		}
+		if (hold) animate(ctx, 200);
+		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(2);
+	}
+
+	private static void escape(ClientGameTestContext ctx) {
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		ctx.waitTicks(2);
+	}
+
+	/** Waits for a screen of this type (null: no screen, back in the game). */
+	private static void expectScreen(ClientGameTestContext ctx, Class<?> type, String what) {
+		for (int i = 0; i < 60; i++) {
+			if (ctx.computeOnClient(mc -> type == null ? mc.gui.screen() == null : type.isInstance(mc.gui.screen()))) return;
+			ctx.waitTicks(2);
+		}
+		String now = ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen()));
+		throw new AssertionError("Expected " + what + "; the screen is " + now);
+	}
+
+	/** Scrolls the mouse wheel over the control's scroll area until the control can be clicked. */
+	private static void wheelTo(ClientGameTestContext ctx, String what, java.util.function.Predicate<com.stellarclient.ui.core.Node> p) {
+		for (int i = 0; i < 40; i++) {
+			float[] r = ctx.computeOnClient(mc -> {
+				com.stellarclient.ui.core.Node n = findUi(mc, p);
+				if (n == null) return null;
+				float cx = n.x - n.scrollOffsetX() + n.w / 2f;
+				float cy = n.y - n.scrollOffsetY() + n.h / 2f;
+				if (ui(mc).pick(cx, cy) == n) return new float[] {0};
+				com.stellarclient.ui.core.Node sp = n.parent();
+				while (sp != null && !(sp instanceof com.stellarclient.ui.core.ScrollPanel)) sp = sp.parent();
+				if (sp == null) return new float[] {2};
+				float sx = sp.x - sp.scrollOffsetX(), sy = sp.y - sp.scrollOffsetY();
+				return new float[] {1, sx + sp.w / 2f, sy + sp.h / 2f, cy > sy + sp.h / 2f ? -1 : 1};
+			});
+			if (r == null) throw new AssertionError(what + ": not on screen");
+			if (r[0] == 0) return;
+			if (r[0] == 2) throw new AssertionError(what + ": covered, and not in a scroll area");
+			moveCursor(ctx, r[1], r[2]);
+			ctx.getInput().scroll(r[3]);
+			animate(ctx, 150);
+		}
+		throw new AssertionError(what + ": the mouse wheel never brought it into view");
+	}
+
+	/** True for the control of one of the open settings page's own module settings (not Enabled, the key or the preview). */
+	private static boolean ownSetting(com.stellarclient.ui.core.Node n) {
+		com.stellarclient.gui.menu.ModSettingsPage page = menu(Minecraft()).settingsPage();
+		if (page == null) return false;
+		for (com.stellarclient.setting.Setting<?> s : page.module.settings()) {
+			com.stellarclient.ui.widgets.SettingRow r = page.rowFor(s);
+			if (r != null && r.control() == n) return true;
+		}
+		return false;
+	}
+
+	/** Every setting of a module, plus on/off and its key and key mode. */
+	private static String settingsOf(com.stellarclient.module.Module m) {
+		StringBuilder b = new StringBuilder("enabled=" + m.enabled + ";key=" + m.bind().key().getName() + ";mode=" + m.bind().mode() + ";");
+		for (com.stellarclient.setting.Setting<?> s : m.settings()) b.append(s.id()).append('=').append(s.toJson()).append(';');
+		return b.toString();
+	}
+
+	private static String expectChange(ClientGameTestContext ctx, String before, String what) {
+		String now = ctx.computeOnClient(mc -> settingsOf(Modules.CROSSHAIR));
+		if (now.equals(before)) throw new AssertionError(what + " didn't change any Crosshair setting");
+		return now;
 	}
 
 	/** Rests the mouse left of the column, over nothing (the player model turns towards it, as it does when you use the buttons). */
