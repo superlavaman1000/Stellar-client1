@@ -1,131 +1,123 @@
 package com.stellarclient.chat;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import com.stellarclient.gui.Ui;
 import com.stellarclient.hud.Theme;
+import com.stellarclient.ui.Icons;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.core.Ctx;
+import com.stellarclient.ui.core.Node;
+import com.stellarclient.ui.core.ScrollPanel;
+import com.stellarclient.ui.core.Stack;
+import com.stellarclient.ui.core.UiScreen;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
+import com.stellarclient.ui.widgets.IconButton;
+import com.stellarclient.ui.widgets.Panel;
+import com.stellarclient.ui.widgets.SearchField;
+import com.stellarclient.ui.widgets.TextBlock;
+import com.stellarclient.ui.widgets.Toast;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 /** Search everything that's been in chat this session. Click a line to copy it. Opened with Ctrl+F in chat. */
-public class ChatSearchScreen extends Screen {
-	private record Row(int y, int h, StellarChat.Line line) {
-	}
-
+public class ChatSearchScreen extends UiScreen {
 	private static final SimpleDateFormat TIME = new SimpleDateFormat("HH:mm:ss", Locale.ROOT);
+	private static final float TIME_W = 40;
+	/** Rows are built for at most this many matches (newest first); the count still shows them all. */
+	private static final int MAX_ROWS = 400;
 
 	private final Screen parent;
 	private String query = "";
-	private int scroll;
-	private int maxScroll;
-	private final List<Row> rows = new ArrayList<>();
-	private String copied = "";
-	private long copiedAt;
+	private int matchCount;
+
+	private final Panel panel = root.tree.add(new Panel(Panel.Style.GLASS));
+	private final IconButton back = root.tree.add(new IconButton(Icons.BACK, this::onClose).tooltip("Back"));
+	private final TextBlock title = root.tree.add(new TextBlock("SEARCH CHAT", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
+	private final Count count = root.tree.add(new Count());
+	private final Node divider = root.tree.add(new Divider());
+	private final SearchField search = root.tree.add(new SearchField("Type to search chat…"));
+	private final ScrollPanel scroll = root.tree.add(new ScrollPanel());
+	private final Stack stack = scroll.add(new Stack(1));
+	private final EmptyNote empty = root.tree.add(new EmptyNote());
+	private final TextBlock hint = root.tree.add(new TextBlock("Click a line to copy it  ·  Esc to go back", TextRole.CAPTION, Tokens.TEXT_FAINT));
 
 	public ChatSearchScreen(Screen parent) {
 		super(Component.literal("Search chat"));
 		this.parent = parent;
+		search.maxLength(60);
+		search.onChange(q -> {
+			query = q;
+			rebuild();
+		});
+		scroll.autoFit = true;
+		scroll.bottomPad = 2;
+		rebuild();
 	}
 
 	public ChatSearchScreen query(String q) {
 		this.query = q;
+		search.setValue(q);
+		rebuild();
 		return this;
 	}
 
-	private List<StellarChat.Line> matches() {
+	private void rebuild() {
 		String q = query.toLowerCase(Locale.ROOT).trim();
-		List<StellarChat.Line> out = new ArrayList<>();
+		stack.clearChildren();
+		int n = 0;
 		for (StellarChat.Line line : StellarChat.HISTORY) {
-			if (q.isEmpty() || line.text().getString().toLowerCase(Locale.ROOT).contains(q)) out.add(line);
+			if (!q.isEmpty() && !line.text().getString().toLowerCase(Locale.ROOT).contains(q)) continue;
+			if (n < MAX_ROWS) stack.add(new Row(line));
+			n++;
 		}
-		return out;
+		matchCount = n;
+		scroll.scrollTo(0, true);
+		if (width > 0) layout(width, height);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
-		super.extractRenderState(g, mx, my, partialTick);
-		rows.clear();
-		int pw = Math.min(width - 24, 460);
-		int ph = Math.min(height - 16, 300);
-		int px = (width - pw) / 2;
-		int py = (height - ph) / 2;
-		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
-		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
-		int cx = px + 10, cw = pw - 20;
-
-		// Search box.
-		Theme.rounded(g, cx, py + 10, cw, 18, 2, 0x66000000);
-		g.outline(cx, py + 10, cw, 18, Theme.withAlpha(Theme.PRIMARY, 0x99));
-		boolean caret = (System.currentTimeMillis() / 500) % 2 == 0;
-		String shown = query.isEmpty() ? "" : query;
-		g.text(font, "⌕ ", cx + 5, py + 15, Theme.TEXT_FAINT, false);
-		g.text(font, shown + (caret ? "_" : ""), cx + 5 + font.width("⌕ "), py + 15, Theme.TEXT, false);
-		List<StellarChat.Line> found = matches();
-		String count = found.size() + (found.size() == 1 ? " line" : " lines");
-		g.text(font, count, cx + cw - 6 - font.width(count), py + 15, Theme.TEXT_FAINT, false);
-		if (query.isEmpty()) g.text(font, "Type to search chat…", cx + 5 + font.width("⌕ _ "), py + 15, Theme.TEXT_FAINT, false);
-
-		int top = py + 34, bottom = py + ph - 16;
-		g.enableScissor(cx, top, cx + cw, bottom);
-		int y = top - scroll;
-		int total = 0;
-		for (StellarChat.Line line : found) {
-			List<FormattedCharSequence> parts = font.split(line.text(), cw - 58);
-			int h = parts.size() * 10 + 4;
-			if (y + h >= top && y <= bottom) {
-				boolean hover = Ui.inside(mx, my, cx, y, cw, h) && my >= top && my < bottom;
-				if (hover) g.fill(cx, y, cx + cw, y + h, 0x22FFFFFF);
-				g.text(font, TIME.format(new Date(line.at())), cx + 3, y + 2, Theme.TEXT_FAINT, false);
-				for (int i = 0; i < parts.size(); i++) g.text(font, parts.get(i), cx + 54, y + 2 + i * 10, -1, false);
-				rows.add(new Row(y, h, line));
-			}
-			y += h;
-			total += h;
-		}
-		g.disableScissor();
-		maxScroll = Math.max(0, total - (bottom - top));
-		if (found.isEmpty()) g.centeredText(font, StellarChat.HISTORY.isEmpty() ? "Nothing in chat yet." : "No lines match.", px + pw / 2, top + 30, Theme.TEXT_FAINT);
-		String hint = System.currentTimeMillis() - copiedAt < 2000 ? "Copied: " + copied : "Click a line to copy it · Esc to go back";
-		g.text(font, Ui.ellipsize(font, hint, cw), cx, py + ph - 12, System.currentTimeMillis() - copiedAt < 2000 ? Theme.CYAN : Theme.TEXT_FAINT, false);
+	protected void onOpened() {
+		root.focus(search);
 	}
 
 	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-			for (Row row : rows) {
-				if (event.y() >= row.y() && event.y() < row.y() + row.h()) {
-					String text = row.line().text().getString();
-					minecraft.keyboardHandler.setClipboard(text);
-					copied = text;
-					copiedAt = System.currentTimeMillis();
-					Ui.click();
-					return true;
-				}
-			}
-		}
-		return super.mouseClicked(event, doubleClick);
-	}
-
-	@Override
-	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		scroll = (int) Math.max(0, Math.min(maxScroll, scroll - scrollY * 20));
-		return true;
+	protected void layout(int w, int h) {
+		float pw = Math.min(w - 20, 480);
+		float ph = Math.min(h - 16, 310);
+		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
+		float px = panel.x + Tokens.PAD_PANEL;
+		float cw = pw - Tokens.PAD_PANEL * 2;
+		float hy = panel.y + 10;
+		back.bounds(px, hy, Tokens.H_CONTROL, Tokens.H_CONTROL);
+		title.bounds(back.right() + 8, hy + (Tokens.H_CONTROL - TextRole.HEADING.lineHeight()) / 2f, title.prefWidth(), TextRole.HEADING.lineHeight());
+		count.bounds(px + cw - count.prefWidth(), hy + (Tokens.H_CONTROL - 13) / 2f, count.prefWidth(), 13);
+		divider.bounds(panel.x, hy + Tokens.H_CONTROL + 8, pw, 1);
+		float y = divider.y + 10;
+		search.bounds(px, y, cw, Tokens.H_CONTROL);
+		y = search.bottom() + 8;
+		float footer = panel.bottom() - 8 - TextRole.CAPTION.lineHeight();
+		hint.bounds(px, footer, cw, TextRole.CAPTION.lineHeight());
+		// The scroll area reaches into the padding on the right, so the scrollbar never covers a line.
+		scroll.bounds(px - 2, y, cw + 10, footer - 6 - y);
+		stack.bounds(px, y, cw, stack.prefHeight());
+		empty.visible = matchCount == 0;
+		empty.bounds(px, y, cw, footer - 6 - y);
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == InputConstants.KEY_BACKSPACE && !query.isEmpty()) {
-			query = Ui.ctrl(event) ? "" : query.substring(0, query.length() - 1);
-			scroll = 0;
+		// Esc goes straight back, even while the search field has focus.
+		if (event.isEscape() && !root.hasOverlay()) {
+			onClose();
 			return true;
 		}
 		return super.keyPressed(event);
@@ -133,21 +125,123 @@ public class ChatSearchScreen extends Screen {
 
 	@Override
 	public boolean charTyped(CharacterEvent event) {
-		if (event.isAllowedChatCharacter() && query.length() < 60) {
-			query += event.codepointAsString();
-			scroll = 0;
-			return true;
-		}
+		// Typing anywhere goes into the search field.
+		if (root.focused() != search) root.focus(search);
 		return super.charTyped(event);
 	}
 
 	@Override
 	public void onClose() {
+		Sfx.close();
 		minecraft.gui.setScreen(parent);
 	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+	private void copy(StellarChat.Line line) {
+		String text = line.text().getString();
+		minecraft.keyboardHandler.setClipboard(text);
+		root.toast(Toast.success("Copied", text));
+	}
+
+	// ------------------------------------------------------------------ nodes
+
+	static final class Divider extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			Paint.hline(c.g, x, y, w, 1, Tokens.HAIRLINE);
+		}
+	}
+
+	/** "12 lines" chip in the header. */
+	final class Count extends Node {
+		private String text() {
+			return matchCount + (matchCount == 1 ? " line" : " lines");
+		}
+
+		@Override
+		public float prefWidth() {
+			return (float) Math.ceil(Text.width(TextRole.CAPTION, matchCount + " lines") + 14);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			String t = text();
+			float tw = Text.width(TextRole.CAPTION, t) + 14;
+			float rx = x + w - tw;
+			Paint.pill(c.g, rx, y, tw, h, Tokens.CHIP);
+			Paint.outline(c.g, rx, y, tw, h, h / 2f, 1, Tokens.HAIRLINE);
+			Text.drawCentered(c.g, TextRole.CAPTION, t, rx + tw / 2f, y + h / 2f, Tokens.TEXT_MUTED);
+		}
+	}
+
+	/** Shown when there's nothing to list. */
+	final class EmptyNote extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			float cx = x + w / 2f;
+			float cy = y + Math.min(h / 2f, 46);
+			Paint.circle(c.g, cx, cy - 12, 13, Tokens.RAISED);
+			Icons.drawCentered(c.g, "chat-centered-text", Icons.Weight.BOLD, cx, cy - 12, 12, Tokens.TEXT_MUTED);
+			String t = StellarChat.HISTORY.isEmpty() ? "Nothing in chat yet." : "No lines match.";
+			Text.drawCentered(c.g, TextRole.LABEL, t, cx, cy + 10, Tokens.TEXT_LABEL);
+		}
+	}
+
+	/** One chat line: time on the left, the message (with its colours) wrapped on the right. */
+	final class Row extends Node {
+		private final StellarChat.Line line;
+		private final String time;
+		private List<FormattedCharSequence> lines = List.of();
+		private float builtFor = -1;
+		private int builtGen = -1;
+
+		Row(StellarChat.Line line) {
+			this.line = line;
+			this.time = TIME.format(new Date(line.at()));
+		}
+
+		private List<FormattedCharSequence> lines() {
+			float tw = Math.max(20, w - TIME_W - 12);
+			if (builtFor != tw || builtGen != Text.generation()) {
+				Component styled = Component.empty().withStyle(Text.style(TextRole.SMALL)).append(line.text());
+				lines = new ArrayList<>(Text.font().split(styled, (int) Math.floor(tw)));
+				if (lines.isEmpty()) lines.add(FormattedCharSequence.EMPTY);
+				builtFor = tw;
+				builtGen = Text.generation();
+			}
+			return lines;
+		}
+
+		@Override
+		public float prefHeight() {
+			return lines().size() * TextRole.SMALL.lineHeight() + 6;
+		}
+
+		@Override
+		public boolean interactive() {
+			return true;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			return button == 0;
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (inside) {
+				Sfx.click();
+				copy(line);
+			}
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			float hv = hoverAmount();
+			if (hv > 0.01f) Paint.rect(c.g, x, y, w, h, Tokens.R_CONTROL, Theme.withAlpha(0xFFFFFF, Math.round(0x14 * hv)));
+			float lh = TextRole.SMALL.lineHeight();
+			Text.drawMid(c.g, TextRole.CAPTION, time, x + 5, y + 3 + lh / 2f, Theme.mix(Tokens.TEXT_FAINT, Tokens.TEXT_MUTED, hv));
+			List<FormattedCharSequence> ls = lines();
+			for (int i = 0; i < ls.size(); i++) Text.drawMid(c.g, TextRole.SMALL, ls.get(i), x + TIME_W + 6, y + 3 + i * lh + lh / 2f, Tokens.TEXT_BODY);
+		}
 	}
 }

@@ -503,7 +503,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("stellar-21-boost-running");
 			waitFor(ctx, () -> StellarBoost.after != null && StellarBoost.phase() == StellarBoost.Phase.IDLE, "Stellar Boost to finish", 400);
-			ctx.waitTicks(3);
+			animate(ctx, 400); // toolkit screens animate on the wall clock
 			ctx.takeScreenshot("stellar-22-boost-results");
 			if (ctx.computeOnClient(mc -> StellarBoost.before.avgFps() <= 0)) throw new AssertionError("Benchmark measured no frames");
 			ctx.runOnClient(mc -> {
@@ -515,7 +515,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.getInput().holdKey(InputConstants.KEY_Z);
 			waitFor(ctx, () -> net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof OrbitScreen, "Stellar Orbit to open");
 			ctx.runOnClient(mc -> ((OrbitScreen) mc.gui.screen()).forcedHover = 3);
-			ctx.waitTicks(5);
+			animate(ctx, 400);
 			ctx.takeScreenshot("stellar-23-orbit");
 			ctx.runOnClient(mc -> ((OrbitScreen) mc.gui.screen()).choose("Waypoint"));
 			ctx.getInput().releaseKey(InputConstants.KEY_Z);
@@ -907,7 +907,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTick();
 			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.chat.ChatSearchScreen)) throw new AssertionError("Ctrl+F didn't open chat search: " + ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen())));
 			ctx.runOnClient(mc -> ((com.stellarclient.chat.ChatSearchScreen) mc.gui.screen()).query("gg"));
-			ctx.waitTicks(2);
+			animate(ctx, 400);
 			ctx.takeScreenshot("stellar-38-chat-search");
 			ctx.runOnClient(mc -> mc.gui.setScreen(null));
 			ctx.runOnClient(mc -> {
@@ -1013,7 +1013,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			world.getServer().runCommand("kill @e[type=pig]");
 			// Stellar Practice menu (outside Combat Hub), then a quick fight with a zombie for Insights.
 			ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null));
-			ctx.waitTicks(3);
+			animate(ctx, 400);
 			ctx.takeScreenshot("stellar-31-practice-menu");
 			ctx.setScreen(() -> null);
 			world.getServer().runCommand("effect clear @a");
@@ -1039,14 +1039,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(5);
 			waitFor(ctx, () -> !com.stellarclient.insights.StellarInsights.fights().isEmpty(), "Insights to record the fight", 400);
 			ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null));
-			ctx.waitTicks(3);
+			animate(ctx, 400);
 			ctx.takeScreenshot("stellar-34-insights");
 			if (ctx.computeOnClient(mc -> com.stellarclient.insights.StellarInsights.fights().getFirst().frames.size() < 3)) {
 				throw new AssertionError("Insights recorded no movement");
 			}
 			ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null)
 				.showReplay(com.stellarclient.insights.StellarInsights.fights().getFirst().durationMs * 0.6));
-			ctx.waitTicks(3);
+			animate(ctx, 400);
 			ctx.takeScreenshot("stellar-37-insights-replay");
 			ctx.setScreen(() -> null);
 
@@ -1106,7 +1106,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.studio.StudioScreen)) throw new AssertionError("Editor didn't return to Studio");
 			ctx.setScreen(() -> null);
 			ctx.setScreen(() -> new com.stellarclient.stats.StatisticsScreen(null));
-			ctx.waitTicks(3);
+			animate(ctx, 400);
 			ctx.takeScreenshot("stellar-28-statistics");
 			if (ctx.computeOnClient(mc -> com.stellarclient.stats.StellarStats.session().playMs <= 0)) throw new AssertionError("No playtime tracked");
 			ctx.setScreen(() -> null);
@@ -1178,7 +1178,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 					});
 					waitFor(ctx, () -> Modules.CROSSHAIR.style.get().equals("Dot"), "Stellar Sync to restore the crosshair");
 					ctx.setScreen(() -> new com.stellarclient.sync.SyncScreen(null));
-					ctx.waitTicks(5);
+					animate(ctx, 400);
 					ctx.takeScreenshot("stellar-36-sync");
 					ctx.setScreen(() -> null);
 				} finally {
@@ -1204,6 +1204,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen)) {
 			throw new AssertionError("No session summary after leaving the world");
 		}
+		animate(ctx, 400);
 		ctx.takeScreenshot("stellar-29-session-summary");
 		ctx.runOnClient(mc -> mc.gui.screen().onClose());
 		ctx.waitTicks(2);
@@ -1215,7 +1216,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(100);
 		ctx.takeScreenshot("stellar-33-combat-hub");
 		ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null));
-		ctx.waitTicks(3);
+		animate(ctx, 400);
 		ctx.takeScreenshot("stellar-48-practice-shortcuts");
 		ctx.setScreen(() -> null);
 		ctx.runOnClient(mc -> com.stellarclient.practice.PracticeWorld.command(mc, "kit 2"));
@@ -1368,6 +1369,212 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	private static void stellarScreens(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		String only = System.getenv("STELLAR_SCREENS");
 		java.util.function.Predicate<String> want = s -> only == null || only.isBlank() || java.util.Arrays.asList(only.split(",")).contains(s);
+		if (want.test("stats")) {
+			// Statistics: session, all-time (week chart, most played, reset confirm), Back returns to the parent, and 1080p.
+			ctx.setScreen(() -> new com.stellarclient.stats.StatisticsScreen(new StellarMenuScreen(null)));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-stats");
+			ctx.runOnClient(mc -> ((com.stellarclient.stats.StatisticsScreen) mc.gui.screen()).allTime(true));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-stats-alltime");
+			ctx.runOnClient(mc -> ((com.stellarclient.stats.StatisticsScreen) mc.gui.screen()).confirmReset());
+			animate(ctx, 300);
+			ctx.takeScreenshot("stellar-94-stats-reset");
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)));
+			animate(ctx, 250);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.stats.StatisticsScreen)) throw new AssertionError("Esc on the reset dialog closed the statistics screen");
+			if (!"vulkan".equals(System.getProperty("stellar.graphicsBackend"))) {
+				ctx.getInput().resizeWindow(1920, 1080);
+				animate(ctx, 400);
+				ctx.takeScreenshot("stellar-94-stats-1080p");
+				ctx.getInput().resizeWindow(854, 480);
+				animate(ctx, 200);
+			}
+			ctx.runOnClient(mc -> mc.gui.screen().onClose());
+			ctx.waitTicks(2);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof StellarMenuScreen)) throw new AssertionError("Statistics Back didn't return to its parent");
+			ctx.setScreen(() -> null);
+		}
+		if (want.test("session")) {
+			// The summary shown after leaving a world, with a made-up session so every tile has a value.
+			com.stellarclient.stats.StatBlock s = new com.stellarclient.stats.StatBlock();
+			s.kills = 14;
+			s.deaths = 5;
+			s.hits = 212;
+			s.attacks = 268;
+			s.longestCombo = 9;
+			s.highestStreak = 6;
+			s.playMs = 47 * 60_000L + 12_000L;
+			s.distance = 3812;
+			s.fpsSum = 240L * 100;
+			s.fpsSamples = 100;
+			s.pingSum = 38L * 100;
+			s.pingSamples = 100;
+			ctx.setScreen(() -> new com.stellarclient.stats.SessionSummaryScreen(null, s));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-session");
+			ctx.setScreen(() -> null);
+		}
+		if (want.test("insights")) {
+			// Report and replay. Without a recorded fight (quick mode), shoot the empty state and add two made-up fights.
+			List<com.stellarclient.insights.Fight> added = new java.util.ArrayList<>();
+			if (ctx.computeOnClient(mc -> com.stellarclient.insights.StellarInsights.fights().isEmpty())) {
+				ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null));
+				animate(ctx, 400);
+				ctx.takeScreenshot("stellar-94-insights-empty");
+				ctx.runOnClient(mc -> {
+					for (int k = 0; k < 2; k++) {
+						com.stellarclient.insights.Fight f = new com.stellarclient.insights.Fight();
+						f.startedAt = System.currentTimeMillis() - (k + 1) * 600_000L;
+						f.durationMs = 18_000 + k * 6_000;
+						f.opponent = k == 0 ? "Orion" : "Nova_PvP";
+						f.result = k == 0 ? "win" : "loss";
+						f.hits = 23 - k * 8;
+						f.attacks = 30;
+						f.swings = 34;
+						f.crits = 6 - k * 3;
+						f.longestCombo = 7 - k * 3;
+						f.combosLost = 1 + k * 2;
+						f.damageDealt = 31 - k * 10;
+						f.damageTaken = 14 + k * 12;
+						f.hotbarSwitches = 9;
+						for (int t = 0; t < f.durationMs; t += 200) {
+							double a = t / 1400.0;
+							f.frames.add(new float[] {t, (float) (Math.cos(a) * 3 + t / 4000.0), (float) (Math.sin(a) * 3), (float) Math.toDegrees(a) + 90,
+								(float) (Math.cos(a + 2.6) * 2.4), (float) (Math.sin(a + 2.6) * 2.4 + 0.5)});
+							if (t % 800 == 0) {
+								com.stellarclient.insights.Fight.Event e = new com.stellarclient.insights.Fight.Event();
+								e.t = t;
+								e.type = t % 4000 == 0 ? "crit" : t % 2400 == 0 ? "hurt" : t % 5600 == 0 ? "combo_lost" : "hit";
+								f.events.add(e);
+							}
+						}
+						com.stellarclient.insights.StellarInsights.fights().add(f);
+						added.add(f);
+					}
+				});
+			}
+			try {
+				ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null));
+				animate(ctx, 400);
+				ctx.takeScreenshot("stellar-94-insights");
+				ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null)
+					.showReplay(com.stellarclient.insights.StellarInsights.fights().getFirst().durationMs * 0.6));
+				animate(ctx, 400);
+				ctx.takeScreenshot("stellar-94-insights-replay");
+				ctx.setScreen(() -> null);
+			} finally {
+				ctx.runOnClient(mc -> com.stellarclient.insights.StellarInsights.fights().removeAll(added));
+			}
+		}
+		if (want.test("practice")) {
+			// Outside Combat Hub: the intro, the reset confirmation, then the in-hub shortcuts (previewed).
+			ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-practice");
+			ctx.runOnClient(mc -> ((com.stellarclient.practice.PracticeScreen) mc.gui.screen()).confirmReset());
+			animate(ctx, 300);
+			ctx.takeScreenshot("stellar-94-practice-reset");
+			ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null).previewShortcuts());
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-practice-hub");
+			ctx.setScreen(() -> null);
+		}
+		if (want.test("boost")) {
+			// The main view, then the results view with a made-up before/after (the real run is stellar-21/22).
+			ctx.setScreen(() -> new com.stellarclient.performance.BoostScreen(null));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-boost");
+			Object[] saved = ctx.computeOnClient(mc -> new Object[] {StellarBoost.before, StellarBoost.after, StellarBoost.applied});
+			try {
+				ctx.runOnClient(mc -> {
+					long t = System.currentTimeMillis();
+					StellarBoost.before = new com.stellarclient.performance.Benchmark.Result("Before", 142, 71, 7.0, 82, 1480, 4096, 12, t);
+					StellarBoost.after = new com.stellarclient.performance.Benchmark.Result("After", 236, 128, 4.2, 91, 1210, 4096, 8, t);
+					StellarBoost.applied = com.stellarclient.performance.PerformancePreset.values()[2];
+				});
+				ctx.setScreen(() -> new com.stellarclient.performance.BoostScreen(null));
+				animate(ctx, 400);
+				ctx.takeScreenshot("stellar-94-boost-results");
+			} finally {
+				ctx.runOnClient(mc -> {
+					StellarBoost.before = (com.stellarclient.performance.Benchmark.Result) saved[0];
+					StellarBoost.after = (com.stellarclient.performance.Benchmark.Result) saved[1];
+					StellarBoost.applied = (com.stellarclient.performance.PerformancePreset) saved[2];
+				});
+			}
+			ctx.setScreen(() -> null);
+		}
+		if (want.test("sync")) {
+			// Connected to the local Stellar Social dev server: status, then the restore confirmation.
+			Process bots = startBots();
+			if (bots != null) {
+				try {
+					ctx.runOnClient(mc -> {
+						System.setProperty("stellar.social.url", "ws://127.0.0.1:" + BOTS_PORT);
+						SocialClient.stop();
+						SocialClient.start();
+					});
+					waitFor(ctx, SocialClient::online, "Stellar Social to connect");
+					ctx.runOnClient(mc -> com.stellarclient.sync.StellarSync.push(false));
+					waitFor(ctx, () -> com.stellarclient.sync.StellarSync.cloudAt > 0, "the Stellar Sync backup");
+					ctx.setScreen(() -> new com.stellarclient.sync.SyncScreen(null));
+					animate(ctx, 400);
+					ctx.takeScreenshot("stellar-94-sync");
+					ctx.runOnClient(mc -> ((com.stellarclient.sync.SyncScreen) mc.gui.screen()).confirmRestore());
+					animate(ctx, 300);
+					ctx.takeScreenshot("stellar-94-sync-restore");
+					ctx.setScreen(() -> null);
+				} finally {
+					bots.destroyForcibly();
+					ctx.runOnClient(mc -> {
+						SocialClient.stop();
+						System.clearProperty("stellar.social.url");
+					});
+				}
+			}
+			// Offline.
+			ctx.setScreen(() -> new com.stellarclient.sync.SyncScreen(null));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-sync-offline");
+			ctx.setScreen(() -> null);
+		}
+		if (want.test("chatsearch")) {
+			ctx.runOnClient(mc -> {
+				var chat = mc.gui.hud.getChat();
+				chat.addClientSystemMessage(Component.literal("<Orion> gg, that last trade was close"));
+				chat.addClientSystemMessage(Component.literal("Nova_PvP joined the game").withStyle(net.minecraft.ChatFormatting.YELLOW));
+				chat.addClientSystemMessage(Component.literal("<Comet> anyone up for duels? I'll be at spawn in a minute, bring your best kit and we can run a best of five"));
+				chat.addClientSystemMessage(Component.literal("<Nova_PvP> gg wp"));
+			});
+			ctx.setScreen(() -> new com.stellarclient.chat.ChatSearchScreen(null));
+			animate(ctx, 400);
+			ctx.getInput().typeChars("gg");
+			animate(ctx, 200);
+			ctx.takeScreenshot("stellar-94-chatsearch");
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.chat.ChatSearchScreen)) throw new AssertionError("Typing closed chat search");
+			ctx.runOnClient(mc -> ((com.stellarclient.chat.ChatSearchScreen) mc.gui.screen()).query("zzz-nothing"));
+			animate(ctx, 200);
+			ctx.takeScreenshot("stellar-94-chatsearch-empty");
+			ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			ctx.waitTicks(2);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() == null)) throw new AssertionError("Esc didn't close chat search");
+		}
+		if (want.test("orbit")) {
+			// Held open through the real key, the mouse in the middle, then pointing at Waypoint.
+			ctx.getInput().holdKey(InputConstants.KEY_Z);
+			waitFor(ctx, () -> net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof OrbitScreen, "Stellar Orbit to open");
+			double[] centre = ctx.computeOnClient(mc -> new double[] {mc.getWindow().getScreenWidth() / 2.0, mc.getWindow().getScreenHeight() / 2.0});
+			ctx.getInput().setCursorPos(centre[0], centre[1]);
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-94-orbit");
+			ctx.runOnClient(mc -> ((OrbitScreen) mc.gui.screen()).forcedHover = 3);
+			animate(ctx, 300);
+			ctx.takeScreenshot("stellar-94-orbit-hover");
+			ctx.runOnClient(mc -> mc.gui.setScreen(null));
+			ctx.getInput().releaseKey(InputConstants.KEY_Z);
+			ctx.waitTicks(2);
+		}
 		ctx.getInput().setCursorPos(2, 2);
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);

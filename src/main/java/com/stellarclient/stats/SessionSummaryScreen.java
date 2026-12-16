@@ -1,91 +1,69 @@
 package com.stellarclient.stats;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import com.stellarclient.gui.Starfield;
-import com.stellarclient.gui.Ui;
 import com.stellarclient.hud.Stats;
-import com.stellarclient.hud.Theme;
-import com.stellarclient.module.Modules;
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.stellarclient.ui.Icons;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.core.Node;
+import com.stellarclient.ui.core.UiScreen;
+import com.stellarclient.ui.text.TextRole;
+import com.stellarclient.ui.widgets.Button;
+import com.stellarclient.ui.widgets.IconButton;
+import com.stellarclient.ui.widgets.Panel;
+import com.stellarclient.ui.widgets.TextBlock;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** Shown when you leave a world or server: how the session went. */
-public class SessionSummaryScreen extends Screen {
-	private record Hit(int x, int y, int w, int h, Runnable action) {
-	}
-
+public class SessionSummaryScreen extends UiScreen {
 	private final Screen parent;
 	private final StatBlock session;
-	private final List<Hit> hits = new ArrayList<>();
+
+	private final Panel panel = root.tree.add(new Panel(Panel.Style.GLASS));
+	private final TextBlock title = root.tree.add(new TextBlock("SESSION SUMMARY", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
+	private final TextBlock subtitle;
+	private final IconButton close = root.tree.add(new IconButton(Icons.CLOSE, this::onClose).style(IconButton.Style.CLOSE).tooltip("Close"));
+	private final Node divider = root.tree.add(new StatisticsScreen.Divider());
+	private final StatGrid grid;
+	private final Button all = root.tree.add(Button.secondary("All statistics", this::openAll).icon("chart-bar"));
+	private final Button done = root.tree.add(Button.primary("Continue", this::onClose));
 
 	public SessionSummaryScreen(Screen parent, StatBlock session) {
 		super(Component.literal("Session summary"));
 		this.parent = parent;
 		this.session = session;
+		subtitle = root.tree.add(new TextBlock("You played for " + Stats.duration(session.playMs), TextRole.SMALL, Tokens.TEXT_LABEL));
+		grid = root.tree.add(new StatGrid(() -> StatCards.summary(session), 3));
+	}
+
+	private void openAll() {
+		minecraft.gui.setScreen(new StatisticsScreen(parent).allTime(true));
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partialTick) {
-		super.extractRenderState(g, mx, my, partialTick);
-		hits.clear();
-		if (Modules.SETTINGS.starfield.get()) Starfield.draw(g, width, height, 0.9f);
-
-		int pw = Math.min(width - 24, 340);
-		int ph = 170;
-		int px = (width - pw) / 2;
-		int py = (height - ph) / 2;
-		Theme.rounded(g, px, py, pw, ph, 3, 0xEB0E0E18);
-		g.fillGradient(px + 3, py, px + pw - 3, py + 1, Theme.withAlpha(Theme.PRIMARY, 0x99), Theme.withAlpha(Theme.SECONDARY, 0x99));
-		g.centeredText(font, "✦ Session summary", px + pw / 2, py + 10, Theme.TEXT);
-		g.centeredText(font, "You played for " + Stats.duration(session.playMs), px + pw / 2, py + 22, Theme.TEXT_FAINT);
-
-		List<StatCards.Card> cards = List.of(
-			new StatCards.Card("Kills", Integer.toString(session.kills), Theme.GOOD, false),
-			new StatCards.Card("Deaths", Integer.toString(session.deaths), Theme.BAD, false),
-			new StatCards.Card("KDR", session.kdr(), Theme.LAVENDER, false),
-			new StatCards.Card("Longest combo", Integer.toString(session.longestCombo), Theme.CYAN, false),
-			new StatCards.Card("Accuracy", session.accuracy(), Theme.TEXT, true),
-			new StatCards.Card("Best streak", Integer.toString(session.highestStreak), Theme.WARN, false),
-			new StatCards.Card("Average FPS", session.fpsSamples == 0 ? "-" : Integer.toString(session.avgFps()), Theme.GOOD, false),
-			new StatCards.Card("Average ping", session.pingSamples == 0 ? "-" : session.avgPing() + " ms", Theme.CYAN, false),
-			new StatCards.Card("Distance", StatCards.distance(session.distance), Theme.TEXT, false)
-		);
-		StatCards.draw(g, font, cards, px + 12, py + 38, pw - 24, 3);
-
-		int bw = (pw - 24 - 6) / 2;
-		button(g, mx, my, px + 12, py + ph - 26, bw, 16, "All statistics", false,
-			() -> minecraft.gui.setScreen(new StatisticsScreen(parent).allTime(true)));
-		button(g, mx, my, px + 18 + bw, py + ph - 26, bw, 16, "Continue", true, this::onClose);
-	}
-
-	private void button(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int h, String label, boolean primary, Runnable action) {
-		boolean hover = Ui.inside(mx, my, x, y, w, h);
-		int color = primary ? (hover ? Theme.PRIMARY_HOVER : Theme.PRIMARY) : (hover ? 0x33FFFFFF : 0x1AFFFFFF);
-		Theme.rounded(g, x, y, w, h, 2, color);
-		g.centeredText(font, label, x + w / 2, y + (h - 8) / 2, primary || hover ? Theme.TEXT : Theme.TEXT_DIM);
-		hits.add(new Hit(x, y, w, h, action));
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
-		for (int i = hits.size() - 1; i >= 0; i--) {
-			Hit hit = hits.get(i);
-			if (Ui.inside(event.x(), event.y(), hit.x(), hit.y(), hit.w(), hit.h())) {
-				hit.action().run();
-				Ui.click();
-				return true;
-			}
-		}
-		return super.mouseClicked(event, doubleClick);
+	protected void layout(int w, int h) {
+		float pw = Math.min(w - 20, 360);
+		float px0 = Math.round((w - pw) / 2f);
+		float inner = pw - Tokens.PAD_PANEL * 2;
+		float headH = 10 + TextRole.HEADING.lineHeight() + TextRole.SMALL.lineHeight() + 8;
+		float ph = headH + 1 + 10 + grid.prefHeight() + 12 + Tokens.H_CONTROL + Tokens.PAD_PANEL;
+		ph = Math.min(ph, h - 20);
+		panel.bounds(px0, Math.round((h - ph) / 2f), pw, ph);
+		float px = panel.x + Tokens.PAD_PANEL;
+		title.bounds(px, panel.y + 10, inner - 24, TextRole.HEADING.lineHeight());
+		subtitle.bounds(px, title.bottom(), inner - 24, TextRole.SMALL.lineHeight());
+		close.bounds(panel.right() - Tokens.PAD_PANEL - Tokens.H_CONTROL, panel.y + 10, Tokens.H_CONTROL, Tokens.H_CONTROL);
+		divider.bounds(panel.x, panel.y + headH, pw, 1);
+		grid.bounds(px, divider.y + 11, inner, grid.prefHeight());
+		float by = panel.bottom() - Tokens.PAD_PANEL - Tokens.H_CONTROL;
+		float bw = (inner - 6) / 2f;
+		all.bounds(px, by, bw, Tokens.H_CONTROL);
+		done.bounds(px + bw + 6, by, bw, Tokens.H_CONTROL);
 	}
 
 	@Override
 	public void onClose() {
+		Sfx.close();
 		minecraft.gui.setScreen(parent);
 	}
 }
