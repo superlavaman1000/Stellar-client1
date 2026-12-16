@@ -2265,6 +2265,9 @@ async function play(id, options = {}) {
     openGate();
     return;
   }
+  // A second click before the page re-rendered (a double click, Practice right after Launch) would
+  // be refused by the main process and turn the launch screen of the first one into an error.
+  if (state.installing.has(id) || state.running.has(id)) return;
   const inst = state.instances.find((i) => i.id === id);
   if (!options.repair) Fx.launchShow(id, inst ? inst.name : 'Minecraft');
   delete state.errors[id];
@@ -2309,6 +2312,8 @@ async function playStellar() {
     openGate();
     return;
   }
+  const existing = state.instances.find((i) => i.stellar);
+  if (existing && statusOf(existing.id) !== 'idle') return;
   try {
     Fx.launchShow('pending', 'Stellar Client');
     const inst = await api.stellar.instance();
