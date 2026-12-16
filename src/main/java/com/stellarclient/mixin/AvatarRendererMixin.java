@@ -20,6 +20,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Swaps in the Stellar cape a player is wearing (you, or another Stellar player). */
 @Mixin(AvatarRenderer.class)
 public class AvatarRendererMixin {
+	/** Badges: your own nametag in third person, so you can see your badge (vanilla never shows it). */
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldShowName(Lnet/minecraft/world/entity/Avatar;D)Z", at = @At("RETURN"))
+	private boolean stellar$ownName(boolean shown, Avatar entity, double distanceSq) {
+		if (shown) return true;
+		Minecraft mc = Minecraft.getInstance();
+		return entity == mc.player && Modules.BADGES.enabled && Modules.BADGES.ownNametag.get()
+			&& !mc.options.getCameraType().isFirstPerson() && !mc.gui.hud.isHidden() && !entity.isInvisible() && !entity.isVehicle();
+	}
+
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void stellar$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
@@ -32,7 +41,7 @@ public class AvatarRendererMixin {
 		Identifier id = CosmeticTextures.cape(cape);
 		if (id == null) return;
 		PlayerSkin skin = state.skin;
-		state.skin = new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(id, id), skin.elytra(), skin.model(), skin.secure());
+		state.skin = new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), skin.model(), skin.secure());
 		state.showCape = true;
 	}
 }

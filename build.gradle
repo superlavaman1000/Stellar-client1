@@ -29,6 +29,15 @@ loom.runs.configureEach {
 	}
 }
 
+// Tests never talk to the live Stellar Social server; the Social test starts its own bots.
+loom {
+	runs {
+		matching { it.name == "clientGameTest" }.configureEach {
+			vmArg "-Dstellar.social.url=ws://127.0.0.1:1"
+		}
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"

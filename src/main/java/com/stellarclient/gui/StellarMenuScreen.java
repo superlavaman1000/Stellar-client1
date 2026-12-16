@@ -37,7 +37,7 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Stellar's mod menu, in the Feather v2 layout: the Stellar wordmark and page title, a row of tabs
- * (Mod Menu, Settings, and quick ways into Edit HUD, Wardrobe, Friends, Profiles, Keybinds, Discord), and
+ * (Mod Menu, Settings, and quick ways into Edit HUD, Store, Wardrobe, Friends, Profiles, Keybinds, Discord), and
  * one large panel over the blurred world (or the End backdrop on the title screen). The panel holds the
  * card grid ({@link ModGridPage}) or one mod's settings ({@link ModSettingsPage}).
  *
@@ -67,6 +67,7 @@ public class StellarMenuScreen extends UiScreen {
 		tabs.add(Icons.GRID, "Mod Menu", this::showGrid, () -> settings == null || settings.module != Modules.SETTINGS);
 		tabs.add(Icons.SETTINGS, "Settings", () -> openSettings(Modules.SETTINGS, null), () -> settings != null && settings.module == Modules.SETTINGS);
 		tabs.add(Icons.EDIT_HUD, "Edit HUD", () -> go(new HudEditorScreen(this, null)), null);
+		tabs.add(Icons.STORE, "Store", () -> go(new ShopScreen(this)), null);
 		tabs.add(Icons.COSMETICS, "Wardrobe", () -> go(new WardrobeScreen(this)), null);
 		tabs.add(Icons.FRIENDS, "Friends", () -> go(new SocialScreen(this)), null)
 			.badge(() -> SocialClient.incoming.size() + SocialClient.partyInvites.size());

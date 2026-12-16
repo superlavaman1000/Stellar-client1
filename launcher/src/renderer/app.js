@@ -8,7 +8,7 @@ const I = window.StellarIcons;
 const ICONS = {
   repair: I.repair, home: I.home, library: I.library, settings: I.settings, browse: I.browse, friends: I.friends,
   play: I.play, swords: I.swords, stop: I.stop, plus: I.plus, folder: I.folder, trash: I.trash,
-  download: I.download, check: I.check, x: I.x, back: I.back,
+  download: I.download, check: I.check, x: I.x, back: I.back, shop: I.shop,
 };
 
 const state = {
@@ -338,6 +338,7 @@ const NAV = [
   ['home', 'Home'],
   ['library', 'Library'],
   ['browse', 'Browse'],
+  ['shop', 'Store'],
   ['friends', 'Friends'],
 ];
 
@@ -527,9 +528,9 @@ function badgeIcons(who) {
 // ---------- home ----------
 
 const NEWS = [
+  { tag: 'Store', title: 'The Winter Festival is here', text: '71 cosmetics in the new Stellar Store: 3D hats, wings, pets and auras, plus 16 holiday items.', art: 'shop/pictures/winter_aurora.png', action: 'news-store', cta: 'Open the Store' },
   { tag: 'Cosmetics', title: '21 new picture capes', text: 'Koi, Fuji, Abyss, Polar Sky, Holiday Kitten and more. Try them on in the Wardrobe in game.', art: 'news-capes.png' },
   { tag: 'Launcher', title: 'Resource packs and shaders', text: 'Browse finds packs and shaders that fit your instance. Iris installs itself.', icon: 'browse', action: 'news-shaders', cta: 'Browse shaders' },
-  { tag: 'Client', title: 'Keybinds, rebuilt', text: 'Every key can be Hold or Toggle, mouse buttons work, and clashes are flagged.', icon: 'settings' },
   { tag: 'Practice', title: 'Combat Hub is built in', text: '31 kits, four arenas and a sparring bot. Press Practice to fight.', icon: 'swords', action: 'news-practice', cta: 'Fight a bot' },
 ];
 
@@ -1797,7 +1798,7 @@ function updateText() {
 function render() {
   renderNav();
   renderGate();
-  const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, friends: viewFriends, settings: viewSettings };
+  const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, shop: viewShop, friends: viewFriends, settings: viewSettings };
   // Social updates and game log lines re-render often; keep whatever is being typed (and where the caret is).
   const kept = {};
   for (const id of ['social-add', 'social-dm', 'social-party', 'browse-query']) {
@@ -2467,6 +2468,9 @@ document.addEventListener('click', (e) => {
     state.browse.type = 'shader';
     state.browse.results = null;
     go('browse');
+  } else if (t.dataset.action === 'news-store') {
+    shop.tab = 'featured';
+    go('shop');
   } else if (t.dataset.action === 'news-practice') {
     const s = state.instances.find((i) => i.stellar);
     if (s) play(s.id, { practice: true });
@@ -2567,7 +2571,7 @@ api.updater.onStatus((u) => {
 api.social.onUpdate((snap) => {
   state.social = snap;
   if (state.socialSelected && !snap.friends.some((f) => f.uuid === state.socialSelected)) state.socialSelected = null;
-  if (state.view === 'friends') render();
+  if (state.view === 'friends' || state.view === 'shop') render();
   else renderNav();
 });
 

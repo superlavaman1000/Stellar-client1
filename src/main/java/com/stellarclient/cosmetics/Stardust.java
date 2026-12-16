@@ -1,0 +1,166 @@
+package com.stellarclient.cosmetics;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.stellarclient.StellarClient;
+import com.stellarclient.hud.Theme;
+import com.stellarclient.social.Notifications;
+import com.stellarclient.social.SocialClient;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import net.fabricmc.loader.api.FabricLoader;
+
+/**
+ * Stardust ✦, Stellar's currency, as the game sees it. The balance and what you own live on the Stellar
+ * Social server (earned by playing and a daily bonus, spent in the wardrobe shop); this keeps the last copy,
+ * also on disk so owned cosmetics still show when Social is offline.
+ */
+public final class Stardust {
+	public static final String SYMBOL = "✦";
+	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("stellar").resolve("stardust.json");
+	private static final Gson GSON = new Gson();
+
+	/** Price by rarity before the server has said (kept in step with server/src/stardust.js). */
+	private static final Map<Rarity, Integer> DEFAULT_PRICES = Map.of(Rarity.COMMON, 0, Rarity.UNCOMMON, 0, Rarity.RARE, 150, Rarity.EPIC, 300,
+		Rarity.LEGENDARY, 500, Rarity.CELESTIAL, 800, Rarity.EXCLUSIVE, 0);
+
+	private static int balance = -1;
+	private static final Set<String> owned = new HashSet<>();
+	private static final Map<String, Integer> prices = new HashMap<>();
+	private static int earnedToday;
+	private static int dailyCap = 240;
+	private static int perMinute = 2;
+	private static int streak;
+	private static boolean loaded;
+
+	private Stardust() {
+	}
+
+	/** The balance, or -1 before Stellar Social has sent it. */
+	public static int balance() {
+		load();
+		return balance;
+	}
+
+	public static int earnedToday() {
+		return earnedToday;
+	}
+
+	public static int dailyCap() {
+		return dailyCap;
+	}
+
+	public static int perMinute() {
+		return perMinute;
+	}
+
+	public static int streak() {
+		return streak;
+	}
+
+	public static int price(Cosmetic c) {
+		Integer p = prices.get(c.name());
+		return p != null ? p : DEFAULT_PRICES.getOrDefault(c.rarity, 0);
+	}
+
+	public static boolean owns(Cosmetic c) {
+		load();
+		return price(c) == 0 || owned.contains(c.name());
+	}
+
+	/** Asks the server to buy it; the new wallet arrives when it's done. */
+	public static boolean buy(Cosmetic c) {
+		if (!SocialClient.online()) {
+			Notifications.toast("Stardust shop", "Stellar Social needs to be online to buy.", Theme.BAD);
+			return false;
+		}
+		int missing = price(c) - Math.max(0, balance);
+		if (missing > 0) {
+			Notifications.toast("Not enough Stardust", "You need " + missing + " more " + SYMBOL + ".", Theme.BAD);
+			return false;
+		}
+		SocialClient.send("shop_buy", "id", c.name());
+		return true;
+	}
+
+	/** A "wallet" message from Stellar Social. */
+	public static void receive(JsonObject msg) {
+		load();
+		int before = balance;
+		Set<String> ownedBefore = new HashSet<>(owned);
+		balance = msg.get("stardust").getAsInt();
+		owned.clear();
+		for (JsonElement e : msg.getAsJsonArray("owned")) owned.add(e.getAsString());
+		prices.clear();
+		if (msg.has("prices")) for (Map.Entry<String, JsonElement> e : msg.getAsJsonObject("prices").entrySet()) prices.put(e.getKey(), e.getValue().getAsInt());
+		earnedToday = msg.has("earnedToday") ? msg.get("earnedToday").getAsInt() : 0;
+		dailyCap = msg.has("dailyCap") ? msg.get("dailyCap").getAsInt() : dailyCap;
+		perMinute = msg.has("perMinute") ? msg.get("perMinute").getAsInt() : perMinute;
+		streak = msg.has("streak") ? msg.get("streak").getAsInt() : 0;
+		// A new purchase: wear it straight away.
+		for (String id : owned) {
+			if (ownedBefore.contains(id) || before < 0) continue;
+			try {
+				Cosmetic c = Cosmetic.valueOf(id);
+				if (price(c) > 0 && !Wardrobe.isEquipped(c)) {
+					Wardrobe.toggle(c);
+					SocialClient.syncCosmetics();
+					Notifications.toast("Unlocked " + c.displayName, "It's yours, and you're wearing it.", c.rarity.color());
+				}
+			} catch (IllegalArgumentException ignored) {
+			}
+		}
+		// Take off anything worn that isn't owned (others wouldn't see it anyway).
+		for (Cosmetic.Slot slot : Cosmetic.Slot.values()) {
+			Cosmetic worn = Wardrobe.equipped(slot);
+			if (worn != null && !owns(worn)) Wardrobe.toggle(worn);
+		}
+		save();
+	}
+
+	/** The daily login bonus notice. */
+	public static void onDaily(JsonObject msg) {
+		int amount = msg.get("amount").getAsInt();
+		int days = msg.has("streak") ? msg.get("streak").getAsInt() : 1;
+		Notifications.toast("Daily Stardust +" + amount + " " + SYMBOL, days > 1 ? days + "-day streak, come back tomorrow for more" : "Come back tomorrow to start a streak", 0xFFA78BFA);
+	}
+
+	private static void load() {
+		if (loaded) return;
+		loaded = true;
+		try {
+			if (!Files.exists(FILE)) return;
+			JsonObject json = GSON.fromJson(Files.readString(FILE), JsonObject.class);
+			if (json == null) return;
+			if (json.has("owned")) for (JsonElement e : json.getAsJsonArray("owned")) owned.add(e.getAsString());
+			if (json.has("balance")) balance = json.get("balance").getAsInt();
+		} catch (Exception e) {
+			StellarClient.LOGGER.warn("Couldn't read stardust.json: {}", e.toString());
+		}
+	}
+
+	private static void save() {
+		try {
+			JsonObject json = new JsonObject();
+			json.addProperty("balance", balance);
+			JsonArray list = new JsonArray();
+			owned.forEach(list::add);
+			json.add("owned", list);
+			Files.createDirectories(FILE.getParent());
+			Files.writeString(FILE, GSON.toJson(json));
+		} catch (Exception e) {
+			StellarClient.LOGGER.warn("Couldn't save stardust.json: {}", e.toString());
+		}
+	}
+
+	/** For tests: pretend the server sent this wallet. */
+	public static void receiveForTest(String json) {
+		receive(GSON.fromJson(json, JsonObject.class));
+	}
+}

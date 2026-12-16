@@ -2,6 +2,7 @@ package com.stellarclient.ui.widgets;
 
 import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import com.stellarclient.cosmetics.AuraPreview;
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.PreviewAvatar;
 import com.stellarclient.gui.wardrobe.SpinController;
@@ -16,7 +17,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Your own avatar (skin and equipped cape) drawn in a fixed box: the model is sized from the box, never
+ * Your own avatar (skin and equipped cosmetics: cape, 3D hats, back items and pets, and an aura's particles
+ * around it) drawn in a fixed box: the model is sized from the box, never
  * from the window, so it doesn't jump when the screen resizes. Head and body follow the mouse like the
  * vanilla inventory, the body sways gently when idle, and with {@link #draggable()} you can drag to spin
  * it (with inertia, via the wardrobe's SpinController). A soft accent glow sits under the feet.
@@ -42,10 +44,18 @@ public class AvatarView extends Node {
 		return this;
 	}
 
-	/** Shows this cosmetic instead of the equipped cape (wardrobe hover preview). */
+	/** Model size as a fraction of the default (smaller leaves room around it for hats and pets). */
+	public float modelScale = 1f;
+
+	/** Shows this cosmetic instead of what's equipped in its slot (wardrobe hover preview, store try-on). */
 	public AvatarView tryOn(Supplier<Cosmetic> tryOn) {
 		this.tryOn = tryOn;
 		return this;
+	}
+
+	/** Where the model's feet are, as a fraction of the box height from its top. */
+	public float feetFraction() {
+		return 0.5f + 0.96f * modelScale / 2.15f;
 	}
 
 	public SpinController spinner() {
@@ -118,7 +128,7 @@ public class AvatarView extends Node {
 		float tx0 = c.g.pose().m20() + x;
 		float ty0 = c.g.pose().m21() + y;
 		if (r != null && r.overlayCovers(tx0, ty0, w, h)) return;
-		float size = h / 2.15f;
+		float size = h / 2.15f * modelScale;
 		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
 		Quaternionf tilt = new Quaternionf().rotateX(fy * 20f * (float) (Math.PI / 180.0));
 		rotation.mul(tilt);
@@ -127,6 +137,19 @@ public class AvatarView extends Node {
 		float ty = c.g.pose().m21();
 		int x0 = Math.round(tx + x);
 		int y0 = Math.round(ty + y);
+		// An aura's particles: the ones behind the player first, then the model, then the ones in front.
+		Cosmetic aura = PreviewAvatar.wearing(Cosmetic.Slot.AURA);
+		int floorY = Math.round(y0 + h * feetFraction());
+		int acx = Math.round(tx + cx);
+		if (aura != null) drawAura(c, aura, acx, floorY, size, time, true);
 		c.g.entity(state, size, translation, rotation, tilt, x0, y0, x0 + Math.round(w), y0 + Math.round(h));
+		if (aura != null) drawAura(c, aura, acx, floorY, size, time, false);
+	}
+
+	/** Aura particles stay inside the view's box, like the model does. */
+	private void drawAura(Ctx c, Cosmetic aura, int acx, int floorY, float size, float time, boolean back) {
+		c.g.enableScissor((int) Math.floor(x), (int) Math.floor(y), (int) Math.ceil(x + w), (int) Math.ceil(y + h));
+		AuraPreview.draw(c.g, aura, acx, floorY, Math.round(size), time * 20f, back);
+		c.g.disableScissor();
 	}
 }

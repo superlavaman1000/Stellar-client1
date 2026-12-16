@@ -10,6 +10,7 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const { Store } = require('./store');
 const auth = require('./auth');
+const stardust = require('./stardust');
 
 const LIMITS = {
   text: 256,
@@ -33,32 +34,13 @@ function cleanText(value, max) {
   return String(value || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
 }
 
-/** Cosmetic ids clients may wear; anything else is dropped. Exclusive ones need an entitlement. */
-const COSMETICS = {
-  cape: [
-    'CAPYBARA',
-    'LANTERN_LANE',
-    'KOI',
-    'ABYSS',
-    'FUJI',
-    'NIGHT_SHIFT',
-    'LAVENDER_HAZE',
-    'RONIN',
-    'NEVERMORE',
-    'SOLITUDE',
-    'GHOST',
-    'SUMI',
-    'WINDOW_SEAT',
-    'POLAR_SKY',
-    'RED_TIDE',
-    'WEST_COAST',
-    'ALPENGLOW',
-    'EMBER_MOON',
-    'HOLIDAY_KITTEN',
-    'TORII',
-    'GOLDEN_HOUR',
-  ],
-};
+/**
+ * Cosmetic ids clients may wear, by slot; anything else is dropped. Exclusive ones need an entitlement.
+ * From catalog.json, which tools/catalog/sync.js writes from the mod's Cosmetic enum.
+ */
+const CATALOG = require('./catalog.json').items;
+const COSMETICS = {};
+for (const item of CATALOG) (COSMETICS[item.slot] = COSMETICS[item.slot] || []).push(item.id);
 const EXCLUSIVE = new Set();
 
 function createServer(options = {}) {
@@ -164,6 +146,12 @@ function createServer(options = {}) {
     };
   }
 
+  /** Sends a player their Stardust balance, owned items and prices. */
+  const pushWallet = (uuid) => {
+    const u = store.get(uuid);
+    if (u && isOnline(uuid)) sendTo(uuid, stardust.view(u, founders.has(uuid)));
+  };
+
   const pushState = (uuid) => {
     if (isOnline(uuid) && store.get(uuid)) sendTo(uuid, stateFor(uuid));
   };
@@ -182,6 +170,8 @@ function createServer(options = {}) {
       const id = equipped[slot];
       if (typeof id !== 'string' || !ids.includes(id)) continue;
       if (EXCLUSIVE.has(id) && !founders.has(uuid)) continue;
+      // Shop items have to be bought (or free) before others see them.
+      if (id in stardust.PRICES && !stardust.owns(store.get(uuid), id, founders.has(uuid))) continue;
       out[slot] = id;
     }
     return out;
@@ -476,6 +466,21 @@ function createServer(options = {}) {
       return { ok: `Shared "${point.name}" with your party.` };
     },
 
+    // ---- Stardust: the shop ----
+
+    wallet_get(uuid) {
+      pushWallet(uuid);
+    },
+
+    shop_buy(uuid, msg) {
+      const id = String(msg.id || '');
+      const result = stardust.buy(store.get(uuid), id, founders.has(uuid));
+      if (result.error) return result;
+      store.save();
+      pushWallet(uuid);
+      return { ok: `Bought it for ${result.price} Stardust.` };
+    },
+
     cosmetics_set(uuid, msg) {
       const u = store.get(uuid);
       u.cosmetics = cleanCosmetics(uuid, msg.equipped);
@@ -626,6 +631,13 @@ function createServer(options = {}) {
           if (firstSession && ws.startStatus !== 'online') presence.set(who.uuid, { server: null, status: ws.startStatus, client: ws.client });
           send(ws, { t: 'welcome', self: brief(who.uuid) });
           pushState(who.uuid);
+          // The daily login bonus, once a day, then the wallet.
+          const daily = stardust.claimDaily(store.get(who.uuid));
+          if (daily) {
+            store.save();
+            sendTo(who.uuid, { t: 'notify', kind: 'stardust_daily', amount: daily.amount, streak: daily.streak });
+          }
+          pushWallet(who.uuid);
           if (firstSession) {
             if (appearsOnline(who.uuid)) for (const f of store.get(who.uuid).friends) sendTo(f, { t: 'notify', kind: 'friend_online', who: brief(who.uuid) });
             pushFriends(who.uuid);
@@ -662,6 +674,16 @@ function createServer(options = {}) {
     });
   });
 
+  // Stardust for playtime: every minute, each player with the game open (not just the launcher) earns some.
+  const playtime = setInterval(() => {
+    for (const [uuid, socks] of sessions) {
+      if (![...socks].some((w) => w.client === 'mod')) continue;
+      const u = store.get(uuid);
+      if (u && stardust.earnMinute(u) > 0) pushWallet(uuid);
+    }
+    store.save();
+  }, options.minuteMs || 60000);
+
   const refill = setInterval(() => {
     for (const ws of wss.clients) ws.tokens = LIMITS.messagesPerSecond;
   }, 1000);
@@ -684,6 +706,7 @@ function createServer(options = {}) {
     },
     close() {
       clearInterval(refill);
+      clearInterval(playtime);
       clearInterval(heartbeat);
       for (const ws of wss.clients) ws.terminate();
       store.flush();

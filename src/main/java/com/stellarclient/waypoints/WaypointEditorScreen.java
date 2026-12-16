@@ -35,7 +35,8 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Adding or editing a waypoint: name, exact coordinates (or "Here"), dimension, a 36-colour palette or any
- * hex colour, an icon, and switches for showing it, its beacon beam and its name marker, with a live preview.
+ * hex colour, an icon, an area size (for marking a trap, farm or zone instead of one spot), and switches for
+ * showing it, its beacon beam and its name marker, with a live preview.
  */
 public class WaypointEditorScreen extends UiScreen {
 	private static final String OVERWORLD = "minecraft:overworld", NETHER = "minecraft:the_nether", END = "minecraft:the_end";
@@ -53,6 +54,9 @@ public class WaypointEditorScreen extends UiScreen {
 	private int color;
 	private String icon;
 	private boolean hidden, noBeam, noMarker;
+	/** Area size in blocks (1 x 1 is a plain waypoint). */
+	private int sizeX = 1, sizeZ = 1;
+	public static final int MAX_AREA = 64;
 	private boolean badCoordinates;
 
 	private final Panel panel = root.tree.add(new Panel(Panel.Style.PANEL));
@@ -72,6 +76,11 @@ public class WaypointEditorScreen extends UiScreen {
 	private final List<Swatch> swatches = new ArrayList<>();
 	private final TextBlock iconLabel = root.tree.add(caption("ICON"));
 	private final List<IconChoice> icons = new ArrayList<>();
+	private final TextBlock areaLabel = root.tree.add(caption("AREA"));
+	private final Stepper areaX = root.tree.add(new Stepper(() -> sizeX, v -> sizeX = v));
+	private final TextBlock areaBy = root.tree.add(new TextBlock("×", TextRole.BODY, Tokens.TEXT_MUTED));
+	private final Stepper areaZ = root.tree.add(new Stepper(() -> sizeZ, v -> sizeZ = v));
+	private final TextBlock areaNote = root.tree.add(new TextBlock("one spot", TextRole.CAPTION, Tokens.TEXT_FAINT));
 	private final TextBlock previewLabel = root.tree.add(caption("PREVIEW"));
 	private final Preview preview = root.tree.add(new Preview());
 	private final SettingRow showRow = root.tree.add(new SettingRow("Show this waypoint", new Toggle(() -> !hidden, v -> hidden = !v)));
@@ -98,7 +107,17 @@ public class WaypointEditorScreen extends UiScreen {
 		hidden = target.hidden;
 		noBeam = target.noBeam;
 		noMarker = target.noMarker;
+		sizeX = Waypoints.width(target);
+		sizeZ = Waypoints.length(target);
 		build();
+	}
+
+	/** Starts the new waypoint as an area of this size (from the world map's Shift+drag). */
+	public WaypointEditorScreen area(int sizeX, int sizeZ) {
+		this.sizeX = Math.max(1, Math.min(MAX_AREA, sizeX));
+		this.sizeZ = Math.max(1, Math.min(MAX_AREA, sizeZ));
+		if (this.sizeX > 1 || this.sizeZ > 1) icon = "⚠";
+		return this;
 	}
 
 	/** Add a new waypoint at a spot. */
@@ -131,6 +150,8 @@ public class WaypointEditorScreen extends UiScreen {
 		for (int c : Waypoints.PALETTE) swatches.add(root.tree.add(new Swatch(c)));
 		for (String ic : Waypoints.ICONS) icons.add(root.tree.add(new IconChoice(ic)));
 		hereButton.tooltip("Your position now");
+		areaX.tooltip("Width (east-west) in blocks");
+		areaZ.tooltip("Length (north-south) in blocks");
 		share.tooltip("Send it to your party");
 		boolean editing = target != null;
 		delete.visible = share.visible = editing;
@@ -167,7 +188,7 @@ public class WaypointEditorScreen extends UiScreen {
 	@Override
 	protected void layout(int w, int h) {
 		float pw = Math.min(380, w - 12);
-		float ph = Math.min(236, h - 8);
+		float ph = Math.min(258, h - 8);
 		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
 		float x0 = panel.x + Tokens.PAD_PANEL;
 		float hy = panel.y + 10;
@@ -211,6 +232,18 @@ public class WaypointEditorScreen extends UiScreen {
 		y += capH + 2;
 		float iw = Math.min(18, (lw + 2) / icons.size());
 		for (int i = 0; i < icons.size(); i++) icons.get(i).bounds(x0 + i * iw, y, iw - 2, 16);
+		y += 16 + 6;
+
+		// AREA: width x length steppers.
+		float lab = Math.max(colourLabel.prefWidth(), areaLabel.prefWidth()) + 10;
+		areaLabel.bounds(x0, y + (Tokens.H_SMALL - capH) / 2f, areaLabel.prefWidth(), capH);
+		float stw = Stepper.WIDTH;
+		areaX.bounds(x0 + lab, y, stw, Tokens.H_SMALL);
+		float byW = areaBy.prefWidth();
+		areaBy.bounds(areaX.right() + 4, y + (Tokens.H_SMALL - TextRole.BODY.lineHeight()) / 2f, byW, TextRole.BODY.lineHeight());
+		areaZ.bounds(areaBy.right() + 4, y, stw, Tokens.H_SMALL);
+		float noteX = areaZ.right() + 8;
+		areaNote.bounds(noteX, y + (Tokens.H_SMALL - capH) / 2f, Math.max(0, x0 + lw - noteX), capH);
 
 		// Right column: the preview and the switches.
 		float rx = panel.right() - Tokens.PAD_PANEL - rw;
@@ -252,6 +285,7 @@ public class WaypointEditorScreen extends UiScreen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		positionError.visible = badCoordinates;
+		areaNote.setText(sizeX == 1 && sizeZ == 1 ? "one spot" : sizeX * sizeZ + " blocks");
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 	}
 
@@ -298,6 +332,8 @@ public class WaypointEditorScreen extends UiScreen {
 		w.hidden = hidden;
 		w.noBeam = noBeam;
 		w.noMarker = noMarker;
+		w.sizeX = sizeX > 1 || sizeZ > 1 ? sizeX : 0;
+		w.sizeZ = sizeX > 1 || sizeZ > 1 ? sizeZ : 0;
 		Waypoints.changed();
 		Sfx.success();
 		back();
@@ -400,6 +436,72 @@ public class WaypointEditorScreen extends UiScreen {
 		protected void draw(Ctx c) {
 			super.draw(c);
 			Text.drawMid(c.g, TextRole.CAPTION, axis, x + 6, y + h / 2f, isFocused() ? Tokens.accentHover() : Tokens.TEXT_MUTED);
+		}
+	}
+
+	/** A compact − value + stepper (1..MAX_AREA); Shift steps by 8, the wheel works too. */
+	private static final class Stepper extends Node {
+		static final float WIDTH = 50;
+		private final java.util.function.IntSupplier get;
+		private final java.util.function.IntConsumer set;
+		private float hoverSide;
+
+		Stepper(java.util.function.IntSupplier get, java.util.function.IntConsumer set) {
+			this.get = get;
+			this.set = set;
+		}
+
+		private void change(int d) {
+			int v = Math.max(1, Math.min(MAX_AREA, get.getAsInt() + d));
+			if (v != get.getAsInt()) {
+				set.accept(v);
+				Sfx.click();
+			}
+		}
+
+		private static int step() {
+			return net.minecraft.client.Minecraft.getInstance().hasShiftDown() ? 8 : 1;
+		}
+
+		@Override
+		public boolean interactive() {
+			return true;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			return button == 0;
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (!inside) return;
+			float rel = lx - x; // lx is in layout space
+			if (rel < h) change(-step());
+			else if (rel > w - h) change(step());
+		}
+
+		@Override
+		public boolean scroll(float lx, float ly, double sx, double sy) {
+			if (sy == 0) return false;
+			change(sy > 0 ? 1 : -1);
+			return true;
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			float r = Tokens.R_CONTROL;
+			Paint.rect(c.g, x, y, w, h, r, Tokens.RAISED);
+			float mx = c.mouseX(this) - x;
+			boolean over = isHovered();
+			int v = get.getAsInt();
+			// The two ends light up under the pointer.
+			if (over && mx < h) Paint.rect(c.g, x, y, h, h, r, Tokens.RAISED_HOVER);
+			if (over && mx > w - h) Paint.rect(c.g, x + w - h, y, h, h, r, Tokens.RAISED_HOVER);
+			Text.drawCentered(c.g, TextRole.BODY, "−", x + h / 2f, y + h / 2f, v > 1 ? Tokens.TEXT_BODY : Tokens.TEXT_FAINT);
+			Text.drawCentered(c.g, TextRole.BODY, "+", x + w - h / 2f, y + h / 2f, v < MAX_AREA ? Tokens.TEXT_BODY : Tokens.TEXT_FAINT);
+			Text.drawCentered(c.g, TextRole.LABEL, String.valueOf(v), x + w / 2f, y + h / 2f, Tokens.TEXT);
+			Paint.outline(c.g, x, y, w, h, r, 1, Tokens.HAIRLINE);
 		}
 	}
 

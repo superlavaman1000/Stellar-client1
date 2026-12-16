@@ -36,6 +36,7 @@ public final class CosmeticTextures {
 			NativeImage face = NativeImage.read(in)) {
 			NativeImage image = new NativeImage(64 * K, 32 * K, false);
 			paintPicture(face, image);
+			paintWings(mc, face, image);
 			mc.getTextureManager().register(id, new DynamicTexture(() -> "stellar " + c.name(), image));
 		} catch (Exception e) {
 			StellarClient.LOGGER.warn("Could not load the {} cape art", c.displayName, e);
@@ -49,6 +50,48 @@ public final class CosmeticTextures {
 	 * Lays the art out like a cape texture (64 x 32 at K times the size): the art on the outside face at
 	 * (1, 1), a darker mirror of it on the inside face at (12, 1), and the edges in the art's average colour.
 	 */
+	/**
+	 * The elytra reads its texture from the cape's, but from the wing area (22, 0 to 46, 22), which a picture
+	 * cape otherwise leaves as one flat colour. Paint the art onto both faces of the wing there, cut to the
+	 * vanilla elytra's wing shape so it keeps its outline.
+	 */
+	private static void paintWings(Minecraft mc, NativeImage face, NativeImage img) {
+		NativeImage mask = null;
+		try (java.io.InputStream in = mc.getResourceManager()
+			.getResource(Identifier.withDefaultNamespace("textures/entity/equipment/wings/elytra.png")).orElseThrow().open()) {
+			mask = NativeImage.read(in);
+		} catch (Exception e) {
+			StellarClient.LOGGER.debug("No elytra shape to cut the wings with: {}", e.toString());
+		}
+		try {
+			int fw = face.getWidth(), fh = face.getHeight();
+			for (int y = 0; y < 22 * K; y++) {
+				for (int x = 22 * K; x < 46 * K; x++) {
+					if (mask != null) {
+						int mx = x * mask.getWidth() / (64 * K), my = y * mask.getHeight() / (32 * K);
+						if (((mask.getPixel(mx, my) >>> 24) & 0xFF) < 16) {
+							img.setPixel(x, y, 0); // outside the wing: see-through
+							continue;
+						}
+					}
+					int u = x / K, v = y / K;
+					if (v < 2) continue; // top and bottom edges keep the edge colour
+					if (u >= 24 && u < 34) {
+						// The wing's outer face: the art, stretched over 10 x 20.
+						int ax = (x - 24 * K) * fw / (10 * K), ay = (y - 2 * K) * fh / (20 * K);
+						img.setPixel(x, y, face.getPixel(Math.min(fw - 1, ax), Math.min(fh - 1, ay)) | 0xFF000000);
+					} else if (u >= 36 && u < 46) {
+						// The inner face: the art mirrored and darker, like the cape's inside.
+						int ax = (46 * K - 1 - x) * fw / (10 * K), ay = (y - 2 * K) * fh / (20 * K);
+						img.setPixel(x, y, Theme.mix(face.getPixel(Math.min(fw - 1, ax), Math.min(fh - 1, ay)) | 0xFF000000, 0xFF000000, 0.45f));
+					}
+				}
+			}
+		} finally {
+			if (mask != null) mask.close();
+		}
+	}
+
 	private static void paintPicture(NativeImage face, NativeImage img) {
 		int fw = face.getWidth(), fh = face.getHeight();
 		long r = 0, g = 0, b = 0;

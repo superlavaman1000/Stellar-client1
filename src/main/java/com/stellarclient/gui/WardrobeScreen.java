@@ -4,9 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.StellarConfig;
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.Rarity;
+import com.stellarclient.cosmetics.Stardust;
 import com.stellarclient.cosmetics.Wardrobe;
 import com.stellarclient.gui.wardrobe.EquipFx;
 import com.stellarclient.gui.wardrobe.SpinController;
+import com.stellarclient.gui.wardrobe.StoreUi;
+import com.stellarclient.social.SocialClient;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Modules;
 import com.stellarclient.ui.Icons;
@@ -38,10 +41,12 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
 /**
- * The Stellar Wardrobe, Feather style: category tabs, a rarity filter and search over a grid of tall cape
- * tiles on the left (the equipped one outlined green), and "YOUR PLAYER" on the right: your avatar on a
- * stage you can drag to spin (it keeps turning when you let go), with one accent button that equips what
- * you're previewing. Hover a tile to try it on; click it to keep previewing it; double-click to equip.
+ * The Stellar Wardrobe, Feather style: slot tabs (capes, 3D hats, back items, pets, auras), a rarity filter
+ * and search over a grid of tiles on the left (the equipped one outlined green, ones you don't own yet show
+ * their Stardust price), and "YOUR PLAYER" on the right: your avatar on a stage you can drag to spin (it
+ * keeps turning when you let go), with one accent button that equips what you're previewing, or buys it
+ * when it isn't yours yet. Hover a tile to try it on; click it to keep previewing it; double-click to equip.
+ * Your Stardust and a link to the Stellar Store sit in the header.
  */
 public class WardrobeScreen extends UiScreen {
 	/** How long a hovered tile waits before the preview tries it on, so sweeping past doesn't flicker. */
@@ -75,6 +80,8 @@ public class WardrobeScreen extends UiScreen {
 		Modules.COSMETICS.setEnabled(on);
 		StellarConfig.save();
 	}));
+	private final StoreUi.WalletChip wallet = root.tree.add(new StoreUi.WalletChip());
+	private final Button store = root.tree.add(Button.secondary("Store", () -> minecraft.gui.setScreen(new ShopScreen(this))).icon(Icons.STORE));
 	private final Node divider = root.tree.add(new Divider());
 	private final FilterTabs slots;
 	private final Dropdown rarityFilter;
@@ -82,7 +89,7 @@ public class WardrobeScreen extends UiScreen {
 	private final ScrollPanel grid = root.tree.add(new ScrollPanel());
 	private final List<Tile> tiles = new ArrayList<>();
 	private final TextBlock empty = root.tree.add(new TextBlock("Nothing matches that search.", TextRole.BODY, Tokens.TEXT_FAINT));
-	private final TextBlock note = root.tree.add(new TextBlock("Others see these once Stellar servers launch.", TextRole.CAPTION, Tokens.TEXT_FAINT));
+	private final TextBlock note = root.tree.add(new TextBlock("", TextRole.CAPTION, Tokens.TEXT_FAINT));
 	private final TextBlock playerLabel = root.tree.add(new TextBlock("YOUR PLAYER", TextRole.LABEL, Tokens.TEXT_LABEL).tracking(0.6f));
 	private final Stage stage = root.tree.add(new Stage());
 	private final AvatarView avatar;
@@ -100,7 +107,7 @@ public class WardrobeScreen extends UiScreen {
 				rebuild(true);
 			}
 		}));
-		for (String n : slotNames) slots.icon(n, Icons.COSMETICS);
+		store.tooltip("Buy capes, hats, pets and auras with Stardust");
 		List<String> rarities = new ArrayList<>();
 		rarities.add(ALL);
 		for (Rarity r : Rarity.values()) if (Arrays.stream(Cosmetic.values()).anyMatch(c -> c.rarity == r)) rarities.add(r.displayName);
@@ -117,6 +124,7 @@ public class WardrobeScreen extends UiScreen {
 		grid.edgeFade = Tokens.PANEL;
 		avatar = stage.add(new AvatarView().draggable().tryOn(this::onShow));
 		avatar.glow = false;
+		avatar.modelScale = 0.82f; // room above and beside it for hats, wings and pets
 		avatar.spinner().set(165);
 		turn = stage.add(new IconButton("arrows-left-right", () -> {
 			SpinController s = avatar.spinner();
@@ -190,6 +198,7 @@ public class WardrobeScreen extends UiScreen {
 			tiles.add(t);
 		}
 		grid.scrollTo(0, true);
+		search.setPlaceholder("Search " + slot.displayName.toLowerCase(Locale.ROOT));
 		long count = Arrays.stream(Cosmetic.values()).filter(c -> c.slot == slot).count();
 		Cosmetic on = Wardrobe.equipped(slot);
 		subtitle.setText(count + " " + slot.displayName.toLowerCase(Locale.ROOT) + (on != null ? "  ·  wearing " + on.displayName : ""));
@@ -208,10 +217,12 @@ public class WardrobeScreen extends UiScreen {
 		Cosmetic tryOn = hoverCard != null && now - hoverSince >= TRY_ON_DELAY ? hoverCard : selected;
 		if (tryOn != null && Wardrobe.isEquipped(tryOn) && Modules.COSMETICS.enabled) tryOn = null;
 		if (tryOn != null && !tryOnTurned) {
-			// Capes hang on your back: turn round to show it if you're looking at the front.
+			// Turn to the side it's worn on: capes and wings on your back, hats and auras from the front,
+			// pets from the side they sit on.
 			tryOnTurned = true;
 			SpinController s = avatar.spinner();
-			if (!s.dragging() && Math.abs(norm(s.angle()) - 180) > 95) s.glideTo(165);
+			float want = showAngle(tryOn.slot);
+			if (!s.dragging() && angleBetween(s.angle(), want) > 95) s.glideTo(want);
 		}
 		if (tryOn == null) tryOnTurned = false;
 		return tryOn;
@@ -222,16 +233,43 @@ public class WardrobeScreen extends UiScreen {
 		return t != null ? t : Modules.COSMETICS.enabled ? Wardrobe.equipped(slot) : null;
 	}
 
-	/** The accent button: equip what you're previewing, or take off what you've picked if you wear it. */
+	/** The angle that shows a slot best (0 faces you). */
+	private static float showAngle(Cosmetic.Slot s) {
+		return switch (s) {
+			case CAPE, BACK -> 165;
+			case PET -> 330;
+			case HAT, AURA -> 20;
+		};
+	}
+
+	private static float angleBetween(float a, float b) {
+		float d = Math.abs(norm(a) - norm(b));
+		return Math.min(d, 360 - d);
+	}
+
+	/** The accent button: equip what you're previewing (or buy it first), or take off what you've picked if you wear it. */
 	private void commit() {
-		if (selected != null) equip(selected);
-		else if (Wardrobe.equipped(slot) != null) equip(Wardrobe.equipped(slot));
+		Cosmetic target = selected != null ? selected : Wardrobe.equipped(slot);
+		if (target == null) return;
+		if (!Stardust.owns(target)) buy(target);
+		else equip(target);
+	}
+
+	/** "Buy X?" for an item you don't own yet (a toast explains when you can't). */
+	private void buy(Cosmetic c) {
+		if (StoreUi.cantBuy(c) != null) {
+			Stardust.buy(c); // explains why not (offline, or how much more is needed)
+			Sfx.error();
+			return;
+		}
+		StoreUi.confirmBuy(root, c, null);
 	}
 
 	/** Equips (or takes off) with the moment: a sound, a soft flash and sparkles on the stage, a pop on the tile. */
 	private void equip(Cosmetic c) {
 		if (c == null) return;
 		Wardrobe.toggle(c);
+		SocialClient.syncCosmetics();
 		boolean on = Wardrobe.isEquipped(c);
 		long now = System.currentTimeMillis();
 		lastEquipped = c;
@@ -244,7 +282,8 @@ public class WardrobeScreen extends UiScreen {
 			Sfx.success();
 			if (Tokens.motion()) stage.fx.burst(c.rarity.color(), true, 0.8f);
 			SpinController s = avatar.spinner();
-			if (!s.dragging() && Math.abs(norm(s.angle()) - 170) > 40) s.glideTo(165);
+			float want = showAngle(c.slot);
+			if (!s.dragging() && angleBetween(s.angle(), want) > 40) s.glideTo(want);
 		} else {
 			Sfx.toggle(false);
 			if (Tokens.motion()) stage.fx.burst(0xFF71717A, false, 0.6f);
@@ -259,9 +298,15 @@ public class WardrobeScreen extends UiScreen {
 
 	private void updateButton() {
 		Cosmetic target = selected != null ? selected : Wardrobe.equipped(slot);
+		equip.icon(null);
 		if (target == null) {
-			equip.setText("Pick a cape");
+			equip.setText("Pick " + (slot == Cosmetic.Slot.AURA ? "an " : "a ") + StoreUi.singular(slot).toLowerCase(Locale.ROOT));
 			equip.enabled = false;
+		} else if (!Stardust.owns(target)) {
+			String why = StoreUi.cantBuy(target);
+			equip.icon(Icons.SPARKLE);
+			equip.setText(why == null ? "Buy for " + StoreUi.amount(Stardust.price(target)) : StoreUi.amount(Stardust.price(target)) + "  ·  " + why);
+			equip.enabled = true; // pressing it explains what's missing
 		} else if (Wardrobe.isEquipped(target)) {
 			equip.setText("Take off " + target.displayName);
 			equip.enabled = true;
@@ -269,6 +314,9 @@ public class WardrobeScreen extends UiScreen {
 			equip.setText("Equip " + target.displayName);
 			equip.enabled = true;
 		}
+		note.setText(SocialClient.online()
+			? "Earn Stardust by playing: " + Stardust.earnedToday() + " / " + Stardust.dailyCap() + " today, plus a daily bonus."
+			: "Connect to Stellar Social to earn and spend Stardust.");
 	}
 
 	// ------------------------------------------------------------------ layout
@@ -289,8 +337,14 @@ public class WardrobeScreen extends UiScreen {
 		show.bounds(panel.right() - pad - Tokens.TOGGLE_W, hy, Tokens.TOGGLE_W, Tokens.H_CONTROL);
 		float lw = showLabel.prefWidth();
 		showLabel.bounds(show.x - 6 - lw, hy + (Tokens.H_CONTROL - TextRole.LABEL.lineHeight()) / 2f, lw, TextRole.LABEL.lineHeight());
+		float storeW = store.prefWidth();
+		store.bounds(showLabel.x - 14 - storeW, hy, storeW, Tokens.H_CONTROL);
+		float walletW = wallet.prefWidth();
+		wallet.bounds(store.x - 6 - walletW, hy + 2, walletW, Tokens.H_CONTROL - 4);
 		float subX = title.right() + 8;
-		subtitle.bounds(subX, hy + (Tokens.H_CONTROL - TextRole.SMALL.lineHeight()) / 2f + 1, Math.max(0, showLabel.x - 10 - subX), TextRole.SMALL.lineHeight());
+		float subW = wallet.x - 10 - subX;
+		subtitle.visible = subW > 40;
+		subtitle.bounds(subX, hy + (Tokens.H_CONTROL - TextRole.SMALL.lineHeight()) / 2f + 1, Math.max(0, subW), TextRole.SMALL.lineHeight());
 		divider.bounds(panel.x, hy + Tokens.H_CONTROL + 8, pw, 1);
 
 		// Right column: YOUR PLAYER.
@@ -303,14 +357,24 @@ public class WardrobeScreen extends UiScreen {
 		float stageTop = top + Tokens.H_CONTROL + 6;
 		stage.bounds(rx, stageTop, rw, equip.y - 6 - stageTop);
 
-		// Left: tabs + filter row, then the grid.
+		// Left: the slot tabs, then the rarity filter and search (beside the tabs when they fit, else under them),
+		// then the grid.
 		float gw = rx - 12 - px;
-		slots.bounds(px, top, Math.min(slots.prefWidth(), gw * 0.45f), Tokens.H_CONTROL);
-		float searchW = Math.min(120, gw * 0.36f);
-		search.bounds(px + gw - searchW, top, searchW, Tokens.H_CONTROL);
-		float ddW = Math.min(rarityFilter.prefWidth() + 4, gw - searchW - 6 - slots.w - 6);
-		rarityFilter.bounds(search.x - 6 - ddW, top, ddW, Tokens.H_CONTROL);
-		float gridTop = top + Tokens.H_CONTROL + 8;
+		float tabsW = Math.min(slots.prefWidth(), gw);
+		slots.bounds(px, top, tabsW, Tokens.H_CONTROL);
+		float ddW = rarityFilter.prefWidth() + 4;
+		float searchW = Math.min(120, Math.max(80, gw * 0.3f));
+		float filtersY;
+		if (tabsW + 8 + ddW + 6 + searchW <= gw) {
+			filtersY = top;
+			searchW = Math.min(120, gw - tabsW - 8 - ddW - 6);
+		} else {
+			filtersY = top + Tokens.H_CONTROL + 6;
+			searchW = Math.min(140, gw - ddW - 6);
+		}
+		search.bounds(px + gw - searchW, filtersY, searchW, Tokens.H_CONTROL);
+		rarityFilter.bounds(search.x - 6 - ddW, filtersY, ddW, Tokens.H_CONTROL);
+		float gridTop = filtersY + Tokens.H_CONTROL + 8;
 		float noteH = TextRole.CAPTION.lineHeight();
 		note.bounds(px, bottom - noteH, gw, noteH);
 		grid.bounds(px, gridTop, gw + 9, note.y - 6 - gridTop);
@@ -384,6 +448,7 @@ public class WardrobeScreen extends UiScreen {
 		}
 
 		static float heightFor(float w) {
+			// Name, then rarity (and the price when it isn't yours yet).
 			return 5 + (w - 10) * ART + 5 + TextRole.LABEL.lineHeight() + TextRole.CAPTION.lineHeight() + 6;
 		}
 
@@ -408,7 +473,9 @@ public class WardrobeScreen extends UiScreen {
 			long now = System.currentTimeMillis();
 			if (now - lastClick < 320) {
 				lastClick = 0;
-				equip(item); // double-click: put it on (or take it off) straight away
+				selected = item;
+				if (Stardust.owns(item)) equip(item); // double-click: put it on (or take it off) straight away
+				else buy(item); // or ask to buy it
 				return;
 			}
 			lastClick = now;
@@ -417,7 +484,7 @@ public class WardrobeScreen extends UiScreen {
 
 		@Override
 		public void activate() {
-			if (selected == item) equip(item);
+			if (selected == item) commit();
 			else activateQuiet();
 		}
 
@@ -458,18 +525,13 @@ public class WardrobeScreen extends UiScreen {
 			else if (picked) Paint.outline(c.g, x, ty, w, h, r, 1.5f, Tokens.accent());
 			else Paint.outline(c.g, x, ty, w, h, r, 1, hv > 0.02f ? Tokens.CARD_OUTLINE_HOVER : Tokens.CARD_OUTLINE);
 
-			// The art: the cape's outside, cropped to the tile.
+			// The art: the cape's outside cropped to the tile, or the 3D item's picture.
 			float ax = x + 5;
 			float aw = w - 10;
 			float ah = aw * ART;
 			float ay = ty + 5;
-			if (item.art != null) {
-				float vSpan = Math.min(1f, (ah / aw) * (160f / 256f));
-				float v0 = (1 - vSpan) / 2f;
-				Paint.image(c.g, item.artTexture(), ax, ay, aw, ah, Tokens.R_CONTROL, 0, v0, 1, v0 + vSpan, 0xFFFFFFFF);
-			} else {
-				Paint.gradientV(c.g, ax, ay, aw, ah, Tokens.R_CONTROL, Theme.withAlpha(item.rarity.color(), 0x90), Theme.withAlpha(item.rarity.color(), 0x20));
-			}
+			boolean mine = Stardust.owns(item);
+			StoreUi.art(c.g, item, ax, ay, aw, ah, Tokens.R_CONTROL);
 			if (pop > 0) Paint.rect(c.g, ax, ay, aw, ah, Tokens.R_CONTROL, Theme.withAlpha(0xFFFFFFFF, Math.round(0x40 * pop)));
 			if (on) {
 				// A small green check on the art.
@@ -477,16 +539,32 @@ public class WardrobeScreen extends UiScreen {
 				float cy = ay + 6;
 				Paint.circle(c.g, cx, cy, 5, Tokens.ENABLED_TEXT);
 				Icons.drawCentered(c.g, Icons.CHECK, Icons.Weight.BOLD, cx, cy, 6, 0xFFFFFFFF);
+			} else if (!mine) {
+				// Not yours yet: a small lock.
+				float cx = ax + aw - 6;
+				float cy = ay + 6;
+				Paint.circle(c.g, cx, cy, 5, 0xC0101216);
+				Icons.drawCentered(c.g, Icons.LOCK, Icons.Weight.FILL, cx, cy, 5.5f, StoreUi.STARDUST);
 			}
 			float nameY = ay + ah + 5;
 			Text.drawEllipsized(c.g, TextRole.LABEL, item.displayName, x + 5, nameY + TextRole.LABEL.lineHeight() / 2f, w - 10, Tokens.TEXT_BODY);
 			float ry = nameY + TextRole.LABEL.lineHeight() + TextRole.CAPTION.lineHeight() / 2f;
 			int rc = item.rarity.color();
 			Paint.circle(c.g, x + 7, ry, 1.6f, rc);
+			float priceW = 0;
+			if (!mine) {
+				int price = Stardust.price(item);
+				priceW = StoreUi.priceWidth(TextRole.CAPTION, price) + 4;
+				boolean afford = Stardust.balance() >= price;
+				StoreUi.price(c.g, TextRole.CAPTION, price, x + w - 5 - priceW + 4, ry, afford ? StoreUi.STARDUST : StoreUi.STARDUST_DIM);
+			}
 			// "· Equipped" only when it fits whole; the green outline and check already say it on narrow tiles.
-			String rarityText = item.rarity.displayName;
-			if (on && Text.width(TextRole.CAPTION, rarityText + "  ·  Equipped") <= w - 16) rarityText += "  ·  Equipped";
-			Text.drawEllipsized(c.g, TextRole.CAPTION, rarityText, x + 11, ry, w - 16,
+			// A clipped rarity ("Le...") reads worse than none: the dot already carries its colour.
+			String caption = item.rarity.displayName;
+			if (on && Text.width(TextRole.CAPTION, caption + "  ·  Equipped") <= w - 16 - priceW) caption += "  ·  Equipped";
+			float room = w - 16 - priceW;
+			if (priceW > 0 && Text.width(TextRole.CAPTION, caption) > room) caption = "";
+			Text.drawEllipsized(c.g, TextRole.CAPTION, caption, x + 11, ry, room,
 				on ? Tokens.ENABLED_TEXT : Theme.mix(rc, Tokens.TEXT_LABEL, 0.35f));
 			if (showFocusRing()) Paint.outline(c.g, x - 1.5f, ty - 1.5f, w + 3, h + 3, r + 1.5f, 1, Tokens.accent());
 			if (scaled) c.g.pose().popMatrix();
@@ -503,9 +581,12 @@ public class WardrobeScreen extends UiScreen {
 			float s = Tokens.H_SMALL + 2;
 			if (turn != null) turn.bounds(x + w - s - 4, y + 4, s, s);
 			if (avatar != null) {
-				float ah = Math.min(h - 26, w * 1.9f);
-				float aw = Math.min(w - 8, ah * 0.62f);
-				avatar.bounds(x + (w - aw) / 2f, y + h - 18 - ah, aw, ah);
+				// The box is the stage's width so wings and pets aren't clipped; the model is sized from its height.
+				float feet = y + h - 18;
+				float f = avatar.feetFraction();
+				float ah = Math.min((feet - y - 2) / f, w * 1.9f);
+				float aw = w - 8;
+				avatar.bounds(Math.round(x + 4), Math.round(feet - ah * f), Math.round(aw), Math.round(ah));
 			}
 		}
 
@@ -526,7 +607,7 @@ public class WardrobeScreen extends UiScreen {
 				Paint.rect(c.g, Math.round(sx), Math.round(sy), 1, 1, Theme.withAlpha(i % 3 == 0 ? light : 0xFFFFFFFF, Math.round(25 + 60 * tw)));
 			}
 			// The pedestal: a soft light pool under the feet.
-			float footY = avatar.y + avatar.h - 3;
+			float footY = avatar.y + avatar.h * avatar.feetFraction();
 			Paint.glow(c.g, x + w / 2f, footY, w * 0.42f, 7, Theme.withAlpha(light, 0x60));
 			Paint.glow(c.g, x + w / 2f, y + h * 0.45f, w * 0.5f, h * 0.4f, Theme.withAlpha(light, 0x18));
 			fx.drawBehind(c.g, Math.round(x), Math.round(y), Math.round(w), Math.round(h));

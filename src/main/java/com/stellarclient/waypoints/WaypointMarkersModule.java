@@ -27,6 +27,7 @@ import org.joml.Vector3fc;
 public class WaypointMarkersModule extends Module {
 	public final BooleanSetting beams = add(new BooleanSetting("beams", "Beacon beams", true));
 	public final NumberSetting beamWidth = add(new NumberSetting("beam_width", "Beam width", 1, 0.5, 3, 0.25, "x"));
+	public final BooleanSetting areas = add(new BooleanSetting("areas", "Show trap areas on the ground", true));
 	public final BooleanSetting distance = add(new BooleanSetting("distance", "Show distance", true));
 	public final BooleanSetting names = add(new BooleanSetting("names", "Show names", true));
 	public final NumberSetting maxDistance = add(new NumberSetting("max_distance", "Hide past (0 = never)", 0, 0, 5000, 100, "m"));
@@ -35,6 +36,15 @@ public class WaypointMarkersModule extends Module {
 	public WaypointMarkersModule() {
 		super("waypoint_markers", "Waypoint Markers", "Your waypoints in the world: a beacon beam in their colour, and their name and distance through walls.",
 			Category.WORLD, true);
+	}
+
+	@Override
+	public String description() {
+		String key = boundKey(TrapAreas.MARK);
+		String mark = key == null || key.isEmpty() || TrapAreas.MARK.isUnbound()
+			? " Set a Mark area key in Controls to mark trap areas in first person."
+			: " Press " + key + ", then right-click two corners, to mark a trap area.";
+		return super.description() + mark;
 	}
 
 	public static void register() {
@@ -63,14 +73,14 @@ public class WaypointMarkersModule extends Module {
 		float width = beamWidth.get().floatValue();
 		for (Waypoints.Waypoint wp : Waypoints.nearby(mc)) {
 			if (!Waypoints.beam(wp)) continue;
-			double dx = wp.x + 0.5 - cam.x, dz = wp.z + 0.5 - cam.z;
+			double dx = Waypoints.centerX(wp) - cam.x, dz = Waypoints.centerZ(wp) - cam.z;
 			double flat = Math.sqrt(dx * dx + dz * dz);
 			if (max > 0 && flat > max) continue;
 			double k = flat > reach ? reach / flat : 1;
 			// Wider far away (like a beacon), so a distant beam is still easy to spot.
 			float radius = (float) Math.max(1, flat / 96) * width;
 			poseStack.pushPose();
-			poseStack.translate((wp.x - cam.x) * k, (wp.y - cam.y) * k, (wp.z - cam.z) * k);
+			poseStack.translate((Waypoints.centerX(wp) - 0.5 - cam.x) * k, (wp.y - cam.y) * k, (Waypoints.centerZ(wp) - 0.5 - cam.z) * k);
 			poseStack.scale((float) k, (float) k, (float) k);
 			BeaconRenderer.submitBeaconBeam(poseStack, collector, BeaconRenderer.BEAM_LOCATION, 1.0F, time, 0, top - wp.y,
 				0xFF000000 | (wp.color & 0xFFFFFF), 0.2F * radius, 0.25F * radius);
@@ -97,7 +107,7 @@ public class WaypointMarkersModule extends Module {
 			if (!Waypoints.marker(wp)) continue;
 			double dist = Waypoints.distance(mc, wp);
 			if (dist < 2 || max > 0 && dist > max) continue;
-			double rx = wp.x + 0.5 - eye.x, ry = wp.y + 1.2 - eye.y, rz = wp.z + 0.5 - eye.z;
+			double rx = Waypoints.centerX(wp) - eye.x, ry = wp.y + 1.2 - eye.y, rz = Waypoints.centerZ(wp) - eye.z;
 			double z = rx * forward.x() + ry * forward.y() + rz * forward.z();
 			if (z < 0.1) continue; // behind you
 			double x = -(rx * left.x() + ry * left.y() + rz * left.z());

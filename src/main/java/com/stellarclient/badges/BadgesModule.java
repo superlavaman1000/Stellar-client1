@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 public class BadgesModule extends Module {
 	public final BooleanSetting nametags = add(new BooleanSetting("nametags", "On nametags", true));
 	public final BooleanSetting tab = add(new BooleanSetting("tab", "In the tab list", true));
+	public final BooleanSetting ownNametag = add(new BooleanSetting("own_nametag", "Your own nametag in third person", true));
 	public final BooleanSetting special = add(new BooleanSetting("special", "Special badges (Founder, Developer, ...)", true));
 
 	public BadgesModule() {

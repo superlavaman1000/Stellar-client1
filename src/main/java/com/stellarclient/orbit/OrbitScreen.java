@@ -7,7 +7,7 @@ import com.stellarclient.StellarClient;
 import com.stellarclient.config.StellarConfig;
 import com.stellarclient.gui.ProfilesScreen;
 import com.stellarclient.gui.StellarMenuScreen;
-import com.stellarclient.gui.WardrobeScreen;
+import com.stellarclient.gui.ShopScreen;
 import com.stellarclient.hud.StellarHud;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Module;
@@ -75,7 +75,7 @@ public class OrbitScreen extends UiScreen {
 			new Action("rocket-launch", "Performance", () -> open(new BoostScreen(null)), () -> false),
 			new Action(Icons.EDIT_HUD, "Toggle HUD", () -> StellarHud.hidden = !StellarHud.hidden, () -> !StellarHud.hidden),
 			new Action("video-camera", "Streamer", () -> toggle(Modules.STREAMER), () -> Modules.STREAMER.enabled),
-			new Action(Icons.COSMETICS, "Wardrobe", () -> open(new WardrobeScreen(null)), () -> false),
+			new Action(Icons.STORE, "Store", () -> open(new ShopScreen(null)), () -> false),
 			new Action(Icons.SETTINGS, "Settings", () -> open(new StellarMenuScreen(null)), () -> false));
 		hover = new Spring[actions.size()];
 		for (int i = 0; i < hover.length; i++) hover[i] = Spring.hover();

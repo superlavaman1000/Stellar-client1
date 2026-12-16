@@ -35,6 +35,11 @@ public final class StellarData {
 		if (bundled != null) apply.accept(bundled);
 		JsonObject cached = read(DIR.resolve(name));
 		if (cached != null) apply.accept(cached);
+		fetch(name, apply);
+	}
+
+	/** Downloads only the fresh copy and gives it to apply on the client thread (skips the built-in and cached ones). */
+	public static void fetch(String name, Consumer<JsonObject> apply) {
 		if (Boolean.getBoolean("stellar.data.offline")) return;
 		HttpRequest req = HttpRequest.newBuilder(URI.create(BASE + name)).timeout(Duration.ofSeconds(15))
 			.header("User-Agent", "StellarClient/" + StellarClient.VERSION).build();
