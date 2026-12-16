@@ -63,6 +63,10 @@ public final class Modules {
 	public static final com.stellarclient.stats.StatisticsModule STATISTICS = new com.stellarclient.stats.StatisticsModule();
 	public static final com.stellarclient.world.DeathWaypointsModule DEATH_WAYPOINTS = new com.stellarclient.world.DeathWaypointsModule();
 	public static final com.stellarclient.waypoints.WaypointMarkersModule WAYPOINT_MARKERS = new com.stellarclient.waypoints.WaypointMarkersModule();
+	public static final com.stellarclient.visual.HitboxesModule HITBOXES = new com.stellarclient.visual.HitboxesModule();
+	public static final com.stellarclient.visual.BlockOutlineModule BLOCK_OUTLINE = new com.stellarclient.visual.BlockOutlineModule();
+	public static final com.stellarclient.visual.HurtCameraModule HURT_CAMERA = new com.stellarclient.visual.HurtCameraModule();
+	public static final com.stellarclient.visual.TntTimerModule TNT_TIMER = new com.stellarclient.visual.TntTimerModule();
 
 	private static final List<Module> ALL = new ArrayList<>();
 
@@ -86,6 +90,10 @@ public final class Modules {
 		ALL.add(HUNGER_OVERLAY);
 		ALL.add(NAMETAG_POPS);
 		ALL.add(CAMERA);
+		ALL.add(HURT_CAMERA);
+		ALL.add(HITBOXES);
+		ALL.add(BLOCK_OUTLINE);
+		ALL.add(TNT_TIMER);
 		ALL.add(FULLBRIGHT);
 		ALL.add(NO_FOG);
 		ALL.add(CLEAR_WATER);

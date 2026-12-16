@@ -19,6 +19,8 @@
 		"GameRendererMixin",
 		"GuiSetScreenMixin",
 		"HudMixin",
+		"HurtCameraMixin",
+		"JumpResetMixin",
 		"ItemStackMixin",
 		"KeyboardHandlerMixin",
 		"LightmapMixin",
