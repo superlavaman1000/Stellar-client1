@@ -1,48 +1,61 @@
 package com.stellarclient.gui;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.StellarClient;
 import com.stellarclient.data.Links;
-import com.stellarclient.cosmetics.PreviewAvatar;
+import com.stellarclient.gui.title.AccountChip;
+import com.stellarclient.gui.title.LogoLockup;
+import com.stellarclient.gui.title.MenuLinks;
+import com.stellarclient.gui.title.MenuTransitions;
 import com.stellarclient.hud.Theme;
-import com.stellarclient.module.Modules;
 import com.stellarclient.performance.BoostScreen;
 import com.stellarclient.performance.StellarBoost;
 import com.stellarclient.practice.PracticeWorld;
-import com.stellarclient.social.SocialClient;
 import com.stellarclient.social.SocialScreen;
+import com.stellarclient.ui.Backdrop;
+import com.stellarclient.ui.Icons;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.anim.Ease;
+import com.stellarclient.ui.anim.Tween;
+import com.stellarclient.ui.core.Ctx;
+import com.stellarclient.ui.core.Node;
+import com.stellarclient.ui.core.UiScreen;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Label;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
+import com.stellarclient.ui.widgets.AvatarView;
+import com.stellarclient.ui.widgets.Button;
+import com.stellarclient.ui.widgets.IconButton;
+import com.stellarclient.ui.widgets.TextBlock;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.screens.ConnectScreen;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 /**
- * The Stellar title screen. Minecraft's own rotating panorama, softly blurred, behind a centred
- * logo and a column of big buttons, with Quit Game set apart at the bottom. Your profile and quick
- * icons sit top right; Discord, your last server and friends top left; what's new bottom left and
- * Stellar Boost bottom right. Replaces the vanilla title screen while "Stellar title screen" is on.
+ * The Stellar title screen, in Feather's layout: the logo about 30% down above a narrow centred column of
+ * icon + label buttons (no box until hovered), one accent button (Stellar Mods), and Quit Game as a glowing
+ * text link. Your account and quick icons sit top right, the version bottom centre, your last server, the
+ * Stellar Boost result and What's New bottom left, and your own player model stands on the right, following
+ * the mouse (drag to spin it). Behind it all, the owner's End images slowly crossfade with a little parallax.
+ *
+ * <p>On a small window the account chip shrinks to your face, the corner cards drop out and the column
+ * tightens; the player hides when there is no room beside the column. The first time the menu appears after
+ * the game loads it fades up from black with a short staggered entrance and the launch sound.
+ * Replaces Minecraft's title screen while "Stellar title screen" is on (see {@code GuiSetScreenMixin}).
  */
-public class StellarTitleScreen extends Screen {
-	private static final Identifier WORDMARK = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "textures/gui/wordmark.png");
-	private static final int WORDMARK_W = 512;
-	private static final int WORDMARK_H = 171;
-	private static final int PAD = 10;
-	private static final int ICON_BOX = 22;
-
+public class StellarTitleScreen extends UiScreen {
 	/** The "What's new" carousel: a headline and one line about it. */
 	private static final String[][] NEWS = {
 		{"Waypoint editor", "36 colours, icons and beacon beams"},
@@ -50,55 +63,118 @@ public class StellarTitleScreen extends Screen {
 		{"Smarter search", "Find any mod or setting from one box"},
 		{"Picture capes", "Preview them without joining a world"},
 	};
-	private static final long NEWS_MS = 5000;
+	private static final float NEWS_S = 5f;
 
-	// 7x7 pixel icons, '#' is lit.
-	private static final String[] ICON_GLOBE = {"..###..", ".#.#.#.", "#..#..#", "#######", "#..#..#", ".#.#.#.", "..###.."};
-	private static final String[] ICON_PERSON = {"..###..", "..###..", "..###..", ".......", ".#####.", "#######", "#######"};
-	private static final String[] ICON_SWORD = {"......#", ".....#.", "#...#..", ".#.#...", "..#....", ".#.#...", "#......"};
-	private static final String[] ICON_GRID = {"###.###", "###.###", "###.###", ".......", "###.###", "###.###", "###.###"};
-	private static final String[] ICON_GEAR = {"#.###.#", ".#####.", "##...##", "##...##", "##...##", ".#####.", "#.###.#"};
-	private static final String[] ICON_POWER = {"...#...", ".#.#.#.", "#..#..#", "#.....#", "#.....#", ".#...#.", "..###.."};
-	private static final String[] ICON_BOLT = {"...##..", "..##...", ".##....", "#####..", "...##..", "..##...", ".##...."};
-	private static final String[] ICON_CHAT = {"#######", "#.....#", "#.###.#", "#.....#", "#######", ".##....", "#......"};
-	private static final String[] ICON_SHIRT = {"##...##", "#######", "#######", ".#####.", ".#####.", ".#####.", ".#####."};
-	private static final String[] ICON_DISCORD = {".##...##.", "#########", "##.###.##", "##.###.##", "#########", ".##...##."};
-	private static final String[] ICON_PLAY = {".#.....", ".##....", ".###...", ".####..", ".###...", ".##....", ".#....."};
-	private static final int BLURPLE = 0xFF5865F2;
+	/** The first-launch entrance has played (once per game session). */
+	private static boolean introPlayed;
 
-	private record Button(String id, int x, int y, int w, int h, Runnable action) {
-		boolean contains(double mx, double my) {
-			return Ui.inside(mx, my, x, y, w, h);
-		}
-	}
+	private final List<Node> rows = new ArrayList<>();
+	private final List<Node> toolbar = new ArrayList<>();
+	private final List<Card> cards = new ArrayList<>();
 
-	private static boolean chimePlayed;
+	private final Node strip = root.tree.add(new ColumnStrip());
+	private final AvatarGlow avatarGlow = root.tree.add(new AvatarGlow());
+	private final AvatarView avatar = root.tree.add(new AvatarView().draggable());
+	private final LogoLockup logo = root.tree.add(new LogoLockup());
+	private final Button singleplayer;
+	private final Button multiplayer;
+	private final Button practice;
+	private final Button cosmetics;
+	private final Button mods;
+	private final Button quit;
+	private final TextBlock version;
+	private final AccountChip account;
+	private final IconButton discord;
 
-	private final List<Button> buttons = new ArrayList<>();
-	private final Map<String, Float> hoverAnim = new HashMap<>();
-	private final long openedAt = System.currentTimeMillis();
-	private String hovered;
-	private long lastFrame = System.currentTimeMillis();
+	private final Card boostCard;
+	private final Card serverCard;
+	private final Card newsCard;
+	private final Button undoBoost;
+	private final Button joinServer;
+	private final Button seeNews;
+
 	private ServerData lastServer;
+	private boolean introPending;
+	private final Tween cover = new Tween(0);
+	private final Tween avatarSlide = new Tween(0);
+	private boolean avatarFits = true;
 
 	public StellarTitleScreen() {
 		super(Component.literal("Stellar Client"));
+		sounds = false; // the title screen is "home": no open/close sound, the launch sound plays once instead
+		fadeOnReturn = true;
+
+		singleplayer = row(Button.ghost("Singleplayer", () -> minecraft.gui.setScreen(new SelectWorldScreen(this)))
+			.icon("person-simple-walk").large());
+		multiplayer = row(Button.ghost("Multiplayer", this::openMultiplayer).icon("globe-hemisphere-west").large());
+		practice = row(Button.ghost("Practice Hub", () -> PracticeWorld.open(minecraft)).icon("target").large());
+		cosmetics = row(Button.ghost("Cosmetics", () -> minecraft.gui.setScreen(new WardrobeScreen(this))).icon(Icons.COSMETICS).large());
+		mods = row(MenuLinks.featherPrimary("Stellar Mods", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))).icon(Icons.GRID).large());
+		quit = root.tree.add(MenuLinks.glowLink("QUIT GAME", () -> minecraft.stop()).back());
+		version = root.tree.add(new TextBlock(versionText(true), TextRole.CAPTION, Tokens.TEXT_FAINT));
+
+		account = tool(new AccountChip(() -> minecraft.gui.setScreen(new SocialScreen(this))));
+		tool(icon(Icons.GRID, "Stellar Mods", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))));
+		tool(icon(Icons.PROFILES, "Profiles", () -> minecraft.gui.setScreen(new ProfilesScreen(this))));
+		tool(icon(Icons.FRIENDS, "Friends", () -> minecraft.gui.setScreen(new SocialScreen(this))));
+		tool(icon("rocket-launch", "Stellar Boost", () -> minecraft.gui.setScreen(new BoostScreen(this))));
+		tool(icon(Icons.SETTINGS, "Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))));
+		discord = tool(icon(Icons.DISCORD, "Join our Discord", () -> Links.openDiscord(this)));
+		tool(icon("arrows-left-right", "Minecraft's menu", () -> {
+			MenuTransitions.vanillaMenu = true;
+			minecraft.gui.setScreen(new TitleScreen());
+		}));
+
+		// Bottom-left cards, top to bottom: Boost result, quick join, what's new.
+		boostCard = card(new Card(this::drawBoost, () -> minecraft.gui.setScreen(new BoostScreen(this))));
+		undoBoost = boostCard.add(Button.ghost("Undo", () -> {
+			StellarBoost.undo(minecraft);
+			StellarBoost.autoTuned = null;
+			layout(width, height);
+		}).back());
+		undoBoost.h = Tokens.H_SMALL;
+		serverCard = card(new Card(this::drawServer, null));
+		joinServer = serverCard.add(Button.secondary("Join", this::joinLastServer).icon("arrow-up-right"));
+		joinServer.h = Tokens.H_SMALL;
+		newsCard = card(new Card(this::drawNews, null));
+		seeNews = newsCard.add(Button.link("See what's new", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))));
+		seeNews.h = Tokens.H_SMALL;
+
+		introPending = !introPlayed;
+		if (introPending) {
+			root.tree.opacity = 0;
+			cover.set(1);
+		}
 	}
 
-	private boolean animate() {
-		return Modules.SETTINGS.animations.get();
+	private Button row(Button b) {
+		rows.add(root.tree.add(b));
+		return b;
+	}
+
+	private <T extends Node> T tool(T node) {
+		toolbar.add(root.tree.add(node));
+		return node;
+	}
+
+	private Card card(Card c) {
+		cards.add(root.tree.add(c));
+		return c;
+	}
+
+	private static IconButton icon(String name, String tip, Runnable onClick) {
+		return new IconButton(name, onClick).style(IconButton.Style.GHOST).weight(Icons.Weight.REGULAR).iconScale(0.62f).tooltip(tip);
+	}
+
+	private static String versionText(boolean full) {
+		String mc = SharedConstants.getCurrentVersion().name();
+		return "Stellar Client " + StellarClient.VERSION + "  ·  Minecraft " + mc + (full ? "  ·  Not an official Minecraft product" : "");
 	}
 
 	@Override
-	protected void init() {
-		if (!chimePlayed) {
-			chimePlayed = true;
-			StellarSounds.play(StellarSounds.STARTUP, 1.0f, 0.7f);
-		}
-		minecraft.gameRenderer.panorama().startSpin();
+	protected void onOpened() {
 		StellarBoost.autoTune(minecraft);
-		// The top of your server list: Minecraft keeps the one you joined last up there if you sort it that way,
-		// and it's the server most people play anyway.
+		// The top of your server list: most people keep the server they play most up there.
 		try {
 			ServerList list = new ServerList(minecraft);
 			list.load();
@@ -106,389 +182,240 @@ public class StellarTitleScreen extends Screen {
 		} catch (RuntimeException e) {
 			lastServer = null;
 		}
+		layout(width, height);
 	}
 
-	// ---------- rendering ----------
+	private void openMultiplayer() {
+		minecraft.gui.setScreen(minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this));
+	}
 
-	/** Minecraft's own title panorama, blurred like the rest of the menus so the buttons read cleanly over it. */
+	private void joinLastServer() {
+		ServerData server = lastServer;
+		if (server == null) return;
+		ConnectScreen.startConnecting(this, minecraft, ServerAddress.parseString(server.ip), server, false, null);
+	}
+
+	// ------------------------------------------------------------------ layout
+
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		extractPanorama(g, partialTick);
-		extractBlurredBackground(g);
+	protected void layout(int w, int h) {
+		float m = clamp(w * 0.025f, 8, 22);
+
+		// Top-right: quick icons from the right edge, the account chip left of them.
+		discord.visible = Links.hasDiscord();
+		float barY = clamp(h * 0.045f, 6, 20);
+		float ib = Tokens.H_CONTROL;
+		float x = w - m;
+		for (int i = toolbar.size() - 1; i >= 1; i--) {
+			Node n = toolbar.get(i);
+			if (!n.visible) continue;
+			x -= ib;
+			n.bounds(x, barY + (AccountChip.H - ib) / 2f, ib, ib);
+			x -= 3;
+		}
+		account.compact = false;
+		float chipW = account.prefWidth();
+		if (x - 4 - chipW < w * 0.42f) {
+			account.compact = true;
+			chipW = account.prefWidth();
+		}
+		account.bounds(x - 4 - chipW, barY, chipW, AccountChip.H);
+		float barBottom = barY + AccountChip.H;
+
+		// Centre column. Feather's proportions (logo ~30% down, rows from 41%, pitch 7.4% of the height),
+		// tightened step by step when the window is short.
+		float colW = Math.min(clamp(w * 0.185f, 150, 220), w - m * 2);
+		float colX = (w - colW) / 2f;
+		float rowH = Tokens.H_LARGE;
+		logo.compact(h < 340);
+		float logoH = logo.markSize();
+		float p = clamp(h * 0.074f, rowH + 3, 40);
+		float g1 = clamp(h * 0.055f, 8, 30);
+		float g2 = clamp(h * 0.014f, 3, 8);
+		float g3 = clamp(h * 0.13f, 10, 72);
+		float quitH = Tokens.H_CONTROL;
+		float bottomPad = clamp(h * 0.035f, 4, 16);
+		float verH = TextRole.CAPTION.lineHeight();
+		float verY = h - bottomPad - verH;
+		float minRow1 = barBottom + 8 + logoH + g1 + rowH / 2f;
+		float row1 = Math.max(h * 0.41f, minRow1);
+		version.visible = true;
+		for (int pass = 0; pass < 4; pass++) {
+			float bottom = row1 + 4 * p + g2 + rowH / 2f + g3 + quitH;
+			float excess = bottom - (verY - 4);
+			if (excess <= 0) break;
+			if (pass == 0) g3 = Math.max(10, g3 - excess);
+			else if (pass == 1) row1 = Math.max(minRow1, row1 - excess);
+			else if (pass == 2) {
+				g1 = Math.max(6, g1 - excess / 2f);
+				p = Math.max(rowH + 1, p - excess / 4f);
+				minRow1 = barBottom + 8 + logoH + g1 + rowH / 2f;
+				row1 = Math.max(minRow1, row1 - excess);
+			} else {
+				version.visible = false;
+				verY = h - 2;
+			}
+		}
+		for (int i = 0; i < 4; i++) rows.get(i).bounds(colX, row1 + i * p - rowH / 2f, colW, rowH);
+		float primary = row1 + 4 * p + g2;
+		mods.bounds(colX, primary - rowH / 2f, colW, rowH);
+		float quitW = quit.prefWidth();
+		quit.bounds((w - quitW) / 2f, primary + rowH / 2f + g3, quitW, quitH);
+		logo.bounds(colX - 40, row1 - rowH / 2f - g1 - logoH, colW + 80, logoH);
+		strip.bounds(colX - 6, row1 - rowH / 2f - 10, colW + 12, 3 * p + rowH + 20);
+
+		// The player on the right (Feather keeps a promo card here; Stellar shows you).
+		float colRight = colX + colW;
+		float boxH = Math.min(h * 0.56f, h - barBottom - 16);
+		float boxW = boxH * 0.62f;
+		float cx = w * 0.78f;
+		float feet = h * 0.86f;
+		if (cx - boxW / 2f < colRight + 14) cx = colRight + 14 + boxW / 2f;
+		if (cx + boxW / 2f > w - m) {
+			float room = Math.min(w - m - (colRight + 14), boxW);
+			boxW = room;
+			boxH = boxW / 0.62f;
+			cx = colRight + 14 + boxW / 2f;
+		}
+		avatarFits = boxH >= 90 && boxW > 40;
+		avatar.visible = avatarFits && !introPending;
+		avatarGlow.visible = avatar.visible;
+		float boxY = Math.min(feet - boxH, h - bottomPad - boxH);
+		boxY = Math.max(boxY, barBottom + 6);
+		// Whole pixels: the entity preview reallocates its texture whenever the box size changes.
+		avatar.bounds(Math.round(cx - boxW / 2f), Math.round(boxY), Math.round(boxW), Math.round(boxH));
+		avatarGlow.bounds(avatar.x, avatar.y, avatar.w, avatar.h);
+
+		// Bottom-left cards, stacked up from the bottom; whatever doesn't fit beside the column is dropped.
+		float cardW = clamp(w * 0.17f, 128, 190);
+		boolean side = m + cardW + 12 <= colX;
+		boostCard.visible = side && StellarBoost.autoTuned != null;
+		serverCard.visible = side && lastServer != null;
+		newsCard.visible = side;
+		float cy = h - m;
+		float top = m;
+		for (int i = cards.size() - 1; i >= 0; i--) {
+			Card c = cards.get(i);
+			if (!c.visible) continue;
+			float ch = c == newsCard ? 78 : 36;
+			if (cy - ch < top) {
+				c.visible = false;
+				continue;
+			}
+			cy -= ch;
+			c.bounds(m, cy, cardW, ch);
+			cy -= 6;
+		}
+		// The version line, centred under Quit and kept clear of the cards (or bottom-left when Quit needs the room).
+		float clear = newsCard.visible || serverCard.visible || boostCard.visible ? Math.max(m, cards.stream()
+			.filter(c -> c.visible).map(Node::right).reduce(0f, Math::max)) + 8 : m;
+		String full = versionText(true);
+		String shortText = versionText(false);
+		float maxW = w - 2 * clear;
+		if (version.visible) {
+			String text = Text.width(TextRole.CAPTION, full) <= maxW ? full : shortText;
+			version.setText(text);
+			float vw = Text.width(TextRole.CAPTION, text);
+			version.visible = vw <= maxW || clear <= m;
+			version.bounds((w - vw) / 2f, verY, vw + 1, verH);
+		} else {
+			version.visible = clear <= m;
+			version.setText(shortText);
+			float vw = Text.width(TextRole.CAPTION, shortText);
+			version.bounds(m, h - bottomPad - verH, vw + 1, verH);
+		}
+
+		float ux = Text.width(TextRole.LABEL, "Undo") + 16;
+		undoBoost.bounds(boostCard.right() - ux - 8, boostCard.y + (boostCard.h - Tokens.H_SMALL) / 2f, ux, Tokens.H_SMALL);
+		float jw = joinServer.prefWidth();
+		joinServer.bounds(serverCard.right() - jw - 8, serverCard.y + (serverCard.h - Tokens.H_SMALL) / 2f, jw, Tokens.H_SMALL);
+		float sw = seeNews.prefWidth();
+		seeNews.bounds(newsCard.right() - sw - 4, newsCard.bottom() - Tokens.H_SMALL - 5, sw, Tokens.H_SMALL);
+
+		boolean mp = minecraft.allowsMultiplayer();
+		multiplayer.enabled = mp;
+		multiplayer.tooltip(mp ? null : "Multiplayer is disabled for this account");
+	}
+
+	private static float clamp(float v, float lo, float hi) {
+		return Math.max(lo, Math.min(hi, v));
+	}
+
+	// ------------------------------------------------------------------ frame
+
+	@Override
+	protected void drawBackdrop(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		super.drawBackdrop(g, mouseX, mouseY);
+		// A soft vignette so the corners recede and the column reads (Feather darkens its edges too).
+		Paint.gradientH(g, 0, 0, width * 0.3f, height, 0, 0x59000000, 0x00000000);
+		Paint.gradientH(g, width * 0.7f, 0, width * 0.3f, height, 0, 0x00000000, 0x40000000);
+		float a = cover.update(clock.dt);
+		if (a > 0.002f) Paint.rect(g, 0, 0, width, height, Theme.withAlpha(0xFF020306, Math.round(a * 255)));
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		long now = System.currentTimeMillis();
-		float dt = Math.min(0.1f, (now - lastFrame) / 1000f);
-		lastFrame = now;
-		float intro = animate() ? Math.min(1f, (now - openedAt) / 900f) : 1f;
-		int rise = Math.round((1 - easeOut(intro)) * 14);
-		buttons.clear();
-
-		// Darken the edges a little so the corner cards and the footer stand out from the world.
-		g.fill(0, 0, width, height, 0x38000000);
-		Ui.hGradient(g, 0, 0, width / 3, height, 0x70000000, 0x30000000, 0x00000000);
-		Ui.hGradient(g, width - width / 3, 0, width / 3, height, 0x00000000, 0x30000000, 0x70000000);
-		Ui.glow(g, width / 2, height / 2, width / 3, height / 3, Theme.PRIMARY, 0x22);
-
-		int colW = Math.max(140, Math.min(200, width / 3));
-		int colX = (width - colW) / 2;
-		int sideW = Math.min(160, (width - colW) / 2 - PAD * 2);
-		boolean side = sideW >= 100;
-
-		int rowLeft = drawTopRight(g, mouseX, mouseY, dt);
-		drawCenter(g, mouseX, mouseY, dt, colX, colW, rise);
-		if (side) {
-			int leftTop = rowLeft < PAD + sideW + PAD ? 40 : PAD;
-			int newsH = drawNews(g, mouseX, mouseY, dt, PAD, sideW, now, true);
-			drawLeft(g, mouseX, mouseY, dt, PAD - rise, leftTop, sideW, height - 8 - newsH - 6);
-			drawBoost(g, mouseX, mouseY, dt, width - PAD - sideW + rise, sideW);
-		}
-		drawFooter(g, side ? PAD + sideW + 4 : 0, side ? width - PAD - sideW - 4 : width);
-
-		// Hover tick when the pointer moves onto a new button.
-		String over = null;
-		for (Button b : buttons) if (b.contains(mouseX, mouseY)) over = b.id();
-		if (over != null && !over.equals(hovered)) StellarSounds.hover();
-		hovered = over;
-
-		ClickFx.draw(g);
-	}
-
-	/** The logo, the main buttons, and Quit Game set apart at the bottom. */
-	private void drawCenter(GuiGraphicsExtractor g, int mx, int my, float dt, int x, int w, int rise) {
-		int bh = height >= 300 ? 24 : height >= 250 ? 21 : 19;
-		int gap = height >= 300 ? 6 : 4;
-		int quitH = bh - 2;
-		int quitY = height - 16 - quitH;
-		int wmW = Math.min(w + 20, width - 40);
-		int wmH = wmW * WORDMARK_H / WORDMARK_W;
-		int menuH = (bh + gap) * 5 - gap;
-		int blockH = wmH + 8 + menuH;
-		int areaTop = 36;
-		int areaBottom = quitY - 8;
-		if (blockH > areaBottom - areaTop) {
-			// Short window: shrink the logo before anything else.
-			wmH = Math.max(18, areaBottom - areaTop - 8 - menuH);
-			wmW = wmH * WORDMARK_W / WORDMARK_H;
-			blockH = wmH + 8 + menuH;
-		}
-		int top = areaTop + Math.max(0, (areaBottom - areaTop - blockH) / 2) + rise;
-
-		Ui.glow(g, width / 2, top + wmH / 2, wmW * 3 / 4, wmH, Theme.PRIMARY, 0x40);
-		g.blit(RenderPipelines.GUI_TEXTURED, WORDMARK, (width - wmW) / 2, top, 0, 0, wmW, wmH, WORDMARK_W, WORDMARK_H, WORDMARK_W, WORDMARK_H);
-
-		int y = top + wmH + 8;
-		bigButton(g, mx, my, dt, "singleplayer", "Singleplayer", ICON_PERSON, x, y, w, bh, false,
-			() -> minecraft.gui.setScreen(new SelectWorldScreen(this)));
-		y += bh + gap;
-		bigButton(g, mx, my, dt, "multiplayer", "Multiplayer", ICON_GLOBE, x, y, w, bh, false,
-			() -> minecraft.gui.setScreen(new JoinMultiplayerScreen(this)));
-		y += bh + gap;
-		bigButton(g, mx, my, dt, "practice", "Practice Hub", ICON_SWORD, x, y, w, bh, false,
-			() -> PracticeWorld.open(minecraft));
-		y += bh + gap;
-		bigButton(g, mx, my, dt, "cosmetics", "Cosmetics", ICON_SHIRT, x, y, w, bh, false,
-			() -> minecraft.gui.setScreen(new WardrobeScreen(this)));
-		y += bh + gap;
-		bigButton(g, mx, my, dt, "mods", "Stellar Mods", ICON_GRID, x, y, w, bh, true,
-			() -> minecraft.gui.setScreen(new StellarMenuScreen(null)));
-
-		int qw = Math.max(100, w * 3 / 4);
-		quitButton(g, mx, my, dt, (width - qw) / 2, quitY, qw, quitH);
-	}
-
-	/** A wide centred button: dark glass with a hairline edge, or the purple accent for the main one. */
-	private void bigButton(GuiGraphicsExtractor g, int mx, int my, float dt, String id, String label, String[] icon,
-		int x, int y, int w, int h, boolean accent, Runnable action) {
-		boolean over = Ui.inside(mx, my, x, y, w, h);
-		float a = hover(id, over, dt);
-		if (accent) {
-			Theme.rounded(g, x - 2, y - 2, w + 4, h + 4, 4, Theme.withAlpha(Theme.SECONDARY, 0x30 + Math.round(a * 0x40)));
-			Theme.rounded(g, x, y, w, h, 3, Theme.mix(Theme.LAVENDER, 0xFFFFFFFF, a * 0.5f));
-			Ui.hGradient(g, x + 1, y + 1, w - 2, h - 2, Theme.mix(Theme.PRIMARY, 0xFFFFFFFF, a * 0.12f),
-				Theme.mix(0xFF6D4AE8, 0xFFFFFFFF, a * 0.12f), Theme.mix(0xFF3B1E8A, 0xFFFFFFFF, a * 0.12f));
-			g.fill(x + 2, y + 1, x + w - 2, y + 2, 0x50FFFFFF);
-			if (a > 0.05f && animate()) {
-				long period = 1400;
-				float p = (System.currentTimeMillis() % period) / (float) period;
-				int sx = x + Math.round(p * (w + 30)) - 15;
-				for (int i = 0; i < 10; i++) {
-					int col = sx + i;
-					if (col > x + 1 && col < x + w - 1) g.fill(col, y + 1, col + 1, y + h - 1, Theme.withAlpha(0xFFFFFFFF, Math.round((5 - Math.abs(i - 5)) * 14 * a)));
-				}
-			}
-		} else {
-			Theme.rounded(g, x, y, w, h, 3, Theme.mix(0x30FFFFFF, Theme.withAlpha(Theme.LAVENDER, 0xC0), a));
-			Theme.rounded(g, x + 1, y + 1, w - 2, h - 2, 2, Theme.mix(0xE60B0A14, 0xF01A1730, a));
-			g.fill(x + 2, y + h - 2, x + w - 2, y + h - 1, 0x40000000);
-		}
-		int contentW = 7 + 6 + font.width(label);
-		int cx = x + (w - contentW) / 2;
-		int iconColor = accent ? 0xFFFFFFFF : Theme.mix(Theme.LAVENDER, 0xFFFFFFFF, a);
-		icon(g, icon, cx, y + (h - 7) / 2, iconColor);
-		g.text(font, label, cx + 13, y + (h - 8) / 2 + 1, Theme.mix(0xFFE8E8F0, 0xFFFFFFFF, a), true);
-		buttons.add(new Button(id, x, y, w, h, action));
-	}
-
-	private void quitButton(GuiGraphicsExtractor g, int mx, int my, float dt, int x, int y, int w, int h) {
-		boolean over = Ui.inside(mx, my, x, y, w, h);
-		float a = hover("quit", over, dt);
-		if (a > 0.02f) Theme.rounded(g, x - 2, y - 2, w + 4, h + 4, 4, Theme.withAlpha(Theme.BAD, Math.round(a * 0x38)));
-		Theme.rounded(g, x, y, w, h, 3, Theme.mix(0x70F87171, 0xFFF87171, a));
-		Theme.rounded(g, x + 1, y + 1, w - 2, h - 2, 2, Theme.mix(0xE01A0B12, 0xF0461620, a));
-		int color = Theme.mix(0xFFF87171, 0xFFFFFFFF, a);
-		String label = "QUIT GAME";
-		int contentW = 7 + 6 + font.width(label);
-		int cx = x + (w - contentW) / 2;
-		icon(g, ICON_POWER, cx, y + (h - 7) / 2, color);
-		g.text(font, label, cx + 13, y + (h - 8) / 2 + 1, color, true);
-		buttons.add(new Button("quit", x, y, w, h, () -> minecraft.stop()));
+		if (introPending && minecraft.gui.overlay() == null) startIntro();
+		avatar.offsetX = avatarSlide.update(clock.dt);
+		avatarGlow.offsetX = avatar.offsetX;
+		super.extractRenderState(g, mouseX, mouseY, partialTick);
 	}
 
 	/**
-	 * Top right: your face from your real skin and your name, then square quick buttons for the Stellar
-	 * menu, friends, Minecraft's options and Stellar Boost. Returns the left edge of the row.
+	 * The first appearance after loading: the backdrop fades up from black, the logo, buttons and chrome
+	 * rise in one after another, the player slides in from the right, and the launch sound plays.
+	 * Starts once Minecraft's loading overlay has gone, so it isn't hidden under it.
 	 */
-	private int drawTopRight(GuiGraphicsExtractor g, int mx, int my, float dt) {
-		int y = PAD;
-		int x = width - PAD;
-		x -= ICON_BOX;
-		quickIcon(g, mx, my, dt, "q_boost", "Stellar Boost", ICON_BOLT, x, y, () -> minecraft.gui.setScreen(new BoostScreen(this)));
-		x -= ICON_BOX + 4;
-		quickIcon(g, mx, my, dt, "q_options", "Options", ICON_GEAR, x, y, () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options)));
-		x -= ICON_BOX + 4;
-		quickIcon(g, mx, my, dt, "q_friends", "Friends", ICON_CHAT, x, y, () -> minecraft.gui.setScreen(new SocialScreen(this)));
-		x -= ICON_BOX + 4;
-		quickIcon(g, mx, my, dt, "q_mods", "Stellar Mods", ICON_GRID, x, y, () -> minecraft.gui.setScreen(new StellarMenuScreen(null)));
-
-		String name = minecraft.getUser().getName();
-		long online = SocialClient.friends.stream().filter(SocialClient.Friend::online).count();
-		String sub = SocialClient.online() ? online + " online" : "Offline";
-		int w = Math.max(font.width(name), font.width(sub) + 7) + 32;
-		x -= w + 6;
-		boolean over = Ui.inside(mx, my, x, y, w, ICON_BOX);
-		float a = hover("profile", over, dt);
-		Theme.rounded(g, x, y, w, ICON_BOX, 3, Theme.mix(0x30FFFFFF, Theme.withAlpha(Theme.LAVENDER, 0xC0), a));
-		Theme.rounded(g, x + 1, y + 1, w - 2, ICON_BOX - 2, 2, Theme.mix(0xE60B0A14, 0xF01A1730, a));
-		PlayerFaceExtractor.extractRenderState(g, PreviewAvatar.skin(), x + 4, y + 3, 16);
-		g.text(font, name, x + 25, y + 3, Theme.TEXT, true);
-		int dot = SocialClient.online() ? Theme.GOOD : Theme.TEXT_FAINT;
-		g.fill(x + 25, y + 14, x + 29, y + 18, dot);
-		g.text(font, sub, x + 32, y + 12, SocialClient.online() ? Theme.TEXT_DIM : Theme.TEXT_FAINT, false);
-		buttons.add(new Button("profile", x, y, w, ICON_BOX, () -> minecraft.gui.setScreen(new SocialScreen(this))));
-		return x;
+	private void startIntro() {
+		introPending = false;
+		introPlayed = true;
+		root.tree.opacity = 1;
+		cover.from(1, 0, 700, Ease.OUT_CUBIC);
+		logo.enter(120);
+		for (int i = 0; i < rows.size(); i++) rows.get(i).enter(220 + i * 40);
+		quit.enter(460);
+		version.enter(500);
+		for (int i = 0; i < toolbar.size(); i++) toolbar.get(i).enter(320 + i * 20);
+		for (int i = 0; i < cards.size(); i++) cards.get(i).enter(400 + i * 40);
+		avatar.visible = avatarFits;
+		avatarGlow.visible = avatarFits;
+		avatarSlide.from(36, 0, 650, Ease.OUT_CUBIC);
+		Sfx.launch();
 	}
 
-	private void quickIcon(GuiGraphicsExtractor g, int mx, int my, float dt, String id, String tip, String[] icon,
-		int x, int y, Runnable action) {
-		boolean over = Ui.inside(mx, my, x, y, ICON_BOX, ICON_BOX);
-		float a = hover(id, over, dt);
-		Theme.rounded(g, x, y, ICON_BOX, ICON_BOX, 3, Theme.mix(0x30FFFFFF, Theme.withAlpha(Theme.LAVENDER, 0xC0), a));
-		Theme.rounded(g, x + 1, y + 1, ICON_BOX - 2, ICON_BOX - 2, 2, Theme.mix(0xE60B0A14, 0xF01A1730, a));
-		icon(g, icon, x + (ICON_BOX - 7) / 2, y + (ICON_BOX - 7) / 2, Theme.mix(0xFFD4D4E0, 0xFFFFFFFF, a));
-		if (over) {
-			int tw = font.width(tip) + 8;
-			int tx = Math.min(width - 2 - tw, x + ICON_BOX / 2 - tw / 2);
-			Theme.rounded(g, tx, y + ICON_BOX + 3, tw, 12, 2, 0xF00B0A14);
-			g.text(font, tip, tx + 4, y + ICON_BOX + 5, Theme.TEXT, false);
-		}
-		buttons.add(new Button(id, x, y, ICON_BOX, ICON_BOX, action));
+	// ------------------------------------------------------------------ test hooks
+
+	/** For the game test: the centre (GUI px) of a part of the screen, by name. */
+	public float[] centreOf(String part) {
+		Node n = switch (part) {
+			case "singleplayer" -> singleplayer;
+			case "multiplayer" -> multiplayer;
+			case "practice" -> practice;
+			case "cosmetics" -> cosmetics;
+			case "mods" -> mods;
+			case "quit" -> quit;
+			case "account" -> account;
+			case "avatar" -> avatar;
+			case "join" -> joinServer;
+			default -> toolbar.stream().filter(t -> part.equals(t.tooltip())).findFirst().orElseThrow();
+		};
+		return new float[] {n.x + n.w / 2f, n.y + n.h / 2f};
 	}
 
-	/** Top left: Discord, the server you play most, and who's online. Stops before {@code limit}. */
-	private void drawLeft(GuiGraphicsExtractor g, int mx, int my, float dt, int x, int y, int w, int limit) {
-		if (Links.hasDiscord() && y + 34 <= limit) {
-			boolean over = Ui.inside(mx, my, x, y, w, 34);
-			float a = hover("discord", over, dt);
-			Theme.rounded(g, x, y, w, 34, 3, Theme.mix(0x905865F2, 0xFF8891F7, a));
-			Theme.rounded(g, x + 1, y + 1, w - 2, 32, 2, Theme.mix(0xF0161A3C, 0xF0222864, a));
-			Theme.rounded(g, x + 6, y + 6, 22, 22, 4, BLURPLE);
-			icon(g, ICON_DISCORD, x + 13, y + 14, 0xFFFFFFFF);
-			g.text(font, "Join our Discord", x + 34, y + 7, Theme.TEXT, true);
-			g.text(font, Ui.ellipsize(font, Links.discord().replaceFirst("^https?://(www\\.)?", ""), w - 40), x + 34, y + 19, Theme.mix(0xFFB9BEF9, 0xFFFFFFFF, a), false);
-			buttons.add(new Button("discord", x, y, w, 34, () -> Links.openDiscord(this)));
-			y += 40;
-		}
-		if (lastServer != null && y + 34 <= limit) {
-			boolean overCard = Ui.inside(mx, my, x, y, w, 34);
-			float c = hover("server_card", overCard, dt);
-			glass(g, x, y, w, 34, c);
-			icon(g, ICON_GLOBE, x + 8, y + 7, Theme.LAVENDER);
-			g.text(font, Ui.ellipsize(font, lastServer.name, w - 56), x + 20, y + 6, Theme.TEXT, true);
-			g.text(font, Ui.ellipsize(font, lastServer.ip, w - 46), x + 8, y + 20, Theme.TEXT_FAINT, false);
-			int bx = x + w - 36;
-			int by = y + 9;
-			boolean over = Ui.inside(mx, my, bx, by, 30, 16);
-			float a = hover("join", over, dt);
-			Theme.rounded(g, bx, by, 30, 16, 3, Theme.mix(Theme.PRIMARY, Theme.CYAN, a * 0.6f));
-			icon(g, ICON_PLAY, bx + 4, by + 5, 0xFFFFFFFF);
-			g.text(font, "Join", bx + 11, by + 4, 0xFFFFFFFF, false);
-			ServerData server = lastServer;
-			buttons.add(new Button("join", bx, by, 30, 16, () -> ConnectScreen.startConnecting(this, minecraft,
-				ServerAddress.parseString(server.ip), server, false, null)));
-			y += 40;
-		}
-		// Friends as small pills under the cards, like a party list.
-		List<SocialClient.Friend> on = SocialClient.friends.stream().filter(SocialClient.Friend::online).limit(4).toList();
-		if (!SocialClient.online()) {
-			if (y + 14 <= limit) pill(g, mx, my, dt, "friends_off", x + 2, y, w - 4, Theme.TEXT_FAINT, "Social offline", null);
-		} else if (on.isEmpty()) {
-			if (y + 14 <= limit) pill(g, mx, my, dt, "friends_none", x + 2, y, w - 4, Theme.TEXT_FAINT, "No friends online", null);
-		} else {
-			for (SocialClient.Friend f : on) {
-				if (y + 14 > limit) break;
-				pill(g, mx, my, dt, "friend_" + f.name(), x + 2, y, w - 4, Theme.GOOD, f.name(), f.server());
-				y += 17;
-			}
-		}
+	/** For the game test: the next title screen plays the first-launch entrance again. */
+	public static void replayIntro() {
+		introPlayed = false;
 	}
 
-	private void pill(GuiGraphicsExtractor g, int mx, int my, float dt, String id, int x, int y, int maxW, int dot,
-		String name, String tag) {
-		String tagText = tag == null || tag.isEmpty() ? null : Ui.ellipsize(font, tag, 60);
-		int w = Math.min(maxW, 16 + font.width(name) + (tagText == null ? 0 : font.width(tagText) + 10) + 4);
-		boolean over = Ui.inside(mx, my, x, y, w, 14);
-		float a = hover(id, over, dt);
-		Theme.rounded(g, x, y, w, 14, 3, Theme.mix(0xB00B0A14, 0xE01A1730, a));
-		g.fill(x + 5, y + 5, x + 9, y + 9, dot);
-		g.text(font, Ui.ellipsize(font, name, w - 16), x + 13, y + 3, Theme.TEXT_DIM, false);
-		if (tagText != null) {
-			int tx = x + 13 + font.width(name) + 4;
-			if (tx + font.width(tagText) + 6 <= x + w) {
-				Theme.rounded(g, tx, y + 2, font.width(tagText) + 6, 10, 2, Theme.withAlpha(Theme.PRIMARY, 0x90));
-				g.text(font, tagText, tx + 3, y + 3, 0xFFFFFFFF, false);
-			}
-		}
-		buttons.add(new Button(id, x, y, w, 14, () -> minecraft.gui.setScreen(new SocialScreen(this))));
-	}
-
-	/** Bottom left: what's new, one headline at a time. Returns its height. */
-	private int drawNews(GuiGraphicsExtractor g, int mx, int my, float dt, int x, int w, long now, boolean draw) {
-		int h = 72;
-		int y = height - 8 - h;
-		boolean overCard = Ui.inside(mx, my, x, y, w, h);
-		float c = hover("news_card", overCard, dt);
-		glass(g, x, y, w, h, c);
-		Ui.glow(g, x + w / 2, y + 22, w / 2, 18, Theme.PRIMARY, 0x30);
-		long since = now - openedAt;
-		int index = (int) ((since / NEWS_MS) % NEWS.length);
-		float phase = (since % NEWS_MS) / 350f;
-		int alpha = animate() ? Math.round(Math.min(1f, phase) * 0xFF) : 0xFF;
-		String label = "NEW IN " + StellarClient.VERSION;
-		g.text(font, label, x + (w - font.width(label)) / 2, y + 6, Theme.withAlpha(0xFFFFB86B, Math.max(0x40, alpha)), false);
-		String title = NEWS[index][0];
-		float scale = font.width(title) * 1.5f <= w - 12 ? 1.5f : 1f;
-		int tw = Math.round(font.width(title) * scale);
-		g.pose().pushMatrix();
-		g.pose().translate(x + (w - tw) / 2f, y + 17);
-		g.pose().scale(scale, scale);
-		g.text(font, title, 0, 0, Theme.withAlpha(0xFFFFFF, Math.max(0x10, alpha)), true);
-		g.pose().popMatrix();
-		String line = Ui.ellipsize(font, NEWS[index][1], w - 10);
-		g.text(font, line, x + (w - font.width(line)) / 2, y + 32, Theme.withAlpha(0xFFB8B8C8, Math.max(0x10, alpha)), false);
-		// Dots for the carousel.
-		int dotsW = NEWS.length * 6 - 2;
-		for (int i = 0; i < NEWS.length; i++) {
-			int dx = x + (w - dotsW) / 2 + i * 6;
-			g.fill(dx, y + 44, dx + 4, y + 46, i == index ? Theme.LAVENDER : 0x50FFFFFF);
-		}
-		int bx = x + 6;
-		int by = y + h - 20;
-		int bw = w - 12;
-		boolean over = Ui.inside(mx, my, bx, by, bw, 15);
-		float a = hover("news_open", over, dt);
-		Theme.rounded(g, bx, by, bw, 15, 3, Theme.mix(Theme.PRIMARY, Theme.mix(Theme.PRIMARY, 0xFFFFFFFF, 0.25f), a));
-		g.text(font, "See what's new", bx + (bw - font.width("See what's new")) / 2, by + 4, 0xFFFFFFFF, true);
-		buttons.add(new Button("news_open", bx, by, bw, 15, () -> minecraft.gui.setScreen(new StellarMenuScreen(null))));
-		return h;
-	}
-
-	/** Bottom right: Stellar Boost. After the first-run auto-tune it shows what it applied, with Undo. */
-	private void drawBoost(GuiGraphicsExtractor g, int mx, int my, float dt, int x, int w) {
-		int h = 40;
-		int y = height - 8 - h;
-		boolean overCard = Ui.inside(mx, my, x, y, w, h);
-		float c = hover("boost_card", overCard, dt);
-		glass(g, x, y, w, h, c);
-		Theme.rounded(g, x + 6, y + 9, 22, 22, 4, Theme.withAlpha(Theme.GOOD, 0x30));
-		icon(g, ICON_BOLT, x + 14, y + 17, Theme.GOOD);
-		boolean tuned = StellarBoost.autoTuned != null;
-		g.text(font, tuned ? "Tuned for your PC" : "Stellar Boost", x + 34, y + 9, Theme.TEXT, true);
-		String sub = tuned ? StellarBoost.autoTuned.displayName : "More FPS in one click";
-		g.text(font, Ui.ellipsize(font, sub, w - 40 - (tuned ? font.width("Undo") + 14 : 0)), x + 34, y + 22, tuned ? Theme.GOOD : Theme.TEXT_DIM, false);
-		buttons.add(new Button("boost_card", x, y, w, h, () -> minecraft.gui.setScreen(new BoostScreen(this))));
-		if (tuned) {
-			int uw = font.width("Undo") + 10;
-			int ux = x + w - uw - 6;
-			int uy = y + 20;
-			boolean over = Ui.inside(mx, my, ux, uy, uw, 13);
-			float a = hover("undo_tune", over, dt);
-			Theme.rounded(g, ux, uy, uw, 13, 3, Theme.mix(0x30FFFFFF, 0x70FFFFFF, a));
-			g.text(font, "Undo", ux + 5, uy + 3, Theme.mix(Theme.TEXT_DIM, 0xFFFFFFFF, a), false);
-			buttons.add(new Button("undo_tune", ux, uy, uw, 13, () -> {
-				StellarBoost.undo(minecraft);
-				StellarBoost.autoTuned = null;
-			}));
-		}
-	}
-
-	private void glass(GuiGraphicsExtractor g, int x, int y, int w, int h, float hover) {
-		Theme.rounded(g, x, y, w, h, 3, Theme.mix(0x30FFFFFF, 0x60FFFFFF, hover));
-		Theme.rounded(g, x + 1, y + 1, w - 2, h - 2, 2, Theme.mix(0xE60B0A14, 0xF0141226, hover));
-	}
-
-	/** The version under Quit Game, kept between the corner cards. */
-	private void drawFooter(GuiGraphicsExtractor g, int x0, int x1) {
-		String full = "Stellar Client " + StellarClient.VERSION + "  ·  Not an official Minecraft product";
-		String text = font.width(full) <= x1 - x0 ? full : "Stellar Client " + StellarClient.VERSION;
-		g.text(font, text, (width - font.width(text)) / 2, height - 11, Theme.withAlpha(0xFFE8E8F0, 0x90), true);
-	}
-
-	private void card(GuiGraphicsExtractor g, int x, int y, int w, int h, String title) {
-		Theme.rounded(g, x, y, w, h, 3, 0x26FFFFFF);
-		Theme.rounded(g, x + 1, y + 1, w - 2, h - 2, 2, 0xD80C0B16);
-		Ui.hGradient(g, x + 2, y + 1, w - 4, 1, Theme.withAlpha(Theme.PRIMARY, 0xA0), Theme.withAlpha(Theme.CYAN, 0x60), Theme.withAlpha(Theme.CYAN, 0));
-		g.text(font, title, x + 7, y + 5, Theme.LAVENDER, false);
-	}
-
-	private static void icon(GuiGraphicsExtractor g, String[] rows, int x, int y, int color) {
-		for (int r = 0; r < rows.length; r++) {
-			String row = rows[r];
-			for (int c = 0; c < row.length(); c++) {
-				if (row.charAt(c) == '#') g.fill(x + c, y + r, x + c + 1, y + r + 1, color);
-			}
-		}
-	}
-
-	private float hover(String id, boolean over, float dt) {
-		float h = hoverAnim.getOrDefault(id, 0f);
-		h += ((over ? 1f : 0f) - h) * Math.min(1f, dt * 14f);
-		hoverAnim.put(id, h);
-		return h;
-	}
-
-	private static float easeOut(float t) {
-		return 1 - (1 - t) * (1 - t) * (1 - t);
-	}
-
-	// ---------- input ----------
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
-		// Buttons are added back to front, so check the last one first.
-		for (int i = buttons.size() - 1; i >= 0; i--) {
-			Button b = buttons.get(i);
-			if (b.contains(event.x(), event.y())) {
-				StellarSounds.click();
-				if (b.id().equals("mods") || b.id().equals("multiplayer")) ClickFx.spawn(event.x(), event.y(), 1.6f);
-				b.action().run();
-				return true;
-			}
-		}
-		return super.mouseClicked(event, doubleClick);
+	/** For the game test: whether a part is shown (cards and the player drop out on small windows). */
+	public boolean shows(String part) {
+		return switch (part) {
+			case "avatar" -> avatar.visible;
+			case "news" -> newsCard.visible;
+			case "server" -> serverCard.visible;
+			case "boost" -> boostCard.visible;
+			default -> false;
+		};
 	}
 
 	@Override
@@ -496,8 +423,125 @@ public class StellarTitleScreen extends Screen {
 		return false;
 	}
 
-	@Override
-	public boolean isPauseScreen() {
-		return false;
+	// ------------------------------------------------------------------ cards
+
+	/** Bottom-left: what Stellar Boost changed on first run, with Undo. */
+	private void drawBoost(Ctx c, Card card) {
+		float x = card.x;
+		float y = card.y;
+		iconTile(c, x + 8, y + (card.h - 20) / 2f, "rocket-launch", Tokens.SUCCESS);
+		float tx = x + 34;
+		float maxW = undoBoost.x - 6 - tx;
+		Text.drawEllipsized(c.g, TextRole.STRONG, "Tuned for your PC", tx, y + 13, maxW, Tokens.TEXT);
+		String preset = StellarBoost.autoTuned == null ? "" : StellarBoost.autoTuned.displayName;
+		Text.drawEllipsized(c.g, TextRole.CAPTION, preset, tx, y + 24, maxW, Tokens.SUCCESS);
+	}
+
+	/** Bottom-left: one-click join for the server at the top of your list. */
+	private void drawServer(Ctx c, Card card) {
+		if (lastServer == null) return;
+		float x = card.x;
+		float y = card.y;
+		iconTile(c, x + 8, y + (card.h - 20) / 2f, "globe-hemisphere-west", Tokens.accent2());
+		float tx = x + 34;
+		float maxW = joinServer.x - 6 - tx;
+		Text.drawEllipsized(c.g, TextRole.STRONG, lastServer.name, tx, y + 13, maxW, Tokens.TEXT);
+		Text.drawEllipsized(c.g, TextRole.CAPTION, lastServer.ip, tx, y + 24, maxW, Tokens.TEXT_MUTED);
+	}
+
+	private final Label newsTitle = new Label("", TextRole.SUBTITLE);
+
+	/** Bottom-left: what's new, one headline at a time with a quick crossfade. */
+	private void drawNews(Ctx c, Card card) {
+		float x = card.x + Tokens.PAD_CARD;
+		float y = card.y;
+		float innerW = card.w - Tokens.PAD_CARD * 2;
+		Text.drawTracked(c.g, TextRole.CAPTION, "WHAT'S NEW", x, y + 11, 1.2f, Tokens.accentHover());
+		Text.drawRight(c.g, TextRole.CAPTION, StellarClient.VERSION, card.right() - Tokens.PAD_CARD, y + 11, Tokens.TEXT_FAINT);
+		float t = c.time;
+		int index = (int) (t / NEWS_S) % NEWS.length;
+		float phase = (t % NEWS_S) / 0.35f;
+		float a = Tokens.motion() ? Math.min(1f, phase) : 1f;
+		Paint.pushAlpha(a);
+		newsTitle.set(NEWS[index][0]);
+		newsTitle.drawEllipsized(c.g, x, y + 27, innerW, Tokens.TEXT);
+		Text.drawEllipsized(c.g, TextRole.SMALL, NEWS[index][1], x, y + 40, innerW, Tokens.TEXT_MUTED);
+		Paint.popAlpha();
+		float dotsY = card.bottom() - 5 - Tokens.H_SMALL / 2f;
+		for (int i = 0; i < NEWS.length; i++) {
+			boolean on = i == index;
+			Paint.pill(c.g, x + i * 8, dotsY - 1.5f, on ? 10 : 3, 3, on ? Tokens.accent() : 0x40FFFFFF);
+			if (on) x += 7;
+		}
+	}
+
+	private static void iconTile(Ctx c, float x, float y, String icon, int color) {
+		Paint.rect(c.g, x, y, 20, 20, Tokens.R_CONTROL, Theme.withAlpha(color, 0x26));
+		Icons.drawCentered(c.g, icon, Icons.Weight.FILL, x + 10, y + 10, 11, color);
+	}
+
+	@FunctionalInterface
+	private interface CardContent {
+		void draw(Ctx c, Card card);
+	}
+
+	/** A frosted-glass card over the backdrop; clickable when it has an action. */
+	private static final class Card extends Node {
+		private final CardContent content;
+		private final Runnable onClick;
+
+		Card(CardContent content, Runnable onClick) {
+			this.content = content;
+			this.onClick = onClick;
+		}
+
+		@Override
+		public boolean interactive() {
+			return onClick != null;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			return onClick != null && button == 0;
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (inside && onClick != null) {
+				Sfx.click();
+				onClick.run();
+			}
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			Paint.shadow(c.g, x, y, w, h, Tokens.R_PANEL, 12, 3, 0x40000000);
+			Backdrop.shared().glass(c.g, x, y, w, h, Tokens.R_PANEL);
+			float hv = hoverAmount();
+			if (hv > 0.01f) Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, Theme.withAlpha(0xFFFFFF, Math.round(0x0C * hv)));
+			content.draw(c, this);
+		}
+	}
+
+	/** Feather's faint vertical strip behind the button column, feathered at both ends. */
+	private static final class ColumnStrip extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			float f = Math.min(22, h / 4f);
+			int mid = 0x380D1316;
+			Paint.gradientV(c.g, x, y, w, f, 0, 0x000D1316, mid);
+			Paint.rect(c.g, x, y + f, w, h - 2 * f, 0, mid);
+			Paint.gradientV(c.g, x, y + h - f, w, f, 0, mid, 0x000D1316);
+		}
+	}
+
+	/** An accent rim light behind the player and a soft shadow at its feet. */
+	private static final class AvatarGlow extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			int accent = Tokens.accent();
+			Paint.glow(c.g, x + w / 2f, y + h * 0.42f, w * 0.75f, h * 0.48f, Theme.withAlpha(accent, 0x22));
+			Paint.glow(c.g, x + w / 2f, y + h - 3, w * 0.5f, 6, 0x66000000);
+		}
 	}
 }

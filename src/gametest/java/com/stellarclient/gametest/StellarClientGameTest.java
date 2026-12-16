@@ -40,6 +40,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 public class StellarClientGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
+		if ("title".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Quick run for the title screen, Esc menu and transitions only.
+			titleAndPause(ctx);
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("uikit".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for UI toolkit work: only the toolkit demo, in a world and on the title backdrop.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
@@ -1244,8 +1252,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		});
 		if (!linkCheck.equals("true https://discord.gg/stellartest")) throw new AssertionError("Discord link check: " + linkCheck);
 		ctx.waitTicks(10);
-		settle(ctx, 1500); // the title screen animates on the wall clock: let the menu finish flying in
-		ctx.takeScreenshot("stellar-61-title-screen");
+		titleAndPause(ctx);
 		ctx.runOnClient(mc -> com.stellarclient.performance.StellarBoost.autoTuned = null);
 		ctx.setScreen(() -> new StellarMenuScreen(null));
 		ctx.waitTicks(5);
@@ -1340,6 +1347,162 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		}
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);
+	}
+
+	/**
+	 * The Feather-style title screen, Esc menu and the hand-over to vanilla menus. Screenshots: stellar-91-title-*
+	 * (fresh, hover states, Options and Singleplayer over the End backdrop, 854x480 and 1920x1080) and
+	 * stellar-91-pause-* (in a world, hover, Options from the menu, small window).
+	 */
+	private static void titleAndPause(ClientGameTestContext ctx) {
+		String sp = "stellar-91-";
+		boolean resize = !"vulkan".equals(System.getProperty("stellar.graphicsBackend"));
+		ctx.runOnClient(mc -> {
+			Modules.SETTINGS.titleScreen.set(true);
+			Modules.SETTINGS.pauseScreen.set(true);
+		});
+		// Asking for Minecraft's title screen must give Stellar's, with no vanilla frame in between.
+		// Replay the first-launch entrance and catch it part way (backdrop rising from black, rows staggering in).
+		ctx.runOnClient(mc -> com.stellarclient.gui.StellarTitleScreen.replayIntro());
+		restCursor(ctx);
+		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+		boolean swapped = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.gui.StellarTitleScreen);
+		if (!swapped) throw new AssertionError("setScreen(new TitleScreen()) did not open the Stellar title screen");
+		animate(ctx, 300);
+		ctx.takeScreenshot(sp + "title-intro");
+		animate(ctx, 1500);
+		ctx.takeScreenshot(sp + "title-fresh");
+
+		// Hover states: a column button, the accent button, Quit and a toolbar icon (with its tooltip).
+		titleHover(ctx, "multiplayer", 400);
+		ctx.takeScreenshot(sp + "title-hover-multiplayer");
+		titleHover(ctx, "mods", 400);
+		ctx.takeScreenshot(sp + "title-hover-mods");
+		titleHover(ctx, "quit", 400);
+		ctx.takeScreenshot(sp + "title-hover-quit");
+		titleHover(ctx, "Options", 900);
+		ctx.takeScreenshot(sp + "title-hover-toolbar");
+		restCursor(ctx);
+
+		// Vanilla menus keep the End backdrop (and fade in), and Back returns to the same Stellar screen.
+		ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(mc.gui.screen(), mc.options)));
+		animate(ctx, 500);
+		ctx.takeScreenshot(sp + "title-options");
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		animate(ctx, 400);
+		boolean back = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.gui.StellarTitleScreen);
+		if (!back) throw new AssertionError("Esc in Options did not return to the Stellar title screen");
+		ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(mc.gui.screen())));
+		animate(ctx, 500);
+		ctx.takeScreenshot(sp + "title-singleplayer");
+		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+		animate(ctx, 400);
+
+		if (resize) {
+			// Minecraft's automatic GUI scale (4 at 1080p) and GUI scale 2, the size Feather's layout is measured at.
+			ctx.getInput().resizeWindow(1920, 1080);
+			restCursor(ctx);
+			animate(ctx, 700);
+			ctx.takeScreenshot(sp + "title-1920x1080");
+			titleHover(ctx, "cosmetics", 400);
+			ctx.takeScreenshot(sp + "title-1920x1080-hover");
+			guiScale(ctx, 2);
+			restCursor(ctx);
+			animate(ctx, 700);
+			ctx.takeScreenshot(sp + "title-1920x1080-scale2");
+			guiScale(ctx, 0);
+			ctx.getInput().resizeWindow(1280, 720);
+			restCursor(ctx);
+			animate(ctx, 600);
+			ctx.takeScreenshot(sp + "title-1280x720");
+			ctx.getInput().resizeWindow(854, 480);
+			restCursor(ctx);
+			animate(ctx, 600);
+			ctx.takeScreenshot(sp + "title-854x480");
+		}
+
+		// The Esc menu in a world: Minecraft's PauseScreen request opens Stellar's.
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			ctx.waitTicks(20);
+			ctx.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+			boolean pause = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.gui.StellarPauseScreen);
+			if (!pause) throw new AssertionError("PauseScreen(true) did not open the Stellar pause menu");
+			ctx.waitTicks(2);
+			boolean paused = ctx.computeOnClient(mc -> mc.gui.isPausing() && mc.isPaused());
+			if (!paused) throw new AssertionError("The Stellar pause menu did not pause singleplayer");
+			restCursor(ctx);
+			animate(ctx, 500);
+			ctx.takeScreenshot(sp + "pause-menu");
+			pauseHover(ctx, "Stellar Settings", 400);
+			ctx.takeScreenshot(sp + "pause-hover");
+			restCursor(ctx);
+			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(mc.gui.screen(), mc.options)));
+			animate(ctx, 400);
+			ctx.takeScreenshot(sp + "pause-options");
+			ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			animate(ctx, 400);
+			boolean backToPause = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.gui.StellarPauseScreen);
+			if (!backToPause) throw new AssertionError("Esc in Options did not return to the Stellar pause menu");
+			if (resize) {
+				ctx.getInput().resizeWindow(1920, 1080);
+				restCursor(ctx);
+				animate(ctx, 600);
+				ctx.takeScreenshot(sp + "pause-1920x1080");
+				guiScale(ctx, 2);
+				animate(ctx, 600);
+				ctx.takeScreenshot(sp + "pause-1920x1080-scale2");
+				guiScale(ctx, 0);
+				ctx.getInput().resizeWindow(854, 480);
+				restCursor(ctx);
+				animate(ctx, 600);
+			}
+			// The F3+Esc "paused" overlay stays vanilla.
+			ctx.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(false));
+			boolean vanillaOverlay = ctx.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen);
+			if (!vanillaOverlay) throw new AssertionError("The F3+Esc pause overlay was replaced");
+			// Esc on the Stellar menu goes back to the game.
+			ctx.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+			ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			ctx.waitTicks(2);
+			boolean closed = ctx.computeOnClient(mc -> mc.gui.screen() == null);
+			if (!closed) throw new AssertionError("Esc did not close the Stellar pause menu");
+		}
+		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+		animate(ctx, 400);
+	}
+
+	/** Rests the mouse left of the column, over nothing (the player model turns towards it, as it does when you use the buttons). */
+	private static void restCursor(ClientGameTestContext ctx) {
+		double[] at = ctx.computeOnClient(mc -> new double[] {mc.getWindow().getScreenWidth() * 0.25, mc.getWindow().getScreenHeight() * 0.45});
+		ctx.getInput().setCursorPos(at[0], at[1]);
+	}
+
+	private static void guiScale(ClientGameTestContext ctx, int scale) {
+		ctx.runOnClient(mc -> {
+			mc.options.guiScale().set(scale);
+			mc.resizeGui();
+		});
+	}
+
+	private static void titleHover(ClientGameTestContext ctx, String part, long ms) {
+		double[] at = ctx.computeOnClient(mc -> {
+			float[] c = ((com.stellarclient.gui.StellarTitleScreen) mc.gui.screen()).centreOf(part);
+			int scale = mc.getWindow().getGuiScale();
+			return new double[] {c[0] * scale, c[1] * scale};
+		});
+		ctx.getInput().setCursorPos(at[0], at[1]);
+		animate(ctx, ms);
+	}
+
+	private static void pauseHover(ClientGameTestContext ctx, String label, long ms) {
+		double[] at = ctx.computeOnClient(mc -> {
+			float[] c = ((com.stellarclient.gui.StellarPauseScreen) mc.gui.screen()).centreOf(label);
+			int scale = mc.getWindow().getGuiScale();
+			return new double[] {c[0] * scale, c[1] * scale};
+		});
+		ctx.getInput().setCursorPos(at[0], at[1]);
+		animate(ctx, ms);
 	}
 
 	private static void demo(ClientGameTestContext ctx, java.util.function.Consumer<com.stellarclient.ui.demo.UiDemoScreen> action) {

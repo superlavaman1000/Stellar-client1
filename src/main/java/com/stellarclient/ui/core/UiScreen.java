@@ -43,9 +43,20 @@ public abstract class UiScreen extends Screen {
 	protected boolean sounds = true;
 	/** Set false to keep the vanilla dim off in a world (e.g. the HUD editor wants the world clearer). */
 	protected float worldDim = 0.25f;
+	/**
+	 * Set true to replay the open fade and rise each time the screen comes back after another screen
+	 * (e.g. the title screen after Options), so returning feels the same as opening. Off by default.
+	 */
+	protected boolean fadeOnReturn;
 
 	protected UiScreen(Component title) {
 		super(title);
+	}
+
+	@Override
+	public void added() {
+		super.added();
+		if (opened && fadeOnReturn) openFade.from(0, 1, Tokens.OPEN_MS, Ease.OUT_CUBIC);
 	}
 
 	/** Place the nodes for this screen size. Called on open and on every resize. */
