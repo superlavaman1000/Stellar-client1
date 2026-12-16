@@ -42,6 +42,10 @@ public final class ModuleGroups {
 			List.of("crosshair_indicators", "hit_color", "hit_effects", "damage_indicators", "kill_effects")),
 		new Group("alerts", "Alerts", "Warnings for low health, breaking gear and running-out potions.",
 			List.of("low_health", "durability_warning", "potion_alerts")),
+		new Group("chat_macros", "Auto Text & GG", "Hotkeys that send one message each, and gg when a game ends.",
+			List.of("auto_text", "auto_gg")),
+		new Group("connection", "Reconnect & Disconnect", "Reconnect after losing connection, and a check before you disconnect.",
+			List.of("auto_reconnect", "smart_disconnect")),
 		new Group("movement", "Toggle Sprint & Sneak", "Sprint and sneak without holding the keys.",
 			List.of("toggle_sprint", "toggle_sneak")));
 
@@ -101,6 +105,10 @@ public final class ModuleGroups {
 		Map.entry("pvp_optimizer", "1.8 hit delay"),
 		Map.entry("item_view", "held item size item position"),
 		Map.entry("overlays", "fire overlay pumpkin"),
+		Map.entry("auto_text", "autotext hotkey macro chat key bind message command rq requeue duel"),
+		Map.entry("auto_gg", "autogg good game gg wp end of game"),
+		Map.entry("auto_reconnect", "reconnect rejoin disconnected kicked timed out"),
+		Map.entry("smart_disconnect", "confirm disconnect quit leave server"),
 		Map.entry("camera", "fov bobbing shake"));
 
 	public static String aliases(Module m) {

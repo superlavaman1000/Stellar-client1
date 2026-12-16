@@ -122,6 +122,10 @@ public final class Icons {
 		m.put("durability_warning", "shield-warning");
 		m.put("practice", "target");
 		m.put("zoom", "magnifying-glass-plus");
+		m.put("auto_text", "keyboard");
+		m.put("auto_gg", "hand");
+		m.put("auto_reconnect", "arrow-counter-clockwise");
+		m.put("smart_disconnect", "shield-warning");
 		m.put("freelook", "arrows-out-cardinal");
 		m.put("camera", "camera");
 		m.put("fullbright", "lightbulb");
@@ -187,6 +191,8 @@ public final class Icons {
 		m.put("hit_effects", "sparkle");
 		m.put("alerts", "warning");
 		m.put("movement", "person-simple-run");
+		m.put("chat_macros", "chat-centered-text");
+		m.put("connection", "wifi-high");
 		m = CATEGORIES;
 		m.put("HUD", "monitor");
 		m.put("PVP", "sword");

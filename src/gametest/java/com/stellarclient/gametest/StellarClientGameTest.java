@@ -2244,6 +2244,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			});
 			ctx.waitTicks(2);
 		}
+		if (want.test("chatqol")) {
+			chatQol(ctx);
+		}
 		if (want.test("map")) {
 			// The world map: chrome, the waypoint popup, the seed dialog and slime chunks.
 			ctx.runOnClient(mc -> {
@@ -2287,6 +2290,194 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 		}
 		ctx.getInput().setCursorPos(2, 2);
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
+	}
+
+	/**
+	 * Chat and connection quality of life (STELLAR_SCREENS=chatqol): an Auto Text key sends exactly one message
+	 * per press with a cooldown and never repeats while held; Auto GG answers a fake end-of-game line once; the
+	 * disconnected screen shows Reconnect and a cancellable countdown; Disconnect on a server asks first, in
+	 * Stellar's Esc menu and in Minecraft's. Screenshots: stellar-96-chatqol-*.
+	 */
+	private static void chatQol(ClientGameTestContext ctx) {
+		String p = "stellar-96-chatqol-";
+		// ---- Auto Text
+		ctx.runOnClient(mc -> {
+			Modules.AUTO_TEXT.resetToDefaults();
+			Modules.AUTO_TEXT.setEnabled(true);
+			Modules.AUTO_TEXT.entries.add(InputConstants.getKey("key.keyboard.h"), "gg");
+			Modules.AUTO_TEXT.entries.add(InputConstants.getKey("key.keyboard.n"), "/help");
+			Modules.AUTO_TEXT.entries.add(InputConstants.UNKNOWN, "/duel");
+		});
+		ctx.setScreen(() -> new com.stellarclient.chat.AutoTextScreen(null));
+		animate(ctx, 400);
+		ctx.takeScreenshot(p + "autotext");
+		if (ctx.computeOnClient(mc -> ((com.stellarclient.chat.AutoTextScreen) mc.gui.screen()).testRowCount()) != 3) throw new AssertionError("Auto Text should list 3 hotkeys");
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
+		int base = ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount());
+		ctx.getInput().pressKey(InputConstants.KEY_H);
+		ctx.waitTicks(3);
+		int afterOne = ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount());
+		String first = ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.lastSent());
+		if (afterOne != base + 1 || !"gg".equals(first)) throw new AssertionError("One press should send exactly one gg, sent " + (afterOne - base) + " (" + first + ")");
+		ctx.getInput().pressKey(InputConstants.KEY_H);
+		ctx.waitTicks(3);
+		if (ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount()) != base + 1) throw new AssertionError("A second press inside the cooldown sent again");
+		animate(ctx, 1100);
+		// Held for well over the cooldown: still one message.
+		ctx.getInput().holdKey(InputConstants.KEY_H);
+		ctx.waitTicks(2);
+		animate(ctx, 1500);
+		ctx.getInput().releaseKey(InputConstants.KEY_H);
+		ctx.waitTicks(2);
+		int held = ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount()) - base;
+		if (held != 2) throw new AssertionError("Holding the key should send once, total sent " + held);
+		ctx.getInput().pressKey(InputConstants.KEY_N);
+		ctx.waitTicks(3);
+		if (!"/help".equals(ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.lastSent()))) throw new AssertionError("N should run /help");
+		ctx.takeScreenshot(p + "autotext-sent");
+		// A server whose rules forbid it switches it off.
+		boolean blocked = ctx.computeOnClient(mc -> {
+			com.stellarclient.data.ServerRules.read(com.google.gson.JsonParser.parseString(
+				"{\"servers\":[{\"name\":\"Strict\",\"match\":[\"strict.example\"],\"off\":[\"auto_text\",\"auto_gg\"]}]}").getAsJsonObject());
+			com.stellarclient.data.ServerRules.apply("strict.example", false);
+			boolean off = !Modules.AUTO_TEXT.enabled && !com.stellarclient.data.ServerRules.allows("auto_text") && !com.stellarclient.data.ServerRules.allows("auto_gg");
+			com.stellarclient.data.ServerRules.apply("", false);
+			com.stellarclient.data.ServerRules.load();
+			return off && Modules.AUTO_TEXT.enabled;
+		});
+		if (!blocked) throw new AssertionError("Server rules should switch Auto Text off and back on");
+
+		// ---- Auto GG
+		ctx.runOnClient(mc -> {
+			Modules.AUTO_GG.resetToDefaults();
+			Modules.AUTO_GG.setEnabled(true);
+			Modules.AUTO_GG.delay.set(0.0);
+			Modules.AUTO_GG.resetCooldown();
+		});
+		int gg0 = ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount());
+		ctx.runOnClient(mc -> {
+			mc.gui.chatListener().handleSystemMessage(Component.literal("Orion: you won that fight last time"), false);
+			mc.gui.chatListener().handleSystemMessage(Component.literal("You won 50 coins!"), false);
+		});
+		ctx.waitTicks(3);
+		if (ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount()) != gg0) throw new AssertionError("Auto GG fired on a line that isn't a game end");
+		ctx.runOnClient(mc -> mc.gui.chatListener().handleSystemMessage(Component.literal("                    1st Killer - [MVP+] Orion - 7"), false));
+		ctx.waitTicks(3);
+		ctx.runOnClient(mc -> mc.gui.chatListener().handleSystemMessage(Component.literal("                    WINNER! Nova_PvP"), false));
+		ctx.waitTicks(3);
+		int ggSent = ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount()) - gg0;
+		if (ggSent != 1 || !"gg".equals(ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.lastSent()))) throw new AssertionError("Auto GG should say gg exactly once per game, sent " + ggSent);
+		animate(ctx, 200);
+		ctx.takeScreenshot(p + "autogg-chat");
+		ctx.runOnClient(mc -> {
+			java.util.List<String> lines = new java.util.ArrayList<>(Modules.AUTO_GG.patterns.get());
+			lines.add("([unclosed");
+			Modules.AUTO_GG.patterns.set(lines);
+		});
+		ctx.setScreen(() -> new com.stellarclient.chat.AutoGgScreen(null));
+		animate(ctx, 400);
+		ctx.takeScreenshot(p + "autogg");
+		ctx.runOnClient(mc -> ((com.stellarclient.chat.AutoGgScreen) mc.gui.screen()).testScrollToEnd());
+		animate(ctx, 200);
+		ctx.takeScreenshot(p + "autogg-bad-line");
+
+		// ---- Auto Reconnect
+		ctx.runOnClient(mc -> {
+			Modules.AUTO_RECONNECT.resetToDefaults();
+			Modules.AUTO_RECONNECT.testRemember("Hypixel", "mc.hypixel.net");
+		});
+		java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> lost = () -> new net.minecraft.client.gui.screens.DisconnectedScreen(
+			new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(new net.minecraft.client.gui.screens.TitleScreen()),
+			Component.translatable("disconnect.lost"), Component.literal("Timed out"));
+		ctx.setScreen(lost);
+		animate(ctx, 300);
+		ctx.takeScreenshot(p + "reconnect");
+		String label = ctx.computeOnClient(mc -> {
+			var b = Modules.AUTO_RECONNECT.reconnectButton();
+			return b == null || !b.visible ? null : b.getMessage().getString();
+		});
+		if (!"Reconnect".equals(label)) throw new AssertionError("The disconnected screen should show Reconnect, got " + label);
+		if (ctx.computeOnClient(mc -> Modules.AUTO_RECONNECT.counting())) throw new AssertionError("Auto-reconnect should be off by default");
+		ctx.runOnClient(mc -> Modules.AUTO_RECONNECT.auto.set(true));
+		ctx.setScreen(lost);
+		animate(ctx, 1200);
+		ctx.takeScreenshot(p + "reconnect-countdown");
+		String counting = ctx.computeOnClient(mc -> Modules.AUTO_RECONNECT.reconnectButton().getMessage().getString());
+		if (!ctx.computeOnClient(mc -> Modules.AUTO_RECONNECT.counting()) || !counting.startsWith("Reconnect (")) throw new AssertionError("The countdown didn't start: " + counting);
+		// Cancel with the real mouse.
+		double[] cancelAt = ctx.computeOnClient(mc -> {
+			var b = Modules.AUTO_RECONNECT.cancelButton();
+			int scale = mc.getWindow().getGuiScale();
+			return new double[] {(b.getX() + b.getWidth() / 2.0) * scale, (b.getY() + b.getHeight() / 2.0) * scale};
+		});
+		ctx.getInput().setCursorPos(cancelAt[0], cancelAt[1]);
+		ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(2);
+		ctx.getInput().setCursorPos(2, 2);
+		if (ctx.computeOnClient(mc -> Modules.AUTO_RECONNECT.counting())) throw new AssertionError("Cancel didn't stop the countdown");
+		animate(ctx, 5000);
+		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.DisconnectedScreen)) throw new AssertionError("A cancelled countdown still reconnected");
+		ctx.takeScreenshot(p + "reconnect-cancelled");
+		ctx.runOnClient(mc -> Modules.AUTO_RECONNECT.resetToDefaults());
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
+
+		// ---- Smart Disconnect: Stellar's Esc menu asks in a dialog; Esc keeps you in the game.
+		ctx.runOnClient(mc -> {
+			Modules.SMART_DISCONNECT.resetToDefaults();
+			com.stellarclient.connection.SmartDisconnectModule.testAsMultiplayer = true;
+		});
+		ctx.setScreen(com.stellarclient.gui.StellarPauseScreen::new);
+		animate(ctx, 400);
+		double[] leaveAt = ctx.computeOnClient(mc -> {
+			String text = net.minecraft.network.chat.CommonComponents.disconnectButtonLabel(mc.isLocalServer()).getString();
+			float[] c = ((com.stellarclient.gui.StellarPauseScreen) mc.gui.screen()).centreOf(text);
+			int scale = mc.getWindow().getGuiScale();
+			return new double[] {c[0] * scale, c[1] * scale};
+		});
+		ctx.getInput().setCursorPos(leaveAt[0], leaveAt[1]);
+		ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.getInput().setCursorPos(2, 2);
+		animate(ctx, 400);
+		ctx.takeScreenshot(p + "disconnect-confirm");
+		if (!ctx.computeOnClient(mc -> mc.level != null && mc.gui.screen() instanceof com.stellarclient.gui.StellarPauseScreen s && s.modalOpen())) throw new AssertionError("Disconnect on a server should ask first");
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		animate(ctx, 300);
+		if (!ctx.computeOnClient(mc -> mc.level != null && mc.gui.screen() instanceof com.stellarclient.gui.StellarPauseScreen s && !s.modalOpen())) throw new AssertionError("Esc on the dialog should keep you in the game");
+		// Minecraft's own Esc menu asks with its yes/no screen.
+		ctx.runOnClient(mc -> Modules.SETTINGS.pauseScreen.set(false));
+		ctx.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+		ctx.waitTicks(3);
+		double[] vanillaAt = ctx.computeOnClient(mc -> {
+			String text = net.minecraft.network.chat.CommonComponents.disconnectButtonLabel(mc.isLocalServer()).getString();
+			int scale = mc.getWindow().getGuiScale();
+			for (var child : mc.gui.screen().children()) {
+				if (child instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals(text)) {
+					return new double[] {(b.getX() + b.getWidth() / 2.0) * scale, (b.getY() + b.getHeight() / 2.0) * scale};
+				}
+			}
+			return null;
+		});
+		if (vanillaAt == null) throw new AssertionError("No Disconnect button on Minecraft's Esc menu");
+		ctx.getInput().setCursorPos(vanillaAt[0], vanillaAt[1]);
+		ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.getInput().setCursorPos(2, 2);
+		ctx.waitTicks(3);
+		ctx.takeScreenshot(p + "disconnect-confirm-vanilla");
+		if (!ctx.computeOnClient(mc -> mc.level != null && mc.gui.screen() instanceof net.minecraft.client.gui.screens.ConfirmScreen)) throw new AssertionError("Minecraft's Disconnect should ask first");
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		ctx.waitTicks(3);
+		if (!ctx.computeOnClient(mc -> mc.level != null && mc.gui.screen() instanceof net.minecraft.client.gui.screens.PauseScreen)) throw new AssertionError("Stay should go back to the Esc menu");
+		ctx.runOnClient(mc -> {
+			Modules.SETTINGS.pauseScreen.set(true);
+			com.stellarclient.connection.SmartDisconnectModule.testAsMultiplayer = false;
+			Modules.AUTO_TEXT.resetToDefaults();
+			Modules.AUTO_GG.resetToDefaults();
+			Modules.SMART_DISCONNECT.resetToDefaults();
+		});
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);
 	}

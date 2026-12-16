@@ -35,7 +35,7 @@ import net.minecraft.network.chat.Component;
 public final class ChatFilter {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("stellar").resolve("chat-filter.json");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Pattern REPEATED = Pattern.compile("(.)\\1{11,}");
+	private static final Pattern REPEATED = Pattern.compile("(\\S)\\1{11,}");
 	/** How many messages one sender may send inside the flood window before the rest are hidden. */
 	static final int FLOOD_LIMIT = 4;
 	static final long FLOOD_WINDOW_MS = 5_000;

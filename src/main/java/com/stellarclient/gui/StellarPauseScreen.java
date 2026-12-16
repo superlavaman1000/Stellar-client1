@@ -133,8 +133,16 @@ public class StellarPauseScreen extends UiScreen {
 		return minecraft.player.connection.serverLinks().isEmpty() ? Optional.empty() : dialogs.get(Dialogs.SERVER_LINKS);
 	}
 
-	/** Save and Quit / Disconnect, through vanilla's draft-report check. */
+	/** Save and Quit / Disconnect, through vanilla's draft-report check; on a server, Smart Disconnect asks first. */
 	private void leave() {
+		if (com.stellarclient.module.Modules.SMART_DISCONNECT.shouldAsk(minecraft)) {
+			com.stellarclient.module.Modules.SMART_DISCONNECT.confirm(root, this::leaveNow);
+			return;
+		}
+		leaveNow();
+	}
+
+	private void leaveNow() {
 		disconnect.enabled = false;
 		minecraft.getReportingContext().draftReportHandled(minecraft, this,
 			() -> minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE), true);

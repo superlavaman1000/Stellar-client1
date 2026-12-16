@@ -1,0 +1,28 @@
+package com.stellarclient.mixin;
+
+import com.stellarclient.module.Modules;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Smart Disconnect on Minecraft's own Esc menu (when the Stellar pause menu is off): Disconnect asks first.
+ * Targets the Disconnect button's press handler; if a future version renames it, the menu simply doesn't ask.
+ */
+@Mixin(PauseScreen.class)
+public abstract class PauseScreenMixin {
+	@Inject(method = "lambda$createPauseMenu$10", at = @At("HEAD"), cancellable = true, require = 0)
+	private void stellar$askFirst(Button button, CallbackInfo ci) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!Modules.SMART_DISCONNECT.shouldAsk(mc)) return;
+		ci.cancel();
+		PauseScreen self = (PauseScreen) (Object) this;
+		Modules.SMART_DISCONNECT.confirmVanilla(mc, self, () -> mc.getReportingContext().draftReportHandled(mc, self,
+			() -> mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE), true));
+	}
+}
