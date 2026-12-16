@@ -310,6 +310,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.gui.screen().mouseScrolled(mc.getWindow().getGuiScaledWidth() * 0.7, mc.getWindow().getGuiScaledHeight() * 0.5, 0, -4));
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-59-wardrobe-capes");
+			// The equip moment: flash, orbit ring and sparkles on the preview, a pop on the card.
+			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).equipForTest(Cosmetic.POLAR_SKY));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-71-wardrobe-equip");
 			ctx.setScreen(() -> null);
 			ctx.runOnClient(mc -> {
 				Wardrobe.clear();
@@ -1014,11 +1018,20 @@ public class StellarClientGameTest implements FabricClientGameTest {
 					waitFor(ctx, () -> SocialClient.dms(orion).size() >= 3, "Orion's reply");
 					ctx.takeScreenshot("stellar-18-social-hud");
 					ctx.setScreen(() -> new SocialScreen(null).show(false, orion));
-					ctx.waitTicks(3);
+					ctx.waitTicks(12);
 					ctx.takeScreenshot("stellar-19-friends");
 					ctx.setScreen(() -> new SocialScreen(null).show(true, null));
-					ctx.waitTicks(3);
+					ctx.waitTicks(12);
 					ctx.takeScreenshot("stellar-20-party");
+					// Accepting Nova's request: the row flashes green and folds away, Nova flies into the list.
+					ctx.setScreen(() -> new SocialScreen(null).show(false, orion));
+					ctx.waitTicks(12);
+					ctx.runOnClient(mc -> ((SocialScreen) mc.gui.screen()).answerForTest(SocialClient.incoming.getFirst().uuid(), true));
+					ctx.waitTicks(4);
+					ctx.takeScreenshot("stellar-72-friend-accept");
+					waitFor(ctx, () -> SocialClient.friendByName("Nova_PvP") != null, "Nova to become a friend");
+					ctx.waitTicks(6);
+					ctx.takeScreenshot("stellar-73-friend-added");
 					ctx.setScreen(() -> null);
 
 					// Stellar Workshop: browse the bots' crosshairs and install one.
@@ -1121,7 +1134,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		});
 		if (!linkCheck.equals("true https://discord.gg/stellartest")) throw new AssertionError("Discord link check: " + linkCheck);
 		ctx.waitTicks(10);
+		settle(ctx, 1500); // the title screen animates on the wall clock: let the menu finish flying in
 		ctx.takeScreenshot("stellar-61-title-screen");
+		titleScreenMotion(ctx);
 		ctx.runOnClient(mc -> com.stellarclient.performance.StellarBoost.autoTuned = null);
 		ctx.setScreen(() -> new StellarMenuScreen(null));
 		ctx.waitTicks(5);
@@ -1134,6 +1149,46 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		// The test runner wants to end on Minecraft's own title screen, so switch the Stellar one off for the finish.
 		ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
 		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+		ctx.waitTicks(2);
+	}
+
+	/** Lets wall-clock time pass on the client thread, then draws a frame. */
+	private static void settle(ClientGameTestContext ctx, long ms) {
+		ctx.runOnClient(mc -> {
+			try {
+				Thread.sleep(ms);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
+		});
+		ctx.waitTicks(1);
+	}
+
+	/** The title screen's intro (building, revealing, handing off), keyboard focus, and the warp out to Options. */
+	private static void titleScreenMotion(ClientGameTestContext ctx) {
+		ctx.runOnClient(mc -> com.stellarclient.gui.StellarTitleScreen.replayIntro());
+		ctx.setScreen(com.stellarclient.gui.StellarTitleScreen::new);
+		settle(ctx, 750);
+		ctx.takeScreenshot("stellar-75-title-intro-build");
+		settle(ctx, 880);
+		ctx.takeScreenshot("stellar-76-title-intro-reveal");
+		settle(ctx, 800);
+		ctx.takeScreenshot("stellar-77-title-intro-handoff");
+		settle(ctx, 1600);
+		ctx.getInput().pressKey(InputConstants.KEY_DOWN);
+		ctx.getInput().pressKey(InputConstants.KEY_DOWN);
+		settle(ctx, 300);
+		ctx.takeScreenshot("stellar-78-title-keyboard-focus");
+		ctx.getInput().pressKey(InputConstants.KEY_DOWN);
+		ctx.getInput().pressKey(InputConstants.KEY_DOWN);
+		ctx.getInput().pressKey(InputConstants.KEY_RIGHT);
+		ctx.getInput().pressKey(InputConstants.KEY_RETURN);
+		settle(ctx, 170);
+		ctx.takeScreenshot("stellar-79-title-warp-out");
+		settle(ctx, 300);
+		waitFor(ctx, () -> net.minecraft.client.Minecraft.getInstance().gui.screen()
+			instanceof net.minecraft.client.gui.screens.options.OptionsScreen, "Options to open after the warp out");
+		ctx.setScreen(com.stellarclient.gui.StellarTitleScreen::new);
 		ctx.waitTicks(2);
 	}
 

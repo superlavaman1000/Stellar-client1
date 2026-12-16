@@ -94,6 +94,16 @@ public abstract class HudModule extends Module {
 		return shouldRender(mc) ? height(mc) : mc.font.lineHeight + 6;
 	}
 
+	/** Width before scaling, including the editor placeholder when there's nothing to show. */
+	public int unscaledWidth(Minecraft mc) {
+		return contentWidth(mc);
+	}
+
+	/** Height before scaling, including the editor placeholder when there's nothing to show. */
+	public int unscaledHeight(Minecraft mc) {
+		return contentHeight(mc);
+	}
+
 	public float scaleFactor() {
 		return scale.get().floatValue();
 	}
@@ -147,7 +157,11 @@ public abstract class HudModule extends Module {
 	}
 
 	public final void drawAt(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
-		float s = scaleFactor();
+		drawAt(g, mc, left, top, scaleFactor());
+	}
+
+	/** Draws the element at an explicit scale (the HUD editor glides between sizes with this). */
+	public final void drawAt(GuiGraphicsExtractor g, Minecraft mc, int left, int top, float s) {
 		g.pose().pushMatrix();
 		g.pose().translate(left, top);
 		g.pose().scale(s, s);
