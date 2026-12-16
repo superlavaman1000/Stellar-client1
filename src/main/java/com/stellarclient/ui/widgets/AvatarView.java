@@ -141,8 +141,15 @@ public class AvatarView extends Node {
 		Cosmetic aura = PreviewAvatar.wearing(Cosmetic.Slot.AURA);
 		int floorY = Math.round(y0 + h * feetFraction());
 		int acx = Math.round(tx + cx);
-		if (aura != null) AuraPreview.draw(c.g, aura, acx, floorY, Math.round(size), time * 20f, true);
+		if (aura != null) drawAura(c, aura, acx, floorY, size, time, true);
 		c.g.entity(state, size, translation, rotation, tilt, x0, y0, x0 + Math.round(w), y0 + Math.round(h));
-		if (aura != null) AuraPreview.draw(c.g, aura, acx, floorY, Math.round(size), time * 20f, false);
+		if (aura != null) drawAura(c, aura, acx, floorY, size, time, false);
+	}
+
+	/** Aura particles stay inside the view's box, like the model does. */
+	private void drawAura(Ctx c, Cosmetic aura, int acx, int floorY, float size, float time, boolean back) {
+		c.g.enableScissor((int) Math.floor(x), (int) Math.floor(y), (int) Math.ceil(x + w), (int) Math.ceil(y + h));
+		AuraPreview.draw(c.g, aura, acx, floorY, Math.round(size), time * 20f, back);
+		c.g.disableScissor();
 	}
 }

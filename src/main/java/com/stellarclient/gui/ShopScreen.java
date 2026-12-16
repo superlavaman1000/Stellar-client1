@@ -182,7 +182,7 @@ public class ShopScreen extends UiScreen {
 		empty.setText(hideOwned ? "You own everything here!" : "Nothing here yet.");
 		long count = tab == Tab.FEATURED ? Arrays.stream(Cosmetic.values()).filter(c -> c.festive).count()
 			: Arrays.stream(Cosmetic.values()).filter(c -> c.slot == tab.slot).count();
-		subtitle.setText(count + (tab == Tab.FEATURED ? " holiday items" : " " + tab.label.toLowerCase(Locale.ROOT)));
+		subtitle.setText(count + (tab == Tab.FEATURED ? " holiday items" : (tab == Tab.BACK ? " back items" : " " + tab.label.toLowerCase(Locale.ROOT))));
 		if (width > 0) layout(width, height);
 	}
 

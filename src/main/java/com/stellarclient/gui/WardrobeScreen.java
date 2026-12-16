@@ -558,7 +558,11 @@ public class WardrobeScreen extends UiScreen {
 				boolean afford = Stardust.balance() >= price;
 				StoreUi.price(c.g, TextRole.CAPTION, price, x + w - 5 - priceW + 4, ry, afford ? StoreUi.STARDUST : StoreUi.STARDUST_DIM);
 			}
-			Text.drawEllipsized(c.g, TextRole.CAPTION, on ? item.rarity.displayName + "  ·  Equipped" : item.rarity.displayName, x + 11, ry, w - 16 - priceW,
+			// A clipped rarity ("Le...") reads worse than none: the dot already carries its colour.
+			String caption = on ? item.rarity.displayName + "  ·  Equipped" : item.rarity.displayName;
+			float room = w - 16 - priceW;
+			if (priceW > 0 && Text.width(TextRole.CAPTION, caption) > room) caption = "";
+			Text.drawEllipsized(c.g, TextRole.CAPTION, caption, x + 11, ry, room,
 				on ? Tokens.ENABLED_TEXT : Theme.mix(rc, Tokens.TEXT_LABEL, 0.35f));
 			if (showFocusRing()) Paint.outline(c.g, x - 1.5f, ty - 1.5f, w + 3, h + 3, r + 1.5f, 1, Tokens.accent());
 			if (scaled) c.g.pose().popMatrix();

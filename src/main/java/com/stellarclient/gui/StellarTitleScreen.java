@@ -486,9 +486,12 @@ public class StellarTitleScreen extends UiScreen {
 		Text.drawEllipsized(c.g, TextRole.SMALL, NEWS[index][1], x, y + 40, innerW, Tokens.TEXT_MUTED);
 		Paint.popAlpha();
 		float dotsY = card.bottom() - 5 - Tokens.H_SMALL / 2f;
+		// Squeeze the dots so the last one never runs under "See what's new".
+		float room = seeNews.x - 6 - x - 10;
+		float step = Math.max(5f, Math.min(8f, room / Math.max(1, NEWS.length - 1)));
 		for (int i = 0; i < NEWS.length; i++) {
 			boolean on = i == index;
-			Paint.pill(c.g, x + i * 8, dotsY - 1.5f, on ? 10 : 3, 3, on ? Tokens.accent() : 0x40FFFFFF);
+			Paint.pill(c.g, x + i * step, dotsY - 1.5f, on ? 10 : 3, 3, on ? Tokens.accent() : 0x40FFFFFF);
 			if (on) x += 7;
 		}
 	}
