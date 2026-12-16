@@ -8,14 +8,27 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Camera roll when strafing, applied next to vanilla's hurt tilt so the hand moves with it. */
+/**
+ * Camera roll when strafing, applied next to vanilla's hurt tilt so the hand moves with it; and the menu
+ * blur radius while a Stellar toolkit screen is open (so "Menu blur" works even when the vanilla
+ * Menu Background Blur option is 0).
+ */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
 	@Inject(method = "bobHurt", at = @At("TAIL"))
 	private void stellar$roll(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
 		float roll = Modules.CAMERA.rollDegrees();
 		if (roll != 0) poseStack.rotateDegrees(Axis.ZP, roll);
+	}
+
+	@ModifyArg(method = "render", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
+		index = 5, require = 0)
+	private int stellar$menuBlur(int radius) {
+		if (radius < 1 && com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return 5;
+		return radius;
 	}
 }

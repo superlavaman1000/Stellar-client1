@@ -1,0 +1,62 @@
+package com.stellarclient.ui.render;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import org.joml.Matrix3x2f;
+
+/**
+ * One SDF shape: a single quad, padded by {@code spread} for shadows and glows. Its bounds include the
+ * spread, so GUI layering puts later overlapping elements above it (vanilla sorts by bounds).
+ */
+public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose,
+		float x0, float y0, float x1, float y1, float radius, float param, float spread,
+		int cTL, int cBL, int cBR, int cTR, float u0, float v0, float u1, float v1,
+		ScreenRectangle scissorArea, ScreenRectangle bounds) implements GuiElementRenderState {
+
+	/** Builds the state, or returns null when it is completely clipped away. */
+	public static ShapeState of(GuiGraphicsExtractor g, RenderPipeline p, TextureSetup tex,
+			float x0, float y0, float x1, float y1, float radius, float param, float spread,
+			int cTL, int cBL, int cBR, int cTR, float u0, float v0, float u1, float v1) {
+		Matrix3x2f pose = new Matrix3x2f(g.pose());
+		ScreenRectangle scissor = g.scissorStack.peek();
+		ScreenRectangle b = new ScreenRectangle((int) Math.floor(x0 - spread), (int) Math.floor(y0 - spread),
+			(int) Math.ceil(x1 - x0 + 2 * spread) + 1, (int) Math.ceil(y1 - y0 + 2 * spread) + 1).transformMaxBounds(pose);
+		if (scissor != null) {
+			b = scissor.intersection(b);
+			if (b == null) return null;
+		}
+		return new ShapeState(p, tex, pose, x0, y0, x1, y1, radius, param, spread,
+			cTL, cBL, cBR, cTR, u0, v0, u1, v1, scissor, b);
+	}
+
+	@Override
+	public void buildVertices(VertexConsumer v) {
+		float hw = (x1 - x0) / 2f;
+		float hh = (y1 - y0) / 2f;
+		float s = spread;
+		int r16 = q(radius);
+		int p16 = q(param);
+		int hw16 = q(hw);
+		int hh16 = q(hh);
+		float du = (x1 - x0) == 0 ? 0 : (u1 - u0) / (x1 - x0);
+		float dv = (y1 - y0) == 0 ? 0 : (v1 - v0) / (y1 - y0);
+		// Vanilla quad order: (x0,y0) (x0,y1) (x1,y1) (x1,y0).
+		vert(v, x0 - s, y0 - s, cTL, -hw - s, -hh - s, u0 - s * du, v0 - s * dv, r16, p16, hw16, hh16);
+		vert(v, x0 - s, y1 + s, cBL, -hw - s, hh + s, u0 - s * du, v1 + s * dv, r16, p16, hw16, hh16);
+		vert(v, x1 + s, y1 + s, cBR, hw + s, hh + s, u1 + s * du, v1 + s * dv, r16, p16, hw16, hh16);
+		vert(v, x1 + s, y0 - s, cTR, hw + s, -hh - s, u1 + s * du, v0 - s * dv, r16, p16, hw16, hh16);
+	}
+
+	private void vert(VertexConsumer v, float x, float y, int c, float lx, float ly, float u, float w,
+			int r16, int p16, int hw16, int hh16) {
+		v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16).setUv3(lx, ly);
+	}
+
+	private static int q(float px) {
+		return Math.max(0, Math.min(32767, Math.round(px * 16f)));
+	}
+}

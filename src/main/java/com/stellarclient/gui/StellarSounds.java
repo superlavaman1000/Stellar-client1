@@ -9,8 +9,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
 /**
- * Stellar's interface sounds: short synth tones that match the launcher's (assets/stellar/sounds/ui).
- * They play only on this client, so they don't need registering. Turned off in Stellar Settings.
+ * Stellar's interface sounds (assets/stellar/sounds/ui, CC0 recordings listed in licenses.md there).
+ * They play only on this client, so they don't need registering. Turned off, or made quieter, in Stellar
+ * Settings; they also follow Minecraft's own "Interface" volume. New code should use com.stellarclient.ui.Sfx.
  */
 public final class StellarSounds {
 	public static final SoundEvent CLICK = event("ui.click");
@@ -23,6 +24,15 @@ public final class StellarSounds {
 	public static final SoundEvent FRIEND = event("ui.friend");
 	public static final SoundEvent STARTUP = event("ui.startup");
 	public static final SoundEvent WHOOSH = event("ui.whoosh");
+	// Added with the Feather-style toolkit (see com.stellarclient.ui.Sfx for the named events).
+	public static final SoundEvent BACK = event("ui.back");
+	public static final SoundEvent SLIDER_TICK = event("ui.slider_tick");
+	public static final SoundEvent TAB = event("ui.tab");
+	public static final SoundEvent TYPE = event("ui.type");
+	public static final SoundEvent SUCCESS = event("ui.success");
+	public static final SoundEvent ERROR = event("ui.error");
+	public static final SoundEvent TRANSITION = event("ui.transition");
+	public static final SoundEvent LAUNCH = event("ui.launch");
 
 	private static long lastHover;
 
@@ -38,8 +48,9 @@ public final class StellarSounds {
 	}
 
 	public static void play(SoundEvent sound, float pitch, float volume) {
-		if (!enabled()) return;
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+		float v = volume * com.stellarclient.ui.Tokens.uiVolume();
+		if (v <= 0.001f) return;
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, v));
 	}
 
 	public static void play(SoundEvent sound) {

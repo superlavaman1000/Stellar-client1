@@ -1,0 +1,156 @@
+package com.stellarclient.ui.core;
+
+import com.stellarclient.ui.Backdrop;
+import com.stellarclient.ui.Sfx;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.anim.Clock;
+import com.stellarclient.ui.anim.Ease;
+import com.stellarclient.ui.anim.Tween;
+import com.stellarclient.ui.render.Paint;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Base class for Stellar screens built with the toolkit. Build your nodes once in the constructor
+ * (add them to {@link #root}{@code .tree}), position them in {@link #layout(int, int)} (runs on open and on
+ * every resize), and the screen does the rest: background (the End backdrop outside a world, the blurred
+ * world inside one), open animation, sounds, hover, focus, tooltips, overlays and input routing.
+ *
+ * <pre>{@code
+ * public final class MyScreen extends UiScreen {
+ *     private final Button ok;
+ *     public MyScreen() {
+ *         super(Component.literal("My screen"));
+ *         ok = root.tree.add(Button.primary("Done", this::onClose));
+ *     }
+ *     @Override protected void layout(int w, int h) {
+ *         ok.bounds(w / 2f - 40, h - 40, 80, Tokens.H_CONTROL);
+ *     }
+ * }
+ * }</pre>
+ */
+public abstract class UiScreen extends Screen {
+	protected final UiRoot root = new UiRoot();
+	protected final Clock clock = new Clock();
+	private final Tween openFade = new Tween(0);
+	private boolean opened;
+	/** Set false to skip the open/close sounds (e.g. pages that swap inside one screen). */
+	protected boolean sounds = true;
+	/** Set false to keep the vanilla dim off in a world (e.g. the HUD editor wants the world clearer). */
+	protected float worldDim = 0.25f;
+
+	protected UiScreen(Component title) {
+		super(title);
+	}
+
+	/** Place the nodes for this screen size. Called on open and on every resize. */
+	protected abstract void layout(int width, int height);
+
+	@Override
+	protected final void init() {
+		super.init();
+		root.resize(width, height);
+		layout(width, height);
+		if (!opened) {
+			opened = true;
+			openFade.from(0, 1, Tokens.OPEN_MS, Ease.OUT_CUBIC);
+			if (sounds) Sfx.open();
+			onOpened();
+		}
+	}
+
+	/** Called once, the first time the screen is shown. */
+	protected void onOpened() {
+	}
+
+	/** True while any toolkit screen is open (used to force the menu blur radius). */
+	public static boolean isOpen() {
+		return Minecraft.getInstance().gui.screen() instanceof UiScreen;
+	}
+
+	/** Whether the world is visible behind this screen. */
+	protected boolean inWorld() {
+		return minecraft != null && minecraft.level != null;
+	}
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		clock.tick();
+		if (inWorld()) {
+			if (Tokens.menuBlur()) g.blurBeforeThisStratum();
+			if (worldDim > 0) Paint.rect(g, 0, 0, width, height, (Math.round(worldDim * 255) << 24));
+		} else {
+			drawBackdrop(g, mouseX, mouseY);
+		}
+	}
+
+	/** Draws the background outside a world. Default: the shared End backdrop. */
+	protected void drawBackdrop(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		Backdrop.shared().draw(g, mouseX, mouseY, width, height, clock.dt);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		float a = openFade.update(clock.dt);
+		g.pose().pushMatrix();
+		g.pose().translate(0, (1f - a) * Tokens.RISE);
+		Paint.resetAlpha();
+		Paint.pushAlpha(a);
+		root.render(g, mouseX, mouseY - (1f - a) * Tokens.RISE, clock.dt, clock.time, width, height);
+		Paint.resetAlpha();
+		g.pose().popMatrix();
+		super.extractRenderState(g, mouseX, mouseY, partialTick); // vanilla widgets, if a screen adds any
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (root.mouseClicked(event.x(), event.y(), event.button())) return true;
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (root.mouseReleased(event.x(), event.y(), event.button())) return true;
+		return super.mouseReleased(event);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (root.mouseDragged(event.x(), event.y(), event.button(), dx, dy)) return true;
+		return super.mouseDragged(event, dx, dy);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		if (root.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
+		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (root.keyPressed(event)) return true;
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		if (root.charTyped(event)) return true;
+		return super.charTyped(event);
+	}
+
+	@Override
+	public void onClose() {
+		if (sounds) Sfx.close();
+		super.onClose();
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+}

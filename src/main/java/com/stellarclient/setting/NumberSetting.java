@@ -26,6 +26,10 @@ public class NumberSetting extends Setting<Double> {
 		return max;
 	}
 
+	public double step() {
+		return step;
+	}
+
 	/** Position of the value along the slider, 0..1. */
 	public double fraction() {
 		return (get() - min) / (max - min);

@@ -6,6 +6,7 @@ import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
+import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -18,6 +19,15 @@ public class StellarSettingsModule extends Module {
 	public final BooleanSetting uiSounds = add(new BooleanSetting("ui_sounds", "Stellar interface sounds", true));
 	public final BooleanSetting clickEffects = add(new BooleanSetting("click_effects", "Click effects (sparks and rings)", true));
 	public final BooleanSetting titleScreen = add(new BooleanSetting("title_screen", "Stellar title screen", true));
+	/** Blurs the world (or title background) behind Stellar menus. */
+	public final BooleanSetting menuBlur = add(new BooleanSetting("menu_blur", "Menu blur", true));
+	/** Everything appears instantly: no slides, fades, springs or parallax. */
+	public final BooleanSetting reduceMotion = add(new BooleanSetting("reduce_motion", "Reduce motion", false));
+	/** Loudness of Stellar's interface sounds (they also follow Minecraft's own "Interface" volume slider). */
+	public final NumberSetting uiVolume = add(new NumberSetting("ui_volume", "Interface sound volume", 100, 0, 100, 5, "%"));
+	public final BooleanSetting hoverSounds = add(new BooleanSetting("hover_sounds", "Hover and typing sounds", true));
+	/** Anti-aliased rounded shapes drawn by a shader; off falls back to simple blocky corners. */
+	public final BooleanSetting smoothShapes = add(new BooleanSetting("smooth_shapes", "Smooth shapes (switch off if menus look broken)", true));
 
 	public StellarSettingsModule() {
 		super("stellar_settings", "Stellar Settings", "Theme and menu options for the whole client.", Category.SETTINGS, true);

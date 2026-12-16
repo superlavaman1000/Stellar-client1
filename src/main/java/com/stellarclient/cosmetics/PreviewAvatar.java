@@ -46,6 +46,20 @@ public final class PreviewAvatar {
 	 * swings out and trails to the side while it spins.
 	 */
 	public static void draw(GuiGraphicsExtractor g, float spin, float ageTicks, int x0, int y0, int x1, int y1, int size, Cosmetic tryOn, float spinSpeed) {
+		AvatarRenderState state = state(spin, ageTicks, tryOn, spinSpeed);
+		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
+		Quaternionf tilt = new Quaternionf().rotateX(-8 * (float) (Math.PI / 180.0));
+		rotation.mul(tilt);
+		Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight / 2.0F + 0.0625F, 0.0F);
+		g.entity(state, size, translation, rotation, tilt, x0, y0, x1, y1);
+	}
+
+	/**
+	 * Builds the render state for your avatar without drawing it: skin, equipped (or tried-on) cape, idle
+	 * cape sway, body turned by {@code spin} degrees. Head angles are 0; callers may set yRot/xRot
+	 * (see com.stellarclient.ui.AvatarView for mouse-follow).
+	 */
+	public static AvatarRenderState state(float spin, float ageTicks, Cosmetic tryOn, float spinSpeed) {
 		AvatarRenderState state = new AvatarRenderState();
 		state.entityType = EntityTypes.PLAYER;
 		state.id = ID;
@@ -67,11 +81,7 @@ public final class PreviewAvatar {
 		state.showCape = base.cape() != null;
 		Cosmetic cape = tryOn != null ? tryOn : Modules.COSMETICS.enabled ? Wardrobe.equipped(Cosmetic.Slot.CAPE) : null;
 		wear(state, cape);
-		Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
-		Quaternionf tilt = new Quaternionf().rotateX(-8 * (float) (Math.PI / 180.0));
-		rotation.mul(tilt);
-		Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight / 2.0F + 0.0625F, 0.0F);
-		g.entity(state, size, translation, rotation, tilt, x0, y0, x1, y1);
+		return state;
 	}
 
 	/** Puts a Stellar cape on a render state (no change when it's null or its art hasn't loaded). */

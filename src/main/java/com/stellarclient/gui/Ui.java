@@ -25,7 +25,7 @@ public final class Ui {
 	}
 
 	public static boolean animations() {
-		return Modules.SETTINGS.animations.get();
+		return Modules.SETTINGS.animations.get() && !Modules.SETTINGS.reduceMotion.get();
 	}
 
 	/**
