@@ -351,6 +351,21 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			world.getServer().runCommand("item replace entity @a weapon.offhand with air");
 			ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.resetToDefaults());
 
+			// Clear Water: underwater, vanilla fog first, then Clear Water with no water fog and no blue tint.
+			world.getServer().runCommand("execute at @a run fill ~-24 ~ ~-24 ~24 ~6 ~24 minecraft:water");
+			world.getServer().runCommand("execute at @a run fill ~-6 ~ ~10 ~6 ~5 ~12 minecraft:gold_block");
+			ctx.runOnClient(mc -> mc.player.setXRot(10));
+			ctx.waitTicks(40);
+			ctx.takeScreenshot("stellar-64-water-vanilla");
+			ctx.runOnClient(mc -> {
+				Modules.CLEAR_WATER.setEnabled(true);
+				Modules.CLEAR_WATER.view.set("No fog");
+			});
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-65-clear-water");
+			ctx.runOnClient(mc -> Modules.CLEAR_WATER.resetToDefaults());
+			world.getServer().runCommand("execute at @a run fill ~-24 ~ ~-24 ~24 ~6 ~24 minecraft:air");
+
 			// Stellar badges: the built-in list loads, and a listed player gets the star plus their special badge.
 			String badgeCheck = ctx.computeOnClient(mc -> {
 				if (com.stellarclient.data.StellarData.bundled("badges.json") == null) return "built-in badges.json missing";

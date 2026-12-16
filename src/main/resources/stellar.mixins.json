@@ -28,6 +28,7 @@
 		"ScreenEffectRendererMixin",
 		"ShieldSpecialRendererMixin",
 		"ExplosionParticlesMixin",
+		"FogRendererMixin",
 		"dojo.BlastHook",
 		"dojo.BlockHook",
 		"dojo.CommandHook",

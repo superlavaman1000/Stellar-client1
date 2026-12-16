@@ -27,6 +27,14 @@ public abstract class ScreenEffectRendererMixin {
 		poseStack.popPose();
 	}
 
+	/** Clear Water: no blue underwater tint over the screen. */
+	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitWater(Lnet/minecraft/client/renderer/state/level/PlayerRenderState$WaterOverlay;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
+	private void stellar$clearWater(net.minecraft.client.renderer.state.level.PlayerRenderState.WaterOverlay overlay, PoseStack poseStack,
+		SubmitNodeCollector collector, Operation<Void> original) {
+		if (!Modules.CLEAR_WATER.hidesTint()) original.call(overlay, poseStack, collector);
+	}
+
 	/** Shrinks or hides the totem pop animation. */
 	@WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
