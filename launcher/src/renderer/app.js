@@ -15,7 +15,7 @@ const state = {
   view: 'home',
   // The Microsoft sign-in card: shown when someone presses Play without an account, never on startup.
   gateOpen: false,
-  // What to launch once that sign-in succeeds: 'stellar', or { id, options } for an instance.
+  // What to launch once that sign-in succeeds: { stellar: true, options }, or { id, options } for an instance.
   pendingPlay: null,
   instanceId: null,
   instances: [],
@@ -628,7 +628,7 @@ function resumePendingPlay() {
   state.gateOpen = false;
   renderGate();
   render();
-  if (pending === 'stellar') playStellar();
+  if (pending?.stellar) playStellar(pending.options);
   else if (pending) play(pending.id, pending.options);
 }
 
@@ -2306,9 +2306,10 @@ async function saveSettings() {
   }
 }
 
-async function playStellar() {
+/** Launches the built-in Stellar Client instance, creating it on the first launch. */
+async function playStellar(options = {}) {
   if (needsSignIn()) {
-    state.pendingPlay = 'stellar';
+    state.pendingPlay = { stellar: true, options };
     openGate();
     return;
   }
@@ -2318,7 +2319,7 @@ async function playStellar() {
     Fx.launchShow('pending', 'Stellar Client');
     const inst = await api.stellar.instance();
     await reloadInstances();
-    play(inst.id);
+    play(inst.id, options);
   } catch (err) {
     Fx.launchDone('pending', false, cleanError(err));
     toast(cleanError(err), 'error');
@@ -2517,8 +2518,8 @@ document.addEventListener('click', (e) => {
     shop.tab = 'featured';
     go('shop');
   } else if (t.dataset.action === 'news-practice') {
-    const s = state.instances.find((i) => i.stellar);
-    if (s) play(s.id, { practice: true });
+    // Works before the Stellar instance exists too: the first launch creates it.
+    playStellar({ practice: true });
   }
   else if (t.dataset.action === 'sign-in') signIn();
   else if (t.dataset.action === 'dev-offline') resumePendingPlay();
