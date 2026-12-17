@@ -1,7 +1,7 @@
 // Cosmetics in the launcher: your player in 3D (Home and this page share one), wearing what you picked.
 // Hover an item to try it on, click to wear it. Saved to the game's wardrobe.json (every Stellar instance) and
 // to Stellar Social, so everyone sees it. Items you don't own yet can be tried on and bought from the Store.
-/* global state, esc, render, toast, Fx, player, skinUrl, SkinModel, SHOP_ITEMS, SHOP_RARITY, SHOP_SLOT, SHOP_RANK, shopOwns, openShopItem */
+/* global state, esc, render, toast, cleanError, Fx, player, skinUrl, SkinModel, SHOP_ITEMS, SHOP_RARITY, SHOP_SLOT, SHOP_RANK, shopOwns, openShopItem */
 
 const WD_TABS = [
   ['cape', 'Capes'],
@@ -107,6 +107,8 @@ async function loadWardrobe() {
   Stage3D.sync();
 }
 
+let wearSeq = 0;
+
 async function wearCosmetic(slot, id) {
   const next = { ...wardrobe.equipped };
   if (id) next[slot] = id;
@@ -115,12 +117,17 @@ async function wearCosmetic(slot, id) {
   wardrobe.preview = null;
   Stage3D.sync();
   render();
+  const seq = ++wearSeq;
   try {
-    wardrobe.equipped = await window.stellar.wardrobe.set(next);
+    const saved = await window.stellar.wardrobe.set(next);
+    // Picking quickly: only the newest pick's answer counts, an older one would undo it.
+    if (seq !== wearSeq) return;
+    wardrobe.equipped = saved;
+    Stage3D.sync();
     const running = state.running && state.running.size > 0;
     if (running) toast('Saved. Your game picks it up next time it starts.', '', 'success');
   } catch (e) {
-    toast(`Couldn't save your outfit: ${e.message || e}`, 'error');
+    toast(`Couldn't save your outfit: ${cleanError(e)}`, 'error');
   }
 }
 
@@ -210,8 +217,8 @@ document.addEventListener('click', (e) => {
   wearCosmetic(slot, id);
 });
 
-// Hovering an item tries it on.
-document.addEventListener('pointerover', (e) => {
+// Hovering an item tries it on, and so does moving to it with the keyboard.
+function wdTryOn(e) {
   const t = e.target.closest?.('[data-wd-item]');
   if (!t) return;
   const id = t.dataset.wdItem || null;
@@ -219,12 +226,22 @@ document.addEventListener('pointerover', (e) => {
   if (!slot || (wardrobe.preview && wardrobe.preview.id === id && wardrobe.preview.slot === slot)) return;
   wardrobe.preview = { slot, id };
   Stage3D.sync();
-});
-document.addEventListener('pointerout', (e) => {
+}
+function wdTakeOff(e) {
   const t = e.target.closest?.('[data-wd-item]');
   if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
   wardrobe.preview = null;
   Stage3D.sync();
+}
+document.addEventListener('pointerover', wdTryOn);
+document.addEventListener('pointerout', wdTakeOff);
+// (only focus that came from the keyboard: a click focuses the card too, and the click itself decides)
+let wdKeyboard = false;
+document.addEventListener('keydown', () => (wdKeyboard = true), true);
+document.addEventListener('pointerdown', () => (wdKeyboard = false), true);
+document.addEventListener('focusin', (e) => {
+  if (wdKeyboard) wdTryOn(e);
 });
+document.addEventListener('focusout', wdTakeOff);
 
 // Missing pictures fall back like the Store's (its handler covers .shop-img everywhere).

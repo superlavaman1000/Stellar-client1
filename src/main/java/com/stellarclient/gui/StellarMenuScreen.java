@@ -232,6 +232,11 @@ public class StellarMenuScreen extends UiScreen {
 	}
 
 	@Override
+	protected boolean typeAnywhere() {
+		return settings == null && !root.hasOverlay();
+	}
+
+	@Override
 	public boolean charTyped(CharacterEvent event) {
 		// Typing anywhere on the grid goes to the search.
 		if (settings == null && !root.hasOverlay() && !(root.focused() instanceof TextField) && event.isAllowedChatCharacter()) {

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,6 +26,8 @@ public class PotionEffectsModule extends HudModule {
 	private static final int CARD_W = 160, CARD_H = 32, CARD_GAP = 2;
 
 	public final ModeSetting style = add(new ModeSetting("style", "Style", "List", "List", "Cards"));
+	/** Hides vanilla's effect icons in the top-right corner while this module shows the effects. */
+	public final BooleanSetting hideVanilla = add(new BooleanSetting("hide_vanilla", "Hide vanilla effect icons", true));
 	/** The longest duration seen for each effect, so the card's bar can show how much is left. */
 	private final Map<Object, Integer> longest = new HashMap<>();
 
@@ -59,6 +62,11 @@ public class PotionEffectsModule extends HudModule {
 	@Override
 	public boolean shouldRender(Minecraft mc) {
 		return !effects(mc).isEmpty();
+	}
+
+	/** True when vanilla's effect icons should be skipped: this module is on, shown, and set to replace them. */
+	public boolean hidesVanillaIcons() {
+		return enabled && hideVanilla.get() && !com.stellarclient.hud.StellarHud.hidden;
 	}
 
 	private boolean cards() {

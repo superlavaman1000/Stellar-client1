@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 public final class HudPlacement {
 	private static final int STEP = 4;
 	private static final int MARGIN = 2;
+	/** Height of the vanilla hotbar plus the status rows above it, from the bottom of the screen. */
+	private static final int HOTBAR_AREA = 40;
 
 	private HudPlacement() {
 	}
@@ -36,6 +38,10 @@ public final class HudPlacement {
 	}
 
 	private static boolean isFree(Minecraft mc, HudModule self, int x, int y, int w, int h, int sw, int sh) {
+		// The hotbar with its offhand slots, and the health, armor and food rows above it.
+		int hx = sw / 2 - 91 - 29;
+		int hw = (91 + 29) * 2;
+		if (x < hx + hw && x + w > hx && y + h > sh - HOTBAR_AREA) return false;
 		for (HudModule other : StellarHud.MODULES) {
 			if (other == self || !other.enabled) continue;
 			int ox = other.screenLeft(mc, sw);

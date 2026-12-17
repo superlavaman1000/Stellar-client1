@@ -69,7 +69,13 @@
 .wd-more { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
 .wd-more h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-2, #c4c4cc); }
 
-@media (max-width: 1000px) {
-  .wd-layout { grid-template-columns: 1fr; }
-  .wd-stage { position: relative; }
+/* A narrow page (small window, or the friends sidebar open): keep the player beside the items, since
+   hovering one tries it on, just narrower. */
+.wd-page { container-type: inline-size; }
+@container (max-width: 820px) {
+  .wd-layout { grid-template-columns: 280px minmax(0, 1fr); gap: 16px; }
+  .wd-stage .p3d-slot { min-height: 0; width: 100%; }
+  .wd-stage canvas.player3d { width: 100% !important; height: auto !important; }
+  .wd-stage .stage-ring { bottom: 118px; }
+  .wd-worn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

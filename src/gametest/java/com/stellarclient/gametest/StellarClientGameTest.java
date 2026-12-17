@@ -48,6 +48,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("hudqa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// HUD and menu search checks (QaHudTests); STELLAR_QA=user,search,potions,modules picks parts.
+			QaHudTests.run(ctx);
+			return;
+		}
 		if ("uikit".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for UI toolkit work: only the toolkit demo, in a world and on the title backdrop.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
@@ -101,6 +106,22 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			// Layout and keyboard sweep of every Stellar screen at several sizes (QaScreensTests); STELLAR_QA=a,b picks cases.
 			QaScreensTests.run(ctx);
 			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		if ("inventory".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Quick run for inventories and containers: the Stellar mark, shulker tooltips, search, drop protection, item HUDs.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.waitTicks(40);
+				QaInventoryTests.run(ctx, world);
+			}
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> {
+				if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
+				Modules.SETTINGS.titleScreen.set(false);
+			});
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
@@ -3468,6 +3489,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			Modules.FREELOOK.setEnabled(true);
 		});
 		ctx.waitTicks(40);
+		if (System.getenv("STELLAR_CLOSEUPS") != null) CosmeticsCloseups.run(ctx, world, System.getenv("STELLAR_CLOSEUPS"));
 		java.util.LinkedHashMap<String, Cosmetic[]> outfits = new java.util.LinkedHashMap<>();
 		outfits.put("cape", new Cosmetic[] {Cosmetic.SYNTHWAVE});
 		outfits.put("cape-wings", new Cosmetic[] {Cosmetic.SILENT_NIGHT, Cosmetic.ANGEL_WINGS});
@@ -3482,7 +3504,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		outfits.put("hats4", new Cosmetic[] {Cosmetic.TOP_HAT, Cosmetic.OWL});
 		outfits.put("hats5", new Cosmetic[] {Cosmetic.STELLAR_HEADSET, Cosmetic.STAR_SPRITE, Cosmetic.JETPACK});
 		outfits.put("misc", new Cosmetic[] {Cosmetic.GIFT_PACK, Cosmetic.SLIME});
-		outfits.put("misc2", new Cosmetic[] {Cosmetic.CANDY_CANES, Cosmetic.KATANA});
+		outfits.put("misc2", new Cosmetic[] {Cosmetic.KOI, Cosmetic.CANDY_CANES});
+		outfits.put("misc3", new Cosmetic[] {Cosmetic.KATANA});
+		outfits.put("parrot", new Cosmetic[] {Cosmetic.SAKURA, Cosmetic.PARROT, Cosmetic.LIZARD});
+		outfits.put("capybara", new Cosmetic[] {Cosmetic.FUJI, Cosmetic.SLEEPY_CAPYBARA, Cosmetic.ANGEL_WINGS});
 		for (Cosmetic c : Cosmetic.values()) if (c.slot == Cosmetic.Slot.AURA) outfits.put("aura-" + c.name().toLowerCase(), new Cosmetic[] {c});
 		String only = System.getenv("STELLAR_OUTFITS");
 		java.util.Set<String> pick = only == null ? null : java.util.Set.of(only.split(","));

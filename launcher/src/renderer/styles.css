@@ -118,7 +118,7 @@ h2 { font-size: 16px; font-weight: 600; }
   -webkit-app-region: drag;
   user-select: none;
 }
-.titlebar button, .titlebar #update, .titlebar .titlebar-account { -webkit-app-region: no-drag; }
+.titlebar button, .titlebar a, .titlebar #update, .titlebar .titlebar-account { -webkit-app-region: no-drag; }
 .titlebar-logo { width: 24px; height: 24px; }
 .titlebar-wordmark { height: 15px; width: auto; opacity: 0.95; }
 .hdr-btn {
@@ -134,6 +134,7 @@ h2 { font-size: 16px; font-weight: 600; }
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
+.hdr-btn[hidden] { display: none; }
 .hdr-btn svg { width: 18px; height: 18px; }
 .hdr-btn:hover, .hdr-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.06); color: #fff; }
 .bell-wrap { position: relative; }
@@ -227,6 +228,8 @@ h2 { font-size: 16px; font-weight: 600; }
 .update-pill svg { width: 15px; height: 15px; }
 .update-pill br { display: none; }
 .update-pill b { font-weight: 600; margin-left: 4px; }
+/* the two lines run together on one: "Update 0.9.7 ready · Restarts after your game" */
+.update-pill br + b::before { content: "· "; font-weight: 400; opacity: 0.7; }
 .update-pill .bar { width: 90px; }
 
 /* ---------- Shell: rail | content | friends ---------- */
@@ -642,7 +645,8 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); box-sh
 .vp-text { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
 .vp-name { font-weight: 600; color: #fff; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vp-meta { font-size: 11.5px; color: var(--text-3); }
-.picker-menu { top: 58px; left: 0; width: 300px; max-height: 340px; overflow-y: auto; transform-origin: top left; }
+/* Opens upward: the hero clips what hangs below it, and there's always room above the button. */
+.picker-menu { top: auto; bottom: 58px; left: 0; width: 300px; max-height: 236px; overflow-y: auto; transform-origin: bottom left; }
 
 .hero-stage {
   position: relative;
@@ -971,6 +975,7 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); box-sh
 /* ---------- Reduced motion (OS setting or Settings › Appearance) ---------- */
 
 .no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; }
+.no-motion .content { scroll-behavior: auto; }
 
 /* ---------- Badges ---------- */
 
