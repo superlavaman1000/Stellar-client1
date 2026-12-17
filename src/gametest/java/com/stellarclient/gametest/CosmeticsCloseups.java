@@ -51,6 +51,28 @@ final class CosmeticsCloseups {
 			if (!pick.contains(e.getKey())) continue;
 			shoot(ctx, world, e.getKey(), e.getValue());
 		}
+		if (pick.contains("screens")) {
+			// The new items in the store and the wardrobe.
+			for (Cosmetic c : new Cosmetic[] {Cosmetic.PARROT, Cosmetic.SLEEPY_CAPYBARA, Cosmetic.LIZARD}) {
+				ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(c));
+				ctx.waitTicks(10);
+				ctx.takeScreenshot("cu-shop-" + c.name().toLowerCase());
+				ctx.setScreen(() -> new com.stellarclient.gui.WardrobeScreen(null).slot(c.slot).spin(c.slot == Cosmetic.Slot.HAT ? 200 : 150));
+				ctx.waitTicks(4);
+				ctx.runOnClient(mc -> ((com.stellarclient.gui.WardrobeScreen) mc.gui.screen()).previewForTest(c));
+				ctx.waitTicks(10);
+				ctx.takeScreenshot("cu-wardrobe-" + c.name().toLowerCase());
+			}
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(4);
+		}
+		if (pick.contains("allbacks")) {
+			// Every back item over a cape.
+			for (Cosmetic c : Cosmetic.values()) {
+				if (c.slot != Cosmetic.Slot.BACK) continue;
+				shoot(ctx, world, "cape-" + c.name().toLowerCase(), new Scene(new Cosmetic[] {c, Cosmetic.KOI}, "", "brief"));
+			}
+		}
 		if (pick.contains("allhats")) {
 			// Every hat over an iron helmet (with hats shown under helmets), front three-quarter and back.
 			ctx.runOnClient(mc -> Modules.COSMETICS.hideHatsUnderHelmets.set(false));
@@ -149,12 +171,11 @@ final class CosmeticsCloseups {
 				server.runCommand("fill -12 95 -40 12 99 12 minecraft:smooth_stone");
 			}
 			case "glide" -> {
-				server.runCommand("tp @a 0 160 0 180 0");
-				ctx.waitTicks(6);
-				ctx.getInput().pressKey(InputConstants.KEY_SPACE);
-				ctx.waitTicks(3);
-				ctx.getInput().pressKey(InputConstants.KEY_SPACE);
-				ctx.waitTicks(10);
+				server.runCommand("gamemode creative @a");
+				server.runCommand("tp @a 0 200 0 180 20");
+				ctx.waitTicks(8);
+				server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> p.startFallFlying()));
+				ctx.waitTicks(12);
 				view(ctx, 260, 20);
 				snap(ctx, base + "side");
 				view(ctx, 180, 40);

@@ -522,6 +522,6 @@ public final class Hats {
 			}
 			mm.translate(0, 8.85f, 5.3f).rotateY((float) Math.toRadians(Math.sin(t * 2.6) * 8 * out)).scale(out > 0 ? 1 : 0.001f, 1, Math.max(0.001f, out)).translate(0, -8.85f, -5.3f);
 		});
-		return m.icon(-130, 24);
+		return m.icon(-145, 40);
 	}
 }

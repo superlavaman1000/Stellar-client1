@@ -3475,7 +3475,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		outfits.put("hats4", new Cosmetic[] {Cosmetic.TOP_HAT, Cosmetic.OWL});
 		outfits.put("hats5", new Cosmetic[] {Cosmetic.STELLAR_HEADSET, Cosmetic.STAR_SPRITE, Cosmetic.JETPACK});
 		outfits.put("misc", new Cosmetic[] {Cosmetic.GIFT_PACK, Cosmetic.SLIME});
-		outfits.put("misc2", new Cosmetic[] {Cosmetic.CANDY_CANES, Cosmetic.KATANA});
+		outfits.put("misc2", new Cosmetic[] {Cosmetic.KOI, Cosmetic.CANDY_CANES});
+		outfits.put("misc3", new Cosmetic[] {Cosmetic.KATANA});
 		outfits.put("parrot", new Cosmetic[] {Cosmetic.SAKURA, Cosmetic.PARROT, Cosmetic.LIZARD});
 		outfits.put("capybara", new Cosmetic[] {Cosmetic.FUJI, Cosmetic.SLEEPY_CAPYBARA, Cosmetic.ANGEL_WINGS});
 		for (Cosmetic c : Cosmetic.values()) if (c.slot == Cosmetic.Slot.AURA) outfits.put("aura-" + c.name().toLowerCase(), new Cosmetic[] {c});
