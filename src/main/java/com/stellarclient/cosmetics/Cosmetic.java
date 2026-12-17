@@ -3,6 +3,7 @@ package com.stellarclient.cosmetics;
 import com.stellarclient.cosmetics.models.Back;
 import com.stellarclient.cosmetics.models.Hats;
 import com.stellarclient.cosmetics.models.Pets;
+import com.stellarclient.cosmetics.models.ShoulderPets;
 import com.stellarclient.cosmetics.voxel.Model;
 import java.util.function.Supplier;
 
@@ -49,6 +50,7 @@ public enum Cosmetic {
 	CAT_EARS("Cat Ears", Slot.HAT, Rarity.UNCOMMON, "A headband with cat ears that twitch now and then.", Hats::catEars, false),
 	VIKING_HELM("Viking Helm", Slot.HAT, Rarity.LEGENDARY, "An iron helm with bronze trim and curved horns.", Hats::vikingHelm, false),
 	STELLAR_HEADSET("Stellar Headset", Slot.HAT, Rarity.RARE, "A gaming headset with a glowing Stellar ring.", Hats::stellarHeadset, false),
+	LIZARD("Lizard", Slot.HAT, Rarity.EPIC, "A little lizard lounging on your head, tail curled down the back.", Hats::lizard, false),
 
 	// ---- Back ----
 	FROST_WINGS("Frost Wings", Slot.BACK, Rarity.CELESTIAL, "Wings of clear ice that beat slowly.", Back::frostWings, true),
@@ -73,6 +75,8 @@ public enum Cosmetic {
 	STAR_SPRITE("Star Sprite", Slot.PET, Rarity.EPIC, "A glowing little star that keeps you company.", Pets::starSprite, false),
 	BUMBLEBEE("Bumblebee", Slot.PET, Rarity.RARE, "A fuzzy bee with buzzing wings.", Pets::bee, false),
 	OWL("Owl", Slot.PET, Rarity.RARE, "A wise owl with big amber eyes.", Pets::owl, false),
+	PARROT("Rainbow Parrot", Slot.PET, Rarity.LEGENDARY, "A bright parrot on your shoulder that bobs, tilts its head and flutters.", ShoulderPets::parrot, false),
+	SLEEPY_CAPYBARA("Sleepy Capybara", Slot.PET, Rarity.EPIC, "A drowsy capybara dozing on your shoulder, an orange on its head.", ShoulderPets::capybara, false),
 
 	// ---- Auras: particles around you (see Auras) ----
 	SNOWFALL("Snowfall", Slot.AURA, Rarity.RARE, "Snow drifts down around you wherever you go.", true),
