@@ -104,7 +104,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				ctx.waitTicks(40);
 				QaInventoryTests.run(ctx, world);
 			}
-			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> {
+				if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
+				Modules.SETTINGS.titleScreen.set(false);
+			});
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;

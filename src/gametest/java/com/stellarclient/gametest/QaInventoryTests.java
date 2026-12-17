@@ -84,7 +84,8 @@ final class QaInventoryTests {
 		server.runCommand("item replace entity @a hotbar.2 with shulker_box");
 		server.runCommand("item replace entity @a hotbar.3 with diamond_sword[damage=1200]");
 		server.runCommand("item replace entity @a hotbar.4 with enchanted_book[stored_enchantments={\"minecraft:sharpness\":5,\"minecraft:mending\":1}]");
-		server.runCommand("item replace entity @a hotbar.5 with splash_potion[potion_contents={potion:\"minecraft:strong_healing\"}] 3");
+		server.runCommand("item replace entity @a hotbar.5 with splash_potion[potion_contents={potion:\"minecraft:strong_healing\"}]");
+		server.runCommand("item replace entity @a inventory.12 with splash_potion[potion_contents={potion:\"minecraft:strong_healing\"}]");
 		server.runCommand("item replace entity @a hotbar.6 with ender_pearl 16");
 		server.runCommand("item replace entity @a inventory.0 with " + fullBox("white_shulker_box"));
 		server.runCommand("item replace entity @a inventory.1 with " + fullBox("black_shulker_box"));
@@ -462,7 +463,7 @@ final class QaInventoryTests {
 		ctx.takeScreenshot("inv-70-huds-potion-held");
 		String potions = ctx.computeOnClient(mc -> hudText(mc, "item_counter"));
 		System.out.println("[inventory-qa] item counter holding Healing II splash: " + potions);
-		check("x3".equals(potions), "item counter counts only the held potion type (x3), got " + potions);
+		check("x2".equals(potions), "item counter counts only the held potion type (x2, not the Swiftness one), got " + potions);
 		ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(6));
 		ctx.waitTicks(3);
 		String pearls = ctx.computeOnClient(mc -> hudText(mc, "item_counter"));
