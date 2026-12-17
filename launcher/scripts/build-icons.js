@@ -51,6 +51,19 @@ const ICONS = {
   stardust: 'sparkle-fill',
   festive: 'tree-evergreen-fill',
   'lock-on': 'lock-fill',
+  external: 'arrow-square-out',
+  // Browse > PvP Styles: "pvp-" + the icon hint in assets/stellar/pvp/styles.json
+  'pvp-gem': 'sketch-logo',
+  'pvp-sword': 'sword',
+  'pvp-axe': 'axe',
+  'pvp-hammer': 'hammer',
+  'pvp-spear': 'arrow-line-up-right',
+  'pvp-flask': 'flask',
+  'pvp-heart': 'heart',
+  'pvp-globe': 'globe',
+  'pvp-train': 'train',
+  'pvp-swords': 'bed',
+  'pvp-lightning': 'lightning',
 };
 
 const entries = Object.entries(ICONS).map(([key, file]) => {

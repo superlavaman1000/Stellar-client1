@@ -1,0 +1,3417 @@
+{
+ "revision": 1,
+ "updated": "2026-12-16",
+ "about": "Recommended mods for each PvP style, researched from top players' setups and checked on Modrinth for Fabric 26.3. Grey mods act before the server confirms or are disallowed somewhere: check the server's rules.",
+ "styles": [
+  {
+   "id": "crystal",
+   "name": "Crystal",
+   "icon": "gem",
+   "blurb": "End crystals, respawn anchors and totems.",
+   "aliases": [
+    "cpvp",
+    "vanilla",
+    "anchor"
+   ],
+   "stellar": [
+    {
+     "id": "pvp_engine",
+     "tier": "essential",
+     "why": "The 'Crystal PvP' preset sets particles, crystal_optimizer (with the ServerRules kill switch), no_explosions, a 30% totem pop and 40% lower fire in one click."
+    },
+    {
+     "id": "pvp_optimizer",
+     "tier": "essential",
+     "why": "Covers Totem Tweaks, Shield Statuses and the low-fire and low-shield parts of Overlay Tweaks: totem_pop, held_totem, no_explosions, fire_lower, shield_color, others_shields and shield_lower."
+    },
+    {
+     "id": "nametag_pops",
+     "tier": "essential",
+     "why": "Replaces TotemCounter."
+    },
+    {
+     "id": "totem_pops",
+     "tier": "essential",
+     "why": "Readout of pops this fight, to decide when to commit or reset."
+    },
+    {
+     "id": "item_counter",
+     "tier": "essential",
+     "why": "Live counts of totems, crystals, obsidian, anchors, glowstone and XP bottles, so you restock before you run dry."
+    },
+    {
+     "id": "armor_status",
+     "tier": "essential",
+     "why": "Replaces uku's Armor HUD."
+    },
+    {
+     "id": "durability_warning",
+     "tier": "recommended",
+     "why": "Flashes before a piece breaks mid-round."
+    },
+    {
+     "id": "hurt_camera",
+     "tier": "essential",
+     "why": "Replaces BetterHurtCam."
+    },
+    {
+     "id": "overlays",
+     "tier": "recommended",
+     "why": "Clear Overlays (low fire etc.) keeps the screen readable after fire and explosions."
+    },
+    {
+     "id": "tier_tagger",
+     "tier": "recommended",
+     "why": "Crystal is the flagship MCTiers mode."
+    },
+    {
+     "id": "tnt_timer",
+     "tier": "recommended",
+     "why": "Shows minecart TNT and TNT fuse countdowns, which are core to cart combos."
+    },
+    {
+     "id": "potion_effects",
+     "tier": "recommended",
+     "why": "Strength, Resistance, Fire Resistance and Speed timers from the kit's potions."
+    },
+    {
+     "id": "cooldowns",
+     "tier": "recommended",
+     "why": "Ender pearl cooldown for escapes and chases."
+    },
+    {
+     "id": "low_health",
+     "tier": "recommended",
+     "why": "Screen-edge warning that tells you when to re-totem, eat or pearl out."
+    },
+    {
+     "id": "ping",
+     "tier": "recommended",
+     "why": "How fast crystals and the optimizer feel depends on ping."
+    },
+    {
+     "id": "performance_tweaks",
+     "tier": "essential",
+     "why": "Holds FPS during explosion and particle spam, on top of the launcher-installed Sodium, Entity Culling and ImmediatelyFast."
+    },
+    {
+     "id": "crosshair_indicators",
+     "tier": "recommended",
+     "why": "Replaces Walksy's Crosshair Addons: in-range and hitmarker cues for axe and bow follow-ups."
+    },
+    {
+     "id": "fullbright",
+     "tier": "recommended",
+     "why": "Anchor and crystal fights often happen in holes and at night."
+    },
+    {
+     "id": "practice",
+     "tier": "recommended",
+     "why": "Drill crystal and anchor kits against the bot without queueing."
+    }
+   ],
+   "tips": [
+    "Apply pvp_engine's 'Crystal PvP' preset first, then fine-tune.",
+    "Run only one crystal predictor.",
+    "Hurt camera at 0-20%.",
+    "Hotbar layout: sword, crystals, obsidian, anchors, glowstone, gapples, pearls, XP bottles, totem, plus a totem in the offhand.",
+    "Bind Swap Offhand to F or a side mouse button.",
+    "Keep pops (nametag_pops plus totem_pops), item_counter (totems, crystals, XP bottles), armor_status and ping close to the crosshair or hotbar."
+   ],
+   "mods": [
+    {
+     "slug": "soundsbegone",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Mutes individual sounds that you choose.",
+     "why": "Crystal and anchor explosions repeat all fight.",
+     "note": "",
+     "id": "FOIvwGKz",
+     "name": "Sounds Be Gone!",
+     "type": "mod",
+     "downloads": 4815078,
+     "icon": "https://cdn.modrinth.com/data/FOIvwGKz/9496b43a0afca0d19e252f874f82ea1a02f15340_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "complete-shield-fixes",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Fixes shield sounds and the glitch where a shield looks raised or lowered at the wrong time.",
+     "why": "Crystal kits include shields and axes.",
+     "note": "",
+     "id": "HfLFMeJe",
+     "name": "Shield Fixes",
+     "type": "mod",
+     "downloads": 4487271,
+     "icon": "https://cdn.modrinth.com/data/HfLFMeJe/4cdbe16ddfccb93066d33680d6d5ba9a220b5767.png",
+     "bundled": false
+    },
+    {
+     "slug": "anchoroptimizer",
+     "tier": "recommended",
+     "legal": "grey",
+     "what": "Makes a respawn anchor look like it exploded the moment you blow it up.",
+     "why": "Anchoring is half of modern CPvP.",
+     "note": "It predicts the explosion on your side before the server confirms it.",
+     "id": "Lpf6Rujk",
+     "name": "Anchor Optimizer",
+     "type": "mod",
+     "downloads": 1784193,
+     "icon": "https://cdn.modrinth.com/data/Lpf6Rujk/8cc587d785e63f8dfcb56864dac8dabe4b68e2fb_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "totem-party-popper",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Changes the colour, size, speed and duration of totem pop particles.",
+     "why": "Recoloured or smaller pop particles are easier to read and clutter the screen less in fights with many pops.",
+     "note": "",
+     "id": "2ivRTDH7",
+     "name": "Totem Party Popper",
+     "type": "mod",
+     "downloads": 132776,
+     "icon": "https://cdn.modrinth.com/data/2ivRTDH7/ed29707d55788896e4f5e30fad6ee1d63d9bc74b_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "totem-pop-chams",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Leaves a see-through 'ghost' model where a player popped a totem, with settings for spread and how long it lasts.",
+     "why": "Makes every pop easy to see in a chaotic explosion fight.",
+     "note": "",
+     "id": "P5CL1LUJ",
+     "name": "Totem Pop Chams",
+     "type": "mod",
+     "downloads": 132747,
+     "icon": "https://cdn.modrinth.com/data/P5CL1LUJ/b2b167cbe6ce8671138408e2eb80df5e04e0a522.png",
+     "bundled": false
+    },
+    {
+     "slug": "tnt-minecart-optimizer",
+     "tier": "optional",
+     "legal": "grey",
+     "what": "Shows a TNT minecart exploding right away instead of waiting for the server.",
+     "why": "Carts are part of the crystal kit, and this makes cart chains feel less tied to ping.",
+     "note": "Predicts on your side before the server confirms; some servers don't allow it.",
+     "id": "5VpIvMBN",
+     "name": "Tnt Minecart Optimizer",
+     "type": "mod",
+     "downloads": 36872,
+     "icon": "https://cdn.modrinth.com/data/5VpIvMBN/2015db60e82523655883ba12d12794000f492ec9_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "explosive-party",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Recolours and resizes, or turns off, explosion particles from TNT, beds, end crystals and anchors.",
+     "why": "Lets you keep a small, readable explosion cue instead of turning explosions off completely, so blast smoke doesn't hide the next crystal.",
+     "note": "",
+     "id": "682G7A3u",
+     "name": "Explosive Party (Colored Explosions/TNT)",
+     "type": "mod",
+     "downloads": 23126,
+     "icon": "https://cdn.modrinth.com/data/682G7A3u/7b425c2e74b7de34571c9b426bb6f63f14b5cc2a_96.webp",
+     "bundled": false
+    }
+   ],
+   "builtin": [
+    {
+     "name": "Marlow's Crystal Optimizer",
+     "modules": [
+      "pvp_engine"
+     ]
+    },
+    {
+     "name": "TotemCounter",
+     "modules": [
+      "nametag_pops"
+     ]
+    },
+    {
+     "name": "uku's Armor HUD",
+     "modules": [
+      "armor_status"
+     ]
+    },
+    {
+     "name": "BetterHurtCam",
+     "modules": [
+      "hurt_camera"
+     ]
+    },
+    {
+     "name": "Tier Tagger",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "Shield Statuses",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Totem Tweaks",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Overlay Tweaks",
+     "modules": [
+      "overlays"
+     ]
+    },
+    {
+     "name": "Status Effect Timer",
+     "modules": [
+      "potion_effects"
+     ]
+    },
+    {
+     "name": "Crosshair Addons Public",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Better Hitreg",
+     "modules": [
+      "pvp_engine"
+     ]
+    },
+    {
+     "name": "Totem Counter",
+     "modules": [
+      "totem_pops"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sword",
+   "name": "Sword",
+   "icon": "sword",
+   "blurb": "Sword duels: spacing, crits and knockback.",
+   "aliases": [
+    "boxing",
+    "sumo"
+   ],
+   "stellar": [
+    {
+     "id": "attack_cooldown",
+     "tier": "essential",
+     "why": "Full-damage hits, crits and sprint knockback all need about 90%+ cooldown, so this is the most important sword readout."
+    },
+    {
+     "id": "crosshair_indicators",
+     "tier": "essential",
+     "why": "Shows the charge ring and hit or crit markers at the crosshair."
+    },
+    {
+     "id": "hitboxes",
+     "tier": "essential",
+     "why": "Thin player-only hitboxes for spacing (or swap in Combat Hitboxes for a targeted colour)."
+    },
+    {
+     "id": "hurt_camera",
+     "tier": "essential",
+     "why": "Hurt tilt at 0-25% keeps aim steady while you take combos."
+    },
+    {
+     "id": "camera",
+     "tier": "essential",
+     "why": "Set fov_changes to None so w-tap and sprint resets don't pulse the FOV and change how far the opponent looks."
+    },
+    {
+     "id": "item_view",
+     "tier": "recommended",
+     "why": "Smaller, lower held sword so it doesn't hide the opponent."
+    },
+    {
+     "id": "hit_color",
+     "tier": "recommended",
+     "why": "Lower-strength or custom hit tint keeps the opponent's skin and armour readable."
+    },
+    {
+     "id": "jump_reset",
+     "tier": "recommended",
+     "why": "Practises the core sword knockback-reduction skill, with a success rate."
+    },
+    {
+     "id": "combo",
+     "tier": "recommended",
+     "why": "Combo count is how sword players judge trades."
+    },
+    {
+     "id": "reach",
+     "tier": "recommended",
+     "why": "After-the-fact distance of your last hit, the allowed form of spacing feedback."
+    },
+    {
+     "id": "cps",
+     "tier": "recommended",
+     "why": "Shows click rhythm consistency, and tier-test viewers expect it."
+    },
+    {
+     "id": "keystrokes",
+     "tier": "recommended",
+     "why": "Lets you check w-tap and s-tap discipline, and is standard in sword videos."
+    },
+    {
+     "id": "armor_status",
+     "tier": "recommended",
+     "why": "Own armour durability over long sword duels, which tells you when to disengage."
+    },
+    {
+     "id": "pvp_optimizer",
+     "tier": "recommended",
+     "why": "Use fire_lower for Fire Aspect swords."
+    },
+    {
+     "id": "tier_tagger",
+     "tier": "recommended",
+     "why": "Shows the opponent's MCTiers Sword tier (set gamemode to Sword)."
+    },
+    {
+     "id": "practice",
+     "tier": "recommended",
+     "why": "Sword kit plus bot for warm-ups without a server."
+    },
+    {
+     "id": "insights",
+     "tier": "recommended",
+     "why": "Fight replays to review spacing, trades and w-tap timing."
+    },
+    {
+     "id": "performance_tweaks",
+     "tier": "recommended",
+     "why": "Adds to the Sodium, EntityCulling, ImmediatelyFast and FerriteCore base the launcher already installs."
+    },
+    {
+     "id": "ping",
+     "tier": "recommended",
+     "why": "Ping explains trade outcomes and tells you how much to lead hits."
+    }
+   ],
+   "tips": [
+    "Tier-test safety: Stellar's crosshair_indicators target_info ('Target health and distance') is ON by default and shows opponent health.",
+    "Keep pvp_engine crystal_optimizer OFF for sword.",
+    "Attack cooldown: a small bar or arc attached to the crosshair, treating about 90% as ready (the full damage, crit and sprint-knockback threshold).",
+    "Crosshair: charge ring on, hit markers on with gold for crits.",
+    "Hitboxes: players only (mobs, items and projectiles off), look_line off, self off, width about 1-1.5 and opacity about 60-80%.",
+    "Camera: fov_changes = None."
+   ],
+   "mods": [
+    {
+     "slug": "animations",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "1.7/1.8-style swing, held-item position, blockhit visuals, old damage tint and more, each one toggleable.",
+     "why": "Sword players coming from 1.8 want the old swing and item feel.",
+     "note": "",
+     "id": "4Hfmgaef",
+     "name": "OverflowAnimations (Old Animations)",
+     "type": "mod",
+     "downloads": 1953310,
+     "icon": "https://cdn.modrinth.com/data/4Hfmgaef/bc0c125f61b7ceb61d2c679f50fb5624edd383ef_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "auto-sprint-fix",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Restores MC-263293 so toggle sprint and toggle sneak are not reset on respawn.",
+     "why": "Sword players w-tap and s-tap from toggle sprint, and losing the toggle after every duel death or FFA respawn is a common annoyance.",
+     "note": "",
+     "id": "E9SxgOCE",
+     "name": "Auto Sprint Fix",
+     "type": "mod",
+     "downloads": 1205721,
+     "icon": "",
+     "bundled": false
+    },
+    {
+     "slug": "short-pvp-swords",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Resource pack with shorter, smaller sword textures.",
+     "why": "A held sword blocks the opponent in first person, and sword texture-pack roundups favour short swords.",
+     "note": "",
+     "id": "BpaObV8j",
+     "name": "PvP Swords",
+     "type": "resourcepack",
+     "downloads": 927957,
+     "icon": "https://cdn.modrinth.com/data/BpaObV8j/d9d9cbbc91ee857af2aad5b11803c9a94975160d.png",
+     "bundled": false
+    },
+    {
+     "slug": "cookeymod",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "'PvP-client' tweaks: tool blocking animation, swing kept while eating, damage tint on armour and trims (1.7-style), ignore effect FOV, camera transition speed, and more.",
+     "why": "Gives the Lunar-style 1.7/1.8 feel and armour hit tint that Stellar's hit_color (colour and strength only) lacks.",
+     "note": "Pick one: this and OverflowAnimations both change old-style animations.",
+     "id": "LF4WFeMi",
+     "name": "CookeyMod",
+     "type": "mod",
+     "downloads": 414330,
+     "icon": "https://cdn.modrinth.com/data/LF4WFeMi/5041e04727159447d3b3b22e5baefc3e8b0a0c9a.png",
+     "bundled": false
+    },
+    {
+     "slug": "accurate-attack-indicator",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Shows the attack cooldown when it is silently reset (MC-118740), for example by using an offhand item or placing a block.",
+     "why": "Prevents weak half-cooldown sword hits after using an offhand item or swapping slots.",
+     "note": "",
+     "id": "AoSJ2hG0",
+     "name": "Accurate Attack Indicator",
+     "type": "mod",
+     "downloads": 21142,
+     "icon": "https://cdn.modrinth.com/data/AoSJ2hG0/0cc6398e024223f2f114c6f1c2ce0db1ee666c35.png",
+     "bundled": false
+    }
+   ],
+   "builtin": [
+    {
+     "name": "Crosshair Indicator",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Tier Tagger",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "BetterHurtCam",
+     "modules": [
+      "hurt_camera"
+     ]
+    },
+    {
+     "name": "uku's Armor HUD",
+     "modules": [
+      "armor_status"
+     ]
+    },
+    {
+     "name": "Zoomify",
+     "modules": [
+      "zoom"
+     ]
+    },
+    {
+     "name": "HitColor",
+     "modules": [
+      "hit_color"
+     ]
+    },
+    {
+     "name": "DamageTint (HitColor) / HitColor X",
+     "modules": [
+      "hit_color"
+     ]
+    },
+    {
+     "name": "Custom FOV",
+     "modules": [
+      "camera"
+     ]
+    },
+    {
+     "name": "Low On Fire",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Small Held Items",
+     "modules": [
+      "item_view"
+     ]
+    },
+    {
+     "name": "Freelook",
+     "modules": [
+      "freelook"
+     ]
+    },
+    {
+     "name": "Jump Reset Indicator",
+     "modules": [
+      "jump_reset"
+     ]
+    },
+    {
+     "name": "JumpReset Timing",
+     "modules": [
+      "jump_reset"
+     ]
+    },
+    {
+     "name": "Sword Utils",
+     "modules": [
+      "attack_cooldown"
+     ]
+    },
+    {
+     "name": "PerfectReach",
+     "modules": [
+      "reach"
+     ]
+    },
+    {
+     "name": "PVP OPTIMIZER",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "AppleSkin",
+     "modules": [
+      "hunger_overlay"
+     ]
+    },
+    {
+     "name": "Combat Hitboxes",
+     "modules": [
+      "hitboxes"
+     ]
+    },
+    {
+     "name": "Crosshair Indicator ➕",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Better Hitreg",
+     "modules": [
+      "pvp_engine"
+     ]
+    },
+    {
+     "name": "Tiers",
+     "modules": [
+      "tier_tagger"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "axe",
+   "name": "Axe",
+   "icon": "axe",
+   "blurb": "Axe and shield: disable the shield, then punish.",
+   "aliases": [],
+   "stellar": [
+    {
+     "id": "item_view",
+     "tier": "essential",
+     "why": "Stellar's built-in low shield: lower and shrink the offhand shield so blocking doesn't cover the opponent."
+    },
+    {
+     "id": "attack_cooldown",
+     "tier": "essential",
+     "why": "A full axe charge takes about 1.0 s (about 0.625 s for a sword)."
+    },
+    {
+     "id": "cooldowns",
+     "tier": "essential",
+     "why": "Shows your own shield's 5 s (100-tick) disable timer as a number."
+    },
+    {
+     "id": "hit_effects",
+     "tier": "essential",
+     "why": "A distinct sound for a blocked hit and a shield disable, so you hear the disable without looking."
+    },
+    {
+     "id": "armor_status",
+     "tier": "essential",
+     "why": "Axes wear down armour quickly."
+    },
+    {
+     "id": "hunger_overlay",
+     "tier": "essential",
+     "why": "Axe kits regenerate through food and golden apples."
+    },
+    {
+     "id": "crosshair_indicators",
+     "tier": "recommended",
+     "why": "Use it for in-reach and attack-ready only, to find the distance an axe hit disables a shield from."
+    },
+    {
+     "id": "hitboxes",
+     "tier": "recommended",
+     "why": "Spacing for the disabling axe hit and the sword follow-up."
+    },
+    {
+     "id": "durability_warning",
+     "tier": "recommended",
+     "why": "Shields and axes break in long block-heavy fights."
+    },
+    {
+     "id": "potion_effects",
+     "tier": "recommended",
+     "why": "Tracks Strength, Speed and golden-apple Absorption and Regeneration."
+    },
+    {
+     "id": "hurt_camera",
+     "tier": "recommended",
+     "why": "Calms the heavy axe-hit tilt so you keep aim while you raise your shield again."
+    },
+    {
+     "id": "tier_tagger",
+     "tier": "recommended",
+     "why": "Shows opponents' MCTiers Axe rank."
+    },
+    {
+     "id": "practice",
+     "tier": "recommended",
+     "why": "An Axe kit (axe, sword, shield, food) and a bot that blocks, to drill the axe-swap, shield-disable and sword sequence."
+    },
+    {
+     "id": "reach",
+     "tier": "recommended",
+     "why": "Shows the safe distance for disabling a shield, because swinging from too close gets you hit first."
+    },
+    {
+     "id": "overlays",
+     "tier": "recommended",
+     "why": "Low fire and clear overlays, the standard visual setup alongside low shield."
+    },
+    {
+     "id": "insights",
+     "tier": "recommended",
+     "why": "Fight replays to review blocks that came too early or too late, and slow axe swaps."
+    },
+    {
+     "id": "combo",
+     "tier": "recommended",
+     "why": "Tracks the sword chain after the shield is disabled."
+    },
+    {
+     "id": "performance_tweaks",
+     "tier": "recommended",
+     "why": "Stable frames for the 0.25 s shield raise window."
+    }
+   ],
+   "tips": [
+    "Hotbar: sword in slot 1, axe in slot 2 next to it, shield always in the offhand.",
+    "item_view: lower the offhand shield by about 0.3-0.5 and scale it to about 0.8, so you still notice when you are blocking.",
+    "attack_cooldown: show it as a bar or number under the crosshair.",
+    "cooldowns: show your own shield's 5 s disable timer as a large centred number.",
+    "A vanilla shield only blocks after it has been raised for 5 ticks (0.25 s).",
+    "crosshair_indicators: reach and attack-ready only."
+   ],
+   "mods": [
+    {
+     "slug": "complete-shield-fixes",
+     "tier": "essential",
+     "legal": "allowed",
+     "what": "Fixes two vanilla shield bugs: MC-105068 (no sound when a shield is hit or disabled) and MC-238293 (a blocking player sometimes doesn't show the blocking pose).",
+     "why": "Axe PvP is decided by shield timing.",
+     "note": "",
+     "id": "HfLFMeJe",
+     "name": "Shield Fixes",
+     "type": "mod",
+     "downloads": 4487271,
+     "icon": "https://cdn.modrinth.com/data/HfLFMeJe/4cdbe16ddfccb93066d33680d6d5ba9a220b5767.png",
+     "bundled": false
+    },
+    {
+     "slug": "visible-shield-cooldown-rp",
+     "tier": "optional",
+     "legal": "grey",
+     "what": "A vanilla resource pack (not a mod) that turns your own shield red while it is disabled and fades it back.",
+     "why": "Shows your own 5-second shield stun on the shield itself, with no mod needed.",
+     "note": "The red stun colour only repeats your own cooldown, which the vanilla hotbar already shows.",
+     "id": "oRTeQDkt",
+     "name": "Visible Shield Cooldown",
+     "type": "resourcepack",
+     "downloads": 295218,
+     "icon": "https://cdn.modrinth.com/data/oRTeQDkt/81329181582010f2c31d200cab13e97b75e7d9e9_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "accurate-attack-indicator",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Shows the attack cooldown when the game silently resets it (MC-118740), for example after using an off-hand item.",
+     "why": "In axe PvP you keep raising and lowering the off-hand shield and swapping between axe and sword.",
+     "note": "",
+     "id": "AoSJ2hG0",
+     "name": "Accurate Attack Indicator",
+     "type": "mod",
+     "downloads": 21142,
+     "icon": "https://cdn.modrinth.com/data/AoSJ2hG0/0cc6398e024223f2f114c6f1c2ce0db1ee666c35.png",
+     "bundled": false
+    }
+   ],
+   "builtin": [
+    {
+     "name": "Low Shield",
+     "modules": [
+      "item_view"
+     ]
+    },
+    {
+     "name": "Lower Shield",
+     "modules": [
+      "item_view"
+     ]
+    },
+    {
+     "name": "BetterShields",
+     "modules": [
+      "hit_effects"
+     ]
+    },
+    {
+     "name": "Shield Crosshair Indicator",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Crosshair Indicator",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Combat Hitboxes",
+     "modules": [
+      "hitboxes"
+     ]
+    },
+    {
+     "name": "BetterHitreg",
+     "modules": [
+      "pvp_engine"
+     ]
+    },
+    {
+     "name": "Tiers / TierTagger",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "AppleSkin",
+     "modules": [
+      "hunger_overlay"
+     ]
+    },
+    {
+     "name": "uku's Armor HUD",
+     "modules": [
+      "armor_status"
+     ]
+    },
+    {
+     "name": "Status Effect Bars",
+     "modules": [
+      "potion_effects"
+     ]
+    },
+    {
+     "name": "Zoomify",
+     "modules": [
+      "zoom"
+     ]
+    },
+    {
+     "name": "Overlay Tweaks",
+     "modules": [
+      "overlays"
+     ]
+    },
+    {
+     "name": "BactroMod",
+     "modules": [
+      "item_view"
+     ]
+    },
+    {
+     "name": "CookeyMod",
+     "modules": [
+      "item_view"
+     ]
+    },
+    {
+     "name": "Better Hurtcam",
+     "modules": [
+      "hurt_camera"
+     ]
+    },
+    {
+     "name": "AxePvP Evolved",
+     "modules": [
+      "cooldowns"
+     ]
+    },
+    {
+     "name": "Shield Statuses",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Crosshair Addons Public",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mace",
+   "name": "Mace",
+   "icon": "hammer",
+   "blurb": "Mace and wind charges: smashes from the air.",
+   "aliases": [],
+   "stellar": [
+    {
+     "id": "nametag_pops",
+     "tier": "essential",
+     "why": "Totem attrition decides mace duels."
+    },
+    {
+     "id": "cooldowns",
+     "tier": "essential",
+     "why": "Wind charge and ender pearl cooldowns set the rhythm of mace movement, pearl catches and re-launches."
+    },
+    {
+     "id": "armor_status",
+     "tier": "essential",
+     "why": "Breach maces shred armor."
+    },
+    {
+     "id": "performance_tweaks",
+     "tier": "essential",
+     "why": "The equivalent of the Sodium, ImmediatelyFast and Entity Culling stack found in every mace pack."
+    },
+    {
+     "id": "attack_cooldown",
+     "tier": "essential",
+     "why": "Stun-slams and breach swaps need a fully charged axe or mace hit."
+    },
+    {
+     "id": "crosshair_indicators",
+     "tier": "recommended",
+     "why": "Replaces Crosshair Addons and Crosshair Indicator (attack charged, axe can disable shield)."
+    },
+    {
+     "id": "durability_warning",
+     "tier": "recommended",
+     "why": "Warns before armor breaks from repeated breach or density smashes."
+    },
+    {
+     "id": "hunger_overlay",
+     "tier": "recommended",
+     "why": "Replaces AppleSkin (10/10 packs) for gapple and saturation timing."
+    },
+    {
+     "id": "hurt_camera",
+     "tier": "recommended",
+     "why": "Replaces BetterHurtCam (7/10 packs)."
+    },
+    {
+     "id": "zoom",
+     "tier": "recommended",
+     "why": "Replaces Zoomify (9/10 packs) for spotting divers and launches far above or below."
+    },
+    {
+     "id": "hitboxes",
+     "tier": "recommended",
+     "why": "Replaces Combat Hitboxes and Mace Hitboxes."
+    },
+    {
+     "id": "overlays",
+     "tier": "recommended",
+     "why": "Low fire replaces the Low On Fire pack."
+    },
+    {
+     "id": "item_view",
+     "tier": "recommended",
+     "why": "Lower or shrink the shield and mace in first person (Low Shield pack equivalent) so the sky stays visible."
+    },
+    {
+     "id": "inventory_hud",
+     "tier": "recommended",
+     "why": "Replaces InventoryHUD+ for tracking wind charges, pearls, gapples and totems mid-air."
+    },
+    {
+     "id": "item_counter",
+     "tier": "recommended",
+     "why": "Pins counts for wind charges, pearls, totems and gapples, the resources that run out in mace fights."
+    },
+    {
+     "id": "potion_effects",
+     "tier": "recommended",
+     "why": "Effect timers (strength, resistance, slow falling); several mace packs carry status-effect timer mods."
+    },
+    {
+     "id": "tier_tagger",
+     "tier": "recommended",
+     "why": "Replaces Tier Tagger."
+    },
+    {
+     "id": "freelook",
+     "tier": "recommended",
+     "why": "Must be off in MCTiers mace tier tests (top of every disallowed list)."
+    },
+    {
+     "id": "practice",
+     "tier": "recommended",
+     "why": "Mace trainer mods (MaceBot and others) need a server side or have no 26.3 build."
+    },
+    {
+     "id": "hit_effects",
+     "tier": "recommended",
+     "why": "Covers the Mas Effects and Impact Frames niche (smash shockwave, hit feedback)."
+    },
+    {
+     "id": "speed",
+     "tier": "recommended",
+     "why": "A vertical speed or fall-distance readout is the core of How High Is It, MaceUtils and Frost's Mace Calculator."
+    },
+    {
+     "id": "pvp_optimizer",
+     "tier": "recommended",
+     "why": "The place for any mace, wind-charge or consumable prediction (Mace Optimizer and similar), as an opt-in labelled grey that honours server opt-outs."
+    }
+   ],
+   "tips": [
+    "Ship a 'Mace (tier-test safe)' preset that turns freelook off, keeps exact enemy HP out of damage_indicators, hides any enemy shield-state indicator and turns off pvp_optimizer predictions.",
+    "Keybinds: put wind charge and ender pearl on adjacent keys (one guide remaps hotbar slots to R/T/F/C; 'RT is perfect for Wind Charge + Ender Pearl').",
+    "Always keep a totem in the off-hand.",
+    "Show cooldowns as a compact bar under the crosshair (wind charge, ender pearl), with attack_cooldown plus crosshair_indicators for 'fully charged' and 'axe will disable shield'.",
+    "Show hitboxes only while holding a mace, or only on gliding players, as a thin high-contrast outline.",
+    "Turn on overlays low fire and item_view low shield."
+   ],
+   "mods": [
+    {
+     "slug": "not-enough-animations",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Shows first-person animations (eating, drinking, map holding and so on) on players in third person.",
+     "why": "You can see an opponent eating a gapple or using an item, which helps you time a dive before they finish healing.",
+     "note": "",
+     "id": "MPCX6s5C",
+     "name": "Not Enough Animations",
+     "type": "mod",
+     "downloads": 98283680,
+     "icon": "https://cdn.modrinth.com/data/MPCX6s5C/b97fd5f7a893165052408b747286d6eb38d57abb_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "complete-shield-fixes",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Fixes shield sound and the animation desync where a raised or lowered shield displays wrongly.",
+     "why": "Mace PvP revolves around axe shield-disables followed by a smash (stun-slam).",
+     "note": "",
+     "id": "HfLFMeJe",
+     "name": "Shield Fixes",
+     "type": "mod",
+     "downloads": 4487271,
+     "icon": "https://cdn.modrinth.com/data/HfLFMeJe/4cdbe16ddfccb93066d33680d6d5ba9a220b5767.png",
+     "bundled": false
+    },
+    {
+     "slug": "low-on-fire",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Resource pack that lowers the on-fire screen overlay.",
+     "why": "Fire Aspect and lava are common in mace kits, and the vanilla fire overlay hides an opponent diving from above.",
+     "note": "",
+     "id": "RRxvWKNC",
+     "name": "Low On Fire",
+     "type": "resourcepack",
+     "downloads": 18687044,
+     "icon": "https://cdn.modrinth.com/data/RRxvWKNC/06a7e7691a6da41798c255108a8563d7ffea171d.png",
+     "bundled": false
+    },
+    {
+     "slug": "low-shield-pack",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Resource pack that lowers the held shield in first person.",
+     "why": "Holding block against a smash is a core defense, and a lowered shield keeps the sky and the diver above you visible.",
+     "note": "",
+     "id": "CZrLuVQo",
+     "name": "Low Shield",
+     "type": "resourcepack",
+     "downloads": 6239541,
+     "icon": "https://cdn.modrinth.com/data/CZrLuVQo/4ae626dba10d5bcc73f9a7b0a50c22e572075b6b.png",
+     "bundled": false
+    },
+    {
+     "slug": "pearl_optimizer",
+     "tier": "optional",
+     "legal": "grey",
+     "what": "Throws pearls without waiting for the server.",
+     "why": "Pearls are part of the mace kit.",
+     "note": "Acts before the server confirms; check the server's rules.",
+     "id": "aSymSNSe",
+     "name": "Pearl Optimizer",
+     "type": "mod",
+     "downloads": 265436,
+     "icon": "https://cdn.modrinth.com/data/aSymSNSe/8ca3d2d99eb5e6fdf473b1c437eb6ecc7b38f3ec_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "impact-frames-pvp",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Flashing impact frames on mace or spear hits, shield breaks and kills, with an optional brief freeze and sound.",
+     "why": "Popular with mace content creators for punchy hit feedback.",
+     "note": "",
+     "id": "C9eoybL0",
+     "name": "Impact Frames",
+     "type": "mod",
+     "downloads": 183570,
+     "icon": "https://cdn.modrinth.com/data/C9eoybL0/fc0d426677ab0e14094d7283cbfcfefd042f89e6_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "maseffects-v2",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Maintained port of Mas Effects, a mace-focused visual overhaul: smash shockwave, wind-charge and totem particles, hit visuals.",
+     "why": "The original Mas Effects (606,249 downloads) is the most-downloaded mace-specific visual mod and is bundled in several mace packs.",
+     "note": "",
+     "id": "bppzc3HJ",
+     "name": "MasEffects v2",
+     "type": "mod",
+     "downloads": 108264,
+     "icon": "https://cdn.modrinth.com/data/bppzc3HJ/c4c45b1cd213ebbd51457324a064375a95c00920_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "ctn",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Confirms attribute swaps and cooldown tricks.",
+     "why": "Mace players rely on swap and cooldown tricks as much as spear players do.",
+     "note": "",
+     "id": "dk5BcQOG",
+     "name": "Cooldown Trick Notifier",
+     "type": "mod",
+     "downloads": 20813,
+     "icon": "https://cdn.modrinth.com/data/dk5BcQOG/5d510bab5ba34c9af045d64183eed6f12dc7c1ab_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "how-high-is-it",
+     "tier": "optional",
+     "legal": "grey",
+     "what": "HUD showing fall distance, distance to the block below, and the resulting fall and mace damage.",
+     "why": "Mace damage scales with fall height, so this shows whether a smash will be lethal or pop a totem.",
+     "note": "The inputs can be derived from vanilla, but a live mace-damage calculator is on no allow-list, and testers may treat it as an unfair helper.",
+     "id": "rd1DbjVl",
+     "name": "How high is it?",
+     "type": "mod",
+     "downloads": 17057,
+     "icon": "https://cdn.modrinth.com/data/rd1DbjVl/dac94bffb4a7cf935692c8a805206bfd6c88ad8c_96.webp",
+     "bundled": false
+    }
+   ],
+   "builtin": [
+    {
+     "name": "AppleSkin",
+     "modules": [
+      "hunger_overlay"
+     ]
+    },
+    {
+     "name": "Zoomify",
+     "modules": [
+      "zoom"
+     ]
+    },
+    {
+     "name": "TotemCounter",
+     "modules": [
+      "nametag_pops",
+      "totem_pops"
+     ]
+    },
+    {
+     "name": "uku's Armor HUD",
+     "modules": [
+      "armor_status",
+      "durability_warning"
+     ]
+    },
+    {
+     "name": "InventoryHUD+",
+     "modules": [
+      "inventory_hud",
+      "item_counter",
+      "potion_effects"
+     ]
+    },
+    {
+     "name": "Combat Hitboxes",
+     "modules": [
+      "hitboxes"
+     ]
+    },
+    {
+     "name": "Mace Hitboxes",
+     "modules": [
+      "hitboxes"
+     ]
+    },
+    {
+     "name": "Only Elytra Hitbox",
+     "modules": [
+      "hitboxes"
+     ]
+    },
+    {
+     "name": "BetterHurtCam",
+     "modules": [
+      "hurt_camera"
+     ]
+    },
+    {
+     "name": "Crosshair Addons",
+     "modules": [
+      "crosshair_indicators",
+      "attack_cooldown"
+     ]
+    },
+    {
+     "name": "Crosshair Indicator",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Tier Tagger",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "Mas Effects",
+     "modules": [
+      "hit_effects"
+     ]
+    },
+    {
+     "name": "Mace Optimizer",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Wind Charge Optimizer",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "MaceBot",
+     "modules": [
+      "practice"
+     ]
+    },
+    {
+     "name": "Shield Statuses",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Crosshair Addons Public",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spear",
+   "name": "Spear",
+   "icon": "spear",
+   "blurb": "The spear: lunges, reach and timing.",
+   "aliases": [],
+   "stellar": [
+    {
+     "id": "hunger_overlay",
+     "tier": "essential",
+     "why": "Every lunge burns hunger and lunges stop at low food, so saturation needs to stay visible."
+    },
+    {
+     "id": "attack_cooldown",
+     "tier": "essential",
+     "why": "Jab and charge strength and lunge readiness depend on attack charge, and swaps between spear, mace and axe reset it."
+    },
+    {
+     "id": "speed",
+     "tier": "essential",
+     "why": "Charge damage scales with velocity, so live speed is the core spear stat."
+    },
+    {
+     "id": "cooldowns",
+     "tier": "essential",
+     "why": "Wind charge, ender pearl and shield-disabled cooldowns gate every engage in spear-mace."
+    },
+    {
+     "id": "hitboxes",
+     "tier": "recommended",
+     "why": "Spear reach differs from sword reach."
+    },
+    {
+     "id": "durability_warning",
+     "tier": "recommended",
+     "why": "Lunges wear the spear down, and mace hits shred armour."
+    },
+    {
+     "id": "armor_status",
+     "tier": "recommended",
+     "why": "Burst damage from mace and spear strips armour quickly."
+    },
+    {
+     "id": "nametag_pops",
+     "tier": "recommended",
+     "why": "Spear-mace is a totem kit, so opponent pops decide when to dive with the mace."
+    },
+    {
+     "id": "totem_pops",
+     "tier": "recommended",
+     "why": "Shows your own pops and remaining totems during the fight."
+    },
+    {
+     "id": "item_counter",
+     "tier": "recommended",
+     "why": "Tracks totems, gapples, wind charges, pearls and food."
+    },
+    {
+     "id": "hurt_camera",
+     "tier": "recommended",
+     "why": "Big lunge and mace bursts tilt the screen and ruin the follow-up aim."
+    },
+    {
+     "id": "item_view",
+     "tier": "recommended",
+     "why": "The long first-person spear model blocks the view, so shrink and lower it as the 'small spear' resource packs do."
+    },
+    {
+     "id": "tier_tagger",
+     "tier": "recommended",
+     "why": "It already has a Spear column, so you see an opponent's spear tier before engaging."
+    },
+    {
+     "id": "reach",
+     "tier": "recommended",
+     "why": "After a fight, review your jab and charge spacing at spear reach."
+    },
+    {
+     "id": "practice",
+     "tier": "recommended",
+     "why": "The practice dojo already has a 'Spear Mace' kit, and no client spear bot exists on 26.3."
+    },
+    {
+     "id": "overlays",
+     "tier": "recommended",
+     "why": "Low fire, a smaller totem pop and a lowered shield keep sightlines clear during charge chains."
+    },
+    {
+     "id": "zoom",
+     "tier": "recommended",
+     "why": "Read lunge, elytra and wind-charge approaches at range."
+    },
+    {
+     "id": "damage_indicators",
+     "tier": "recommended",
+     "why": "Compare the charge damage you actually dealt with what you expected."
+    }
+   ],
+   "tips": [
+    "Add hunger_overlay, speed and cooldowns to Stellar's 'Spear PvP' HUD preset (config/Presets.java).",
+    "Keep saturation visible on the hunger bar.",
+    "Show speed, or a charge-damage estimate, only while a spear is held.",
+    "Hitboxes: an 'only while holding a spear' toggle keeps other fights clean.",
+    "Cooldowns HUD: wind charge, pearl, shield-disabled and an optional post-charge spear timer of about 890 ms (the DSCH default), so you don't waste a charge the server will ignore.",
+    "Hurt camera at 0% (or vanilla Accessibility > Damage Tilt 0), and FOV Effects at 0% so lunges and speed changes don't zoom the screen."
+   ],
+   "mods": [
+    {
+     "slug": "accurate-attack-indicator",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Fixes the attack-cooldown indicator when the server silently resets the cooldown (MC-118740).",
+     "why": "Spear jabs and swaps between spear, mace and axe reset the cooldown.",
+     "note": "",
+     "id": "AoSJ2hG0",
+     "name": "Accurate Attack Indicator",
+     "type": "mod",
+     "downloads": 21142,
+     "icon": "https://cdn.modrinth.com/data/AoSJ2hG0/0cc6398e024223f2f114c6f1c2ce0db1ee666c35.png",
+     "bundled": false
+    },
+    {
+     "slug": "spear-damage-indicator",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Shows the damage your spear charge attack would deal, live under the crosshair while you charge.",
+     "why": "Spear charge damage scales with velocity, so knowing when a charge is worth committing is the core spear decision.",
+     "note": "",
+     "id": "U7C3HgZC",
+     "name": "Spear Damage Indicator",
+     "type": "mod",
+     "downloads": 7583,
+     "icon": "https://cdn.modrinth.com/data/U7C3HgZC/805e996c6b6f83ab3b72719c5afc7404e849efbd_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "complete-shield-fixes",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Fixes shield sounds and the animation desync where a shield looks raised or lowered at the wrong time.",
+     "why": "Accurate shield feedback matters when you time a shield break before a charge or mace hit.",
+     "note": "",
+     "id": "HfLFMeJe",
+     "name": "Shield Fixes",
+     "type": "mod",
+     "downloads": 4487271,
+     "icon": "https://cdn.modrinth.com/data/HfLFMeJe/4cdbe16ddfccb93066d33680d6d5ba9a220b5767.png",
+     "bundled": false
+    },
+    {
+     "slug": "maseffects-v2",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "PvP visual overhaul: mace shockwaves, custom totem particles and other hit visuals.",
+     "why": "Spear is mostly played as spear-mace on the same servers, and Spear Effects names it as its inspiration.",
+     "note": "",
+     "id": "bppzc3HJ",
+     "name": "MasEffects v2",
+     "type": "mod",
+     "downloads": 108264,
+     "icon": "https://cdn.modrinth.com/data/bppzc3HJ/c4c45b1cd213ebbd51457324a064375a95c00920_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "spear-effects",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Adds visual effects to spear lunges and to moving fast while charging (wind, droplets, hearts, lightning, ghosts).",
+     "why": "It is the most-downloaded non-macro spear client mod, and it shows clearly when a lunge fired and when charge speed is high.",
+     "note": "",
+     "id": "EGAnNC6p",
+     "name": "Spear Effects",
+     "type": "mod",
+     "downloads": 55569,
+     "icon": "https://cdn.modrinth.com/data/EGAnNC6p/d0f3ffd42a285427996d2f09f34e46c92f3d9869_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "ctn",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Plays a sound when you successfully pull off a cooldown trick or attribute swap.",
+     "why": "Spear-mace play uses manual attribute swaps.",
+     "note": "",
+     "id": "dk5BcQOG",
+     "name": "Cooldown Trick Notifier",
+     "type": "mod",
+     "downloads": 20813,
+     "icon": "https://cdn.modrinth.com/data/dk5BcQOG/5d510bab5ba34c9af045d64183eed6f12dc7c1ab_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "spear-hitboxes",
+     "tier": "optional",
+     "legal": "grey",
+     "what": "Shows other players' hitboxes automatically while you hold a spear, and turns them red when the target is in hit range.",
+     "why": "Spear jab and charge reach differ from sword reach.",
+     "note": "Hitboxes themselves are vanilla F3+B, which Hypixel allows.",
+     "id": "o63ek6or",
+     "name": "Spear Hitboxes",
+     "type": "mod",
+     "downloads": 19258,
+     "icon": "https://cdn.modrinth.com/data/o63ek6or/fdfb205379851a8e4eaf303651e729078a0af587.png",
+     "bundled": false
+    }
+   ],
+   "builtin": [
+    {
+     "name": "Zoomify",
+     "modules": [
+      "zoom"
+     ]
+    },
+    {
+     "name": "Freelook",
+     "modules": [
+      "freelook"
+     ]
+    },
+    {
+     "name": "BetterHurtCam",
+     "modules": [
+      "hurt_camera"
+     ]
+    },
+    {
+     "name": "Gamma Utils",
+     "modules": [
+      "fullbright"
+     ]
+    },
+    {
+     "name": "Armor Hud",
+     "modules": [
+      "armor_status"
+     ]
+    },
+    {
+     "name": "TotemCounter",
+     "modules": [
+      "nametag_pops"
+     ]
+    },
+    {
+     "name": "Tier Tagger",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "Combat Hitboxes",
+     "modules": [
+      "hitboxes"
+     ]
+    },
+    {
+     "name": "Crosshair Indicator",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Marlow's Crystal Optimizer",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "BetterHitreg",
+     "modules": [
+      "pvp_engine"
+     ]
+    },
+    {
+     "name": "MaceUtils",
+     "modules": [
+      "speed"
+     ]
+    },
+    {
+     "name": "DSCH - Dash Spear Cooldown Helper",
+     "modules": [
+      "cooldowns"
+     ]
+    },
+    {
+     "name": "Attribute PVP Helper",
+     "modules": [
+      "damage_indicators"
+     ]
+    },
+    {
+     "name": "Hold F5",
+     "modules": [
+      "freelook"
+     ]
+    },
+    {
+     "name": "Totem Tweaks",
+     "modules": [
+      "overlays"
+     ]
+    },
+    {
+     "name": "Shield Statuses",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "AppleSkin",
+     "modules": [
+      "hunger_overlay"
+     ]
+    },
+    {
+     "name": "AppleSkin Lunge Fix",
+     "modules": [
+      "hunger_overlay"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pot",
+   "name": "Pot",
+   "icon": "flask",
+   "blurb": "Splash healing: re-pot timing and resource fights.",
+   "aliases": [
+    "diamond pot",
+    "dpot"
+   ],
+   "stellar": [
+    {
+     "id": "potion_effects",
+     "tier": "essential",
+     "why": "The main pot readout: Speed, Strength and Fire Res with level and time left."
+    },
+    {
+     "id": "potion_alerts",
+     "tier": "essential",
+     "why": "Warns before Speed, Strength or Fire Res runs out, so you re-pot before you lose a trade."
+    },
+    {
+     "id": "item_counter",
+     "tier": "essential",
+     "why": "Total heal pots carried while you hold one."
+    },
+    {
+     "id": "armor_status",
+     "tier": "essential",
+     "why": "Diamond armor durability next to the hotbar for long pot fights."
+    },
+    {
+     "id": "hunger_overlay",
+     "tier": "essential",
+     "why": "Saturation on the hunger bar (AppleSkin equivalent)."
+    },
+    {
+     "id": "pvp_engine",
+     "tier": "recommended",
+     "why": "Its potion_particles slider thins potion swirls and splashes for FPS and visibility."
+    },
+    {
+     "id": "camera",
+     "tier": "recommended",
+     "why": "Turn off 'FOV changes' so Speed II re-pots and sprinting don't pulse your FOV."
+    },
+    {
+     "id": "hurt_camera",
+     "tier": "recommended",
+     "why": "Lower the damage tilt so look-down splashes right after a hit stay on target."
+    },
+    {
+     "id": "durability_warning",
+     "tier": "recommended",
+     "why": "Alert before an armor piece breaks mid-fight."
+    },
+    {
+     "id": "low_health",
+     "tier": "recommended",
+     "why": "Visual or audio 'splash now' cue at a health threshold."
+    },
+    {
+     "id": "pvp_optimizer",
+     "tier": "recommended",
+     "why": "Holds the low-fire offset ('overlays' only hides the pumpkin), useful for nethpot and fire-aspect hits."
+    },
+    {
+     "id": "inventory_hud",
+     "tier": "recommended",
+     "why": "See remaining heal pots and refill stacks without opening the inventory."
+    },
+    {
+     "id": "attack_cooldown",
+     "tier": "recommended",
+     "why": "Sword timing between pot throws."
+    },
+    {
+     "id": "tier_tagger",
+     "tier": "recommended",
+     "why": "Shows opponents' MCTiers Pot and NethOP tier on nametags."
+    },
+    {
+     "id": "practice",
+     "tier": "recommended",
+     "why": "Pot kit plus bot for drilling refill and heal timing offline."
+    },
+    {
+     "id": "jump_reset",
+     "tier": "recommended",
+     "why": "Jump resetting is a core knockback skill in sword-and-pot trades."
+    },
+    {
+     "id": "performance_tweaks",
+     "tier": "recommended",
+     "why": "Steady FPS during pot spam, alongside Sodium, ImmediatelyFast and Entity Culling."
+    }
+   ],
+   "tips": [
+    "Set camera 'FOV changes' off (or vanilla Accessibility > FOV Effects to 0%).",
+    "Set vanilla Particles to Decreased, not Minimal.",
+    "Potion Alerts: warn about 10 s before Speed or Strength ends and about 15 s before Fire Res ends.",
+    "Hurt Camera: 0-30% tilt.",
+    "Armor Status beside the hotbar with durability shown.",
+    "Keep Hunger Overlay's saturation display on."
+   ],
+   "mods": [
+    {
+     "slug": "potioncounter",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "HUD count of each potion type left in your own inventory, with upgraded potions shown separately.",
+     "why": "Your count of Splash Healing II pots is your real health pool, and it decides whether you keep trading or reset.",
+     "note": "",
+     "id": "JzdjByS4",
+     "name": "PotionCounter",
+     "type": "mod",
+     "downloads": 1676661,
+     "icon": "https://cdn.modrinth.com/data/JzdjByS4/c657de6fe6a5437ff88a27ff690c1a1b3c1fe856_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "distinct-potions",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Gives potions clearer names, bottle shapes and colors so the types are easy to tell apart.",
+     "why": "Lets you tell Healing from Strength, Speed and Fire Res splashes at a glance in the hotbar and while refilling.",
+     "note": "",
+     "id": "lX1xTFBZ",
+     "name": "Distinct Potions",
+     "type": "mod",
+     "downloads": 1158763,
+     "icon": "https://cdn.modrinth.com/data/lX1xTFBZ/72ba4221ea9616703a6a6a04da5a8a0cd8752c7b_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "cleanview-2.0",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Removes your own potion swirl particles from first-person view and shrinks eating crumbs.",
+     "why": "With Strength or Speed active all fight, permanent swirls sit in front of your camera.",
+     "note": "",
+     "id": "HeQ9uevZ",
+     "name": "Clean View",
+     "type": "mod",
+     "downloads": 106419,
+     "icon": "https://cdn.modrinth.com/data/HeQ9uevZ/4ec439583762293bb14d6f0f51feb1a2b4412a1a_96.webp",
+     "bundled": false
+    }
+   ],
+   "builtin": [
+    {
+     "name": "AppleSkin",
+     "modules": [
+      "hunger_overlay"
+     ]
+    },
+    {
+     "name": "uku's Armor HUD",
+     "modules": [
+      "armor_status"
+     ]
+    },
+    {
+     "name": "Armor HUD Numbers",
+     "modules": [
+      "armor_status"
+     ]
+    },
+    {
+     "name": "Status Effect Timer",
+     "modules": [
+      "potion_effects"
+     ]
+    },
+    {
+     "name": "Effect Timer Plus",
+     "modules": [
+      "potion_effects"
+     ]
+    },
+    {
+     "name": "Status Effect Bars",
+     "modules": [
+      "potion_effects"
+     ]
+    },
+    {
+     "name": "InventoryHUD+",
+     "modules": [
+      "inventory_hud"
+     ]
+    },
+    {
+     "name": "BetterHurtCam",
+     "modules": [
+      "hurt_camera"
+     ]
+    },
+    {
+     "name": "Custom FOV",
+     "modules": [
+      "camera"
+     ]
+    },
+    {
+     "name": "Zoomify",
+     "modules": [
+      "zoom"
+     ]
+    },
+    {
+     "name": "TierTagger",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "Crosshair Indicator",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Health Indicators",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Potion Optimizer",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Consumable Optimizer",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "PVP OPTIMIZER",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Pearl Optimizer",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Pot Counter",
+     "modules": [
+      "nametag_pops"
+     ]
+    },
+    {
+     "name": "Combat Hitboxes",
+     "modules": [
+      "hitboxes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nethpot",
+   "name": "NethPot",
+   "icon": "flask",
+   "blurb": "Netherite armour with potions and totems.",
+   "aliases": [
+    "nethop",
+    "neth"
+   ],
+   "stellar": [
+    {
+     "id": "potion_effects",
+     "tier": "essential",
+     "why": "Strength II, Speed II and Fire Resistance timers drive re-pot timing."
+    },
+    {
+     "id": "potion_alerts",
+     "tier": "essential",
+     "why": "Warns a few seconds before Strength, Speed or Fire Resistance expires, so you never trade while un-buffed."
+    },
+    {
+     "id": "item_counter",
+     "tier": "essential",
+     "why": "Hold a splash Instant Health II to see that exact type's count (it matches components)."
+    },
+    {
+     "id": "nametag_pops",
+     "tier": "essential",
+     "why": "Enemy totem pops on the nametag."
+    },
+    {
+     "id": "totem_pops",
+     "tier": "essential",
+     "why": "Your own and your target's pop count in one readout."
+    },
+    {
+     "id": "armor_status",
+     "tier": "essential",
+     "why": "Durability of Mending netherite, to time XP-bottle repairs between stages."
+    },
+    {
+     "id": "durability_warning",
+     "tier": "essential",
+     "why": "Your cue to throw XP before a piece breaks."
+    },
+    {
+     "id": "overlays",
+     "tier": "essential",
+     "why": "Low fire."
+    },
+    {
+     "id": "low_health",
+     "tier": "essential",
+     "why": "A threshold cue to splash Instant Health II (it heals 8 HP), and to double-pot when very low."
+    },
+    {
+     "id": "hunger_overlay",
+     "tier": "recommended",
+     "why": "Saturation readout for timing gapples between stages."
+    },
+    {
+     "id": "attack_cooldown",
+     "tier": "recommended",
+     "why": "Full-charge sword timing between pot throws."
+    },
+    {
+     "id": "crosshair_indicators",
+     "tier": "recommended",
+     "why": "Shows hit readiness at the crosshair."
+    },
+    {
+     "id": "hurt_camera",
+     "tier": "recommended",
+     "why": "Lower damage tilt keeps aim steady while trading and potting."
+    },
+    {
+     "id": "hit_color",
+     "tier": "recommended",
+     "why": "A brighter hurt tint reads better on dark netherite armour."
+    },
+    {
+     "id": "performance_tweaks",
+     "tier": "recommended",
+     "why": "Particle cap for splash and fire particle bursts."
+    },
+    {
+     "id": "pvp_engine",
+     "tier": "recommended",
+     "why": "Fewer potion, hit and totem particles, so the screen stays clear without hiding everything."
+    },
+    {
+     "id": "tier_tagger",
+     "tier": "recommended",
+     "why": "MCTiers NethOP tiers on nametags."
+    },
+    {
+     "id": "inventory_hud",
+     "tier": "recommended",
+     "why": "See pot stock and hotbar refill sources without opening the inventory."
+    },
+    {
+     "id": "hitboxes",
+     "tier": "recommended",
+     "why": "Spacing reads."
+    },
+    {
+     "id": "item_view",
+     "tier": "recommended",
+     "why": "Smaller or lower held items free up the screen while potting, the 'small items' look from NethOP resource packs."
+    },
+    {
+     "id": "practice",
+     "tier": "recommended",
+     "why": "Drill a NethPot kit: Prot IV Mending netherite, Sharpness V + Fire Aspect II sword, 3 totems, XP bottles, gapples and splash pots."
+    },
+    {
+     "id": "insights",
+     "tier": "recommended",
+     "why": "Fight replays to review your potting rhythm and repair timing per stage."
+    }
+   ],
+   "tips": [
+    "Use the same hotbar every fight: sword in 1, Instant Health II in several fixed slots, Strength/Speed/Fire Resistance fixed, then gapples and XP bottles.",
+    "Bind swap-offhand (F) to a side mouse button for fast manual re-totems after a pop.",
+    "Splash Instant Health II at your feet or straight down while backing off.",
+    "low_health at about 12 HP (6 hearts) as the 'pot now' cue.",
+    "potion_alerts about 5 s before Strength II, Speed II and Fire Resistance end.",
+    "Hold a splash Instant Health II to read its exact count in item_counter, and keep the potion_counter, gapple_counter and totem_counter readouts just above the hotbar."
+   ],
+   "mods": [
+    {
+     "slug": "potioncounter",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "A HUD list of how many of each potion type and level you have left, for example Instant Health II splash vs Strength II.",
+     "why": "NethPot is won on pot economy: about 15 Instant Health II, 6 Strength II, 6 Speed II and 3 Fire Resistance per kit.",
+     "note": "",
+     "id": "JzdjByS4",
+     "name": "PotionCounter",
+     "type": "mod",
+     "downloads": 1676661,
+     "icon": "https://cdn.modrinth.com/data/JzdjByS4/c657de6fe6a5437ff88a27ff690c1a1b3c1fe856_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "distinct-potions",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Gives each potion type its own item texture, so types are easy to tell apart at a glance.",
+     "why": "Lets you tell Instant Health II apart from Strength, Speed and Fire Resistance splashes in the hotbar faster while refilling by hand.",
+     "note": "",
+     "id": "lX1xTFBZ",
+     "name": "Distinct Potions",
+     "type": "mod",
+     "downloads": 1158763,
+     "icon": "https://cdn.modrinth.com/data/lX1xTFBZ/72ba4221ea9616703a6a6a04da5a8a0cd8752c7b_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "nowheel",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Disables scrolling the hotbar with the mouse wheel.",
+     "why": "Stops an accidental scroll from leaving a pot or sword slot mid-combo.",
+     "note": "",
+     "id": "GNhuDBbS",
+     "name": "NoWheel",
+     "type": "mod",
+     "downloads": 665472,
+     "icon": "https://cdn.modrinth.com/data/GNhuDBbS/f7307dc71c4d16853b6039aba25ea84fc4d36a74_96.webp",
+     "bundled": false
+    }
+   ],
+   "builtin": [
+    {
+     "name": "TotemCounter",
+     "modules": [
+      "nametag_pops",
+      "totem_pops"
+     ]
+    },
+    {
+     "name": "uku's Armor HUD",
+     "modules": [
+      "armor_status",
+      "durability_warning"
+     ]
+    },
+    {
+     "name": "Status Effect Timer / Effect Timer Plus",
+     "modules": [
+      "potion_effects",
+      "potion_alerts"
+     ]
+    },
+    {
+     "name": "AppleSkin",
+     "modules": [
+      "hunger_overlay"
+     ]
+    },
+    {
+     "name": "Tier Tagger",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "Low On Fire",
+     "modules": [
+      "overlays"
+     ]
+    },
+    {
+     "name": "BactroMod",
+     "modules": [
+      "overlays",
+      "fullbright",
+      "no_fog"
+     ]
+    },
+    {
+     "name": "BetterHurtCam",
+     "modules": [
+      "hurt_camera"
+     ]
+    },
+    {
+     "name": "DamageTint",
+     "modules": [
+      "hit_color"
+     ]
+    },
+    {
+     "name": "Combat Hitboxes",
+     "modules": [
+      "hitboxes"
+     ]
+    },
+    {
+     "name": "Crosshair Indicator",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "InventoryHUD+",
+     "modules": [
+      "inventory_hud"
+     ]
+    },
+    {
+     "name": "Shield Statuses / BetterShields",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "BetterHitreg",
+     "modules": [
+      "pvp_engine",
+      "hit_effects"
+     ]
+    },
+    {
+     "name": "Player Health Indicators",
+     "modules": [
+      "damage_indicators"
+     ]
+    },
+    {
+     "name": "Tiers",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "Status Effect Bars",
+     "modules": [
+      "potion_effects"
+     ]
+    },
+    {
+     "name": "Totem Counter",
+     "modules": [
+      "totem_pops"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uhc",
+   "name": "UHC",
+   "icon": "heart",
+   "blurb": "Golden apples and heads, rods, bows, lava and water.",
+   "aliases": [
+    "bow",
+    "buhc"
+   ],
+   "stellar": [
+    {
+     "id": "hunger_overlay",
+     "tier": "essential",
+     "why": "Saturation and held-food preview decide when a gapple or golden head is worth eating, since UHC has no natural regen."
+    },
+    {
+     "id": "potion_effects",
+     "tier": "essential",
+     "why": "Regeneration and Absorption timers from gaps and heads tell you when to eat the next one."
+    },
+    {
+     "id": "item_counter",
+     "tier": "essential",
+     "why": "Count of gapples, golden heads, arrows, cobwebs and water/lava buckets."
+    },
+    {
+     "id": "armor_status",
+     "tier": "essential",
+     "why": "Your own armor durability beside the hotbar."
+    },
+    {
+     "id": "cooldowns",
+     "tier": "essential",
+     "why": "Shows the shield cooldown after an axe disable (the module watches the shield and ender pearl), the key timing read in UHC shield fights."
+    },
+    {
+     "id": "pvp_optimizer",
+     "tier": "essential",
+     "why": "Holds fire_lower (lava and Flame keep you burning) and shield_lower."
+    },
+    {
+     "id": "bow_charge",
+     "tier": "recommended",
+     "why": "Full-draw cue for bow pressure and rod-to-bow combos."
+    },
+    {
+     "id": "durability_warning",
+     "tier": "recommended",
+     "why": "Alert before a helmet, chestplate, sword or shield breaks mid-fight."
+    },
+    {
+     "id": "attack_cooldown",
+     "tier": "recommended",
+     "why": "Sword and axe swing timing in 1.9+ UHC combat."
+    },
+    {
+     "id": "low_health",
+     "tier": "recommended",
+     "why": "Clear cue to eat a gap or head, or bucket out, before it is too late."
+    },
+    {
+     "id": "hurt_camera",
+     "tier": "recommended",
+     "why": "Less tilt from constant rod and arrow hits keeps bow and bucket aim steady."
+    },
+    {
+     "id": "item_view",
+     "tier": "recommended",
+     "why": "Smaller held shield and item position, so the always-raised offhand shield blocks less of the view."
+    },
+    {
+     "id": "clear_water",
+     "tier": "recommended",
+     "why": "Clear view in your own water while clutching or draining."
+    },
+    {
+     "id": "zoom",
+     "tier": "recommended",
+     "why": "Long-range bow duels and scouting in real UHC."
+    },
+    {
+     "id": "tier_tagger",
+     "tier": "recommended",
+     "why": "Shows the opponent's MCTiers UHC tier."
+    },
+    {
+     "id": "inventory_hud",
+     "tier": "recommended",
+     "why": "See buckets, blocks and heals left without opening the inventory mid-fight."
+    },
+    {
+     "id": "practice",
+     "tier": "recommended",
+     "why": "Drill with a UHC kit (sword, axe, shield, bow, rod, gaps, heads, water and lava buckets, cobwebs)."
+    },
+    {
+     "id": "no_fog",
+     "tier": "recommended",
+     "why": "Its lava-fog toggle helps after you are lava'd, but treat lava clearing as grey for tier tests."
+    },
+    {
+     "id": "fullbright",
+     "tier": "recommended",
+     "why": "Caves and night fights in survival UHC."
+    }
+   ],
+   "tips": [
+    "Tier-test-safe UHC profile: turn off pvp_optimizer 'Colour other players' shields too' (others_shields, on by default), freelook, and any other-player HP in damage_indicators.",
+    "Fire: pvp_optimizer fire_lower around 30-50%.",
+    "Shield: pvp_optimizer shield_lower around 0.15-0.25, or a smaller shield in item_view, so the offhand shield stops covering the lower-left of the screen.",
+    "Damage tilt: hurt_camera (or vanilla Damage Tilt) at about 20-35%, so rod and arrow hits stay readable without wrecking bow or bucket aim.",
+    "Lava: leave no_fog's lava toggle off for tier tests, since clear lava vision is grey.",
+    "HUD by the hotbar: armor_status, durability_warning, item_counter (Golden Apple, Golden Head, Arrow, Water Bucket, Lava Bucket, Cobweb), potion_effects (Regen and Absorption timers) and cooldowns (shield)."
+   ],
+   "mods": [
+    {
+     "slug": "complete-shield-fixes",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Fixes two Mojang bugs.",
+     "why": "UHC is shield-and-axe combat.",
+     "note": "",
+     "id": "HfLFMeJe",
+     "name": "Shield Fixes",
+     "type": "mod",
+     "downloads": 4487271,
+     "icon": "https://cdn.modrinth.com/data/HfLFMeJe/4cdbe16ddfccb93066d33680d6d5ba9a220b5767.png",
+     "bundled": false
+    },
+    {
+     "slug": "real-arrow-tip",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "A drawn bow or crossbow shows the arrow it will actually fire (tipped colour, spectral, multishot), and tipped arrows in flight show their colour.",
+     "why": "UHC loot and kits can mix plain, spectral and tipped arrows.",
+     "note": "",
+     "id": "vgVfk0m2",
+     "name": "Real Arrow Tip",
+     "type": "mod",
+     "downloads": 825563,
+     "icon": "https://cdn.modrinth.com/data/vgVfk0m2/229b86aa99be7ca47987c72d87338808171d1563.png",
+     "bundled": false
+    },
+    {
+     "slug": "droppeditemtweaks",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Changes how dropped items render, with per-item scale and static items.",
+     "why": "After a kill in real UHC you want to spot the dropped golden heads, gapples and gold right away.",
+     "note": "",
+     "id": "8sg2XRWF",
+     "name": "Dropped Item Tweaks",
+     "type": "mod",
+     "downloads": 598362,
+     "icon": "https://cdn.modrinth.com/data/8sg2XRWF/d10f121360c2c77387b8a1f1f50db86d23ddeba6_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "fishing-rod-fix",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Fixes fishing-line rendering bugs: the line ignores FOV (MC-6579), sits offset on non-16:9 screens (MC-253540) and ignores sneaking (MC-148088).",
+     "why": "The rod is a core UHC tool for combos and knockback.",
+     "note": "",
+     "id": "x9ISUf1U",
+     "name": "Fishing Rod Fix",
+     "type": "mod",
+     "downloads": 83459,
+     "icon": "https://cdn.modrinth.com/data/x9ISUf1U/dc1e728075b834fe82d635a430e501e2bb527d53_96.webp",
+     "bundled": false
+    }
+   ],
+   "builtin": [
+    {
+     "name": "Shield Statuses",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "BactroMod",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Overlay Tweaks",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Low On Fire",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Clear Water/Lava/PowderSnow",
+     "modules": [
+      "clear_water"
+     ]
+    },
+    {
+     "name": "Effect Timer Plus",
+     "modules": [
+      "potion_effects"
+     ]
+    },
+    {
+     "name": "Status Effect Bars / Status Effect Timer",
+     "modules": [
+      "potion_effects"
+     ]
+    },
+    {
+     "name": "uku's Armor HUD",
+     "modules": [
+      "armor_status"
+     ]
+    },
+    {
+     "name": "Zoomify",
+     "modules": [
+      "zoom"
+     ]
+    },
+    {
+     "name": "Tier Tagger",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "BetterHurtCam",
+     "modules": [
+      "hurt_camera"
+     ]
+    },
+    {
+     "name": "Combat Hitboxes",
+     "modules": [
+      "hitboxes"
+     ]
+    },
+    {
+     "name": "Crosshair Indicator",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Better Hitreg",
+     "modules": [
+      "hit_effects"
+     ]
+    },
+    {
+     "name": "F4-",
+     "modules": [
+      "freelook"
+     ]
+    },
+    {
+     "name": "Bow Charger",
+     "modules": [
+      "bow_charge"
+     ]
+    },
+    {
+     "name": "Xaero's Minimap",
+     "modules": [
+      "minimap"
+     ]
+    },
+    {
+     "name": "AppleSkin",
+     "modules": [
+      "hunger_overlay"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smp",
+   "name": "SMP",
+   "icon": "globe",
+   "blurb": "Survival-server kits: elytra, mace, shulkers.",
+   "aliases": [
+    "diamond smp",
+    "elytra"
+   ],
+   "stellar": [
+    {
+     "id": "nametag_pops",
+     "tier": "essential",
+     "why": "Enemy totem pops on nametags, the main stat in an SMP totem war."
+    },
+    {
+     "id": "totem_pops",
+     "tier": "essential",
+     "why": "Pops for you and your current target, which tells you when to pearl out or commit."
+    },
+    {
+     "id": "item_counter",
+     "tier": "essential",
+     "why": "Counts totems, gapples and pearls, the SMP kit consumables."
+    },
+    {
+     "id": "armor_status",
+     "tier": "essential",
+     "why": "Netherite durability across long fights, as a HUD widget."
+    },
+    {
+     "id": "durability_warning",
+     "tier": "essential",
+     "why": "Warns before a piece breaks so you back off and mend with XP bottles."
+    },
+    {
+     "id": "hunger_overlay",
+     "tier": "essential",
+     "why": "Saturation and held-food preview for gapple and regen timing."
+    },
+    {
+     "id": "potion_effects",
+     "tier": "essential",
+     "why": "Level and time left on Strength, Speed and Fire Resistance."
+    },
+    {
+     "id": "cooldowns",
+     "tier": "essential",
+     "why": "Pearl, wind charge and your own shield-disable cooldowns: the core SMP timing loop."
+    },
+    {
+     "id": "pvp_optimizer",
+     "tier": "essential",
+     "why": "Small totem pop and held totem (replaces Totem Tweaks), plus lowered shield and lowered fire."
+    },
+    {
+     "id": "potion_alerts",
+     "tier": "recommended",
+     "why": "A warning before Strength or Speed run out, so you re-buff before the trade turns."
+    },
+    {
+     "id": "attack_cooldown",
+     "tier": "recommended",
+     "why": "Full-charge sword and axe timing and axe-disable timing."
+    },
+    {
+     "id": "low_health",
+     "tier": "recommended",
+     "why": "A visual cue to pearl out or get ready for a pop."
+    },
+    {
+     "id": "overlays",
+     "tier": "recommended",
+     "why": "Clear fire and other overlays."
+    },
+    {
+     "id": "tier_tagger",
+     "tier": "recommended",
+     "why": "MCTiers SMP ranks on nametags."
+    },
+    {
+     "id": "crosshair_indicators",
+     "tier": "recommended",
+     "why": "Hit and kill markers, charge ring and damage direction."
+    },
+    {
+     "id": "inventory_tools",
+     "tier": "recommended",
+     "why": "Shulker previews for restocking between fights."
+    },
+    {
+     "id": "hurt_camera",
+     "tier": "recommended",
+     "why": "Less hurt shake in long multi-hit trades."
+    },
+    {
+     "id": "fight_timer",
+     "tier": "recommended",
+     "why": "SMP fights are long and servers combat-tag, so a visible timer prevents accidental combat logs."
+    },
+    {
+     "id": "zoom",
+     "tier": "recommended",
+     "why": "Scouting players and incoming elytra on open maps."
+    },
+    {
+     "id": "hitboxes",
+     "tier": "recommended",
+     "why": "Helps read gliding players."
+    },
+    {
+     "id": "pvp_engine",
+     "tier": "recommended",
+     "why": "Lower totem and potion particle percentages keep the view clear."
+    },
+    {
+     "id": "performance_tweaks",
+     "tier": "recommended",
+     "why": "Survival worlds have far more chunks and entities than duel arenas."
+    },
+    {
+     "id": "practice",
+     "tier": "recommended",
+     "why": "An SMP kit preset (netherite, sword, axe, shield, totems, gapples, pearls, pots, XP bottles) in the practice hub and bot."
+    }
+   ],
+   "tips": [
+    "Tier-test safety: in the SMP preset, set pvp_optimizer others_shields OFF (it is the Shield Status feature that PvP Max lists as disallowed on most tier-test servers), crosshair_indicators target_info OFF (enemy health…",
+    "pvp_optimizer: totem_pop around 30-45% (0 hides it) and held_totem around 0.5-0.65x, so pops don't cover the enemy at the moment you need to see them.",
+    "pvp_optimizer: shield_lower around 0.15-0.25 and fire_lower around 30-50%.",
+    "Armor: armor_status as a HUD widget with percentages, and durability_warning at about 15-20%.",
+    "Put the totem, gapple and pearl counters beside the hotbar, and add PotionCounter for drinkable Strength II, Speed II and Fire Resistance, which Stellar's splash/lingering-only potion counter misses.",
+    "potion_alerts: warn about 5-10s before Strength or Speed run out."
+   ],
+   "mods": [
+    {
+     "slug": "complete-shield-fixes",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Fixes MC-105068 (missing shield-hit and shield-disable sounds) and MC-238293 (a player who is blocking but doesn't look like it), and respects the 5-tick raise delay.",
+     "why": "SMP kit is sword plus axe against shields.",
+     "note": "",
+     "id": "HfLFMeJe",
+     "name": "Shield Fixes",
+     "type": "mod",
+     "downloads": 4487271,
+     "icon": "https://cdn.modrinth.com/data/HfLFMeJe/4cdbe16ddfccb93066d33680d6d5ba9a220b5767.png",
+     "bundled": false
+    },
+    {
+     "slug": "potioncounter",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "HUD count of the potions left in your inventory, by type, including upgraded ones.",
+     "why": "SMP kit re-buffs with Strength II, Speed II and Fire Resistance.",
+     "note": "",
+     "id": "JzdjByS4",
+     "name": "PotionCounter",
+     "type": "mod",
+     "downloads": 1676661,
+     "icon": "https://cdn.modrinth.com/data/JzdjByS4/c657de6fe6a5437ff88a27ff690c1a1b3c1fe856_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "shulkerboxtooltip",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Shows shulker box contents in the tooltip.",
+     "why": "SMP fights are fought out of shulkers and ender chests.",
+     "note": "",
+     "id": "2M01OLQq",
+     "name": "Shulker Box Tooltip",
+     "type": "mod",
+     "downloads": 43403033,
+     "icon": "https://cdn.modrinth.com/data/2M01OLQq/bb490716cf2590cf84100a495931c3d4743bce43_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "elytrapitch",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Elytra flight HUD: your pitch against the best glide angle, flight stats and elytra durability.",
+     "why": "Survival-server SMP fights include elytra chases, rocket escapes and mace dives.",
+     "note": "",
+     "id": "NSHJxibg",
+     "name": "Elytra Pitch",
+     "type": "mod",
+     "downloads": 387351,
+     "icon": "https://cdn.modrinth.com/data/NSHJxibg/3c979f5b222c633f7eae89b819dbedaa0bcb0d83.png",
+     "bundled": false
+    },
+    {
+     "slug": "pearl_optimizer",
+     "tier": "optional",
+     "legal": "grey",
+     "what": "Shows a client-side ender pearl the moment you throw.",
+     "why": "Pearling in and out is the main SMP engage and escape tool, and throws look late on ping.",
+     "note": "Visual only by its own description, and servers can opt out of it.",
+     "id": "aSymSNSe",
+     "name": "Pearl Optimizer",
+     "type": "mod",
+     "downloads": 265436,
+     "icon": "https://cdn.modrinth.com/data/aSymSNSe/8ca3d2d99eb5e6fdf473b1c437eb6ecc7b38f3ec_96.webp",
+     "bundled": false
+    }
+   ],
+   "builtin": [
+    {
+     "name": "TotemCounter",
+     "modules": [
+      "nametag_pops"
+     ]
+    },
+    {
+     "name": "AppleSkin",
+     "modules": [
+      "hunger_overlay"
+     ]
+    },
+    {
+     "name": "uku's Armor HUD",
+     "modules": [
+      "armor_status"
+     ]
+    },
+    {
+     "name": "Tier Tagger",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "Shield Statuses",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "BetterShields",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Zoomify",
+     "modules": [
+      "zoom"
+     ]
+    },
+    {
+     "name": "InventoryHUD+",
+     "modules": [
+      "inventory_hud"
+     ]
+    },
+    {
+     "name": "Status Effect Bars / Status Effect Timer",
+     "modules": [
+      "potion_effects"
+     ]
+    },
+    {
+     "name": "Totem Tweaks",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "Marlow's Crystal Optimizer",
+     "modules": [
+      "pvp_optimizer"
+     ]
+    },
+    {
+     "name": "BetterHurtCam",
+     "modules": [
+      "hurt_camera"
+     ]
+    },
+    {
+     "name": "Combat Hitboxes",
+     "modules": [
+      "hitboxes"
+     ]
+    },
+    {
+     "name": "Health Indicators",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Crosshair Indicator",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Only Elytra Hitbox",
+     "modules": [
+      "hitboxes"
+     ]
+    },
+    {
+     "name": "SMP Utils",
+     "modules": [
+      "item_counter"
+     ]
+    },
+    {
+     "name": "Crosshair Addons Public",
+     "modules": [
+      "crosshair_indicators"
+     ]
+    },
+    {
+     "name": "Tiers",
+     "modules": [
+      "tier_tagger"
+     ]
+    },
+    {
+     "name": "Totem Counter",
+     "modules": [
+      "totem_pops"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cart",
+   "name": "Cart",
+   "icon": "train",
+   "blurb": "TNT minecart PvP: rails, carts and flame bows.",
+   "aliases": [
+    "minecart",
+    "tnt"
+   ],
+   "stellar": [
+    {
+     "id": "tnt_timer",
+     "tier": "essential",
+     "why": "Fuse countdown above lit TNT and TNT minecarts, so you know when a cart will go off."
+    },
+    {
+     "id": "bow_charge",
+     "tier": "essential",
+     "why": "Shows how charged your bow is, for igniting carts with flame arrows."
+    },
+    {
+     "id": "pvp_engine",
+     "tier": "recommended",
+     "why": "Its Crystal Optimizer keeps crystal follow-ups fast between carts."
+    },
+    {
+     "id": "totem_pops",
+     "tier": "recommended",
+     "why": "Counts the totems your opponent has popped."
+    }
+   ],
+   "tips": [
+    "Bind the rail, cart and flint-and-steel or bow to neighbouring hotbar slots so the chain is one smooth roll of keys.",
+    "Turn TNT Timer on: it shows the fuse above primed carts as well as TNT blocks."
+   ],
+   "mods": [
+    {
+     "slug": "anchoroptimizer",
+     "tier": "recommended",
+     "legal": "grey",
+     "what": "Makes a respawn anchor look exploded the moment you blow it up.",
+     "why": "Cart fights mix in anchors.",
+     "note": "Allowed on VTL and mcpvp.club according to its author; check other servers.",
+     "id": "Lpf6Rujk",
+     "name": "Anchor Optimizer",
+     "type": "mod",
+     "downloads": 1784193,
+     "icon": "https://cdn.modrinth.com/data/Lpf6Rujk/8cc587d785e63f8dfcb56864dac8dabe4b68e2fb_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "tnt-minecart-optimizer",
+     "tier": "recommended",
+     "legal": "grey",
+     "what": "Shows a TNT minecart exploding right away instead of waiting for the server.",
+     "why": "Cart PvP is built on TNT minecart chains.",
+     "note": "Predicts on your side; some servers don't allow it.",
+     "id": "5VpIvMBN",
+     "name": "Tnt Minecart Optimizer",
+     "type": "mod",
+     "downloads": 36872,
+     "icon": "https://cdn.modrinth.com/data/5VpIvMBN/2015db60e82523655883ba12d12794000f492ec9_96.webp",
+     "bundled": false
+    }
+   ],
+   "builtin": [
+    {
+     "name": "TNT Timer",
+     "modules": [
+      "tnt_timer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hypixel",
+   "name": "Hypixel & Duels",
+   "icon": "swords",
+   "blurb": "Bedwars, Skywars and 1.8 duels.",
+   "aliases": [
+    "bedwars",
+    "skywars",
+    "duels",
+    "1.8"
+   ],
+   "stellar": [
+    {
+     "id": "cps",
+     "tier": "essential",
+     "why": "Clicks per second: 1.8 combat is click-based."
+    },
+    {
+     "id": "keystrokes",
+     "tier": "recommended",
+     "why": "Shows your keys and clicks, popular for 1.8 duels and recordings."
+    },
+    {
+     "id": "combo",
+     "tier": "essential",
+     "why": "Counts your combo, the core of 1.8 duels."
+    },
+    {
+     "id": "reach",
+     "tier": "recommended",
+     "why": "Shows the distance of your last hit."
+    },
+    {
+     "id": "auto_gg",
+     "tier": "recommended",
+     "why": "Sends gg once when a game ends."
+    },
+    {
+     "id": "tab_list",
+     "tier": "optional",
+     "why": "Ping in milliseconds in the Tab list."
+    }
+   ],
+   "tips": [
+    "Freelook is banned on Hypixel; Stellar already turns it off there.",
+    "Use Auto Text to bind /rq (requeue) to a key: one press sends it once."
+   ],
+   "mods": [
+    {
+     "slug": "viafabricplus",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Lets the 26.3 client join older servers with their own combat and movement.",
+     "why": "Hypixel Duels, Bedwars and Skywars run 1.8 combat, and this makes the client behave like 1.8 there.",
+     "note": "",
+     "id": "rIC2XJV4",
+     "name": "ViaFabricPlus",
+     "type": "mod",
+     "downloads": 8699472,
+     "icon": "https://cdn.modrinth.com/data/rIC2XJV4/34c6c433ac1cbfc1401dbe749214641fce8f1ebf_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "animations",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Old 1.7/1.8 swing and blocking animations.",
+     "why": "Matches the 1.8 feel of Hypixel-style duels.",
+     "note": "",
+     "id": "4Hfmgaef",
+     "name": "OverflowAnimations (Old Animations)",
+     "type": "mod",
+     "downloads": 1953310,
+     "icon": "https://cdn.modrinth.com/data/4Hfmgaef/bc0c125f61b7ceb61d2c679f50fb5624edd383ef_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "hyinfo",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Shows Bedwars and Skywars stars and levels above players.",
+     "why": "See who is a sweat before the fight starts.",
+     "note": "",
+     "id": "4dNGXeZO",
+     "name": "HyInfo",
+     "type": "mod",
+     "downloads": 212962,
+     "icon": "https://cdn.modrinth.com/data/4dNGXeZO/92cdc1f803b729b648ed541003fb6c95d960da4b_96.webp",
+     "bundled": false
+    }
+   ],
+   "builtin": []
+  },
+  {
+   "id": "general",
+   "name": "All PvP",
+   "icon": "lightning",
+   "blurb": "Performance and quality-of-life mods for every mode.",
+   "aliases": [
+    "performance",
+    "fps"
+   ],
+   "stellar": [
+    {
+     "id": "performance_tweaks",
+     "tier": "essential",
+     "why": "Base FPS layer for every mode: distance entity hiding, particle cap, adaptive render distance and stutter watch."
+    },
+    {
+     "id": "pvp_engine",
+     "tier": "essential",
+     "why": "Combat presets that set hit, potion and totem particle limits, dropped-item culling and the opt-in Crystal Optimizer."
+    },
+    {
+     "id": "background_fps",
+     "tier": "essential",
+     "why": "Same job as Dynamic FPS, which most PvP packs ship."
+    },
+    {
+     "id": "fps",
+     "tier": "essential",
+     "why": "Every PvP HUD shows FPS, and it is how players check their performance setup works."
+    },
+    {
+     "id": "ping",
+     "tier": "essential",
+     "why": "The first thing players check in any mode."
+    },
+    {
+     "id": "armor_status",
+     "tier": "essential",
+     "why": "Replaces uku's Armor HUD."
+    },
+    {
+     "id": "potion_effects",
+     "tier": "essential",
+     "why": "Replaces Status Effect Timer and PotionCounter."
+    },
+    {
+     "id": "hunger_overlay",
+     "tier": "essential",
+     "why": "Replaces AppleSkin."
+    },
+    {
+     "id": "overlays",
+     "tier": "essential",
+     "why": "Low fire and clear overlays, which nearly every PvP pack adds through resource packs."
+    },
+    {
+     "id": "frame_time",
+     "tier": "recommended",
+     "why": "Shows GC, lighting and mouse-polling stutters that the FPS average hides."
+    },
+    {
+     "id": "tps",
+     "tier": "recommended",
+     "why": "Separates server lag from client lag when hits feel off."
+    },
+    {
+     "id": "cps",
+     "tier": "recommended",
+     "why": "A universal PvP HUD element."
+    },
+    {
+     "id": "keystrokes",
+     "tier": "recommended",
+     "why": "A universal PvP HUD element, and expected in tier-test recordings."
+    },
+    {
+     "id": "nametag_pops",
+     "tier": "recommended",
+     "why": "Replaces TotemCounter's nametag pops for any mode that uses totems."
+    },
+    {
+     "id": "totem_pops",
+     "tier": "recommended",
+     "why": "Pop readout for totem modes (crystal, mace, SMP, nethpot)."
+    },
+    {
+     "id": "durability_warning",
+     "tier": "recommended",
+     "why": "Alerts on armor breaking in long fights in any mode."
+    },
+    {
+     "id": "inventory_tools",
+     "tier": "recommended",
+     "why": "Shulker previews, durability percentages and container search."
+    },
+    {
+     "id": "no_fog",
+     "tier": "recommended",
+     "why": "Replaces the disable-fog and Sodium Extra fog toggles for clearer sightlines."
+    },
+    {
+     "id": "fullbright",
+     "tier": "recommended",
+     "why": "Replaces Gamma Utils and Full Brightness Toggle."
+    },
+    {
+     "id": "hurt_camera",
+     "tier": "recommended",
+     "why": "Replaces BetterHurtCam."
+    },
+    {
+     "id": "crosshair",
+     "tier": "recommended",
+     "why": "Custom crosshairs appear in most sword and crystal packs."
+    },
+    {
+     "id": "zoom",
+     "tier": "recommended",
+     "why": "Replaces Zoomify."
+    },
+    {
+     "id": "tier_tagger",
+     "tier": "recommended",
+     "why": "Replaces Tier Tagger and Tiers."
+    },
+    {
+     "id": "smart_disconnect",
+     "tier": "recommended",
+     "why": "QoL when leaving and requeueing between duels."
+    },
+    {
+     "id": "auto_reconnect",
+     "tier": "recommended",
+     "why": "QoL when a server restarts or kicks you during a queue."
+    }
+   ],
+   "tips": [
+    "The Stellar launcher already installs Sodium, Lithium, FerriteCore, Entity Culling and ImmediatelyFast in the Stellar Client profile.",
+    "Base video settings for any mode: render distance 6-8, simulation distance 5-6, clouds off, entity shadows off, VSync off, max FPS unlimited (or about 2x refresh rate), view bobbing off.",
+    "Set FOV Effects to 0-10% so sprint and speed FOV changes don't move your aim.",
+    "Turn vanilla Raw Input on.",
+    "Sodium Extra: turn off clouds, sky, sun/moon, stars and weather, and set animated textures off for extra FPS.",
+    "Set particle limits in one place."
+   ],
+   "mods": [
+    {
+     "slug": "modmenu",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "An in-game mod list and the usual way into other mods' config screens.",
+     "why": "Needed to configure Sodium Extra, Particle Core, Ixeris and the rest in-game.",
+     "note": "",
+     "id": "mOgUt4GM",
+     "name": "Mod Menu",
+     "type": "mod",
+     "downloads": 169629128,
+     "icon": "https://cdn.modrinth.com/data/mOgUt4GM/5a20ed1450a0e1e79a1fe04e61bb4e5878bf1d20.png",
+     "bundled": false
+    },
+    {
+     "slug": "sodium-extra",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Adds toggles Sodium leaves out: particles by type, animations, sky, sun/moon, stars, weather, fog, an FPS overlay and instant sneak.",
+     "why": "PvP players use it to turn off clouds, weather, sky and animated textures, and to trim block-break particles.",
+     "note": "",
+     "id": "PtjYWJkn",
+     "name": "Sodium Extra",
+     "type": "mod",
+     "downloads": 112738917,
+     "icon": "https://cdn.modrinth.com/data/PtjYWJkn/0df4fb22a11e1dcb5e83cb0aadd275b571aca7a9_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "moreculling",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Extra culling for leaves, signs, item frames, beacons and other blocks.",
+     "why": "More FPS on cluttered SMP-style maps and leafy arenas.",
+     "note": "",
+     "id": "51shyZVL",
+     "name": "More Culling",
+     "type": "mod",
+     "downloads": 79619294,
+     "icon": "https://cdn.modrinth.com/data/51shyZVL/c51b07193b56e952269ef50101d12aecba2b4747_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "particle-core",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Particle frustum culling, faster particle rendering, and per-type spawn reduction or disabling (including potion particles).",
+     "why": "Crystal and anchor explosions, crits, sweeps and pot swirls tank FPS mid-fight.",
+     "note": "",
+     "id": "RSeLon5O",
+     "name": "Particle Core",
+     "type": "mod",
+     "downloads": 20282191,
+     "icon": "https://cdn.modrinth.com/data/RSeLon5O/147110a6a4457b2f287f68fc626771f0f8ef2cde_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "ixeris",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Moves GLFW event polling to its own thread and adds buffered raw input on Windows.",
+     "why": "The input-lag fix in current PvP packs.",
+     "note": "",
+     "id": "p8RJPJIC",
+     "name": "Ixeris",
+     "type": "mod",
+     "downloads": 19431288,
+     "icon": "https://cdn.modrinth.com/data/p8RJPJIC/4ca312df105cb246a91f5b782bfd863930d8888f_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "complete-shield-fixes",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "By Walksy.",
+     "why": "In sword, axe, SMP and mace fights you must read the opponent's shield correctly to time axe disables.",
+     "note": "",
+     "id": "HfLFMeJe",
+     "name": "Shield Fixes",
+     "type": "mod",
+     "downloads": 4487271,
+     "icon": "https://cdn.modrinth.com/data/HfLFMeJe/4cdbe16ddfccb93066d33680d6d5ba9a220b5767.png",
+     "bundled": false
+    },
+    {
+     "slug": "reeses-sodium-options",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "A cleaner, tabbed and searchable video-settings screen for Sodium and Sodium Extra.",
+     "why": "Makes tuning the many Sodium Extra toggles quicker.",
+     "note": "",
+     "id": "Bh37bMuy",
+     "name": "Reese's Sodium Options",
+     "type": "mod",
+     "downloads": 92568586,
+     "icon": "https://cdn.modrinth.com/data/Bh37bMuy/icon.png",
+     "bundled": false
+    },
+    {
+     "slug": "dynamic-fps",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Lowers FPS when the game is in the background to save power and heat.",
+     "why": "A common performance pick in PvP modpacks.",
+     "note": "",
+     "id": "LQ3K71Q1",
+     "name": "Dynamic FPS",
+     "type": "mod",
+     "downloads": 75644142,
+     "icon": "https://cdn.modrinth.com/data/LQ3K71Q1/5056368d0d87c1a9f3efead0cb48ab39a4ea87bf_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "no-chat-reports",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Strips chat signing so messages cannot be reported to Mojang, and removes the secure-chat popups.",
+     "why": "Commonly run by PvP players because trash-talk can get an account chat-banned.",
+     "note": "",
+     "id": "qQyHxfxd",
+     "name": "No Chat Reports",
+     "type": "mod",
+     "downloads": 64278075,
+     "icon": "https://cdn.modrinth.com/data/qQyHxfxd/0a88ddeb37b96a2a9e514db545253012368fe924.png",
+     "bundled": false
+    },
+    {
+     "slug": "badoptimizations",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Micro-optimisations such as lightmap caching and skipping unneeded sky and colour work.",
+     "why": "A cheap few percent more FPS.",
+     "note": "",
+     "id": "g96Z4WVZ",
+     "name": "BadOptimizations",
+     "type": "mod",
+     "downloads": 51030018,
+     "icon": "",
+     "bundled": false
+    },
+    {
+     "slug": "krypton",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Optimises Minecraft's networking.",
+     "why": "A common performance pick in PvP modpacks.",
+     "note": "",
+     "id": "fQEb0iXm",
+     "name": "Krypton",
+     "type": "mod",
+     "downloads": 47293568,
+     "icon": "https://cdn.modrinth.com/data/fQEb0iXm/3ea60899d060a9286e03b87bfa9e71d0cbe2dde7_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "cubes-without-borders",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Adds a borderless-windowed fullscreen mode.",
+     "why": "Instant alt-tab to Discord or a tier-test ticket without the exclusive-fullscreen mode switch.",
+     "note": "",
+     "id": "ETlrkaYF",
+     "name": "Cubes Without Borders",
+     "type": "mod",
+     "downloads": 31515636,
+     "icon": "https://cdn.modrinth.com/data/ETlrkaYF/6c1711b4b788b5f25cc1e99ed8805aea94d9e167_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "fast-ip-ping",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Makes the server list ping servers much faster by skipping slow reverse-DNS lookups.",
+     "why": "Quicker server-list refresh when hopping between practice servers.",
+     "note": "",
+     "id": "9mtu0sUO",
+     "name": "Fast IP Ping",
+     "type": "mod",
+     "downloads": 27410759,
+     "icon": "https://cdn.modrinth.com/data/9mtu0sUO/dca186a8a57d45ad06e88de6cfc45d4cc4c6a0ba.png",
+     "bundled": false
+    },
+    {
+     "slug": "scalablelux",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "A faster, multithreaded lighting engine (successor to Starlight).",
+     "why": "Removes light-update hitches when crystals, anchors and TNT blow up terrain.",
+     "note": "",
+     "id": "Ps1zyz6x",
+     "name": "ScalableLux",
+     "type": "mod",
+     "downloads": 17840444,
+     "icon": "https://cdn.modrinth.com/data/Ps1zyz6x/27133942a1a58af1bb11b087957ea4cc14414dd3_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "modernfix-mvus",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Faster launch, lower memory, and many small bug and performance fixes.",
+     "why": "Faster launches and world joins for players who requeue and relaunch all day.",
+     "note": "",
+     "id": "TjSm1wrD",
+     "name": "ModernFix-mVUS",
+     "type": "mod",
+     "downloads": 14160957,
+     "icon": "https://cdn.modrinth.com/data/TjSm1wrD/e1d2433476995be1b1a94ff1afaf6167752274ae_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "punchy-fpa",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "Smoother first-person attack and swing animations.",
+     "why": "Purely cosmetic: many players like how hits feel with it.",
+     "note": "",
+     "id": "8aoMKplv",
+     "name": "Punchy!",
+     "type": "mod",
+     "downloads": 8029506,
+     "icon": "https://cdn.modrinth.com/data/8aoMKplv/a9171ec026d659ccad5c3dff6fdfc80259d63e09.gif",
+     "bundled": false
+    },
+    {
+     "slug": "raw-input-buffer",
+     "tier": "optional",
+     "legal": "allowed",
+     "what": "By Walksy.",
+     "why": "An alternative to Ixeris for 4k/8k mice.",
+     "note": "",
+     "id": "jtbWrw3s",
+     "name": "Raw Input Buffer",
+     "type": "mod",
+     "downloads": 87887,
+     "icon": "https://cdn.modrinth.com/data/jtbWrw3s/1a850d67fab5849b38bdb4153d592eac06eb87c2_96.webp",
+     "bundled": false
+    },
+    {
+     "slug": "sodium",
+     "tier": "essential",
+     "legal": "allowed",
+     "what": "Rewrites the rendering engine.",
+     "why": "Higher, steadier FPS and lower frame time when fights are full of particles (crystals, totem pops, mace hits, pot splashes).",
+     "note": "",
+     "id": "AANobbMI",
+     "name": "Sodium",
+     "type": "mod",
+     "downloads": 265647923,
+     "icon": "https://cdn.modrinth.com/data/AANobbMI/295862f4724dc3f78df3447ad6072b2dcd3ef0c9_96.webp",
+     "bundled": true
+    },
+    {
+     "slug": "entityculling",
+     "tier": "essential",
+     "legal": "allowed",
+     "what": "Skips rendering entities and block entities hidden behind walls, using async ray-tracing.",
+     "why": "Big FPS gain in crowded FFA arenas, lobbies and practice hubs full of players, chests and armor stands.",
+     "note": "",
+     "id": "NNAgCjsB",
+     "name": "Entity Culling",
+     "type": "mod",
+     "downloads": 200210267,
+     "icon": "https://cdn.modrinth.com/data/NNAgCjsB/7873452d6cede4daed12da3d7d8c193ab88b4fd6_96.webp",
+     "bundled": true
+    },
+    {
+     "slug": "ferrite-core",
+     "tier": "essential",
+     "legal": "allowed",
+     "what": "Cuts memory use by deduplicating block states and models.",
+     "why": "Less RAM means fewer garbage-collection stutters mid-combo.",
+     "note": "",
+     "id": "uXXizFIs",
+     "name": "FerriteCore",
+     "type": "mod",
+     "downloads": 175711571,
+     "icon": "https://cdn.modrinth.com/data/uXXizFIs/222a126f26f8f9ae1eb339f3b767677f18bff31f_96.webp",
+     "bundled": true
+    },
+    {
+     "slug": "immediatelyfast",
+     "tier": "essential",
+     "legal": "allowed",
+     "what": "Speeds up immediate-mode rendering: HUD, text, item and entity batching, maps and signs.",
+     "why": "PvP screens carry heavy HUDs (armor, potions, CPS, keystrokes, totem counts) and many nametags.",
+     "note": "",
+     "id": "5ZwdcRci",
+     "name": "ImmediatelyFast",
+     "type": "mod",
+     "downloads": 145205321,
+     "icon": "https://cdn.modrinth.com/data/5ZwdcRci/e57b6b451425692ac17ad322d5e14bea686a383a_96.webp",
+     "bundled": true
+    },
+    {
+     "slug": "lithium",
+     "tier": "recommended",
+     "legal": "allowed",
+     "what": "Optimises game logic (physics, ticking, collisions) with vanilla behaviour unchanged.",
+     "why": "Mainly helps the integrated server: singleplayer kit practice, bot duels and Stellar's practice hub.",
+     "note": "",
+     "id": "gvQqBUqZ",
+     "name": "Lithium",
+     "type": "mod",
+     "downloads": 152185769,
+     "icon": "https://cdn.modrinth.com/data/gvQqBUqZ/bcc8686c13af0143adf4285d741256af824f70b7_96.webp",
+     "bundled": true
+    }
+   ],
+   "builtin": [
+    {
+     "name": "Marlow's Crystal Optimizer",
+     "modules": [
+      "pvp_engine"
+     ]
+    },
+    {
+     "name": "AppleSkin",
+     "modules": [
+      "hunger_overlay"
+     ]
+    },
+    {
+     "name": "Shulker Box Tooltip",
+     "modules": [
+      "inventory_tools"
+     ]
+    },
+    {
+     "name": "TotemCounter",
+     "modules": [
+      "nametag_pops"
+     ]
+    },
+    {
+     "name": "uku's Armor HUD",
+     "modules": [
+      "armor_status"
+     ]
+    },
+    {
+     "name": "Zoomify",
+     "modules": [
+      "zoom"
+     ]
+    },
+    {
+     "name": "Xaero's Minimap",
+     "modules": [
+      "minimap"
+     ]
+    },
+    {
+     "name": "Better Hitreg",
+     "modules": [
+      "pvp_engine"
+     ]
+    },
+    {
+     "name": "Zoomify (Zoom)",
+     "modules": [
+      "zoom"
+     ]
+    }
+   ]
+  }
+ ]
+}

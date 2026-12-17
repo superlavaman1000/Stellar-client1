@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('stellar', {
     instance: () => ipcRenderer.invoke('stellar:instance'),
     links: () => ipcRenderer.invoke('links:get'),
     news: () => ipcRenderer.invoke('news:get'),
+    pvpStyles: () => ipcRenderer.invoke('pvp:styles'),
   },
   updater: {
     status: () => ipcRenderer.invoke('updater:status'),
