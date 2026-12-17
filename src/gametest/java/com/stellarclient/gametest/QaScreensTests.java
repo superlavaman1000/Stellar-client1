@@ -76,10 +76,12 @@ final class QaScreensTests {
 			ctx.runOnClient(mc -> Modules.all().forEach(Module::resetToDefaults));
 			ctx.waitTicks(40);
 			longNames(ctx, true);
+			profileReplace(ctx);
 			List<Case> cases = filter(worldCases(), only);
 			for (int[] c : configs) {
 				window(ctx, c, resize);
 				for (Case k : cases) audit(ctx, k, cfg(c), true);
+				report(ctx); // so far, in case the run stops early
 			}
 			// Every module's settings page at the tightest sizes.
 			if (only == null || only.isBlank() || only.contains("modules")) {
@@ -91,7 +93,9 @@ final class QaScreensTests {
 				}
 			}
 			window(ctx, new int[] {854, 480, 0}, resize);
+			report(ctx);
 			for (Case k : cases) keyboard(ctx, k);
+			report(ctx);
 			longNames(ctx, false);
 		}
 		ctx.waitTicks(10);
@@ -110,6 +114,27 @@ final class QaScreensTests {
 			System.clearProperty("stellar.social.url");
 		});
 		report(ctx);
+	}
+
+	/** Typing a profile name that's taken and pressing Enter asks first; Esc keeps the old profile. */
+	private static void profileReplace(ClientGameTestContext ctx) {
+		try {
+			ctx.setScreen(() -> new ProfilesScreen(null));
+			animate(ctx, 400);
+			long before = ctx.computeOnClient(mc -> Profiles.list().size());
+			ctx.getInput().typeChars("Bedwars");
+			ctx.getInput().pressKey(InputConstants.KEY_RETURN);
+			animate(ctx, 300);
+			if (!ctx.computeOnClient(mc -> root(mc).hasModal())) issue("profiles: saving over 'Bedwars' didn't ask first", "functional");
+			ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			animate(ctx, 300);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof ProfilesScreen && Profiles.list().size() == before)) {
+				issue("profiles: Esc on the replace dialog should keep the screen and the profiles", "functional");
+			}
+		} catch (Throwable t) {
+			issue("profiles replace: CRASH " + t, "functional");
+		}
+		closeAll(ctx);
 	}
 
 	private static List<Case> filter(List<Case> all, String only) {
