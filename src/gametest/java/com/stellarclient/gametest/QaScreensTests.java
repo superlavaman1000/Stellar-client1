@@ -195,7 +195,10 @@ final class QaScreensTests {
 				ctx.waitTicks(2);
 				String after = ctx.computeOnClient(mc -> ((com.stellarclient.ui.widgets.TextField) root(mc).focused()).value());
 				LOG.add(k.name + " text box " + which + ": '" + before + "' -> '" + after + "'");
-				if (!after.contains("q7")) issue(k.name + ": typing in " + which + " gave '" + after + "'", "typing");
+				// Coordinate boxes take digits only; a full hex colour box takes nothing more.
+				boolean ok = which.startsWith("AxisField") ? after.contains("7") && !after.contains("q")
+					: before.matches("#[0-9A-Fa-f]{6}") ? after.equals(before) : after.contains("q7");
+				if (!ok) issue(k.name + ": typing in " + which + " gave '" + after + "'", "typing");
 				ctx.runOnClient(mc -> {
 					((com.stellarclient.ui.widgets.TextField) root(mc).focused()).setValue(before);
 					root(mc).focus(null);
