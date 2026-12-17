@@ -1996,6 +1996,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			});
 			ctx.setScreen(() -> null);
 		}
+		if (want.test("pvpstyles")) {
+			pvpStyles(ctx, resize);
+		}
 		if (want.test("social")) {
 			// Social against the local dev server: friends with a request, a conversation, party invite, party chat,
 			// accepting a request, 1080p, then the offline card.
@@ -2638,6 +2641,219 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.getInput().setCursorPos(2, 2);
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);
+	}
+
+	/**
+	 * PvP Styles (STELLAR_SCREENS=pvpstyles): the Stellar menu's PvP Styles tab opens the screen with a real click,
+	 * the catalogue lists every style, search matches aliases ("boxing" finds Sword), a style's module switch
+	 * really flips the module, "Turn on all essentials" turns them on and turns nothing off, a built-in chip lands
+	 * on that module's settings, Esc goes back. Screenshots of the list and three styles at 854x480 and 1080p
+	 * (stellar-96-pvpstyles-*). Every module is put back as it was.
+	 */
+	private static void pvpStyles(ClientGameTestContext ctx, boolean resize) {
+		java.util.Map<String, Boolean> before = ctx.computeOnClient(mc -> {
+			java.util.Map<String, Boolean> m = new java.util.HashMap<>();
+			for (com.stellarclient.module.Module mod : Modules.all()) m.put(mod.id(), mod.enabled);
+			return m;
+		});
+		try {
+			// Start with two of Crystal's essentials off, and one non-essential on that must stay on.
+			String[] setup = ctx.computeOnClient(mc -> {
+				var crystal = com.stellarclient.pvpstyles.PvpStyles.byId("crystal");
+				List<String> off = new java.util.ArrayList<>();
+				String keep = null;
+				for (var p : crystal.available()) {
+					var m = p.module();
+					if (!m.hasToggle()) continue;
+					if (p.tier() == com.stellarclient.pvpstyles.PvpStyles.Tier.ESSENTIAL && off.size() < 2) {
+						m.setEnabled(false);
+						off.add(m.id());
+					} else if (p.tier() != com.stellarclient.pvpstyles.PvpStyles.Tier.ESSENTIAL && keep == null) {
+						m.setEnabled(true);
+						keep = m.id();
+					}
+				}
+				return new String[] {String.join(",", off), keep};
+			});
+			if (setup[0].isEmpty() || setup[1] == null) throw new AssertionError("Crystal needs switchable essential and non-essential modules, got " + String.join("|", java.util.Arrays.asList(setup)));
+
+			// The Stellar menu's PvP Styles tab, with a real click.
+			ctx.setScreen(() -> new StellarMenuScreen(null));
+			animate(ctx, 400);
+			click(ctx, "the PvP Styles tab", tooltip("PvP Styles"));
+			expectScreen(ctx, com.stellarclient.pvpstyles.PvpStylesScreen.class, "the PvP Styles tab to open PvP Styles");
+			animate(ctx, 500);
+			int count = ctx.computeOnClient(mc -> com.stellarclient.pvpstyles.PvpStyles.all().size());
+			if (count != 12) throw new AssertionError("PvP Styles should list 12 styles, has " + count);
+			List<String> shown = ctx.computeOnClient(mc -> pvp(mc).shownStyles());
+			if (shown.size() != 12) throw new AssertionError("The list should show all 12 styles, shows " + shown);
+			String unknown = ctx.computeOnClient(mc -> {
+				for (var s : com.stellarclient.pvpstyles.PvpStyles.all()) {
+					for (var p : s.stellar()) if (p.module() == null) return s.id() + " lists unknown module " + p.moduleId();
+					for (var b : s.builtin()) for (String id : b.moduleIds()) if (Modules.byId(id) == null) return s.id() + " built-in " + b.name() + " names unknown module " + id;
+					for (var p : s.mods()) if (!p.modrinthUrl().startsWith("https://modrinth.com/")) return s.id() + " has a bad link " + p.modrinthUrl();
+				}
+				return null;
+			});
+			if (unknown != null) throw new AssertionError("PvP styles catalogue: " + unknown);
+			ctx.takeScreenshot("stellar-96-pvpstyles-list");
+
+			// Search matches aliases: "boxing" is Sword, "bedwars" is Hypixel & Duels. Esc clears the search.
+			ctx.getInput().typeChars("boxing");
+			animate(ctx, 300);
+			shown = ctx.computeOnClient(mc -> pvp(mc).shownStyles());
+			if (!shown.equals(List.of("sword"))) throw new AssertionError("Searching boxing should find only Sword, found " + shown);
+			ctx.takeScreenshot("stellar-96-pvpstyles-search");
+			escape(ctx);
+			ctx.getInput().typeChars("bedwars");
+			animate(ctx, 300);
+			shown = ctx.computeOnClient(mc -> pvp(mc).shownStyles());
+			if (!shown.equals(List.of("hypixel"))) throw new AssertionError("Searching bedwars should find Hypixel & Duels, found " + shown);
+			escape(ctx);
+			ctx.getInput().typeChars("zzzz");
+			animate(ctx, 300);
+			ctx.takeScreenshot("stellar-96-pvpstyles-search-empty");
+			escape(ctx);
+			animate(ctx, 300);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.pvpstyles.PvpStylesScreen s && s.shownStyles().size() == 12)) {
+				throw new AssertionError("Esc should clear the search and stay on PvP Styles");
+			}
+
+			// Open Crystal with a real click.
+			click(ctx, "Crystal's card", n -> n == pvp(net.minecraft.client.Minecraft.getInstance()).cardFor("crystal"));
+			animate(ctx, 500);
+			if (!ctx.computeOnClient(mc -> pvp(mc).detail() != null && pvp(mc).detail().id().equals("crystal"))) throw new AssertionError("Clicking Crystal didn't open its details");
+			ctx.takeScreenshot("stellar-96-pvpstyles-crystal");
+
+			// A module's switch really flips the module.
+			String keep = setup[1];
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> keepToggle = n -> n == pvp(net.minecraft.client.Minecraft.getInstance()).toggleFor(keep);
+			wheelTo(ctx, keep + "'s switch", keepToggle);
+			click(ctx, keep + "'s switch", keepToggle);
+			animate(ctx, 200);
+			if (ctx.computeOnClient(mc -> Modules.byId(keep).enabled)) throw new AssertionError("Clicking " + keep + "'s switch didn't turn it off");
+			click(ctx, keep + "'s switch", keepToggle);
+			animate(ctx, 200);
+			if (!ctx.computeOnClient(mc -> Modules.byId(keep).enabled)) throw new AssertionError("Clicking " + keep + "'s switch again didn't turn it back on");
+
+			// Turn on all essentials: confirm, then every essential is on and nothing that was on is off.
+			java.util.Set<String> onBefore = ctx.computeOnClient(mc -> {
+				java.util.Set<String> s = new java.util.HashSet<>();
+				for (var m : Modules.all()) if (m.enabled) s.add(m.id());
+				return s;
+			});
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> essentials = n -> n == pvp(net.minecraft.client.Minecraft.getInstance()).essentialsButton();
+			wheelTo(ctx, "Turn on all essentials", essentials);
+			click(ctx, "Turn on all essentials", essentials);
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-96-pvpstyles-essentials-confirm");
+			click(ctx, "the Turn on button", button("Turn on"));
+			animate(ctx, 400);
+			String essentialsResult = ctx.computeOnClient(mc -> {
+				for (var p : com.stellarclient.pvpstyles.PvpStyles.byId("crystal").available()) {
+					if (p.tier() == com.stellarclient.pvpstyles.PvpStyles.Tier.ESSENTIAL && p.module().hasToggle() && !p.module().enabled) return p.moduleId() + " is still off";
+				}
+				for (String id : onBefore) if (!Modules.byId(id).enabled) return id + " was turned off";
+				return null;
+			});
+			if (essentialsResult != null) throw new AssertionError("Turn on all essentials: " + essentialsResult);
+			for (String id : setup[0].split(",")) if (!ctx.computeOnClient(mc -> Modules.byId(id).enabled)) throw new AssertionError(id + " should be on after Turn on all essentials");
+			ctx.takeScreenshot("stellar-96-pvpstyles-essentials-done");
+
+			// A built-in chip opens that module's settings in the Stellar menu.
+			String chipModule = ctx.computeOnClient(mc -> com.stellarclient.pvpstyles.PvpStyles.byId("crystal").builtin().get(0).moduleIds().get(0));
+			java.util.function.Predicate<com.stellarclient.ui.core.Node> chip = n -> n == pvp(net.minecraft.client.Minecraft.getInstance()).chipFor(chipModule);
+			animate(ctx, 3800); // let the toast go
+			ctx.runOnClient(mc -> pvp(mc).scrollToSection("mods")); // a long page: jump most of the way, then the wheel
+			animate(ctx, 200);
+			wheelTo(ctx, "the " + chipModule + " chip", chip);
+			ctx.takeScreenshot("stellar-96-pvpstyles-crystal-builtin");
+			click(ctx, "the " + chipModule + " chip", chip);
+			expectScreen(ctx, StellarMenuScreen.class, "a built-in chip to open the Stellar menu");
+			animate(ctx, 400);
+			if (!ctx.computeOnClient(mc -> menu(mc).settingsPage() != null && menu(mc).settingsPage().module.id().equals(chipModule))) {
+				throw new AssertionError("The built-in chip should land on " + chipModule + "'s settings");
+			}
+			ctx.takeScreenshot("stellar-96-pvpstyles-chip-settings");
+			escape(ctx);
+			animate(ctx, 300);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof StellarMenuScreen m && m.settingsPage() == null)) throw new AssertionError("Esc on the settings should go back to the mod grid");
+
+			// Back into PvP Styles from the tab; Esc goes from a style to the list, then back to the menu.
+			click(ctx, "the PvP Styles tab", tooltip("PvP Styles"));
+			expectScreen(ctx, com.stellarclient.pvpstyles.PvpStylesScreen.class, "the PvP Styles tab to open PvP Styles again");
+			animate(ctx, 400);
+			click(ctx, "Mace's card", n -> n == pvp(net.minecraft.client.Minecraft.getInstance()).cardFor("mace"));
+			animate(ctx, 300);
+			escape(ctx);
+			animate(ctx, 300);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.pvpstyles.PvpStylesScreen s && s.detail() == null)) throw new AssertionError("Esc on a style should go back to the list");
+			escape(ctx);
+			animate(ctx, 300);
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof StellarMenuScreen)) throw new AssertionError("Esc on the list should go back to the Stellar menu");
+
+			// Screenshots: the list and three styles (top, tips, mods, built-ins) at 854x480 and 1080p.
+			List<int[]> sizes = resize ? List.of(new int[] {854, 480}, new int[] {1920, 1080}) : List.<int[]>of(new int[] {854, 480});
+			for (int[] size : sizes) {
+				String tag = size[0] + "x" + size[1];
+				if (resize) ctx.getInput().resizeWindow(size[0], size[1]);
+				ctx.setScreen(() -> new com.stellarclient.pvpstyles.PvpStylesScreen(null));
+				animate(ctx, 600);
+				ctx.takeScreenshot("stellar-96-pvpstyles-" + tag + "-list");
+				for (String id : List.of("crystal", "mace", "general")) {
+					ctx.runOnClient(mc -> pvp(mc).show(id));
+					animate(ctx, 500);
+					ctx.takeScreenshot("stellar-96-pvpstyles-" + tag + "-" + id + "-top");
+					ctx.runOnClient(mc -> pvp(mc).scrollToSection("tips"));
+					animate(ctx, 200);
+					ctx.takeScreenshot("stellar-96-pvpstyles-" + tag + "-" + id + "-tips");
+					ctx.runOnClient(mc -> pvp(mc).scrollToSection("mods"));
+					animate(ctx, 200);
+					ctx.takeScreenshot("stellar-96-pvpstyles-" + tag + "-" + id + "-mods");
+					String grey = ctx.computeOnClient(mc -> pvp(mc).detail().mods().stream().filter(m -> m.grey()).map(m -> m.slug()).findFirst().orElse(null));
+					if (grey != null) {
+						ctx.runOnClient(mc -> pvp(mc).scrollToMod(grey));
+						animate(ctx, 200);
+						ctx.takeScreenshot("stellar-96-pvpstyles-" + tag + "-" + id + "-grey");
+					}
+					ctx.runOnClient(mc -> pvp(mc).scrollToEnd());
+					animate(ctx, 200);
+					ctx.takeScreenshot("stellar-96-pvpstyles-" + tag + "-" + id + "-builtin");
+				}
+			}
+			if (resize) {
+				ctx.getInput().resizeWindow(854, 480);
+				animate(ctx, 200);
+			}
+
+			// The pause menu's PvP Styles icon opens the screen; Esc comes back.
+			ctx.setScreen(com.stellarclient.gui.StellarPauseScreen::new);
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-96-pvpstyles-pause");
+			click(ctx, "the pause menu's PvP Styles icon", tooltip("PvP Styles"));
+			expectScreen(ctx, com.stellarclient.pvpstyles.PvpStylesScreen.class, "the pause menu's PvP Styles icon to open PvP Styles");
+			escape(ctx);
+			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "Esc in PvP Styles to return to the pause menu");
+		} finally {
+			// Put every module back as it was.
+			ctx.runOnClient(mc -> {
+				for (com.stellarclient.module.Module mod : Modules.all()) {
+					Boolean was = before.get(mod.id());
+					if (was != null && mod.enabled != was) mod.setEnabled(was);
+				}
+				StellarConfig.save();
+			});
+			ctx.setScreen(() -> null);
+		}
+		String changed = ctx.computeOnClient(mc -> {
+			for (com.stellarclient.module.Module mod : Modules.all()) if (before.get(mod.id()) != null && mod.enabled != before.get(mod.id())) return mod.id();
+			return null;
+		});
+		if (changed != null) throw new AssertionError("PvP Styles test left " + changed + " changed");
+	}
+
+	private static com.stellarclient.pvpstyles.PvpStylesScreen pvp(net.minecraft.client.Minecraft mc) {
+		return mc.gui.screen() instanceof com.stellarclient.pvpstyles.PvpStylesScreen s ? s : null;
 	}
 
 	/**

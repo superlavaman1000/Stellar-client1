@@ -60,6 +60,7 @@ public class StellarTitleScreen extends UiScreen {
 	private static final String MENU_KEY = "{menu}";
 	/** The "What's new" carousel: a headline and one line about it. */
 	private static final String[][] NEWS = {
+		{"PvP Styles", "Recommended mods and modules for every PvP mode"},
 		{"Configs", "Save keys, packs and mods; try pro players' setups"},
 		{"The Stellar Store", "3D hats, wings, pets and auras for Stardust"},
 		{"A whole new look", "Every menu redone, smoother and cleaner"},
