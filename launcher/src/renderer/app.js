@@ -2806,7 +2806,9 @@ function checkSkinHeight() {
 let bootDone;
 Fx.bootSplash(new Promise((resolve) => (bootDone = resolve)));
 
-(async () => {
+// Whatever goes wrong while loading, the splash still lifts (on a page that says what failed) instead of
+// staying up forever.
+async function boot() {
   const [settings, system, active, auth, social] = await Promise.all([
     api.settings.get(),
     api.settings.system(),
@@ -2839,6 +2841,14 @@ Fx.bootSplash(new Promise((resolve) => (bootDone = resolve)));
   active.running.forEach((id) => state.running.add(id));
   active.installing.forEach((id) => state.installing.add(id));
   await reloadInstances();
-  render();
-  bootDone();
-})();
+}
+
+boot()
+  .catch((err) => {
+    console.error('Startup failed', err);
+    toast(`Something went wrong while starting: ${cleanError(err)}`, 'error');
+  })
+  .finally(() => {
+    render();
+    bootDone();
+  });
