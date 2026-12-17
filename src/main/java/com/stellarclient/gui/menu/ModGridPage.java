@@ -47,6 +47,8 @@ public final class ModGridPage extends Node {
 	public static final String NEW = "new";
 	private static final float ROW_GAP = 8;
 	private static final float MIN_CARD_W = 118;
+	/** The list view goes to two columns only when each row keeps room for a name beside its NEW badge, pill and buttons. */
+	private static final float LIST_TWO_COLUMNS = 500;
 
 	// Remembered while the game runs, so the menu reopens the way it was left.
 	static String filter = ALL;
@@ -409,7 +411,7 @@ public final class ModGridPage extends Node {
 			float cy = y;
 			boolean grid = view == View.GRID;
 			int cols = grid ? Math.min(4, Math.max(2, (int) ((width + ROW_GAP) / (MIN_CARD_W + ROW_GAP))))
-				: width >= 380 ? 2 : 1;
+				: width >= LIST_TWO_COLUMNS ? 2 : 1;
 			float gap = grid ? ROW_GAP : 6;
 			float cellW = (width - gap * (cols - 1)) / cols;
 			float cellH = grid ? ModCard.HEIGHT : ModListRow.HEIGHT;
