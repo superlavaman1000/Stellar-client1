@@ -346,6 +346,12 @@ public class KeybindsScreen extends UiScreen {
 		return super.keyPressed(event);
 	}
 
+	/** Keeps the window's text input on so letters reach the search from anywhere (not while a key is listening). */
+	@Override
+	protected boolean typeAnywhere() {
+		return editing == null && !root.hasOverlay();
+	}
+
 	@Override
 	public boolean charTyped(CharacterEvent event) {
 		if (System.currentTimeMillis() - boundKeyAt < 150) return true; // the key just bound
