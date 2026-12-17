@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Camera roll when strafing, applied next to vanilla's hurt tilt so the hand moves with it; and the menu
  * blur radius while a Stellar toolkit screen is open (so "Menu blur" works even when the vanilla
- * Menu Background Blur option is 0).
+ * Menu Background Blur option is 0). Also samples clicks and frame times for the HUD at the start of each frame.
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
@@ -22,6 +22,11 @@ public abstract class GameRendererMixin {
 	private void stellar$roll(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
 		float roll = Modules.CAMERA.rollDegrees();
 		if (roll != 0) poseStack.rotateDegrees(Axis.ZP, roll);
+	}
+
+	@Inject(method = "render", at = @At("HEAD"))
+	private void stellar$frame(CallbackInfo ci) {
+		com.stellarclient.hud.StellarHud.frame();
 	}
 
 	@ModifyArg(method = "render", at = @At(value = "INVOKE",

@@ -70,12 +70,19 @@ public final class StellarHud {
 		throw new IllegalStateException("no Potion Effects module");
 	}
 
-	private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+	/**
+	 * Samples frame times and clicks. Called at the start of every frame, also while the HUD is hidden (F1) or F3 is
+	 * open, so clicks made then still count for CPS and fight stats.
+	 */
+	public static void frame() {
 		Minecraft mc = Minecraft.getInstance();
 		Stats.frame();
 		LEFT_CLICKS.update(mc.options.keyAttack);
 		RIGHT_CLICKS.update(mc.options.keyUse);
+	}
 
+	private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+		Minecraft mc = Minecraft.getInstance();
 		// Only the open F3 screen hides the HUD. showDebugScreen() is also true while any debug entry is set to
 		// "always on" (hitboxes, chunk borders...), which would hide the whole HUD for good.
 		if (hidden || mc.player == null || mc.gui.hud.isHidden() || mc.debugEntries.isOverlayVisible()) {
