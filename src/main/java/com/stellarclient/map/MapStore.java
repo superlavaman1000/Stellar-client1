@@ -60,6 +60,8 @@ public final class MapStore {
 	private final String key;
 	private final Path dir;
 	private final Map<Long, Region> regions = new HashMap<>();
+	/** Regions known to have no saved file (looked up once, not every frame). */
+	private final java.util.Set<Long> missing = new java.util.HashSet<>();
 	private long lastSave = System.currentTimeMillis();
 
 	private MapStore(String key, Path dir) {
@@ -154,6 +156,9 @@ public final class MapStore {
 		long k = pack(rx, rz);
 		Region r = regions.get(k);
 		if (r != null) return r;
+		// The minimap and world map ask for unexplored regions every frame: remember which have no file,
+		// instead of asking the disk each time.
+		if (!create && missing.contains(k)) return null;
 		Path file = dir.resolve("r." + rx + "." + rz + ".png");
 		if (Files.isRegularFile(file)) {
 			r = new Region(rx, rz);
@@ -167,7 +172,11 @@ public final class MapStore {
 			regions.put(k, r);
 			return r;
 		}
-		if (!create) return null;
+		if (!create) {
+			missing.add(k);
+			return null;
+		}
+		missing.remove(k);
 		r = new Region(rx, rz);
 		regions.put(k, r);
 		return r;
