@@ -48,6 +48,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("hudqa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// HUD and menu search checks (QaHudTests); STELLAR_QA=user,search,potions,modules picks parts.
+			QaHudTests.run(ctx);
+			return;
+		}
 		if ("uikit".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for UI toolkit work: only the toolkit demo, in a world and on the title backdrop.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
