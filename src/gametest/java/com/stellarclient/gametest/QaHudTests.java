@@ -252,6 +252,20 @@ public final class QaHudTests {
 		ctx.takeScreenshot("qa-potions-f3");
 		ctx.runOnClient(mc -> mc.debugEntries.setOverlayVisible(false));
 		ctx.runOnClient(mc -> pe.resetToDefaults());
+		// Open screens draw over the HUD: the survival inventory (its effect list beside the minimap) and a chest.
+		ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("qa-potions-inventory");
+		world.getServer().runCommand("setblock ~ ~ ~2 chest");
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(3);
+		ctx.runOnClient(mc -> mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND,
+			new net.minecraft.world.phys.BlockHitResult(mc.player.position().add(0.5, 0.5, 2.5), net.minecraft.core.Direction.UP,
+				net.minecraft.core.BlockPos.containing(mc.player.position().add(0, 0, 2)), false)));
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("qa-potions-chest");
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
 		world.getServer().runCommand("effect clear @a");
 		ctx.waitTicks(5);
 	}
@@ -295,7 +309,9 @@ public final class QaHudTests {
 		String only = System.getenv("STELLAR_QA_MODULES");
 		List<String> ids = new ArrayList<>();
 		for (HudModule m : StellarHud.MODULES) if (only == null || List.of(only.split(",")).contains(m.id())) ids.add(m.id());
+		// Scale 2 in a 720p window, scale 4 at 1080p (a smaller window caps the GUI scale).
 		for (int scale : new int[] {2, 4}) {
+			ctx.getInput().resizeWindow(scale == 2 ? 1280 : 1920, scale == 2 ? 720 : 1080);
 			guiScale(ctx, scale);
 			for (String id : ids) shoot(ctx, id, "s" + scale);
 		}
@@ -345,6 +361,7 @@ public final class QaHudTests {
 			for (String id : ids) Modules.byId(id).setEnabled(true);
 		});
 		for (int scale : new int[] {2, 4}) {
+			ctx.getInput().resizeWindow(scale == 2 ? 1280 : 1920, scale == 2 ? 720 : 1080);
 			guiScale(ctx, scale);
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("qa-all-hud-s" + scale);
@@ -368,7 +385,12 @@ public final class QaHudTests {
 		ctx.runOnClient(mc -> {
 			HudModule m = (HudModule) Modules.byId(id);
 			for (HudModule o : StellarHud.MODULES) if (o != m) o.setEnabledQuietly(false);
-			if (reset) m.resetToDefaults();
+			// Turned on as from the menu, so it steps out of the way when its spot is taken.
+			if (reset) {
+				m.resetToDefaults();
+				m.setEnabledQuietly(false);
+				m.setEnabled(true);
+			}
 			m.setEnabledQuietly(true);
 		});
 		ctx.waitTicks(3);
