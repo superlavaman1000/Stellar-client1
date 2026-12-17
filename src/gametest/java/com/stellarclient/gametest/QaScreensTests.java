@@ -77,6 +77,11 @@ final class QaScreensTests {
 			ctx.waitTicks(40);
 			longNames(ctx, true);
 			profileReplace(ctx);
+			boolean typingOnly = "typing".equals(only);
+			window(ctx, new int[] {854, 480, 0}, resize);
+			for (Case k : filter(worldCases(), typingOnly ? null : only)) typing(ctx, k);
+			report(ctx);
+			if (typingOnly) only = "none";
 			List<Case> cases = filter(worldCases(), only);
 			for (int[] c : configs) {
 				window(ctx, c, resize);
@@ -114,6 +119,107 @@ final class QaScreensTests {
 			System.clearProperty("stellar.social.url");
 		});
 		report(ctx);
+	}
+
+	/**
+	 * Real typing into every text box on a screen. On 26.x the window only sends characters while its text input
+	 * is on (TestInput.typeChars skips that), so each box is clicked with the mouse, then text input must be on
+	 * before typing. Screens that take typing anywhere (Keybinds, Search chat) must have it on with nothing focused.
+	 */
+	private static void typing(ClientGameTestContext ctx, Case k) {
+		try {
+			ctx.setScreen(k.open);
+			ctx.runOnClient(mc -> k.setup.accept(mc.gui.screen()));
+			ctx.getInput().setCursorPos(1, 1);
+			animate(ctx, 500);
+			if (k.name.equals("keybinds") || k.name.equals("chatsearch")) {
+				ctx.runOnClient(mc -> root(mc).focus(null));
+				ctx.waitTicks(2);
+				if (!textInputOn(ctx)) {
+					issue(k.name + ": text input is off with nothing focused, so typing anywhere does nothing", "typing");
+				} else {
+					ctx.getInput().typeChars("zo");
+					ctx.waitTicks(2);
+					String got = ctx.computeOnClient(mc -> {
+						List<Node> fields = new ArrayList<>();
+						collect(root(mc).tree, n -> n instanceof com.stellarclient.ui.widgets.TextField, fields);
+						return fields.isEmpty() ? "no field" : ((com.stellarclient.ui.widgets.TextField) fields.get(0)).value();
+					});
+					LOG.add(k.name + " typed anywhere: '" + got + "'");
+					if (!got.equals("zo")) issue(k.name + ": typing anywhere gave '" + got + "', not 'zo'", "typing");
+				}
+				ctx.runOnClient(mc -> {
+					List<Node> fields = new ArrayList<>();
+					collect(root(mc).tree, n -> n instanceof com.stellarclient.ui.widgets.TextField, fields);
+					for (Node f : fields) ((com.stellarclient.ui.widgets.TextField) f).setValue("");
+					root(mc).focus(null);
+				});
+				ctx.waitTicks(2);
+			}
+			int count = ctx.computeOnClient(mc -> {
+				UiRoot r = root(mc);
+				if (r == null) return 0;
+				List<Node> fields = new ArrayList<>();
+				collect(r.tree, n -> n instanceof com.stellarclient.ui.widgets.TextField && n.enabled, fields);
+				return fields.size();
+			});
+			for (int i = 0; i < count; i++) {
+				int idx = i;
+				float[] at = ctx.computeOnClient(mc -> {
+					List<Node> fields = new ArrayList<>();
+					collect(root(mc).tree, n -> n instanceof com.stellarclient.ui.widgets.TextField && n.enabled, fields);
+					if (idx >= fields.size()) return null;
+					float[] b = visibleBox(fields.get(idx));
+					return b == null ? null : new float[] {(b[0] + b[2]) / 2f, (b[1] + b[3]) / 2f};
+				});
+				if (at == null) continue;
+				int scale = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
+				ctx.getInput().setCursorPos(at[0] * scale, at[1] * scale);
+				ctx.waitTicks(2);
+				ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+				ctx.waitTick();
+				ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+				ctx.waitTicks(2);
+				String which = ctx.computeOnClient(mc -> describe(root(mc).focused() == null ? root(mc).tree : root(mc).focused()));
+				boolean focused = ctx.computeOnClient(mc -> root(mc).focused() instanceof com.stellarclient.ui.widgets.TextField);
+				if (!focused) {
+					issue(k.name + ": clicking text box " + idx + " didn't focus it (focus: " + which + ")", "typing");
+					continue;
+				}
+				if (!textInputOn(ctx)) {
+					issue(k.name + ": text box " + which + " is focused but the window's text input is off", "typing");
+					continue;
+				}
+				String before = ctx.computeOnClient(mc -> ((com.stellarclient.ui.widgets.TextField) root(mc).focused()).value());
+				ctx.getInput().typeChars("q7");
+				ctx.waitTicks(2);
+				String after = ctx.computeOnClient(mc -> ((com.stellarclient.ui.widgets.TextField) root(mc).focused()).value());
+				LOG.add(k.name + " text box " + which + ": '" + before + "' -> '" + after + "'");
+				if (!after.contains("q7")) issue(k.name + ": typing in " + which + " gave '" + after + "'", "typing");
+				ctx.runOnClient(mc -> {
+					((com.stellarclient.ui.widgets.TextField) root(mc).focused()).setValue(before);
+					root(mc).focus(null);
+				});
+				ctx.waitTicks(1);
+			}
+		} catch (Throwable t) {
+			issue(k.name + ": CRASH in the typing pass " + t, "typing");
+			LOG.add(k.name + " typing crashed: " + stack(t));
+		}
+		closeAll(ctx);
+	}
+
+	private static boolean textInputOn(ClientGameTestContext ctx) {
+		ctx.waitTicks(1);
+		return ctx.computeOnClient(mc -> {
+			try {
+				java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
+				f.setAccessible(true);
+				return f.getBoolean(mc.textInputManager());
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+		});
 	}
 
 	/** Typing a profile name that's taken and pressing Enter asks first; Esc keeps the old profile. */
