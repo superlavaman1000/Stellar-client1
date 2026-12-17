@@ -97,6 +97,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("qa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Layout and keyboard sweep of every Stellar screen at several sizes (QaScreensTests); STELLAR_QA=a,b picks cases.
+			QaScreensTests.run(ctx);
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("screens".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for the Feather-style screens (wardrobe, social, profiles and the rest); STELLAR_SCREENS=a,b picks sections.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

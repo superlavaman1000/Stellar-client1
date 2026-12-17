@@ -8,6 +8,7 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
@@ -34,6 +35,16 @@ public final class Text {
 	public static final float FIT_SLACK = 0.02f;
 
 	private static int generation;
+	/**
+	 * Test hook for the layout game test: told about every string drawn (its box in screen GUI px and the
+	 * clip in force). Null in normal play.
+	 */
+	public static Probe probe;
+
+	/** See {@link #probe}. */
+	public interface Probe {
+		void drawn(String text, float x0, float y0, float x1, float y1, ScreenRectangle clip, int argb);
+	}
 	@SuppressWarnings("unchecked")
 	private static final Map<String, Entry>[] CACHES = new Map[TextRole.values().length * (TextRole.MAX_SCALE + 1)];
 	private static final Map<EllipsisKey, String> ELLIPSIS = lru(CACHE);
@@ -202,10 +213,26 @@ public final class Text {
 			x = Math.round((m.m20() + x) * s) / s - m.m20();
 			y = Math.round((m.m21() + y) * s) / s - m.m21();
 		}
+		if (probe != null) probe(g, seq, x, y, color);
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.text(font(), seq, 0, 0, color, false);
 		g.pose().popMatrix();
+	}
+
+	private static void probe(GuiGraphicsExtractor g, FormattedCharSequence seq, float x, float y, int color) {
+		StringBuilder sb = new StringBuilder();
+		seq.accept((i, style, cp) -> {
+			sb.appendCodePoint(cp);
+			return true;
+		});
+		// Roughly the glyphs' box: from the top of the capitals to just below the baseline.
+		Matrix3x2f m = g.pose();
+		float w = width(seq);
+		float top = y + 1f, bottom = y + MC_BASELINE + 1.5f;
+		float x0 = m.m00() * x + m.m10() * top + m.m20(), y0 = m.m01() * x + m.m11() * top + m.m21();
+		float x1 = m.m00() * (x + w) + m.m10() * bottom + m.m20(), y1 = m.m01() * (x + w) + m.m11() * bottom + m.m21();
+		probe.drawn(sb.toString(), Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1), g.scissorStack.peek(), color);
 	}
 
 	// ------------------------------------------------------------------ cache
