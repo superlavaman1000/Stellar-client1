@@ -154,7 +154,21 @@ public class PvpOptimizerModule extends Module {
 	 * (0.70) units tall. Vanilla's flames reach about halfway up, so 30% leaves their tips showing.
 	 */
 	public float fireOffset() {
-		return enabled ? fireLower.get().floatValue() / 100f * SCREEN_UNITS : 0;
+		// The Stellar PvP pack already lowers the fire texture: moving it down too would hide it.
+		return enabled && !stellarPackOn() ? fireLower.get().floatValue() / 100f * SCREEN_UNITS : 0;
+	}
+
+	private static long packCheckedAt;
+	private static boolean packOn;
+
+	/** Whether the built-in Stellar PvP resource pack is turned on (looked up at most once a second). */
+	public static boolean stellarPackOn() {
+		long now = System.currentTimeMillis();
+		if (now - packCheckedAt > 1000) {
+			packCheckedAt = now;
+			packOn = net.minecraft.client.Minecraft.getInstance().getResourcePackRepository().getSelectedIds().contains(com.stellarclient.StellarClient.MOD_ID + ":stellar_pvp");
+		}
+		return packOn;
 	}
 
 	private static final float SCREEN_UNITS = (float) Math.tan(Math.toRadians(35));
