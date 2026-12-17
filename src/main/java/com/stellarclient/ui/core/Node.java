@@ -244,6 +244,11 @@ public class Node {
 		return false;
 	}
 
+	/** False for a child this node hides for now (a folded section's rows): Tab skips it and its children. */
+	protected boolean showsChild(Node child) {
+		return true;
+	}
+
 	/** Total scroll offset of the ancestors: add to a screen-space point to get this node's layout space. */
 	public float scrollOffsetX() {
 		float s = 0;

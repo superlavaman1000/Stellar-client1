@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  * Only reads what the client already sees. Nothing here sends packets or acts for the player.
  */
 public final class CombatTracker {
-	/** Ticks after an attack to wait for the target's hurt animation to confirm the hit. */
+	/** Ticks after an attack to wait for the server to confirm the hit, on top of your ping (up to a second in all). */
 	private static final int CONFIRM_TICKS = 4;
 	/** A combo ends after this long without landing a hit. */
 	private static final long COMBO_TIMEOUT_MS = 2500;
@@ -42,6 +42,8 @@ public final class CombatTracker {
 	private static LivingEntity lastTarget;
 	private static long lastTargetHitAt;
 	private static int killStreak;
+	/** Your kill streak when you last died (the streak itself resets as you die, before the death screen draws). */
+	private static int deathStreak;
 	private static long fightStart;
 	private static long lastCombatAt;
 	private static long lastFightLength;
@@ -79,13 +81,16 @@ public final class CombatTracker {
 			return;
 		}
 
-		// Confirm pending hits once the target plays its hurt animation.
+		// Confirm pending hits once the target plays its hurt animation, or loses health: a hit landing while the
+		// target is still invulnerable from other damage (fire, another hit) only takes the difference off and
+		// plays no animation, but it landed. The server's answer takes your ping to arrive, so wait for that too.
+		int window = Math.min(20, CONFIRM_TICKS + latencyTicks(mc));
 		for (Iterator<Pending> it = pending.iterator(); it.hasNext(); ) {
 			Pending p = it.next();
-			if (p.target.hurtTime > p.hurtBefore || (p.hurtBefore == 0 && p.target.hurtTime > 0)) {
+			if (p.target.hurtTime > p.hurtBefore || (p.hurtBefore == 0 && p.target.hurtTime > 0) || p.target.getHealth() < p.healthBefore) {
 				onHitLanded(p, now);
 				it.remove();
-			} else if (p.ticks >= CONFIRM_TICKS || p.target.isRemoved()) {
+			} else if (p.ticks >= window || p.target.isRemoved()) {
 				it.remove();
 			}
 		}
@@ -96,9 +101,11 @@ public final class CombatTracker {
 		int hurt = mc.player.hurtTime;
 		float health = mc.player.getHealth();
 		if (hurt > lastPlayerHurt && hurt > 0) {
-			markCombat(now);
+			// Only a mob or player hitting you (or their arrow) starts a fight: falling, burning or drowning doesn't.
+			LivingEntity attacker = attacker(mc.player);
+			if (attacker != null) markCombat(now, false);
 			com.stellarclient.module.Modules.CROSSHAIR_INDICATORS.onHurt(mc);
-			com.stellarclient.insights.StellarInsights.onHurt(combo);
+			com.stellarclient.insights.StellarInsights.onHurt(combo, attacker);
 			combo = 0;
 		}
 		// Health can update a tick after the hurt animation, so damage is counted from health drops.
@@ -127,6 +134,7 @@ public final class CombatTracker {
 		if (dead && !wasDead) {
 			com.stellarclient.stats.StellarStats.onDeath();
 			com.stellarclient.insights.StellarInsights.onDeath();
+			deathStreak = killStreak;
 			killStreak = 0;
 			combo = 0;
 		}
@@ -140,8 +148,23 @@ public final class CombatTracker {
 		}
 	}
 
+	/** Your round trip to the server in ticks, as the tab list reports it (0 in singleplayer). */
+	private static int latencyTicks(Minecraft mc) {
+		if (mc.getConnection() == null) return 0;
+		var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+		return info == null ? 0 : Math.max(0, info.getLatency()) / 50;
+	}
+
+	/** Who just hurt you, as the server's damage event named them, or null for falling, fire, drowning and the like. */
+	private static LivingEntity attacker(net.minecraft.client.player.LocalPlayer player) {
+		var source = player.getLastDamageSource(5);
+		if (source == null) return null;
+		if (source.getEntity() instanceof LivingEntity cause && cause != player) return cause;
+		return source.getDirectEntity() instanceof LivingEntity direct && direct != player ? direct : null;
+	}
+
 	private static void onHitLanded(Pending p, long now) {
-		markCombat(now);
+		markCombat(now, true);
 		combo++;
 		com.stellarclient.insights.StellarInsights.onHit(combo, p.crit, p.healthBefore - p.target.getHealth());
 		com.stellarclient.stats.StellarStats.onHit(combo);
@@ -156,10 +179,10 @@ public final class CombatTracker {
 		focusAt = now;
 	}
 
-	private static void markCombat(long now) {
+	private static void markCombat(long now, boolean yourHit) {
 		if (fightStart == 0) {
 			fightStart = now;
-			com.stellarclient.insights.StellarInsights.onFightStart(Minecraft.getInstance());
+			com.stellarclient.insights.StellarInsights.onFightStart(Minecraft.getInstance(), yourHit);
 		}
 		lastCombatAt = now;
 	}
@@ -179,6 +202,7 @@ public final class CombatTracker {
 		fightStart = 0;
 		focus = null;
 		lastPlayerHurt = 0;
+		lastPlayerHealth = 0; // so joining a world with less health than you left with isn't counted as damage taken
 		wasDead = false;
 	}
 
@@ -195,6 +219,11 @@ public final class CombatTracker {
 
 	public static int killStreak() {
 		return killStreak;
+	}
+
+	/** The kill streak for the death screen: the one you had when you died. */
+	public static int streakAtDeath() {
+		return wasDead ? deathStreak : killStreak;
 	}
 
 	public static boolean inFight() {

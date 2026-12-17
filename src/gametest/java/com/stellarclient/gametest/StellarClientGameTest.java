@@ -48,6 +48,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("hudqa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// HUD and menu search checks (QaHudTests); STELLAR_QA=user,search,potions,modules picks parts.
+			QaHudTests.run(ctx);
+			return;
+		}
 		if ("uikit".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for UI toolkit work: only the toolkit demo, in a world and on the title backdrop.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
@@ -85,6 +90,26 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("pack".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The built-in Stellar PvP resource pack: low fire and the Stellar-style attack indicator.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.waitTicks(40);
+				stellarPack(ctx, world);
+			}
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		if ("qa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Gameplay QA: PvP, visuals, movement, maps, death waypoints and practice (STELLAR_QA=a,b picks sections).
+			QaGameplayTests.run(ctx);
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("cosmetics".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for cosmetics work: outfits on your player from several sides, standing, running and stopping.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
@@ -93,6 +118,30 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				cosmeticsLab(ctx, world);
 			}
 			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		if ("qa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Layout and keyboard sweep of every Stellar screen at several sizes (QaScreensTests); STELLAR_QA=a,b picks cases.
+			QaScreensTests.run(ctx);
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		if ("inventory".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Quick run for inventories and containers: the Stellar mark, shulker tooltips, search, drop protection, item HUDs.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.waitTicks(40);
+				QaInventoryTests.run(ctx, world);
+			}
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> {
+				if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
+				Modules.SETTINGS.titleScreen.set(false);
+			});
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
@@ -466,7 +515,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			world.getServer().runCommand("item replace entity @a weapon.offhand with air");
 			ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.resetToDefaults());
 
-			// Armor beside the hotbar with durability numbers, and potion effects as cards.
+			// Armor beside the hotbar with durability numbers, and potion effects as advancement toasts.
 			world.getServer().runCommand("item replace entity @a armor.head with diamond_helmet");
 			world.getServer().runCommand("item replace entity @a armor.chest with netherite_chestplate[damage=300]");
 			world.getServer().runCommand("item replace entity @a armor.legs with iron_leggings[damage=180]");
@@ -479,7 +528,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				armor.style.set("Next to hotbar");
 				var potions = (com.stellarclient.hud.modules.PotionEffectsModule) Modules.byId("potion_effects");
 				potions.setEnabled(true);
-				potions.style.set("Cards");
+				potions.style.set("Advancement");
 			});
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("stellar-76-armor-hotbar-potion-cards");
@@ -3904,6 +3953,77 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	}
 
 	/**
+	 * The Stellar PvP pack is listed, turns on, and supplies the fire and attack indicator textures; then
+	 * screenshots of low fire, the charging bar, the full ring and the hotbar indicator.
+	 */
+	private static void stellarPack(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		String id = ctx.computeOnClient(mc -> mc.getResourcePackRepository().getAvailableIds().stream()
+			.filter(p -> p.contains("stellar_pvp")).findFirst().orElse(null));
+		if (id == null) throw new AssertionError("Stellar PvP pack isn't listed in Resource Packs");
+		ctx.runOnClient(mc -> {
+			mc.getResourcePackRepository().addPack(id);
+			mc.options.updateResourcePacks(mc.getResourcePackRepository());
+		});
+		ctx.waitTicks(100);
+		for (String tex : new String[] {"textures/block/fire_1.png", "textures/block/soul_fire_0.png",
+			"textures/gui/sprites/hud/crosshair_attack_indicator_full.png", "textures/gui/sprites/hud/hotbar_attack_indicator_progress.png"}) {
+			String from = ctx.computeOnClient(mc -> mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace(tex))
+				.map(net.minecraft.server.packs.resources.Resource::sourcePackId).orElse("missing"));
+			if (!from.contains("stellar_pvp")) throw new AssertionError(tex + " comes from " + from + ", not the Stellar PvP pack");
+		}
+		world.getServer().runCommand("time set noon");
+		world.getServer().runCommand("weather clear");
+		world.getServer().runCommand("fill -6 99 -12 6 99 2 minecraft:netherrack");
+		world.getServer().runCommand("fill -6 100 -12 6 104 2 minecraft:air");
+		world.getServer().runCommand("tp @a 0 100 0 180 10");
+		world.getServer().runCommand("fill -3 100 -6 -1 100 -4 minecraft:fire");
+		world.getServer().runCommand("fill 1 99 -6 3 99 -4 minecraft:soul_soil");
+		world.getServer().runCommand("fill 1 100 -6 3 100 -4 minecraft:soul_fire");
+		world.getServer().runCommand("effect give @a minecraft:fire_resistance 60 0 true");
+		ctx.runOnClient(mc -> {
+			var sp = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+			mc.getSingleplayerServer().execute(() -> sp.setRemainingFireTicks(400));
+		});
+		ctx.waitTicks(10);
+		if (!ctx.computeOnClient(mc -> mc.player.isOnFire())) throw new AssertionError("Player isn't on fire for the fire screenshot");
+		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.setEnabled(true));
+		float offset = ctx.computeOnClient(mc -> Modules.PVP_OPTIMIZER.fireOffset());
+		if (offset != 0) throw new AssertionError("PvP Optimizer still lowers the fire overlay with the Stellar PvP pack on: " + offset);
+		ctx.takeScreenshot("pack-1-low-fire");
+		double lower = ctx.computeOnClient(mc -> Modules.PVP_OPTIMIZER.fireLower.get());
+		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.fireLower.set(0.0));
+		for (int frame = 0; frame < 3; frame++) {
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("pack-1b-low-fire-pack-only-" + frame);
+		}
+		ctx.runOnClient(mc -> {
+			Modules.PVP_OPTIMIZER.fireLower.set(lower);
+			var sp = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+			mc.getSingleplayerServer().execute(sp::clearFire);
+		});
+		world.getServer().runCommand("fill -6 100 -12 6 104 2 minecraft:air");
+		world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword");
+		world.getServer().runCommand("summon minecraft:mannequin 0 100 -2.5 {Tags:[\"stellar_pack\"],Rotation:[0f,0f]}");
+		ctx.runOnClient(mc -> {
+			mc.options.attackIndicator().set(net.minecraft.client.AttackIndicatorStatus.CROSSHAIR);
+			mc.player.setXRot(10);
+		});
+		ctx.waitTicks(20);
+		ctx.runOnClient(mc -> mc.player.resetAttackStrengthTicker());
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("pack-2-charging");
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("pack-3-full");
+		ctx.runOnClient(mc -> {
+			mc.options.attackIndicator().set(net.minecraft.client.AttackIndicatorStatus.HOTBAR);
+			mc.player.resetAttackStrengthTicker();
+		});
+		ctx.waitTicks(6);
+		ctx.takeScreenshot("pack-4-hotbar");
+		world.getServer().runCommand("kill @e[tag=stellar_pack]");
+	}
+
+	/**
 	 * Someone else's shield: green while it works, red once the server plays the shield-disabled sound where
 	 * they stand (what an axe hit on their shield sends everyone).
 	 */
@@ -4135,6 +4255,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			Modules.FREELOOK.setEnabled(true);
 		});
 		ctx.waitTicks(40);
+		if (System.getenv("STELLAR_CLOSEUPS") != null) CosmeticsCloseups.run(ctx, world, System.getenv("STELLAR_CLOSEUPS"));
 		java.util.LinkedHashMap<String, Cosmetic[]> outfits = new java.util.LinkedHashMap<>();
 		outfits.put("cape", new Cosmetic[] {Cosmetic.SYNTHWAVE});
 		outfits.put("cape-wings", new Cosmetic[] {Cosmetic.SILENT_NIGHT, Cosmetic.ANGEL_WINGS});
@@ -4149,7 +4270,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		outfits.put("hats4", new Cosmetic[] {Cosmetic.TOP_HAT, Cosmetic.OWL});
 		outfits.put("hats5", new Cosmetic[] {Cosmetic.STELLAR_HEADSET, Cosmetic.STAR_SPRITE, Cosmetic.JETPACK});
 		outfits.put("misc", new Cosmetic[] {Cosmetic.GIFT_PACK, Cosmetic.SLIME});
-		outfits.put("misc2", new Cosmetic[] {Cosmetic.CANDY_CANES, Cosmetic.KATANA});
+		outfits.put("misc2", new Cosmetic[] {Cosmetic.KOI, Cosmetic.CANDY_CANES});
+		outfits.put("misc3", new Cosmetic[] {Cosmetic.KATANA});
+		outfits.put("parrot", new Cosmetic[] {Cosmetic.SAKURA, Cosmetic.PARROT, Cosmetic.LIZARD});
+		outfits.put("capybara", new Cosmetic[] {Cosmetic.FUJI, Cosmetic.SLEEPY_CAPYBARA, Cosmetic.ANGEL_WINGS});
 		for (Cosmetic c : Cosmetic.values()) if (c.slot == Cosmetic.Slot.AURA) outfits.put("aura-" + c.name().toLowerCase(), new Cosmetic[] {c});
 		String only = System.getenv("STELLAR_OUTFITS");
 		java.util.Set<String> pick = only == null ? null : java.util.Set.of(only.split(","));

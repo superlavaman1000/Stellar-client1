@@ -1,6 +1,8 @@
 package com.stellarclient.mixin;
 
+import com.stellarclient.inventory.ContainerWatermark;
 import com.stellarclient.inventory.InventorySearch;
+import com.stellarclient.inventory.InventoryTools;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -17,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Inventory search: the box above containers, dimmed slots, and Ctrl+F. */
+/** Inventory search (the box above containers, dimmed slots, Ctrl+F), drop protection and the Stellar mark below the panel. */
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin {
 	@Shadow
@@ -29,7 +31,12 @@ public abstract class AbstractContainerScreenMixin {
 	protected int imageWidth;
 	@Shadow
 	@Final
+	protected int imageHeight;
+	@Shadow
+	@Final
 	protected AbstractContainerMenu menu;
+	@Shadow
+	protected Slot hoveredSlot;
 
 	private Screen stellar$self() {
 		return (Screen) (Object) this;
@@ -47,6 +54,7 @@ public abstract class AbstractContainerScreenMixin {
 
 	@Inject(method = "extractContents", at = @At("TAIL"))
 	private void stellar$searchBox(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+		ContainerWatermark.render((AbstractContainerScreen<?>) (Object) this, g, leftPos, topPos, imageWidth, imageHeight);
 		if (stellar$self() instanceof CreativeModeInventoryScreen) return;
 		InventorySearch.renderBox(stellar$self(), g, Minecraft.getInstance().font, leftPos, topPos, imageWidth);
 	}
@@ -55,5 +63,18 @@ public abstract class AbstractContainerScreenMixin {
 	private void stellar$searchKeys(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
 		if (stellar$self() instanceof CreativeModeInventoryScreen) return;
 		if (InventorySearch.keyPressed(stellar$self(), event)) cir.setReturnValue(true);
+	}
+
+	@Inject(method = "removed", at = @At("HEAD"))
+	private void stellar$searchClosed(CallbackInfo ci) {
+		InventorySearch.closed(stellar$self());
+	}
+
+	/** Drop protection also covers the drop key over a slot, the usual way gear gets thrown from a container. */
+	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	private void stellar$confirmSlotDrop(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+		if (cir.isCancelled() || hoveredSlot == null || !hoveredSlot.hasItem()) return;
+		if (!Minecraft.getInstance().options.keyDrop.matches(event)) return;
+		if (!InventoryTools.allowDrop(hoveredSlot.getItem())) cir.setReturnValue(true);
 	}
 }

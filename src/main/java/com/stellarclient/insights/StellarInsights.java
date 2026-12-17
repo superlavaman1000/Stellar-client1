@@ -74,11 +74,12 @@ public final class StellarInsights {
 
 	// ---------- hooks from the combat tracker ----------
 
-	public static void onFightStart(Minecraft mc) {
+	/** A fight starts with your hit landing (yourHit) or with someone hitting you. */
+	public static void onFightStart(Minecraft mc, boolean yourHit) {
 		if (!on()) return;
 		current = new Fight();
 		current.startedAt = System.currentTimeMillis();
-		swingsAtStart = StellarHud.LEFT_CLICKS.total() - 1; // the click that started it
+		swingsAtStart = StellarHud.LEFT_CLICKS.total() - (yourHit ? 1 : 0); // count the click that started it
 		lastSlot = mc.player == null ? -1 : mc.player.getInventory().getSelectedSlot();
 		opponent = com.stellarclient.pvp.CombatTracker.recentTarget();
 		frameTicks = 0;
@@ -104,8 +105,10 @@ public final class StellarInsights {
 		if (current != null) current.damageTaken += Math.max(0, damage);
 	}
 
-	public static void onHurt(int comboLost) {
+	public static void onHurt(int comboLost, LivingEntity attacker) {
 		if (current == null) return;
+		if (attacker != null && current.opponent.isEmpty()) current.opponent = attacker.getName().getString();
+		if (attacker != null && opponent == null) opponent = attacker;
 		current.events.add(new Fight.Event(now(), "hurt", 0));
 		if (comboLost >= 3) {
 			current.combosLost++;
@@ -126,6 +129,8 @@ public final class StellarInsights {
 		current = null;
 		opponent = null;
 		if (f == null || durationMs < Modules.INSIGHTS.minSeconds.get() * 1000 || f.hits + f.events.size() < 2) return;
+		// You never landed a hit and never saw who you fought: nothing worth a report.
+		if (f.hits == 0 && f.opponent.isEmpty()) return;
 		f.durationMs = durationMs;
 		f.swings = (int) Math.max(f.hits, StellarHud.LEFT_CLICKS.total() - swingsAtStart);
 		fights().add(0, f);

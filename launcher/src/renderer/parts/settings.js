@@ -12,7 +12,8 @@
   // Moving down the rail, the new page rises from below; moving up, it settles from above;
   // opening an instance from the Library slides in from the right, and back out to the left.
 
-  const ORDER = { home: 0, library: 1, instance: 1.5, browse: 2, friends: 3, settings: 4 };
+  // The rail's order, top to bottom (an instance page sits under Library).
+  const ORDER = { home: 0, library: 1, instance: 1.5, browse: 2, wardrobe: 3, shop: 4, friends: 5, settings: 6 };
   let enterTimer = 0;
 
   function enterView(el, from, to) {

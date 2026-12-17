@@ -444,6 +444,17 @@ public class WaypointEditorScreen extends UiScreen {
 			return x + 15;
 		}
 
+		/** A coordinate: digits and a minus sign only (Save still checks the whole number). */
+		@Override
+		public boolean charTyped(net.minecraft.client.input.CharacterEvent e) {
+			String s = e.codepointAsString();
+			if (!s.matches("[0-9-]")) {
+				Sfx.error();
+				return true;
+			}
+			return super.charTyped(e);
+		}
+
 		@Override
 		protected void draw(Ctx c) {
 			super.draw(c);

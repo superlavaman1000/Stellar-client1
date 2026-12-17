@@ -284,8 +284,10 @@ public class MinimapModule extends HudModule {
 			g.text(mc.font, "Caves", mx + inset, my + inset, 0xFFB4B4C8, true);
 		}
 		if (System.currentTimeMillis() - zoomShownAt < 1500) {
-			String zt = (z >= 1 ? String.valueOf((int) z) : z == 0.5 ? "½" : "¼") + "x";
-			g.text(mc.font, zt, mx + n - mc.font.width(zt) - 3, my + 3, 0xFFFFFFFF, true);
+			// The zoom you chose (1x = one screen pixel per block), not the GUI-pixel scale used for drawing.
+			String zt = zoomLabel(zoom.get());
+			int inset = circle() ? n / 6 : 3; // clear of the round edge
+			g.text(mc.font, zt, mx + n - mc.font.width(zt) - inset, my + inset, 0xFFFFFFFF, true);
 		}
 
 		// Info under the map.
@@ -365,6 +367,14 @@ public class MinimapModule extends HudModule {
 				g.text(mc.font, initial, wx - mc.font.width(initial) / 2, wy - 12, w.color, true);
 			}
 		}
+	}
+
+	/** A zoom for the corner badge: "2x", "½x", "¼x", "0.125x", "1.5x". */
+	static String zoomLabel(double zoom) {
+		if (zoom == Math.rint(zoom)) return (int) zoom + "x";
+		if (zoom == 0.5) return "½x";
+		if (zoom == 0.25) return "¼x";
+		return new java.math.BigDecimal(zoom).stripTrailingZeros().toPlainString() + "x";
 	}
 
 	/** A slime chunk pixel: the map colour pulled towards green (the pixel's red and blue are swapped in memory, which doesn't matter here). */

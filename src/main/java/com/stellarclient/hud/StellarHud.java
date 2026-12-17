@@ -15,6 +15,7 @@ import com.stellarclient.hud.modules.FrameGraphModule;
 import com.stellarclient.hud.modules.InfoModules;
 import com.stellarclient.hud.modules.PvpModules;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -58,16 +59,37 @@ public final class StellarHud {
 	}
 
 	public static void register() {
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "hud"), StellarHud::render);
+		// Before chat, not last: "last" runs with the subtitles at the very end of the frame, over toasts and the
+		// tab list, so the minimap covered advancement toasts. Here chat, the tab list and toasts stay on top.
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "hud"), StellarHud::render);
+		// Vanilla's effect icons (top right) step aside while Potion Effects shows the same effects with timers.
+		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, vanilla -> (g, delta) -> {
+			// With F3 open the Stellar HUD steps aside, so vanilla's icons come back.
+			if (!potionEffects().hidesVanillaIcons() || Minecraft.getInstance().debugEntries.isOverlayVisible()) vanilla.extractRenderState(g, delta);
+		});
 	}
 
-	private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+	private static PotionEffectsModule potionEffects() {
+		for (HudModule m : MODULES) if (m instanceof PotionEffectsModule p) return p;
+		throw new IllegalStateException("no Potion Effects module");
+	}
+
+	/**
+	 * Samples frame times and clicks. Called at the start of every frame, also while the HUD is hidden (F1) or F3 is
+	 * open, so clicks made then still count for CPS and fight stats.
+	 */
+	public static void frame() {
 		Minecraft mc = Minecraft.getInstance();
 		Stats.frame();
 		LEFT_CLICKS.update(mc.options.keyAttack);
 		RIGHT_CLICKS.update(mc.options.keyUse);
+	}
 
-		if (hidden || mc.player == null || mc.gui.hud.isHidden() || mc.getDebugOverlay().showDebugScreen()) {
+	private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
+		Minecraft mc = Minecraft.getInstance();
+		// Only the open F3 screen hides the HUD. showDebugScreen() is also true while any debug entry is set to
+		// "always on" (hitboxes, chunk borders...), which would hide the whole HUD for good.
+		if (hidden || mc.player == null || mc.gui.hud.isHidden() || mc.debugEntries.isOverlayVisible()) {
 			return;
 		}
 		// The HUD editor draws the modules itself, with previews and selection outlines.

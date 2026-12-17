@@ -125,7 +125,12 @@ function removeMod(instanceId, projectId) {
   const instance = instances.get(instanceId);
   const mods = { ...(instance.mods || {}) };
   const mod = mods[projectId];
-  if (mod?.filename) fs.rmSync(path.join(instances.dir(instanceId), 'mods', safeFileName(mod.filename)), { force: true });
+  if (mod?.filename) {
+    // The jar, or the same jar renamed while the mod is turned off.
+    const jar = path.join(instances.dir(instanceId), 'mods', safeFileName(mod.filename));
+    fs.rmSync(jar, { force: true });
+    fs.rmSync(`${jar}.disabled`, { force: true });
+  }
   delete mods[projectId];
   instances.update(instanceId, { mods });
 }

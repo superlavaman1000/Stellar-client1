@@ -148,10 +148,30 @@ public class PvpOptimizerModule extends Module {
 		return enabled ? shieldLower.get().floatValue() : 0;
 	}
 
-	/** How far to move the fire overlay down, in its own units (0.3 is about a third of the screen). */
+	/**
+	 * How far to move the fire overlay down, in its own units. The setting is a share of the screen's height:
+	 * the overlay sits 0.5 in front of the hand camera (70° field of view), where the screen is 2 × 0.5 × tan 35°
+	 * (0.70) units tall. Vanilla's flames reach about halfway up, so 30% leaves their tips showing.
+	 */
 	public float fireOffset() {
-		return enabled ? fireLower.get().floatValue() / 100f : 0;
+		// The Stellar PvP pack already lowers the fire texture: moving it down too would hide it.
+		return enabled && !stellarPackOn() ? fireLower.get().floatValue() / 100f * SCREEN_UNITS : 0;
 	}
+
+	private static long packCheckedAt;
+	private static boolean packOn;
+
+	/** Whether the built-in Stellar PvP resource pack is turned on (looked up at most once a second). */
+	public static boolean stellarPackOn() {
+		long now = System.currentTimeMillis();
+		if (now - packCheckedAt > 1000) {
+			packCheckedAt = now;
+			packOn = net.minecraft.client.Minecraft.getInstance().getResourcePackRepository().getSelectedIds().contains(com.stellarclient.StellarClient.MOD_ID + ":stellar_pvp");
+		}
+		return packOn;
+	}
+
+	private static final float SCREEN_UNITS = (float) Math.tan(Math.toRadians(35));
 
 	public boolean hidesExplosions() {
 		return enabled && noExplosions.get();

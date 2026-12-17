@@ -15,7 +15,7 @@ const state = {
   view: 'home',
   // The Microsoft sign-in card: shown when someone presses Play without an account, never on startup.
   gateOpen: false,
-  // What to launch once that sign-in succeeds: 'stellar', or { id, options } for an instance.
+  // What to launch once that sign-in succeeds: { stellar: true, options }, or { id, options } for an instance.
   pendingPlay: null,
   instanceId: null,
   instances: [],
@@ -75,6 +75,9 @@ function toastMeta(message, kind, sound) {
     party_joined: ['party', 'joined your party', 'friend', 'friends'],
     party_kicked: ['party', 'removed you from the party', null, 'friends'],
     party_warp: ['party', `wants your party on ${n?.server || 'a server'}`, null, 'friends'],
+    party_left: ['party', 'left your party', null, 'friends'],
+    server_invite: ['party', `invited you to play on ${n?.server || 'their server'}`, 'request', 'chat'],
+    join_request: ['request', 'wants to join you', 'request', 'chat'],
     dm: ['message', n?.text, 'message', 'chat'],
   }[n?.kind];
   if (social && who) {
@@ -355,7 +358,9 @@ function go(view, instanceId = null) {
   state.instanceId = instanceId;
   render();
   if (changed) Shell.enterView(document.getElementById('view'), from, view);
-  document.getElementById('view').scrollTop = 0;
+  // A new page starts at the top straight away (the page scrolls smoothly otherwise, which would
+  // show the new page scrolled down to where the last one was, gliding up).
+  document.getElementById('view').scrollTo({ top: 0, behavior: 'instant' });
   if (view === 'instance') loadMods(instanceId);
   if (view === 'browse' && !state.browse.results) runSearch();
 }
@@ -438,7 +443,10 @@ function renderAccountChip() {
       return row(`<button class="menu-row acct-row${on ? ' is-on' : ''}" role="menuitem" ${on ? 'aria-current="true"' : `data-switch-account="${esc(a.id)}" title="Switch to ${esc(a.name)}"`}>${avatar(a, 26)}<span class="grow">${esc(a.name)}</span>${on ? `<span class="acct-active">${ICONS.check}</span>` : `<span class="acct-swap">${S.ICON.swap}</span>`}</button>`);
     })
     .join('');
-  const offlineRow = active ? '' : row(`<div class="menu-row is-static acct-row is-on">${avatar({ name: p.name }, 26)}<span class="grow">${esc(p.name)} <span class="faint">offline</span></span><span class="acct-active">${ICONS.check}</span></div>`);
+  // Offline play (developer mode, or no Microsoft sign-in set up) goes by the name from Settings;
+  // everyone else has no account to show until they sign in, and no offline name to change.
+  const offlineName = !active && (canPlayOffline() || !state.auth.configured);
+  const offlineRow = offlineName ? row(`<div class="menu-row is-static acct-row is-on">${avatar({ name: p.name }, 26)}<span class="grow">${esc(p.name)} <span class="faint">offline</span></span><span class="acct-active">${ICONS.check}</span></div>`) : '';
   const open = state.accountMenu;
   const enter = S.moment('acct-open', 600, 'menu-enter');
   const menu = open
@@ -454,7 +462,7 @@ function renderAccountChip() {
         <div class="menu-sep"></div>
         ${state.auth.configured ? row(`<button class="menu-row" role="menuitem" data-action="add-account"><span class="acct-ico">${MS_LOGO}</span><span class="grow">Add Microsoft account</span></button>`) : ''}
         ${accounts.length ? row(`<button class="menu-row" role="menuitem" data-action="account-menu"><span class="acct-ico">${S.ICON.user}</span><span class="grow">Manage accounts</span></button>`) : ''}
-        ${active ? '' : row(`<button class="menu-row" role="menuitem" data-nav="settings"><span class="acct-ico">${S.ICON.pen}</span><span class="grow">Change offline name</span></button>`)}
+        ${offlineName ? row(`<button class="menu-row" role="menuitem" data-action="offline-name"><span class="acct-ico">${S.ICON.pen}</span><span class="grow">Change offline name</span></button>`) : ''}
       </div>`
     : '';
   S.setHtml(el, `
@@ -537,8 +545,8 @@ function badgeIcons(who) {
 
 /** Built-in "What's new" cards, shown until (or unless) data/news.json arrives from GitHub. */
 const BUNDLED_NEWS = [
-  { tag: 'Store', title: 'The Winter Festival is here', text: '71 cosmetics in the new Stellar Store: 3D hats, wings, pets and auras, plus 16 holiday items.', art: 'shop/pictures/winter_aurora.png', action: 'news-store', cta: 'Open the Store' },
-  { tag: 'Cosmetics', title: '21 new picture capes', text: 'Koi, Fuji, Abyss, Polar Sky, Holiday Kitten and more. Try them on in the Wardrobe in game.', art: 'news-capes.png' },
+  { tag: 'Store', title: 'The Winter Festival is here', text: `${SHOP_ITEMS.length} cosmetics in the new Stellar Store: 3D hats, wings, pets and auras, plus ${SHOP_ITEMS.filter((it) => it.festive).length} holiday items.`, art: 'shop/pictures/winter_aurora.png', action: 'news-store', cta: 'Open the Store' },
+  { tag: 'Cosmetics', title: '21 new picture capes', text: 'Koi, Fuji, Abyss, Polar Sky, Holiday Kitten and more. Try them on in Cosmetics, here or in game.', art: 'news-capes.png', action: 'news-capes', cta: 'Try them on' },
   { tag: 'Launcher', title: 'Resource packs and shaders', text: 'Browse finds packs and shaders that fit your instance. Iris installs itself.', icon: 'browse', action: 'news-shaders', cta: 'Browse shaders' },
   { tag: 'Practice', title: 'Combat Hub is built in', text: '31 kits, four arenas and a sparring bot. Press Practice to fight.', icon: 'swords', action: 'news-practice', cta: 'Fight a bot' },
 ];
@@ -634,8 +642,7 @@ function resumePendingPlay() {
   state.gateOpen = false;
   renderGate();
   render();
-  if (pending === 'stellar') playStellar();
-  else if (pending?.stellar) playStellar(pending.options);
+  if (pending?.stellar) playStellar(pending.options);
   else if (pending) play(pending.id, pending.options);
 }
 
@@ -769,13 +776,23 @@ async function addAccount() {
 }
 
 async function switchAccount(id) {
-  state.auth = await api.auth.switch(id);
+  try {
+    state.auth = await api.auth.switch(id);
+  } catch (err) {
+    // e.g. the account was signed out meanwhile: show the list as it is now
+    toast(cleanError(err), 'error');
+    await refreshAuth();
+  }
   render();
   openAccountMenu();
 }
 
 async function removeAccount(id) {
-  await api.auth.logout(id);
+  try {
+    await api.auth.logout(id);
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  }
   await refreshAuth();
   render();
   if (state.auth.account) openAccountMenu();
@@ -848,11 +865,17 @@ function setLaunchTarget(id) {
 function launchPicker(target) {
   const label = target ? target.name : 'Stellar Client';
   const meta = target ? loaderLabel(target) : 'Fabric · 26.3';
+  // Until the first Stellar launch creates its instance, Stellar Client still has to be pickable
+  // (or choosing another instance would be a one-way trip).
+  const stellarRow = state.instances.some((i) => i.stellar)
+    ? ''
+    : `<button class="menu-row" role="menuitemradio" aria-checked="${!target}" data-launch-target="stellar">${tileHtml({ stellar: true })}<span class="grow"><span class="menu-title">Stellar Client</span><span class="menu-sub">Fabric · 26.3</span></span>${target ? '' : ICONS.check}</button>`;
   const menu = state.pickerOpen
     ? `<div class="picker-menu" role="menu">
         <div class="menu-head">Launch</div>
+        ${stellarRow}
         ${state.instances
-          .map((i) => `<button class="menu-row" role="menuitemradio" aria-checked="${target && i.id === target.id}" data-launch-target="${esc(i.id)}">${tileHtml(i)}<span class="grow"><span class="menu-title">${esc(i.name)}</span><span class="menu-sub">${esc(loaderLabel(i))}</span></span>${target && i.id === target.id ? ICONS.check : ''}</button>`)
+          .map((i) => `<button class="menu-row" role="menuitemradio" aria-checked="${!!target && i.id === target.id}" data-launch-target="${esc(i.id)}">${tileHtml(i)}<span class="grow"><span class="menu-title">${esc(i.name)}</span><span class="menu-sub">${esc(loaderLabel(i))}</span></span>${target && i.id === target.id ? ICONS.check : ''}</button>`)
           .join('')}
         <div class="menu-sep"></div>
         <button class="menu-row" role="menuitem" data-action="new"><span class="menu-plus">${ICONS.plus}</span><span class="grow">New instance</span></button>
@@ -910,6 +933,7 @@ function viewHome() {
           </div>
           ${launchPicker(target)}
           ${target && target.stellar && status === 'idle' ? `<button class="btn btn-square" data-practice="${esc(target.id)}" title="Practice: fight a bot in the Combat Hub" aria-label="Practice">${ICONS.swords}</button>` : ''}
+          ${target ? '' : `<button class="btn btn-square" data-action="practice-stellar" title="Practice: fight a bot in the Combat Hub" aria-label="Practice">${ICONS.swords}</button>`}
         </div>
         <div class="hero-status"><span class="state-dot ${ready[0]}"></span>${ready[1]}${memory ? `<i></i>${esc(memory)}` : ''}${friendsOnline ? `<i></i><button class="link" data-nav="friends">${friendsOnline} ${friendsOnline === 1 ? 'friend' : 'friends'} online</button>` : ''}${target ? `<i></i><button class="link" data-open="${esc(target.id)}">Instance details</button>` : ''}</div>
         ${error ? `<div class="error-box">${esc(error)}</div>` : ''}
@@ -1573,7 +1597,7 @@ function viewSettings() {
         <button class="btn btn-sm" data-action="open-root">${ICONS.folder} Open folder</button>
       </div>
     </section>
-    <div class="set-empty" hidden><div class="set-empty-orbit" aria-hidden="true"><i></i></div>No settings match “<b></b>”.<button type="button" class="btn btn-sm" data-set-clear>Clear search</button></div>
+    <div class="set-empty" hidden><div class="set-empty-orbit" aria-hidden="true"><i></i></div><p>No settings match “<b></b>”.</p><button type="button" class="btn btn-sm" data-set-clear>Clear search</button></div>
     </div>
     <div class="save-bar" role="region" aria-label="Unsaved changes" inert>
       <span class="save-dot" aria-hidden="true"></span><span class="save-count">Unsaved changes</span>
@@ -1856,6 +1880,8 @@ function updateText() {
     current: "You're on the latest version.",
     downloading: `Downloading ${u.version || 'update'} (${u.percent || 0}%)…`,
     ready: `Version ${u.version} is ready to install.`,
+    waiting: `Version ${u.version} is ready. It installs when your game closes.`,
+    restarting: `Restarting to update to ${u.version}…`,
     error: `Couldn't check for updates: ${u.error || 'unknown error'}`,
   }[u.status] || 'Updates install automatically.';
 }
@@ -2075,7 +2101,7 @@ async function runSearch(append = false) {
   const focused = document.activeElement?.id === 'browse-query';
   const caret = focused ? document.activeElement.selectionStart : null;
   render();
-  document.getElementById('view').scrollTop = 0;
+  document.getElementById('view').scrollTo({ top: 0, behavior: 'instant' });
   if (focused) {
     const input = document.getElementById('browse-query');
     input.focus();
@@ -2087,21 +2113,24 @@ async function installFromBrowse(projectId) {
   const b = state.browse;
   const Br = window.StellarBrowse;
   if (b.busy.has(projectId)) return;
+  // What and where, as they were on the click: switching tab or target mid-install mustn't change them.
+  const type = b.type;
+  const target = b.target;
   b.busy.add(projectId);
   Br?.installStart(projectId);
   if (!patchInstall(projectId) && state.view === 'browse') render();
   let ok = false;
   try {
-    if (b.type === 'mod') {
-      const added = await api.mods.install(b.target, projectId);
-      b.done.add(`${b.target}:${projectId}`);
+    if (type === 'mod') {
+      const added = await api.mods.install(target, projectId);
+      b.done.add(`${target}:${projectId}`);
       const extra = added.length - 1;
       ok = true;
       toast(`Installed ${added[0]?.title || 'mod'}${extra > 0 ? ` and ${extra} required mod${extra > 1 ? 's' : ''}` : ''}`, '', 'installed');
-    } else if (b.type === 'resourcepack' || b.type === 'shader') {
-      const res = await api.mods.installPack(b.target, projectId, b.type);
-      b.done.add(`${b.target}:${projectId}`);
-      const where = b.type === 'shader' ? 'Options > Video Settings > Shader Packs' : 'Options > Resource Packs';
+    } else if (type === 'resourcepack' || type === 'shader') {
+      const res = await api.mods.installPack(target, projectId, type);
+      b.done.add(`${target}:${projectId}`);
+      const where = type === 'shader' ? 'Options > Video Settings > Shader Packs' : 'Options > Resource Packs';
       const extra = res.addedMods.length ? ` (and ${res.addedMods.join(', ')})` : '';
       const older = res.otherVersion ? ' It was made for another Minecraft version, so it may look a little off.' : '';
       ok = true;
@@ -2109,7 +2138,7 @@ async function installFromBrowse(projectId) {
     } else {
       toast('Downloading modpack. This can take a minute…');
       const inst = await api.modrinth.installModpack(projectId);
-      b.done.add(`${b.target}:${projectId}`);
+      b.done.add(`${target}:${projectId}`);
       ok = true;
       toast(`Created instance ${inst.name}`, '', 'installed');
     }
@@ -2118,7 +2147,7 @@ async function installFromBrowse(projectId) {
     toast(cleanError(err), 'error');
   } finally {
     b.busy.delete(projectId);
-    if (b.type === 'modpack') b.packProgress = null;
+    if (type === 'modpack') b.packProgress = null;
     Br?.installEnd(projectId, ok);
     if (state.view === 'browse') {
       const card = patchInstall(projectId);
@@ -2302,6 +2331,9 @@ async function play(id, options = {}) {
     openGate();
     return;
   }
+  // A second click before the page re-rendered (a double click, Practice right after Launch) would
+  // be refused by the main process and turn the launch screen of the first one into an error.
+  if (state.installing.has(id) || state.running.has(id)) return;
   const inst = state.instances.find((i) => i.id === id);
   if (!options.repair) Fx.launchShow(id, inst ? inst.name : 'Minecraft');
   delete state.errors[id];
@@ -2341,12 +2373,15 @@ async function saveSettings() {
   }
 }
 
+/** Launches the built-in Stellar Client instance, creating it on the first launch. */
 async function playStellar(options = {}) {
   if (needsSignIn()) {
     state.pendingPlay = { stellar: true, options };
     openGate();
     return;
   }
+  const existing = state.instances.find((i) => i.stellar);
+  if (existing && statusOf(existing.id) !== 'idle') return;
   try {
     Fx.launchShow('pending', 'Stellar Client');
     const inst = await api.stellar.instance();
@@ -2534,8 +2569,8 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.play) play(t.dataset.play);
   else if (t.dataset.practice) play(t.dataset.practice, { practice: true });
   else if (t.dataset.repair) play(t.dataset.repair, { repair: true });
-  else if (t.dataset.kill) api.game.kill(t.dataset.kill);
-  else if (t.dataset.folder) api.instances.openFolder(t.dataset.folder);
+  else if (t.dataset.kill) api.game.kill(t.dataset.kill).catch((err) => toast(cleanError(err), 'error'));
+  else if (t.dataset.folder) api.instances.openFolder(t.dataset.folder).catch((err) => toast(cleanError(err), 'error'));
   else if (t.dataset.delete) confirmDelete(t.dataset.delete);
   else if (t.dataset.install) installFromBrowse(t.dataset.install);
   else if (t.dataset.removeMod) removeMod(t.dataset.removeMod);
@@ -2579,16 +2614,27 @@ document.addEventListener('click', (e) => {
     state.browse.type = 'shader';
     state.browse.results = null;
     go('browse');
+  } else if (t.dataset.action === 'news-capes') {
+    wardrobe.slot = 'cape';
+    go('wardrobe');
   } else if (t.dataset.action === 'news-store') {
     shop.tab = 'featured';
     go('shop');
-  } else if (t.dataset.action === 'news-practice') {
-    const s = state.instances.find((i) => i.stellar);
-    if (s) play(s.id, { practice: true });
+  } else if (t.dataset.action === 'news-practice' || t.dataset.action === 'practice-stellar') {
+    // Works before the Stellar instance exists too: the first launch creates it.
+    playStellar({ practice: true });
   } else if (t.dataset.action === 'news-link') {
     if (/^https:\/\//.test(t.dataset.url || '')) window.open(t.dataset.url, '_blank', 'noopener');
   }
-  else if (t.dataset.action === 'sign-in') signIn();
+  else if (t.dataset.action === 'offline-name') {
+    go('settings');
+    const field = document.getElementById('username');
+    if (field) {
+      const view = document.getElementById('view');
+      view.scrollTop += field.getBoundingClientRect().top - view.getBoundingClientRect().top - view.clientHeight / 3;
+      field.focus({ preventScroll: true });
+    }
+  } else if (t.dataset.action === 'sign-in') signIn();
   else if (t.dataset.action === 'dev-offline') resumePendingPlay();
   else if (t.dataset.action === 'gate-close') closeGate();
   else if (t.dataset.action === 'show-gate') openGate();
@@ -2652,18 +2698,27 @@ document.addEventListener('submit', (e) => {
   const input = form.querySelector('input');
   const value = input.value.trim();
   if (!value) return;
-  if (form.dataset.form === 'add-friend') socialSend('friend_add', { name: value });
-  if (form.dataset.form === 'dm' && state.socialSelected) socialSend('dm', { to: state.socialSelected, text: value });
-  if (form.dataset.form === 'party') socialSend('party_chat', { text: value });
+  let sent = null;
+  if (form.dataset.form === 'add-friend') sent = socialSend('friend_add', { name: value });
+  if (form.dataset.form === 'dm' && state.socialSelected) sent = socialSend('dm', { to: state.socialSelected, text: value });
+  if (form.dataset.form === 'party') sent = socialSend('party_chat', { text: value });
   input.value = '';
+  // Couldn't go out: give the text back to try again (unless something new was typed meanwhile).
+  sent?.then((ok) => {
+    const now = document.getElementById(input.id);
+    if (!ok && now && !now.value) now.value = value;
+  });
 });
 
+/** Sends a Social request. Resolves false (after saying so) when it couldn't go out, e.g. while Social is offline. */
 async function socialSend(type, fields) {
   try {
-    await api.social.send(type, fields);
+    if (await api.social.send(type, fields)) return true;
+    toast("Stellar Social isn't connected right now. Try again in a moment.", 'error');
   } catch (err) {
     toast(cleanError(err), 'error');
   }
+  return false;
 }
 
 function confirmRemoveFriend(uuid) {
@@ -2686,10 +2741,16 @@ api.updater.onStatus((u) => {
   if (state.view === 'settings') render();
 });
 
+/** What the Store and Cosmetics pages show from Social: whether it's online and the wallet (Stardust, owned items). */
+const walletKey = (snap) => `${snap.status}|${JSON.stringify(snap.wallet || null)}`;
+
 api.social.onUpdate((snap) => {
+  const walletChanged = walletKey(snap) !== walletKey(state.social);
   state.social = snap;
   if (state.socialSelected && !snap.friends.some((f) => f.uuid === state.socialSelected)) state.socialSelected = null;
-  if (state.view === 'friends' || state.view === 'shop') render();
+  // The Store and Cosmetics re-render (and their cards deal in again) only when the wallet or the
+  // connection changed, not on every friend coming and going.
+  if (state.view === 'friends' || ((state.view === 'shop' || state.view === 'wardrobe') && walletChanged)) render();
   else renderNav();
 });
 
@@ -2703,6 +2764,10 @@ api.social.onNotify((n) => {
     party_joined: `${who} joined your party`,
     party_kicked: `${who} removed you from the party`,
     party_warp: `${who} wants your party on ${n.server}`,
+    party_left: `${who} left your party`,
+    server_invite: `${who} invited you to play on ${n.server}`,
+    join_request: `${who} wants to join you`,
+    stardust_daily: n.amount ? `Daily bonus: +${n.amount} Stardust${n.streak > 1 ? ` (${n.streak}-day streak)` : ''}` : null,
     dm: state.view === 'friends' && state.socialSelected === n.who?.uuid ? null : `${who}: ${n.text}`,
     ok: n.text,
     error: n.text,
@@ -2832,7 +2897,9 @@ function checkSkinHeight() {
 let bootDone;
 Fx.bootSplash(new Promise((resolve) => (bootDone = resolve)));
 
-(async () => {
+// Whatever goes wrong while loading, the splash still lifts (on a page that says what failed) instead of
+// staying up forever.
+async function boot() {
   const [settings, system, active, auth, social] = await Promise.all([
     api.settings.get(),
     api.settings.system(),
@@ -2857,7 +2924,11 @@ Fx.bootSplash(new Promise((resolve) => (bootDone = resolve)));
   }).catch(() => {});
   api.stellar.news().then((list) => {
     if (!Array.isArray(list) || !list.length) return;
-    state.news = list;
+    // {storeCount} and {festiveCount} in the remote text read the live Store catalog.
+    const fill = (v) => typeof v === 'string'
+      ? v.replace(/\{storeCount\}/g, String(SHOP_ITEMS.length)).replace(/\{festiveCount\}/g, String(SHOP_ITEMS.filter((it) => it.festive).length))
+      : v;
+    state.news = list.map((n) => ({ ...n, title: fill(n.title), text: fill(n.text) }));
     if (state.view === 'home') render();
   }).catch(() => {});
   api.auth.badges().then((b) => {
@@ -2870,6 +2941,14 @@ Fx.bootSplash(new Promise((resolve) => (bootDone = resolve)));
   active.running.forEach((id) => state.running.add(id));
   active.installing.forEach((id) => state.installing.add(id));
   await reloadInstances();
-  render();
-  bootDone();
-})();
+}
+
+boot()
+  .catch((err) => {
+    console.error('Startup failed', err);
+    toast(`Something went wrong while starting: ${cleanError(err)}`, 'error');
+  })
+  .finally(() => {
+    render();
+    bootDone();
+  });

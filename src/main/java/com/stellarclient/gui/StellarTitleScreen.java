@@ -56,12 +56,14 @@ import net.minecraft.network.chat.Component;
  * Replaces Minecraft's title screen while "Stellar title screen" is on (see {@code GuiSetScreenMixin}).
  */
 public class StellarTitleScreen extends UiScreen {
+	/** Stands for the key bound to the Stellar menu (HUD editor) in a news headline; see {@link #newsTitle}. */
+	private static final String MENU_KEY = "{menu}";
 	/** The "What's new" carousel: a headline and one line about it. */
 	private static final String[][] NEWS = {
 		{"Configs", "Save keys, packs and mods; try pro players' setups"},
 		{"The Stellar Store", "3D hats, wings, pets and auras for Stardust"},
 		{"A whole new look", "Every menu redone, smoother and cleaner"},
-		{"Right Shift: HUD editor", "Snap, resize, undo, then Stellar Settings"},
+		{MENU_KEY + ": HUD editor", "Snap, resize, undo, then Stellar Settings"},
 		{"New sounds", "Soft recorded clicks, quiet by default"},
 		{"Waypoint editor", "36 colours, icons and beacon beams"},
 		{"Slime chunks", "See them on the map and minimap"},
@@ -481,6 +483,13 @@ public class StellarTitleScreen extends UiScreen {
 
 	private final Label newsTitle = new Label("", TextRole.SUBTITLE);
 
+	/** A news headline with {@link #MENU_KEY} replaced by the key actually bound to the Stellar menu. */
+	private static String newsTitle(String s) {
+		if (!s.contains(MENU_KEY)) return s;
+		var menu = com.stellarclient.input.Keybinds.MENU;
+		return menu.isUnbound() ? "The new HUD editor" : s.replace(MENU_KEY, menu.getTranslatedKeyMessage().getString());
+	}
+
 	/** Bottom-left: what's new, one headline at a time with a quick crossfade. */
 	private void drawNews(Ctx c, Card card) {
 		float x = card.x + Tokens.PAD_CARD;
@@ -493,7 +502,7 @@ public class StellarTitleScreen extends UiScreen {
 		float phase = (t % NEWS_S) / 0.35f;
 		float a = Tokens.motion() ? Math.min(1f, phase) : 1f;
 		Paint.pushAlpha(a);
-		newsTitle.set(NEWS[index][0]);
+		newsTitle.set(newsTitle(NEWS[index][0]));
 		newsTitle.drawEllipsized(c.g, x, y + 27, innerW, Tokens.TEXT);
 		Text.drawEllipsized(c.g, TextRole.SMALL, NEWS[index][1], x, y + 40, innerW, Tokens.TEXT_MUTED);
 		Paint.popAlpha();

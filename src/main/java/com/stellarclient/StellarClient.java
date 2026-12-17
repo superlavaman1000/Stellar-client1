@@ -45,6 +45,11 @@ public class StellarClient implements ClientModInitializer {
 		StellarConfig.load();
 		StellarHud.register();
 		com.stellarclient.serverhud.ServerHud.register();
+		// Stellar PvP resource pack (low fire, Stellar-style attack indicator); off until picked in Resource Packs
+		FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(mod -> net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(
+			net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "stellar_pvp"), mod,
+			net.minecraft.network.chat.Component.literal("Stellar PvP"),
+			net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.NORMAL));
 		Modules.CROSSHAIR.register();
 		Modules.CROSSHAIR_INDICATORS.register();
 		Modules.BOW_CHARGE.register();

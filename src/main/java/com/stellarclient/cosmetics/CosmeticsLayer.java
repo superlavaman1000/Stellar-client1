@@ -19,6 +19,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Draws the 3D cosmetics (hats, back items, pets) on players: each voxel model part is fixed to the head,
@@ -69,6 +70,10 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			if (c.slot == Cosmetic.Slot.PET && state.id != PreviewAvatar.ID && !Modules.COSMETICS.pets.get()) continue;
 			Model model = CosmeticModels.get(c);
 			if (model == null) continue;
+			Vector3f perch = model.shoulder;
+			// a real parrot on the shoulder takes the spot: the pet moves to the other one, or hides if both are taken
+			if (perch != null && state.parrotOnLeftShoulder != null && state.parrotOnRightShoulder != null) continue;
+			float ride = perch == null ? 0 : state.isFallFlying ? 1 : Math.min(1, state.swimAmount);
 			for (Model.Part part : model.parts) {
 				poseStack.pushPose();
 				switch (part.anchor) {
@@ -78,15 +83,34 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 					}
 				}
 				poseStack.scale(1 / 16f, -1 / 16f, -1 / 16f);
-				if (part.anchor == Model.Anchor.BODY && chestplate) poseStack.translate(0, 0, -0.9f);
+				if (perch != null) perch(poseStack, perch, state.parrotOnLeftShoulder != null, chestplate, ride, getParentModel().body.xRot);
+				else if (part.anchor == Model.Anchor.BODY && chestplate) poseStack.translate(0, 0, -0.9f);
 				// back items sit on top of a cape, not inside it
 				if (part.anchor == Model.Anchor.BODY && cape && c.slot == Cosmetic.Slot.BACK) poseStack.translate(part.capeSpread, 0, -0.75f);
 				if (part.anchor == Model.Anchor.HEAD && helmet) poseStack.scale(1.12f, 1.12f, 1.12f);
-				poseStack.mulPose(part.transform(t, move, scratch));
+				poseStack.mulPose(part.transform(t, move, ride, scratch));
 				submit(collector, poseStack, part.mesh, lightCoords);
 				poseStack.popPose();
 			}
 		}
+	}
+
+	/**
+	 * Seats a shoulder pet (in the author frame; its parts are already placed at the perch): on the right
+	 * shoulder instead when a parrot has the left, a pixel up over shoulder armour, upright while you sneak,
+	 * and lying on your back, facing ahead, while you swim or glide (ride 0 to 1).
+	 */
+	private static void perch(PoseStack poseStack, Vector3f p, boolean otherSide, boolean armor, float ride, float bodyPitch) {
+		poseStack.translate(otherSide ? -2 * p.x : 0, armor ? 1 : 0, 0);
+		poseStack.translate(p.x, p.y, p.z);
+		if (ride > 0) {
+			// on the back just below the shoulder line, standing out from it
+			poseStack.translate(0, -1.2f * ride, (-2.4f - (armor ? 0.8f : 0) - p.z) * ride);
+			poseStack.mulPose(new Matrix4f().rotateX((float) Math.toRadians(-90 * ride)));
+		} else if (bodyPitch != 0) {
+			poseStack.mulPose(new Matrix4f().rotateX(-bodyPitch));
+		}
+		poseStack.translate(-p.x, -p.y, -p.z);
 	}
 
 	/**

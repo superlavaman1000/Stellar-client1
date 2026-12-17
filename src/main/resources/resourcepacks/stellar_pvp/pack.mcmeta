@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "§bStellar PvP§7: low fire and Stellar's attack indicator",
+    "min_format": [97, 1],
+    "max_format": [97, 1]
+  }
+}
