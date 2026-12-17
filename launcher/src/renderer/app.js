@@ -74,6 +74,9 @@ function toastMeta(message, kind, sound) {
     party_joined: ['party', 'joined your party', 'friend', 'friends'],
     party_kicked: ['party', 'removed you from the party', null, 'friends'],
     party_warp: ['party', `wants your party on ${n?.server || 'a server'}`, null, 'friends'],
+    party_left: ['party', 'left your party', null, 'friends'],
+    server_invite: ['party', `invited you to play on ${n?.server || 'their server'}`, 'request', 'chat'],
+    join_request: ['request', 'wants to join you', 'request', 'chat'],
     dm: ['message', n?.text, 'message', 'chat'],
   }[n?.kind];
   if (social && who) {
@@ -2687,6 +2690,10 @@ api.social.onNotify((n) => {
     party_joined: `${who} joined your party`,
     party_kicked: `${who} removed you from the party`,
     party_warp: `${who} wants your party on ${n.server}`,
+    party_left: `${who} left your party`,
+    server_invite: `${who} invited you to play on ${n.server}`,
+    join_request: `${who} wants to join you`,
+    stardust_daily: n.amount ? `Daily bonus: +${n.amount} Stardust${n.streak > 1 ? ` (${n.streak}-day streak)` : ''}` : null,
     dm: state.view === 'friends' && state.socialSelected === n.who?.uuid ? null : `${who}: ${n.text}`,
     ok: n.text,
     error: n.text,
