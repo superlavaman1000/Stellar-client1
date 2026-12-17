@@ -587,7 +587,9 @@ final class QaScreensTests {
 		b[2] = b[0] + n.w;
 		b[3] = b[1] + n.h;
 		for (Node p = n.parent(); p != null; p = p.parent()) {
-			if (p instanceof ScrollPanel sp) {
+			// Scroll areas and collapsible sections (folded, they hide their rows) clip what is inside them.
+			if (p instanceof ScrollPanel || p instanceof com.stellarclient.ui.widgets.CollapsibleSection) {
+				Node sp = p;
 				float px = sp.x - sp.scrollOffsetX(), py = sp.y - sp.scrollOffsetY();
 				b[0] = Math.max(b[0], px);
 				b[1] = Math.max(b[1], py);
