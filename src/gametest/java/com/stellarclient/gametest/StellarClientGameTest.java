@@ -487,7 +487,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			world.getServer().runCommand("item replace entity @a weapon.offhand with air");
 			ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.resetToDefaults());
 
-			// Armor beside the hotbar with durability numbers, and potion effects as cards.
+			// Armor beside the hotbar with durability numbers, and potion effects as advancement toasts.
 			world.getServer().runCommand("item replace entity @a armor.head with diamond_helmet");
 			world.getServer().runCommand("item replace entity @a armor.chest with netherite_chestplate[damage=300]");
 			world.getServer().runCommand("item replace entity @a armor.legs with iron_leggings[damage=180]");
@@ -500,7 +500,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				armor.style.set("Next to hotbar");
 				var potions = (com.stellarclient.hud.modules.PotionEffectsModule) Modules.byId("potion_effects");
 				potions.setEnabled(true);
-				potions.style.set("Cards");
+				potions.style.set("Advancement");
 			});
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("stellar-76-armor-hotbar-potion-cards");
