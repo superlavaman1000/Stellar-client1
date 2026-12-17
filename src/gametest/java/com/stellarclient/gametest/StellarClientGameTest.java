@@ -97,6 +97,22 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("inventory".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Quick run for inventories and containers: the Stellar mark, shulker tooltips, search, drop protection, item HUDs.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.waitTicks(40);
+				QaInventoryTests.run(ctx, world);
+			}
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> {
+				if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
+				Modules.SETTINGS.titleScreen.set(false);
+			});
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("screens".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for the Feather-style screens (wardrobe, social, profiles and the rest); STELLAR_SCREENS=a,b picks sections.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

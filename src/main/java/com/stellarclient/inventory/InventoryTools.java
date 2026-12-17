@@ -47,11 +47,7 @@ public final class InventoryTools {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			InventoryModule m = Modules.INVENTORY;
 			if (!m.enabled) return;
-			if (m.shulkerPreview.get() && shulkerPreview(stack).isPresent()) {
-				// The picture replaces vanilla's "Item x3" list.
-				lines.removeIf(c -> c.getContents() instanceof TranslatableContents t
-					&& (t.getKey().equals("item.container.item_count") || t.getKey().equals("item.container.more_items")));
-			}
+			if (m.shulkerPreview.get()) shulkerLines(stack, lines);
 			if (m.durability.get() && stack.isDamageableItem() && stack.getMaxDamage() > 0) {
 				int max = stack.getMaxDamage(), left = max - stack.getDamageValue();
 				int pct = Math.round(left * 100f / max);
@@ -110,10 +106,50 @@ public final class InventoryTools {
 		lines.add(Component.literal(BuiltInRegistries.ITEM.getKey(stack.getItem()) + " · stacks to " + stack.getMaxStackSize()).withStyle(ChatFormatting.DARK_GRAY));
 	}
 
-	/** A picture of the box's contents, when the stack is a shulker box with something inside. */
+	/**
+	 * Replaces vanilla's "Item x3" list on a shulker box with a summary ("12 stacks, 640 items" or "Empty"),
+	 * and a hint to hold Shift for the picture when there's something inside.
+	 */
+	private static void shulkerLines(ItemStack stack, List<Component> lines) {
+		if (box(stack) == null) return;
+		int at = -1;
+		for (int i = lines.size() - 1; i >= 1; i--) {
+			if (lines.get(i).getContents() instanceof TranslatableContents t
+				&& (t.getKey().equals("item.container.item_count") || t.getKey().equals("item.container.more_items"))) {
+				lines.remove(i);
+				at = i;
+			}
+		}
+		if (at < 0) at = Math.min(1, lines.size());
+		int stacks = 0, items = 0;
+		ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
+		if (contents != null) {
+			for (ItemStack s : contents.nonEmptyItemCopyStream().toList()) {
+				stacks++;
+				items += s.getCount();
+			}
+		}
+		if (stacks == 0) {
+			lines.add(at, Component.literal("Empty").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		lines.add(at, Component.literal(stacks + (stacks == 1 ? " stack, " : " stacks, ") + items + (items == 1 ? " item" : " items"))
+			.withStyle(ChatFormatting.GRAY));
+		if (!Minecraft.getInstance().hasShiftDown()) {
+			lines.add(at + 1, Component.literal("Hold Shift to see inside").withStyle(ChatFormatting.DARK_GRAY));
+		}
+	}
+
+	/** The shulker box block behind an item, or null when it isn't one. */
+	private static ShulkerBoxBlock box(ItemStack stack) {
+		return stack.getItem() instanceof BlockItem block && block.getBlock() instanceof ShulkerBoxBlock box ? box : null;
+	}
+
+	/** A picture of the box's contents, while Shift is held over a shulker box with something inside. */
 	public static Optional<TooltipComponent> shulkerPreview(ItemStack stack) {
 		if (!Modules.INVENTORY.enabled || !Modules.INVENTORY.shulkerPreview.get()) return Optional.empty();
-		if (!(stack.getItem() instanceof BlockItem block) || !(block.getBlock() instanceof ShulkerBoxBlock box)) return Optional.empty();
+		ShulkerBoxBlock box = box(stack);
+		if (box == null || !Minecraft.getInstance().hasShiftDown()) return Optional.empty();
 		ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
 		if (contents == null || contents.nonEmptyItemCopyStream().findAny().isEmpty()) return Optional.empty();
 		NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
