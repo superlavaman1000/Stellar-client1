@@ -160,7 +160,7 @@ final class QaInventoryTests {
 		ctx.getInput().holdControl();
 		ctx.getInput().pressKey(InputConstants.KEY_F);
 		ctx.getInput().releaseControl();
-		ctx.getInput().typeChars("pearl");
+		typeReal(ctx, "pearl");
 		ctx.waitTicks(2);
 		restCursor(ctx);
 		ctx.waitTicks(2);
@@ -174,17 +174,19 @@ final class QaInventoryTests {
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		ctx.waitTicks(2);
 		check(ctx.computeOnClient(mc -> mc.gui.screen() == null), "Escape after Enter closes the inventory");
+		check(!ctx.computeOnClient(QaInventoryTests::textInputOn), "text input off after Enter and closing");
 		ctx.getInput().pressKey(o -> o.keyInventory);
 		ctx.waitForScreen(InventoryScreen.class);
 		check(ctx.computeOnClient(mc -> !InventorySearch.filtering(mc.gui.screen())), "search forgotten when reopened");
 		ctx.getInput().holdControl();
 		ctx.getInput().pressKey(InputConstants.KEY_F);
 		ctx.getInput().releaseControl();
-		ctx.getInput().typeChars("sharp");
+		typeReal(ctx, "sharp");
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		ctx.waitTicks(2);
 		check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof InventoryScreen && !InventorySearch.filtering(mc.gui.screen())),
 			"Escape while typing clears the search and keeps the inventory open");
+		check(!ctx.computeOnClient(QaInventoryTests::textInputOn), "text input off once the search stops");
 
 		// The recipe book beside the inventory.
 		toggleRecipeBook(ctx);
@@ -315,12 +317,16 @@ final class QaInventoryTests {
 				ctx.getInput().holdControl();
 				ctx.getInput().pressKey(InputConstants.KEY_F);
 				ctx.getInput().releaseControl();
-				ctx.getInput().typeChars("diamond");
+				typeReal(ctx, "diamond");
 				ctx.waitTicks(2);
 				restCursor(ctx);
 				ctx.waitTicks(2);
 				ctx.takeScreenshot("inv-" + n++ + "-chest-search");
-				ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+				// The chest closing while still typing (the server can close it) must turn text input off.
+				ctx.runOnClient(mc -> mc.player.closeContainer());
+				ctx.waitTicks(3);
+				check(!ctx.computeOnClient(QaInventoryTests::textInputOn), "text input off when a chest closes mid-search");
+				continue;
 			}
 			if (b.name().equals("crafting-table")) {
 				toggleRecipeBook(ctx);
@@ -559,6 +565,27 @@ final class QaInventoryTests {
 			return new double[] {((int) read(s, "leftPos") + slot.x + 8) * (double) scale, ((int) read(s, "topPos") + slot.y + 8) * (double) scale};
 		});
 		ctx.getInput().setCursorPos(at[0], at[1]);
+	}
+
+	/** Whether the window's (SDL) text input is on; in 26.x typed letters only arrive while it is. */
+	private static boolean textInputOn(Minecraft mc) {
+		try {
+			java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
+			f.setAccessible(true);
+			return f.getBoolean(mc.textInputManager());
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
+	}
+
+	/**
+	 * Types like a real keyboard: TestInput.typeChars hands characters to the game directly, but a real window
+	 * only sends them while text input is on. So check it's on first, then type.
+	 */
+	private static void typeReal(ClientGameTestContext ctx, String text) {
+		ctx.waitTicks(1);
+		check(ctx.computeOnClient(QaInventoryTests::textInputOn), "text input on before typing '" + text + "' into the inventory search");
+		ctx.getInput().typeChars(text);
 	}
 
 	private static void restCursor(ClientGameTestContext ctx) {
