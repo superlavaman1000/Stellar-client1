@@ -101,9 +101,11 @@ public final class CombatTracker {
 		int hurt = mc.player.hurtTime;
 		float health = mc.player.getHealth();
 		if (hurt > lastPlayerHurt && hurt > 0) {
-			markCombat(now);
+			// Only a mob or player hitting you (or their arrow) starts a fight: falling, burning or drowning doesn't.
+			LivingEntity attacker = attacker(mc.player);
+			if (attacker != null) markCombat(now, false);
 			com.stellarclient.module.Modules.CROSSHAIR_INDICATORS.onHurt(mc);
-			com.stellarclient.insights.StellarInsights.onHurt(combo);
+			com.stellarclient.insights.StellarInsights.onHurt(combo, attacker);
 			combo = 0;
 		}
 		// Health can update a tick after the hurt animation, so damage is counted from health drops.
@@ -153,8 +155,16 @@ public final class CombatTracker {
 		return info == null ? 0 : Math.max(0, info.getLatency()) / 50;
 	}
 
+	/** Who just hurt you, as the server's damage event named them, or null for falling, fire, drowning and the like. */
+	private static LivingEntity attacker(net.minecraft.client.player.LocalPlayer player) {
+		var source = player.getLastDamageSource(5);
+		if (source == null) return null;
+		if (source.getEntity() instanceof LivingEntity cause && cause != player) return cause;
+		return source.getDirectEntity() instanceof LivingEntity direct && direct != player ? direct : null;
+	}
+
 	private static void onHitLanded(Pending p, long now) {
-		markCombat(now);
+		markCombat(now, true);
 		combo++;
 		com.stellarclient.insights.StellarInsights.onHit(combo, p.crit, p.healthBefore - p.target.getHealth());
 		com.stellarclient.stats.StellarStats.onHit(combo);
@@ -169,10 +179,10 @@ public final class CombatTracker {
 		focusAt = now;
 	}
 
-	private static void markCombat(long now) {
+	private static void markCombat(long now, boolean yourHit) {
 		if (fightStart == 0) {
 			fightStart = now;
-			com.stellarclient.insights.StellarInsights.onFightStart(Minecraft.getInstance());
+			com.stellarclient.insights.StellarInsights.onFightStart(Minecraft.getInstance(), yourHit);
 		}
 		lastCombatAt = now;
 	}
