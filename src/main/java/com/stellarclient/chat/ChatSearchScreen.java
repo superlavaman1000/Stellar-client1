@@ -125,6 +125,12 @@ public class ChatSearchScreen extends UiScreen {
 		return super.keyPressed(event);
 	}
 
+	/** Keeps the window's text input on, so typing reaches the search even after a click moved the focus off it. */
+	@Override
+	protected boolean typeAnywhere() {
+		return true;
+	}
+
 	@Override
 	public boolean charTyped(CharacterEvent event) {
 		// Typing anywhere goes into the search field.

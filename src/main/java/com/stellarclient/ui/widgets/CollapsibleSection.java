@@ -122,6 +122,12 @@ public class CollapsibleSection extends Node {
 		return true;
 	}
 
+	/** Folded, only the header can take the keyboard focus (as only it takes the mouse, see {@link #pick}). */
+	@Override
+	protected boolean showsChild(com.stellarclient.ui.core.Node child) {
+		return child == header || openAmount() >= 0.5f;
+	}
+
 	@Override
 	public void render(Ctx c) {
 		if (!visible) return;

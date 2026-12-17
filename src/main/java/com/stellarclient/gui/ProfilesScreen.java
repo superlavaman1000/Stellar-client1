@@ -82,11 +82,27 @@ public class ProfilesScreen extends UiScreen {
 	}
 
 	private void saveNew() {
-		String n = name.value().isBlank() ? "Profile " + (Profiles.list().size() + 1) : name.value().trim();
-		Profiles.saveCurrent(n);
-		name.setValue("");
-		root.toast(Toast.success("Profile saved", n));
-		rebuild();
+		String n = name.value().isBlank() ? freeName() : name.value().trim();
+		Runnable doSave = () -> {
+			Profiles.saveCurrent(n);
+			name.setValue("");
+			root.toast(Toast.success("Profile saved", n));
+			rebuild();
+		};
+		// A name already in use (or one saved to the same file) asks first instead of writing over that profile.
+		Profiles.Profile existing = Profiles.get(n);
+		if (existing != null) {
+			Modal.confirm(root, "Replace " + existing.name() + "?", "A profile with this name exists. Save your current setup over it?", "Replace", doSave);
+		} else {
+			doSave.run();
+		}
+	}
+
+	/** "Profile N" for the first N not taken (after a delete, the count alone can name an existing one). */
+	private static String freeName() {
+		int i = Profiles.list().size() + 1;
+		while (Profiles.get("Profile " + i) != null) i++;
+		return "Profile " + i;
 	}
 
 	private void rebuild() {

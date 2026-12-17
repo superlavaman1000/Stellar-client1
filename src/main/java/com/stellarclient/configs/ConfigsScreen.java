@@ -514,7 +514,8 @@ public class ConfigsScreen extends UiScreen {
 			float tx = x + 8 + ar * 2 + 8;
 			float maxW = get.x - 6 - tx;
 			Text.drawEllipsized(c.g, TextRole.STRONG, pc.name(), tx, y + 13, maxW, Tokens.TEXT);
-			Text.drawEllipsized(c.g, TextRole.SMALL, pc.mode(), tx, y + 24, x + w - 8 - tx, Tokens.TEXT_MUTED);
+			// The mode line sits level with the bottom of the Download button: keep it clear of the button too.
+			Text.drawEllipsized(c.g, TextRole.SMALL, pc.mode(), tx, y + 24, maxW, Tokens.TEXT_MUTED);
 			String stats = quickStats(pc.game());
 			if (!pc.packs().isEmpty()) stats += (stats.isEmpty() ? "" : " · ") + pc.packs().get(0).name();
 			Text.drawEllipsized(c.g, TextRole.CAPTION, stats, tx, y + 36, x + w - 8 - tx, Theme.mix(Tokens.TEXT_LABEL, Tokens.accent(), 0.45f));

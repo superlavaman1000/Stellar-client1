@@ -214,7 +214,7 @@ public final class UiRoot {
 	private void collectFocusable(Node n, List<Node> out) {
 		if (!n.visible || !n.enabled) return;
 		if (n.focusable()) out.add(n);
-		for (Node c : n.children) collectFocusable(c, out);
+		for (Node c : n.children) if (n.showsChild(c)) collectFocusable(c, out);
 	}
 
 	private void cycleFocus(boolean back) {
@@ -226,6 +226,20 @@ public final class UiRoot {
 		i = i < 0 ? (back ? list.size() - 1 : 0) : Math.floorMod(i + (back ? -1 : 1), list.size());
 		keyboardNav = true;
 		focus(list.get(i));
+		reveal(list.get(i));
+	}
+
+	/** Scrolls the scroll areas around a node (innermost first) so the node is in view, as Tab moves the focus. */
+	private static void reveal(Node n) {
+		float top = n.y;
+		float bottom = n.y + n.h;
+		for (Node p = n.parent; p != null; p = p.parent) {
+			if (p instanceof ScrollPanel sp) {
+				sp.reveal(top, bottom);
+				top = sp.y;
+				bottom = sp.y + sp.h;
+			}
+		}
 	}
 
 	private Overlay topOverlay() {
