@@ -1586,7 +1586,7 @@ function viewSettings() {
         <button class="btn btn-sm" data-action="open-root">${ICONS.folder} Open folder</button>
       </div>
     </section>
-    <div class="set-empty" hidden><div class="set-empty-orbit" aria-hidden="true"><i></i></div>No settings match “<b></b>”.<button type="button" class="btn btn-sm" data-set-clear>Clear search</button></div>
+    <div class="set-empty" hidden><div class="set-empty-orbit" aria-hidden="true"><i></i></div><p>No settings match “<b></b>”.</p><button type="button" class="btn btn-sm" data-set-clear>Clear search</button></div>
     </div>
     <div class="save-bar" role="region" aria-label="Unsaved changes" inert>
       <span class="save-dot" aria-hidden="true"></span><span class="save-count">Unsaved changes</span>
