@@ -217,8 +217,8 @@ document.addEventListener('click', (e) => {
   wearCosmetic(slot, id);
 });
 
-// Hovering an item tries it on.
-document.addEventListener('pointerover', (e) => {
+// Hovering an item tries it on, and so does moving to it with the keyboard.
+function wdTryOn(e) {
   const t = e.target.closest?.('[data-wd-item]');
   if (!t) return;
   const id = t.dataset.wdItem || null;
@@ -226,12 +226,22 @@ document.addEventListener('pointerover', (e) => {
   if (!slot || (wardrobe.preview && wardrobe.preview.id === id && wardrobe.preview.slot === slot)) return;
   wardrobe.preview = { slot, id };
   Stage3D.sync();
-});
-document.addEventListener('pointerout', (e) => {
+}
+function wdTakeOff(e) {
   const t = e.target.closest?.('[data-wd-item]');
   if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
   wardrobe.preview = null;
   Stage3D.sync();
+}
+document.addEventListener('pointerover', wdTryOn);
+document.addEventListener('pointerout', wdTakeOff);
+// (only focus that came from the keyboard: a click focuses the card too, and the click itself decides)
+let wdKeyboard = false;
+document.addEventListener('keydown', () => (wdKeyboard = true), true);
+document.addEventListener('pointerdown', () => (wdKeyboard = false), true);
+document.addEventListener('focusin', (e) => {
+  if (wdKeyboard) wdTryOn(e);
 });
+document.addEventListener('focusout', wdTakeOff);
 
 // Missing pictures fall back like the Store's (its handler covers .shop-img everywhere).
