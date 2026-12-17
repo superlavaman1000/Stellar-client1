@@ -44,6 +44,14 @@ public class AvatarView extends Node {
 		return this;
 	}
 
+	/**
+	 * Extra room the model may draw into around its box, as a fraction of the box width on each side (and a
+	 * quarter of that above and below). 0 clips the model to the box, which suits cards; a free-standing avatar
+	 * uses some so a turned arm, a cape, wings or a pet aren't cut off in a straight line. It never goes past
+	 * the window, and it shrinks evenly on both sides so the model stays centred.
+	 */
+	public float bleed = 0;
+
 	/** Model size as a fraction of the default (smaller leaves room around it for hats and pets). */
 	public float modelScale = 1f;
 
@@ -137,18 +145,33 @@ public class AvatarView extends Node {
 		float ty = c.g.pose().m21();
 		int x0 = Math.round(tx + x);
 		int y0 = Math.round(ty + y);
+		int x1 = x0 + Math.round(w);
+		int y1 = y0 + Math.round(h);
+		if (bleed > 0) {
+			// Grow the drawing area evenly (the model is centred in it, at the same size), but not off the window.
+			var window = net.minecraft.client.Minecraft.getInstance().getWindow();
+			int sw = window.getGuiScaledWidth();
+			int sh = window.getGuiScaledHeight();
+			int padX = Math.max(0, Math.min(Math.round(w * bleed), Math.min(x0, sw - x1)));
+			int padY = Math.max(0, Math.min(Math.round(w * bleed / 4f), Math.min(y0, sh - y1)));
+			x0 -= padX;
+			x1 += padX;
+			y0 -= padY;
+			y1 += padY;
+		}
 		// An aura's particles: the ones behind the player first, then the model, then the ones in front.
 		Cosmetic aura = PreviewAvatar.wearing(Cosmetic.Slot.AURA);
 		int floorY = Math.round(y0 + h * feetFraction());
 		int acx = Math.round(tx + cx);
-		if (aura != null) drawAura(c, aura, acx, floorY, size, time, true);
-		c.g.entity(state, size, translation, rotation, tilt, x0, y0, x0 + Math.round(w), y0 + Math.round(h));
-		if (aura != null) drawAura(c, aura, acx, floorY, size, time, false);
+		if (aura != null) drawAura(c, aura, acx, floorY, size, time, true, x0 - tx, y0 - ty, x1 - tx, y1 - ty);
+		c.g.entity(state, size, translation, rotation, tilt, x0, y0, x1, y1);
+		if (aura != null) drawAura(c, aura, acx, floorY, size, time, false, x0 - tx, y0 - ty, x1 - tx, y1 - ty);
 	}
 
-	/** Aura particles stay inside the view's box, like the model does. */
-	private void drawAura(Ctx c, Cosmetic aura, int acx, int floorY, float size, float time, boolean back) {
-		c.g.enableScissor((int) Math.floor(x), (int) Math.floor(y), (int) Math.ceil(x + w), (int) Math.ceil(y + h));
+	/** Aura particles stay inside the area the model draws in (the view's box plus any bleed). */
+	private void drawAura(Ctx c, Cosmetic aura, int acx, int floorY, float size, float time, boolean back,
+			float ax0, float ay0, float ax1, float ay1) {
+		c.g.enableScissor((int) Math.floor(ax0), (int) Math.floor(ay0), (int) Math.ceil(ax1), (int) Math.ceil(ay1));
 		AuraPreview.draw(c.g, aura, acx, floorY, Math.round(size), time * 20f, back);
 		c.g.disableScissor();
 	}

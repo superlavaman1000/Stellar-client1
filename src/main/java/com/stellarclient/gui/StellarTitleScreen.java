@@ -79,7 +79,7 @@ public class StellarTitleScreen extends UiScreen {
 
 	private final Node strip = root.tree.add(new ColumnStrip());
 	private final AvatarGlow avatarGlow = root.tree.add(new AvatarGlow());
-	private final AvatarView avatar = root.tree.add(new AvatarView().draggable());
+	private final AvatarView avatar = root.tree.add(avatarView());
 	/** Under the player: your name with badges and rank, then Customize (the wardrobe). */
 	private final NamePlate plate = root.tree.add(new NamePlate());
 	private final Button customize;
@@ -105,6 +105,15 @@ public class StellarTitleScreen extends UiScreen {
 	private boolean introPending;
 	private final Tween cover = new Tween(0);
 	private final Tween avatarSlide = new Tween(0);
+
+	/** You on the right: faces forward (it doesn't watch the cursor), drag to spin, and drawn with room around it
+	 *  so a turned arm, cape or pet isn't cut off at the edges of its box. */
+	private static AvatarView avatarView() {
+		AvatarView v = new AvatarView().draggable();
+		v.followMouse = false;
+		v.bleed = 0.6f;
+		return v;
+	}
 	private boolean avatarFits = true;
 
 	public StellarTitleScreen() {
