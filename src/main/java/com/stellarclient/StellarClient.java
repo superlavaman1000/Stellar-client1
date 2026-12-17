@@ -45,7 +45,7 @@ public class StellarClient implements ClientModInitializer {
 		StellarConfig.load();
 		StellarHud.register();
 		com.stellarclient.serverhud.ServerHud.register();
-		// Stellar PvP resource pack (low fire, Stellar-style attack indicator); off until picked in Resource Packs
+		// Stellar PvP resource pack (low fire, ring hotbar attack indicator); off until picked in Resource Packs
 		FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(mod -> net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(
 			net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "stellar_pvp"), mod,
 			net.minecraft.network.chat.Component.literal("Stellar PvP"),
@@ -80,7 +80,6 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.chat.ChatMacros.register();
 		com.stellarclient.pvp.DamageIndicatorsModule.register();
 		com.stellarclient.waypoints.WaypointMarkersModule.register();
-		com.stellarclient.visual.HitboxesModule.register();
 		com.stellarclient.visual.BlockOutlineModule.register();
 		com.stellarclient.visual.TntTimerModule.register();
 		com.stellarclient.pvp.JumpResetModule.register();

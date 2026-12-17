@@ -1,6 +1,6 @@
 {
   "pack": {
-    "description": "§bStellar PvP§7: low fire and Stellar's attack indicator",
+    "description": "§bStellar PvP§7: low fire and a ring hotbar attack indicator",
     "min_format": [97, 1],
     "max_format": [97, 1]
   }

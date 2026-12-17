@@ -77,9 +77,10 @@ public class CrosshairModule extends Module {
 		if (!firstPerson && !thirdPerson.get()) return;
 		boolean onTarget = mc.crosshairPickEntity instanceof LivingEntity living && living.isAlive();
 		int c = targetHighlight.get() && onTarget ? targetColor.get() : color.get();
-		draw(g, mc, g.guiWidth() / 2, g.guiHeight() / 2, Math.round(spread), c);
+		// Crosshair Indicators draws a square instead while your target is in reach.
+		if (!com.stellarclient.module.Modules.CROSSHAIR_INDICATORS.squareActive(mc)) draw(g, mc, g.guiWidth() / 2, g.guiHeight() / 2, Math.round(spread), c);
 
-		if (firstPerson && mc.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR) {
+		if (firstPerson && !com.stellarclient.module.Modules.CROSSHAIR_INDICATORS.drawsCharge() && mc.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR) {
 			float strength = mc.player.getAttackStrengthScale(0);
 			if (strength < 1) {
 				int x = g.guiWidth() / 2 - 8;

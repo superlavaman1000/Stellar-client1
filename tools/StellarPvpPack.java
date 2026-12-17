@@ -19,9 +19,6 @@ public class StellarPvpPack {
 		}
 		Path hud = out.resolve("gui/sprites/hud");
 		Files.createDirectories(hud);
-		ImageIO.write(bar(16, 4, 0.32f), "png", hud.resolve("crosshair_attack_indicator_background.png").toFile());
-		ImageIO.write(bar(16, 4, 0.92f), "png", hud.resolve("crosshair_attack_indicator_progress.png").toFile());
-		ImageIO.write(fullRing(), "png", hud.resolve("crosshair_attack_indicator_full.png").toFile());
 		ImageIO.write(hotbar(false), "png", hud.resolve("hotbar_attack_indicator_background.png").toFile());
 		ImageIO.write(hotbar(true), "png", hud.resolve("hotbar_attack_indicator_progress.png").toFile());
 	}

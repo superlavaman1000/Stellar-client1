@@ -23,14 +23,18 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Indicators around the crosshair: a hit marker when your hit lands (gold for crits, red for the kill), a
- * ring that fills as your attack recharges, the health and distance of what you're aiming at, and red arcs
+ * Indicators around the crosshair: a hit marker when your hit lands (gold for crits, red for the kill), the
+ * attack indicator in colour as your attack recharges, a square crosshair when your target is in reach, the health and distance of what you're aiming at, and red arcs
  * pointing to where hits on you came from.
  */
 public class CrosshairIndicatorsModule extends Module {
 	public final BooleanSetting hitMarker = add(new BooleanSetting("hit_marker", "Hit marker", true));
 	public final BooleanSetting killMarker = add(new BooleanSetting("kill_marker", "Kill marker", true));
-	public final ModeSetting charge = add(new ModeSetting("charge", "Attack charge", "Ring", "Ring", "Off"));
+	public final ModeSetting charge = add(new ModeSetting("charge", "Attack charge", "Colored icon", "Colored icon", "Circle", "Off"));
+	public final BooleanSetting reachSquare = add(new BooleanSetting("reach_square", "Square crosshair when your target is in reach", true));
+	public final ModeSetting squareTargets = add(new ModeSetting("square_targets", "Square for", "Players", "Players", "Players and mobs"));
+	public final NumberSetting reachDistance = add(new NumberSetting("reach_distance", "Square within", 3, 1, 6, 0.5, " blocks"));
+	public final ColorSetting squareColor = add(new ColorSetting("square_color", "Square color", 0xFFFFFFFF));
 	public final BooleanSetting targetInfo = add(new BooleanSetting("target_info", "Target health and distance", true));
 	public final BooleanSetting damageDirection = add(new BooleanSetting("damage_direction", "Show where hits come from", true));
 	public final ColorSetting hitColor = add(new ColorSetting("hit_color", "Hit marker color", 0xFFFFFFFF));
@@ -46,7 +50,7 @@ public class CrosshairIndicatorsModule extends Module {
 
 	public CrosshairIndicatorsModule() {
 		super("crosshair_indicators", "Crosshair Indicators",
-			"Hit and kill markers, an attack charge ring, your target's health and distance, and arrows to where hits come from.",
+			"Hit and kill markers, a colored attack indicator, a square crosshair when a player is in reach, your target's health and distance, and arrows to where hits come from.",
 			Category.PVP, false);
 	}
 
@@ -97,7 +101,8 @@ public class CrosshairIndicatorsModule extends Module {
 		g.pose().translate(cx, cy);
 		g.pose().scale(1 / gs, 1 / gs);
 
-		if (charge.is("Ring")) chargeRing(g, mc, u, now, delta.getGameTimeDeltaPartialTick(false));
+		if (charge.is("Circle")) chargeRing(g, mc, u, now, delta.getGameTimeDeltaPartialTick(false));
+		if (squareActive(mc)) square(g, u);
 		if (damageDirection.get()) hurtArcs(g, mc, u, now);
 		if (hitMarker.get() && hitAt > 0) {
 			float age = (now - hitAt) / 1000f, life = hitCrit ? 0.42f : 0.32f;
@@ -121,7 +126,62 @@ public class CrosshairIndicatorsModule extends Module {
 		}
 		g.pose().popMatrix();
 
+		if (charge.is("Colored icon")) chargeIcon(g, mc, cx, cy);
 		if (targetInfo.get()) target(g, mc, cx, cy, u / gs);
+	}
+
+	private static final Identifier ICON_FULL = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_full");
+	private static final Identifier ICON_BACKGROUND = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_background");
+	private static final Identifier ICON_PROGRESS = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_progress");
+
+	/** Whether Stellar draws the attack charge, so the vanilla indicator and the custom crosshair's bar step aside. */
+	public boolean drawsCharge() {
+		return enabled && !charge.is("Off");
+	}
+
+	/** Red while fresh, orange when almost there, green when the hit is ready. */
+	public static int chargeColor(float strength) {
+		return strength >= 1 ? IN_REACH : strength >= 0.55f ? 0xFFFF9A2E : HURT;
+	}
+
+	/**
+	 * The vanilla attack indicator under the crosshair, same icon and place, but in colour: the bar fills red,
+	 * then orange; the full icon is green while a living target is under the crosshair.
+	 */
+	private void chargeIcon(GuiGraphicsExtractor g, Minecraft mc, int cx, int cy) {
+		float strength = mc.player.getAttackStrengthScale(0);
+		int x = cx - 8, y = g.guiHeight() / 2 - 7 + 16;
+		if (strength >= 1) {
+			boolean target = mc.crosshairPickEntity instanceof LivingEntity living && living.isAlive() && mc.player.getCurrentItemAttackStrengthDelay() > 5;
+			if (target) g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICON_FULL, x, y, 16, 16, chargeColor(1));
+			return;
+		}
+		int progress = (int) (strength * 17);
+		g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICON_BACKGROUND, x, y, 16, 4, 0xB0FFFFFF);
+		g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICON_PROGRESS, 16, 4, 0, 0, x, y, progress, 4, chargeColor(strength));
+	}
+
+	/** Whether the crosshair is a square right now: your target is close enough to hit. */
+	public boolean squareActive(Minecraft mc) {
+		if (!enabled || !reachSquare.get() || mc.player == null || !mc.options.getCameraType().isFirstPerson()) return false;
+		if (!(mc.crosshairPickEntity instanceof LivingEntity living) || !living.isAlive()) return false;
+		if (squareTargets.is("Players") && !(living instanceof net.minecraft.world.entity.player.Player)) return false;
+		double reach = Math.sqrt(living.getBoundingBox().distanceToSqr(mc.player.getEyePosition()));
+		return reach <= reachDistance.get();
+	}
+
+	/** A hollow square where the crosshair was, with a dark edge so it shows on any background. */
+	private void square(GuiGraphicsExtractor g, float u) {
+		int half = Math.max(3, Math.round(4.5f * u)), t = Math.max(1, Math.round(u));
+		frame(g, half + 1, t + 2, 0xC0000000);
+		frame(g, half, t, squareColor.get());
+	}
+
+	private static void frame(GuiGraphicsExtractor g, int half, int t, int c) {
+		g.fill(-half, -half, half, -half + t, c);
+		g.fill(-half, half - t, half, half, c);
+		g.fill(-half, -half + t, -half + t, half - t, c);
+		g.fill(half - t, -half + t, half, half - t, c);
 	}
 
 	/** The attack charge as a ring that fills clockwise from the top, fading out once full. */

@@ -1,0 +1,19 @@
+package com.stellarclient.mixin;
+
+import com.stellarclient.module.Modules;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.debug.DebugRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Hitboxes: Stellar's boxes are drawn with the debug gizmos, whether or not F3+B is on. */
+@Mixin(DebugRenderer.class)
+public class DebugRendererMixin {
+	@Inject(method = "emitGizmos", at = @At("TAIL"))
+	private void stellar$hitboxes(Frustum frustum, double camX, double camY, double camZ, float partialTicks, CallbackInfo ci) {
+		if (Modules.HITBOXES.enabled) Modules.HITBOXES.emit(Minecraft.getInstance(), frustum, camX, camY, camZ);
+	}
+}
