@@ -73,6 +73,7 @@ public class StellarMenuScreen extends UiScreen {
 			.badge(() -> SocialClient.incoming.size() + SocialClient.partyInvites.size());
 		tabs.add(Icons.PROFILES, "Profiles", () -> go(new ProfilesScreen(this)), null);
 		tabs.add("sliders-horizontal", "Configs", () -> go(new com.stellarclient.configs.ConfigsScreen(this)), null);
+		tabs.add("sword", "PvP Styles", () -> go(new com.stellarclient.pvpstyles.PvpStylesScreen(this)), null);
 		tabs.add(Icons.KEYBINDS, "Keybinds", () -> go(new KeybindsScreen(this)), null);
 		if (Links.hasDiscord()) tabs.add(Icons.DISCORD, "Our Discord", () -> Links.openDiscord(this), null);
 		close = root.tree.add(new IconButton(Icons.CLOSE, this::onClose).style(IconButton.Style.CLOSE).iconScale(0.5f).tooltip("Close"));
