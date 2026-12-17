@@ -41,7 +41,11 @@ const state = {
   badges: null, // data/badges.json: ranks and special badges
   news: null, // data/news.json: the Home page's "What's new" cards (null: the built-in list)
   skinHeights: {}, // skin url -> 64, or 32 for old single-layer skins
-  browse: { type: 'mod', query: '', target: null, results: null, total: 0, loading: false, busy: new Set(), done: new Set() },
+  browse: {
+    type: 'mod', query: '', target: null, results: null, total: 0, loading: false, busy: new Set(), done: new Set(),
+    // Browse > PvP Styles: the catalogue (main process, pvpstyles.js), the open style and the style search
+    pvp: { data: null, loading: false, error: null, style: null, query: '', enter: false, bulk: false },
+  },
 };
 
 const MAX_LOG_LINES = 2000;
@@ -1194,25 +1198,30 @@ function browseContext() {
   const b = state.browse;
   const fabricInstances = state.instances.filter((i) => i.loader === 'fabric');
   const targets = b.type === 'resourcepack' ? state.instances : fabricInstances;
-  const needsTarget = ['mod', 'resourcepack', 'shader'].includes(b.type);
+  const needsTarget = ['mod', 'resourcepack', 'shader', 'pvp'].includes(b.type);
   if (needsTarget && (!b.target || !targets.some((i) => i.id === b.target))) {
-    b.target = targets[0]?.id || null;
+    // PvP Styles start on the Stellar instance, where most players will want these mods.
+    b.target = (b.type === 'pvp' && targets.find((i) => i.stellar)?.id) || targets[0]?.id || null;
   }
   const target = state.instances.find((i) => i.id === b.target);
   return { b, targets, needsTarget, target };
 }
 
-function browseInstalled(pid, ctx) {
+/** kind: what pid is (mod, resourcepack, shader, modpack); PvP Styles cards mix mods and resource packs. */
+function browseInstalled(pid, ctx, kind = ctx.b.type) {
   const { b, needsTarget, target } = ctx;
-  const installedHere = (b.type === 'mod' && target?.mods && target.mods[pid]) || (needsTarget && b.type !== 'mod' && target?.packs && target.packs[pid]);
+  // The Stellar instance gets the launcher's performance mods on every launch, so they count as there.
+  if (b.type === 'pvp' && target?.stellar && pvpBundledIds().has(pid)) return true;
+  const installedHere = (kind === 'mod' && target?.mods && target.mods[pid]) || (needsTarget && kind !== 'mod' && target?.packs && target.packs[pid]);
   return !!(b.done.has(`${b.target}:${pid}`) || installedHere);
 }
 
 /** Install button: idle, installing (a fill that creeps forward, or real modpack progress), installed. */
-function installButtonHtml(pid, ctx = browseContext()) {
+function installButtonHtml(pid, ctx = browseContext(), kind = ctx.b.type) {
   const Br = window.StellarBrowse;
   const { b } = ctx;
-  if (browseInstalled(pid, ctx)) {
+  const kindAttr = b.type === 'pvp' ? ` data-install-kind="${esc(kind)}"` : '';
+  if (browseInstalled(pid, ctx, kind)) {
     const fresh = Br && Br.isFresh(pid) ? ' is-fresh' : '';
     return `<button class="btn br-install is-done${fresh}" disabled>${ICONS.check}<span>${b.type === 'modpack' ? 'Created' : 'Installed'}</span></button>`;
   }
@@ -1221,10 +1230,10 @@ function installButtonHtml(pid, ctx = browseContext()) {
     const real = pp && pp.pct != null;
     const fill = real ? `width:${pp.pct}%` : `animation-delay:-${Br ? Br.installElapsed(pid) : 0}ms`;
     const label = pp ? `${pp.stage}${real ? ` ${pp.pct}%` : ''}` : 'Installing';
-    return `<button class="btn br-install is-busy${real ? ' is-real' : ''}" disabled aria-busy="true" data-install="${esc(pid)}"><span class="br-fill" style="${fill}"></span><span class="br-spin" aria-hidden="true"></span><span class="br-label">${esc(label)}</span></button>`;
+    return `<button class="btn br-install is-busy${real ? ' is-real' : ''}" disabled aria-busy="true" data-install="${esc(pid)}"${kindAttr}><span class="br-fill" style="${fill}"></span><span class="br-spin" aria-hidden="true"></span><span class="br-label">${esc(label)}</span></button>`;
   }
   const label = b.type === 'modpack' ? 'Create instance' : 'Install';
-  return `<button class="btn btn-primary br-install" data-install="${esc(pid)}">${ICONS.download}<span class="br-label">${label}</span></button>`;
+  return `<button class="btn btn-primary br-install" data-install="${esc(pid)}"${kindAttr}>${ICONS.download}<span class="br-label">${label}</span></button>`;
 }
 
 function browseCardHtml(h, i, from, ctx) {
@@ -1332,12 +1341,14 @@ function viewBrowse() {
       <div class="seg br-seg br-tabs" id="browse-type" data-seg="br-type" role="group" aria-label="What to browse">
         <span class="br-seg-ind" aria-hidden="true"></span>
         <button type="button" data-type="stellar" aria-pressed="${b.type === 'stellar'}"><img src="logo.png" alt="" class="seg-logo">Stellar Mods</button>
+        <button type="button" data-type="pvp" aria-pressed="${b.type === 'pvp'}">${ICONS.swords}PvP Styles</button>
         <button type="button" data-type="mod" aria-pressed="${b.type === 'mod'}">Mods</button>
         <button type="button" data-type="modpack" aria-pressed="${b.type === 'modpack'}">Modpacks</button>
         <button type="button" data-type="resourcepack" aria-pressed="${b.type === 'resourcepack'}">Resource packs</button>
         <button type="button" data-type="shader" aria-pressed="${b.type === 'shader'}">Shaders</button>
       </div>`;
 
+  if (b.type === 'pvp') return viewPvpStyles(ctx, tabs);
   if (b.type === 'stellar') {
     return `
       <div class="br-page">
@@ -1432,10 +1443,350 @@ function patchInstall(pid) {
   const btn = card?.querySelector('.br-install');
   if (!btn) return null;
   const ctx = browseContext();
-  btn.outerHTML = installButtonHtml(pid, ctx);
-  card.classList.toggle('is-installed', browseInstalled(pid, ctx));
+  const kind = card.dataset.kind || ctx.b.type;
+  btn.outerHTML = installButtonHtml(pid, ctx, kind);
+  card.classList.toggle('is-installed', browseInstalled(pid, ctx, kind));
   return card;
 }
+
+// ---------- Browse > PvP Styles ----------
+// The catalogue is assets/stellar/pvp/styles.json (checked by the main process, pvpstyles.js). Installs go
+// through installFromBrowse like every other Browse card, into the instance picked at the top.
+
+const PVP_TIERS = { essential: 'Essential', recommended: 'Recommended', optional: 'Optional' };
+const PVP_TIER_ORDER = { essential: 0, recommended: 1, optional: 2 };
+
+async function loadPvpStyles(force = false) {
+  const p = state.browse.pvp;
+  if (p.loading || (p.data && !force)) return;
+  p.loading = true;
+  p.error = null;
+  try {
+    p.data = await api.stellar.pvpStyles();
+    if (p.style && !p.data.styles.some((s) => s.id === p.style)) p.style = null;
+  } catch (err) {
+    p.error = cleanError(err);
+  } finally {
+    p.loading = false;
+  }
+  if (state.view === 'browse' && state.browse.type === 'pvp') render();
+}
+
+let pvpBundledCache = { data: null, ids: new Set() };
+/** Modrinth ids of the mods the launcher already puts in the Stellar instance (stellar.js PERFORMANCE). */
+function pvpBundledIds() {
+  const data = state.browse.pvp.data;
+  if (pvpBundledCache.data !== data) {
+    const ids = new Set();
+    for (const s of data?.styles || []) for (const m of s.mods) if (m.bundled) ids.add(m.id);
+    pvpBundledCache = { data, ids };
+  }
+  return pvpBundledCache.ids;
+}
+
+function pvpModuleName(id) {
+  const name = state.browse.pvp.data?.modules?.[id];
+  return name || String(id).split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+/** Catalogue text with Stellar module ids ("pvp_engine") swapped for their names, escaped. */
+function pvpText(value) {
+  const names = state.browse.pvp.data?.modules || {};
+  return esc(String(value || '').replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g, (w) => names[w] || w));
+}
+
+function pvpIcon(style) {
+  return I[`pvp-${style.icon}`] || ICONS.swords;
+}
+
+const pvpTerms = (s) => [s.id, s.name.toLowerCase(), ...s.aliases].join('\n');
+function pvpMatches(style, q) {
+  const query = q.trim().toLowerCase();
+  return !query || pvpTerms(style).includes(query);
+}
+
+/** What "Install all essentials" would install: essential and recommended mods that are allowed everywhere and not there yet. */
+function pvpBulkList(style, ctx) {
+  return style.mods.filter(
+    (m) => m.tier !== 'optional' && m.legal === 'allowed' && !browseInstalled(m.id, ctx, m.type) && !ctx.b.busy.has(m.id)
+  );
+}
+
+function pvpBulkHtml(style, ctx) {
+  const { b, target } = ctx;
+  const wanted = style.mods.filter((m) => m.tier !== 'optional' && m.legal === 'allowed');
+  if (!wanted.length || !target) {
+    return `<div class="pvp-bulk" id="pvp-bulk"><span class="faint">${wanted.length ? 'Pick a Fabric instance to install into' : 'No must-have mods for this style: Stellar covers it'}</span></div>`;
+  }
+  const todo = pvpBulkList(style, ctx);
+  let btn;
+  if (b.pvp.bulk) btn = `<button class="btn" disabled><span class="br-spin" aria-hidden="true"></span>Installing essentials…</button>`;
+  else if (!todo.length) btn = `<button class="btn br-install is-done" disabled>${ICONS.check}<span>Essentials installed</span></button>`;
+  else btn = `<button class="btn btn-primary" data-pvp-bulk>${ICONS.download}<span>Install all essentials (${todo.length})</span></button>`;
+  return `<div class="pvp-bulk" id="pvp-bulk">${btn}<span class="faint">Essential and recommended mods allowed everywhere</span></div>`;
+}
+
+/** Re-draws the bulk button after an install starts or ends, leaving the rest of the page alone. */
+function patchPvpBulk() {
+  const el = document.getElementById('pvp-bulk');
+  const p = state.browse.pvp;
+  const style = p.data?.styles.find((s) => s.id === p.style);
+  if (el && style) el.outerHTML = pvpBulkHtml(style, browseContext());
+}
+
+function pvpModCardHtml(m, i, ctx, animate) {
+  const { target } = ctx;
+  const url = `https://modrinth.com/${m.type}/${encodeURIComponent(m.slug)}`;
+  const icon = m.icon
+    ? `<img class="br-icon" src="${esc(m.icon)}" alt="" loading="lazy">`
+    : `<div class="br-icon br-icon-blank" style="${tileStyle(m.name)}">${initials(m.name)}</div>`;
+  const installed = browseInstalled(m.id, ctx, m.type);
+  return `
+    <article class="br-card pvp-mod${animate ? ' br-in' : ''}${installed ? ' is-installed' : ''}" data-pid="${esc(m.id)}" data-kind="${esc(m.type)}"${animate ? ` style="--i:${Math.min(i, 11)}"` : ''}>
+      <div class="br-card-top">
+        <div class="br-icon-wrap">${icon}</div>
+        <div class="br-head">
+          <a class="br-title" href="${esc(url)}" target="_blank" rel="noopener" title="Open on Modrinth">${esc(m.name)}</a>
+          <div class="pvp-badges">
+            <span class="pvp-tier is-${esc(m.tier)}">${PVP_TIERS[m.tier]}</span>
+            ${m.type === 'resourcepack' ? '<span class="pvp-badge">Resource pack</span>' : ''}
+            ${m.bundled ? `<span class="pvp-badge is-bundled" title="The launcher installs this in the Stellar instance for you">${ICONS.check}Included with Stellar</span>` : ''}
+            ${m.legal === 'grey' ? `<span class="pvp-badge is-grey">${I.warning}Check server rules</span>` : ''}
+          </div>
+        </div>
+      </div>
+      ${m.legal === 'grey' && m.note ? `<p class="pvp-rules">${esc(m.note)}</p>` : ''}
+      <p class="pvp-what">${esc(m.what)}</p>
+      ${m.why ? `<p class="pvp-why"><b>Why:</b> ${pvpText(m.why)}</p>` : ''}
+      <div class="br-foot">
+        <span class="br-stat" title="${esc(Number(m.downloads || 0).toLocaleString())} downloads">${ICONS.download}${formatCount(m.downloads)}</span>
+        <a class="pvp-link" href="${esc(url)}" target="_blank" rel="noopener">${I.external}Open on Modrinth</a>
+        <span class="grow"></span>
+        ${target ? installButtonHtml(m.id, ctx, m.type) : ''}
+      </div>
+    </article>`;
+}
+
+function pvpStyleCardsHtml(styles, q) {
+  return styles
+    .map(
+      (s) => `
+      <button type="button" class="pvp-style${pvpMatches(s, q) ? '' : ' is-filtered'}" data-pvp-style="${esc(s.id)}">
+        <span class="pvp-style-ic" aria-hidden="true">${pvpIcon(s)}</span>
+        <span class="pvp-style-text">
+          <span class="pvp-style-name">${esc(s.name)}</span>
+          <span class="pvp-style-blurb">${esc(s.blurb)}</span>
+          <span class="pvp-style-meta">${s.mods.length} mod${s.mods.length === 1 ? '' : 's'} · ${s.stellar.length} Stellar module${s.stellar.length === 1 ? '' : 's'}</span>
+        </span>
+      </button>`
+    )
+    .join('');
+}
+
+function pvpChipsHtml(styles, current, q) {
+  return `<button type="button" class="pvp-chip pvp-chip-all" data-pvp-all>${ICONS.back}All styles</button>${styles
+    .map(
+      (s) =>
+        `<button type="button" class="pvp-chip${pvpMatches(s, q) ? '' : ' is-filtered'}" data-pvp-style="${esc(s.id)}" aria-pressed="${s.id === current}" title="${esc(s.blurb)}">${pvpIcon(s)}${esc(s.name)}</button>`
+    )
+    .join('')}`;
+}
+
+function pvpStyleHtml(style, ctx) {
+  const { b, target, targets } = ctx;
+  const enter = b.pvp.enter && Fx.motionOn();
+  b.pvp.enter = false;
+  const mods = [...style.mods].sort((x, y) => PVP_TIER_ORDER[x.tier] - PVP_TIER_ORDER[y.tier]);
+  const modules = [...style.stellar].sort((x, y) => PVP_TIER_ORDER[x.tier] - PVP_TIER_ORDER[y.tier]);
+  const noTarget = !target
+    ? `<div class="br-state pvp-need">
+        <div class="br-state-art" aria-hidden="true">${ICONS.library}</div>
+        <h2>Mods need a Fabric instance</h2>
+        <p class="muted">${targets.length ? '' : 'Create one (or press Play on Home to set up Stellar Client), then come back to install these.'}</p>
+        <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+      </div>`
+    : '';
+  return `
+    <div class="pvp-detail${enter ? ' pvp-in' : ''}">
+      <section class="panel pvp-hero">
+        <span class="pvp-hero-ic" aria-hidden="true">${pvpIcon(style)}</span>
+        <div class="grow">
+          <h2>${esc(style.name)}</h2>
+          <p class="muted">${esc(style.blurb)}</p>
+        </div>
+        ${pvpBulkHtml(style, ctx)}
+      </section>
+
+      <div class="section-head pvp-head"><h2>Mods top players use</h2>${target ? `<span class="faint">Installs into ${esc(target.name)} (${esc(target.mcVersion)})</span>` : ''}</div>
+      ${noTarget}
+      ${
+        mods.length
+          ? `<div class="br-grid pvp-mods">${mods.map((m, i) => pvpModCardHtml(m, i, ctx, enter)).join('')}</div>`
+          : '<div class="panel empty empty-sm"><div class="muted">No extra mods needed: Stellar already does what this style needs.</div></div>'
+      }
+
+      <div class="pvp-cols">
+        <section class="panel pvp-ingame">
+          <h3>Turn on in game</h3>
+          <p class="faint">In game, open the Stellar menu &gt; <b>PvP Styles</b> and pick ${esc(style.name)} to turn these on in one click.</p>
+          <ul class="pvp-modules">
+            ${modules
+              .map(
+                (x) => `<li><div class="pvp-module-head"><b>${esc(pvpModuleName(x.id))}</b><span class="pvp-tier is-${esc(x.tier)}">${PVP_TIERS[x.tier]}</span></div>${x.why ? `<div class="muted">${pvpText(x.why)}</div>` : ''}</li>`
+              )
+              .join('')}
+          </ul>
+        </section>
+        <div class="pvp-side">
+          ${
+            style.builtin.length
+              ? `<section class="panel pvp-builtin">
+                  <h3>Already built into Stellar</h3>
+                  <p class="faint">No need to install these: a Stellar module does the same job.</p>
+                  <div class="pvp-bi-list">${style.builtin
+                    .map((x) => `<span class="pvp-bi"><span class="pvp-bi-mod">${esc(x.name)}</span><span class="pvp-bi-arrow" aria-label="is built in as">→</span><span class="pvp-bi-to">${x.modules.map((id) => esc(pvpModuleName(id))).join(', ')}</span></span>`)
+                    .join('')}</div>
+                </section>`
+              : ''
+          }
+          ${
+            style.tips.length
+              ? `<section class="panel pvp-tips">
+                  <h3>Tips</h3>
+                  <ul>${style.tips.map((t) => `<li>${pvpText(t)}</li>`).join('')}</ul>
+                </section>`
+              : ''
+          }
+        </div>
+      </div>
+    </div>`;
+}
+
+function viewPvpStyles(ctx, tabs) {
+  const { b, targets } = ctx;
+  const p = b.pvp;
+  const styles = p.data?.styles || [];
+  const style = styles.find((s) => s.id === p.style) || null;
+  let body;
+  if (p.error && !p.data) {
+    body = `<div class="br-state">
+        <div class="br-state-art is-bad" aria-hidden="true">${ICONS.x}</div>
+        <h2>PvP Styles didn't load</h2>
+        <p class="muted">${esc(p.error)}</p>
+        <button class="btn" data-pvp-retry>Try again</button>
+      </div>`;
+  } else if (!p.data) {
+    body = `<div class="pvp-styles" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<div class="pvp-style pvp-skel" style="--i:${i}"><span class="pvp-style-ic shimmer"></span><span class="skel-lines"><span class="shimmer" style="width:46%"></span><span class="shimmer" style="width:82%"></span></span></div>`).join('')}</div>`;
+  } else if (!style) {
+    body = `
+      <p class="muted pvp-intro">Pick how you play to see the mods top players use for it, which Stellar modules to turn on, and what Stellar already does for you.</p>
+      <div class="pvp-styles" id="pvp-styles">${pvpStyleCardsHtml(styles, p.query)}</div>
+      <div class="pvp-none faint" id="pvp-none"${styles.some((s) => pvpMatches(s, p.query)) ? ' hidden' : ''}>No style matches “<span id="pvp-none-q">${esc(p.query)}</span>”. Try crystal, boxing or bedwars.</div>`;
+  } else {
+    body = `
+      <div class="pvp-chips" id="pvp-styles" role="group" aria-label="PvP styles">${pvpChipsHtml(styles, style.id, p.query)}</div>
+      ${pvpStyleHtml(style, ctx)}`;
+  }
+  return `
+    <div class="br-page pvp-page${p.query ? ' has-query' : ''}">
+      <div class="page-head"><h1>Browse</h1></div>
+      <div class="br-sticky">
+        <div class="browse-bar">${tabs}</div>
+        <div class="br-tools">
+          <label class="br-search br-main-search" id="pvp-search">
+            ${ICONS.browse}
+            <input type="text" id="pvp-query" placeholder="Find your style: crystal, boxing, bedwars…" value="${esc(p.query)}" spellcheck="false" autocomplete="off" aria-label="Find a PvP style">
+            <button type="button" class="br-clear" data-pvp-clear data-sound="close" aria-label="Clear search" title="Clear (Esc)">${ICONS.x}</button>
+          </label>
+          ${
+            targets.length
+              ? `<select id="browse-target" class="br-target" aria-label="Install into">${targets
+                  .map((i) => `<option value="${esc(i.id)}" ${i.id === b.target ? 'selected' : ''}>Into: ${esc(i.name)} (${esc(i.mcVersion)})</option>`)
+                  .join('')}</select>`
+              : ''
+          }
+        </div>
+      </div>
+      ${body}
+      <div class="faint br-note">Mods and resource packs come from Modrinth. Grey mods act before the server confirms or are banned on some servers: check the rules first.</div>
+    </div>`;
+}
+
+/** Shows only the styles whose name or nicknames match ("boxing" finds Sword, "bedwars" Hypixel & Duels). */
+function filterPvpStyles(q) {
+  const p = state.browse.pvp;
+  p.query = q;
+  document.querySelector('.pvp-page')?.classList.toggle('has-query', !!q);
+  let shown = 0;
+  for (const el of document.querySelectorAll('#pvp-styles [data-pvp-style]')) {
+    const style = p.data?.styles.find((s) => s.id === el.dataset.pvpStyle);
+    const hit = !!style && pvpMatches(style, q);
+    el.classList.toggle('is-filtered', !hit);
+    if (hit) shown++;
+  }
+  const none = document.getElementById('pvp-none');
+  if (none) {
+    none.hidden = shown > 0;
+    const qEl = document.getElementById('pvp-none-q');
+    if (qEl) qEl.textContent = q;
+  }
+}
+
+function openPvpStyle(id) {
+  const p = state.browse.pvp;
+  if (p.style === id) return;
+  p.style = id;
+  p.enter = true;
+  render();
+  document.getElementById('view').scrollTo({ top: 0, behavior: 'instant' });
+}
+
+/** One confirm listing what will be installed; grey mods are never part of it. */
+function confirmPvpBulk() {
+  const p = state.browse.pvp;
+  const style = p.data?.styles.find((s) => s.id === p.style);
+  const ctx = browseContext();
+  if (!style || !ctx.target || p.bulk) return;
+  const list = pvpBulkList(style, ctx);
+  if (!list.length) return;
+  const grey = style.mods.filter((m) => m.tier !== 'optional' && m.legal === 'grey');
+  openModal(`
+    <div class="modal-head"><span class="modal-ico pvp-ico" aria-hidden="true">${pvpIcon(style)}</span><div><div class="faint">${esc(style.name)} essentials</div><h2>Install ${list.length} ${list.length === 1 ? 'mod' : 'mods'}?</h2></div></div>
+    <p class="muted">Into <b>${esc(ctx.target.name)}</b> (${esc(ctx.target.mcVersion)}), with anything they need to run.</p>
+    <ul class="pvp-confirm">${list
+      .map(
+        (m) => `<li>${m.icon ? `<img class="mod-icon" src="${esc(m.icon)}" alt="">` : `<span class="mod-icon mod-icon-blank">${initials(m.name)}</span>`}<span class="grow"><b>${esc(m.name)}</b><span class="faint">${PVP_TIERS[m.tier]}${m.type === 'resourcepack' ? ' · Resource pack' : ''}</span></span></li>`
+      )
+      .join('')}</ul>
+    ${grey.length ? `<p class="faint pvp-confirm-grey">${I.warning}Not included: ${grey.map((m) => esc(m.name)).join(', ')}. ${grey.length === 1 ? 'It is' : 'They are'} not allowed on every server, so install by hand after checking the rules.</p>` : ''}
+    <div class="modal-actions">
+      <button class="btn" data-action="close-modal">Cancel</button>
+      <button class="btn btn-primary" id="pvp-bulk-yes" data-autofocus>${ICONS.download} Install ${list.length}</button>
+    </div>`);
+  document.getElementById('pvp-bulk-yes').addEventListener('click', () => {
+    closeModal();
+    pvpInstallAll(style, list, ctx.target);
+  });
+}
+
+async function pvpInstallAll(style, list, target) {
+  const p = state.browse.pvp;
+  p.bulk = true;
+  patchPvpBulk();
+  let done = 0;
+  try {
+    // One at a time: each install rewrites the instance's mod list.
+    for (const m of list) {
+      if (await installFromBrowse(m.id, m.type, { quiet: true, target: target.id })) done++;
+    }
+  } finally {
+    p.bulk = false;
+    patchPvpBulk();
+  }
+  const packs = list.some((m) => m.type === 'resourcepack') ? ' Turn resource packs on in Options > Resource Packs.' : '';
+  if (done) toast(`Installed ${done} ${style.name} ${done === 1 ? 'mod' : 'mods'} into ${target.name}${done < list.length ? ` (${list.length - done} failed)` : ''}.${packs}`, '', 'installed');
+}
+
 
 const BACKGROUNDS = [
   ['end', 'End', 'Your End scenes, softly blurred'],
@@ -1892,7 +2243,7 @@ function render() {
   const views = { home: viewHome, library: viewLibrary, instance: viewInstance, browse: viewBrowse, wardrobe: viewWardrobe, shop: viewShop, friends: viewFriends, settings: viewSettings };
   // Social updates and game log lines re-render often; keep whatever is being typed (and where the caret is).
   const kept = {};
-  for (const id of ['social-add', 'social-dm', 'social-party', 'browse-query']) {
+  for (const id of ['social-add', 'social-dm', 'social-party', 'browse-query', 'pvp-query']) {
     const el = document.getElementById(id);
     if (el) kept[id] = el.value;
   }
@@ -2006,6 +2357,34 @@ function bindBrowse() {
     } else if (e.target.closest('[data-br-clear]')) clearSearch();
     else if (e.target.closest('[data-br-more]')) runSearch(true);
     else if (e.target.closest('[data-br-retry]')) runSearch();
+    else if (e.target.closest('[data-pvp-style]')) openPvpStyle(e.target.closest('[data-pvp-style]').dataset.pvpStyle);
+    else if (e.target.closest('[data-pvp-all]')) {
+      b.pvp.style = null;
+      render();
+      document.getElementById('view').scrollTo({ top: 0, behavior: 'instant' });
+    } else if (e.target.closest('[data-pvp-bulk]')) confirmPvpBulk();
+    else if (e.target.closest('[data-pvp-retry]')) {
+      loadPvpStyles(true);
+      render();
+    }
+    else if (e.target.closest('[data-pvp-clear]')) {
+      pvpQuery.value = '';
+      pvpQuery.focus();
+      filterPvpStyles('');
+    }
+  });
+  // PvP Styles: the style search filters in place, Enter opens the only match.
+  const pvpQuery = document.getElementById('pvp-query');
+  pvpQuery?.addEventListener('input', () => filterPvpStyles(pvpQuery.value));
+  pvpQuery?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pvpQuery.value) {
+      e.stopPropagation();
+      pvpQuery.value = '';
+      filterPvpStyles('');
+    } else if (e.key === 'Enter') {
+      const hits = (b.pvp.data?.styles || []).filter((s) => pvpMatches(s, pvpQuery.value));
+      if (hits.length === 1) openPvpStyle(hits[0].id);
+    }
   });
   // Infinite scroll: the next page loads as the end of the list comes into view.
   browseObserver?.disconnect();
@@ -2042,6 +2421,12 @@ async function runSearch(append = false) {
     if (b.loading || b.error || !b.results || b.results.length >= b.total) return;
   } else append = false;
   const seq = append ? searchSeq : ++searchSeq;
+  if (b.type === 'pvp') {
+    // Not a Modrinth search: the style catalogue loads once and the page draws from it.
+    b.results = [];
+    loadPvpStyles();
+    return;
+  }
   if (b.type === 'stellar') {
     // Stellar Mods has no catalog yet; the upload system will feed this tab.
     b.results = [];
@@ -2109,16 +2494,23 @@ async function runSearch(append = false) {
   }
 }
 
-async function installFromBrowse(projectId) {
+/**
+ * Installs one Browse result. kind: on PvP Styles, whether the card is a mod or a resource pack.
+ * opts.quiet skips the "Installed" toast (PvP Styles' "Install all" shows one for the lot);
+ * opts.target installs somewhere other than the picked instance. Resolves true when it installed.
+ */
+async function installFromBrowse(projectId, kind, opts = {}) {
   const b = state.browse;
   const Br = window.StellarBrowse;
-  if (b.busy.has(projectId)) return;
+  if (b.busy.has(projectId)) return false;
   // What and where, as they were on the click: switching tab or target mid-install mustn't change them.
-  const type = b.type;
-  const target = b.target;
+  const type = b.type === 'pvp' ? (kind === 'resourcepack' ? 'resourcepack' : 'mod') : b.type;
+  const target = opts.target || b.target;
+  const say = opts.quiet ? () => {} : toast;
   b.busy.add(projectId);
   Br?.installStart(projectId);
   if (!patchInstall(projectId) && state.view === 'browse') render();
+  if (b.type === 'pvp') patchPvpBulk();
   let ok = false;
   try {
     if (type === 'mod') {
@@ -2126,7 +2518,7 @@ async function installFromBrowse(projectId) {
       b.done.add(`${target}:${projectId}`);
       const extra = added.length - 1;
       ok = true;
-      toast(`Installed ${added[0]?.title || 'mod'}${extra > 0 ? ` and ${extra} required mod${extra > 1 ? 's' : ''}` : ''}`, '', 'installed');
+      say(`Installed ${added[0]?.title || 'mod'}${extra > 0 ? ` and ${extra} required mod${extra > 1 ? 's' : ''}` : ''}`, '', 'installed');
     } else if (type === 'resourcepack' || type === 'shader') {
       const res = await api.mods.installPack(target, projectId, type);
       b.done.add(`${target}:${projectId}`);
@@ -2134,7 +2526,7 @@ async function installFromBrowse(projectId) {
       const extra = res.addedMods.length ? ` (and ${res.addedMods.join(', ')})` : '';
       const older = res.otherVersion ? ' It was made for another Minecraft version, so it may look a little off.' : '';
       ok = true;
-      toast(`Installed ${res.title}${extra}. Turn it on in ${where}.${older}`, '', 'installed');
+      say(`Installed ${res.title}${extra}. Turn it on in ${where}.${older}`, '', 'installed');
     } else {
       toast('Downloading modpack. This can take a minute…');
       const inst = await api.modrinth.installModpack(projectId);
@@ -2153,8 +2545,10 @@ async function installFromBrowse(projectId) {
       const card = patchInstall(projectId);
       if (card) Br?.[ok ? 'celebrate' : 'shake'](card);
       else render();
+      if (b.type === 'pvp') patchPvpBulk();
     }
   }
+  return ok;
 }
 
 async function loadMods(id) {
@@ -2572,7 +2966,7 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.kill) api.game.kill(t.dataset.kill).catch((err) => toast(cleanError(err), 'error'));
   else if (t.dataset.folder) api.instances.openFolder(t.dataset.folder).catch((err) => toast(cleanError(err), 'error'));
   else if (t.dataset.delete) confirmDelete(t.dataset.delete);
-  else if (t.dataset.install) installFromBrowse(t.dataset.install);
+  else if (t.dataset.install) installFromBrowse(t.dataset.install, t.dataset.installKind);
   else if (t.dataset.removeMod) removeMod(t.dataset.removeMod);
   else if (t.dataset.toggleMod) toggleMod(t.dataset.toggleMod);
   else if (t.dataset.updateMod) applyUpdates(t.dataset.updateMod);

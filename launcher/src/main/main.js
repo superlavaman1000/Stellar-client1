@@ -15,6 +15,7 @@ const social = require('./social');
 const wardrobe = require('./wardrobe');
 const updater = require('./updater');
 const discord = require('./discord');
+const pvpStyles = require('./pvpstyles');
 
 // Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
 app.setName('Stellar Launcher');
@@ -185,6 +186,9 @@ ipcMain.handle('news:get', async () => {
   }
   return items.length ? items : null;
 });
+
+// Browse > PvP Styles (pvpstyles.js): GitHub's styles.json or the bundled copy, whichever is newer, checked.
+ipcMain.handle('pvp:styles', () => pvpStyles.get());
 
 ipcMain.handle('skin:default', () => {
   const fs = require('fs');

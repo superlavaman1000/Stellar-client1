@@ -8,7 +8,10 @@
   "scripts": {
     "start": "electron .",
     "app": "node scripts/run-dev-app.js",
+    "sync:pvp": "node scripts/sync-pvp-styles.js",
+    "predist": "node scripts/sync-pvp-styles.js",
     "dist": "electron-builder --win --publish never",
+    "prerelease": "node scripts/sync-pvp-styles.js",
     "release": "electron-builder --win --publish always",
     "build:3d": "esbuild tools/player3d/entry.js --bundle --minify --format=iife --legal-comments=eof --banner:js=\"/*! The Stellar launcher 3D player: skinview3d (MIT License, Copyright (c) 2014-2018 Kent Rasmussen, Copyright (c) 2017-2022 Haowei Wen, Sean Boult and contributors) and three.js (MIT License). */\" --outfile=src/renderer/vendor/player3d.bundle.js"
   },
