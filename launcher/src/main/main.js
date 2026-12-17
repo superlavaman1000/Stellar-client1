@@ -58,6 +58,15 @@ function send(channel, data) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, data);
 }
 
+// Social connects while the window is still loading: a notification from then (the daily Stardust
+// bonus, a friend request waiting at sign-in) would reach no listener, so it waits for the page.
+let pageReady = false;
+const earlyNotes = [];
+function notify(note) {
+  if (pageReady) send('social:notify', note);
+  else if (earlyNotes.length < 20) earlyNotes.push(note);
+}
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1280,
@@ -81,6 +90,11 @@ function createWindow() {
   });
   win.removeMenu();
   win.once('ready-to-show', () => win.show());
+  win.webContents.on('did-start-loading', () => (pageReady = false));
+  win.webContents.on('did-finish-load', () => {
+    pageReady = true;
+    for (const note of earlyNotes.splice(0)) send('social:notify', note);
+  });
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
 
   // Links open in the real browser, never inside the launcher.
@@ -241,7 +255,7 @@ ipcMain.handle('game:active', () => activeIds());
 
 app.whenReady().then(() => {
   createWindow();
-  social.start((snap) => send('social:update', snap), (note) => send('social:notify', note));
+  social.start((snap) => send('social:update', snap), notify);
   updater.start((status) => send('updater:status', status), {
     isBusy: () => {
       const a = activeIds();

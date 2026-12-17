@@ -16,11 +16,12 @@
   } catch {
     // keep defaults
   }
-  const osReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Live: turning "Show animations" off in Windows while the launcher is open stills it straight away.
+  const osReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const listeners = new Set();
 
   function motionOn() {
-    return prefs.animations && !osReduced;
+    return prefs.animations && !osReduced.matches;
   }
 
   function applyPrefs() {
@@ -802,6 +803,7 @@
     document.body.append(fx);
     sizeFx();
     window.addEventListener('resize', sizeFx);
+    osReduced.addEventListener('change', applyPrefs);
     applyPrefs();
     preloadSounds();
   }

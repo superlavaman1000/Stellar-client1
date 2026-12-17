@@ -21,6 +21,8 @@ public class InventoryHudModule extends HudModule {
 	@Override
 	public boolean shouldRender(Minecraft mc) {
 		if (mc.player == null) return false;
+		// The real inventory is on screen; a copy behind it is only clutter.
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) return false;
 		if (!hideWhenEmpty.get()) return true;
 		for (int i = 9; i < 36; i++) if (!mc.player.getInventory().getItem(i).isEmpty()) return true;
 		return false;

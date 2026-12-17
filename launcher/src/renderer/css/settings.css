@@ -119,7 +119,8 @@
 .set-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
 .set-search > svg { width: 15px; height: 15px; flex: none; color: var(--text-3); transition: color 0.2s; }
 .set-search:focus-within > svg { color: var(--accent-text); }
-.set-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: none; color: var(--text); font: 13px var(--font); }
+/* (input[type="search"]: theme.css gives every search field a fill of its own, which showed as a box inside this one) */
+.set-search input[type="search"] { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: none; color: var(--text); font: 13px var(--font); }
 .set-search input::placeholder { color: var(--text-3); }
 .set-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .set-search kbd { flex: none; padding: 2px 5px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--text-3); font: 600 10px var(--font); letter-spacing: 0.02em; transition: opacity 0.15s; }
@@ -130,6 +131,7 @@
 .set-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 44px 20px; border-radius: var(--r-lg); border: 1px dashed var(--line-2); background: rgba(255, 255, 255, 0.015); color: var(--text-2); text-align: center; animation: rise 0.3s var(--ease) both; }
 .set-empty[hidden] { display: none; }
 .set-empty b { color: #fff; font-weight: 600; }
+.set-empty p { margin: 0; }
 .set-empty-orbit { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 1px dashed var(--line-3); animation: spin 12s linear infinite; }
 .set-empty-orbit::before { content: ""; position: absolute; inset: 16px; border-radius: 50%; background: var(--gradient); opacity: 0.8; }
 .set-empty-orbit i { position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }

@@ -344,6 +344,15 @@ window.STELLAR_SHOP = {
       "price": 150
     },
     {
+      "id": "LIZARD",
+      "name": "Lizard",
+      "slot": "hat",
+      "rarity": "EPIC",
+      "description": "A little lizard lounging on your head, tail curled down the back.",
+      "festive": false,
+      "price": 300
+    },
+    {
       "id": "FROST_WINGS",
       "name": "Frost Wings",
       "slot": "back",
@@ -522,6 +531,24 @@ window.STELLAR_SHOP = {
       "description": "A wise owl with big amber eyes.",
       "festive": false,
       "price": 150
+    },
+    {
+      "id": "PARROT",
+      "name": "Rainbow Parrot",
+      "slot": "pet",
+      "rarity": "LEGENDARY",
+      "description": "A bright parrot on your shoulder that bobs, tilts its head and flutters.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "SLEEPY_CAPYBARA",
+      "name": "Sleepy Capybara",
+      "slot": "pet",
+      "rarity": "EPIC",
+      "description": "A drowsy capybara dozing on your shoulder, an orange on its head.",
+      "festive": false,
+      "price": 300
     },
     {
       "id": "SNOWFALL",

@@ -119,8 +119,19 @@ public abstract class UiScreen extends Screen {
 		Backdrop.shared().draw(g, mouseX, mouseY, width, height, clock.dt);
 	}
 
+	/**
+	 * True while typing anywhere on this screen should reach it (e.g. a "type to search" page). Characters only
+	 * arrive while the window's text input is on; a focused {@code TextField} turns it on by itself, this keeps
+	 * it on with nothing focused.
+	 */
+	protected boolean typeAnywhere() {
+		return false;
+	}
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		if (typeAnywhere()) com.stellarclient.ui.widgets.TextField.textInput(this, true);
+		else com.stellarclient.ui.widgets.TextField.textInput(this, false);
 		float a = openFade.update(clock.dt);
 		g.pose().pushMatrix();
 		g.pose().translate(0, (1f - a) * Tokens.RISE);

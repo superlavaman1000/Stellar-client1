@@ -187,8 +187,13 @@ function buyShopItem(id) {
   shop.pending = id;
   shop.justBought = null;
   closeModal();
-  socialSend('shop_buy', { id });
   render();
+  // Not sent (Social dropped since the dialog opened): don't leave the card on "Buying…".
+  socialSend('shop_buy', { id }).then((sent) => {
+    if (sent || shop.pending !== id) return;
+    shop.pending = null;
+    if (state.view === 'shop') render();
+  });
 }
 
 document.addEventListener('click', (e) => {
@@ -219,6 +224,11 @@ document.addEventListener('error', (e) => {
     e.target.remove();
   }
 }, true);
+
+// Social dropping before the server answered clears "Buying…" too (app.js re-renders the page after this).
+window.stellar.social.onUpdate((snap) => {
+  if (snap.status !== 'online') shop.pending = null;
+});
 
 // A failed purchase (not enough Stardust, already owned) clears "Buying…".
 window.stellar.social.onNotify((n) => {
