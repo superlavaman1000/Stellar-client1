@@ -55,7 +55,9 @@ public final class StellarHud {
 	}
 
 	public static void register() {
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "hud"), StellarHud::render);
+		// Before chat, not last: "last" runs with the subtitles at the very end of the frame, over toasts and the
+		// tab list, so the minimap covered advancement toasts. Here chat, the tab list and toasts stay on top.
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "hud"), StellarHud::render);
 		// Vanilla's effect icons (top right) step aside while Potion Effects shows the same effects with timers.
 		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, vanilla -> (g, delta) -> {
 			// With F3 open the Stellar HUD steps aside, so vanilla's icons come back.
