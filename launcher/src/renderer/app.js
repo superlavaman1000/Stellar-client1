@@ -1844,6 +1844,8 @@ function updateText() {
     current: "You're on the latest version.",
     downloading: `Downloading ${u.version || 'update'} (${u.percent || 0}%)…`,
     ready: `Version ${u.version} is ready to install.`,
+    waiting: `Version ${u.version} is ready. It installs when your game closes.`,
+    restarting: `Restarting to update to ${u.version}…`,
     error: `Couldn't check for updates: ${u.error || 'unknown error'}`,
   }[u.status] || 'Updates install automatically.';
 }

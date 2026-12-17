@@ -228,6 +228,8 @@ h2 { font-size: 16px; font-weight: 600; }
 .update-pill svg { width: 15px; height: 15px; }
 .update-pill br { display: none; }
 .update-pill b { font-weight: 600; margin-left: 4px; }
+/* the two lines run together on one: "Update 0.9.7 ready · Restarts after your game" */
+.update-pill br + b::before { content: "· "; font-weight: 400; opacity: 0.7; }
 .update-pill .bar { width: 90px; }
 
 /* ---------- Shell: rail | content | friends ---------- */
