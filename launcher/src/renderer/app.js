@@ -2062,21 +2062,24 @@ async function installFromBrowse(projectId) {
   const b = state.browse;
   const Br = window.StellarBrowse;
   if (b.busy.has(projectId)) return;
+  // What and where, as they were on the click: switching tab or target mid-install mustn't change them.
+  const type = b.type;
+  const target = b.target;
   b.busy.add(projectId);
   Br?.installStart(projectId);
   if (!patchInstall(projectId) && state.view === 'browse') render();
   let ok = false;
   try {
-    if (b.type === 'mod') {
-      const added = await api.mods.install(b.target, projectId);
-      b.done.add(`${b.target}:${projectId}`);
+    if (type === 'mod') {
+      const added = await api.mods.install(target, projectId);
+      b.done.add(`${target}:${projectId}`);
       const extra = added.length - 1;
       ok = true;
       toast(`Installed ${added[0]?.title || 'mod'}${extra > 0 ? ` and ${extra} required mod${extra > 1 ? 's' : ''}` : ''}`, '', 'installed');
-    } else if (b.type === 'resourcepack' || b.type === 'shader') {
-      const res = await api.mods.installPack(b.target, projectId, b.type);
-      b.done.add(`${b.target}:${projectId}`);
-      const where = b.type === 'shader' ? 'Options > Video Settings > Shader Packs' : 'Options > Resource Packs';
+    } else if (type === 'resourcepack' || type === 'shader') {
+      const res = await api.mods.installPack(target, projectId, type);
+      b.done.add(`${target}:${projectId}`);
+      const where = type === 'shader' ? 'Options > Video Settings > Shader Packs' : 'Options > Resource Packs';
       const extra = res.addedMods.length ? ` (and ${res.addedMods.join(', ')})` : '';
       const older = res.otherVersion ? ' It was made for another Minecraft version, so it may look a little off.' : '';
       ok = true;
@@ -2084,7 +2087,7 @@ async function installFromBrowse(projectId) {
     } else {
       toast('Downloading modpack. This can take a minute…');
       const inst = await api.modrinth.installModpack(projectId);
-      b.done.add(`${b.target}:${projectId}`);
+      b.done.add(`${target}:${projectId}`);
       ok = true;
       toast(`Created instance ${inst.name}`, '', 'installed');
     }
@@ -2093,7 +2096,7 @@ async function installFromBrowse(projectId) {
     toast(cleanError(err), 'error');
   } finally {
     b.busy.delete(projectId);
-    if (b.type === 'modpack') b.packProgress = null;
+    if (type === 'modpack') b.packProgress = null;
     Br?.installEnd(projectId, ok);
     if (state.view === 'browse') {
       const card = patchInstall(projectId);
