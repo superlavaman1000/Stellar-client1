@@ -437,7 +437,10 @@ function renderAccountChip() {
       return row(`<button class="menu-row acct-row${on ? ' is-on' : ''}" role="menuitem" ${on ? 'aria-current="true"' : `data-switch-account="${esc(a.id)}" title="Switch to ${esc(a.name)}"`}>${avatar(a, 26)}<span class="grow">${esc(a.name)}</span>${on ? `<span class="acct-active">${ICONS.check}</span>` : `<span class="acct-swap">${S.ICON.swap}</span>`}</button>`);
     })
     .join('');
-  const offlineRow = active ? '' : row(`<div class="menu-row is-static acct-row is-on">${avatar({ name: p.name }, 26)}<span class="grow">${esc(p.name)} <span class="faint">offline</span></span><span class="acct-active">${ICONS.check}</span></div>`);
+  // Offline play (developer mode, or no Microsoft sign-in set up) goes by the name from Settings;
+  // everyone else has no account to show until they sign in, and no offline name to change.
+  const offlineName = !active && (canPlayOffline() || !state.auth.configured);
+  const offlineRow = offlineName ? row(`<div class="menu-row is-static acct-row is-on">${avatar({ name: p.name }, 26)}<span class="grow">${esc(p.name)} <span class="faint">offline</span></span><span class="acct-active">${ICONS.check}</span></div>`) : '';
   const open = state.accountMenu;
   const enter = S.moment('acct-open', 600, 'menu-enter');
   const menu = open
@@ -453,7 +456,7 @@ function renderAccountChip() {
         <div class="menu-sep"></div>
         ${state.auth.configured ? row(`<button class="menu-row" role="menuitem" data-action="add-account"><span class="acct-ico">${MS_LOGO}</span><span class="grow">Add Microsoft account</span></button>`) : ''}
         ${accounts.length ? row(`<button class="menu-row" role="menuitem" data-action="account-menu"><span class="acct-ico">${S.ICON.user}</span><span class="grow">Manage accounts</span></button>`) : ''}
-        ${active ? '' : row(`<button class="menu-row" role="menuitem" data-nav="settings"><span class="acct-ico">${S.ICON.pen}</span><span class="grow">Change offline name</span></button>`)}
+        ${offlineName ? row(`<button class="menu-row" role="menuitem" data-action="offline-name"><span class="acct-ico">${S.ICON.pen}</span><span class="grow">Change offline name</span></button>`) : ''}
       </div>`
     : '';
   S.setHtml(el, `
@@ -2531,7 +2534,15 @@ document.addEventListener('click', (e) => {
     // Works before the Stellar instance exists too: the first launch creates it.
     playStellar({ practice: true });
   }
-  else if (t.dataset.action === 'sign-in') signIn();
+  else if (t.dataset.action === 'offline-name') {
+    go('settings');
+    const field = document.getElementById('username');
+    if (field) {
+      const view = document.getElementById('view');
+      view.scrollTop += field.getBoundingClientRect().top - view.getBoundingClientRect().top - view.clientHeight / 3;
+      field.focus({ preventScroll: true });
+    }
+  } else if (t.dataset.action === 'sign-in') signIn();
   else if (t.dataset.action === 'dev-offline') resumePendingPlay();
   else if (t.dataset.action === 'gate-close') closeGate();
   else if (t.dataset.action === 'show-gate') openGate();
