@@ -174,7 +174,7 @@ final class CosmeticsCloseups {
 				server.runCommand("gamemode creative @a");
 				server.runCommand("tp @a 0 200 0 180 20");
 				ctx.waitTicks(8);
-				server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> p.startFallFlying()));
+				server.runOnServer(srv -> srv.getPlayerList().getPlayers().forEach(p -> p.startFallFlying()));
 				ctx.waitTicks(12);
 				view(ctx, 260, 20);
 				snap(ctx, base + "side");

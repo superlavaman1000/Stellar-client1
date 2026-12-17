@@ -310,7 +310,9 @@ const Player3D = (() => {
       // spinning the player flares the cape out; it settles back after
       const target = Math.min(0.7, Math.abs(spin) * 0.16);
       this.flare += (target - this.flare) * (target > this.flare ? 0.12 : 0.04);
-      const limit = room < 50 ? 0.32 : 1.2; // under wings it stays close to the back
+      // under wings or a back item it stays close to the back, like the game (12 to 24 degrees)
+      const under = room < 50;
+      const limit = under ? 0.21 : 1.2;
       // segment angles: a gentle hang, a breeze that comes and goes, and a wave running down the cloth
       const breeze = 0.5 + 0.5 * Math.sin(t * 0.37) * Math.sin(t * 0.23 + 1);
       let y = 0, z = 0;
@@ -321,7 +323,7 @@ const Player3D = (() => {
         a += Math.sin(t * 2.1 - i * 0.42) * (0.025 + 0.07 * breeze) * f;
         a += Math.sin(t * 0.8) * 0.02;
         a += this.flare * (0.6 + f);
-        seg[i] = Math.min(limit + f * 0.4, a);
+        seg[i] = Math.min(limit + f * (under ? 0.2 : 0.4), a);
       }
       this.ys[0] = 0;
       this.zs[0] = 0;
