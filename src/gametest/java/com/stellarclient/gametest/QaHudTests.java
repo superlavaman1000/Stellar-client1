@@ -52,7 +52,12 @@ public final class QaHudTests {
 			if (want.contains("potions")) potions(ctx, world);
 			if (want.contains("modules")) modules(ctx, world);
 		}
-		ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+		ctx.waitTicks(10);
+		// A fight ends in the session summary; close it so the run ends on the title screen.
+		ctx.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
+			Modules.SETTINGS.titleScreen.set(false);
+		});
 		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 		ctx.waitTicks(2);
 	}
