@@ -214,7 +214,7 @@ public final class UiRoot {
 	private void collectFocusable(Node n, List<Node> out) {
 		if (!n.visible || !n.enabled) return;
 		if (n.focusable()) out.add(n);
-		for (Node c : n.children) collectFocusable(c, out);
+		for (Node c : n.children) if (n.showsChild(c)) collectFocusable(c, out);
 	}
 
 	private void cycleFocus(boolean back) {
