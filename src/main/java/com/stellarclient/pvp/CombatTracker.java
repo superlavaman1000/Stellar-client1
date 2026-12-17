@@ -42,6 +42,8 @@ public final class CombatTracker {
 	private static LivingEntity lastTarget;
 	private static long lastTargetHitAt;
 	private static int killStreak;
+	/** Your kill streak when you last died (the streak itself resets as you die, before the death screen draws). */
+	private static int deathStreak;
 	private static long fightStart;
 	private static long lastCombatAt;
 	private static long lastFightLength;
@@ -127,6 +129,7 @@ public final class CombatTracker {
 		if (dead && !wasDead) {
 			com.stellarclient.stats.StellarStats.onDeath();
 			com.stellarclient.insights.StellarInsights.onDeath();
+			deathStreak = killStreak;
 			killStreak = 0;
 			combo = 0;
 		}
@@ -195,6 +198,11 @@ public final class CombatTracker {
 
 	public static int killStreak() {
 		return killStreak;
+	}
+
+	/** The kill streak for the death screen: the one you had when you died. */
+	public static int streakAtDeath() {
+		return wasDead ? deathStreak : killStreak;
 	}
 
 	public static boolean inFight() {

@@ -44,7 +44,7 @@ public abstract class DeathScreenMixin {
 		int seconds = player.tickCount / 20;
 		rows.add(new String[] {"Alive for", seconds >= 3600 ? (seconds / 3600) + "h " + (seconds / 60 % 60) + "m"
 			: (seconds / 60) + "m " + (seconds % 60) + "s"});
-		if (CombatTracker.killStreak() > 0) rows.add(new String[] {"Kill streak", String.valueOf(CombatTracker.killStreak())});
+		if (CombatTracker.streakAtDeath() > 0) rows.add(new String[] {"Kill streak", String.valueOf(CombatTracker.streakAtDeath())});
 		if (Modules.DEATH_WAYPOINTS.keepsWaypoint()) rows.add(new String[] {"Waypoint", "\"Death\" marks the spot"});
 
 		int w = 210, rowH = 11, h = rows.size() * rowH + 22;
