@@ -767,13 +767,23 @@ async function addAccount() {
 }
 
 async function switchAccount(id) {
-  state.auth = await api.auth.switch(id);
+  try {
+    state.auth = await api.auth.switch(id);
+  } catch (err) {
+    // e.g. the account was signed out meanwhile: show the list as it is now
+    toast(cleanError(err), 'error');
+    await refreshAuth();
+  }
   render();
   openAccountMenu();
 }
 
 async function removeAccount(id) {
-  await api.auth.logout(id);
+  try {
+    await api.auth.logout(id);
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  }
   await refreshAuth();
   render();
   if (state.auth.account) openAccountMenu();
@@ -2489,8 +2499,8 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.play) play(t.dataset.play);
   else if (t.dataset.practice) play(t.dataset.practice, { practice: true });
   else if (t.dataset.repair) play(t.dataset.repair, { repair: true });
-  else if (t.dataset.kill) api.game.kill(t.dataset.kill);
-  else if (t.dataset.folder) api.instances.openFolder(t.dataset.folder);
+  else if (t.dataset.kill) api.game.kill(t.dataset.kill).catch((err) => toast(cleanError(err), 'error'));
+  else if (t.dataset.folder) api.instances.openFolder(t.dataset.folder).catch((err) => toast(cleanError(err), 'error'));
   else if (t.dataset.delete) confirmDelete(t.dataset.delete);
   else if (t.dataset.install) installFromBrowse(t.dataset.install);
   else if (t.dataset.removeMod) removeMod(t.dataset.removeMod);
