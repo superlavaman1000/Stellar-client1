@@ -65,6 +65,11 @@ public abstract class AbstractContainerScreenMixin {
 		if (InventorySearch.keyPressed(stellar$self(), event)) cir.setReturnValue(true);
 	}
 
+	@Inject(method = "removed", at = @At("HEAD"))
+	private void stellar$searchClosed(CallbackInfo ci) {
+		InventorySearch.closed(stellar$self());
+	}
+
 	/** Drop protection also covers the drop key over a slot, the usual way gear gets thrown from a container. */
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void stellar$confirmSlotDrop(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {

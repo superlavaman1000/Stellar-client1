@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.gui.Ui;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Modules;
+import com.stellarclient.ui.widgets.TextField;
+import net.minecraft.client.Minecraft;
 import java.util.Locale;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -36,7 +38,25 @@ public final class InventorySearch {
 	private static void follow(Screen current) {
 		if (current != screen) {
 			screen = current;
-			typing = false;
+			setTyping(false);
+			query = "";
+		}
+	}
+
+	/**
+	 * Starts or stops typing. Since 26.x the window only sends letters while its text input is on, so the
+	 * search turns it on while typing (as a focused text box does) and off again when it stops.
+	 */
+	private static void setTyping(boolean on) {
+		typing = on;
+		TextField.textInput(InventorySearch.class, on);
+	}
+
+	/** The container closed: stop typing so text input doesn't stay on in the world. */
+	public static void closed(Screen current) {
+		if (current == screen) {
+			setTyping(false);
+			screen = null;
 			query = "";
 		}
 	}
@@ -53,7 +73,7 @@ public final class InventorySearch {
 
 	public static void start(Screen current, String text) {
 		follow(current);
-		typing = true;
+		setTyping(true);
 		query = text;
 	}
 
@@ -62,16 +82,16 @@ public final class InventorySearch {
 		follow(current);
 		if (!enabled()) return false;
 		if (event.key() == InputConstants.KEY_F && Ui.ctrl(event)) {
-			typing = !typing;
+			setTyping(!typing);
 			return true;
 		}
 		if (!typing) return false;
 		switch (event.key()) {
 			case InputConstants.KEY_ESCAPE -> {
-				typing = false;
+				setTyping(false);
 				query = "";
 			}
-			case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> typing = false;
+			case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> setTyping(false);
 			case InputConstants.KEY_BACKSPACE -> {
 				if (!query.isEmpty()) query = Ui.ctrl(event) ? "" : query.substring(0, query.length() - 1);
 			}
@@ -110,8 +130,15 @@ public final class InventorySearch {
 	/** The search box, drawn just above the container. */
 	public static void renderBox(Screen current, GuiGraphicsExtractor g, Font font, int left, int top, int width) {
 		follow(current);
+		if (!enabled() && typing) setTyping(false);
 		if (!enabled() || (!typing && query.isEmpty())) return;
 		int h = 14, y = top - h - 2;
+		if (typing) {
+			// Keep text input on while typing, with IME pop-ups at the caret.
+			int cx = left + 4 + font.width("⌕ " + query);
+			Minecraft.getInstance().textInputManager().setTextInputArea(cx, y + 2, cx + 1, y + h - 2);
+			TextField.textInput(InventorySearch.class, true);
+		}
 		Theme.rounded(g, left, y, width, h, 2, 0xE00E0E18);
 		g.outline(left, y, width, h, Theme.withAlpha(Theme.PRIMARY, typing ? 0xCC : 0x55));
 		boolean caret = typing && (System.currentTimeMillis() / 500) % 2 == 0;
