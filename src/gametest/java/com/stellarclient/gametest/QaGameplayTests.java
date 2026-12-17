@@ -102,6 +102,14 @@ final class QaGameplayTests {
 		arena(world);
 		ctx.waitTicks(10);
 
+		// Falling or burning isn't a fight: no fight starts, so Insights has nothing to report ("Fight vs ?: 0 hits").
+		for (int i = 0; i < 2; i++) {
+			world.getServer().runCommand("damage @a 1 minecraft:fall");
+			ctx.waitTicks(12);
+		}
+		boolean fallFight = ctx.computeOnClient(mc -> CombatTracker.inFight());
+		check("fall damage starts no fight", !fallFight, "inFight=" + fallFight);
+
 		// Custom Crosshair: every style, then the target colour on a mob.
 		ctx.runOnClient(mc -> {
 			Modules.CROSSHAIR.setEnabled(true);
@@ -145,6 +153,10 @@ final class QaGameplayTests {
 		});
 		ctx.waitTicks(25);
 		int combo0 = ctx.computeOnClient(mc -> CombatTracker.combo());
+		// Something else hurt it just before (like fire): your hit lands inside its invulnerable time, with no new
+		// hurt animation, and must still count.
+		world.getServer().runCommand("damage @e[type=minecraft:zombie,limit=1] 1 minecraft:on_fire");
+		ctx.waitTicks(2);
 		attack(ctx);
 		ctx.waitTicks(3);
 		ctx.takeScreenshot("qa-fight-1-hit");
@@ -170,11 +182,14 @@ final class QaGameplayTests {
 		ctx.waitTicks(20);
 
 		// Combat Tracker: taking a hit arms the hurt arc and ends the combo.
+		waitFor(ctx, () -> !CombatTracker.inFight(), 300); // the fight with the first zombie times out
 		world.getServer().runCommand("summon minecraft:zombie 3 100 0 {PersistenceRequired:1b,Silent:1b}");
 		boolean hurt = waitFor(ctx, () -> Minecraft.getInstance().player.hurtTime > 0, 200);
 		ctx.waitTicks(1);
 		ctx.takeScreenshot("qa-fight-3-hurt-arc");
 		check("hurt by a zombie: combo reset", hurt && ctx.computeOnClient(mc -> CombatTracker.combo()) == 0, "hurt=" + hurt);
+		boolean mobFight = ctx.computeOnClient(mc -> CombatTracker.inFight());
+		check("hit by a zombie starts a fight", mobFight, "inFight=" + mobFight);
 		world.getServer().runCommand("kill @e[type=minecraft:zombie]");
 
 		// Totem pops on nametags: a mannequin pops a totem; its nametag shows -1.
@@ -246,7 +261,7 @@ final class QaGameplayTests {
 		});
 		check("own shield red while disabled", tint == com.stellarclient.pvp.PvpOptimizerModule.DISABLED, Integer.toHexString(tint));
 
-		// Fire (set on the server, Fire Resistance so it doesn't hurt): vanilla height, then lowered 30%.
+		// Fire (set on the server, Fire Resistance so it doesn't hurt): vanilla height, lowered 30% and 60%.
 		world.getServer().runCommand("effect give @a minecraft:fire_resistance 60 0 true");
 		ctx.runOnClient(mc -> {
 			Modules.PVP_OPTIMIZER.fireLower.set(0.0);
@@ -254,10 +269,15 @@ final class QaGameplayTests {
 			mc.getSingleplayerServer().execute(() -> sp.setRemainingFireTicks(400));
 		});
 		ctx.waitTicks(6);
-		ctx.takeScreenshot("qa-fire-vanilla");
+		// The flames are animated and some frames are much lower than others, so take a few frames per height.
+		for (int pct : new int[] {0, 30, 60}) {
+			ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.fireLower.set((double) pct));
+			for (int frame = 0; frame < 3; frame++) {
+				ctx.waitTicks(5);
+				ctx.takeScreenshot("qa-fire-" + pct + "-" + frame);
+			}
+		}
 		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.fireLower.set(30.0));
-		ctx.waitTicks(2);
-		ctx.takeScreenshot("qa-fire-lowered");
 		boolean burning = ctx.computeOnClient(mc -> mc.player.isOnFire());
 		check("on fire for the fire overlay check", burning, burning);
 		ctx.runOnClient(mc -> {
