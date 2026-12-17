@@ -96,6 +96,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
 				ctx.waitTicks(40);
 				stellarPack(ctx, world);
+				newPvp(ctx, world);
 			}
 			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
@@ -3480,7 +3481,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		});
 		ctx.waitTicks(100);
 		for (String tex : new String[] {"textures/block/fire_1.png", "textures/block/soul_fire_0.png",
-			"textures/gui/sprites/hud/crosshair_attack_indicator_full.png", "textures/gui/sprites/hud/hotbar_attack_indicator_progress.png"}) {
+			"textures/gui/sprites/hud/hotbar_attack_indicator_progress.png"}) {
 			String from = ctx.computeOnClient(mc -> mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace(tex))
 				.map(net.minecraft.server.packs.resources.Resource::sourcePackId).orElse("missing"));
 			if (!from.contains("stellar_pvp")) throw new AssertionError(tex + " comes from " + from + ", not the Stellar PvP pack");
@@ -3535,6 +3536,91 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(6);
 		ctx.takeScreenshot("pack-4-hotbar");
 		world.getServer().runCommand("kill @e[tag=stellar_pack]");
+	}
+
+	/**
+	 * Crosshair Indicators' reach square and coloured attack icon, the Hitboxes module, small flames on burning
+	 * arrows and the watermark at the bottom of container screens.
+	 */
+	private static void newPvp(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		world.getServer().runCommand("fill -6 100 -12 6 104 2 minecraft:air");
+		world.getServer().runCommand("tp @a 0 100 0 180 5");
+		world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword");
+		world.getServer().runCommand("summon minecraft:mannequin 0 100 -2.2 {Tags:[\"stellar_new\"],Rotation:[0f,0f]}");
+		ctx.runOnClient(mc -> {
+			mc.options.attackIndicator().set(net.minecraft.client.AttackIndicatorStatus.CROSSHAIR);
+			Modules.CROSSHAIR_INDICATORS.setEnabled(true);
+			Modules.CROSSHAIR_INDICATORS.squareTargets.set("Players and mobs");
+		});
+		ctx.waitTicks(20);
+		if (!ctx.computeOnClient(mc -> Modules.CROSSHAIR_INDICATORS.squareActive(mc))) throw new AssertionError("No square crosshair with a target 2 blocks away");
+		ctx.takeScreenshot("new-1-square-in-reach");
+		ctx.runOnClient(mc -> Modules.CROSSHAIR_INDICATORS.squareTargets.set("Players"));
+		if (ctx.computeOnClient(mc -> Modules.CROSSHAIR_INDICATORS.squareActive(mc))) throw new AssertionError("Square crosshair on a non-player with Players only");
+		ctx.runOnClient(mc -> {
+			Modules.CROSSHAIR_INDICATORS.squareTargets.set("Players and mobs");
+			Modules.CROSSHAIR_INDICATORS.reachDistance.set(1.0);
+		});
+		if (ctx.computeOnClient(mc -> Modules.CROSSHAIR_INDICATORS.squareActive(mc))) throw new AssertionError("Square crosshair past the chosen distance");
+		ctx.waitTicks(2);
+		ctx.takeScreenshot("new-2-out-of-reach");
+		ctx.runOnClient(mc -> {
+			Modules.CROSSHAIR_INDICATORS.reachDistance.set(3.0);
+			mc.player.resetAttackStrengthTicker();
+		});
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("new-3-icon-fresh");
+		ctx.waitTicks(6);
+		ctx.takeScreenshot("new-4-icon-almost");
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("new-5-icon-ready");
+		int[] cols = {com.stellarclient.pvp.CrosshairIndicatorsModule.chargeColor(0.2f), com.stellarclient.pvp.CrosshairIndicatorsModule.chargeColor(0.7f),
+			com.stellarclient.pvp.CrosshairIndicatorsModule.chargeColor(1f)};
+		if (cols[0] != 0xFFFF4A4A || cols[1] != 0xFFFF9A2E || cols[2] != 0xFF5BE37A) throw new AssertionError("Attack icon colours are off");
+		// Hitboxes, without F3+B
+		world.getServer().runCommand("summon minecraft:zombie 2 100 -4 {NoAI:1b,Tags:[\"stellar_new\"]}");
+		world.getServer().runCommand("summon minecraft:arrow -1.5 101.2 -2.5 {NoGravity:1b,Fire:2000s,Tags:[\"stellar_new\"]}");
+		ctx.runOnClient(mc -> {
+			com.stellarclient.pvp.HitboxesModule.persistForTest = 400;
+			Modules.HITBOXES.setEnabled(true);
+		});
+		ctx.waitTicks(15);
+		ctx.takeScreenshot("new-6-hitboxes");
+		ctx.runOnClient(mc -> {
+			Modules.HITBOXES.fill.set(true);
+			Modules.HITBOXES.eyeLine.set(true);
+			Modules.HITBOXES.lookDirection.set(true);
+			Modules.HITBOXES.mobs.set(false);
+		});
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("new-7-hitboxes-fill-no-mobs");
+		ctx.runOnClient(mc -> {
+			Modules.HITBOXES.resetToDefaults();
+			com.stellarclient.pvp.HitboxesModule.persistForTest = 0;
+		});
+		ctx.waitTicks(12);
+		// Burning arrow: quarter-size flame, then vanilla size
+		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.setEnabled(true));
+		if (Math.abs(ctx.computeOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlameScale()) - 0.25f) > 0.001f) throw new AssertionError("Arrow flame isn't a quarter size by default");
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("new-8-arrow-flame-quarter");
+		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlame.set(100.0));
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("new-9-arrow-flame-vanilla");
+		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlame.set(25.0));
+		world.getServer().runCommand("kill @e[tag=stellar_new]");
+		// Watermark at the bottom of the screen
+		ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(ctx.computeOnClient(mc -> mc.player)));
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("new-10-inventory-watermark");
+		ctx.setScreen(() -> null);
+		world.getServer().runCommand("setblock 0 100 -2 minecraft:crafting_table");
+		ctx.runOnClient(mc -> mc.player.setXRot(40));
+		ctx.waitTicks(5);
+		ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("new-11-crafting-watermark");
+		ctx.setScreen(() -> null);
 	}
 
 	/**

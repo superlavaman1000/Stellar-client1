@@ -31,6 +31,7 @@ public class PvpOptimizerModule extends Module {
 		"Green and red", "Red when disabled", "Off"));
 	public final NumberSetting shieldLower = add(new NumberSetting("shield_lower", "Shield lowered by", 0.15, 0, 0.5, 0.01, ""));
 	public final NumberSetting fireLower = add(new NumberSetting("fire_lower", "Fire overlay lowered by", 30, 0, 60, 5, "%"));
+	public final NumberSetting arrowFlame = add(new NumberSetting("arrow_flame", "Flame size on burning arrows", 25, 10, 100, 5, "%"));
 	public final BooleanSetting noExplosions = add(new BooleanSetting("no_explosions", "Hide explosion particles", true));
 	public final NumberSetting totemPop = add(new NumberSetting("totem_pop", "Totem pop animation size (0 hides it)", 45, 0, 100, 5, "%"));
 	public final NumberSetting heldTotem = add(new NumberSetting("held_totem", "Held totem size", 0.65, 0.3, 1, 0.05, "x"));
@@ -50,7 +51,7 @@ public class PvpOptimizerModule extends Module {
 
 	public PvpOptimizerModule() {
 		super("pvp_optimizer", "PvP Optimizer",
-			"Shields go green when ready and red when an axe disables them (yours and other players'), a lower shield and fire, a smaller totem, and no explosion particles.",
+			"Shields go green when ready and red when an axe disables them (yours and other players'), a lower shield and fire, small flames on burning arrows, a smaller totem, and no explosion particles.",
 			Category.PVP, true);
 	}
 
@@ -156,6 +157,11 @@ public class PvpOptimizerModule extends Module {
 	public float fireOffset() {
 		// The Stellar PvP pack already lowers the fire texture: moving it down too would hide it.
 		return enabled && !stellarPackOn() ? fireLower.get().floatValue() / 100f * SCREEN_UNITS : 0;
+	}
+
+	/** How large to draw the flame on a burning arrow: 1 is vanilla. */
+	public float arrowFlameScale() {
+		return enabled ? arrowFlame.get().floatValue() / 100f : 1;
 	}
 
 	private static long packCheckedAt;

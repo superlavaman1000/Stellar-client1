@@ -1,0 +1,104 @@
+package com.stellarclient.pvp;
+
+import com.stellarclient.module.Category;
+import com.stellarclient.module.Module;
+import com.stellarclient.setting.BooleanSetting;
+import com.stellarclient.setting.ColorSetting;
+import com.stellarclient.setting.NumberSetting;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Hitboxes: Stellar's own entity hitboxes, drawn while the module is on (no F3+B needed). You pick which
+ * entities get one, the colour and line width, and whether to show the eye line and look direction.
+ */
+public class HitboxesModule extends Module {
+	public final BooleanSetting players = add(new BooleanSetting("players", "Players", true));
+	public final BooleanSetting mobs = add(new BooleanSetting("mobs", "Mobs and animals", true));
+	public final BooleanSetting projectiles = add(new BooleanSetting("projectiles", "Arrows and other projectiles", true));
+	public final BooleanSetting items = add(new BooleanSetting("items", "Dropped items", false));
+	public final BooleanSetting others = add(new BooleanSetting("others", "Everything else (boats, crystals, minecarts)", true));
+	public final ColorSetting color = add(new ColorSetting("color", "Color", 0xFFFFFFFF));
+	public final BooleanSetting targetHighlight = add(new BooleanSetting("target_highlight", "Different color for what you're aiming at", true));
+	public final ColorSetting targetColor = add(new ColorSetting("target_color", "Aimed-at color", 0xFF5BE37A));
+	public final BooleanSetting hurtFlash = add(new BooleanSetting("hurt_flash", "Turn red while hurt", false));
+	public final NumberSetting width = add(new NumberSetting("width", "Line width", 2, 1, 6, 0.5, "px"));
+	public final BooleanSetting fill = add(new BooleanSetting("fill", "Filled boxes", false));
+	public final NumberSetting fillOpacity = add(new NumberSetting("fill_opacity", "Fill opacity", 20, 5, 60, 5, "%"));
+	public final BooleanSetting eyeLine = add(new BooleanSetting("eye_line", "Eye height line", false));
+	public final BooleanSetting lookDirection = add(new BooleanSetting("look_direction", "Look direction arrow", false));
+	public final NumberSetting range = add(new NumberSetting("range", "Show within", 64, 8, 128, 8, " blocks"));
+
+	private static final int HURT = 0xFFFF4A4A, EYE = 0xFFFF4A4A, LOOK = 0xFF4A7BFF;
+
+	public HitboxesModule() {
+		super("hitboxes", "Hitboxes", "Entity hitboxes without F3+B: pick who gets one, the color, line width, fill, eye line and look direction.",
+			Category.PVP, false);
+	}
+
+	/** Test hook: keeps each box alive this long, so a frame drawn twice for a screenshot still has them. */
+	public static int persistForTest;
+
+	private static void keep(net.minecraft.gizmos.GizmoProperties gizmo) {
+		if (persistForTest > 0) gizmo.persistForMillis(persistForTest);
+	}
+
+	/** Whether this entity gets a box under the current settings. */
+	public boolean shows(Entity entity) {
+		if (entity instanceof Player) return players.get();
+		if (entity instanceof LivingEntity) return mobs.get();
+		if (entity instanceof Projectile) return projectiles.get();
+		if (entity instanceof ItemEntity) return items.get();
+		return others.get();
+	}
+
+	/** The outline colour for this entity right now. */
+	public int colorFor(Minecraft mc, Entity entity) {
+		if (hurtFlash.get() && entity instanceof LivingEntity living && living.hurtTime > 0) return HURT;
+		if (targetHighlight.get() && entity == mc.crosshairPickEntity) return targetColor.get();
+		return color.get();
+	}
+
+	/** Draws the boxes. Called from the debug renderer, where gizmos are being collected. */
+	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
+		if (mc.level == null || mc.player == null) return;
+		long fade = Util.toMillis(mc.options.chunkSectionFadeInTime().get());
+		double maxSq = range.get() * range.get();
+		float w = width.get().floatValue();
+		for (Entity entity : mc.level.entitiesForRendering()) {
+			if (entity.isInvisible() || !shows(entity)) continue;
+			if (entity == mc.getCameraEntity() && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
+			if (entity.distanceToSqr(camX, camY, camZ) > maxSq) continue;
+			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
+			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
+			Vec3 now = entity.getPosition(partial);
+			AABB box = entity.getBoundingBox().move(now.subtract(entity.position()));
+			int c = colorFor(mc, entity);
+			if (fill.get()) {
+				int a = Math.round(fillOpacity.get().floatValue() / 100f * 255);
+				keep(Gizmos.cuboid(box, GizmoStyle.strokeAndFill(c, w, (a << 24) | (c & 0xFFFFFF))));
+			} else {
+				keep(Gizmos.cuboid(box, GizmoStyle.stroke(c, w)));
+			}
+			if (entity instanceof LivingEntity) {
+				double eyeY = box.minY + entity.getEyeHeight();
+				if (eyeLine.get()) keep(Gizmos.cuboid(new AABB(box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ), GizmoStyle.stroke(EYE, w)));
+				if (lookDirection.get()) {
+					Vec3 eye = now.add(0, entity.getEyeHeight(), 0);
+					keep(Gizmos.arrow(eye, eye.add(entity.getViewVector(partial).scale(2)), LOOK, w));
+				}
+			}
+		}
+	}
+}
