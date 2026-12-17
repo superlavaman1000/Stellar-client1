@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  * Only reads what the client already sees. Nothing here sends packets or acts for the player.
  */
 public final class CombatTracker {
-	/** Ticks after an attack to wait for the target's hurt animation to confirm the hit. */
+	/** Ticks after an attack to wait for the server to confirm the hit, on top of your ping (up to a second in all). */
 	private static final int CONFIRM_TICKS = 4;
 	/** A combo ends after this long without landing a hit. */
 	private static final long COMBO_TIMEOUT_MS = 2500;
@@ -81,13 +81,16 @@ public final class CombatTracker {
 			return;
 		}
 
-		// Confirm pending hits once the target plays its hurt animation.
+		// Confirm pending hits once the target plays its hurt animation, or loses health: a hit landing while the
+		// target is still invulnerable from other damage (fire, another hit) only takes the difference off and
+		// plays no animation, but it landed. The server's answer takes your ping to arrive, so wait for that too.
+		int window = Math.min(20, CONFIRM_TICKS + latencyTicks(mc));
 		for (Iterator<Pending> it = pending.iterator(); it.hasNext(); ) {
 			Pending p = it.next();
-			if (p.target.hurtTime > p.hurtBefore || (p.hurtBefore == 0 && p.target.hurtTime > 0)) {
+			if (p.target.hurtTime > p.hurtBefore || (p.hurtBefore == 0 && p.target.hurtTime > 0) || p.target.getHealth() < p.healthBefore) {
 				onHitLanded(p, now);
 				it.remove();
-			} else if (p.ticks >= CONFIRM_TICKS || p.target.isRemoved()) {
+			} else if (p.ticks >= window || p.target.isRemoved()) {
 				it.remove();
 			}
 		}
@@ -141,6 +144,13 @@ public final class CombatTracker {
 			com.stellarclient.insights.StellarInsights.onFightEnd(lastFightLength);
 			fightStart = 0;
 		}
+	}
+
+	/** Your round trip to the server in ticks, as the tab list reports it (0 in singleplayer). */
+	private static int latencyTicks(Minecraft mc) {
+		if (mc.getConnection() == null) return 0;
+		var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+		return info == null ? 0 : Math.max(0, info.getLatency()) / 50;
 	}
 
 	private static void onHitLanded(Pending p, long now) {
