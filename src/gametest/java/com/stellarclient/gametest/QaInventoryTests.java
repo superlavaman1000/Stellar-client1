@@ -482,6 +482,8 @@ final class QaInventoryTests {
 		ctx.waitForScreen(InventoryScreen.class);
 		ctx.waitTicks(3);
 		ctx.takeScreenshot("inv-73-huds-inventory-open");
+		check(ctx.computeOnClient(mc -> !((com.stellarclient.hud.HudModule) Modules.byId("inventory_hud")).shouldRender(mc)),
+			"inventory HUD steps aside while a container is open");
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		ctx.waitTicks(2);
 		// Inventory HUD hides with an empty main inventory.
