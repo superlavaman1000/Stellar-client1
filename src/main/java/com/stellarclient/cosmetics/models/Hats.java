@@ -377,4 +377,151 @@ public final class Hats {
 		m.part(v, Anchor.HEAD);
 		return m.icon(-40, 10);
 	}
+
+	/** Lizard head poses, {tick, ease, yaw, pitch (nose down)}: quick jerks, then stillness. */
+	private static final float[][] LIZARD_HEAD = {
+		{0, 4, 0, 0},
+		{28, 3, 20, -4},
+		{62, 4, 20, 5},
+		{82, 3, -12, -2},
+		{118, 3, -26, 1},
+		{140, 4, 0, -7},
+		{176, 3, 9, 3},
+		{204, 3, -8, 0},
+		{226, 4, 0, 0},
+	};
+	/** Tongue flicks, {start, length}. */
+	private static final float[][] LIZARD_TONGUE = {{48, 10}, {150, 8}, {160, 9}};
+
+	/** Green scales: staggered light and dark rows, darker bands across the back, pale spots down the spine. */
+	static int lizardScales(int x, int y, int z) {
+		int green = 0xFF3FAE4A;
+		float n = hash(x, y, z, 31);
+		boolean dark = Math.floorMod(x + (Math.floorMod(z, 2) == 0 ? 0 : 1), 2) == 0;
+		int c = green;
+		if (y <= 16) c = mix(green, 0xFFB9DB6E, 0.6f); // the paler belly edge
+		else if (y >= 18 && Math.floorMod(z, 5) == 0) c = shade(green, 0.74f);
+		if (y >= 19 && (x == -1 || x == 0) && Math.floorMod(z, 3) == 0) c = 0xFFD5E65C;
+		return shade(c, (dark ? 0.9f : 1.04f) + (n - 0.5f) * 0.08f);
+	}
+
+	public static Model lizard() {
+		// Everything lies on the head (y 16 up); the lizard faces forward with its head over your brow.
+		Voxels body = new Voxels();
+		Voxels.Paint scales = Hats::lizardScales;
+		Voxels.Paint onTop = (x, y, z) -> y < 16 ? 0 : lizardScales(x, y, z);
+		body.ellipsoid(C, 17.6, -0.8, 3.0, 2.2, 5.6, onTop);
+		body.ellipsoid(C, 18.0, 3.6, 2.3, 1.8, 2.0, onTop);
+		// Legs splayed out to the sides, elbows up, toes spread on the head.
+		int pad = 0xFF97D86E;
+		for (int side = -1; side <= 1; side += 2) {
+			for (int leg = 0; leg < 2; leg++) {
+				double z0 = leg == 0 ? 2.4 : -4.6;
+				double ex = C + side * 4.6, ey = 18.4, ez = z0 + (leg == 0 ? 1.0 : -1.0);
+				double fx = C + side * 5.5, fy = 16.4, fz = z0 + (leg == 0 ? 2.4 : 1.4);
+				body.tube(C + side * 1.9, 17.6, z0, ex, ey, ez, 1.0, 0.8, scales);
+				body.tube(ex, ey, ez, fx, fy, fz, 0.8, 0.7, scales);
+				// Five toes fanning forward and out.
+				for (int k = 0; k < 5; k++) {
+					double a = Math.toRadians(-45 + k * 30);
+					double tx = fx + side * Math.sin(a) * 1.6;
+					double tz = fz + Math.cos(a) * 1.6;
+					body.tube(fx, 16.2, fz, tx, 16.0, tz, 0.5, 0.45, scales);
+					body.set((int) Math.round(tx), 16, (int) Math.round(tz), pad);
+				}
+			}
+		}
+		// The tail: along the top, round the back edge of the head, then down the back, ending in a curl.
+		// It's one curve; the part that hangs down the back is its own piece so it can sway.
+		int samples = 200;
+		double[][] curve = new double[samples + 1][];
+		double[] radius = new double[samples + 1];
+		double l1 = 3.6, l2 = Math.PI / 2 * 1.25, l3 = 9.5, l4 = 10.0, total = l1 + l2 + l3 + l4;
+		for (int i = 0; i <= samples; i++) {
+			double s = total * i / samples;
+			double x, y, z;
+			if (s < l1) {
+				double u = s / l1;
+				x = C;
+				y = 16.9 - 0.15 * u;
+				z = -5.2 - 3.3 * u;
+			} else if (s < l1 + l2) {
+				double a = (s - l1) / 1.25;
+				x = C;
+				y = 15.5 + 1.25 * Math.cos(a);
+				z = -8.5 - 1.25 * Math.sin(a);
+			} else if (s < l1 + l2 + l3) {
+				double u = (s - l1 - l2) / l3;
+				x = C + 0.8 * u * u;
+				y = 15.5 - l3 * u;
+				z = -9.75;
+			} else {
+				// A curl that winds up and inward, shrinking as it goes.
+				double u = (s - l1 - l2 - l3) / l4;
+				double r = 2.0 - 1.1 * u;
+				double a = Math.PI + u * Math.PI * 2.1;
+				x = C + 0.8 + 2.0 + r * Math.cos(a);
+				y = 6.0 + r * Math.sin(a);
+				z = -9.75;
+			}
+			curve[i] = new double[] {x, y, z};
+			radius[i] = Math.max(0.42, 1.45 - 1.05 * (s / total));
+		}
+		int hang = (int) Math.round(samples * (l1 + l2) / total);
+		Voxels tail = new Voxels();
+		Voxels.SweepPaint tailPaint = (t, x, y, z) -> {
+			int c = lizardScales(x, y, z);
+			// Darker rings along the tail.
+			return Math.floorMod((int) Math.floor(t * 40), 4) == 0 ? shade(c, 0.78f) : c;
+		};
+		body.sweep(t -> curve[(int) Math.round(t * hang)], t -> radius[(int) Math.round(t * hang)], hang, (t, x, y, z) -> tailPaint.at(t * hang / samples, x, y, z));
+		tail.sweep(t -> curve[hang + (int) Math.round(t * (samples - hang))], t -> radius[hang + (int) Math.round(t * (samples - hang))], samples - hang,
+			(t, x, y, z) -> tailPaint.at((hang + t * (samples - hang)) / samples, x, y, z));
+
+		// Head: a blunt wedge with bulging golden eyes, a mouth line and nostrils.
+		Voxels head = new Voxels();
+		head.ellipsoid(C, 18.2, 6.6, 2.6, 1.85, 3.0, onTop);
+		head.ellipsoid(C, 17.8, 9.3, 1.8, 1.3, 1.8, onTop);
+		for (int s = -1; s <= 1; s += 2) {
+			double ex = C + s * 2.3, ey = 19.0, ez = 7.0;
+			int ss = s;
+			head.sphere(ex, ey, ez, 1.2, (x, y, z) -> {
+				boolean outer = (x - ex) * ss >= 0.4;
+				if (outer && z == 7) return 0xFF0E0C08; // slit pupil
+				if (outer && z == 8 && y == 20) return 0xFFFFFFFF;
+				return shade(0xFFE8B42E, 0.95f + hash(x, y, z, 32) * 0.1f);
+			});
+			for (int z = 7; z <= 10; z++) {
+				Integer x = ShoulderPets.side(head, s, 17, z);
+				if (x != null) head.set(x, 17, z, 0xFF1F5A2C);
+			}
+		}
+		head.paint(-1, 18, 10, 0xFF2A6A34);
+		head.paint(0, 18, 10, 0xFF2A6A34);
+
+		// Tongue: forked and pink; tucked away (squashed flat in the mouth) between flicks.
+		Voxels tongue = new Voxels();
+		tongue.tube(C, 17.2, 10.2, C, 17.2, 13.2, 0.75, 0.75, (x, y, z) -> 0xFFE8507A);
+		tongue.set(-2, 17, 14, 0xFFC9305C);
+		tongue.set(1, 17, 14, 0xFFC9305C);
+
+		Model m = new Model();
+		Model.Motion look = (mm, t, move) -> ShoulderPets.turn(mm, 0, 9.0f, 1.85f, ShoulderPets.key(LIZARD_HEAD, t, 0), ShoulderPets.key(LIZARD_HEAD, t, 1), 0);
+		m.part(body, Anchor.HEAD);
+		m.part(tail, Anchor.HEAD).motion((mm, t, move) -> {
+			float a = (float) (Math.sin(t * Math.PI * 2 / 80) * 7 + Math.sin(t * Math.PI * 2 / 48) * 3);
+			ShoulderPets.turn(mm, 0, 8.0f, -4.6f, 0, 0, a);
+		});
+		m.part(head, Anchor.HEAD).motion(look);
+		m.part(tongue, Anchor.HEAD).motion((mm, t, move) -> {
+			look.apply(mm, t, move);
+			float out = 0;
+			for (float[] f : LIZARD_TONGUE) {
+				float u = ShoulderPets.window(t, f[0], f[1]);
+				if (u >= 0) out = (float) Math.pow(Math.sin(Math.PI * u), 0.6);
+			}
+			mm.translate(0, 8.85f, 5.3f).rotateY((float) Math.toRadians(Math.sin(t * 2.6) * 8 * out)).scale(out > 0 ? 1 : 0.001f, 1, Math.max(0.001f, out)).translate(0, -8.85f, -5.3f);
+		});
+		return m.icon(-130, 24);
+	}
 }

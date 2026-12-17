@@ -3460,6 +3460,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			Modules.FREELOOK.setEnabled(true);
 		});
 		ctx.waitTicks(40);
+		if (System.getenv("STELLAR_CLOSEUPS") != null) CosmeticsCloseups.run(ctx, world, System.getenv("STELLAR_CLOSEUPS"));
 		java.util.LinkedHashMap<String, Cosmetic[]> outfits = new java.util.LinkedHashMap<>();
 		outfits.put("cape", new Cosmetic[] {Cosmetic.SYNTHWAVE});
 		outfits.put("cape-wings", new Cosmetic[] {Cosmetic.SILENT_NIGHT, Cosmetic.ANGEL_WINGS});
@@ -3475,6 +3476,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		outfits.put("hats5", new Cosmetic[] {Cosmetic.STELLAR_HEADSET, Cosmetic.STAR_SPRITE, Cosmetic.JETPACK});
 		outfits.put("misc", new Cosmetic[] {Cosmetic.GIFT_PACK, Cosmetic.SLIME});
 		outfits.put("misc2", new Cosmetic[] {Cosmetic.CANDY_CANES, Cosmetic.KATANA});
+		outfits.put("parrot", new Cosmetic[] {Cosmetic.SAKURA, Cosmetic.PARROT, Cosmetic.LIZARD});
+		outfits.put("capybara", new Cosmetic[] {Cosmetic.FUJI, Cosmetic.SLEEPY_CAPYBARA, Cosmetic.ANGEL_WINGS});
 		for (Cosmetic c : Cosmetic.values()) if (c.slot == Cosmetic.Slot.AURA) outfits.put("aura-" + c.name().toLowerCase(), new Cosmetic[] {c});
 		String only = System.getenv("STELLAR_OUTFITS");
 		java.util.Set<String> pick = only == null ? null : java.util.Set.of(only.split(","));

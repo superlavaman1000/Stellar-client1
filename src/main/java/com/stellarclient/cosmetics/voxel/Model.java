@@ -3,6 +3,7 @@ package com.stellarclient.cosmetics.voxel;
 import java.util.ArrayList;
 import java.util.List;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * A 3D cosmetic: one or more baked voxel parts, each fixed to the wearer's head, body or whole model, with an
@@ -32,6 +33,7 @@ public final class Model {
 		public final Anchor anchor;
 		final Matrix4f base = new Matrix4f();
 		Motion motion;
+		Motion riding;
 		/** How far (pixels, +x the wearer's left) the part moves aside when a cape is worn too: wings move to the shoulder blades. */
 		public float capeSpread;
 
@@ -69,10 +71,25 @@ public final class Model {
 			return this;
 		}
 
+		/**
+		 * How a shoulder pet's part settles while it rides on your back (swimming, gliding): applied after
+		 * the motion, with move standing for how far into that pose it is (0 to 1).
+		 */
+		public Part riding(Motion riding) {
+			this.riding = riding;
+			return this;
+		}
+
 		/** The part's full placement for time t: base placement, then its motion. */
 		public Matrix4f transform(float t, float move, Matrix4f out) {
+			return transform(t, move, 0, out);
+		}
+
+		/** The same, ride (0 to 1) into its riding pose. */
+		public Matrix4f transform(float t, float move, float ride, Matrix4f out) {
 			out.set(base);
 			if (motion != null) motion.apply(out, t, move);
+			if (ride > 0 && riding != null) riding.apply(out, t, ride);
 			return out;
 		}
 	}
@@ -82,6 +99,12 @@ public final class Model {
 	public float iconYaw = -28, iconPitch = 16;
 	/** The time (ticks) the icon freezes motions at. */
 	public float iconTime = 0;
+	/**
+	 * For pets that sit on a shoulder: where their feet rest on the left shoulder (body anchor, pixels), or
+	 * null. The renderer moves them to the other shoulder when a real parrot sits there, lifts them over
+	 * shoulder armour and lays them along the back while swimming or gliding, turning about this point.
+	 */
+	public Vector3f shoulder;
 
 	public Part part(Voxels voxels, Anchor anchor) {
 		Part p = new Part(voxels, anchor);
@@ -97,6 +120,12 @@ public final class Model {
 
 	public Model iconTime(float t) {
 		iconTime = t;
+		return this;
+	}
+
+	/** Marks a shoulder pet: its feet rest at x, y, z (pixels, body anchor) on the left shoulder. */
+	public Model shoulder(float x, float y, float z) {
+		shoulder = new Vector3f(x, y, z);
 		return this;
 	}
 
