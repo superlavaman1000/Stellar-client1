@@ -182,6 +182,7 @@ public final class CombatTracker {
 		fightStart = 0;
 		focus = null;
 		lastPlayerHurt = 0;
+		lastPlayerHealth = 0; // so joining a world with less health than you left with isn't counted as damage taken
 		wasDead = false;
 	}
 
