@@ -483,12 +483,12 @@ public final class Hats {
 		head.ellipsoid(C, 18.2, 6.6, 2.6, 1.85, 3.0, onTop);
 		head.ellipsoid(C, 17.8, 9.3, 1.8, 1.3, 1.8, onTop);
 		for (int s = -1; s <= 1; s += 2) {
-			double ex = C + s * 2.3, ey = 19.0, ez = 7.0;
+			double ex = C + s * 2.2, ey = 19.0, ez = 7.0;
 			int ss = s;
-			head.sphere(ex, ey, ez, 1.2, (x, y, z) -> {
-				boolean outer = (x - ex) * ss >= 0.4;
-				if (outer && z == 7) return 0xFF0E0C08; // slit pupil
-				if (outer && z == 8 && y == 20) return 0xFFFFFFFF;
+			head.sphere(ex, ey, ez, 1.5, (x, y, z) -> {
+				boolean outer = (x - ex) * ss >= 0.1;
+				if (outer && z == 8 && y == 19) return 0xFFFFFFFF; // a glint in the big dark pupil
+				if (outer && z >= 7 && y <= 19 && y >= 18) return 0xFF0E0C08;
 				return shade(0xFFE8B42E, 0.95f + hash(x, y, z, 32) * 0.1f);
 			});
 			for (int z = 7; z <= 10; z++) {

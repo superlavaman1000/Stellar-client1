@@ -169,7 +169,7 @@ public final class ShoulderPets {
 			if (y <= 10 && z < 1) c = lime; // the collar carries on round the nape
 			return shade(c, n > 0.84f ? 1.16f : 0.93f + n * 0.08f);
 		});
-		head.sweep(t -> new double[] {-0.5, 12.3 - 2.7 * t * t, 3.0 + 2.3 * t - 0.6 * t * t}, t -> 1.2 * (1 - t) + 0.35, 30,
+		head.sweep(t -> new double[] {-0.5, 12.2 - 2.6 * t * t, 3.4 + 2.1 * t - 0.6 * t * t}, t -> 1.05 * (1 - t) + 0.35, 30,
 			(t, x, y, z) -> shade(mix(beak, 0xFFB8361C, (float) t), y >= 12 ? 1.08f : 0.96f));
 		head.ellipsoid(-0.5, 10.8, 3.4, 1.0, 0.65, 0.9, (x, y, z) -> 0xFFB9401F);
 		// Eyes on the sides: black, a red-orange ring and a glint.
@@ -179,7 +179,7 @@ public final class ShoulderPets {
 			head.recolor((x, y, z, c) -> (x + 0.5) * ss >= 1.4 && Math.sqrt(sq(x - ex) + sq(y - ey) + sq(z - ez)) <= 1.75, (x, y, z) -> {
 				double d = Math.sqrt(sq(y - ey) + sq(z - ez));
 				if (d <= 1.0) return y == 13 && z == 2 ? 0xFFFFFFFF : 0xFF0E0B16;
-				return 0xFFE0482C;
+				return shade(violet, 0.72f);
 			});
 		}
 
@@ -304,14 +304,14 @@ public final class ShoulderPets {
 			float n = hash(x, y, z, 11);
 			// Coarse fur: darker along the back, lighter underneath, with the odd darker hair.
 			int c = y >= 6 ? mix(fur, back, (y - 6) / 3f) : mix(light, fur, Math.min(1, (y - 1) / 4f));
-			return shade(c, (n > 0.86f ? 0.9f : 1f) * (0.95f + hash(x, y, z, 12) * 0.08f));
+			return shade(c, (n > 0.92f ? 0.94f : 1f) * (0.95f + hash(x, y, z, 12) * 0.08f));
 		};
 		// Body: a round barrel lying down, haunches at the back, front paws tucked under the chin.
 		Voxels body = new Voxels();
 		body.ellipsoid(-0.5, 4.0, -2.0, 3.7, 3.6, 5.4, coat);
 		for (int s = -1; s <= 1; s += 2) {
 			body.ellipsoid(-0.5 + s * 2.6, 2.8, -4.8, 1.4, 2.2, 2.4, coat);
-			body.ellipsoid(-0.5 + s * 1.5, 0.9, 3.6, 0.9, 0.8, 1.4, (x, y, z) -> shade(0xFF6A4128, 0.92f + hash(x, y, z, 13) * 0.1f));
+			body.ellipsoid(-0.5 + s * 1.5, 1.3, 3.9, 0.9, 0.8, 1.3, (x, y, z) -> shade(0xFF7A4C2E, 0.92f + hash(x, y, z, 13) * 0.1f));
 		}
 
 		// Head: long, blunt and boxy, with a flat top sloping down to a deep square muzzle.
@@ -335,10 +335,10 @@ public final class ShoulderPets {
 		Hats.frontPaint(head, 0, 6, 0xFF5A3A28);
 		for (int x = -2; x <= 1; x++) Hats.frontPaint(head, x, 4, 0xFF6E4630);
 		// A little orange with a leaf, balanced on top.
-		head.sphere(-0.5, 10.5, 5.0, 1.5, (x, y, z) -> shade(Math.floorMod(x + y + z, 3) == 0 ? 0xFFF08A1E : 0xFFF89C30, 0.95f + hash(x, y, z, 16) * 0.08f));
-		head.set(-1, 13, 5, 0xFF5B3A1E);
-		head.set(0, 13, 5, 0xFF3E9A3A);
-		head.set(0, 13, 6, 0xFF4CB04A);
+		head.sphere(-0.5, 9.9, 5.0, 1.5, (x, y, z) -> shade(Math.floorMod(x + y + z, 3) == 0 ? 0xFFF08A1E : 0xFFF89C30, 0.95f + hash(x, y, z, 16) * 0.08f));
+		head.set(-1, 12, 5, 0xFF5B3A1E);
+		head.set(0, 12, 5, 0xFF3E9A3A);
+		head.set(0, 12, 6, 0xFF4CB04A);
 
 		// Eyes: small and high on the head, cut out of it so they can close into their sockets.
 		Voxels[] eyes = new Voxels[2];
