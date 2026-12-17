@@ -28,7 +28,8 @@ import net.minecraft.client.Minecraft;
  * HUD and menu-search checks for STELLAR_GAMETEST_ONLY=hudqa. STELLAR_QA=a,b picks parts:
  * user (the HUD with the config already in the run folder, no reset), search (the Right Shift menu search with
  * real input), potions (Potion Effects and the vanilla icons), modules (every HUD module on its own, at GUI
- * scales 2 and 4 and in a small window). Notes go to qa-hud.txt in the run folder; screenshots are qa-*.
+ * scales 2 and 4 and in a small window), clicks (CPS counts with the HUD hidden or F3 open). Notes go to
+ * qa-hud.txt in the run folder; screenshots are qa-*.
  */
 public final class QaHudTests {
 	private static final Path REPORT = Path.of("qa-hud.txt");
@@ -51,6 +52,7 @@ public final class QaHudTests {
 			}
 			if (want.contains("potions")) potions(ctx, world);
 			if (want.contains("modules")) modules(ctx, world);
+			if (want.contains("clicks")) clicks(ctx);
 		}
 		ctx.waitTicks(10);
 		// A fight ends in the session summary; close it so the run ends on the title screen.
@@ -241,12 +243,8 @@ public final class QaHudTests {
 		ctx.runOnClient(mc -> ((com.stellarclient.hud.modules.PotionEffectsModule) pe).hideVanilla.set(false));
 		ctx.waitTicks(3);
 		ctx.takeScreenshot("qa-potions-on-keep-vanilla");
-		ctx.runOnClient(mc -> {
-			((com.stellarclient.hud.modules.PotionEffectsModule) pe).hideVanilla.reset();
-			((com.stellarclient.hud.modules.PotionEffectsModule) pe).style.set("Cards");
-		});
-		ctx.waitTicks(3);
-		ctx.takeScreenshot("qa-potions-cards");
+		ctx.runOnClient(mc -> ((com.stellarclient.hud.modules.PotionEffectsModule) pe).hideVanilla.reset());
+		advancementStyle(ctx, world, (com.stellarclient.hud.modules.PotionEffectsModule) pe);
 		ctx.runOnClient(mc -> mc.debugEntries.setOverlayVisible(true));
 		ctx.waitTicks(3);
 		ctx.takeScreenshot("qa-potions-f3");
@@ -267,6 +265,70 @@ public final class QaHudTests {
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);
 		world.getServer().runCommand("effect clear @a");
+		ctx.waitTicks(5);
+	}
+
+	/**
+	 * The Advancement style (the default): a short effect running out, an endless one, one with hidden particles,
+	 * at GUI scales 2 to 4, anchored to the bottom right, with more effects than fit, in the HUD editor and as List.
+	 */
+	private static void advancementStyle(ClientGameTestContext ctx, TestSingleplayerContext world, com.stellarclient.hud.modules.PotionEffectsModule pe) {
+		expect(ctx.computeOnClient(mc -> pe.style.is("Advancement")), "Potion Effects should default to the Advancement style");
+		ctx.runOnClient(mc -> pe.style.fromJson(new com.google.gson.JsonPrimitive("List")));
+		expect(ctx.computeOnClient(mc -> pe.style.is("List")), "a saved List style should load as List");
+		ctx.runOnClient(mc -> pe.style.fromJson(new com.google.gson.JsonPrimitive("Cards")));
+		expect(ctx.computeOnClient(mc -> pe.style.is("Advancement")), "a saved Cards style should load as Advancement");
+		world.getServer().runCommand("effect give @a minecraft:regeneration 9 1");
+		world.getServer().runCommand("effect give @a minecraft:night_vision infinite 0");
+		world.getServer().runCommand("effect give @a minecraft:haste 60 2 true");
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("qa-potions-adv-s2");
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("qa-potions-adv-s2-blink");
+		note("potions adv: count=" + ctx.computeOnClient(mc -> mc.player.getActiveEffects().size()) + " box="
+			+ ctx.computeOnClient(mc -> pe.screenLeft(mc, mc.getWindow().getGuiScaledWidth()) + "," + pe.screenTop(mc, mc.getWindow().getGuiScaledHeight())
+				+ " " + pe.screenWidth(mc) + "x" + pe.screenHeight(mc)));
+		for (int scale : new int[] {3, 4}) {
+			ctx.getInput().resizeWindow(scale == 3 ? 1280 : 1920, scale == 3 ? 720 : 1080);
+			guiScale(ctx, scale);
+			ctx.waitTicks(3);
+			ctx.takeScreenshot("qa-potions-adv-s" + scale);
+		}
+		// Anchored to the bottom-right corner: the stack grows upward and stays on screen.
+		ctx.runOnClient(mc -> {
+			pe.anchorRight = true;
+			pe.anchorBottom = true;
+			pe.x = 4;
+			pe.y = 4;
+		});
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("qa-potions-adv-s4-bottom-right");
+		ctx.setScreen(() -> new HudEditorScreen(null, null));
+		animate(ctx, 600);
+		ctx.takeScreenshot("qa-potions-adv-s4-editor");
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(2);
+		ctx.getInput().resizeWindow(854, 480);
+		guiScale(ctx, 2);
+		ctx.runOnClient(mc -> pe.resetPosition());
+		// More effects than fit: the last toast sums up the rest.
+		for (String e : new String[] {"jump_boost", "water_breathing", "invisibility", "slowness", "weakness", "luck", "slow_falling"}) {
+			world.getServer().runCommand("effect give @a minecraft:" + e + " 45 0");
+		}
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("qa-potions-adv-overflow");
+		note("potions overflow: effects=" + ctx.computeOnClient(mc -> mc.player.getActiveEffects().size()) + " h=" + ctx.computeOnClient(mc -> pe.screenHeight(mc))
+			+ " guiH=" + ctx.computeOnClient(mc -> mc.getWindow().getGuiScaledHeight()));
+		expect(ctx.computeOnClient(mc -> pe.screenHeight(mc) <= mc.getWindow().getGuiScaledHeight()), "the toast stack should fit on screen");
+		ctx.runOnClient(mc -> pe.style.set("List"));
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("qa-potions-list");
+		ctx.runOnClient(mc -> pe.style.reset());
+		world.getServer().runCommand("effect clear @a");
+		world.getServer().runCommand("effect give @a minecraft:speed 120 1");
+		world.getServer().runCommand("effect give @a minecraft:strength 90 0");
+		world.getServer().runCommand("effect give @a minecraft:poison 30 0");
+		world.getServer().runCommand("effect give @a minecraft:fire_resistance 300 0");
 		ctx.waitTicks(5);
 	}
 
@@ -404,6 +466,35 @@ public final class QaHudTests {
 		});
 		note("BOX " + name + " " + box);
 		ctx.takeScreenshot(name);
+	}
+
+	// ------------------------------------------------------------------ 5: clicks with the HUD hidden
+
+	/** Attack clicks count for CPS and fight stats with the HUD hidden (F1) and with F3 open, not only while it draws. */
+	private static void clicks(ClientGameTestContext ctx) {
+		for (String state : new String[] {"shown", "f1", "f3"}) {
+			ctx.runOnClient(mc -> {
+				if (state.equals("f1")) mc.gui.hud.toggle();
+				if (state.equals("f3")) mc.debugEntries.setOverlayVisible(true);
+			});
+			ctx.waitTicks(2);
+			long before = ctx.computeOnClient(mc -> StellarHud.LEFT_CLICKS.total());
+			for (int i = 0; i < 3; i++) {
+				// Held over a few frames like a real click (pressKey presses and releases before a frame is drawn).
+				ctx.getInput().holdKey(o -> o.keyAttack);
+				ctx.waitTicks(2);
+				ctx.getInput().releaseKey(o -> o.keyAttack);
+				ctx.waitTicks(2);
+			}
+			long counted = ctx.computeOnClient(mc -> StellarHud.LEFT_CLICKS.total()) - before;
+			int cps = ctx.computeOnClient(mc -> StellarHud.LEFT_CLICKS.cps());
+			note("clicks " + state + ": counted=" + counted + " cps=" + cps);
+			ctx.runOnClient(mc -> {
+				if (state.equals("f1")) mc.gui.hud.toggle();
+				if (state.equals("f3")) mc.debugEntries.setOverlayVisible(false);
+			});
+			expect(counted == 3, "3 attack clicks with the HUD " + state + " should count 3, counted " + counted);
+		}
 	}
 
 	// ------------------------------------------------------------------ helpers
