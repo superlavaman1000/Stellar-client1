@@ -354,7 +354,9 @@ function go(view, instanceId = null) {
   state.instanceId = instanceId;
   render();
   if (changed) Shell.enterView(document.getElementById('view'), from, view);
-  document.getElementById('view').scrollTop = 0;
+  // A new page starts at the top straight away (the page scrolls smoothly otherwise, which would
+  // show the new page scrolled down to where the last one was, gliding up).
+  document.getElementById('view').scrollTo({ top: 0, behavior: 'instant' });
   if (view === 'instance') loadMods(instanceId);
   if (view === 'browse' && !state.browse.results) runSearch();
 }
@@ -2048,7 +2050,7 @@ async function runSearch(append = false) {
   const focused = document.activeElement?.id === 'browse-query';
   const caret = focused ? document.activeElement.selectionStart : null;
   render();
-  document.getElementById('view').scrollTop = 0;
+  document.getElementById('view').scrollTo({ top: 0, behavior: 'instant' });
   if (focused) {
     const input = document.getElementById('browse-query');
     input.focus();

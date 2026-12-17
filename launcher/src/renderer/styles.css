@@ -973,6 +973,7 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); box-sh
 /* ---------- Reduced motion (OS setting or Settings › Appearance) ---------- */
 
 .no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; }
+.no-motion .content { scroll-behavior: auto; }
 
 /* ---------- Badges ---------- */
 
