@@ -47,6 +47,8 @@ public class HungerOverlayModule extends Module {
 		int food = player.getFoodData().getFoodLevel();
 		float sat = player.getFoodData().getSaturationLevel();
 		FoodProperties held = preview.get() ? heldFood(player) : null;
+		// Food you can't eat right now (a full hunger bar) restores nothing: no preview.
+		if (held != null && !player.canEat(held.canAlwaysEat())) held = null;
 		float flash = (float) (0.55 + 0.25 * Math.sin(System.currentTimeMillis() / 160.0));
 
 		if (held != null && food < 20) {

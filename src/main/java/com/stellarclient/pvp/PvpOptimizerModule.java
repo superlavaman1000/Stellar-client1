@@ -148,10 +148,16 @@ public class PvpOptimizerModule extends Module {
 		return enabled ? shieldLower.get().floatValue() : 0;
 	}
 
-	/** How far to move the fire overlay down, in its own units (0.3 is about a third of the screen). */
+	/**
+	 * How far to move the fire overlay down, in its own units. The setting is a share of the screen's height:
+	 * the overlay sits 0.5 in front of the hand camera (70° field of view), where the screen is 2 × 0.5 × tan 35°
+	 * (0.70) units tall. Vanilla's flames reach about halfway up, so 30% leaves their tips showing.
+	 */
 	public float fireOffset() {
-		return enabled ? fireLower.get().floatValue() / 100f : 0;
+		return enabled ? fireLower.get().floatValue() / 100f * SCREEN_UNITS : 0;
 	}
+
+	private static final float SCREEN_UNITS = (float) Math.tan(Math.toRadians(35));
 
 	public boolean hidesExplosions() {
 		return enabled && noExplosions.get();

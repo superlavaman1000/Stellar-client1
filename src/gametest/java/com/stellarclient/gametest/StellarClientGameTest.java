@@ -90,6 +90,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("qa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Gameplay QA: PvP, visuals, movement, maps, death waypoints and practice (STELLAR_QA=a,b picks sections).
+			QaGameplayTests.run(ctx);
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("cosmetics".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for cosmetics work: outfits on your player from several sides, standing, running and stopping.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
