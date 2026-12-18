@@ -1596,7 +1596,11 @@ function pvpStyleHtml(style, ctx) {
   const { b, target, targets } = ctx;
   const enter = b.pvp.enter && Fx.motionOn();
   b.pvp.enter = false;
-  const mods = [...style.mods].sort((x, y) => PVP_TIER_ORDER[x.tier] - PVP_TIER_ORDER[y.tier]);
+  // Made for exactly this style first, then the mods every style uses; essential to optional within each.
+  const byTier = (x, y) => PVP_TIER_ORDER[x.tier] - PVP_TIER_ORDER[y.tier];
+  const made = style.mods.filter((m) => m.specific).sort(byTier);
+  const shared = style.mods.filter((m) => !m.specific).sort(byTier);
+  const grid = (list, from) => `<div class="br-grid pvp-mods">${list.map((m, i) => pvpModCardHtml(m, from + i, ctx, enter)).join('')}</div>`;
   const modules = [...style.stellar].sort((x, y) => PVP_TIER_ORDER[x.tier] - PVP_TIER_ORDER[y.tier]);
   const noTarget = !target
     ? `<div class="br-state pvp-need">
@@ -1617,12 +1621,19 @@ function pvpStyleHtml(style, ctx) {
         ${pvpBulkHtml(style, ctx)}
       </section>
 
-      <div class="section-head pvp-head"><h2>Mods top players use</h2>${target ? `<span class="faint">Installs into ${esc(target.name)} (${esc(target.mcVersion)})</span>` : ''}</div>
+      <div class="section-head pvp-head"><h2>${made.length || !shared.length ? `Made for ${esc(style.name)}` : `Mods for ${esc(style.name)}`}${made.length ? ` <span class="pvp-count">${made.length}</span>` : ''}</h2>${target ? `<span class="faint">Installs into ${esc(target.name)} (${esc(target.mcVersion)})</span>` : ''}</div>
       ${noTarget}
       ${
-        mods.length
-          ? `<div class="br-grid pvp-mods">${mods.map((m, i) => pvpModCardHtml(m, i, ctx, enter)).join('')}</div>`
-          : '<div class="panel empty empty-sm"><div class="muted">No extra mods needed: Stellar already does what this style needs.</div></div>'
+        made.length
+          ? grid(made, 0)
+          : shared.length
+            ? ''
+            : '<div class="panel empty empty-sm"><div class="muted">No extra mods needed: Stellar already does what this style needs.</div></div>'
+      }
+      ${
+        shared.length
+          ? `${made.length ? `<div class="section-head pvp-head pvp-head-shared"><h2>Also good for ${esc(style.name)} <span class="pvp-count">${shared.length}</span></h2><span class="faint">Not made for ${esc(style.name)}, but its players run them too</span></div>` : ''}${grid(shared, made.length)}`
+          : ''
       }
 
       <div class="pvp-cols">

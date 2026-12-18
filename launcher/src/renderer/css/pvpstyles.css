@@ -81,6 +81,8 @@
 .pvp-bulk .btn svg { width: 15px; height: 15px; }
 .pvp-bulk .br-spin { width: 13px; height: 13px; }
 .pvp-head { margin-top: 24px; gap: 12px; }
+.pvp-head-shared { margin-top: 32px; }
+.pvp-count { margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; vertical-align: middle; color: var(--text-2); background: var(--s1); }
 .pvp-need { margin-bottom: 12px; padding: 26px 20px; }
 
 .pvp-mod { gap: 8px; contain-intrinsic-size: auto 210px; }

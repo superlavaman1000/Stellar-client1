@@ -43,6 +43,8 @@ function cleanMod(m) {
     downloads: Number.isSafeInteger(m.downloads) && m.downloads >= 0 ? m.downloads : 0,
     icon: httpsUrl(m.icon),
     bundled: m.bundled === true,
+    // Made for this style (true), or just as good in other styles (false). Older catalogues don't say: treat as made for it.
+    specific: m.specific !== false,
   };
   if (!mod.id || !mod.slug || !mod.name || !TYPES.has(mod.type) || !TIERS.has(mod.tier) || !LEGAL.has(mod.legal)) return null;
   return mod;
@@ -69,13 +71,13 @@ function cleanStyle(s) {
     style.stellar.push({ id: x.id, tier: x.tier, why: text(x.why, 320) });
   }
   const seenMods = new Set();
-  for (const raw of list(s.mods, 80)) {
+  for (const raw of list(s.mods, 200)) {
     const mod = cleanMod(raw);
     if (!mod || seenMods.has(mod.id)) continue;
     seenMods.add(mod.id);
     style.mods.push(mod);
   }
-  for (const b of list(s.builtin, 60)) {
+  for (const b of list(s.builtin, 120)) {
     if (!isObj(b)) continue;
     const name = text(b.name, 80);
     const modules = list(b.modules, 8).filter((id) => typeof id === 'string' && MODULE_ID.test(id));

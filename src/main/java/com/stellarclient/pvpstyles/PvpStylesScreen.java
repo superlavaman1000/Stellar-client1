@@ -151,7 +151,7 @@ public class PvpStylesScreen extends UiScreen {
 		return null;
 	}
 
-	/** Scrolls so a section ("modules", "tips", "mods", "builtin") starts at the top of the list. */
+	/** Scrolls so a section ("modules", "tips", "mods", "shared", "builtin") starts at the top of the list. */
 	public void scrollToSection(String id) {
 		for (Node n : rows) {
 			if (n instanceof Section s && s.id.equals(id)) {
@@ -263,9 +263,20 @@ public class PvpStylesScreen extends UiScreen {
 				rows.add(list.add(new Tips(s.tips())));
 			}
 			if (!s.mods().isEmpty()) {
-				rows.add(list.add(new Section("mods", "MODS TOP PLAYERS USE",
-					"The Stellar Launcher installs these in one click: Browse → PvP Styles.")));
-				for (ModPick p : s.mods()) rows.add(list.add(new ModRow(p)));
+				// What is made for exactly this style first; mods every style uses after it.
+				String name = s.name().toUpperCase(Locale.ROOT);
+				List<ModPick> made = s.mods().stream().filter(ModPick::specific).toList();
+				List<ModPick> shared = s.mods().stream().filter(m -> !m.specific()).toList();
+				String install = "The Stellar Launcher installs these in one click: Browse > PvP Styles.";
+				if (!made.isEmpty()) {
+					rows.add(list.add(new Section("mods", "MADE FOR " + name + " · " + made.size(), install)));
+					for (ModPick p : made) rows.add(list.add(new ModRow(p)));
+				}
+				if (!shared.isEmpty()) {
+					rows.add(list.add(new Section(made.isEmpty() ? "mods" : "shared", "ALSO GOOD FOR " + name + " · " + shared.size(),
+						made.isEmpty() ? install : "Not made for " + s.name() + ", but its players run them too.")));
+					for (ModPick p : shared) rows.add(list.add(new ModRow(p)));
+				}
 			}
 			Chips chips = new Chips(s.builtin());
 			if (!chips.chips.isEmpty()) {

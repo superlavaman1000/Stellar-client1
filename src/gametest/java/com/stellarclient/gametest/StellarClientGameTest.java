@@ -2765,7 +2765,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			String chipModule = ctx.computeOnClient(mc -> com.stellarclient.pvpstyles.PvpStyles.byId("crystal").builtin().get(0).moduleIds().get(0));
 			java.util.function.Predicate<com.stellarclient.ui.core.Node> chip = n -> n == pvp(net.minecraft.client.Minecraft.getInstance()).chipFor(chipModule);
 			animate(ctx, 3800); // let the toast go
-			ctx.runOnClient(mc -> pvp(mc).scrollToSection("mods")); // a long page: jump most of the way, then the wheel
+			ctx.runOnClient(mc -> pvp(mc).scrollToSection("builtin")); // a long page: jump most of the way, then the wheel
 			animate(ctx, 200);
 			wheelTo(ctx, "the " + chipModule + " chip", chip);
 			ctx.takeScreenshot("stellar-96-pvpstyles-crystal-builtin");
@@ -2811,6 +2811,18 @@ public class StellarClientGameTest implements FabricClientGameTest {
 					ctx.runOnClient(mc -> pvp(mc).scrollToSection("mods"));
 					animate(ctx, 200);
 					ctx.takeScreenshot("stellar-96-pvpstyles-" + tag + "-" + id + "-mods");
+					// Mods made for this style come before the ones every style uses.
+					String order = ctx.computeOnClient(mc -> {
+						var mods = pvp(mc).detail().mods();
+						for (int i = 1; i < mods.size(); i++) if (mods.get(i).specific() && !mods.get(i - 1).specific()) return mods.get(i).slug() + " is made for " + id + " but sorts after a shared mod";
+						return null;
+					});
+					if (order != null) throw new AssertionError(order);
+					if (ctx.computeOnClient(mc -> pvp(mc).detail().mods().stream().anyMatch(m -> !m.specific()))) {
+						ctx.runOnClient(mc -> pvp(mc).scrollToSection("shared"));
+						animate(ctx, 200);
+						ctx.takeScreenshot("stellar-96-pvpstyles-" + tag + "-" + id + "-shared");
+					}
 					String grey = ctx.computeOnClient(mc -> pvp(mc).detail().mods().stream().filter(m -> m.grey()).map(m -> m.slug()).findFirst().orElse(null));
 					if (grey != null) {
 						ctx.runOnClient(mc -> pvp(mc).scrollToMod(grey));

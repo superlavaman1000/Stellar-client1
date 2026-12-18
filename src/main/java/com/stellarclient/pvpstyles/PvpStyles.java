@@ -64,9 +64,12 @@ public final class PvpStyles {
 		}
 	}
 
-	/** A mod or resource pack top players use for a style. */
+	/**
+	 * A mod or resource pack top players use for a style. {@code specific} is true when it is made for this style (or its
+	 * players use it far more than anyone else); false when it is just as good in other styles.
+	 */
 	public record ModPick(String slug, String projectId, String name, boolean resourcePack, String what, String why, Tier tier,
-		boolean grey, String note, long downloads, boolean bundled) {
+		boolean grey, String note, long downloads, boolean bundled, boolean specific) {
 
 		/** Its Modrinth page (always https, the slug checked to be plain). */
 		public String modrinthUrl() {
@@ -188,11 +191,12 @@ public final class PvpStyles {
 			mods.add(new ModPick(slug, str(p, "id", ""), str(p, "name", slug), "resourcepack".equals(str(p, "type", "mod")),
 				str(p, "what", ""), str(p, "why", ""), Tier.of(str(p, "tier", null)), "grey".equals(str(p, "legal", "allowed")),
 				str(p, "note", ""), p.has("downloads") && p.get("downloads").isJsonPrimitive() ? p.get("downloads").getAsLong() : 0,
-				p.has("bundled") && p.get("bundled").isJsonPrimitive() && p.get("bundled").getAsBoolean()));
+				p.has("bundled") && p.get("bundled").isJsonPrimitive() && p.get("bundled").getAsBoolean(),
+				!p.has("specific") || !p.get("specific").isJsonPrimitive() || p.get("specific").getAsBoolean()));
 		}
-		// Essential first, then recommended, then optional; the catalogue's order within a tier.
+		// Made for this style first; then essential, recommended, optional; the catalogue's order within a tier.
 		List<ModPick> sorted = new ArrayList<>(mods);
-		sorted.sort((a, b) -> Integer.compare(a.tier().ordinal(), b.tier().ordinal()));
+		sorted.sort((a, b) -> a.specific() != b.specific() ? (a.specific() ? -1 : 1) : Integer.compare(a.tier().ordinal(), b.tier().ordinal()));
 		List<StellarPick> sortedStellar = new ArrayList<>(stellar);
 		sortedStellar.sort((a, b) -> Integer.compare(a.tier().ordinal(), b.tier().ordinal()));
 		List<BuiltIn> builtin = new ArrayList<>();
