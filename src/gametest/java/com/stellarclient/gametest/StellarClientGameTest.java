@@ -56,7 +56,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("testers".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Features testers asked for (QaTesterTests); STELLAR_QA=armor,itemview,tiers,kits,practice picks parts.
 			QaTesterTests.run(ctx);
-			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
