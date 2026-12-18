@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Client-wide options: theme, menu effects. Always on. */
 public class StellarSettingsModule extends Module {
-	public final ModeSetting theme = add(new ModeSetting("theme", "Theme", "Nebula", StellarTheme.names()));
+	public final ModeSetting theme = add(new ModeSetting("theme", "Accent theme", "Nebula", StellarTheme.names()));
 	public final BooleanSetting themeHud = add(new BooleanSetting("theme_hud", "Use theme colors on the HUD", true));
 	public final BooleanSetting animations = add(new BooleanSetting("animations", "Menu animations", true));
 	public final BooleanSetting uiSounds = add(new BooleanSetting("ui_sounds", "Stellar interface sounds", true));
@@ -34,6 +34,15 @@ public class StellarSettingsModule extends Module {
 		super("stellar_settings", "Stellar Settings", "Theme and menu options for the whole client.", Category.SETTINGS, true);
 	}
 
+	{
+		theme.setSection("Theme");
+		themeHud.setSection("Theme");
+		for (com.stellarclient.setting.Setting<?> s : java.util.List.of(animations, reduceMotion, menuBlur, smoothShapes)) s.setSection("Menus");
+		for (com.stellarclient.setting.Setting<?> s : java.util.List.of(uiSounds, uiVolume, hoverSounds, clickEffects)) s.setSection("Sounds and effects");
+		titleScreen.setSection("Screens");
+		pauseScreen.setSection("Screens");
+	}
+
 	@Override
 	public boolean hasToggle() {
 		return false;
@@ -41,7 +50,7 @@ public class StellarSettingsModule extends Module {
 
 	@Override
 	public void tick(Minecraft mc) {
-		Theme.apply(StellarTheme.byName(theme.get()));
+		com.stellarclient.ui.UiTheme.use(false); // the accent (this theme, or a custom one) and the colour scheme
 	}
 
 	@Override
@@ -52,7 +61,7 @@ public class StellarSettingsModule extends Module {
 	@Override
 	public void drawPreview(GuiGraphicsExtractor g, Minecraft mc, int x, int y, int w, int h) {
 		StellarTheme t = StellarTheme.byName(theme.get());
-		Theme.apply(t); // so the preview updates the moment you click
+		com.stellarclient.ui.UiTheme.use(false); // so the preview updates the moment you click
 		int sw = (w - 8) / StellarTheme.values().length;
 		for (int i = 0; i < StellarTheme.values().length; i++) {
 			StellarTheme each = StellarTheme.values()[i];

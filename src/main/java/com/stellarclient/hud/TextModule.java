@@ -30,19 +30,21 @@ public abstract class TextModule extends HudModule {
 
 	@Override
 	public int width(Minecraft mc) {
-		return mc.font.width(line(mc)) + PAD_X * 2;
+		return mc.font.width(line(mc)) + (PAD_X + extraPadding()) * 2;
 	}
 
 	@Override
 	public int height(Minecraft mc) {
-		return mc.font.lineHeight + PAD_Y * 2 - 1;
+		return mc.font.lineHeight + (PAD_Y + extraPadding()) * 2 - 1;
 	}
 
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
 		String value = value(mc);
 		accentPanel(g, left, top, width(mc), height(mc));
-		g.text(mc.font, value, left + PAD_X, top + PAD_Y, text(), true);
-		g.text(mc.font, label(mc), left + PAD_X + mc.font.width(value + " "), top + PAD_Y, accent(), true);
+		int px = PAD_X + extraPadding();
+		int py = PAD_Y + extraPadding();
+		g.text(mc.font, value, left + px, top + py, text(), true);
+		g.text(mc.font, label(mc), left + px + mc.font.width(value + " "), top + py, accent(), true);
 	}
 }

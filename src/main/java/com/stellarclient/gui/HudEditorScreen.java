@@ -54,7 +54,16 @@ import net.minecraft.resources.Identifier;
  * Positions are stored exactly as before ({@link HudModule#x}, {@link HudModule#y}, anchors, scale).
  */
 public class HudEditorScreen extends UiScreen {
-	private static final int GRID = 4;
+	/** "Grid size" on the Customize page (4 by default). */
+	private static int grid() {
+		return Math.max(2, (int) Math.round(com.stellarclient.module.Modules.CUSTOMIZE.editorGrid.get()));
+	}
+
+	/** The editor shows the HUD at its real size, so it stays in Minecraft's own GUI pixels. */
+	@Override
+	public boolean usesUiScale() {
+		return false;
+	}
 	private static final int MAX_UNDO = 50;
 	/** Scrolls / nudges closer together than this are one undo step. */
 	private static final long BURST_MS = 600;
@@ -300,8 +309,8 @@ public class HudEditorScreen extends UiScreen {
 		if (grid > 0.01f) {
 			int line = Theme.withAlpha(0xFFFFFF, Math.round(0x0A * grid));
 			int major = Theme.withAlpha(0xFFFFFF, Math.round(0x16 * grid));
-			for (int x = 0, i = 0; x < width; x += GRID * 4, i++) g.fill(x, 0, x + 1, height, i % 4 == 0 ? major : line);
-			for (int y = 0, i = 0; y < height; y += GRID * 4, i++) g.fill(0, y, width, y + 1, i % 4 == 0 ? major : line);
+			for (int x = 0, i = 0; x < width; x += grid() * 4, i++) g.fill(x, 0, x + 1, height, i % 4 == 0 ? major : line);
+			for (int y = 0, i = 0; y < height; y += grid() * 4, i++) g.fill(0, y, width, y + 1, i % 4 == 0 ? major : line);
 		}
 	}
 
@@ -365,7 +374,7 @@ public class HudEditorScreen extends UiScreen {
 				Paint.circle(g, lx, ly, 4, 0xE0111418);
 				Icons.drawCentered(g, Icons.LOCK, Icons.Weight.BOLD, lx, ly, 5, Tokens.TEXT_BODY);
 			}
-			drawTag(g, m, e, in);
+			if (com.stellarclient.module.Modules.CUSTOMIZE.editorTags.get()) drawTag(g, m, e, in);
 			Paint.popAlpha();
 		}
 
@@ -872,11 +881,12 @@ public class HudEditorScreen extends UiScreen {
 		boolean free = Ui.shift(event) || event.hasAltDown();
 
 		if (StellarConfig.editorGrid && !free) {
-			newLeft = Math.round(newLeft / (float) GRID) * GRID;
-			newTop = Math.round(newTop / (float) GRID) * GRID;
+			newLeft = Math.round(newLeft / (float) grid()) * grid();
+			newTop = Math.round(newTop / (float) grid()) * grid();
 		}
 
-		if (!free) {
+		if (!free && com.stellarclient.module.Modules.CUSTOMIZE.editorSnap.get()) {
+			SnapEngine.reach = (int) Math.round(com.stellarclient.module.Modules.CUSTOMIZE.editorReach.get());
 			List<SnapEngine.Box> others = new ArrayList<>();
 			for (HudModule o : modules()) {
 				if (selection.contains(o)) continue;
@@ -885,7 +895,7 @@ public class HudEditorScreen extends UiScreen {
 			SnapEngine.Result r = SnapEngine.snap(newLeft, newTop, w, h, width, height, others);
 			newLeft = r.x();
 			newTop = r.y();
-			if (fx.setGuides(r.guides())) Sfx.play(Sfx.Event.SLIDER_TICK, 1.3f);
+			if (fx.setGuides(com.stellarclient.module.Modules.CUSTOMIZE.editorGuides.get() ? r.guides() : List.of())) Sfx.play(Sfx.Event.SLIDER_TICK, 1.3f);
 			snappedNow = r.snapped();
 		} else {
 			fx.clearGuides();
@@ -915,7 +925,8 @@ public class HudEditorScreen extends UiScreen {
 		boolean bottomSide = (resizeCorner & 2) == 2;
 		double wantW = Math.max(4, (rightSide ? event.x() - fixedX : fixedX - event.x()) - PAD);
 		double wantH = Math.max(4, (bottomSide ? event.y() - fixedY : fixedY - event.y()) - PAD);
-		double scale = Math.max(wantW / m.unscaledWidth(minecraft), wantH / m.unscaledHeight(minecraft));
+		// The element's own scale: the global HUD size is applied on top of it.
+		double scale = Math.max(wantW / m.unscaledWidth(minecraft), wantH / m.unscaledHeight(minecraft)) / com.stellarclient.hud.HudStyle.scale();
 		m.scale.set(scale);
 		int w = m.screenWidth(minecraft);
 		int h = m.screenHeight(minecraft);
@@ -1066,7 +1077,8 @@ public class HudEditorScreen extends UiScreen {
 				hideElements(new ArrayList<>(selection));
 				return true;
 			}
-			int step = Ui.shift(event) ? 5 : 1;
+			int unit = (int) Math.round(com.stellarclient.module.Modules.CUSTOMIZE.editorNudge.get());
+			int step = Ui.shift(event) ? unit * 5 : unit;
 			int dx = event.isLeft() ? -step : event.isRight() ? step : 0;
 			int dy = event.isUp() ? -step : event.isDown() ? step : 0;
 			if (dx != 0 || dy != 0) {

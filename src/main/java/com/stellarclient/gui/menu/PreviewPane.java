@@ -50,7 +50,7 @@ public final class PreviewPane extends Node {
 
 	@Override
 	protected void draw(Ctx c) {
-		Text.drawTracked(c.g, TextRole.STRONG, "PREVIEW", x, y + 5, 0.8f, 0xFFD5D7DA);
+		Text.drawTracked(c.g, TextRole.STRONG, "PREVIEW", x, y + 5, 0.8f, Tokens.g(0xFFD5D7DA));
 		float bx = x;
 		float by = y + 14;
 		float bw = w;

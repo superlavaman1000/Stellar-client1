@@ -182,7 +182,7 @@ public class Button extends Node {
 				base = Theme.mix(base, Tokens.accentPressed(), pr);
 				if (hv > 0.01f) Paint.glow(c.g, x + w / 2f, y + h / 2f, w * 0.55f, h, Theme.withAlpha(Tokens.accent(), Math.round(0x30 * hv)));
 				Paint.gradientV(c.g, x, y, w, h, r, Theme.mix(base, 0xFFFFFFFF, 0.08f), base);
-				text = Tokens.TEXT;
+				text = 0xFFFFFFFF; // on an accent or danger fill
 			}
 			case SECONDARY -> {
 				int base = selected ? Tokens.accentDim() : Theme.mix(Tokens.RAISED, Tokens.RAISED_HOVER, hv);
@@ -194,11 +194,11 @@ public class Button extends Node {
 				float a = Math.max(hv, selected ? 1 : 0);
 				if (a > 0.01f) {
 					// Feather's hover fill: white, a little stronger at the top.
-					Paint.gradientV(c.g, x, y, w, h, r, Theme.withAlpha(0xFFFFFF, Math.round(0x2E * a)),
-						Theme.withAlpha(0xFFFFFF, Math.round(0x12 * a)));
+					Paint.gradientV(c.g, x, y, w, h, r, Theme.withAlpha(Tokens.TEXT, Math.round(0x2E * a)),
+						Theme.withAlpha(Tokens.TEXT, Math.round(0x12 * a)));
 				}
 				if (pr > 0.01f) Paint.rect(c.g, x, y, w, h, r, Theme.withAlpha(0x000000, Math.round(0x30 * pr)));
-				text = Theme.mix(0xFFD8DADD, Tokens.TEXT, hv);
+				text = Theme.mix(Tokens.g(0xFFD8DADD), Tokens.TEXT, hv);
 			}
 			case LINK -> {
 				text = Theme.mix(Tokens.accent(), Tokens.accentHover(), hv);
@@ -209,7 +209,7 @@ public class Button extends Node {
 				base = Theme.mix(base, 0xFFC03539, pr);
 				if (hv > 0.01f) Paint.glow(c.g, x + w / 2f, y + h / 2f, w * 0.55f, h, Theme.withAlpha(Tokens.DANGER, Math.round(0x30 * hv)));
 				Paint.gradientV(c.g, x, y, w, h, r, Theme.mix(base, 0xFFFFFFFF, 0.08f), base);
-				text = Tokens.TEXT;
+				text = 0xFFFFFFFF; // on an accent or danger fill
 			}
 			default -> { // DANGER
 				if (hv > 0.01f) Paint.rect(c.g, x, y, w, h, r, Theme.withAlpha(Tokens.DANGER, Math.round(0x26 * hv)));

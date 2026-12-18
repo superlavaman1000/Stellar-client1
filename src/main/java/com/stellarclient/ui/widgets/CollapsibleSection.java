@@ -207,7 +207,7 @@ public class CollapsibleSection extends Node {
 			c.g.pose().rotate((float) (-Math.PI / 2) * a);
 			Icons.drawCentered(c.g, Icons.CHEVRON_DOWN, Icons.Weight.BOLD, 0, 0, 7, Tokens.accent());
 			c.g.pose().popMatrix();
-			title.drawMid(c.g, x + 12, cy, Theme.mix(0xFFEDEDED, Tokens.TEXT, hv));
+			title.drawMid(c.g, x + 12, cy, Theme.mix(Tokens.g(0xFFEDEDED), Tokens.TEXT, hv));
 			if (showFocusRing()) Paint.outline(c.g, x - 1.5f, y - 1.5f, w + 3, h + 3, Tokens.R_CONTROL + 1.5f, 1, Tokens.accent());
 		}
 	}

@@ -2,6 +2,7 @@ package com.stellarclient.mixin;
 
 import com.stellarclient.gui.title.MenuTransitions;
 import com.stellarclient.social.Notifications;
+import com.stellarclient.ui.UiScale;
 import com.stellarclient.ui.core.UiScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -30,7 +31,29 @@ public abstract class ScreenBackdropMixin {
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements(IIF)V"))
 	private void stellar$toastsUnderTooltips(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		Screen self = (Screen) (Object) this;
-		Notifications.renderOverScreen(self, g, mouseX, mouseY);
-		if (self instanceof UiScreen ui) ui.extractTopLayer(g);
+		// The screen itself is done: back to Minecraft's own scale and the dark scheme for the toasts...
+		float f = UiScale.factorFor(self);
+		UiScale.pop(g);
+		UiScale.suspend();
+		com.stellarclient.ui.UiTheme.use(false);
+		try {
+			Notifications.renderOverScreen(self, g, Math.round(mouseX * f), Math.round(mouseY * f));
+		} finally {
+			UiScale.resume();
+		}
+		// ...then the screen's own tooltip, in the screen's space again.
+		if (self instanceof UiScreen ui) {
+			com.stellarclient.ui.UiTheme.use(ui.themeAware());
+			UiScale.push(g, self);
+			ui.extractTopLayer(g);
+			UiScale.pop(g);
+			com.stellarclient.ui.UiTheme.use(false);
+		}
+	}
+
+	/** "Stellar menu size": a toolkit screen draws (and is laid out) at its own scale, see {@link UiScale}. */
+	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"))
+	private void stellar$uiScale(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+		UiScale.push(g, (Screen) (Object) this);
 	}
 }

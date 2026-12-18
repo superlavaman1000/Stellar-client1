@@ -122,8 +122,8 @@ public class KeybindField extends Node {
 			boolean none = key == null || key == InputConstants.UNKNOWN;
 			text = none ? "None" : key.getDisplayName().getString();
 			color = none ? Tokens.TEXT_FAINT : Theme.mix(Tokens.TEXT_BODY, Tokens.TEXT, hv);
-			rim = Theme.mix(Tokens.KEYBIND_OUTLINE, 0xFF5A5E62, hv);
-			if (hv > 0.01f) Paint.rect(c.g, x, y, w, h, r, Theme.withAlpha(0xFFFFFF, Math.round(0x0C * hv)));
+			rim = Theme.mix(Tokens.KEYBIND_OUTLINE, Tokens.g(0xFF5A5E62), hv);
+			if (hv > 0.01f) Paint.rect(c.g, x, y, w, h, r, Theme.withAlpha(Tokens.TEXT, Math.round(0x0C * hv)));
 		}
 		Paint.outline(c.g, x, y, w, h, r, 1, rim);
 		label.set(text);

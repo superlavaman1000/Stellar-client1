@@ -59,6 +59,8 @@ public final class Backdrop {
 	private float time;
 	private float shown;
 	private boolean rotate = true;
+	/** The plain gradient background is showing (no image to frost for glass panels). */
+	private boolean plain;
 
 	// Where the current image was drawn last frame (screen space), for glass UVs.
 	private float imgX;
@@ -98,9 +100,28 @@ public final class Backdrop {
 		boolean motion = Tokens.motion();
 		time += dt;
 		shown += dt;
-		if (rotate && motion && next < 0 && shown > HOLD_S) advance();
-		float ox = px.update(motion ? -(mouseX - sw / 2f) / (sw / 2f) * PARALLAX : 0, dt);
-		float oy = py.update(motion ? -(mouseY - sh / 2f) / (sh / 2f) * PARALLAX * 0.6f : 0, dt);
+		// "Background" on the Customize page: rotate, one fixed scene, or a plain gradient.
+		com.stellarclient.settings.CustomizeModule cm = com.stellarclient.module.Modules.CUSTOMIZE;
+		String choice = cm.titleBackground.get();
+		plain = choice.equals(com.stellarclient.settings.CustomizeModule.BG_PLAIN);
+		if (plain) {
+			int base = Tokens.SURFACE;
+			Paint.rect(g, 0, 0, sw, sh, com.stellarclient.hud.Theme.mix(base, 0xFF000000, 0.45f));
+			Paint.gradientV(g, 0, 0, sw, sh, 0, com.stellarclient.hud.Theme.withAlpha(Tokens.accent(), 0x30), 0x00000000);
+			Paint.glow(g, sw / 2f, sh * 0.32f, sw * 0.42f, sh * 0.36f, com.stellarclient.hud.Theme.withAlpha(Tokens.accent2(), 0x1C));
+			return;
+		}
+		int fixed = switch (choice) {
+			case "Forest" -> 0;
+			case "Pillars" -> 1;
+			case "Storm" -> 2;
+			default -> -1;
+		};
+		if (fixed >= 0) show(fixed);
+		boolean follow = motion && cm.titleParallax.get();
+		if (fixed < 0 && rotate && motion && next < 0 && shown > HOLD_S) advance();
+		float ox = px.update(follow ? -(mouseX - sw / 2f) / (sw / 2f) * PARALLAX : 0, dt);
+		float oy = py.update(follow ? -(mouseY - sh / 2f) / (sh / 2f) * PARALLAX * 0.6f : 0, dt);
 		// Overscan so parallax never shows an edge, plus a very slow zoom drift (40 s ping-pong).
 		float drift = motion ? 0.025f * (0.5f - 0.5f * (float) Math.cos(time * Math.PI * 2 / 40f)) : 0;
 		float zoom = 1f + (motion ? 2.2f * PARALLAX / Math.min(sw, sh) : 0) + drift;
@@ -142,7 +163,7 @@ public final class Backdrop {
 	}
 
 	public void glass(GuiGraphicsExtractor g, float x, float y, float w, float h, float r, int tint) {
-		if (!Tokens.menuBlur()) {
+		if (!Tokens.menuBlur() || plain) {
 			Paint.rect(g, x, y, w, h, r, Tokens.PANEL);
 		} else {
 			Matrix3x2f m = g.pose();

@@ -99,6 +99,12 @@ public class StellarTitleScreen extends UiScreen {
 	public static final String DISCLAIMER = "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.";
 	private final AccountChip account;
 	private final IconButton discord;
+	private final IconButton optionsIcon;
+	private String layoutKey = "";
+
+	private static String layoutKey(com.stellarclient.settings.CustomizeModule cm) {
+		return "" + cm.titlePractice.get() + cm.titleStore.get() + cm.titleQuick.get() + cm.titlePlayer.get() + cm.titleServer.get() + cm.titleNews.get();
+	}
 
 	private final Card boostCard;
 	private final Card serverCard;
@@ -146,7 +152,7 @@ public class StellarTitleScreen extends UiScreen {
 		tool(icon(Icons.PROFILES, "Profiles", () -> minecraft.gui.setScreen(new ProfilesScreen(this))));
 		tool(icon(Icons.FRIENDS, "Friends", () -> minecraft.gui.setScreen(new SocialScreen(this))));
 		tool(icon("rocket-launch", "Stellar Boost", () -> minecraft.gui.setScreen(new BoostScreen(this))));
-		tool(icon(Icons.SETTINGS, "Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))));
+		optionsIcon = tool(icon(Icons.SETTINGS, "Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))));
 		discord = tool(icon(Icons.DISCORD, "Join our Discord", () -> Links.openDiscord(this)));
 		tool(icon("arrows-left-right", "Minecraft's menu", () -> {
 			MenuTransitions.vanillaMenu = true;
@@ -240,9 +246,19 @@ public class StellarTitleScreen extends UiScreen {
 	@Override
 	protected void layout(int w, int h) {
 		float m = clamp(w * 0.025f, 8, 22);
+		com.stellarclient.settings.CustomizeModule cm = com.stellarclient.module.Modules.CUSTOMIZE;
+		layoutKey = layoutKey(cm);
+		// What the Customize page leaves on: the two optional rows, and the quick icons (Options always stays,
+		// it has no row of its own).
+		practice.visible = cm.titlePractice.get();
+		cosmetics.visible = cm.titleStore.get();
+		List<Node> shown = new ArrayList<>();
+		for (int i = 0; i < 4; i++) if (rows.get(i).visible) shown.add(rows.get(i));
+		int count = shown.size();
+		for (int i = 1; i < toolbar.size(); i++) toolbar.get(i).visible = cm.titleQuick.get() || toolbar.get(i) == optionsIcon;
 
 		// Top-right: quick icons from the right edge, the account chip left of them.
-		discord.visible = Links.hasDiscord();
+		discord.visible = Links.hasDiscord() && cm.titleQuick.get();
 		float barY = clamp(h * 0.045f, 6, 20);
 		float ib = Tokens.H_CONTROL;
 		float x = w - m;
@@ -291,14 +307,14 @@ public class StellarTitleScreen extends UiScreen {
 		float row1 = Math.max(h * 0.41f, minRow1);
 		version.visible = true;
 		for (int pass = 0; pass < 4; pass++) {
-			float bottom = row1 + 4 * p + g2 + rowH / 2f + g3 + quitH;
+			float bottom = row1 + count * p + g2 + rowH / 2f + g3 + quitH;
 			float excess = bottom - (verY - 4);
 			if (excess <= 0) break;
 			if (pass == 0) g3 = Math.max(10, g3 - excess);
 			else if (pass == 1) row1 = Math.max(minRow1, row1 - excess);
 			else if (pass == 2) {
 				g1 = Math.max(6, g1 - excess / 2f);
-				p = Math.max(rowH + 1, p - excess / 4f);
+				p = Math.max(rowH + 1, p - excess / Math.max(1, count));
 				minRow1 = barBottom + 8 + logoH + g1 + rowH / 2f;
 				row1 = Math.max(minRow1, row1 - excess);
 			} else {
@@ -306,13 +322,13 @@ public class StellarTitleScreen extends UiScreen {
 				verY = floor + 2;
 			}
 		}
-		for (int i = 0; i < 4; i++) rows.get(i).bounds(colX, row1 + i * p - rowH / 2f, colW, rowH);
-		float primary = row1 + 4 * p + g2;
+		for (int i = 0; i < count; i++) shown.get(i).bounds(colX, row1 + i * p - rowH / 2f, colW, rowH);
+		float primary = row1 + count * p + g2;
 		mods.bounds(colX, primary - rowH / 2f, colW, rowH);
 		float quitW = quit.prefWidth();
 		quit.bounds((w - quitW) / 2f, primary + rowH / 2f + g3, quitW, quitH);
 		logo.bounds(colX - 40, row1 - rowH / 2f - g1 - logoH, colW + 80, logoH);
-		strip.bounds(colX - 6, row1 - rowH / 2f - 10, colW + 12, 3 * p + rowH + 20);
+		strip.bounds(colX - 6, row1 - rowH / 2f - 10, colW + 12, (count - 1) * p + rowH + 20);
 
 		// The player on the right (Feather keeps a promo card here; Stellar shows you).
 		float colRight = colX + colW;
@@ -330,7 +346,7 @@ public class StellarTitleScreen extends UiScreen {
 			cx = colRight + 14 + boxW / 2f;
 		}
 		avatarFits = boxH >= 90 && boxW > 40;
-		avatar.visible = avatarFits && !introPending;
+		avatar.visible = avatarFits && !introPending && cm.titlePlayer.get();
 		avatarGlow.visible = avatar.visible;
 		float boxY = Math.min(feet - boxH, floor - boxH);
 		boxY = Math.max(boxY, barBottom + 6);
@@ -348,8 +364,8 @@ public class StellarTitleScreen extends UiScreen {
 		boolean side = m + cardW + 12 <= colX;
 		boolean offer = StellarBoost.offered != null;
 		boostCard.visible = side && (offer || StellarBoost.autoTuned != null);
-		serverCard.visible = side && lastServer != null;
-		newsCard.visible = side;
+		serverCard.visible = side && lastServer != null && cm.titleServer.get();
+		newsCard.visible = side && cm.titleNews.get();
 		float cy = Math.min(h - m, floor - 2);
 		float top = m;
 		for (int i = cards.size() - 1; i >= 0; i--) {
@@ -415,6 +431,7 @@ public class StellarTitleScreen extends UiScreen {
 
 	@Override
 	protected void drawBackdrop(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		if (!layoutKey.equals(layoutKey(com.stellarclient.module.Modules.CUSTOMIZE))) layout(width, height);
 		super.drawBackdrop(g, mouseX, mouseY);
 		// A soft vignette so the corners recede and the column reads (Feather darkens its edges too).
 		Paint.gradientH(g, 0, 0, width * 0.3f, height, 0, 0x59000000, 0x00000000);

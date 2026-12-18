@@ -56,7 +56,7 @@ public class SettingRow extends Node {
 	@Override
 	protected void draw(Ctx c) {
 		float hv = hoverAmount();
-		int col = com.stellarclient.hud.Theme.mix(Tokens.TEXT_LABEL, 0xFFB4B6B9, hv);
+		int col = com.stellarclient.hud.Theme.mix(Tokens.TEXT_LABEL, Tokens.g(0xFFB4B6B9), hv);
 		if (!control.enabled) col = Tokens.TEXT_FAINT;
 		float room = Math.max(10, w - control.w - 8 - (caution ? 12 : 0));
 		label.drawEllipsized(c.g, x, y + h / 2f, room, col);

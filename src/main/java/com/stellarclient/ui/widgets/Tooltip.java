@@ -56,7 +56,7 @@ public final class Tooltip extends Node {
 		Paint.shadow(c.g, x, y, w, h, Tokens.R_CONTROL, 4, 1, Tokens.SHADOW);
 		Paint.rect(c.g, x, y, w, h, Tokens.R_CONTROL, Tokens.TOOLTIP);
 		Paint.outline(c.g, x, y, w, h, Tokens.R_CONTROL, 1, Tokens.HAIRLINE);
-		Text.drawWrapped(c.g, TextRole.SMALL, lines, x + 5, y + 3, 0xFFE6E6E6);
+		Text.drawWrapped(c.g, TextRole.SMALL, lines, x + 5, y + 3, Tokens.g(0xFFE6E6E6));
 		Paint.popAlpha();
 	}
 }

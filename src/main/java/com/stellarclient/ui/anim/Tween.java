@@ -63,7 +63,7 @@ public final class Tween {
 			elapsedMs = durMs + delayMs;
 			return value;
 		}
-		elapsedMs += dt * 1000f;
+		elapsedMs += dt * 1000f * Tokens.speed();
 		float t = Math.max(0f, Math.min(1f, (elapsedMs - delayMs) / durMs));
 		value = from + (to - from) * ease.apply(t);
 		return value;

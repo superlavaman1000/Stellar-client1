@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.platform.Window;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.player.LocalPlayer;
@@ -11,6 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
@@ -30,6 +32,22 @@ public abstract class MouseHandlerMixin {
 			return;
 		}
 		original.call(player, x * scale, y * scale);
+	}
+
+	/**
+	 * "Stellar menu size": a toolkit screen at its own scale gets the mouse (positions and drag distances) in
+	 * its own space, so every screen keeps working in plain GUI pixels. See {@code UiScale}.
+	 */
+	@Inject(method = "getScaledXPos(Lcom/mojang/blaze3d/platform/Window;D)D", at = @At("RETURN"), cancellable = true)
+	private static void stellar$uiScaleX(Window window, double x, CallbackInfoReturnable<Double> cir) {
+		float f = com.stellarclient.ui.UiScale.factor();
+		if (f != 1f) cir.setReturnValue(cir.getReturnValue() / f);
+	}
+
+	@Inject(method = "getScaledYPos(Lcom/mojang/blaze3d/platform/Window;D)D", at = @At("RETURN"), cancellable = true)
+	private static void stellar$uiScaleY(Window window, double y, CallbackInfoReturnable<Double> cir) {
+		float f = com.stellarclient.ui.UiScale.factor();
+		if (f != 1f) cir.setReturnValue(cir.getReturnValue() / f);
 	}
 
 	/** Optional cinematic (smoothed) camera while zoomed. */

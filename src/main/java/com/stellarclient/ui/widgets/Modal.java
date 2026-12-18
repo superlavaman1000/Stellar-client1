@@ -120,7 +120,7 @@ public class Modal extends Overlay {
 	@Override
 	protected void draw(Ctx c) {
 		Paint.shadow(c.g, x, y, w, h, Tokens.R_PANEL, 14, 4, 0x80000000);
-		Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, 0xFA111418);
+		Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, Tokens.DIALOG);
 		Paint.outline(c.g, x, y, w, h, Tokens.R_PANEL, 1, Tokens.HAIRLINE);
 		Text.draw(c.g, TextRole.TITLE, title, x + PAD, y + PAD, Tokens.TEXT);
 		if (!bodyLines.isEmpty()) {

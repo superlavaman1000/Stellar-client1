@@ -11,6 +11,8 @@ import java.util.List;
 public final class SnapEngine {
 	/** Magnet radius: how close (in GUI pixels) an edge has to be before it snaps (Feather uses 6). */
 	public static final int REACH = 6;
+	/** The radius in use: "Snap distance" on the Customize page (REACH by default). */
+	public static int reach = REACH;
 	/** The default distance HUD elements keep from the screen edge. */
 	public static final int MARGIN = 4;
 	/** Gap left between two elements stacked next to each other. */
@@ -63,7 +65,7 @@ public final class SnapEngine {
 		/** current/wanted: the edge being compared; result: the top-left that lines them up. */
 		void offer(int current, int wanted, int result, Guide g) {
 			int d = Math.abs(current - wanted);
-			if (d <= REACH && d < dist) {
+			if (d <= reach && d < dist) {
 				dist = d;
 				value = result;
 				guide = g;

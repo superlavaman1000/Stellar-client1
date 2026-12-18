@@ -33,7 +33,7 @@ public abstract class GameRendererMixin {
 		target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
 		index = 5, require = 0)
 	private int stellar$menuBlur(int radius) {
-		if (radius < 1 && com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return 5;
+		if (com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return com.stellarclient.ui.UiTheme.blurRadius(radius);
 		return radius;
 	}
 }

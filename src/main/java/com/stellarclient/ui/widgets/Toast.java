@@ -88,7 +88,7 @@ public final class Toast extends Node {
 		float px = x + dx;
 		float py = ly;
 		Paint.shadow(c.g, px, py, w, h, Tokens.R_PANEL, 8, 3, Tokens.SHADOW);
-		Paint.rect(c.g, px, py, w, h, Tokens.R_PANEL, 0xFF111418);
+		Paint.rect(c.g, px, py, w, h, Tokens.R_PANEL, Tokens.DIALOG | 0xFF000000);
 		Paint.outline(c.g, px, py, w, h, Tokens.R_PANEL, 1, Tokens.HAIRLINE);
 		Paint.rect(c.g, px + 1, py + 4, 2, h - 8, 1, color());
 		Icons.drawCentered(c.g, icon(), Icons.Weight.FILL, px + 14, py + (body == null || body.isEmpty() ? h / 2f : 11), 9, color());

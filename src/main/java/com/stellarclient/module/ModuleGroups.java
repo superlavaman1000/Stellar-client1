@@ -125,6 +125,7 @@ public final class ModuleGroups {
 		Map.entry("auto_reconnect", "reconnect rejoin disconnected kicked timed out"),
 		Map.entry("smart_disconnect", "confirm disconnect quit leave server"),
 		Map.entry("camera", "fov bobbing shake"),
+		Map.entry("customize", "theme themes colors colours accent dark light skin style look appearance ui scale gui size density compact layout hud style personalize"),
 		Map.entry("tier_tagger", "mctiers tiers tier list tiertagger ranks ht1 lt3 nametag tab"));
 
 	public static String aliases(Module m) {
