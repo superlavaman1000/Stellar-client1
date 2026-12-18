@@ -6,13 +6,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 
-/** Stellar Practice: the Combat Hub map, with 31 kits, a sparring bot and four arenas. */
+/** Stellar Practice: the Combat Hub map, with 32 kits, a sparring bot and four arenas. */
 public class PracticeModule extends Module {
 	/** The launcher's Practice button starts the game with -Dstellar.practice=true. */
 	private boolean launchHandled = !Boolean.getBoolean("stellar.practice");
 
 	public PracticeModule() {
-		super("practice", "Stellar Practice", "Combat Hub: 31 kits, a sparring bot and four arenas in your own world.", Category.PRACTICE, true);
+		super("practice", "Stellar Practice", "Combat Hub: 32 kits, a sparring bot and four arenas in your own world.", Category.PRACTICE, true);
 	}
 
 	@Override

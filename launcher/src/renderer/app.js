@@ -554,7 +554,7 @@ const BUNDLED_NEWS = [
   { tag: 'Store', title: 'The Winter Festival is here', text: `${SHOP_ITEMS.length} cosmetics in the new Stellar Store: 3D hats, wings, pets and auras, plus ${SHOP_ITEMS.filter((it) => it.festive).length} holiday items.`, art: 'shop/pictures/winter_aurora.png', action: 'news-store', cta: 'Open the Store' },
   { tag: 'Cosmetics', title: '21 new picture capes', text: 'Koi, Fuji, Abyss, Polar Sky, Holiday Kitten and more. Try them on in Cosmetics, here or in game.', art: 'news-capes.png', action: 'news-capes', cta: 'Try them on' },
   { tag: 'Launcher', title: 'Resource packs and shaders', text: 'Browse finds packs and shaders that fit your instance. Iris installs itself.', icon: 'browse', action: 'news-shaders', cta: 'Browse shaders' },
-  { tag: 'Practice', title: 'Combat Hub is built in', text: '31 kits, four arenas and a sparring bot. Press Practice to fight.', icon: 'swords', action: 'news-practice', cta: 'Fight a bot' },
+  { tag: 'Practice', title: 'Combat Hub is built in', text: '32 kits, four arenas and a sparring bot. Press Practice to fight.', icon: 'swords', action: 'news-practice', cta: 'Fight a bot' },
 ];
 
 function recentCard(inst, i = 0) {
