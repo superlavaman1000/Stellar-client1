@@ -314,8 +314,8 @@
             "desc": "Mod, modpack, resource pack và shader từ Modrinth, được cài cùng mọi thứ chúng cần."
           },
           "modfix": {
-            "title": "Sửa mod",
-            "desc": "Trước khi vào game, launcher kiểm tra các mod của bạn. Nếu một mod cần mod khác, phiên bản khác hoặc bản dành cho phiên bản Minecraft của bạn, launcher sẽ báo và sửa chỉ bằng một cú nhấp với phiên bản mới nhất chạy được."
+            "title": "Sửa mod và hỗ trợ khi crash",
+            "desc": "Trước khi vào game, launcher kiểm tra mod và sửa mod bị thiếu hoặc sai phiên bản chỉ bằng một cú nhấp, dùng phiên bản mới nhất chạy được. Nếu game vẫn bị crash, Stellar giải thích lỗi bằng lời dễ hiểu và đưa ra cách sửa."
           },
           "pvpstyles": {
             "title": "Lối chơi PvP",
@@ -324,10 +324,6 @@
           "updates": {
             "title": "Tự cập nhật",
             "desc": "Launcher và mod Stellar luôn được cập nhật. Bản cập nhật được cài khi không có game nào đang chạy."
-          },
-          "crash": {
-            "title": "Hỗ trợ khi crash",
-            "desc": "Khi game bị crash, Stellar giải thích lỗi bằng lời dễ hiểu và đề xuất cách sửa."
           },
           "store": {
             "title": "Cosmetic và Store",

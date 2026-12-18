@@ -314,8 +314,8 @@
             "desc": "Modrinth'teki modlar, mod paketleri, kaynak paketleri ve shader'lar, ihtiyaç duydukları her şeyle birlikte kurulur."
           },
           "modfix": {
-            "title": "Mod onarıcı",
-            "desc": "Oyun başlamadan önce başlatıcı modlarını kontrol eder. Bir mod başka bir moda, farklı bir sürüme ya da Minecraft sürümün için bir yapıya ihtiyaç duyuyorsa bunu söyler ve çalışan en yeni sürümle tek tıkla düzeltir."
+            "title": "Mod onarıcı ve çökme yardımı",
+            "desc": "Oyun başlamadan önce başlatıcı modlarını kontrol eder ve eksik modları ya da yanlış sürümleri, çalışan en yeni sürümle tek tıkla düzeltir. Oyun yine de çökerse Stellar neyin ters gittiğini sade bir dille açıklar ve bir çözüm sunar."
           },
           "pvpstyles": {
             "title": "PvP Stilleri",
@@ -324,10 +324,6 @@
           "updates": {
             "title": "Kendini günceller",
             "desc": "Launcher ve Stellar modu her zaman güncel kalır. Güncellemeler, açık oyun kalmadığında kurulur."
-          },
-          "crash": {
-            "title": "Çökme yardımı",
-            "desc": "Oyun çöktüğünde Stellar neyin ters gittiğini anlaşılır bir dille açıklar ve bir çözüm önerir."
           },
           "store": {
             "title": "Kozmetikler ve Store",

@@ -314,8 +314,8 @@
             "desc": "Mod, modpack, resource pack, dan shader dari Modrinth, dipasang lengkap dengan semua yang dibutuhkannya."
           },
           "modfix": {
-            "title": "Perbaikan mod",
-            "desc": "Sebelum game dimulai, launcher memeriksa mod kamu. Jika ada mod yang butuh mod lain, versi lain, atau build untuk versi Minecraft kamu, launcher memberi tahu dan memperbaikinya dengan satu klik memakai versi terbaru yang cocok."
+            "title": "Perbaikan mod dan bantuan crash",
+            "desc": "Sebelum game dimulai, launcher memeriksa mod kamu dan memperbaiki mod yang hilang atau versi yang salah dengan satu klik, memakai versi terbaru yang cocok. Jika game tetap crash, Stellar menjelaskan masalahnya dengan bahasa sederhana dan menawarkan perbaikan."
           },
           "pvpstyles": {
             "title": "Gaya PvP",
@@ -324,10 +324,6 @@
           "updates": {
             "title": "Memperbarui sendiri",
             "desc": "Launcher dan mod Stellar selalu terbarui. Pembaruan dipasang saat tidak ada game yang berjalan."
-          },
-          "crash": {
-            "title": "Bantuan crash",
-            "desc": "Saat game crash, Stellar menjelaskan masalahnya dengan bahasa yang mudah dan menawarkan perbaikan."
           },
           "store": {
             "title": "Kosmetik dan Store",

@@ -314,8 +314,8 @@
             "desc": "Mods, modpacks, resourcepacks en shaders van Modrinth, geïnstalleerd met alles wat ze nodig hebben."
           },
           "modfix": {
-            "title": "Modhersteller",
-            "desc": "Voordat het spel start, controleert de launcher je mods. Heeft er een een andere mod, een andere versie of een build voor jouw Minecraft-versie nodig, dan zegt hij dat en lost hij het met één klik op met de nieuwste versie die werkt."
+            "title": "Modhersteller en crashhulp",
+            "desc": "Voordat het spel start, controleert de launcher je mods en lost ontbrekende mods of verkeerde versies met één klik op, met de nieuwste versie die werkt. Crasht het spel toch, dan legt Stellar in gewone woorden uit wat er misging en biedt een oplossing."
           },
           "pvpstyles": {
             "title": "PvP-stijlen",
@@ -324,10 +324,6 @@
           "updates": {
             "title": "Werkt zichzelf bij",
             "desc": "De launcher en de Stellar-mod blijven up-to-date. Updates worden geïnstalleerd zodra er geen game draait."
-          },
-          "crash": {
-            "title": "Hulp bij crashes",
-            "desc": "Als de game crasht, legt Stellar in gewone taal uit wat er misging en stelt een oplossing voor."
           },
           "store": {
             "title": "Cosmetics en Store",

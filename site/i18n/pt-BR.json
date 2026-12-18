@@ -314,8 +314,8 @@
             "desc": "Mods, modpacks, resource packs e shaders do Modrinth, instalados com tudo o que precisam."
           },
           "modfix": {
-            "title": "Reparador de mods",
-            "desc": "Antes de o jogo começar, o launcher verifica seus mods. Se algum precisar de outro mod, de outra versão ou de uma versão para o seu Minecraft, ele avisa e corrige com um clique usando a versão mais nova que funciona."
+            "title": "Reparador de mods e ajuda com crashes",
+            "desc": "Antes de o jogo começar, o launcher verifica seus mods e corrige com um clique mods faltando ou versões erradas, usando a versão mais nova que funciona. Se o jogo ainda assim crashar, o Stellar explica em palavras simples o que deu errado e oferece uma correção."
           },
           "pvpstyles": {
             "title": "Estilos de PvP",
@@ -324,10 +324,6 @@
           "updates": {
             "title": "Atualiza sozinho",
             "desc": "O launcher e o mod Stellar ficam sempre atualizados. As atualizações são instaladas quando nenhum jogo está aberto."
-          },
-          "crash": {
-            "title": "Ajuda com crashes",
-            "desc": "Quando o jogo crasha, o Stellar explica o que deu errado em palavras simples e sugere uma solução."
           },
           "store": {
             "title": "Cosméticos e Loja",
