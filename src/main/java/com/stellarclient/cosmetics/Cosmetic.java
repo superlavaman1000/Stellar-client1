@@ -1,9 +1,13 @@
 package com.stellarclient.cosmetics;
 
 import com.stellarclient.cosmetics.models.Back;
+import com.stellarclient.cosmetics.models.Floaters;
+import com.stellarclient.cosmetics.models.HeadPets;
 import com.stellarclient.cosmetics.models.Hats;
 import com.stellarclient.cosmetics.models.Pets;
+import com.stellarclient.cosmetics.models.ShoulderPals;
 import com.stellarclient.cosmetics.models.ShoulderPets;
+import com.stellarclient.cosmetics.models.Walkers;
 import com.stellarclient.cosmetics.voxel.Model;
 import java.util.function.Supplier;
 
@@ -77,6 +81,29 @@ public enum Cosmetic {
 	OWL("Owl", Slot.PET, Rarity.RARE, "A wise owl with big amber eyes.", Pets::owl, false),
 	PARROT("Rainbow Parrot", Slot.PET, Rarity.LEGENDARY, "A bright parrot on your shoulder that bobs, tilts its head and flutters.", ShoulderPets::parrot, false),
 	SLEEPY_CAPYBARA("Sleepy Capybara", Slot.PET, Rarity.EPIC, "A drowsy capybara dozing on your shoulder, an orange on its head.", ShoulderPets::capybara, false),
+	// Companions that hover beside you and drift after you on their own (see PetFollowers).
+	SCOUT_DRONE("Scout Drone", Slot.PET, Rarity.RARE, "A little four-rotor drone that hovers after you, its camera eye looking about.", Floaters::drone, false),
+	WISP("Wisp", Slot.PET, Rarity.EPIC, "A will-o'-the-wisp: a glowing heart in a cool flame, with sparks circling it.", Floaters::wisp, false),
+	SPELLBOOK("Spellbook", Slot.PET, Rarity.LEGENDARY, "An enchanted book that flaps along beside you, turning its own pages.", Floaters::spellbook, false),
+	POCKET_MOON("Pocket Moon", Slot.PET, Rarity.CELESTIAL, "A dozing little moon that circles your head, ringed with stardust.", Floaters::moon, false),
+	BABY_JELLYFISH("Baby Jellyfish", Slot.PET, Rarity.EPIC, "A see-through jellyfish with a glowing heart, swimming through the air.", Floaters::jellyfish, false),
+	LANTERN_SPIRIT("Lantern Spirit", Slot.PET, Rarity.LEGENDARY, "A glowing paper lantern with a friendly spirit inside and a swinging tassel.", Floaters::lantern, false),
+	TINY_UFO("Tiny UFO", Slot.PET, Rarity.EPIC, "A flying saucer with a little green pilot, running lights and a beam.", Floaters::ufo, false),
+	// Pets that sit on your shoulder.
+	AXOLOTL("Axolotl", Slot.PET, Rarity.EPIC, "A smiling pink axolotl draped over your shoulder, gills waving.", ShoulderPals::axolotl, false),
+	RED_PANDA("Red Panda", Slot.PET, Rarity.LEGENDARY, "A red panda on your shoulder, its ringed tail swishing down your back.", ShoulderPals::redPanda, false),
+	FRUIT_BAT("Fruit Bat", Slot.PET, Rarity.RARE, "A big-eared bat on your shoulder that stretches its wings now and then.", ShoulderPals::bat, false),
+	CROW("Crow", Slot.PET, Rarity.EPIC, "A glossy, clever crow on your shoulder with a gold ring in its beak.", ShoulderPals::crow, false),
+	// Pets that walk on the ground behind you.
+	MALLARD("Mallard", Slot.PET, Rarity.RARE, "A green-headed duck that waddles after you wherever you go.", Walkers::duck, false),
+	MINI_GOLEM("Mini Golem", Slot.PET, Rarity.LEGENDARY, "A mossy stone golem stomping along behind you, a rune glowing in its chest.", Walkers::golem, false),
+	PUPPY("Puppy", Slot.PET, Rarity.LEGENDARY, "A golden puppy trotting at your heels, tail wagging the whole way.", Walkers::puppy, false),
+	TURTLE("Turtle", Slot.PET, Rarity.UNCOMMON, "A little turtle plodding after you as fast as it can.", Walkers::turtle, false),
+	// Pets that ride on your head (worn as a hat).
+	POND_FROG("Pond Frog", Slot.HAT, Rarity.RARE, "A plump frog squatting on your head, croaking and blinking.", HeadPets::frog, false),
+	NEST_CHICK("Nest Chick", Slot.HAT, Rarity.UNCOMMON, "A fluffy chick in a nest of twigs on your head.", HeadPets::chick, false),
+	GARDEN_SNAIL("Garden Snail", Slot.HAT, Rarity.RARE, "A snail with a spiral shell, eye stalks swaying, in no hurry at all.", HeadPets::snail, false),
+	SLEEPY_CAT("Sleepy Cat", Slot.HAT, Rarity.LEGENDARY, "A ginger cat asleep on your head, its tail hanging down past your ear.", HeadPets::cat, false),
 
 	// ---- Auras: particles around you (see Auras) ----
 	SNOWFALL("Snowfall", Slot.AURA, Rarity.RARE, "Snow drifts down around you wherever you go.", true),

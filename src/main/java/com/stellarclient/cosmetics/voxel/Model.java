@@ -106,6 +106,54 @@ public final class Model {
 	 */
 	public Vector3f shoulder;
 
+	/** How a pet that isn't fixed to the wearer gets about (see {@link #floating} and {@link #walking}). */
+	public enum Follow {
+		/** Hovers beside the wearer and drifts after them. */
+		FLOAT,
+		/** Circles the wearer's head, as well as drifting after them. */
+		ORBIT,
+		/** Walks on the ground behind the wearer. */
+		GROUND
+	}
+
+	/** Set for pets that follow on their own instead of being fixed to the wearer, or null. */
+	public Follow follow;
+	/**
+	 * For following pets: the spot (whole model, pixels) their parts are built around. In menus and the
+	 * launcher, where nobody moves, the pet stays right there; in the world that spot is carried to wherever
+	 * the pet has got to (see PetFollowers), turned to face the way it's heading.
+	 */
+	public Vector3f home;
+	/** Walking pets: the radius (pixels) of the soft shadow under them on the ground. */
+	public float shadow = 5;
+
+	/** Marks a companion that hovers by itself: its parts are placed around x, y, z (whole model, pixels). */
+	public Model floating(float x, float y, float z) {
+		follow = Follow.FLOAT;
+		home = new Vector3f(x, y, z);
+		return this;
+	}
+
+	/** Marks a companion that circles the wearer's head, starting from x, y, z (whole model, pixels). */
+	public Model orbiting(float x, float y, float z) {
+		follow = Follow.ORBIT;
+		home = new Vector3f(x, y, z);
+		return this;
+	}
+
+	/** Marks a pet that walks behind the wearer: its feet stand at x, y, z (whole model, pixels; the ground is y = -24). */
+	public Model walking(float x, float y, float z) {
+		follow = Follow.GROUND;
+		home = new Vector3f(x, y, z);
+		return this;
+	}
+
+	/** Sets the radius (pixels) of a walking pet's shadow. */
+	public Model shadow(float radius) {
+		shadow = radius;
+		return this;
+	}
+
 	public Part part(Voxels voxels, Anchor anchor) {
 		Part p = new Part(voxels, anchor);
 		parts.add(p);

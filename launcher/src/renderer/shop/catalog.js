@@ -551,6 +551,177 @@ window.STELLAR_SHOP = {
       "price": 300
     },
     {
+      "id": "SCOUT_DRONE",
+      "name": "Scout Drone",
+      "slot": "pet",
+      "rarity": "RARE",
+      "description": "A little four-rotor drone that hovers after you, its camera eye looking about.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "WISP",
+      "name": "Wisp",
+      "slot": "pet",
+      "rarity": "EPIC",
+      "description": "A will-o'-the-wisp: a glowing heart in a cool flame, with sparks circling it.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "SPELLBOOK",
+      "name": "Spellbook",
+      "slot": "pet",
+      "rarity": "LEGENDARY",
+      "description": "An enchanted book that flaps along beside you, turning its own pages.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "POCKET_MOON",
+      "name": "Pocket Moon",
+      "slot": "pet",
+      "rarity": "CELESTIAL",
+      "description": "A dozing little moon that circles your head, ringed with stardust.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "BABY_JELLYFISH",
+      "name": "Baby Jellyfish",
+      "slot": "pet",
+      "rarity": "EPIC",
+      "description": "A see-through jellyfish with a glowing heart, swimming through the air.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "LANTERN_SPIRIT",
+      "name": "Lantern Spirit",
+      "slot": "pet",
+      "rarity": "LEGENDARY",
+      "description": "A glowing paper lantern with a friendly spirit inside and a swinging tassel.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "TINY_UFO",
+      "name": "Tiny UFO",
+      "slot": "pet",
+      "rarity": "EPIC",
+      "description": "A flying saucer with a little green pilot, running lights and a beam.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "AXOLOTL",
+      "name": "Axolotl",
+      "slot": "pet",
+      "rarity": "EPIC",
+      "description": "A smiling pink axolotl draped over your shoulder, gills waving.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "RED_PANDA",
+      "name": "Red Panda",
+      "slot": "pet",
+      "rarity": "LEGENDARY",
+      "description": "A red panda on your shoulder, its ringed tail swishing down your back.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "FRUIT_BAT",
+      "name": "Fruit Bat",
+      "slot": "pet",
+      "rarity": "RARE",
+      "description": "A big-eared bat on your shoulder that stretches its wings now and then.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "CROW",
+      "name": "Crow",
+      "slot": "pet",
+      "rarity": "EPIC",
+      "description": "A glossy, clever crow on your shoulder with a gold ring in its beak.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "MALLARD",
+      "name": "Mallard",
+      "slot": "pet",
+      "rarity": "RARE",
+      "description": "A green-headed duck that waddles after you wherever you go.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "MINI_GOLEM",
+      "name": "Mini Golem",
+      "slot": "pet",
+      "rarity": "LEGENDARY",
+      "description": "A mossy stone golem stomping along behind you, a rune glowing in its chest.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "PUPPY",
+      "name": "Puppy",
+      "slot": "pet",
+      "rarity": "LEGENDARY",
+      "description": "A golden puppy trotting at your heels, tail wagging the whole way.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "TURTLE",
+      "name": "Turtle",
+      "slot": "pet",
+      "rarity": "UNCOMMON",
+      "description": "A little turtle plodding after you as fast as it can.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "POND_FROG",
+      "name": "Pond Frog",
+      "slot": "hat",
+      "rarity": "RARE",
+      "description": "A plump frog squatting on your head, croaking and blinking.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "NEST_CHICK",
+      "name": "Nest Chick",
+      "slot": "hat",
+      "rarity": "UNCOMMON",
+      "description": "A fluffy chick in a nest of twigs on your head.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "GARDEN_SNAIL",
+      "name": "Garden Snail",
+      "slot": "hat",
+      "rarity": "RARE",
+      "description": "A snail with a spiral shell, eye stalks swaying, in no hurry at all.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "SLEEPY_CAT",
+      "name": "Sleepy Cat",
+      "slot": "hat",
+      "rarity": "LEGENDARY",
+      "description": "A ginger cat asleep on your head, its tail hanging down past your ear.",
+      "festive": false,
+      "price": 500
+    },
+    {
       "id": "SNOWFALL",
       "name": "Snowfall",
       "slot": "aura",
