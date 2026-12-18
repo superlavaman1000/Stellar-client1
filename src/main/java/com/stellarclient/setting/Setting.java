@@ -8,6 +8,7 @@ public abstract class Setting<T> {
 	private final String name;
 	private final T defaultValue;
 	protected T value;
+	private String group;
 
 	protected Setting(String id, String name, T defaultValue) {
 		this.id = id;
@@ -22,6 +23,18 @@ public abstract class Setting<T> {
 
 	public String name() {
 		return name;
+	}
+
+	/** Puts this setting in a section of its own on the module's settings page (with the others of the same group). */
+	@SuppressWarnings("unchecked")
+	public <S extends Setting<T>> S group(String title) {
+		this.group = title;
+		return (S) this;
+	}
+
+	/** The settings-page section this setting belongs in, or null for the module's main section. */
+	public String group() {
+		return group;
 	}
 
 	public T get() {

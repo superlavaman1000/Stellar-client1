@@ -476,7 +476,8 @@ final class QaGameplayTests {
 			Modules.ITEM_VIEW.y.set(0.1);
 			Modules.ITEM_VIEW.size.set(0.7);
 			Modules.ITEM_VIEW.rotZ.set(45.0);
-			Modules.ITEM_VIEW.shieldSize.set(0.5);
+			Modules.ITEM_VIEW.shieldMainSize.set(0.5);
+			Modules.ITEM_VIEW.shieldOffSize.set(0.5);
 			Modules.ITEM_VIEW.swingSpeed.set(0.5);
 		});
 		ctx.waitTicks(3);
