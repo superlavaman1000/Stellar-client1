@@ -132,6 +132,7 @@ public final class CombatTracker {
 		// Dying ends the kill streak.
 		boolean dead = mc.player.isDeadOrDying();
 		if (dead && !wasDead) {
+			onDeathOf(mc.player);
 			com.stellarclient.stats.StellarStats.onDeath();
 			com.stellarclient.insights.StellarInsights.onDeath();
 			deathStreak = killStreak;
@@ -193,9 +194,15 @@ public final class CombatTracker {
 		if (entity == net.minecraft.client.Minecraft.getInstance().player) com.stellarclient.stats.StellarStats.onTotemPop();
 	}
 
-	/** Someone died: their totem pop count starts again from zero. */
+	/** Someone died: totem pop counts start over as the Totem Pops on Nametags reset setting says. */
 	public static void onDeathOf(Entity entity) {
-		totemPops.remove(entity.getUUID());
+		var pops = com.stellarclient.module.Modules.NAMETAG_POPS;
+		if (entity == net.minecraft.client.Minecraft.getInstance().player) {
+			if (pops.resetsOnYourDeath()) totemPops.clear();
+			else if (pops.resetsOnTheirDeath()) totemPops.remove(entity.getUUID());
+		} else if (pops.resetsOnTheirDeath()) {
+			totemPops.remove(entity.getUUID());
+		}
 	}
 
 	private static void reset() {
