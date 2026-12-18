@@ -8,10 +8,53 @@
 const RARITY_PRICE = { UNCOMMON: 0, RARE: 150, EPIC: 300, LEGENDARY: 500, CELESTIAL: 800 };
 
 /** Every cosmetic's rarity, from catalog.json (written from the mod's Cosmetic enum by tools/catalog/sync.js). */
-const RARITY = Object.fromEntries(require('./catalog.json').items.map((item) => [item.id, item.rarity]));
+const CATALOG = require('./catalog.json').items;
+const RARITY = Object.fromEntries(CATALOG.map((item) => [item.id, item.rarity]));
+
+/**
+ * Earned cosmetics: id -> how you get it (the catalog's "earned" text). They are never for sale and never
+ * given by a purchase; the server alone decides who has them (see AWARDS).
+ */
+const EARNED = Object.fromEntries(CATALOG.filter((item) => item.earned).map((item) => [item.id, item.earned]));
 
 /** Shop item id -> price in Stardust. */
-const PRICES = Object.fromEntries(Object.entries(RARITY).filter(([, r]) => r in RARITY_PRICE).map(([id, r]) => [id, RARITY_PRICE[r]]));
+const PRICES = Object.fromEntries(Object.entries(RARITY).filter(([id, r]) => r in RARITY_PRICE && !(id in EARNED)).map(([id, r]) => [id, RARITY_PRICE[r]]));
+
+/** How many accounts get the First 100 cape: the first ones that ever signed in to Stellar Social. */
+const FIRST_PLAYERS = 100;
+
+/**
+ * Who has each earned cosmetic, and the note shown with it. An earned cosmetic without a rule here belongs
+ * to nobody.
+ * FIRST_100 follows the account's join number (store.js gives each account one, once, for good), so it can't
+ * be handed out again or won by reconnecting. STELLAR_TESTER is written to the account when it signs in
+ * during testing (see `award`), and stays after testing ends.
+ */
+const AWARDS = {
+  FIRST_100: {
+    has: (u) => Number.isInteger(u.joined) && u.joined >= 1 && u.joined <= FIRST_PLAYERS,
+    note: (u) => `#${u.joined} of ${FIRST_PLAYERS}`,
+  },
+  STELLAR_TESTER: {
+    has: (u) => Array.isArray(u.awards) && u.awards.includes('STELLAR_TESTER'),
+  },
+};
+
+const isEarned = (id) => id in EARNED;
+
+/** Whether this account has an earned cosmetic. */
+function hasEarned(u, id) {
+  return !!u && id in EARNED && id in AWARDS && AWARDS[id].has(u);
+}
+
+/** Writes a stored award to the account (once). Returns true when it's new. */
+function award(u, id) {
+  if (!(id in EARNED) || !(id in AWARDS)) return false;
+  if (!Array.isArray(u.awards)) u.awards = [];
+  if (u.awards.includes(id)) return false;
+  u.awards.push(id);
+  return true;
+}
 
 const EARN = {
   /** Stardust per minute with the game open. */
@@ -71,12 +114,15 @@ function earnMinute(u, now = Date.now()) {
 }
 
 function owns(u, id, founder) {
+  // Earned cosmetics go by their own rule: nobody gets them for being a founder, free or by paying.
+  if (id in EARNED) return hasEarned(u, id);
   if (!(id in PRICES)) return false;
   return founder || PRICES[id] === 0 || wallet(u).owned.includes(id);
 }
 
 /** Buys an item. Returns {ok} or {error}. */
 function buy(u, id, founder) {
+  if (id in EARNED) return { error: "That can't be bought. It's earned." };
   if (!(id in PRICES)) return { error: "That isn't in the shop." };
   if (owns(u, id, founder)) return { error: 'You already own that.' };
   const w = wallet(u);
@@ -91,10 +137,19 @@ function buy(u, id, founder) {
 function view(u, founder, now = Date.now()) {
   const w = wallet(u);
   const today = day(now);
+  const earned = {};
+  for (const id of Object.keys(EARNED)) {
+    if (!hasEarned(u, id)) continue;
+    earned[id] = AWARDS[id].note ? { note: AWARDS[id].note(u) } : {};
+  }
   return {
     t: 'wallet',
     stardust: w.stardust,
-    owned: Object.keys(PRICES).filter((id) => owns(u, id, founder)),
+    owned: Object.keys(PRICES).filter((id) => owns(u, id, founder)).concat(Object.keys(earned)),
+    /** Earned cosmetics this account has: id -> {note}, e.g. FIRST_100: {note: "#7 of 100"}. */
+    earned,
+    /** This account's join number: 1 for the first account that ever signed in. */
+    joined: Number.isInteger(u.joined) ? u.joined : null,
     prices: PRICES,
     earnedToday: w.earnedDay === today ? w.earnedToday : 0,
     dailyCap: EARN.dailyCap,
@@ -104,4 +159,4 @@ function view(u, founder, now = Date.now()) {
   };
 }
 
-module.exports = { PRICES, EARN, RARITY_PRICE, claimDaily, earnMinute, owns, buy, view, grant, day };
+module.exports = { PRICES, EARN, RARITY_PRICE, EARNED, FIRST_PLAYERS, claimDaily, earnMinute, owns, buy, view, grant, day, isEarned, hasEarned, award };

@@ -302,6 +302,10 @@ public class WardrobeScreen extends UiScreen {
 		if (target == null) {
 			equip.setText("Pick " + (slot == Cosmetic.Slot.AURA ? "an " : "a ") + StoreUi.singular(slot).toLowerCase(Locale.ROOT));
 			equip.enabled = false;
+		} else if (!Stardust.owns(target) && target.earned != null) {
+			equip.icon(Icons.LOCK);
+			equip.setText(StoreUi.EARNED_ONLY);
+			equip.enabled = true; // pressing it says how it's earned
 		} else if (!Stardust.owns(target)) {
 			String why = StoreUi.cantBuy(target);
 			equip.icon(Icons.SPARKLE);
@@ -313,6 +317,10 @@ public class WardrobeScreen extends UiScreen {
 		} else {
 			equip.setText("Equip " + target.displayName);
 			equip.enabled = true;
+		}
+		if (target != null && target.earned != null) {
+			note.setText(Stardust.earnedLine(target) + ".");
+			return;
 		}
 		note.setText(SocialClient.online()
 			? "Earn Stardust by playing: " + Stardust.earnedToday() + " / " + Stardust.dailyCap() + " today, plus a daily bonus."
@@ -444,7 +452,11 @@ public class WardrobeScreen extends UiScreen {
 
 		Tile(Cosmetic item) {
 			this.item = item;
-			tooltip(item.description);
+		}
+
+		@Override
+		public String tooltip() {
+			return StoreUi.describe(item);
 		}
 
 		static float heightFor(float w) {
@@ -552,7 +564,11 @@ public class WardrobeScreen extends UiScreen {
 			int rc = item.rarity.color();
 			Paint.circle(c.g, x + 7, ry, 1.6f, rc);
 			float priceW = 0;
-			if (!mine) {
+			if (!mine && item.earned != null) {
+				// No price: it's earned.
+				priceW = Text.width(TextRole.CAPTION, "Earned") + 4;
+				Text.drawMid(c.g, TextRole.CAPTION, "Earned", x + w - 5 - priceW + 4, ry, StoreUi.STARDUST_DIM);
+			} else if (!mine) {
 				int price = Stardust.price(item);
 				priceW = StoreUi.priceWidth(TextRole.CAPTION, price) + 4;
 				boolean afford = Stardust.balance() >= price;
@@ -562,6 +578,7 @@ public class WardrobeScreen extends UiScreen {
 			// A clipped rarity ("Le...") reads worse than none: the dot already carries its colour.
 			String caption = item.rarity.displayName;
 			if (on && Text.width(TextRole.CAPTION, caption + "  ·  Equipped") <= w - 16 - priceW) caption += "  ·  Equipped";
+			else if (!on && mine && item.earned != null && Text.width(TextRole.CAPTION, caption + "  ·  Earned") <= w - 16) caption += "  ·  Earned";
 			float room = w - 16 - priceW;
 			if (priceW > 0 && Text.width(TextRole.CAPTION, caption) > room) caption = "";
 			Text.drawEllipsized(c.g, TextRole.CAPTION, caption, x + 11, ry, room,

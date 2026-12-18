@@ -28,6 +28,8 @@ public final class StoreUi {
 	/** Stardust's colour: a pale lavender, so prices read as currency without shouting. */
 	public static final int STARDUST = 0xFFD8C8FF;
 	public static final int STARDUST_DIM = 0xFFA898C8;
+	/** On the button for an earned cosmetic you don't have: it has no price. */
+	public static final String EARNED_ONLY = "Earned, not sold";
 
 	private StoreUi() {
 	}
@@ -84,9 +86,15 @@ public final class StoreUi {
 		}
 	}
 
+	/** A cosmetic's hover text: its description, and for an earned one how it's earned (and your note on it). */
+	public static String describe(Cosmetic c) {
+		return c.earned == null ? c.description : c.description + " " + Stardust.earnedLine(c) + ".";
+	}
+
 	/** What stops you buying c right now, or null when you can. */
 	public static String cantBuy(Cosmetic c) {
 		if (Stardust.owns(c)) return "Owned";
+		if (c.earned != null) return EARNED_ONLY;
 		if (!SocialClient.online()) return "Store offline";
 		int missing = Stardust.price(c) - Math.max(0, Stardust.balance());
 		if (missing > 0) return "Need " + amount(missing) + " more";

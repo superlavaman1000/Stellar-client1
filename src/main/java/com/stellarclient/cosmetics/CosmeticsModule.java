@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 public class CosmeticsModule extends Module {
 	public final BooleanSetting showOthers = add(new BooleanSetting("show_others", "Show other players' cosmetics", true));
 	public final BooleanSetting flowingCapes = add(new BooleanSetting("flowing_capes", "Flowing capes", true));
+	public final BooleanSetting animatedCapes = add(new BooleanSetting("animated_capes", "Animated capes", true));
 	public final BooleanSetting pets = add(new BooleanSetting("pets", "Show pets", true));
 	public final BooleanSetting auras = add(new BooleanSetting("auras", "Show auras", true));
 	public final NumberSetting auraAmount = add(new NumberSetting("aura_amount", "Aura particles", 100, 25, 200, 25, "%"));

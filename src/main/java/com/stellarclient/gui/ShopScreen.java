@@ -160,7 +160,7 @@ public class ShopScreen extends UiScreen {
 	private List<Cosmetic> items() {
 		List<Cosmetic> list = new ArrayList<>(Arrays.stream(Cosmetic.values())
 			.filter(c -> tab == Tab.FEATURED ? c.festive : c.slot == tab.slot)
-			.filter(c -> !hideOwned || !Stardust.owns(c) || Stardust.price(c) == 0)
+			.filter(c -> !hideOwned || !Stardust.owns(c) || Stardust.price(c) == 0 && c.earned == null)
 			.toList());
 		if (tab == Tab.FEATURED) list.sort(Comparator.comparingInt((Cosmetic c) -> c.slot.ordinal()).thenComparing(c -> -c.rarity.ordinal()));
 		else list.sort(Comparator.comparing((Cosmetic c) -> !c.festive).thenComparing(c -> -c.rarity.ordinal()));
@@ -237,8 +237,14 @@ public class ShopScreen extends UiScreen {
 		action.enabled = true;
 		if (Stardust.owns(c)) {
 			boolean on = Wardrobe.isEquipped(c);
-			action.setText(on ? "Take off" : Stardust.price(c) == 0 ? "Free  ·  Equip" : "Equip");
+			action.setText(on ? "Take off" : Stardust.price(c) == 0 && c.earned == null ? "Free  ·  Equip" : "Equip");
 			if (on) action.icon(Icons.CHECK);
+			return;
+		}
+		if (c.earned != null) {
+			// No price: pressing it says how it's earned.
+			action.icon(Icons.LOCK);
+			action.setText(StoreUi.EARNED_ONLY);
 			return;
 		}
 		action.icon(Icons.SPARKLE);
@@ -393,7 +399,11 @@ public class ShopScreen extends UiScreen {
 
 		Card(Cosmetic item) {
 			this.item = item;
-			tooltip(item.description);
+		}
+
+		@Override
+		public String tooltip() {
+			return StoreUi.describe(item);
 		}
 
 		static float heightFor(float w) {
@@ -471,8 +481,12 @@ public class ShopScreen extends UiScreen {
 			float ry = nameY + TextRole.LABEL.lineHeight() + TextRole.CAPTION.lineHeight() / 2f;
 			int price = Stardust.price(item);
 			if (owns) {
-				String tag = on ? "Equipped" : price == 0 ? "Free" : "Owned";
+				String tag = on ? "Equipped" : item.earned != null ? "Earned" : price == 0 ? "Free" : "Owned";
 				Text.drawMid(c.g, TextRole.CAPTION, tag, x + 5, ry, on ? Tokens.ENABLED_TEXT : Tokens.TEXT_MUTED);
+			} else if (item.earned != null) {
+				// No price: a lock and "Earned" (the details and the hover text say how).
+				Icons.drawCentered(c.g, Icons.LOCK, Icons.Weight.FILL, x + 5 + 3, ry, 6, StoreUi.STARDUST_DIM);
+				Text.drawMid(c.g, TextRole.CAPTION, "Earned", x + 5 + 8, ry, StoreUi.STARDUST_DIM);
 			} else {
 				boolean afford = Stardust.balance() >= price;
 				StoreUi.price(c.g, TextRole.CAPTION, price, x + 5, ry, afford ? StoreUi.STARDUST : StoreUi.STARDUST_DIM);
@@ -554,14 +568,16 @@ public class ShopScreen extends UiScreen {
 			Paint.rect(c.g, x, y + 4, 2, h - 8, 1, rc);
 			float ny = y + 4 + TextRole.STRONG.lineHeight() / 2f + 1;
 			Text.drawEllipsized(c.g, TextRole.STRONG, it.displayName, tx, ny, iw, Tokens.TEXT);
-			String sub = it.rarity.displayName + "  ·  " + StoreUi.singular(it.slot) + (it.festive ? "  ·  Winter" : "");
+			String sub = it.rarity.displayName + "  ·  " + StoreUi.singular(it.slot) + (it.festive ? "  ·  Winter" : "") + (it.earned != null ? "  ·  Earned" : "");
 			float sy = ny + TextRole.STRONG.lineHeight() / 2f + TextRole.CAPTION.lineHeight() / 2f + 1;
 			Text.drawEllipsized(c.g, TextRole.CAPTION, sub, tx, sy, iw, Theme.mix(rc, Tokens.TEXT_BODY, 0.25f));
 			if (roomy) {
-				String key = it.name() + "@" + iw;
+				// An earned item says how it's earned here (its description is the card's hover text).
+				String text = it.earned != null ? Stardust.earnedLine(it) + "." : it.description;
+				String key = it.name() + "@" + iw + text.length();
 				if (!key.equals(wrappedFor)) {
 					wrappedFor = key;
-					lines = Text.wrap(TextRole.CAPTION, it.description, iw);
+					lines = Text.wrap(TextRole.CAPTION, text, iw);
 				}
 				Text.drawWrapped(c.g, TextRole.CAPTION, lines.subList(0, Math.min(2, lines.size())), tx,
 					sy + TextRole.CAPTION.lineHeight() / 2f + 3, Tokens.TEXT_MUTED);

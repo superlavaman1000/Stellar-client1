@@ -409,3 +409,224 @@ test('Stardust: daily bonus, playtime, buying and owned capes', async () => {
     await server.close();
   }
 });
+
+// ---- Earned capes: First 100 (join order) and Stellar Tester (the testing-period switch) ----
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const stardust = require('../src/stardust');
+const { Store } = require('../src/store');
+
+/** A fresh data file in a temp folder (never server/data). */
+function tempData(contents) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stellar-social-test-'));
+  const file = path.join(dir, 'users.json');
+  if (contents) fs.writeFileSync(file, JSON.stringify(contents));
+  return { file, read: () => JSON.parse(fs.readFileSync(file, 'utf8')), remove: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+
+/** Player n as a name and uuid: 1 -> P1, 00000000-0000-4000-8000-000000000001. */
+const player = (n) => ({ name: `P${n}`, uuid: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}` });
+
+/** Signs in, takes the wallet, signs out. */
+async function walletOf(port, who, client) {
+  const c = await connect(port, who, client);
+  const w = await c.wait((m) => m.t === 'wallet', 'wallet');
+  c.ws.close();
+  return w;
+}
+
+test('join order: numbered by first sign-in, kept across reconnects, renames and restarts', async () => {
+  const data = tempData();
+  let server = createServer({ dev: true, dataFile: data.file });
+  let port = await server.listen(0, '127.0.0.1');
+  try {
+    assert.equal((await walletOf(port, A)).joined, 1);
+    assert.equal((await walletOf(port, B)).joined, 2);
+    // Reconnecting (from the launcher too, or under a new name) never moves you or takes a new number.
+    assert.equal((await walletOf(port, A, 'launcher')).joined, 1);
+    assert.equal((await walletOf(port, { ...A, name: 'Alicia' })).joined, 1);
+    assert.equal((await walletOf(port, B)).joined, 2);
+    assert.equal((await walletOf(port, C)).joined, 3);
+    await server.close();
+    assert.equal(data.read().joinCount, 3);
+    assert.deepEqual(Object.values(data.read().users).map((u) => u.joined), [1, 2, 3]);
+
+    // After a restart the numbers are the same, and the next account carries on from there.
+    server = createServer({ dev: true, dataFile: data.file });
+    port = await server.listen(0, '127.0.0.1');
+    assert.equal((await walletOf(port, C)).joined, 3);
+    assert.equal((await walletOf(port, A)).joined, 1);
+    assert.equal((await walletOf(port, player(4))).joined, 4);
+  } finally {
+    await server.close();
+    data.remove();
+  }
+});
+
+test('First 100: the first hundred accounts have it for good, the 101st never does', async () => {
+  // A data file from before join numbers existed: 99 accounts, in the order they first signed in.
+  const users = {};
+  for (let n = 1; n <= 99; n++) users[player(n).uuid] = { name: player(n).name, friends: [], incoming: [], outgoing: [], cosmetics: {}, lastSeen: 1000 + n };
+  const data = tempData({ users, workshop: {}, reports: [] });
+  let server = createServer({ dev: true, dataFile: data.file });
+  let port = await server.listen(0, '127.0.0.1');
+  try {
+    // Existing accounts keep their place: the 7th in the file is #7.
+    const seventh = await walletOf(port, player(7));
+    assert.equal(seventh.joined, 7);
+    assert.ok(seventh.owned.includes('FIRST_100'));
+    assert.deepEqual(seventh.earned.FIRST_100, { note: '#7 of 100' });
+    assert.equal((await walletOf(port, player(99))).earned.FIRST_100.note, '#99 of 100');
+
+    // The 100th account ever is the last one in; it signs in after older accounts did, and still gets it.
+    const hundredth = await connect(port, player(100));
+    const w100 = await hundredth.wait((m) => m.t === 'wallet', 'wallet');
+    assert.equal(w100.joined, 100);
+    assert.deepEqual(w100.earned.FIRST_100, { note: '#100 of 100' });
+    hundredth.send({ t: 'cosmetics_set', equipped: { cape: 'FIRST_100' } });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(server.store.get(player(100).uuid).cosmetics, { cape: 'FIRST_100' });
+
+    // The 101st doesn't: not owned, not wearable (others never see it), not for sale.
+    const late = await connect(port, player(101));
+    const w101 = await late.wait((m) => m.t === 'wallet', 'wallet');
+    assert.equal(w101.joined, 101);
+    assert.ok(!w101.owned.includes('FIRST_100'));
+    assert.equal(w101.earned.FIRST_100, undefined);
+    late.send({ t: 'cosmetics_set', equipped: { cape: 'FIRST_100' } });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(server.store.get(player(101).uuid).cosmetics, {});
+    late.send({ t: 'shop_buy', id: 'FIRST_100' });
+    assert.match((await late.wait((m) => m.t === 'error')).message, /can't be bought/);
+    // Reconnecting any number of times changes nothing.
+    late.ws.close();
+    for (let i = 0; i < 3; i++) assert.ok(!(await walletOf(port, player(101))).owned.includes('FIRST_100'));
+    // Someone else sees the 100th player's cape, and nothing on the 101st.
+    const viewer = await connect(port, player(1));
+    viewer.send({ t: 'cosmetics_get', uuids: [player(100).uuid, player(101).uuid] });
+    assert.deepEqual((await viewer.wait((m) => m.t === 'cosmetics')).players[player(100).uuid], { cape: 'FIRST_100' });
+    viewer.ws.close();
+    hundredth.ws.close();
+    await server.close();
+
+    // An account disappearing from the file doesn't free its place: the next new account is #102, not #5.
+    const saved = data.read();
+    assert.equal(saved.joinCount, 101);
+    delete saved.users[player(5).uuid];
+    fs.writeFileSync(data.file, JSON.stringify(saved));
+    server = createServer({ dev: true, dataFile: data.file });
+    port = await server.listen(0, '127.0.0.1');
+    const next = await walletOf(port, player(102));
+    assert.equal(next.joined, 102);
+    assert.ok(!next.owned.includes('FIRST_100'));
+    assert.ok(!(await walletOf(port, player(101))).owned.includes('FIRST_100'));
+    assert.equal((await walletOf(port, player(100))).earned.FIRST_100.note, '#100 of 100');
+    // The removed account coming back is a new account, at the back of the line.
+    assert.equal((await walletOf(port, player(5))).joined, 103);
+  } finally {
+    await server.close();
+    data.remove();
+  }
+});
+
+test('First 100: join numbers survive a data file that already has some', () => {
+  // Accounts with numbers keep them; ones without (or with a repeated number) go after the highest.
+  const p = (n, joined) => [player(n).uuid, { name: player(n).name, friends: [], incoming: [], outgoing: [], cosmetics: {}, lastSeen: 0, ...(joined ? { joined } : {}) }];
+  const data = tempData({ users: Object.fromEntries([p(1, 3), p(2), p(3, 1), p(4, 3), p(5, 120)]), joinCount: 150 });
+  try {
+    const store = new Store(data.file);
+    assert.deepEqual([1, 2, 3, 4, 5].map((n) => store.get(player(n).uuid).joined), [3, 151, 1, 152, 120]);
+    assert.equal(store.touch(player(6).uuid, 'P6').joined, 153);
+    assert.equal(store.touch(player(6).uuid, 'P6').joined, 153);
+    store.flush();
+    assert.equal(data.read().joinCount, 153);
+    assert.ok(stardust.hasEarned(store.get(player(1).uuid), 'FIRST_100'));
+    assert.ok(!stardust.hasEarned(store.get(player(2).uuid), 'FIRST_100'));
+    assert.ok(!stardust.hasEarned(store.get(player(5).uuid), 'FIRST_100'));
+  } finally {
+    data.remove();
+  }
+});
+
+test('Stellar Tester: given on sign-in while the switch is on, kept after it is turned off', async () => {
+  const data = tempData();
+  // Testing period (the default): everyone who signs in gets it.
+  let server = createServer({ dev: true, dataFile: data.file });
+  let port = await server.listen(0, '127.0.0.1');
+  try {
+    const a = await connect(port, A);
+    const wa = await a.wait((m) => m.t === 'wallet', 'wallet');
+    assert.ok(wa.owned.includes('STELLAR_TESTER'));
+    assert.deepEqual(wa.earned.STELLAR_TESTER, {});
+    a.send({ t: 'cosmetics_set', equipped: { cape: 'STELLAR_TESTER' } });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(server.store.get(A.uuid).cosmetics, { cape: 'STELLAR_TESTER' });
+    a.ws.close();
+    // Signing in again doesn't stack it.
+    await walletOf(port, A);
+    assert.deepEqual(server.store.get(A.uuid).awards, ['STELLAR_TESTER']);
+    await server.close();
+
+    // Public launch: the switch is off. Testers keep theirs; new accounts don't get one and can't wear or buy it.
+    server = createServer({ dev: true, dataFile: data.file, testerCape: false });
+    port = await server.listen(0, '127.0.0.1');
+    const tester = await walletOf(port, A);
+    assert.ok(tester.owned.includes('STELLAR_TESTER'));
+    const b = await connect(port, B);
+    const wb = await b.wait((m) => m.t === 'wallet', 'wallet');
+    assert.ok(!wb.owned.includes('STELLAR_TESTER'));
+    assert.equal(wb.earned.STELLAR_TESTER, undefined);
+    b.send({ t: 'cosmetics_set', equipped: { cape: 'STELLAR_TESTER' } });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(server.store.get(B.uuid).cosmetics, {});
+    b.send({ t: 'shop_buy', id: 'STELLAR_TESTER' });
+    assert.match((await b.wait((m) => m.t === 'error')).message, /can't be bought/);
+    assert.equal(server.store.get(B.uuid).awards, undefined);
+    b.ws.close();
+    assert.deepEqual(server.store.get(A.uuid).cosmetics, { cape: 'STELLAR_TESTER' });
+  } finally {
+    await server.close();
+    data.remove();
+  }
+});
+
+test('earned capes are never for sale, free, or a founder perk', async () => {
+  const earned = Object.keys(stardust.EARNED);
+  assert.deepEqual(earned.sort(), ['FIRST_100', 'STELLAR_TESTER']);
+  for (const id of earned) assert.ok(!(id in stardust.PRICES), `${id} has a price`);
+
+  // A founder owns every shop item, but not an earned cape they didn't earn.
+  const late = { name: 'Late', joined: 500, wallet: { stardust: 1e6, owned: [], lifetime: 1e6 } };
+  for (const id of earned) {
+    assert.equal(stardust.owns(late, id, true), false);
+    assert.match(stardust.buy(late, id, true).error, /can't be bought/);
+    assert.match(stardust.buy(late, id, false).error, /can't be bought/);
+  }
+  assert.equal(late.wallet.stardust, 1e6);
+  assert.deepEqual(late.wallet.owned, []);
+  // A client can't talk its way in through the wallet's owned list either.
+  late.wallet.owned.push('FIRST_100', 'STELLAR_TESTER');
+  assert.equal(stardust.owns(late, 'FIRST_100', false), false);
+  assert.equal(stardust.owns(late, 'STELLAR_TESTER', false), false);
+  assert.ok(!stardust.view(late, false).owned.some((id) => earned.includes(id)));
+  // Only real awards count, and only for earned ids.
+  assert.equal(stardust.award(late, 'KOI'), false);
+  assert.equal(stardust.award(late, 'STELLAR_TESTER'), true);
+  assert.equal(stardust.award(late, 'STELLAR_TESTER'), false);
+  assert.equal(stardust.owns(late, 'STELLAR_TESTER', false), true);
+
+  // Through the server: the wallet's prices never list them, with or without the cape.
+  const server = createServer({ dev: true, dataFile: null, founders: [A.uuid], testerCape: false });
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    const w = await walletOf(port, A);
+    for (const id of earned) assert.ok(!(id in w.prices));
+    // The founder is account #1 here, so First 100 is theirs by join order; Tester isn't (the switch is off).
+    assert.ok(w.owned.includes('FIRST_100') && w.owned.includes('KOI'));
+    assert.ok(!w.owned.includes('STELLAR_TESTER'));
+  } finally {
+    await server.close();
+  }
+});

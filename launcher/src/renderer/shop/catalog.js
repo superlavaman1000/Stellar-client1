@@ -254,6 +254,161 @@ window.STELLAR_SHOP = {
       "price": 0
     },
     {
+      "id": "FIRST_100",
+      "name": "First 100",
+      "slot": "cape",
+      "rarity": "EXCLUSIVE",
+      "description": "Black velvet and gold leaf, worn only by the first hundred players of Stellar.",
+      "festive": false,
+      "earned": "Be one of the first 100 players to sign in to Stellar",
+      "price": null
+    },
+    {
+      "id": "STELLAR_TESTER",
+      "name": "Stellar Tester",
+      "slot": "cape",
+      "rarity": "EXCLUSIVE",
+      "description": "The Stellar mark on a blueprint of the stars, for everyone who tested Stellar before launch.",
+      "festive": false,
+      "earned": "Sign in to Stellar during the testing period",
+      "price": null
+    },
+    {
+      "id": "GALAXY_DRIFT",
+      "name": "Drifting Galaxy",
+      "slot": "cape",
+      "rarity": "CELESTIAL",
+      "description": "A spiral galaxy among stars that drift and twinkle.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "AURORA_VEIL",
+      "name": "Aurora Veil",
+      "slot": "cape",
+      "rarity": "CELESTIAL",
+      "description": "Curtains of northern lights rippling over a fjord.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "MOLTEN",
+      "name": "Molten",
+      "slot": "cape",
+      "rarity": "LEGENDARY",
+      "description": "Lava flowing under a crust of cracked black rock.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "THUNDERHEAD",
+      "name": "Thunderhead",
+      "slot": "cape",
+      "rarity": "LEGENDARY",
+      "description": "A storm cloud lit from inside by lightning, over driving rain.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "RAINY_WINDOW",
+      "name": "Rainy Window",
+      "slot": "cape",
+      "rarity": "EPIC",
+      "description": "Rain running down a window over the lights of a city at night.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "NEON_NIGHTS",
+      "name": "Neon Nights",
+      "slot": "cape",
+      "rarity": "EPIC",
+      "description": "A neon sign buzzing and flickering on a brick wall.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "FIRST_SNOW",
+      "name": "First Snow",
+      "slot": "cape",
+      "rarity": "EPIC",
+      "description": "Snow falling on a lit cabin in the pines.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "FIREFLIES",
+      "name": "Fireflies",
+      "slot": "cape",
+      "rarity": "RARE",
+      "description": "Fireflies glowing over a meadow at dusk.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "ROSE_WINDOW",
+      "name": "Rose Window",
+      "slot": "cape",
+      "rarity": "LEGENDARY",
+      "description": "A stained glass window glowing with coloured light.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "ROYAL_STANDARD",
+      "name": "Royal Standard",
+      "slot": "cape",
+      "rarity": "LEGENDARY",
+      "description": "A crimson banner with a crowned golden sword.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "ECLIPSE",
+      "name": "Eclipse",
+      "slot": "cape",
+      "rarity": "EPIC",
+      "description": "The sun's corona blazing around a black moon.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "DRAGONSCALE",
+      "name": "Dragonscale",
+      "slot": "cape",
+      "rarity": "EPIC",
+      "description": "Overlapping emerald scales edged with gold.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "DUNE_SEA",
+      "name": "Dune Sea",
+      "slot": "cape",
+      "rarity": "RARE",
+      "description": "Sand dunes rolling away under a low desert sun.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "MAINFRAME",
+      "name": "Mainframe",
+      "slot": "cape",
+      "rarity": "RARE",
+      "description": "Glowing traces on a dark circuit board.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "MISTY_PINES",
+      "name": "Misty Pines",
+      "slot": "cape",
+      "rarity": "UNCOMMON",
+      "description": "A pine forest fading into the morning mist.",
+      "festive": false,
+      "price": 0
+    },
+    {
       "id": "SANTA_HAT",
       "name": "Santa Hat",
       "slot": "hat",
