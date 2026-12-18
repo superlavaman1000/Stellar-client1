@@ -26,6 +26,64 @@ public final class Model {
 		void apply(Matrix4f m, float t, float move);
 	}
 
+	/**
+	 * What the wearer is doing, for parts that react to it (tails, scarf ends, a swinging lantern): see
+	 * {@link Part#sway}. The pulls come from the same lagging point vanilla swings the cape with, so everything
+	 * on a player moves together.
+	 */
+	public static final class Pose {
+		/** Time in ticks. */
+		public float t;
+		/** How fast the wearer is walking, 0 to about 1. */
+		public float move;
+		/** How hard moving forward pulls things back: 0 standing, about 65 walking, 85 sprinting, up to 150. */
+		public float lean;
+		/** The same, a moment behind and springy: it keeps going a little after you stop, then settles. */
+		public float drag;
+		/** Sideways pull from turning and strafing, -20 to 20, and its springy copy. */
+		public float side, dragSide;
+		/** Up-and-down pull from jumping, falling and the bob of walking (about -6 to 32). */
+		public float lift;
+		/** A wave phase in radians that runs on faster while moving; wraps at 200 pi, so multiply it by hundredths. */
+		public float phase;
+		/** 0 to 1: lying flat, swimming or gliding. */
+		public float prone;
+		/** Sneaking. */
+		public boolean sneak;
+		/** A cape hangs down the back too. */
+		public boolean cape;
+
+		/** Standing still at time t: shop pictures, the launcher's recorded motion, and plain motions. */
+		public Pose idle(float t, float move) {
+			this.t = t;
+			this.move = move;
+			lean = drag = side = dragSide = lift = prone = 0;
+			phase = (t * IDLE_PHASE_SPEED) % PHASE_WRAP;
+			sneak = cape = false;
+			return this;
+		}
+	}
+
+	/** How fast {@link Pose#phase} runs while standing still, in radians per tick. */
+	public static final float IDLE_PHASE_SPEED = 0.16f;
+	public static final float PHASE_WRAP = (float) (200 * Math.PI);
+
+	/** Moves a part each frame from the wearer's {@link Pose}. */
+	@FunctionalInterface
+	public interface Sway {
+		void apply(Matrix4f m, Pose pose);
+	}
+
+	/** How a part makes room for armour (a chestplate for body parts). */
+	public enum Fit {
+		/** Moves back a little, off the armour's back plate (back items; the default). */
+		BACK,
+		/** Widens around the body and lifts onto the armour's shoulders (a scarf round the neck). */
+		WRAP,
+		/** Stays where it is (it starts inside the body anyway, like a tail). */
+		NONE
+	}
+
 	public static final class Part {
 		public final Mesh mesh;
 		/** The voxels the mesh was baked from (for exporting the model). */
@@ -34,6 +92,9 @@ public final class Model {
 		final Matrix4f base = new Matrix4f();
 		Motion motion;
 		Motion riding;
+		Sway sway;
+		public Fit fit = Fit.BACK;
+		private final Pose still = new Pose();
 		/** How far (pixels, +x the wearer's left) the part moves aside when a cape is worn too: wings move to the shoulder blades. */
 		public float capeSpread;
 
@@ -71,6 +132,22 @@ public final class Model {
 			return this;
 		}
 
+		/** Moves with the wearer (see {@link Pose}); applied after the motion. */
+		public Part sway(Sway sway) {
+			this.sway = sway;
+			return this;
+		}
+
+		public Part fit(Fit fit) {
+			this.fit = fit;
+			return this;
+		}
+
+		/** Whether the part moves at all (the launcher records a loop of the ones that do). */
+		public boolean animated() {
+			return motion != null || sway != null;
+		}
+
 		/**
 		 * How a shoulder pet's part settles while it rides on your back (swimming, gliding): applied after
 		 * the motion, with move standing for how far into that pose it is (0 to 1).
@@ -87,9 +164,15 @@ public final class Model {
 
 		/** The same, ride (0 to 1) into its riding pose. */
 		public Matrix4f transform(float t, float move, float ride, Matrix4f out) {
+			return transform(still.idle(t, move), ride, out);
+		}
+
+		/** The same for a wearer in the given pose (parts with a {@link #sway} react to it). */
+		public Matrix4f transform(Pose pose, float ride, Matrix4f out) {
 			out.set(base);
-			if (motion != null) motion.apply(out, t, move);
-			if (ride > 0 && riding != null) riding.apply(out, t, ride);
+			if (motion != null) motion.apply(out, pose.t, pose.move);
+			if (sway != null) sway.apply(out, pose);
+			if (ride > 0 && riding != null) riding.apply(out, pose.t, ride);
 			return out;
 		}
 	}

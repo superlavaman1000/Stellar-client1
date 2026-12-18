@@ -18,19 +18,26 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Items;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Draws the 3D cosmetics (hats, back items, pets) on players: each voxel model part is fixed to the head,
+ * Draws the 3D cosmetics (hats, face and neck wear, back items, tails, pets) on players: each voxel model part is fixed to the head,
  * the body or the whole model, lit by the world like the player (glowing parts at full brightness).
  * Model space: y points down and the back is +z, so parts are turned from the author frame (y up, +z
  * forward) with a half-turn about x, and scaled from skin pixels to blocks.
  */
 public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public static final Identifier WHITE = Identifier.fromNamespaceAndPath("stellar", "textures/cosmetics/white.png");
-	private static final Cosmetic.Slot[] MODEL_SLOTS = {Cosmetic.Slot.HAT, Cosmetic.Slot.BACK, Cosmetic.Slot.PET};
+	private static final Cosmetic.Slot[] MODEL_SLOTS = {Cosmetic.Slot.HAT, Cosmetic.Slot.FACE, Cosmetic.Slot.NECK, Cosmetic.Slot.BACK, Cosmetic.Slot.TAIL,
+		Cosmetic.Slot.PET};
+	/** Per player: the springy copies of the pulls on tails and scarf ends, {drag, its speed, sideways drag, its speed, age, phase}. */
+	private static final Map<Integer, float[]> SPRINGS = new HashMap<>();
 	private final Matrix4f scratch = new Matrix4f();
+	private final Model.Pose pose = new Model.Pose();
 
 	public CosmeticsLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 		super(parent);
@@ -61,11 +68,12 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		boolean helmet = !state.headEquipment.isEmpty();
 		boolean elytra = state.chestEquipment.is(Items.ELYTRA) || state.isFallFlying;
 		boolean chestplate = !state.chestEquipment.isEmpty() && !elytra;
+		pose(state, cape, pose);
 
 		for (int i = 0; i < worn.length; i++) {
 			Cosmetic c = worn[i];
 			if (c == null) continue;
-			if (c.slot == Cosmetic.Slot.HAT && helmet && Modules.COSMETICS.hideHatsUnderHelmets.get()) continue;
+			if ((c.slot == Cosmetic.Slot.HAT || c.slot == Cosmetic.Slot.FACE) && helmet && Modules.COSMETICS.hideHatsUnderHelmets.get()) continue;
 			if (c.slot == Cosmetic.Slot.BACK && elytra) continue;
 			if (c.slot == Cosmetic.Slot.PET && state.id != PreviewAvatar.ID && !Modules.COSMETICS.pets.get()) continue;
 			Model model = CosmeticModels.get(c);
@@ -84,15 +92,70 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				}
 				poseStack.scale(1 / 16f, -1 / 16f, -1 / 16f);
 				if (perch != null) perch(poseStack, perch, state.parrotOnLeftShoulder != null, chestplate, ride, getParentModel().body.xRot);
-				else if (part.anchor == Model.Anchor.BODY && chestplate) poseStack.translate(0, 0, -0.9f);
+				else if (part.anchor == Model.Anchor.BODY && chestplate) {
+					if (part.fit == Model.Fit.BACK) poseStack.translate(0, 0, -0.9f);
+					// armour is a pixel bigger all round: 10 by 6 instead of 8 by 4 at the shoulders
+					else if (part.fit == Model.Fit.WRAP) {
+						poseStack.translate(0, 0.9f, 0);
+						poseStack.scale(1.2f, 1, 1.34f);
+					}
+				}
 				// back items sit on top of a cape, not inside it
-				if (part.anchor == Model.Anchor.BODY && cape && c.slot == Cosmetic.Slot.BACK) poseStack.translate(part.capeSpread, 0, -0.75f);
+				if (part.anchor == Model.Anchor.BODY && cape && (c.slot == Cosmetic.Slot.BACK || c.slot == Cosmetic.Slot.NECK && part.fit == Model.Fit.BACK)) {
+					poseStack.translate(part.capeSpread, 0, -0.75f);
+				}
 				if (part.anchor == Model.Anchor.HEAD && helmet) poseStack.scale(1.12f, 1.12f, 1.12f);
-				poseStack.mulPose(part.transform(t, move, ride, scratch));
+				poseStack.mulPose(part.transform(pose, ride, scratch));
 				submit(collector, poseStack, part.mesh, lightCoords);
 				poseStack.popPose();
 			}
 		}
+	}
+
+	/**
+	 * What the wearer is doing, for parts that sway (see {@link Model.Pose}): the pulls vanilla swings the cape
+	 * with, plus copies of them on a damped spring, so a tail or a scarf end lags, overshoots and settles.
+	 */
+	private static void pose(AvatarRenderState state, boolean cape, Model.Pose pose) {
+		float age = state.ageInTicks;
+		float move = Mth.clamp(state.walkAnimationSpeed, 0, 1);
+		float flying = state.fallFlyingScale();
+		pose.t = age;
+		pose.move = move;
+		pose.prone = Math.max(flying, Mth.clamp(state.swimAmount, 0, 1));
+		pose.lean = state.capeLean * (1 - pose.prone);
+		pose.side = state.capeLean2;
+		pose.lift = state.capeFlap;
+		pose.sneak = state.isCrouching;
+		pose.cape = cape;
+		if (SPRINGS.size() > 256) SPRINGS.clear();
+		float[] s = SPRINGS.get(state.id);
+		if (s == null) {
+			s = new float[] {pose.lean, 0, pose.side, 0, age, (age * Model.IDLE_PHASE_SPEED) % Model.PHASE_WRAP};
+			SPRINGS.put(state.id, s);
+		}
+		float dt = Mth.clamp(age - s[4], 0, 3);
+		s[4] = age;
+		s[5] = (s[5] + (Model.IDLE_PHASE_SPEED + 0.34F * move + 0.3F * flying) * dt) % Model.PHASE_WRAP;
+		// in steps of at most half a tick so a slow frame can't make it shake
+		for (float left = dt; left > 0; left -= 0.5F) {
+			float h = Math.min(0.5F, left);
+			s[1] += ((pose.lean - s[0]) * 0.09F - s[1] * 0.3F) * h;
+			s[0] += s[1] * h;
+			s[3] += ((pose.side - s[2]) * 0.1F - s[3] * 0.26F) * h;
+			s[2] += s[3] * h;
+		}
+		if (Float.isNaN(s[0]) || Math.abs(s[0] - pose.lean) > 200) {
+			s[0] = pose.lean;
+			s[1] = 0;
+		}
+		if (Float.isNaN(s[2]) || Math.abs(s[2] - pose.side) > 60) {
+			s[2] = pose.side;
+			s[3] = 0;
+		}
+		pose.drag = s[0];
+		pose.dragSide = s[2];
+		pose.phase = s[5];
 	}
 
 	/**

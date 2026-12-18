@@ -6,7 +6,7 @@ const path = require('path');
 const paths = require('./paths');
 const instances = require('./instances');
 
-const SLOTS = ['cape', 'hat', 'back', 'pet', 'aura'];
+const SLOTS = ['cape', 'hat', 'face', 'neck', 'back', 'tail', 'pet', 'aura'];
 
 const ownFile = () => path.join(paths.root(), 'wardrobe.json');
 const fileOf = (id) => path.join(instances.dir(id), 'config', 'stellar', 'wardrobe.json');

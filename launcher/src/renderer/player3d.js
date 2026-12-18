@@ -851,9 +851,9 @@ const Player3D = (() => {
     /** Back items sit on top of a cape: nudged back and out (the game's capeSpread). */
     applyCapeSpread() {
       const cape = this.cape.group.visible;
-      const back = this.slots.back;
-      if (!back) return;
-      for (const o of back.objects) {
+      // scarf ends hang down the back too (the wrap round the neck stays put)
+      const objects = [...(this.slots.back ? this.slots.back.objects : []), ...(this.slots.neck ? this.slots.neck.objects.filter((o) => o.part.count > 1) : [])];
+      for (const o of objects) {
         if (o.part.anchor !== 'BODY') continue;
         o.holder.position.set(cape ? o.part.capeSpread : 0, 0, cape ? -0.75 : 0);
       }
@@ -897,14 +897,14 @@ const Player3D = (() => {
         objects.push({ part, holder, node });
       }
       this.slots[slot] = { id: id || null, objects };
-      if (slot === 'back') this.applyCapeSpread();
+      if (slot === 'back' || slot === 'neck') this.applyCapeSpread();
     }
 
     /** What to wear: { cape, hat, back, pet, aura }, each a cosmetic id or nothing. */
     setOutfit(outfit = {}) {
       const prev = this.outfit;
       this.outfit = { ...outfit };
-      const jobs = ['hat', 'back', 'pet'].map((slot) => this.setSlot(slot, outfit[slot]));
+      const jobs = ['hat', 'face', 'neck', 'back', 'tail', 'pet'].map((slot) => this.setSlot(slot, outfit[slot]));
       if (prev.cape !== outfit.cape || !this.capeReady) {
         this.capeReady = true;
         jobs.push(this.updateCape());

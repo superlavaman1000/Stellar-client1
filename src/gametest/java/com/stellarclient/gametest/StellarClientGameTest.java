@@ -111,6 +111,18 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("wearables".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Hats, face wear, scarves, back items and tails on your player from every side (WearablesTests); STELLAR_WEAR=a,b picks some.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				WearablesTests.run(ctx, world);
+			}
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("cosmetics".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for cosmetics work: outfits on your player from several sides, standing, running and stopping.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

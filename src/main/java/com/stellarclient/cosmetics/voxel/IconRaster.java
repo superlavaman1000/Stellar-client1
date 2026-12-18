@@ -22,15 +22,20 @@ public final class IconRaster {
 
 	/** An ARGB picture size x size of the model. */
 	public static int[] render(Model model, int size) {
+		return render(model, size, model.iconYaw, model.iconPitch, new Model.Pose().idle(model.iconTime, 0));
+	}
+
+	/** The same from any side (degrees: turned around y, then tilted), with the wearer in the given pose. */
+	public static int[] render(Model model, int size, float yaw, float pitch, Model.Pose pose) {
 		Matrix4f view = new Matrix4f()
-			.rotateX((float) Math.toRadians(model.iconPitch))
-			.rotateY((float) Math.toRadians(model.iconYaw));
+			.rotateX((float) Math.toRadians(pitch))
+			.rotateY((float) Math.toRadians(yaw));
 		List<Tri> solid = new ArrayList<>(), glass = new ArrayList<>();
 		Matrix4f m = new Matrix4f();
 		Vector3f v = new Vector3f(), n = new Vector3f();
 		float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
 		for (Model.Part part : model.parts) {
-			part.transform(model.iconTime, 0, m);
+			part.transform(pose, 0, m);
 			// Body parts hang from the neck; the head sits on it. Shift so all anchors share one frame.
 			Matrix4f full = new Matrix4f(view).mul(m);
 			Mesh mesh = part.mesh;

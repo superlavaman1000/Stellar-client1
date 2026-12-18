@@ -6,11 +6,14 @@
 const WD_TABS = [
   ['cape', 'Capes'],
   ['hat', 'Hats'],
+  ['face', 'Face'],
+  ['neck', 'Neck'],
   ['back', 'Back'],
+  ['tail', 'Tails'],
   ['pet', 'Pets'],
   ['aura', 'Auras'],
 ];
-const WD_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back', pet: 'Pet', aura: 'Aura' };
+const WD_SLOT = { cape: 'Cape', hat: 'Hat', face: 'Face', neck: 'Neck', back: 'Back', tail: 'Tail', pet: 'Pet', aura: 'Aura' };
 const wardrobe = { equipped: {}, slot: 'cape', loaded: false, preview: null, saving: false };
 
 // ---------- the 3D stage ----------
