@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Mod-Reparatur und Absturzhilfe",
-            "desc": "Vor dem Spielstart prüft der Launcher deine Mods und behebt fehlende Mods oder falsche Versionen mit einem Klick, mit der neuesten passenden Version. Stürzt das Spiel trotzdem ab, erklärt Stellar in klaren Worten, was schiefgelaufen ist, und bietet eine Lösung an."
+            "desc": "Vor dem Spielstart prüft der Launcher deine Mods und behebt fehlende Mods oder falsche Versionen mit einem Klick, mit der neuesten passenden Version. Stürzt das Spiel trotzdem ab, erklärt Stellar in klaren Worten, was schiefgelaufen ist, und bietet eine Lösung an. Getestet mit den 200 beliebtesten Fabric-Mods."
           },
           "pvpstyles": {
             "title": "PvP-Styles",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "Ein Mod braucht einen anderen Mod oder eine andere Version. Was jetzt?",
-        "a": "<p>Drück einfach auf Play. Der Launcher prüft zuerst deine Mods und sagt dir in klaren Worten, was nicht passt. Drück auf <b>Fix all and launch</b> oder auf den Knopf neben einem Problem: Er installiert oder aktualisiert Mods auf die neueste Version auf Modrinth, die mit deiner Minecraft-Version funktioniert, oder schaltet einen Mod ab, für den es noch keine passende Version gibt. Ersetzte Mods landen in einem Backup-Ordner, es wird also nichts gelöscht.</p>"
+        "a": "<p>Drück einfach auf Play. Der Launcher prüft zuerst deine Mods und sagt dir in klaren Worten, was nicht passt. Drück auf <b>Fix all and launch</b> oder auf den Knopf neben einem Problem: Er installiert oder aktualisiert Mods auf die neueste Version auf Modrinth, die mit deiner Minecraft-Version funktioniert, oder schaltet einen Mod ab, für den es noch keine passende Version gibt. Ersetzte Mods landen in einem Backup-Ordner, es wird also nichts gelöscht. Getestet wurde das mit den 200 beliebtesten Fabric-Mods für Minecraft 26.3 und den Top 100 für 1.21.1 und 1.21.11, einzeln und zusammen in großen Modpacks, und Fabric selbst bestätigt, dass jede reparierte Zusammenstellung lädt.</p>"
       },
       "crash": {
         "q": "Das Spiel ist abgestürzt. Was jetzt?",

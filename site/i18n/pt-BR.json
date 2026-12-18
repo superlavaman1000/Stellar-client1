@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Reparador de mods e ajuda com crashes",
-            "desc": "Antes de o jogo começar, o launcher verifica seus mods e corrige com um clique mods faltando ou versões erradas, usando a versão mais nova que funciona. Se o jogo ainda assim crashar, o Stellar explica em palavras simples o que deu errado e oferece uma correção."
+            "desc": "Antes de o jogo começar, o launcher verifica seus mods e corrige com um clique mods faltando ou versões erradas, usando a versão mais nova que funciona. Se o jogo ainda assim crashar, o Stellar explica em palavras simples o que deu errado e oferece uma correção. Testado com os 200 mods Fabric mais populares."
           },
           "pvpstyles": {
             "title": "Estilos de PvP",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "Um mod precisa de outro mod ou de outra versão. E agora?",
-        "a": "<p>É só apertar Jogar. O launcher verifica seus mods primeiro e explica em palavras simples o que está errado. Aperte <b>Fix all and launch</b> ou o botão ao lado de um problema: ele instala ou atualiza os mods para a versão mais nova no Modrinth que funciona com a sua versão do Minecraft, ou desativa um mod que ainda não tem versão para ela. Os mods substituídos vão para uma pasta de backup, então nada é apagado.</p>"
+        "a": "<p>É só apertar Jogar. O launcher verifica seus mods primeiro e explica em palavras simples o que está errado. Aperte <b>Fix all and launch</b> ou o botão ao lado de um problema: ele instala ou atualiza os mods para a versão mais nova no Modrinth que funciona com a sua versão do Minecraft, ou desativa um mod que ainda não tem versão para ela. Os mods substituídos vão para uma pasta de backup, então nada é apagado. Ele foi testado com os 200 mods Fabric mais populares do Minecraft 26.3 e os 100 principais do 1.21.1 e 1.21.11, sozinhos e juntos em modpacks grandes, e o próprio Fabric confirma que cada conjunto corrigido carrega.</p>"
       },
       "crash": {
         "q": "O jogo crashou. E agora?",

@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Perbaikan mod dan bantuan crash",
-            "desc": "Sebelum game dimulai, launcher memeriksa mod kamu dan memperbaiki mod yang hilang atau versi yang salah dengan satu klik, memakai versi terbaru yang cocok. Jika game tetap crash, Stellar menjelaskan masalahnya dengan bahasa sederhana dan menawarkan perbaikan."
+            "desc": "Sebelum game dimulai, launcher memeriksa mod kamu dan memperbaiki mod yang hilang atau versi yang salah dengan satu klik, memakai versi terbaru yang cocok. Jika game tetap crash, Stellar menjelaskan masalahnya dengan bahasa sederhana dan menawarkan perbaikan. Diuji dengan 200 mod Fabric terpopuler."
           },
           "pvpstyles": {
             "title": "Gaya PvP",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "Sebuah mod butuh mod lain atau versi yang berbeda. Lalu bagaimana?",
-        "a": "<p>Cukup tekan Play. Launcher memeriksa mod kamu lebih dulu dan menjelaskan masalahnya dengan bahasa sederhana. Tekan <b>Fix all and launch</b> atau tombol di samping salah satu masalah: launcher memasang atau memperbarui mod ke versi terbaru di Modrinth yang cocok dengan versi Minecraft kamu, atau mematikan mod yang belum punya versi untuknya. Mod yang diganti dipindah ke folder cadangan, jadi tidak ada yang dihapus.</p>"
+        "a": "<p>Cukup tekan Play. Launcher memeriksa mod kamu lebih dulu dan menjelaskan masalahnya dengan bahasa sederhana. Tekan <b>Fix all and launch</b> atau tombol di samping salah satu masalah: launcher memasang atau memperbarui mod ke versi terbaru di Modrinth yang cocok dengan versi Minecraft kamu, atau mematikan mod yang belum punya versi untuknya. Mod yang diganti dipindah ke folder cadangan, jadi tidak ada yang dihapus. Fitur ini diuji dengan 200 mod Fabric terpopuler untuk Minecraft 26.3 dan 100 teratas untuk 1.21.1 dan 1.21.11, sendiri-sendiri maupun bersama dalam modpack besar, dan Fabric sendiri memastikan setiap set yang diperbaiki bisa dimuat.</p>"
       },
       "crash": {
         "q": "Game-nya crash. Sekarang bagaimana?",

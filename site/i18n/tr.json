@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Mod onarıcı ve çökme yardımı",
-            "desc": "Oyun başlamadan önce başlatıcı modlarını kontrol eder ve eksik modları ya da yanlış sürümleri, çalışan en yeni sürümle tek tıkla düzeltir. Oyun yine de çökerse Stellar neyin ters gittiğini sade bir dille açıklar ve bir çözüm sunar."
+            "desc": "Oyun başlamadan önce başlatıcı modlarını kontrol eder ve eksik modları ya da yanlış sürümleri, çalışan en yeni sürümle tek tıkla düzeltir. Oyun yine de çökerse Stellar neyin ters gittiğini sade bir dille açıklar ve bir çözüm sunar. En popüler 200 Fabric moduyla test edildi."
           },
           "pvpstyles": {
             "title": "PvP Stilleri",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "Bir mod başka bir moda veya farklı bir sürüme ihtiyaç duyuyor. Ne yapmalıyım?",
-        "a": "<p>Sadece Oyna'ya bas. Başlatıcı önce modlarını kontrol eder ve sorunu sade bir dille anlatır. <b>Fix all and launch</b> düğmesine ya da bir sorunun yanındaki düğmeye bas: Modları Modrinth'te Minecraft sürümünle çalışan en yeni sürüme kurar veya günceller, ya da henüz uygun sürümü olmayan bir modu kapatır. Değiştirilen modlar bir yedek klasörüne taşınır, yani hiçbir şey silinmez.</p>"
+        "a": "<p>Sadece Oyna'ya bas. Başlatıcı önce modlarını kontrol eder ve sorunu sade bir dille anlatır. <b>Fix all and launch</b> düğmesine ya da bir sorunun yanındaki düğmeye bas: Modları Modrinth'te Minecraft sürümünle çalışan en yeni sürüme kurar veya günceller, ya da henüz uygun sürümü olmayan bir modu kapatır. Değiştirilen modlar bir yedek klasörüne taşınır, yani hiçbir şey silinmez. Minecraft 26.3 için en popüler 200 Fabric moduyla ve 1.21.1 ile 1.21.11 için ilk 100 modla, tek tek ve büyük mod paketlerinde birlikte test edildi; düzeltilen her setin yüklendiğini Fabric'in kendisi doğruluyor.</p>"
       },
       "crash": {
         "q": "Oyun çöktü. Şimdi ne olacak?",

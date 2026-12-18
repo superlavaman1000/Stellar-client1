@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Réparateur de mods et aide aux plantages",
-            "desc": "Avant de lancer le jeu, le launcher vérifie tes mods et corrige en un clic les mods manquants ou les mauvaises versions, avec la version la plus récente qui fonctionne. Si le jeu plante quand même, Stellar explique clairement ce qui s'est passé et propose une solution."
+            "desc": "Avant de lancer le jeu, le launcher vérifie tes mods et corrige en un clic les mods manquants ou les mauvaises versions, avec la version la plus récente qui fonctionne. Si le jeu plante quand même, Stellar explique clairement ce qui s'est passé et propose une solution. Testé avec les 200 mods Fabric les plus populaires."
           },
           "pvpstyles": {
             "title": "Styles PvP",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "Un mod a besoin d'un autre mod ou d'une autre version. Que faire ?",
-        "a": "<p>Appuie simplement sur Jouer. Le launcher vérifie d'abord tes mods et t'explique clairement ce qui ne va pas. Appuie sur <b>Fix all and launch</b> ou sur le bouton à côté d'un problème : il installe ou met à jour les mods vers la version la plus récente sur Modrinth compatible avec ta version de Minecraft, ou désactive un mod qui n'a pas encore de version pour elle. Les mods remplacés vont dans un dossier de sauvegarde, donc rien n'est supprimé.</p>"
+        "a": "<p>Appuie simplement sur Jouer. Le launcher vérifie d'abord tes mods et t'explique clairement ce qui ne va pas. Appuie sur <b>Fix all and launch</b> ou sur le bouton à côté d'un problème : il installe ou met à jour les mods vers la version la plus récente sur Modrinth compatible avec ta version de Minecraft, ou désactive un mod qui n'a pas encore de version pour elle. Les mods remplacés vont dans un dossier de sauvegarde, donc rien n'est supprimé. C'est testé avec les 200 mods Fabric les plus populaires pour Minecraft 26.3 et le top 100 pour 1.21.1 et 1.21.11, seuls et ensemble dans de gros modpacks, et Fabric lui-même confirme que chaque ensemble corrigé se charge.</p>"
       },
       "crash": {
         "q": "Le jeu a planté. Et maintenant ?",

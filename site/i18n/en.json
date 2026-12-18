@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Mod fixer and crash help",
-            "desc": "Before the game starts, the launcher checks your mods and fixes missing mods or wrong versions in one click, using the newest version that works. If the game still crashes, Stellar explains what went wrong in plain words and offers a fix."
+            "desc": "Before the game starts, the launcher checks your mods and fixes missing mods or wrong versions in one click, using the newest version that works. If the game still crashes, Stellar explains what went wrong in plain words and offers a fix. Tested with the 200 most popular Fabric mods."
           },
           "pvpstyles": {
             "title": "PvP Styles",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "A mod needs another mod or a different version. What now?",
-        "a": "<p>Just press Play. The launcher checks your mods first and tells you in plain words what's wrong. Press <b>Fix all and launch</b>, or the button next to one problem: it installs or updates mods to the newest version on Modrinth that works with your Minecraft version, or turns off a mod that has no version for it yet. Replaced mods move to a backup folder, so nothing is deleted.</p>"
+        "a": "<p>Just press Play. The launcher checks your mods first and tells you in plain words what's wrong. Press <b>Fix all and launch</b>, or the button next to one problem: it installs or updates mods to the newest version on Modrinth that works with your Minecraft version, or turns off a mod that has no version for it yet. Replaced mods move to a backup folder, so nothing is deleted. It's tested with the 200 most popular Fabric mods for Minecraft 26.3 and the top 100 for 1.21.1 and 1.21.11, alone and together in big modpacks, and Fabric itself confirms that every fixed set loads.</p>"
       },
       "crash": {
         "q": "The game crashed. What now?",

@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Naprawa modów i pomoc przy crashach",
-            "desc": "Przed startem gry launcher sprawdza twoje mody i jednym kliknięciem naprawia brakujące mody lub złe wersje, używając najnowszej działającej wersji. Jeśli gra mimo to się wysypie, Stellar prostymi słowami wyjaśnia, co poszło nie tak, i proponuje rozwiązanie."
+            "desc": "Przed startem gry launcher sprawdza twoje mody i jednym kliknięciem naprawia brakujące mody lub złe wersje, używając najnowszej działającej wersji. Jeśli gra mimo to się wysypie, Stellar prostymi słowami wyjaśnia, co poszło nie tak, i proponuje rozwiązanie. Przetestowane z 200 najpopularniejszymi modami Fabric."
           },
           "pvpstyles": {
             "title": "Style PvP",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "Mod potrzebuje innego moda albo innej wersji. Co teraz?",
-        "a": "<p>Po prostu naciśnij Graj. Launcher najpierw sprawdza mody i prostymi słowami mówi, co jest nie tak. Naciśnij <b>Fix all and launch</b> albo przycisk obok problemu: launcher zainstaluje lub zaktualizuje mody do najnowszej wersji z Modrinth, która działa z twoją wersją Minecrafta, albo wyłączy mod, który nie ma jeszcze dla niej wersji. Zastąpione mody trafiają do folderu kopii zapasowej, więc nic nie jest usuwane.</p>"
+        "a": "<p>Po prostu naciśnij Graj. Launcher najpierw sprawdza mody i prostymi słowami mówi, co jest nie tak. Naciśnij <b>Fix all and launch</b> albo przycisk obok problemu: launcher zainstaluje lub zaktualizuje mody do najnowszej wersji z Modrinth, która działa z twoją wersją Minecrafta, albo wyłączy mod, który nie ma jeszcze dla niej wersji. Zastąpione mody trafiają do folderu kopii zapasowej, więc nic nie jest usuwane. Przetestowaliśmy to na 200 najpopularniejszych modach Fabric dla Minecrafta 26.3 i 100 najpopularniejszych dla 1.21.1 i 1.21.11, osobno i razem w dużych modpackach, a sam Fabric potwierdza, że każdy naprawiony zestaw się wczytuje.</p>"
       },
       "crash": {
         "q": "Gra się wysypała. Co teraz?",

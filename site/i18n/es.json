@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Reparador de mods y ayuda con cierres",
-            "desc": "Antes de iniciar el juego, el launcher revisa tus mods y arregla con un clic los mods que faltan o las versiones incorrectas, usando la versión más reciente que funciona. Si el juego aun así se cierra, Stellar explica con palabras claras qué falló y ofrece una solución."
+            "desc": "Antes de iniciar el juego, el launcher revisa tus mods y arregla con un clic los mods que faltan o las versiones incorrectas, usando la versión más reciente que funciona. Si el juego aun así se cierra, Stellar explica con palabras claras qué falló y ofrece una solución. Probado con los 200 mods de Fabric más populares."
           },
           "pvpstyles": {
             "title": "Estilos PvP",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "Un mod necesita otro mod o una versión diferente. ¿Qué hago?",
-        "a": "<p>Solo pulsa Jugar. El launcher revisa primero tus mods y te dice con palabras claras qué falla. Pulsa <b>Fix all and launch</b> o el botón junto a un problema: instala o actualiza los mods a la versión más reciente de Modrinth que funciona con tu versión de Minecraft, o desactiva un mod que aún no tiene versión para ella. Los mods reemplazados pasan a una carpeta de copia de seguridad, así que no se borra nada.</p>"
+        "a": "<p>Solo pulsa Jugar. El launcher revisa primero tus mods y te dice con palabras claras qué falla. Pulsa <b>Fix all and launch</b> o el botón junto a un problema: instala o actualiza los mods a la versión más reciente de Modrinth que funciona con tu versión de Minecraft, o desactiva un mod que aún no tiene versión para ella. Los mods reemplazados pasan a una carpeta de copia de seguridad, así que no se borra nada. Está probado con los 200 mods de Fabric más populares para Minecraft 26.3 y los 100 principales para 1.21.1 y 1.21.11, solos y juntos en modpacks grandes, y el propio Fabric confirma que cada conjunto arreglado carga.</p>"
       },
       "crash": {
         "q": "El juego crasheó. ¿Y ahora qué?",

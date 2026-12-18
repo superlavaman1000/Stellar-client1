@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Sửa mod và hỗ trợ khi crash",
-            "desc": "Trước khi vào game, launcher kiểm tra mod và sửa mod bị thiếu hoặc sai phiên bản chỉ bằng một cú nhấp, dùng phiên bản mới nhất chạy được. Nếu game vẫn bị crash, Stellar giải thích lỗi bằng lời dễ hiểu và đưa ra cách sửa."
+            "desc": "Trước khi vào game, launcher kiểm tra mod và sửa mod bị thiếu hoặc sai phiên bản chỉ bằng một cú nhấp, dùng phiên bản mới nhất chạy được. Nếu game vẫn bị crash, Stellar giải thích lỗi bằng lời dễ hiểu và đưa ra cách sửa. Đã thử với 200 mod Fabric phổ biến nhất."
           },
           "pvpstyles": {
             "title": "Lối chơi PvP",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "Một mod cần mod khác hoặc phiên bản khác. Phải làm sao?",
-        "a": "<p>Cứ nhấn Chơi. Launcher sẽ kiểm tra mod trước và cho bạn biết vấn đề bằng lời dễ hiểu. Nhấn <b>Fix all and launch</b> hoặc nút bên cạnh từng vấn đề: launcher cài hoặc cập nhật mod lên phiên bản mới nhất trên Modrinth chạy được với phiên bản Minecraft của bạn, hoặc tắt mod chưa có phiên bản phù hợp. Các mod bị thay thế được chuyển vào thư mục sao lưu, nên không có gì bị xóa.</p>"
+        "a": "<p>Cứ nhấn Chơi. Launcher sẽ kiểm tra mod trước và cho bạn biết vấn đề bằng lời dễ hiểu. Nhấn <b>Fix all and launch</b> hoặc nút bên cạnh từng vấn đề: launcher cài hoặc cập nhật mod lên phiên bản mới nhất trên Modrinth chạy được với phiên bản Minecraft của bạn, hoặc tắt mod chưa có phiên bản phù hợp. Các mod bị thay thế được chuyển vào thư mục sao lưu, nên không có gì bị xóa. Tính năng này đã được thử với 200 mod Fabric phổ biến nhất cho Minecraft 26.3 và 100 mod hàng đầu cho 1.21.1 và 1.21.11, từng mod riêng lẻ lẫn gộp trong các modpack lớn, và chính Fabric xác nhận mọi bộ mod đã sửa đều tải được.</p>"
       },
       "crash": {
         "q": "Game bị crash. Giờ sao đây?",

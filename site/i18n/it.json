@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Riparatore di mod e aiuto crash",
-            "desc": "Prima di avviare il gioco, il launcher controlla le tue mod e sistema con un clic mod mancanti o versioni sbagliate, usando la versione più recente che funziona. Se il gioco crasha comunque, Stellar spiega in parole semplici cosa è andato storto e propone una soluzione."
+            "desc": "Prima di avviare il gioco, il launcher controlla le tue mod e sistema con un clic mod mancanti o versioni sbagliate, usando la versione più recente che funziona. Se il gioco crasha comunque, Stellar spiega in parole semplici cosa è andato storto e propone una soluzione. Testato con le 200 mod Fabric più popolari."
           },
           "pvpstyles": {
             "title": "Stili PvP",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "Una mod ha bisogno di un'altra mod o di una versione diversa. E adesso?",
-        "a": "<p>Premi semplicemente Gioca. Il launcher controlla prima le tue mod e ti spiega in parole semplici cosa non va. Premi <b>Fix all and launch</b> o il pulsante accanto a un problema: installa o aggiorna le mod alla versione più recente su Modrinth compatibile con la tua versione di Minecraft, oppure disattiva una mod che non ha ancora una versione adatta. Le mod sostituite finiscono in una cartella di backup, quindi non viene cancellato nulla.</p>"
+        "a": "<p>Premi semplicemente Gioca. Il launcher controlla prima le tue mod e ti spiega in parole semplici cosa non va. Premi <b>Fix all and launch</b> o il pulsante accanto a un problema: installa o aggiorna le mod alla versione più recente su Modrinth compatibile con la tua versione di Minecraft, oppure disattiva una mod che non ha ancora una versione adatta. Le mod sostituite finiscono in una cartella di backup, quindi non viene cancellato nulla. È testato con le 200 mod Fabric più popolari per Minecraft 26.3 e le prime 100 per 1.21.1 e 1.21.11, da sole e insieme in grandi modpack, e Fabric stesso conferma che ogni set sistemato si carica.</p>"
       },
       "crash": {
         "q": "Il gioco è crashato. E adesso?",

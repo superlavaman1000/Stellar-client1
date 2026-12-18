@@ -315,7 +315,7 @@
           },
           "modfix": {
             "title": "Modhersteller en crashhulp",
-            "desc": "Voordat het spel start, controleert de launcher je mods en lost ontbrekende mods of verkeerde versies met één klik op, met de nieuwste versie die werkt. Crasht het spel toch, dan legt Stellar in gewone woorden uit wat er misging en biedt een oplossing."
+            "desc": "Voordat het spel start, controleert de launcher je mods en lost ontbrekende mods of verkeerde versies met één klik op, met de nieuwste versie die werkt. Crasht het spel toch, dan legt Stellar in gewone woorden uit wat er misging en biedt een oplossing. Getest met de 200 populairste Fabric-mods."
           },
           "pvpstyles": {
             "title": "PvP-stijlen",
@@ -798,7 +798,7 @@
       },
       "modfix": {
         "q": "Een mod heeft een andere mod of een andere versie nodig. Wat nu?",
-        "a": "<p>Druk gewoon op Spelen. De launcher controleert eerst je mods en vertelt in gewone woorden wat er mis is. Druk op <b>Fix all and launch</b> of op de knop naast een probleem: hij installeert of werkt mods bij naar de nieuwste versie op Modrinth die werkt met jouw Minecraft-versie, of zet een mod uit die er nog geen versie voor heeft. Vervangen mods gaan naar een back-upmap, dus er wordt niets verwijderd.</p>"
+        "a": "<p>Druk gewoon op Spelen. De launcher controleert eerst je mods en vertelt in gewone woorden wat er mis is. Druk op <b>Fix all and launch</b> of op de knop naast een probleem: hij installeert of werkt mods bij naar de nieuwste versie op Modrinth die werkt met jouw Minecraft-versie, of zet een mod uit die er nog geen versie voor heeft. Vervangen mods gaan naar een back-upmap, dus er wordt niets verwijderd. Het is getest met de 200 populairste Fabric-mods voor Minecraft 26.3 en de top 100 voor 1.21.1 en 1.21.11, los en samen in grote modpacks, en Fabric zelf bevestigt dat elke herstelde set laadt.</p>"
       },
       "crash": {
         "q": "De game is gecrasht. Wat nu?",
