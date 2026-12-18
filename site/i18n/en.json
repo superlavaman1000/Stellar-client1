@@ -313,6 +313,10 @@
             "title": "Browse Modrinth",
             "desc": "Mods, modpacks, resource packs and shaders from Modrinth, installed with everything they need."
           },
+          "modfix": {
+            "title": "Mod fixer",
+            "desc": "Before the game starts, the launcher checks your mods. If one needs another mod, a different version or a build for your Minecraft version, it says so and fixes it in one click with the newest version that works."
+          },
           "pvpstyles": {
             "title": "PvP Styles",
             "desc": "The mods and packs players use for each PvP style, ready to install. <a href='{{url:pvp-styles}}'>See the list</a>."
@@ -795,6 +799,10 @@
       "mods": {
         "q": "Can I add my own mods, modpacks or shaders?",
         "a": "<p>Yes. Use <b>Browse</b> in the launcher to install mods, modpacks, resource packs and shaders from Modrinth, with everything they need. Mods need a Fabric instance. <a href='{{url:pvp-styles}}'>PvP Styles</a> lists what players use for each style.</p>"
+      },
+      "modfix": {
+        "q": "A mod needs another mod or a different version. What now?",
+        "a": "<p>Just press Play. The launcher checks your mods first and tells you in plain words what's wrong. Press <b>Fix all and launch</b>, or the button next to one problem: it installs or updates mods to the newest version on Modrinth that works with your Minecraft version, or turns off a mod that has no version for it yet. Replaced mods move to a backup folder, so nothing is deleted.</p>"
       },
       "crash": {
         "q": "The game crashed. What now?",

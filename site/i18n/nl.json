@@ -313,6 +313,10 @@
             "title": "Modrinth doorzoeken",
             "desc": "Mods, modpacks, resourcepacks en shaders van Modrinth, geïnstalleerd met alles wat ze nodig hebben."
           },
+          "modfix": {
+            "title": "Modhersteller",
+            "desc": "Voordat het spel start, controleert de launcher je mods. Heeft er een een andere mod, een andere versie of een build voor jouw Minecraft-versie nodig, dan zegt hij dat en lost hij het met één klik op met de nieuwste versie die werkt."
+          },
           "pvpstyles": {
             "title": "PvP-stijlen",
             "desc": "De mods en packs die spelers per PvP-stijl gebruiken, klaar om te installeren. <a href='{{url:pvp-styles}}'>Bekijk de lijst</a>."
@@ -795,6 +799,10 @@
       "mods": {
         "q": "Kan ik mijn eigen mods, modpacks of shaders toevoegen?",
         "a": "<p>Ja. Gebruik <b>Browse</b> in de launcher om mods, modpacks, resourcepacks en shaders van Modrinth te installeren, met alles wat ze nodig hebben. Mods hebben een Fabric-instance nodig. <a href='{{url:pvp-styles}}'>PvP-stijlen</a> toont wat spelers per stijl gebruiken.</p>"
+      },
+      "modfix": {
+        "q": "Een mod heeft een andere mod of een andere versie nodig. Wat nu?",
+        "a": "<p>Druk gewoon op Spelen. De launcher controleert eerst je mods en vertelt in gewone woorden wat er mis is. Druk op <b>Fix all and launch</b> of op de knop naast een probleem: hij installeert of werkt mods bij naar de nieuwste versie op Modrinth die werkt met jouw Minecraft-versie, of zet een mod uit die er nog geen versie voor heeft. Vervangen mods gaan naar een back-upmap, dus er wordt niets verwijderd.</p>"
       },
       "crash": {
         "q": "De game is gecrasht. Wat nu?",

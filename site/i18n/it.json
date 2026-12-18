@@ -313,6 +313,10 @@
             "title": "Sfoglia Modrinth",
             "desc": "Mod, modpack, resource pack e shader da Modrinth, installati con tutto ciò che serve loro."
           },
+          "modfix": {
+            "title": "Riparatore di mod",
+            "desc": "Prima di avviare il gioco, il launcher controlla le tue mod. Se una ha bisogno di un'altra mod, di un'altra versione o di una build per la tua versione di Minecraft, te lo dice e lo sistema con un clic usando la versione più recente che funziona."
+          },
           "pvpstyles": {
             "title": "Stili PvP",
             "desc": "Le mod e i pack che i giocatori usano per ogni stile PvP, pronti da installare. <a href='{{url:pvp-styles}}'>Guarda la lista</a>."
@@ -795,6 +799,10 @@
       "mods": {
         "q": "Posso aggiungere mod, modpack o shader miei?",
         "a": "<p>Sì. Usa <b>Browse</b> nel launcher per installare mod, modpack, resource pack e shader da Modrinth, con tutto ciò che serve loro. Le mod richiedono un'istanza Fabric. La pagina <a href='{{url:pvp-styles}}'>Stili PvP</a> elenca cosa usano i giocatori per ogni stile.</p>"
+      },
+      "modfix": {
+        "q": "Una mod ha bisogno di un'altra mod o di una versione diversa. E adesso?",
+        "a": "<p>Premi semplicemente Gioca. Il launcher controlla prima le tue mod e ti spiega in parole semplici cosa non va. Premi <b>Fix all and launch</b> o il pulsante accanto a un problema: installa o aggiorna le mod alla versione più recente su Modrinth compatibile con la tua versione di Minecraft, oppure disattiva una mod che non ha ancora una versione adatta. Le mod sostituite finiscono in una cartella di backup, quindi non viene cancellato nulla.</p>"
       },
       "crash": {
         "q": "Il gioco è crashato. E adesso?",

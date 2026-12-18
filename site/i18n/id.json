@@ -313,6 +313,10 @@
             "title": "Jelajahi Modrinth",
             "desc": "Mod, modpack, resource pack, dan shader dari Modrinth, dipasang lengkap dengan semua yang dibutuhkannya."
           },
+          "modfix": {
+            "title": "Perbaikan mod",
+            "desc": "Sebelum game dimulai, launcher memeriksa mod kamu. Jika ada mod yang butuh mod lain, versi lain, atau build untuk versi Minecraft kamu, launcher memberi tahu dan memperbaikinya dengan satu klik memakai versi terbaru yang cocok."
+          },
           "pvpstyles": {
             "title": "Gaya PvP",
             "desc": "Mod dan pack yang dipakai pemain untuk tiap gaya PvP, siap dipasang. <a href='{{url:pvp-styles}}'>Lihat daftarnya</a>."
@@ -795,6 +799,10 @@
       "mods": {
         "q": "Bisakah aku menambahkan mod, modpack, atau shader sendiri?",
         "a": "<p>Bisa. Pakai <b>Browse</b> di launcher untuk memasang mod, modpack, resource pack, dan shader dari Modrinth, lengkap dengan semua yang dibutuhkannya. Mod membutuhkan instance Fabric. <a href='{{url:pvp-styles}}'>Gaya PvP</a> berisi daftar yang dipakai pemain untuk tiap gaya.</p>"
+      },
+      "modfix": {
+        "q": "Sebuah mod butuh mod lain atau versi yang berbeda. Lalu bagaimana?",
+        "a": "<p>Cukup tekan Play. Launcher memeriksa mod kamu lebih dulu dan menjelaskan masalahnya dengan bahasa sederhana. Tekan <b>Fix all and launch</b> atau tombol di samping salah satu masalah: launcher memasang atau memperbarui mod ke versi terbaru di Modrinth yang cocok dengan versi Minecraft kamu, atau mematikan mod yang belum punya versi untuknya. Mod yang diganti dipindah ke folder cadangan, jadi tidak ada yang dihapus.</p>"
       },
       "crash": {
         "q": "Game-nya crash. Sekarang bagaimana?",

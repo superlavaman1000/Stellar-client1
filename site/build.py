@@ -64,13 +64,13 @@ PAGES = {
 LEGAL_PAGES = ["privacy", "terms", "copyright", "licenses", "brand", "security"]
 NAV = ["features", "pvp-styles", "download", "faq", "changelog", "support"]
 
-FAQ_ORDER = ["allowed", "safe", "smartscreen", "free", "stardust", "platforms", "version", "java", "mods",
+FAQ_ORDER = ["allowed", "safe", "smartscreen", "free", "stardust", "platforms", "version", "java", "mods", "modfix",
              "crash", "data", "delete", "social", "languages", "contact"]
 FAQ_TEASER = ["allowed", "free", "smartscreen", "java"]
 
 # Feature groups: (id, icon, item ids, screenshots). Text lives in i18n features.<group>.*
 FEATURE_GROUPS = [
-    ("launcher", "rocket", ["play", "library", "browse", "pvpstyles", "updates", "crash", "store", "friends"],
+    ("launcher", "rocket", ["play", "library", "browse", "modfix", "pvpstyles", "updates", "crash", "store", "friends"],
      ["launcher-home", "launcher-library", "launcher-browse"]),
     ("hud", "layout", ["modules", "editor", "menu", "themes", "profiles", "serverhud"], ["hud-editor", "menu"]),
     ("map", "map", ["minimap", "worldmap", "waypoints", "beams", "slime", "nether"],

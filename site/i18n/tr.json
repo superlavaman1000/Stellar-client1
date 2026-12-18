@@ -313,6 +313,10 @@
             "title": "Modrinth'e göz at",
             "desc": "Modrinth'teki modlar, mod paketleri, kaynak paketleri ve shader'lar, ihtiyaç duydukları her şeyle birlikte kurulur."
           },
+          "modfix": {
+            "title": "Mod onarıcı",
+            "desc": "Oyun başlamadan önce başlatıcı modlarını kontrol eder. Bir mod başka bir moda, farklı bir sürüme ya da Minecraft sürümün için bir yapıya ihtiyaç duyuyorsa bunu söyler ve çalışan en yeni sürümle tek tıkla düzeltir."
+          },
           "pvpstyles": {
             "title": "PvP Stilleri",
             "desc": "Oyuncuların her PvP stili için kullandığı modlar ve paketler, kurulmaya hazır. <a href='{{url:pvp-styles}}'>Listeye bak</a>."
@@ -795,6 +799,10 @@
       "mods": {
         "q": "Kendi modlarımı, mod paketlerimi veya shader'larımı ekleyebilir miyim?",
         "a": "<p>Evet. Modrinth'teki modları, mod paketlerini, kaynak paketlerini ve shader'ları ihtiyaç duydukları her şeyle birlikte kurmak için launcher'daki <b>Browse</b> bölümünü kullan. Modlar için Fabric kurulumu gerekir. <a href='{{url:pvp-styles}}'>PvP Stilleri</a> sayfası, oyuncuların her stil için ne kullandığını listeler.</p>"
+      },
+      "modfix": {
+        "q": "Bir mod başka bir moda veya farklı bir sürüme ihtiyaç duyuyor. Ne yapmalıyım?",
+        "a": "<p>Sadece Oyna'ya bas. Başlatıcı önce modlarını kontrol eder ve sorunu sade bir dille anlatır. <b>Fix all and launch</b> düğmesine ya da bir sorunun yanındaki düğmeye bas: Modları Modrinth'te Minecraft sürümünle çalışan en yeni sürüme kurar veya günceller, ya da henüz uygun sürümü olmayan bir modu kapatır. Değiştirilen modlar bir yedek klasörüne taşınır, yani hiçbir şey silinmez.</p>"
       },
       "crash": {
         "q": "Oyun çöktü. Şimdi ne olacak?",

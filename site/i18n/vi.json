@@ -313,6 +313,10 @@
             "title": "Duyệt Modrinth",
             "desc": "Mod, modpack, resource pack và shader từ Modrinth, được cài cùng mọi thứ chúng cần."
           },
+          "modfix": {
+            "title": "Sửa mod",
+            "desc": "Trước khi vào game, launcher kiểm tra các mod của bạn. Nếu một mod cần mod khác, phiên bản khác hoặc bản dành cho phiên bản Minecraft của bạn, launcher sẽ báo và sửa chỉ bằng một cú nhấp với phiên bản mới nhất chạy được."
+          },
           "pvpstyles": {
             "title": "Lối chơi PvP",
             "desc": "Các mod và pack người chơi dùng cho từng lối chơi PvP, sẵn sàng để cài. <a href='{{url:pvp-styles}}'>Xem danh sách</a>."
@@ -795,6 +799,10 @@
       "mods": {
         "q": "Tôi có thể thêm mod, modpack hoặc shader của riêng mình không?",
         "a": "<p>Có. Dùng <b>Browse</b> trong launcher để cài mod, modpack, resource pack và shader từ Modrinth, cùng mọi thứ chúng cần. Mod cần một instance Fabric. <a href='{{url:pvp-styles}}'>Lối chơi PvP</a> liệt kê những gì người chơi dùng cho từng lối chơi.</p>"
+      },
+      "modfix": {
+        "q": "Một mod cần mod khác hoặc phiên bản khác. Phải làm sao?",
+        "a": "<p>Cứ nhấn Chơi. Launcher sẽ kiểm tra mod trước và cho bạn biết vấn đề bằng lời dễ hiểu. Nhấn <b>Fix all and launch</b> hoặc nút bên cạnh từng vấn đề: launcher cài hoặc cập nhật mod lên phiên bản mới nhất trên Modrinth chạy được với phiên bản Minecraft của bạn, hoặc tắt mod chưa có phiên bản phù hợp. Các mod bị thay thế được chuyển vào thư mục sao lưu, nên không có gì bị xóa.</p>"
       },
       "crash": {
         "q": "Game bị crash. Giờ sao đây?",
