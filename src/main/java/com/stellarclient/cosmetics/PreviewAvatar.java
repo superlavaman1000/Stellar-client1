@@ -24,6 +24,12 @@ public final class PreviewAvatar {
 	private static final java.util.Map<Cosmetic.Slot, Cosmetic> TRY_ON = new java.util.EnumMap<>(Cosmetic.Slot.class);
 	/** The item the last drawn preview is trying on (AvatarView's hover/selection), for the 3D layer. */
 	private static Cosmetic viewTryOn;
+	/** The slot the screen showing the preview is about: the preview holds a shield for shield skins and wears armor for trims. */
+	private static Cosmetic.Slot focus;
+	private static final net.minecraft.world.item.ItemStack SHIELD = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD);
+	private static final net.minecraft.world.item.ItemStack[] ARMOR = {new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_HELMET),
+		new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_CHESTPLATE), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_LEGGINGS),
+		new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_BOOTS)};
 	private static Supplier<PlayerSkin> skin;
 	/** Whether we've already asked Mojang again for a profile that came without its skin. */
 	private static boolean refetched;
@@ -35,6 +41,11 @@ public final class PreviewAvatar {
 	public static void tryOn(Cosmetic c) {
 		if (c == null) TRY_ON.clear();
 		else TRY_ON.put(c.slot, c);
+	}
+
+	/** Says which slot the screen is showing (null for none), so the preview can show it off. */
+	public static void focus(Cosmetic.Slot slot) {
+		focus = slot;
 	}
 
 	public static void clearTryOn(Cosmetic.Slot slot) {
@@ -127,6 +138,20 @@ public final class PreviewAvatar {
 		state.showCape = base.cape() != null;
 		viewTryOn = tryOn;
 		wear(state, wearing(Cosmetic.Slot.CAPE));
+		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
+		if (show == Cosmetic.Slot.SHIELD && wearing(Cosmetic.Slot.SHIELD) != null) {
+			// a shield on the off arm, so the skin has something to be drawn on
+			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, SHIELD,
+				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
+			state.leftHandItemStack = SHIELD;
+			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
+		}
+		if (show == Cosmetic.Slot.TRIM && wearing(Cosmetic.Slot.TRIM) != null) {
+			state.headEquipment = ARMOR[0];
+			state.chestEquipment = ARMOR[1];
+			state.legsEquipment = ARMOR[2];
+			state.feetEquipment = ARMOR[3];
+		}
 		return state;
 	}
 

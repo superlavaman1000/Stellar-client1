@@ -20,6 +20,7 @@ public final class CosmeticModels {
 	/** Starts building every model on a worker thread. */
 	public static synchronized void prepare() {
 		if (building != null) return;
+		com.stellarclient.cosmetics.shield.ShieldSkins.prepare();
 		building = CompletableFuture.runAsync(() -> {
 			long start = System.nanoTime();
 			for (Cosmetic c : Cosmetic.values()) {

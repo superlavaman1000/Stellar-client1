@@ -47,6 +47,7 @@ public abstract class FirstPersonHandsMixin {
 		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		Modules.ITEM_VIEW.drawing = itemStack;
 		com.stellarclient.pvp.PvpOptimizerModule.beginHand(itemStack);
+		com.stellarclient.cosmetics.shield.ShieldSkins.beginHand(itemStack);
 	}
 
 	@Inject(method = "submitArmWithItem", at = @At("TAIL"))
@@ -55,5 +56,6 @@ public abstract class FirstPersonHandsMixin {
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		com.stellarclient.pvp.PvpOptimizerModule.endHand();
+		com.stellarclient.cosmetics.shield.ShieldSkins.endHand();
 	}
 }

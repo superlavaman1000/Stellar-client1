@@ -88,7 +88,31 @@ public enum Cosmetic {
 	CHERRY_BLOSSOM("Cherry Blossom", Slot.AURA, Rarity.EPIC, "Pink petals drift down around you.", false),
 	ENCHANTED("Enchanted", Slot.AURA, Rarity.RARE, "Enchanting runes swirl up around you.", false),
 	STARDUST_TRAIL("Stardust", Slot.AURA, Rarity.CELESTIAL, "Glittering stardust orbits you and trails behind.", false),
-	MELODY("Melody", Slot.AURA, Rarity.UNCOMMON, "Colourful music notes bounce up as you move.", false);
+	MELODY("Melody", Slot.AURA, Rarity.UNCOMMON, "Colourful music notes bounce up as you move.", false),
+
+	// ---- Shield skins: your shield drawn with another look (see shield/Looks and shield/ShieldSkins) ----
+	DOOR_SHIELD("Wooden Door", Slot.SHIELD, Rarity.UNCOMMON, "An oak door off its hinges: a window you can see through, raised panels and a brass knob.", false),
+	VIKING_SHIELD("Viking Round", Slot.SHIELD, Rarity.RARE, "A round plank shield with an iron rim, a domed boss and a worn red and cream swirl.", false),
+	OBSIDIAN_SHIELD("Obsidian Slab", Slot.SHIELD, Rarity.RARE, "A rough-hewn slab of obsidian with chipped corners and glowing purple tears.", false),
+	RIOT_SHIELD("Riot Shield", Slot.SHIELD, Rarity.EPIC, "Dark polymer with a bolted window you can see through and a hazard stripe.", false),
+	CRYSTAL_SHIELD("Crystal Pane", Slot.SHIELD, Rarity.EPIC, "A cut crystal you can see through, with tinted facets and glints that twinkle.", false),
+	FROZEN_SHIELD("Frozen", Slot.SHIELD, Rarity.EPIC, "Blue ice with a frosted edge, icicles along the bottom and a snowflake in relief.", false),
+	STELLAR_SHIELD("Stellar", Slot.SHIELD, Rarity.EPIC, "Midnight plate with a cyan to purple rim and the Stellar S lit from within.", false),
+	STAINED_GLASS_SHIELD("Stained Glass", Slot.SHIELD, Rarity.LEGENDARY, "A pointed church window: coloured panes in dark lead inside a gold frame.", false),
+	DRAGON_SCALE_SHIELD("Dragon Scale", Slot.SHIELD, Rarity.LEGENDARY, "Overlapping green scales under a bone spine, with an amber eye that glows.", false),
+	ROYAL_SHIELD("Royal", Slot.SHIELD, Rarity.LEGENDARY, "Blue enamel under gold scrollwork, a small crown and a ruby set in a gold lozenge.", false),
+	MOLTEN_SHIELD("Molten", Slot.SHIELD, Rarity.CELESTIAL, "Plates of dark basalt riding on lava; the cracks glow and the heat flows along them.", false),
+	GALAXY_SHIELD("Galaxy", Slot.SHIELD, Rarity.CELESTIAL, "A window onto deep space: a spiral galaxy and stars that slowly drift and twinkle.", false),
+
+	// ---- Armor trims: a pattern over the armor you wear, in the colour you pick (see trim/TrimPatterns and trim/ArmorTrims) ----
+	TRIM_EDGELINE("Edgeline", Slot.TRIM, Rarity.UNCOMMON, "A clean line round the edge of every plate.", false),
+	TRIM_CHEVRON("Chevron", Slot.TRIM, Rarity.UNCOMMON, "Stacked V stripes down every plate.", false),
+	TRIM_FANG("Fang", Slot.TRIM, Rarity.RARE, "Rows of teeth biting in from the top and bottom of each plate.", false),
+	TRIM_IVY("Ivy", Slot.TRIM, Rarity.RARE, "A vine winding up your armor, a leaf every few steps.", false),
+	TRIM_CIRCUIT("Circuit", Slot.TRIM, Rarity.EPIC, "Circuit traces with right-angle turns and bright solder points.", false),
+	TRIM_RUNIC("Runic", Slot.TRIM, Rarity.EPIC, "A band of runes between two lines across the chest, brow and boots.", false),
+	TRIM_CONSTELLATION("Constellation", Slot.TRIM, Rarity.LEGENDARY, "Bright stars joined by faint lines, scattered over every plate.", false),
+	TRIM_REGAL("Regal", Slot.TRIM, Rarity.LEGENDARY, "A fine border, a dotted inner line and a diamond on the chest and brow.", false);
 
 	/** Where a cosmetic is worn; one cosmetic per slot. */
 	public enum Slot {
@@ -96,7 +120,9 @@ public enum Cosmetic {
 		HAT("Hats"),
 		BACK("Back"),
 		PET("Pets"),
-		AURA("Auras");
+		AURA("Auras"),
+		SHIELD("Shields"),
+		TRIM("Trims");
 
 		public final String displayName;
 

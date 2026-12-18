@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 /** Cosmetics other Stellar players are wearing, fetched from Stellar Social for players near you. */
 public final class RemoteCosmetics {
 	private static final Map<UUID, Map<Cosmetic.Slot, Cosmetic>> WORN = new HashMap<>();
+	private static final Map<UUID, com.stellarclient.cosmetics.trim.TrimColor> TRIM_COLORS = new HashMap<>();
 	private static final Map<UUID, Long> ASKED = new HashMap<>();
 	private static int ticks;
 
@@ -31,6 +32,11 @@ public final class RemoteCosmetics {
 		return worn == null ? null : worn.get(slot);
 	}
 
+	/** The colour another player picked for their armor trim, or null. */
+	public static com.stellarclient.cosmetics.trim.TrimColor trimColor(Entity entity) {
+		return entity == null ? null : TRIM_COLORS.get(entity.getUUID());
+	}
+
 	/** True for players Stellar Social told us about: they run Stellar. */
 	public static boolean isStellar(UUID uuid) {
 		return WORN.containsKey(uuid);
@@ -38,6 +44,7 @@ public final class RemoteCosmetics {
 
 	public static void clear() {
 		WORN.clear();
+		TRIM_COLORS.clear();
 		ASKED.clear();
 	}
 
@@ -60,7 +67,12 @@ public final class RemoteCosmetics {
 	public static void receive(JsonObject players) {
 		for (Map.Entry<String, JsonElement> e : players.entrySet()) {
 			Map<Cosmetic.Slot, Cosmetic> worn = new EnumMap<>(Cosmetic.Slot.class);
+			com.stellarclient.cosmetics.trim.TrimColor color = null;
 			for (Map.Entry<String, JsonElement> s : e.getValue().getAsJsonObject().entrySet()) {
+				if (s.getKey().equals("trim_color")) {
+					color = com.stellarclient.cosmetics.trim.TrimColor.byName(s.getValue().getAsString());
+					continue;
+				}
 				try {
 					Cosmetic c = Cosmetic.valueOf(s.getValue().getAsString());
 					if (c.slot.name().equalsIgnoreCase(s.getKey())) worn.put(c.slot, c);
@@ -69,7 +81,10 @@ public final class RemoteCosmetics {
 				}
 			}
 			try {
-				WORN.put(UUID.fromString(e.getKey()), worn);
+				UUID uuid = UUID.fromString(e.getKey());
+				WORN.put(uuid, worn);
+				if (color != null) TRIM_COLORS.put(uuid, color);
+				else TRIM_COLORS.remove(uuid);
 			} catch (IllegalArgumentException ignored) {
 				// not a uuid
 			}

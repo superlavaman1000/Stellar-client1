@@ -6,6 +6,8 @@ import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.Rarity;
 import com.stellarclient.cosmetics.Stardust;
 import com.stellarclient.cosmetics.Wardrobe;
+import com.stellarclient.cosmetics.trim.ArmorTrims;
+import com.stellarclient.cosmetics.trim.TrimColor;
 import com.stellarclient.gui.wardrobe.EquipFx;
 import com.stellarclient.gui.wardrobe.SpinController;
 import com.stellarclient.gui.wardrobe.StoreUi;
@@ -88,6 +90,9 @@ public class WardrobeScreen extends UiScreen {
 	private final SearchField search = root.tree.add(new SearchField("Search capes"));
 	private final ScrollPanel grid = root.tree.add(new ScrollPanel());
 	private final List<Tile> tiles = new ArrayList<>();
+	/** Armor trims come in a colour of your choice: one swatch per colour, shown on the Trims tab. */
+	private final TextBlock colorLabel = root.tree.add(new TextBlock("Trim colour", TextRole.LABEL, Tokens.TEXT_LABEL));
+	private final List<Swatch> swatches = new ArrayList<>();
 	private final TextBlock empty = root.tree.add(new TextBlock("Nothing matches that search.", TextRole.BODY, Tokens.TEXT_FAINT));
 	private final TextBlock note = root.tree.add(new TextBlock("", TextRole.CAPTION, Tokens.TEXT_FAINT));
 	private final TextBlock playerLabel = root.tree.add(new TextBlock("YOUR PLAYER", TextRole.LABEL, Tokens.TEXT_LABEL).tracking(0.6f));
@@ -121,6 +126,8 @@ public class WardrobeScreen extends UiScreen {
 			query = s.trim().toLowerCase(Locale.ROOT);
 			rebuild(true);
 		});
+		swatches.add(root.tree.add(new Swatch(null)));
+		for (TrimColor color : TrimColor.values()) swatches.add(root.tree.add(new Swatch(color)));
 		grid.edgeFade = Tokens.PANEL;
 		avatar = stage.add(new AvatarView().draggable().tryOn(this::onShow));
 		avatar.glow = false;
@@ -238,7 +245,8 @@ public class WardrobeScreen extends UiScreen {
 		return switch (s) {
 			case CAPE, BACK -> 165;
 			case PET -> 330;
-			case HAT, AURA -> 20;
+			case HAT, AURA, TRIM -> 20;
+			case SHIELD -> 340;
 		};
 	}
 
@@ -300,7 +308,7 @@ public class WardrobeScreen extends UiScreen {
 		Cosmetic target = selected != null ? selected : Wardrobe.equipped(slot);
 		equip.icon(null);
 		if (target == null) {
-			equip.setText("Pick " + (slot == Cosmetic.Slot.AURA ? "an " : "a ") + StoreUi.singular(slot).toLowerCase(Locale.ROOT));
+			equip.setText("Pick " + (slot == Cosmetic.Slot.AURA || slot == Cosmetic.Slot.TRIM ? "an " : "a ") + StoreUi.singular(slot).toLowerCase(Locale.ROOT));
 			equip.enabled = false;
 		} else if (!Stardust.owns(target)) {
 			String why = StoreUi.cantBuy(target);
@@ -375,6 +383,20 @@ public class WardrobeScreen extends UiScreen {
 		search.bounds(px + gw - searchW, filtersY, searchW, Tokens.H_CONTROL);
 		rarityFilter.bounds(search.x - 6 - ddW, filtersY, ddW, Tokens.H_CONTROL);
 		float gridTop = filtersY + Tokens.H_CONTROL + 8;
+		boolean trims = slot == Cosmetic.Slot.TRIM;
+		colorLabel.visible = trims;
+		float sw = 11;
+		float labelW = colorLabel.prefWidth();
+		boolean labelFits = labelW + 8 + swatches.size() * (sw + 3) <= gw;
+		colorLabel.visible = trims && labelFits;
+		colorLabel.bounds(px, gridTop + (sw - TextRole.LABEL.lineHeight()) / 2f, labelW, TextRole.LABEL.lineHeight());
+		float sx = labelFits ? px + labelW + 8 : px;
+		for (Swatch swatch : swatches) {
+			swatch.visible = trims;
+			swatch.bounds(sx, gridTop, sw, sw);
+			sx += sw + 3;
+		}
+		if (trims) gridTop += sw + 7;
 		float noteH = TextRole.CAPTION.lineHeight();
 		note.bounds(px, bottom - noteH, gw, noteH);
 		grid.bounds(px, gridTop, gw + 9, note.y - 6 - gridTop);
@@ -397,6 +419,7 @@ public class WardrobeScreen extends UiScreen {
 	@Override
 	public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		updateButton();
+		com.stellarclient.cosmetics.PreviewAvatar.focus(slot);
 		empty.visible = tiles.isEmpty();
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 	}
@@ -420,6 +443,18 @@ public class WardrobeScreen extends UiScreen {
 	public void onClose() {
 		Sfx.close();
 		minecraft.gui.setScreen(parent);
+	}
+
+	@Override
+	public void removed() {
+		com.stellarclient.cosmetics.PreviewAvatar.focus(null);
+		super.removed();
+	}
+
+	/** Picks the colour trims are worn in (null for each trim's own); used by the game test too. */
+	public void pickTrimColor(TrimColor color) {
+		Wardrobe.setTrimColor(color);
+		SocialClient.syncCosmetics();
 	}
 
 	private static float norm(float degrees) {
@@ -568,6 +603,61 @@ public class WardrobeScreen extends UiScreen {
 				on ? Tokens.ENABLED_TEXT : Theme.mix(rc, Tokens.TEXT_LABEL, 0.35f));
 			if (showFocusRing()) Paint.outline(c.g, x - 1.5f, ty - 1.5f, w + 3, h + 3, r + 1.5f, 1, Tokens.accent());
 			if (scaled) c.g.pose().popMatrix();
+		}
+	}
+
+	/** One trim colour to pick (or "each trim's own" for null): a filled dot, ringed when it is the one you wear. */
+	private final class Swatch extends Node {
+		private final TrimColor color;
+
+		Swatch(TrimColor color) {
+			this.color = color;
+			tooltip(color == null ? "Each trim's own colour" : color.displayName);
+		}
+
+		@Override
+		public boolean interactive() {
+			return true;
+		}
+
+		@Override
+		public boolean focusable() {
+			return true;
+		}
+
+		@Override
+		public boolean mouseDown(float lx, float ly, int button) {
+			return button == 0;
+		}
+
+		@Override
+		public void mouseUp(float lx, float ly, int button, boolean inside) {
+			if (inside) activate();
+		}
+
+		@Override
+		public void activate() {
+			if (Wardrobe.trimColor() == color) return;
+			Sfx.click();
+			pickTrimColor(color);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			float cx = x + w / 2f, cy = y + h / 2f, r = w / 2f - 1 + hoverAmount() * 0.6f;
+			boolean on = Wardrobe.trimColor() == color;
+			if (color == null) {
+				// each trim's own colour: the colour of the trim on show, or a neutral ring
+				Cosmetic t = shown();
+				int own = t != null && t.slot == Cosmetic.Slot.TRIM ? ArmorTrims.signature(t).color : Tokens.TEXT_LABEL;
+				Paint.circle(c.g, cx, cy, r, Tokens.SURFACE);
+				Paint.outline(c.g, cx - r, cy - r, r * 2, r * 2, r, 1, own);
+				Text.drawCentered(c.g, TextRole.CAPTION, "A", cx, cy, own);
+			} else {
+				Paint.circle(c.g, cx, cy, r, color.shade(2));
+				Paint.circle(c.g, cx, cy, r - 1, color.color);
+			}
+			if (on || showFocusRing()) Paint.outline(c.g, cx - r - 1.5f, cy - r - 1.5f, r * 2 + 3, r * 2 + 3, r + 1.5f, 1, on ? Tokens.ENABLED_TEXT : Tokens.accent());
 		}
 	}
 
