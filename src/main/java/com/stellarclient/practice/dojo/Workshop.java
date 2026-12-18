@@ -44,12 +44,18 @@ final class Workshop {
   if(i<=26)return new Station(new BlockPos(18,66,-50+3*(i-21)),WEST);
   if(i<=31)return new Station(new BlockPos(-16+3*(i-27),66,-27),NORTH);
   if(i<=36)return new Station(new BlockPos(4+3*(i-32),66,-27),NORTH);
-  return new Station(new BlockPos(18,66,-32+3*(i-37)),WEST);
+  if(i<=38)return new Station(new BlockPos(18,66,-32+3*(i-37)),WEST);
+  return new Station(new BlockPos(0,66,-49),SOUTH);
  }
+ // Stations 1-31 are the first kits and 32-38 the supplies (existing worlds have them there), so kits
+ // added later sit after the supplies: kit 32 (TNT PvP) is station 39, on a stand of its own in the middle.
+ static final int STATIONS=39;
+ static int kitStation(int kit){return kit<=31?kit:kit+7;}
+ static int kitAt(int station){return station<=31?station:station>=39?station-7:0;}
  Workshop(Training t){
   this.t=t;w=t.w;room=t.room;
-  for(int i=1;i<=31;i++){
-   var s=station(i);lookup.put(s.first,i);lookup.put(s.second(),i);
+  for(int i=1;i<=Loadout.NAMES.length;i++){
+   var s=station(kitStation(i));lookup.put(s.first,i);lookup.put(s.second(),i);
   }
   for(int i=0;i<5;i++){var pos=Armory.kitPos(i);lookup.put(pos,-i-1);lookup.put(pos.east(),-i-1);}
   for(int x:new int[]{-6,6})for(int z:new int[]{-42,-38})anvils.add(new BlockPos(x,65,z));
@@ -92,6 +98,14 @@ final class Workshop {
   room.sign(EXIT.west(),NORTH,DyeColor.WHITE,"Row 1 hotbar","2-4 backpack","Row 5 armor","then offhand");
   room.sign(EXIT.east(),NORTH,DyeColor.WHITE,"Extra items","fill free slots","Chest keeps","all copies");
  }
+ // The wall behind the free-standing TNT PvP station: its sign and button hang on it.
+ void stand(Station s){
+  int z=s.first.getZ()-1;
+  for(int x=-1;x<=2;x++)for(int y=65;y<=68;y++){
+   boolean post=x==-1||x==2;
+   set(x,y,z,post?(y==68?OCHRE_FROGLIGHT:STRIPPED_DARK_OAK_LOG):y==68?CUT_COPPER.waxed().unaffected():DEEPSLATE_TILES);
+  }
+ }
  Container contents(Station s){
   var st=w.getBlockState(s.first);
   if(!st.is(CHEST))return null;
@@ -115,20 +129,22 @@ final class Workshop {
   room.sign(ENTRY.above(),SOUTH,DyeColor.LIME,"KIT ROOM","Chests + forge","/kitroom");
   boolean first=!w.getBlockState(MARK).is(LODESTONE);
   if(first)structure();
-  for(int i=1;i<=38;i++){
+  for(int i=1;i<=STATIONS;i++){
    Station s=station(i);
+   int id=kitAt(i);
+   if(i==39&&w.isEmptyBlock(s.first)&&w.isEmptyBlock(s.second()))stand(s);
    boolean fresh=pair(s);
    Container c=contents(s);
    if(c==null||c.getContainerSize()!=54)continue;
-   if(fresh&&i<=31){
-    var kit=new Loadout(room.items,i);
+   if(fresh&&id>0){
+    var kit=new Loadout(room.items,id);
     for(int j=0;j<kit.bag.size();j++)c.setItem(j,kit.bag.get(j).copy());
     for(int j=0;j<4;j++)c.setItem(36+j,kit.armor[j].copy());
     c.setItem(40,kit.off.copy());c.setChanged();
    }
    if(first||fresh){
-    var color=i<=8?DyeColor.LIGHT_BLUE:i<=20?DyeColor.ORANGE:i<=26?DyeColor.MAGENTA:i<=31?DyeColor.LIME:DyeColor.YELLOW;
-    String name=i<=31?Loadout.NAMES[i-1]:SUPPLIES[i-32];
+    var color=i<=8?DyeColor.LIGHT_BLUE:i<=20?DyeColor.ORANGE:i<=26?DyeColor.MAGENTA:i<=31?DyeColor.LIME:i<=38?DyeColor.YELLOW:DyeColor.RED;
+    String name=id>0?Loadout.NAMES[id-1]:SUPPLIES[i-32];
     String upper=name,lower="";
     if(name.length()>11){
      int at=name.lastIndexOf(' ',11);
@@ -136,13 +152,13 @@ final class Workshop {
     }
     if(i==28){upper="Netherite Pot";lower="No Fire";}
     if(i==30){upper="Diamond";lower="Vanilla HT3";}
-    room.sign(s.first.above(),s.front,color,i<=31?"KIT "+(i<10?"0":"")+i:"SUPPLY",upper,lower);
-    room.sign(s.second().above(),s.front,color,i<=31?"Edit chest":"Take freely",i<=31?"Load below":"Auto refill",i<=31?"/kit "+i:"Stock");
-    if(i<=31)room.button(s.first.below(),s.front);
+    room.sign(s.first.above(),s.front,color,id>0?"KIT "+(id<10?"0":"")+id:"SUPPLY",upper,lower);
+    room.sign(s.second().above(),s.front,color,id>0?"Edit chest":"Take freely",id>0?"Load below":"Auto refill",id>0?"/kit "+id:"Stock");
+    if(id>0)room.button(s.first.below(),s.front);
     else w.setBlock(s.first.below(),OCHRE_FROGLIGHT.defaultBlockState(),18);
-    w.setBlock(s.second().below(),(i<=8?DARK_PRISMARINE:i<=20?CUT_COPPER.waxed().unaffected():i<=26?PURPUR_BLOCK:i<=31?MOSS_BLOCK:GOLD_BLOCK).defaultBlockState(),18);
+    w.setBlock(s.second().below(),(i<=8?DARK_PRISMARINE:i<=20?CUT_COPPER.waxed().unaffected():i<=26?PURPUR_BLOCK:i<=31?MOSS_BLOCK:i<=38?GOLD_BLOCK:RED_NETHER_BRICKS).defaultBlockState(),18);
    }
-   if(i>31)refill(i,c);
+   if(id==0)refill(i,c);
   }
   // Preserve each original template in the first 27 slots, including user edits.
   for(int j=0;j<5;j++){
@@ -173,8 +189,8 @@ final class Workshop {
   }
   if(t.p.containerMenu!=t.p.inventoryMenu)return;
   if(t.p.distanceToSqr(centerOf(EXIT))<64&&t.pressed(EXIT)){t.travel(-1);return;}
-  for(int i=1;i<=31;i++){
-   var p=station(i).first.below();
+  for(int i=1;i<=Loadout.NAMES.length;i++){
+   var p=station(kitStation(i)).first.below();
    if(t.p.distanceToSqr(centerOf(p))<64&&t.pressed(p)){t.loadPreset(i);return;}
   }
  }
@@ -271,7 +287,7 @@ final class Workshop {
   t.p.inventoryMenu.broadcastFullState();
  }
  boolean equip(int id){
-  var c=contents(station(id));
+  var c=contents(station(kitStation(id)));
   if(c==null||c.getContainerSize()!=54||c.isEmpty()){t.say("Kit unavailable or empty. Your inventory is unchanged.");return false;}
   int left=equip(t.p,c,false);
   if(left>0)t.say("Inventory full. "+left+" extra stacks stayed in the chest.");
@@ -279,7 +295,7 @@ final class Workshop {
  }
  void edit(int id){
   if(!t.p.isAlive())return;
-  var s=id<0?new Station(Armory.kitPos(-id-1),SOUTH):station(id);var c=contents(s);
+  var s=id<0?new Station(Armory.kitPos(-id-1),SOUTH):station(kitStation(id));var c=contents(s);
   if(c==null||c.getContainerSize()!=54){t.say("Chest unavailable. Try /kitroom.");return;}
   if(id>0)t.say("Row 1 hotbar, rows 2-4 backpack. Row 5 starts with head, chest, legs, boots and offhand.");
   else t.say("Custom chest. Your first armor pieces and shield or totem equip automatically.");

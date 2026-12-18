@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 /** Stellar Practice: opens Combat Hub, and inside it offers shortcuts to its kits, arenas and bot. */
 public class PracticeScreen extends UiScreen {
 	private static final String[][] FEATURES = {
-		{"backpack", "31 kits", "Crystal, Sword, UHC, Pot, Mace…"},
+		{"backpack", "32 kits", "Crystal, Sword, Pot, Mace, TNT…"},
 		{"map-trifold", "4 arenas", "Reset after every fight"},
 		{"person-arms-spread", "Sparring bot", "Set it up on the hub wall"},
 		{"wrench", "Kit room", "Edit kits at the forge"},
@@ -64,7 +64,7 @@ public class PracticeScreen extends UiScreen {
 	// Inside Combat Hub.
 	private final List<TextBlock> rowLabels = new ArrayList<>();
 	private final List<List<Button>> rowButtons = new ArrayList<>();
-	private final TextBlock hint = root.tree.add(new TextBlock("Bot settings are the buttons on the hub's east wall. Kits: /kit 1-31 or /kit uhc.",
+	private final TextBlock hint = root.tree.add(new TextBlock("Bot settings are the buttons on the hub's east wall. Kits: /kit 1-32 or /kit uhc.",
 		TextRole.CAPTION, Tokens.TEXT_FAINT));
 
 	public PracticeScreen(Screen parent) {

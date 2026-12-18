@@ -53,6 +53,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			QaHudTests.run(ctx);
 			return;
 		}
+		if ("testers".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Features testers asked for (QaTesterTests); STELLAR_QA=armor,itemview,tiers,kits,practice picks parts.
+			QaTesterTests.run(ctx);
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("uikit".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for UI toolkit work: only the toolkit demo, in a world and on the title backdrop.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

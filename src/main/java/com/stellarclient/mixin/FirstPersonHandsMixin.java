@@ -28,15 +28,18 @@ public abstract class FirstPersonHandsMixin {
 		}
 		if (!view.enabled) return;
 		int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-		poseStack.translate(side * view.x.get().floatValue(), view.y.get().floatValue(), view.z.get().floatValue());
+		boolean shield = view.drawingShield();
+		// A shield adds its own offset, set separately for the main hand and the offhand.
+		poseStack.translate(side * (view.x.get().floatValue() + (shield ? view.shieldX() : 0)),
+			view.y.get().floatValue() + (shield ? view.shieldY() : 0), view.z.get().floatValue() + (shield ? view.shieldZ() : 0));
 		poseStack.rotateDegrees(Axis.XP, view.rotX.get().floatValue());
 		poseStack.rotateDegrees(Axis.YP, side * view.rotY.get().floatValue());
 		poseStack.rotateDegrees(Axis.ZP, side * view.rotZ.get().floatValue());
 		float s = view.size.get().floatValue();
 		poseStack.scale(s, s, s);
-		if (view.drawing.is(net.minecraft.world.item.Items.SHIELD)) {
-			float shield = view.shieldSize.get().floatValue();
-			poseStack.scale(shield, shield, shield);
+		if (shield) {
+			float scale = view.shieldScale();
+			poseStack.scale(scale, scale, scale);
 		}
 	}
 
@@ -46,6 +49,7 @@ public abstract class FirstPersonHandsMixin {
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		Modules.ITEM_VIEW.drawing = itemStack;
+		Modules.ITEM_VIEW.drawingHand = hand;
 		com.stellarclient.pvp.PvpOptimizerModule.beginHand(itemStack);
 	}
 

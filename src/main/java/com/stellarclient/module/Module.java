@@ -130,6 +130,13 @@ public abstract class Module {
 	public void drawPreview(GuiGraphicsExtractor g, Minecraft mc, int x, int y, int w, int h) {
 	}
 
+	/**
+	 * Called after this module's settings were read from a saved config or profile, with the saved settings:
+	 * the place to carry over a value that was saved under an older name.
+	 */
+	public void migrate(com.google.gson.JsonObject savedSettings) {
+	}
+
 	/** Restores this module's defaults. Favorites and keybinds are kept. */
 	public void resetToDefaults() {
 		setEnabled(enabledByDefault);

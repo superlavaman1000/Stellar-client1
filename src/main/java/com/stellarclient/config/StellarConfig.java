@@ -97,6 +97,7 @@ public final class StellarConfig {
 				JsonElement value = settings.get(setting.id());
 				if (value != null) setting.fromJson(value);
 			}
+			module.migrate(settings);
 		}
 		if (module instanceof HudModule hud) {
 			if (m.has("x")) hud.x = m.get("x").getAsInt();

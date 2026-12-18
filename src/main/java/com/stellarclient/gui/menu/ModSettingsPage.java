@@ -153,10 +153,16 @@ public final class ModSettingsPage extends Node {
 			own.removeIf(base::contains);
 			for (Setting<?> s : m.settings()) if (base.contains(s)) look.add(s);
 		}
+		// Settings with a group of their own (Item View's per-hand shield settings) get a section each, after the main one.
+		List<Setting<?>> grouped = new ArrayList<>();
+		for (Setting<?> s : own) if (s.group() != null) grouped.add(s);
+		own.removeAll(grouped);
 		if (!own.isEmpty()) {
 			CollapsibleSection options = section(m instanceof HudModule ? "Options" : "Settings");
 			for (Setting<?> s : own) addRow(options, s);
 		}
+		Map<String, CollapsibleSection> groups = new java.util.LinkedHashMap<>();
+		for (Setting<?> s : grouped) addRow(groups.computeIfAbsent(s.group(), this::section), s);
 		if (!look.isEmpty()) {
 			CollapsibleSection appearance = section("Appearance");
 			for (Setting<?> s : look) addRow(appearance, s);

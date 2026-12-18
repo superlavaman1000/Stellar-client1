@@ -23,8 +23,8 @@ final class Loadout {
  static final Item[] LEATHER_SET={LEATHER_HELMET,LEATHER_CHESTPLATE,LEATHER_LEGGINGS,LEATHER_BOOTS};
  static final Item[] CHAIN={CHAINMAIL_HELMET,CHAINMAIL_CHESTPLATE,CHAINMAIL_LEGGINGS,CHAINMAIL_BOOTS};
  static final Item[] GOLD_SET={TURTLE_HELMET,GOLDEN_CHESTPLATE,GOLDEN_LEGGINGS,GOLDEN_BOOTS};
- static final String[] NAMES={"Crystal","Sword","UHC","Pot","Netherite Pot","SMP","Axe","Mace","Minecart","Diamond Vanilla","Debuff","Elytra","Speed","Creeper","Manhunt","Diamond SMP","Bow","Bed","OG Vanilla","Trident","Rod Mace","OG Mace","LT Mace","Rocket Mace","HT Mace","Spear Mace","Crystal HT3","Netherite Pot No Fire","Minecart HT3","Diamond Vanilla HT3","Bed HT3"};
- static final Item[] ICON={END_CRYSTAL,DIAMOND_SWORD,GOLDEN_APPLE,SPLASH_POTION,NETHERITE_CHESTPLATE,NETHERITE_SWORD,DIAMOND_AXE,MACE,TNT_MINECART,DIAMOND_CHESTPLATE,FERMENTED_SPIDER_EYE,ELYTRA,SUGAR,CREEPER_SPAWN_EGG,COMPASS,DIAMOND_HELMET,BOW,BED.red(),DIAMOND_PICKAXE,TRIDENT,FISHING_ROD,WIND_CHARGE,SHIELD,FIREWORK_ROCKET,NETHERITE_HELMET,NETHERITE_SPEAR,END_CRYSTAL,POTION,TNT_MINECART,DIAMOND_CHESTPLATE,BED.blue()};
+ static final String[] NAMES={"Crystal","Sword","UHC","Pot","Netherite Pot","SMP","Axe","Mace","Minecart","Diamond Vanilla","Debuff","Elytra","Speed","Creeper","Manhunt","Diamond SMP","Bow","Bed","OG Vanilla","Trident","Rod Mace","OG Mace","LT Mace","Rocket Mace","HT Mace","Spear Mace","Crystal HT3","Netherite Pot No Fire","Minecart HT3","Diamond Vanilla HT3","Bed HT3","TNT PvP"};
+ static final Item[] ICON={END_CRYSTAL,DIAMOND_SWORD,GOLDEN_APPLE,SPLASH_POTION,NETHERITE_CHESTPLATE,NETHERITE_SWORD,DIAMOND_AXE,MACE,TNT_MINECART,DIAMOND_CHESTPLATE,FERMENTED_SPIDER_EYE,ELYTRA,SUGAR,CREEPER_SPAWN_EGG,COMPASS,DIAMOND_HELMET,BOW,BED.red(),DIAMOND_PICKAXE,TRIDENT,FISHING_ROD,WIND_CHARGE,SHIELD,FIREWORK_ROCKET,NETHERITE_HELMET,NETHERITE_SPEAR,END_CRYSTAL,POTION,TNT_MINECART,DIAMOND_CHESTPLATE,BED.blue(),TNT};
  static String key(int id){return NAMES[id-1].toLowerCase(Locale.ROOT).replace(' ','_');}
  final Armory arm;
  final int id;
@@ -207,6 +207,14 @@ final class Loadout {
     if(id==26)give(COOKED_BEEF,64);else give(GOLDEN_APPLE,64);
     if(id==24)give(EXPERIENCE_BOTTLE,64);if(id==24||id==25)add(SHULKER_BOX);
     pairs(id==23?11:10,id==23?11:id==26?12:9);
+   }
+   case 32 -> {
+    // TNT PvP: Blast Protection everywhere, TNT lit with flint and steel or a redstone block, obsidian for cover.
+    suit(NETHER,BLAST_PROTECTION,4,UNBREAKING,3,MENDING,1);e(armor[3],FEATHER_FALLING,4);
+    add(sword(NETHERITE_SWORD));give(TNT,64);add(FLINT_AND_STEEL);give(REDSTONE_BLOCK,64);give(OBSIDIAN,64);
+    give(ENDER_PEARL,16);give(GOLDEN_APPLE,64);add(e(NETHERITE_PICKAXE,EFFICIENCY,5),WATER_BUCKET);
+    give(TNT,192);give(OBSIDIAN,64);give(COBBLESTONE,128);give(ENDER_PEARL,32);give(COOKED_BEEF,64);
+    give(EXPERIENCE_BOTTLE,64);add(shield());totems(4);
    }
    default -> throw new IllegalArgumentException("Unknown kit "+id);
   }

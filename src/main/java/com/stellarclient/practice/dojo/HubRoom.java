@@ -46,7 +46,7 @@ final class HubRoom {
  static final BlockPos LIBRARY=new BlockPos(2,66,-14);
  void library(){
   button(LIBRARY,SOUTH);
-  sign(LIBRARY.above(),SOUTH,YELLOW,"26 KITS","5 variants","Open menu","/kits");
+  sign(LIBRARY.above(),SOUTH,YELLOW,"27 KITS","5 variants","Open menu","/kits");
   for(int i=0;i<5;i++)if(w.getBlockEntity(Armory.kitPos(i)) instanceof ChestBlockEntity c)Protection.contents(c);
  }
  void indicators(){

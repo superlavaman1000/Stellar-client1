@@ -12,7 +12,7 @@ import static net.minecraft.ChatFormatting.*;
 import static net.minecraft.world.item.Items.*;
 
 final class Library extends ChestMenu {
- static final int[] SLOTS={1,2,3,4,5,6,7,8,10,11,12,13,14,15,19,20,21,22,23,24,28,29,30,31,32,33,37,38,39,40,41};
+ static final int[] SLOTS={1,2,3,4,5,6,7,8,10,11,12,13,14,15,19,20,21,22,23,24,28,29,30,31,32,33,37,38,39,40,41,43};
  static final String[] NOTES={
   "LT3  /  14 totems, crystals and anchors","Protection III and a plain sword","Dual ranged, web and bucket kit",
   "24 heals and 9 buff potions","Fire Aspect II and 15 heals","Two swords and a spare shield","Plain armor, axe and shield",
@@ -23,11 +23,12 @@ final class Library extends ChestMenu {
   "Loyalty I and Riptide III","Offhand rod and 18 Wind Charged","320 charges including the offhand",
   "Shield offhand and two maces","Elytra and 32 rockets","Elytra worn, chestplate in hotbar",
   "Netherite spear and 192 charges","8 totems and a refill box","No Fire Aspect and 18 heals",
-  "10 carts, crossbow and elytra","8 totems, 16 rockets and a refill box","6 totems, shield and plain elytra"};
+  "10 carts, crossbow and elytra","8 totems, 16 rockets and a refill box","6 totems, shield and plain elytra",
+  "Blast Protection IV, 256 TNT, flint and steel and redstone blocks"};
  final Training t;
  int selection;
  static void open(Training t){
-  t.p.openMenu(new SimpleMenuProvider((id,inv,viewer)->new Library(id,inv,t),Component.literal("PvP Kits   /   26 + 5 variants")));
+  t.p.openMenu(new SimpleMenuProvider((id,inv,viewer)->new Library(id,inv,t),Component.literal("PvP Kits   /   27 + 5 variants")));
  }
  static ItemStack tile(Item item,String label,ChatFormatting color,String... lines){
   var s=new ItemStack(item);
@@ -45,9 +46,10 @@ final class Library extends ChestMenu {
   grid.setItem(18,tile(STAINED_GLASS_PANE.orange(),"SubTiers",GOLD,"15 - 20"));
   grid.setItem(27,tile(STAINED_GLASS_PANE.purple(),"Mace SubModes",LIGHT_PURPLE,"21 - 26"));
   grid.setItem(36,tile(STAINED_GLASS_PANE.lime(),"Variants",GREEN,"Four HT3 kits and a no-fire alternative"));
+  grid.setItem(42,tile(STAINED_GLASS_PANE.red(),"Explosives",RED,"32"));
   for(int i=0;i<SLOTS.length;i++){
-   var color=i<8?AQUA:i<20?GOLD:i<26?LIGHT_PURPLE:GREEN;
-   String name=(i<26?String.format(Locale.ROOT,"%02d  ",i+1):"+  ")+Loadout.NAMES[i];
+   var color=i<8?AQUA:i<20?GOLD:i<26?LIGHT_PURPLE:i<31?GREEN:RED;
+   String name=(i<26||i>=31?String.format(Locale.ROOT,"%02d  ",i+1):"+  ")+Loadout.NAMES[i];
    var s=tile(Loadout.ICON[i],name,color,"Default: "+NOTES[i],"/kit "+Loadout.key(i+1),"Left click to equip","Right click to edit the double chest");
    if(t.p.entityTags().contains("dojo.kit."+(i+1)))s.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE,true);
    grid.setItem(SLOTS[i],s);
