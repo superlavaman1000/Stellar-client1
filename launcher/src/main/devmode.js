@@ -7,9 +7,8 @@
 // creating an empty file named "developer" in the launcher's data folder (%APPDATA%\Stellar Launcher)
 // or by starting the launcher with STELLAR_DEVELOPER=1. Players never see it otherwise.
 //
-// On an installed (packaged) launcher, offline play through the switch, STELLAR_DEV=1 or .dev-app only
-// works on a PC where a Microsoft account that owns Minecraft has signed in before (settings.msaVerified).
-// Running from source (npm start) can always play offline.
+// The switch alone is enough: no Microsoft sign-in is needed first (0.10.0 asked for an earlier sign-in,
+// which locked out developers who only ever play offline).
 const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
@@ -28,21 +27,10 @@ function developerSwitch() {
   }
 }
 
-/** Has a Microsoft account that owns Minecraft ever signed in on this PC? */
-function verifiedBefore() {
-  try {
-    if (require('./settings').get().msaVerified === true) return true;
-    // Signed in before this flag existed: an account is still stored.
-    return require('./auth').hasAccount();
-  } catch {
-    return false;
-  }
-}
-
 /** May this PC play without a Microsoft account (under the username from Settings)? */
 function offlinePlay() {
   if (!app.isPackaged) return true;
-  return (devMode() || developerSwitch()) && verifiedBefore();
+  return devMode() || developerSwitch();
 }
 
 /** A test hook from the environment: only read in developer mode, ignored on players' installs. */
