@@ -135,6 +135,8 @@ public class ArmorStatusModule extends HudModule {
 			int edge = center + 91 + (offhand && !offhandLeft ? 29 : 0) + (offhandLeft ? 22 : 0) + 4;
 			x = edge;
 		}
+		// On a narrow window the strip stays on screen.
+		x = Math.max(1, Math.min(x, g.guiWidth() - stripW - 1));
 		// The vanilla hotbar's own look: its left part, then its right edge.
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 0, 0, x, y, stripW - 1, 22);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 182, 22, 181, 0, x + stripW - 1, y, 1, 22);

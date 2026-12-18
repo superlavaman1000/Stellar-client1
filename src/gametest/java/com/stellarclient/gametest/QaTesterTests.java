@@ -218,9 +218,9 @@ final class QaTesterTests {
 			settings.addProperty("shield_main_size", 0.9);
 			settings.addProperty("shield_off_size", 0.7);
 			StellarConfig.applyModules(modules);
-			return first + " / " + Modules.ITEM_VIEW.shieldMainSize.get() + " " + Modules.ITEM_VIEW.shieldOffSize.get();
+			return first + " / " + Modules.ITEM_VIEW.shieldMainSize.format() + " " + Modules.ITEM_VIEW.shieldOffSize.format();
 		});
-		check("old shield_size migrates to both hands", migrated.equals("0.55 0.55 0.1 / 0.9 0.7"), migrated);
+		check("old shield_size migrates to both hands", migrated.equals("0.55 0.55 0.1 / 0.90x 0.70x"), migrated);
 		ctx.waitTicks(5);
 		ctx.takeScreenshot("testers-itemview-5-migrated-055");
 
@@ -453,6 +453,7 @@ final class QaTesterTests {
 			access + " " + loaded + " [" + creative + "]");
 
 		// Survival in a world with cheats: your own world's server sets the items.
+		world.getServer().runOnServer(server -> server.getWorldData().setAllowCommands(true));
 		world.getServer().runCommand("gamemode survival @a");
 		world.getServer().runCommand("clear @a");
 		ctx.waitTicks(10);
