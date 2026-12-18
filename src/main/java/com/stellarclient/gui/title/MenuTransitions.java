@@ -26,12 +26,14 @@ import net.minecraft.network.chat.Component;
  * <li>the End backdrop behind vanilla menus outside a world ({@code ScreenBackdropMixin}),</li>
  * <li>a short fade when going from a Stellar menu to a vanilla one (Options, Singleplayer, ...), matching the
  * fade Stellar screens use when they open,</li>
- * <li>the "Stellar Menu" button on Minecraft's own title screen, for players who switched to it.</li>
  * </ul>
  */
 public final class MenuTransitions {
-	/** The player chose Minecraft's own title screen (toolbar button); the "Stellar Menu" button there undoes it. */
-	public static boolean vanillaMenu;
+	/**
+	 * Players always get the Stellar title screen: no setting, profile or config can turn it off. Only the game
+	 * tests switch to Minecraft's own one, because Fabric's test harness has to finish on it.
+	 */
+	public static boolean vanillaForTests;
 
 	private static final Clock CLOCK = new Clock();
 	private static Screen veilScreen;
@@ -45,18 +47,12 @@ public final class MenuTransitions {
 	public static void register() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (screen == veilScreen) ScreenEvents.afterExtract(screen).register((s, g, mx, my, pt) -> drawVeil(s, g));
-			if (screen.getClass() == TitleScreen.class && vanillaMenu && Modules.SETTINGS.titleScreen.get()) {
-				Screens.getWidgets(screen).add(Button.builder(Component.literal("Stellar Menu"), b -> {
-					vanillaMenu = false;
-					mc.gui.setScreen(new StellarTitleScreen());
-				}).bounds(w - 104, 4, 100, 20).build());
-			}
 		});
 	}
 
 	/** The screen to show instead of {@code next}: Stellar's title screen and Esc menu replace vanilla's. */
 	public static Screen replace(Minecraft mc, Screen next, boolean teardown) {
-		if (Modules.SETTINGS.titleScreen.get() && !vanillaMenu) {
+		if (!vanillaForTests) {
 			// setScreen(null) outside a world becomes a new TitleScreen inside Gui.setScreen; make it ours here.
 			if (next == null && mc.level == null && !teardown) return new StellarTitleScreen();
 			// Exact class only: subclasses and other mods' title screens are left alone.
@@ -83,11 +79,11 @@ public final class MenuTransitions {
 
 	/**
 	 * Draws the End backdrop in place of the panorama on vanilla menus outside a world. Returns false to let
-	 * vanilla draw its own (Stellar title screen switched off, Minecraft's own title screen, inside a world).
+	 * vanilla draw its own (game tests on Minecraft's own title screen, inside a world).
 	 */
 	public static boolean drawVanillaBackdrop(Screen screen, GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
-		if (!Modules.SETTINGS.titleScreen.get() || mc.level != null || screen instanceof TitleScreen) return false;
+		if (vanillaForTests || mc.level != null || screen instanceof TitleScreen) return false;
 		CLOCK.tick();
 		var window = mc.getWindow();
 		float mx = (float) mc.mouseHandler.getScaledXPos(window);

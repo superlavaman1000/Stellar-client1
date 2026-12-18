@@ -148,10 +148,6 @@ public class StellarTitleScreen extends UiScreen {
 		tool(icon("rocket-launch", "Stellar Boost", () -> minecraft.gui.setScreen(new BoostScreen(this))));
 		tool(icon(Icons.SETTINGS, "Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))));
 		discord = tool(icon(Icons.DISCORD, "Join our Discord", () -> Links.openDiscord(this)));
-		tool(icon("arrows-left-right", "Minecraft's menu", () -> {
-			MenuTransitions.vanillaMenu = true;
-			minecraft.gui.setScreen(new TitleScreen());
-		}));
 
 		// Bottom-left cards, top to bottom: Boost result, quick join, what's new.
 		boostCard = card(new Card(this::drawBoost, () -> minecraft.gui.setScreen(new BoostScreen(this))));

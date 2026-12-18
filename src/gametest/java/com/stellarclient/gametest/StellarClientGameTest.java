@@ -43,7 +43,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("title".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for the title screen, Esc menu and transitions only.
 			titleAndPause(ctx);
-			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
@@ -63,7 +63,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(5);
 			uiKit(ctx, "title");
-			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
@@ -71,7 +71,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("input".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for real mouse and keyboard input on the main screens.
 			realInput(ctx);
-			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
@@ -85,7 +85,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				bowCharge(ctx, world);
 				othersShield(ctx, world);
 			}
-			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
@@ -98,7 +98,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				stellarPack(ctx, world);
 				newPvp(ctx, world);
 			}
-			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
@@ -106,7 +106,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("qa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Gameplay QA: PvP, visuals, movement, maps, death waypoints and practice (STELLAR_QA=a,b picks sections).
 			QaGameplayTests.run(ctx);
-			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
@@ -118,7 +118,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				ctx.waitTicks(40);
 				cosmeticsLab(ctx, world);
 			}
-			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
@@ -126,7 +126,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("qa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Layout and keyboard sweep of every Stellar screen at several sizes (QaScreensTests); STELLAR_QA=a,b picks cases.
 			QaScreensTests.run(ctx);
-			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
 			return;
@@ -141,7 +141,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			ctx.runOnClient(mc -> {
 				if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
-				Modules.SETTINGS.titleScreen.set(false);
+				com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true;
 			});
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
@@ -157,7 +157,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			ctx.runOnClient(mc -> {
 				if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
-				Modules.SETTINGS.titleScreen.set(false);
+				com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true;
 			});
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
@@ -1606,7 +1606,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> Wardrobe.clear());
 		uiKit(ctx, "title");
 		// The test runner wants to end on Minecraft's own title screen, so switch the Stellar one off for the finish.
-		ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+		ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 		ctx.waitTicks(2);
 	}
@@ -3507,7 +3507,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		String sp = "stellar-91-";
 		boolean resize = !"vulkan".equals(System.getProperty("stellar.graphicsBackend"));
 		ctx.runOnClient(mc -> {
-			Modules.SETTINGS.titleScreen.set(true);
+			com.stellarclient.gui.title.MenuTransitions.vanillaForTests = false;
 			Modules.SETTINGS.pauseScreen.set(true);
 		});
 		// Asking for Minecraft's title screen must give Stellar's, with no vanilla frame in between.
@@ -3640,7 +3640,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	private static void realInput(ClientGameTestContext ctx) {
 		String p = "stellar-95-input-";
 		ctx.runOnClient(mc -> {
-			Modules.SETTINGS.titleScreen.set(true);
+			com.stellarclient.gui.title.MenuTransitions.vanillaForTests = false;
 			Modules.SETTINGS.pauseScreen.set(true);
 		});
 

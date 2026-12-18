@@ -851,59 +851,25 @@ function instanceCard(inst) {
 
 // ---------- launch target (the instance the big Launch button starts) ----------
 
-// Launch always means Stellar Client. Picking another instance in the menu lasts for one game: once that
-// game has run and closed (or the launcher restarts), Launch is back on Stellar Client.
+// Launch always starts Stellar Client, on every PC: other instances are started from Library or
+// Jump back in, never from this button.
 try {
-  localStorage.removeItem('stellar.launchTarget'); // older launchers remembered the pick forever
+  localStorage.removeItem('stellar.launchTarget'); // launchers before 0.10.1 remembered another pick here
 } catch {
   // storage unavailable
 }
 
 function launchTarget() {
-  const picked = state.launchTarget && state.instances.find((i) => i.id === state.launchTarget && !i.stellar);
-  if (picked) {
-    const status = statusOf(picked.id);
-    if (status !== 'idle') state.launchTargetRan = true;
-    else if (state.launchTargetRan) {
-      state.launchTarget = null;
-      state.launchTargetRan = false;
-      return state.instances.find((i) => i.stellar) || null;
-    }
-    return picked;
-  }
   return state.instances.find((i) => i.stellar) || null;
 }
 
-function setLaunchTarget(id) {
-  state.launchTarget = id === 'stellar' ? null : id;
-  state.launchTargetRan = false;
-  state.pickerOpen = false;
-  render();
-}
-
+/** What Launch starts: always Stellar Client (a label, not a picker). */
 function launchPicker(target) {
-  const label = target ? target.name : 'Stellar Client';
   const meta = target ? loaderLabel(target) : 'Fabric · 26.3';
-  // Until the first Stellar launch creates its instance, Stellar Client still has to be pickable
-  // (or choosing another instance would be a one-way trip).
-  const stellarRow = state.instances.some((i) => i.stellar)
-    ? ''
-    : `<button class="menu-row" role="menuitemradio" aria-checked="${!target}" data-launch-target="stellar">${tileHtml({ stellar: true })}<span class="grow"><span class="menu-title">Stellar Client</span><span class="menu-sub">Fabric · 26.3</span></span>${target ? '' : ICONS.check}</button>`;
-  const menu = state.pickerOpen
-    ? `<div class="picker-menu" role="menu">
-        <div class="menu-head">Launch</div>
-        ${stellarRow}
-        ${state.instances
-          .map((i) => `<button class="menu-row" role="menuitemradio" aria-checked="${!!target && i.id === target.id}" data-launch-target="${esc(i.id)}">${tileHtml(i)}<span class="grow"><span class="menu-title">${esc(i.name)}</span><span class="menu-sub">${esc(loaderLabel(i))}</span></span>${target && i.id === target.id ? ICONS.check : ''}</button>`)
-          .join('')}
-        <div class="menu-sep"></div>
-        <button class="menu-row" role="menuitem" data-action="new"><span class="menu-plus">${ICONS.plus}</span><span class="grow">New instance</span></button>
-      </div>`
-    : '';
   return `<div class="picker-wrap">
-      <button class="version-pick" data-action="picker" aria-haspopup="menu" aria-expanded="${!!state.pickerOpen}">
-        <span class="vp-text"><span class="vp-name">${esc(label)}</span><span class="vp-meta">${esc(meta)}</span></span>${CHEVRON}
-      </button>${menu}
+      <div class="version-pick" aria-label="Launch starts Stellar Client">
+        <span class="vp-text"><span class="vp-name">Stellar Client</span><span class="vp-meta">${esc(meta)}</span></span>
+      </div>
     </div>`;
 }
 
@@ -3030,7 +2996,7 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.action === 'picker') {
     state.pickerOpen = !state.pickerOpen;
     render();
-  } else if (t.dataset.launchTarget) setLaunchTarget(t.dataset.launchTarget);
+  }
   else if (t.dataset.action === 'toggle-pane') {
     Fx.setPref('socialPane', Fx.prefs().socialPane === false);
     renderSocialPane();

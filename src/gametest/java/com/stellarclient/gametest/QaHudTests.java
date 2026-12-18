@@ -58,7 +58,7 @@ public final class QaHudTests {
 		// A fight ends in the session summary; close it so the run ends on the title screen.
 		ctx.runOnClient(mc -> {
 			if (mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen s) s.onClose();
-			Modules.SETTINGS.titleScreen.set(false);
+			com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true;
 		});
 		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 		ctx.waitTicks(2);
