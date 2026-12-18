@@ -1847,6 +1847,24 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		String only = System.getenv("STELLAR_SCREENS");
 		java.util.function.Predicate<String> want = s -> only == null || only.isBlank() || java.util.Arrays.asList(only.split(",")).contains(s);
 		boolean resize = !"vulkan".equals(System.getProperty("stellar.graphicsBackend"));
+		if (want.test("loading")) {
+			// Startup look: the window title, and the loading screen (shown on a resource reload) in Stellar's colours.
+			String title = ctx.computeOnClient(mc -> {
+				try {
+					java.lang.reflect.Method m = net.minecraft.client.Minecraft.class.getDeclaredMethod("createTitle");
+					m.setAccessible(true);
+					return (String) m.invoke(mc);
+				} catch (ReflectiveOperationException e) {
+					throw new RuntimeException(e);
+				}
+			});
+			if (!title.startsWith("Stellar Client ")) throw new AssertionError("Window title doesn't start with Stellar Client: " + title);
+			ctx.runOnClient(mc -> mc.reloadResourcePacks());
+			ctx.waitTicks(1);
+			ctx.takeScreenshot("stellar-90-loading");
+			for (int i = 0; i < 600 && ctx.computeOnClient(mc -> mc.gui.overlay() != null); i++) ctx.waitTicks(1);
+			if (ctx.computeOnClient(mc -> mc.gui.overlay() != null)) throw new AssertionError("The loading screen never went away");
+		}
 		if (want.test("wardrobe")) {
 			// Wardrobe: the capes tab, a rarity filter, search, hover try-on, preview, the equip moment, 1080p.
 			ctx.runOnClient(mc -> {

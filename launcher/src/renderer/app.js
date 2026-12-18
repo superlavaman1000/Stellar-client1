@@ -851,22 +851,32 @@ function instanceCard(inst) {
 
 // ---------- launch target (the instance the big Launch button starts) ----------
 
+// Launch always means Stellar Client. Picking another instance in the menu lasts for one game: once that
+// game has run and closed (or the launcher restarts), Launch is back on Stellar Client.
+try {
+  localStorage.removeItem('stellar.launchTarget'); // older launchers remembered the pick forever
+} catch {
+  // storage unavailable
+}
+
 function launchTarget() {
-  let id = null;
-  try {
-    id = localStorage.getItem('stellar.launchTarget');
-  } catch {
-    // storage unavailable
+  const picked = state.launchTarget && state.instances.find((i) => i.id === state.launchTarget && !i.stellar);
+  if (picked) {
+    const status = statusOf(picked.id);
+    if (status !== 'idle') state.launchTargetRan = true;
+    else if (state.launchTargetRan) {
+      state.launchTarget = null;
+      state.launchTargetRan = false;
+      return state.instances.find((i) => i.stellar) || null;
+    }
+    return picked;
   }
-  return state.instances.find((i) => i.id === id) || state.instances.find((i) => i.stellar) || null;
+  return state.instances.find((i) => i.stellar) || null;
 }
 
 function setLaunchTarget(id) {
-  try {
-    localStorage.setItem('stellar.launchTarget', id);
-  } catch {
-    // storage unavailable
-  }
+  state.launchTarget = id === 'stellar' ? null : id;
+  state.launchTargetRan = false;
   state.pickerOpen = false;
   render();
 }

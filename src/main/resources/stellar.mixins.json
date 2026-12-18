@@ -4,6 +4,10 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractClientPlayerMixin",
+		"GuiInitialScreensMixin",
+		"LoadingOverlayMixin",
+		"MinecraftTitleMixin",
+		"WindowIconMixin",
 		"AbstractContainerScreenMixin",
 		"AvatarRendererMixin",
 		"BossHealthOverlayAccessor",

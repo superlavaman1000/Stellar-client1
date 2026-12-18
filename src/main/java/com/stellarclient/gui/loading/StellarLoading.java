@@ -1,0 +1,72 @@
+package com.stellarclient.gui.loading;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import com.stellarclient.StellarClient;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
+import net.minecraft.client.renderer.texture.MipmapStrategy;
+import net.minecraft.client.renderer.texture.ReloadableTexture;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.server.packs.resources.ResourceManager;
+
+/**
+ * Stellar's look for Minecraft's loading screen and window: the wordmark and colours on the loading screen
+ * (shown at startup and on every resource reload), the window title and the window icon.
+ * <p>
+ * The loading screen is drawn while resources are still loading, so the wordmark can't come from the resource
+ * manager like other textures. It is read straight from the mod jar, the same way Minecraft loads its own
+ * Mojang logo for that screen.
+ */
+public final class StellarLoading {
+	/** The wordmark texture used on the loading screen. */
+	public static final Identifier WORDMARK = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "loading/wordmark");
+	private static final String WORDMARK_FILE = "/assets/stellar/textures/gui/wordmark.png";
+	public static final int WORDMARK_WIDTH = 512;
+	public static final int WORDMARK_HEIGHT = 171;
+
+	/** Midnight black, the Stellar background. */
+	public static final int BACKGROUND = 0xFF09090F;
+	/** Cosmic purple, for the progress bar. */
+	public static final int ACCENT_RED = 0x8B, ACCENT_GREEN = 0x5C, ACCENT_BLUE = 0xF6;
+
+	private static final int[] ICON_SIZES = {16, 32, 48, 64, 128, 256};
+
+	private StellarLoading() {
+	}
+
+	/** The window title: Stellar's name in front of Minecraft's own ("Minecraft* 26.3 - Singleplayer"). */
+	public static String title(String vanilla) {
+		return "Stellar Client " + StellarClient.VERSION + " · " + vanilla;
+	}
+
+	/** The window icon in every size the window may ask for. */
+	public static List<IoSupplier<InputStream>> icons() {
+		return java.util.Arrays.stream(ICON_SIZES)
+			.<IoSupplier<InputStream>>mapToObj(size -> () -> open("/assets/stellar/icons/window/icon_" + size + ".png"))
+			.toList();
+	}
+
+	private static InputStream open(String path) throws IOException {
+		InputStream in = StellarLoading.class.getResourceAsStream(path);
+		if (in == null) throw new IOException("Missing " + path + " in the Stellar jar");
+		return in;
+	}
+
+	/** The wordmark for the loading screen, loaded from the jar rather than the (still loading) resources. */
+	public static final class WordmarkTexture extends ReloadableTexture {
+		public WordmarkTexture() {
+			super(WORDMARK);
+		}
+
+		@Override
+		public TextureContents loadContents(ResourceManager resources) throws IOException {
+			try (InputStream in = open(WORDMARK_FILE)) {
+				return new TextureContents(NativeImage.read(in), new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0f));
+			}
+		}
+	}
+}
