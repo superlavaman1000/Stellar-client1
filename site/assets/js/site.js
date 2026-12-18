@@ -246,6 +246,7 @@
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+    s = s.replace(/(^|[\s(])_([^_\s][^_]*?)_(?=$|[\s).,!?:;])/g, '$1<em>$2</em>');
     s = s.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
     s = s.replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, function (m, pre, url) {
       var label = url.replace(/^https:\/\/github\.com\/[^/]+\/[^/]+\/compare\//, '').replace(/^https:\/\/github\.com\/[^/]+\/[^/]+\/(?:pull|issues)\/(\d+).*$/, '#$1');
