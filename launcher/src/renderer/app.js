@@ -616,8 +616,8 @@ const MS_LOGO =
   '<svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>';
 
 /**
- * May this PC play without a Microsoft account? Running from source, or developer mode / the developer
- * switch on a PC where a real account has signed in before (main/devmode.js offlinePlay).
+ * May this PC play without a Microsoft account? Running from source, developer mode or the developer
+ * switch (main/devmode.js offlinePlay).
  */
 function canPlayOffline() {
   return Boolean(state.auth.offline);
