@@ -11,7 +11,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 
 /**
  * Tier Tagger: each player's PvP tier from MCTiers as a coloured tag by their name, on nametags and in the
@@ -29,15 +31,18 @@ public class TierTaggerModule extends Module {
 	public final BooleanSetting nametags = add(new BooleanSetting("nametags", "On nametags", true));
 	public final BooleanSetting tab = add(new BooleanSetting("tab", "In the tab list", true));
 	public final ModeSetting position = add(new ModeSetting("position", "Position", "Before name", "Before name", "After name"));
+	public final ModeSetting display = add(new ModeSetting("display", "Show the tier as", "Text", "Text", "Icon", "Icon and text"));
 	public final BooleanSetting showMode = add(new BooleanSetting("show_mode", "Show the gamemode with Highest", false));
 	public final BooleanSetting retired = add(new BooleanSetting("retired", "Count retired tiers", true));
 	public final ModeSetting unranked = add(new ModeSetting("unranked", "Unranked players", "Hide", "Hide", "-", "?", "N/A", "Unranked"));
 
 	public static final int RETIRED_COLOR = 0xA2D6FF;
 	public static final int UNRANKED_COLOR = 0xAAAAAA;
+	/** The tier icons: a crest with the tier's number, drawn by tools/tiers/TierFont.java (U+E100 onwards). */
+	public static final FontDescription ICONS = new FontDescription.Resource(Identifier.fromNamespaceAndPath("stellar", "tiers"));
 
 	public TierTaggerModule() {
-		super("tier_tagger", "Tier Tagger", "Shows each player's PvP tier from MCTiers (HT1 to LT5) by their name and in the tab list. Looks up the names of players you see on mctiers.net.",
+		super("tier_tagger", "Tier Tagger", "Shows each player's PvP tier from MCTiers (HT1 to LT5) by their name and in the tab list, as text or as an icon. Looks up the names of players you see on mctiers.net.",
 			Category.PVP, false);
 	}
 
@@ -51,6 +56,24 @@ public class TierTaggerModule extends Module {
 			case 4 -> r.high() ? 0x81749A : 0x655B79;
 			default -> r.high() ? 0x8F82A8 : 0x655B79;
 		};
+	}
+
+	/**
+	 * The icon for a ranking: gold, silver, bronze, amethyst and stone crests for tiers 1 to 5, bright for a high
+	 * tier and dark for a low one, and round ice-blue tiles for retired tiers.
+	 */
+	public static String glyph(Tiers.Ranking r) {
+		int tier = Math.max(1, Math.min(5, r.tier()));
+		return String.valueOf((char) (0xE100 + (r.retired() ? 10 : 0) + (tier - 1) * 2 + (r.high() ? 0 : 1)));
+	}
+
+	/** A ranking as the Display setting shows it: "HT3", its icon, or both. */
+	public MutableComponent label(Tiers.Ranking r) {
+		MutableComponent text = Component.literal(r.label()).withStyle(s -> s.withColor(color(r)).withBold(r.tier() == 1 && !r.retired()));
+		if (display.is("Text")) return text;
+		// The icon carries its own colours, so it is drawn white (untinted).
+		MutableComponent icon = Component.literal(glyph(r)).withStyle(s -> s.withFont(ICONS).withColor(0xFFFFFF));
+		return display.is("Icon") ? icon : Component.empty().append(icon).append(" ").append(text);
 	}
 
 	/** The gamemode key for the chosen setting, or "" for Highest. */
@@ -96,7 +119,7 @@ public class TierTaggerModule extends Module {
 			return Component.literal(unranked.get()).withColor(UNRANKED_COLOR);
 		}
 		Tiers.Ranking r = pick.getValue();
-		MutableComponent c = Component.literal(r.label()).withStyle(s -> s.withColor(color(r)).withBold(r.tier() == 1 && !r.retired()));
+		MutableComponent c = label(r);
 		if (showMode.get() && modeKey().isEmpty()) c.append(Component.literal(" " + modeLabel(pick.getKey())).withStyle(s -> s.withColor(color(r)).withBold(false)));
 		return c;
 	}
@@ -130,12 +153,12 @@ public class TierTaggerModule extends Module {
 		for (int tier = 1; tier <= 5; tier++) {
 			for (boolean high : new boolean[] {true, false}) {
 				Tiers.Ranking r = new Tiers.Ranking(tier, high, false);
-				row.append(Component.literal(r.label()).withStyle(s -> s.withColor(color(r)).withBold(r.tier() == 1)));
+				row.append(label(r));
 				row.append(Component.literal(" "));
 			}
 		}
 		Tiers.Ranking ret = new Tiers.Ranking(2, true, true);
-		row.append(Component.literal(ret.label()).withColor(color(ret)));
+		row.append(label(ret));
 		int rw = mc.font.width(row);
 		int cx = x + (w - rw) / 2, cy = y + 10;
 		g.fill(cx - 4, cy - 3, cx + rw + 4, cy + 11, 0x66000000);
