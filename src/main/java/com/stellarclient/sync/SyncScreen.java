@@ -134,7 +134,7 @@ public class SyncScreen extends UiScreen {
 			Paint.rect(c.g, ix, y + 8, is, is, Tokens.R_CONTROL, Theme.withAlpha(tint, 0x24));
 			Icons.drawCentered(c.g, online ? "cloud-arrow-up" : "cloud-slash", Icons.Weight.BOLD, ix + is / 2f, y + h / 2f, 12, tint);
 			float tx = ix + is + 9;
-			String head = online ? "Connected to Stellar Social" : "Stellar Social is offline";
+			String head = online ? "Connected to Stellar Social" : SocialClient.unavailableText();
 			Text.drawEllipsized(c.g, TextRole.STRONG, head, tx, y + h / 2f - 5, w - (tx - x) - 20, Tokens.TEXT);
 			String last = StellarSync.cloudAt > 0 ? "Last backup: " + WHEN.format(new Date(StellarSync.cloudAt))
 				: online ? "No backup yet" : "Connect to back up or restore";

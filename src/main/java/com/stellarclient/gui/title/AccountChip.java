@@ -43,7 +43,7 @@ public class AccountChip extends Node {
 			statusOnline = online;
 			int count = 0;
 			for (SocialClient.Friend f : SocialClient.friends) if (f.online()) count++;
-			status.set(!online ? "Social offline" : count == 1 ? "1 friend online" : count + " friends online");
+			status.set(!online ? (SocialClient.disabledByLauncher() ? "Social off" : "Social offline") : count == 1 ? "1 friend online" : count + " friends online");
 		}
 	}
 

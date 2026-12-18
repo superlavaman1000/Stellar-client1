@@ -15,6 +15,7 @@ import com.stellarclient.ui.text.TextRole;
 public class SettingRow extends Node {
 	private final Label label;
 	private final Node control;
+	private boolean caution;
 
 	public SettingRow(String label, Node control) {
 		this.label = new Label(label, TextRole.LABEL);
@@ -24,6 +25,20 @@ public class SettingRow extends Node {
 
 	public Node control() {
 		return control;
+	}
+
+	/**
+	 * Marks the option with a small warning sign after its label (for example "may not be allowed on some
+	 * servers"); the note goes in the row's tooltip.
+	 */
+	public SettingRow caution(String note) {
+		this.caution = true;
+		tooltip(tooltip == null ? note : tooltip + ". " + note);
+		return this;
+	}
+
+	public boolean hasCaution() {
+		return caution;
 	}
 
 	/** Width of the label text. */
@@ -43,7 +58,12 @@ public class SettingRow extends Node {
 		float hv = hoverAmount();
 		int col = com.stellarclient.hud.Theme.mix(Tokens.TEXT_LABEL, 0xFFB4B6B9, hv);
 		if (!control.enabled) col = Tokens.TEXT_FAINT;
-		label.drawEllipsized(c.g, x, y + h / 2f, Math.max(10, w - control.w - 8), col);
+		float room = Math.max(10, w - control.w - 8 - (caution ? 12 : 0));
+		label.drawEllipsized(c.g, x, y + h / 2f, room, col);
+		if (caution) {
+			float ix = x + Math.min(label.width(), room) + 4;
+			com.stellarclient.ui.Icons.draw(c.g, com.stellarclient.ui.Icons.WARNING, com.stellarclient.ui.Icons.Weight.FILL, ix, y + h / 2f - 3.5f, 7, Tokens.WARNING);
+		}
 	}
 
 	/** The row itself takes hover (for the tooltip and label highlight) but clicks go to the control. */

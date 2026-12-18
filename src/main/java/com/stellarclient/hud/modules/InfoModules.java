@@ -66,6 +66,7 @@ public final class InfoModules {
 
 	/** Nether coordinates are an eighth of the Overworld's on X and Z. */
 	private static String otherDimension(Minecraft mc) {
+		if (com.stellarclient.data.ServerRules.hidesCoordinates(mc)) return "Hidden by server";
 		if (com.stellarclient.module.Modules.STREAMER.hidesCoords()) return "Hidden";
 		boolean nether = mc.level.dimension() == net.minecraft.world.level.Level.NETHER;
 		double f = nether ? 8 : 1 / 8.0;
@@ -87,6 +88,7 @@ public final class InfoModules {
 	}
 
 	private static String biome(Minecraft mc) {
+		if (com.stellarclient.data.ServerRules.hidesCoordinates(mc)) return "Hidden by server";
 		return mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
 			.map(key -> titleCase(key.identifier().getPath()))
 			.orElse("Unknown");

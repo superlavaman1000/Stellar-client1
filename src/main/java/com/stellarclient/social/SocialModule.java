@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 /** Stellar Social: friends, parties, messages and seeing other Stellar players' cosmetics. */
 public class SocialModule extends Module {
 	public final ModeSetting status = add(new ModeSetting("status", "Status", "Online", "Online", "Do Not Disturb", "Invisible"));
-	public final BooleanSetting shareServer = add(new BooleanSetting("share_server", "Show friends which server I'm on", true));
+	public final BooleanSetting shareServer = add(new BooleanSetting("share_server", "Let friends see which server I'm on", true));
 	public final BooleanSetting friendAlerts = add(new BooleanSetting("friend_alerts", "Alert when friends come online", true));
 	public final BooleanSetting chatMessages = add(new BooleanSetting("chat_messages", "Show messages and party chat in chat", true));
 

@@ -1,7 +1,7 @@
 {
   "name": "stellar-launcher",
   "productName": "Stellar Launcher",
-  "version": "0.9.9",
+  "version": "0.10.0",
   "description": "Stellar Client launcher. Light Years Ahead.",
   "main": "src/main/main.js",
   "private": true,
@@ -26,11 +26,12 @@
     "electron-updater": "^6.8.11"
   },
   "author": "Stellar Client",
+  "license": "UNLICENSED",
   "homepage": "https://github.com/superlavaman1000/Stellar-client1",
   "build": {
     "appId": "net.stellarclient.launcher",
     "productName": "Stellar Launcher",
-    "copyright": "Stellar Client",
+    "copyright": "© 2026 Stellar Client",
     "directories": {
       "output": "dist",
       "buildResources": "assets"
@@ -38,6 +39,7 @@
     "files": [
       "src/**/*",
       "assets/**/*",
+      "!assets/installer.nsh",
       "package.json"
     ],
     "win": {
@@ -61,7 +63,8 @@
       "shortcutName": "Stellar Launcher",
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "include": "assets/installer.nsh"
     },
     "publish": [
       {

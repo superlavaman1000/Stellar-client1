@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const paths = require('./paths');
 const { clientId } = require('./auth-config');
+const { isNetworkError, statusOf } = require('./friendly');
 
 const AUTHORIZE_URL = 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize';
 const TOKEN_URL = 'https://login.microsoftonline.com/consumers/oauth2/v2.0/token';
@@ -50,9 +51,20 @@ function hasAccount() {
 // accounts.dat holds every signed-in account, encrypted with the OS keychain when available:
 // { active: "<uuid>", accounts: [{ id, name, skin, slim, cape, xuid, mcToken, mcExpires, msRefreshToken }] }
 
+let warnedPlain = false;
+/** Without the OS key store (rare: some Linux desktops) tokens are kept as plain text. Say so in the log, once. */
+function encryptionAvailable() {
+  const ok = safeStorage.isEncryptionAvailable();
+  if (!ok && !warnedPlain) {
+    warnedPlain = true;
+    console.warn('[Stellar] The OS key store is unavailable: sign-in tokens in accounts.dat are stored unencrypted.');
+  }
+  return ok;
+}
+
 function readEncrypted(f) {
   const raw = fs.readFileSync(f);
-  const json = safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(raw) : raw.toString('utf8');
+  const json = encryptionAvailable() ? safeStorage.decryptString(raw) : raw.toString('utf8');
   return JSON.parse(json);
 }
 
@@ -79,7 +91,7 @@ function readStore() {
 
 function writeStore(store) {
   const json = JSON.stringify(store);
-  const data = safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(json) : Buffer.from(json, 'utf8');
+  const data = encryptionAvailable() ? safeStorage.encryptString(json) : Buffer.from(json, 'utf8');
   fs.mkdirSync(paths.root(), { recursive: true });
   fs.writeFileSync(file(), data);
 }
@@ -95,6 +107,8 @@ function saveAccount(account, makeActive) {
   else store.accounts.push(account);
   if (makeActive || !store.active) store.active = account.id;
   writeStore(store);
+  // A real sign-in to an account that owns Minecraft (see devmode.js).
+  require('./settings').markVerified();
 }
 
 function publicAccount(account) {
@@ -110,8 +124,21 @@ async function postForm(url, params) {
     body: new URLSearchParams(params).toString(),
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error_description || body.error || `Microsoft sign-in failed (HTTP ${res.status})`);
+  if (!res.ok) {
+    const err = new Error(body.error_description || body.error || `Microsoft sign-in failed (HTTP ${res.status})`);
+    err.status = res.status;
+    err.oauthError = body.error || '';
+    err.fromTokenEndpoint = true;
+    throw err;
+  }
   return body;
+}
+
+/** An error that keeps the HTTP status, so callers can tell "rejected" from "server trouble". */
+function httpError(message, status) {
+  const err = new Error(message);
+  err.status = status;
+  return err;
 }
 
 async function postJson(url, payload, headers = {}) {
@@ -194,14 +221,14 @@ async function minecraftLogin(msAccessToken) {
     RelyingParty: 'http://auth.xboxlive.com',
     TokenType: 'JWT',
   });
-  if (!xbl.ok) throw new Error(`Xbox Live sign-in failed (HTTP ${xbl.status})`);
+  if (!xbl.ok) throw httpError(`Xbox Live sign-in failed (HTTP ${xbl.status})`, xbl.status);
 
   const xsts = await postJson('https://xsts.auth.xboxlive.com/xsts/authorize', {
     Properties: { SandboxId: 'RETAIL', UserTokens: [xbl.body.Token] },
     RelyingParty: 'rp://api.minecraftservices.com/',
     TokenType: 'JWT',
   });
-  if (!xsts.ok) throw new Error(XBOX_ERRORS[xsts.body.XErr] || `Xbox Live authorization failed (HTTP ${xsts.status})`);
+  if (!xsts.ok) throw httpError(XBOX_ERRORS[xsts.body.XErr] || `Xbox Live authorization failed (HTTP ${xsts.status})`, xsts.status);
   const claims = xsts.body.DisplayClaims.xui[0];
 
   const mc = await postJson('https://api.minecraftservices.com/authentication/login_with_xbox', {
@@ -209,16 +236,21 @@ async function minecraftLogin(msAccessToken) {
   });
   if (!mc.ok) {
     if (mc.status === 403) {
-      throw new Error("Minecraft refused this launcher's sign-in. The app registration still needs Mojang's approval.");
+      console.warn("[Stellar] login_with_xbox answered 403: the app registration isn't approved for Minecraft.");
+      throw httpError("Microsoft sign-in for Minecraft isn't available right now. Try again later.", 403);
     }
-    throw new Error(`Minecraft sign-in failed (HTTP ${mc.status})`);
+    throw httpError(`Minecraft sign-in failed (HTTP ${mc.status})`, mc.status);
   }
 
   const res = await fetch('https://api.minecraftservices.com/minecraft/profile', {
     headers: { Authorization: `Bearer ${mc.body.access_token}` },
   });
-  if (res.status === 404) throw new Error("This Microsoft account doesn't own Minecraft: Java Edition.");
-  if (!res.ok) throw new Error(`Could not load the Minecraft profile (HTTP ${res.status})`);
+  if (res.status === 404) {
+    const err = new Error("This Microsoft account doesn't own Minecraft: Java Edition.");
+    err.notOwned = true;
+    throw err;
+  }
+  if (!res.ok) throw httpError(`Could not load the Minecraft profile (HTTP ${res.status})`, res.status);
   const profile = await res.json();
 
   return {
@@ -236,19 +268,31 @@ async function minecraftLogin(msAccessToken) {
 // ---------- public API ----------
 
 /** Signs in with Microsoft and adds the account (or refreshes it if it's already added), making it active. */
+let signingIn = 0;
+
 async function login(parent) {
-  if (!isConfigured()) throw new Error('Microsoft sign-in is not set up for this build yet');
-  const verifier = crypto.randomBytes(48).toString('base64url');
-  const code = await requestAuthCode(parent, verifier);
-  const ms = await microsoftTokens({
-    grant_type: 'authorization_code',
-    code,
-    redirect_uri: REDIRECT_URI,
-    code_verifier: verifier,
-  });
-  const account = { ...(await minecraftLogin(ms.access_token)), msRefreshToken: ms.refresh_token };
-  saveAccount(account, true);
-  return publicAccount(account);
+  if (!isConfigured()) throw new Error("Microsoft sign-in isn't available right now. Try again later.");
+  signingIn++;
+  try {
+    const verifier = crypto.randomBytes(48).toString('base64url');
+    const code = await requestAuthCode(parent, verifier);
+    const ms = await microsoftTokens({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: REDIRECT_URI,
+      code_verifier: verifier,
+    });
+    const account = { ...(await minecraftLogin(ms.access_token)), msRefreshToken: ms.refresh_token };
+    saveAccount(account, true);
+    return publicAccount(account);
+  } finally {
+    signingIn--;
+  }
+}
+
+/** Is a Microsoft sign-in in progress (its window open, or tokens being fetched)? Updates wait for it. */
+function signInOpen() {
+  return signingIn > 0;
 }
 
 /** Removes an account (the active one when no id is given). */
@@ -280,22 +324,43 @@ function status() {
   };
 }
 
-/** The active account with a fresh Minecraft token, refreshing it if it's about to expire. */
+/** Microsoft turned the refresh token down for good (revoked, expired or password changed). */
+function refreshRejected(err) {
+  return Boolean(err?.fromTokenEndpoint) && (err.oauthError === 'invalid_grant' || err.status === 401);
+}
+
+/**
+ * The active account with a fresh Minecraft token, refreshing it if it's about to expire.
+ * The account is only signed out when Microsoft rejects it or it no longer owns Minecraft. When Microsoft
+ * or Xbox can't be reached, the saved profile is used as it is (like the official launcher's offline mode:
+ * singleplayer works, servers need a fresh token) and the result has offline: true.
+ */
 async function getLaunchAccount() {
   const account = activeAccount(readStore());
   if (!account) throw new Error('Sign in with your Microsoft account to play');
   if (account.mcExpires - Date.now() > 5 * 60 * 1000) return account;
 
-  let ms;
   try {
-    ms = await microsoftTokens({ grant_type: 'refresh_token', refresh_token: account.msRefreshToken });
-  } catch {
-    logout(account.id);
-    throw new Error(`The sign-in for ${account.name} has expired. Sign in with Microsoft again.`);
+    const ms = await microsoftTokens({ grant_type: 'refresh_token', refresh_token: account.msRefreshToken });
+    const refreshed = { ...(await minecraftLogin(ms.access_token)), msRefreshToken: ms.refresh_token || account.msRefreshToken };
+    saveAccount(refreshed, false);
+    return refreshed;
+  } catch (err) {
+    if (refreshRejected(err)) {
+      logout(account.id);
+      throw new Error(`The sign-in for ${account.name} has expired. Sign in with Microsoft again.`);
+    }
+    if (err.notOwned) {
+      logout(account.id);
+      throw err;
+    }
+    const status = statusOf(err);
+    if (isNetworkError(err) || (status >= 500 && status < 600) || status === 429) {
+      console.warn(`[Stellar] Couldn't refresh the sign-in for ${account.name}, using the saved one:`, err.message, err.cause?.code || '');
+      return account.mcExpires > Date.now() ? account : { ...account, offline: true };
+    }
+    throw err;
   }
-  const refreshed = { ...(await minecraftLogin(ms.access_token)), msRefreshToken: ms.refresh_token || account.msRefreshToken };
-  saveAccount(refreshed, false);
-  return refreshed;
 }
 
-module.exports = { isConfigured, devMode, offlinePlay, hasAccount, status, login, logout, switchAccount, getLaunchAccount };
+module.exports = { isConfigured, devMode, offlinePlay, hasAccount, status, login, logout, switchAccount, getLaunchAccount, signInOpen };

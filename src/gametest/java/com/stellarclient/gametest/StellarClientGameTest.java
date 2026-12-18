@@ -56,7 +56,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("uikit".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for UI toolkit work: only the toolkit demo, in a world and on the title backdrop.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.runOnClient(StellarClientGameTest::resetAll);
 				ctx.waitTicks(40);
 				uiKit(ctx, "world");
 			}
@@ -79,7 +79,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("indicators".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for the crosshair indicators: hit and kill markers, charge ring, target info, hit directions.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.runOnClient(StellarClientGameTest::resetAll);
 				ctx.waitTicks(40);
 				crosshairIndicators(ctx, world);
 				bowCharge(ctx, world);
@@ -93,7 +93,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("pack".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The built-in Stellar PvP resource pack: low fire and the Stellar-style attack indicator.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.runOnClient(StellarClientGameTest::resetAll);
 				ctx.waitTicks(40);
 				stellarPack(ctx, world);
 				newPvp(ctx, world);
@@ -114,7 +114,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("cosmetics".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for cosmetics work: outfits on your player from several sides, standing, running and stopping.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.runOnClient(StellarClientGameTest::resetAll);
 				ctx.waitTicks(40);
 				cosmeticsLab(ctx, world);
 			}
@@ -134,7 +134,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("inventory".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for inventories and containers: the Stellar mark, shulker tooltips, search, drop protection, item HUDs.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.runOnClient(StellarClientGameTest::resetAll);
 				ctx.waitTicks(40);
 				QaInventoryTests.run(ctx, world);
 			}
@@ -150,7 +150,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("screens".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for the Feather-style screens (wardrobe, social, profiles and the rest); STELLAR_SCREENS=a,b picks sections.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-				ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+				ctx.runOnClient(StellarClientGameTest::resetAll);
 				ctx.waitTicks(40);
 				stellarScreens(ctx, world);
 			}
@@ -164,9 +164,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			return;
 		}
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-			// Start from defaults even if an earlier run stopped halfway.
+			// Start from defaults even if an earlier run stopped halfway. A fresh install is lean (FPS, Potion Effects
+			// and Armor Status); the steps after that turn on the HUD they were written for.
 			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
 			ctx.waitTicks(60);
+			freshDefaults(ctx);
+			ctx.takeScreenshot("stellar-1-hud-fresh");
+			ctx.runOnClient(StellarClientGameTest::classic);
+			ctx.waitTicks(20);
 			ctx.takeScreenshot("stellar-1-hud");
 			uiKit(ctx, "world");
 			hudEditorFeather(ctx);
@@ -187,6 +192,33 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new StellarMenuScreen(keystrokes));
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("stellar-4-settings");
+
+			// "May not be allowed on some servers": the minimap's radar and cave mode rows, Freelook's page and card.
+			HudModule minimapModule = StellarHud.MODULES.stream().filter(m -> m.id().equals("minimap")).findFirst().orElseThrow();
+			ctx.setScreen(() -> new StellarMenuScreen(minimapModule));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-4b-minimap-settings");
+			String caution = ctx.computeOnClient(mc -> {
+				var page = ((StellarMenuScreen) mc.gui.screen()).settingsPage();
+				var map = (com.stellarclient.map.MinimapModule) minimapModule;
+				return page.rowFor(map.players).hasCaution() + " " + page.rowFor(map.mobs).hasCaution() + " " + page.rowFor(map.caves).hasCaution()
+					+ " " + page.rowFor(map.waypoints).hasCaution() + " " + com.stellarclient.data.ServerRules.caution(Modules.FREELOOK);
+			});
+			if (!caution.equals("true true true false true")) throw new AssertionError("Server caution tags: " + caution);
+			ctx.runOnClient(mc -> {
+				var page = ((StellarMenuScreen) mc.gui.screen()).settingsPage();
+				page.reveal(page.rowFor(((com.stellarclient.map.MinimapModule) minimapModule).caves));
+			});
+			animate(ctx, 300);
+			ctx.takeScreenshot("stellar-4b-minimap-caution-rows");
+			ctx.setScreen(() -> new StellarMenuScreen(Modules.FREELOOK));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-4c-freelook-caution");
+			ctx.setScreen(() -> new StellarMenuScreen(null));
+			ctx.waitTicks(5);
+			ctx.runOnClient(mc -> ((StellarMenuScreen) mc.gui.screen()).search("free"));
+			animate(ctx, 400);
+			ctx.takeScreenshot("stellar-4d-menu-caution-card");
 
 			// HUD editor: drag the FPS element with the mouse and check that it moved.
 			HudModule fps = StellarHud.MODULES.get(0);
@@ -1119,21 +1151,31 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				for (int i = 0; i < 3; i++) chat.addClientSystemMessage(Component.literal("<Comet> gg"));
 				chat.addClientSystemMessage(Component.literal("<Nova_PvP> nice fight " + mc.getUser().getName() + "!"));
 			});
-			// The spam filter hides floods, repeated characters and blocked words.
+			// The spam filter is off on a fresh install; switched on, it hides floods and repeated letters in player
+			// chat only (never server lines, NPC lines or separator bars). Blocked words hide any message.
+			boolean spamDefault = ctx.computeOnClient(mc -> com.stellarclient.module.Modules.CHAT.spamFilter.get());
+			if (spamDefault) throw new AssertionError("The chat spam filter should be off by default");
 			ctx.runOnClient(mc -> {
+				com.stellarclient.module.Modules.CHAT.spamFilter.set(true);
 				com.stellarclient.chat.ChatFilter.block("cheap coins");
 				var chat = mc.gui.hud.getChat();
 				chat.addClientSystemMessage(Component.literal("<Trader> CHEAP COINS at example shop"));
-				chat.addClientSystemMessage(Component.literal("<Loud> AAAAAAAAAAAAAAAAAAAA"));
-				for (int i = 0; i < 6; i++) chat.addClientSystemMessage(Component.literal("<Flooder> message " + i));
+				chat.addPlayerMessage(Component.literal("<Loud> AAAAAAAAAAAAAAAAAAAA"), null, null);
+				for (int i = 0; i < 6; i++) chat.addPlayerMessage(Component.literal("<Flooder> message " + i), null, null);
+				for (int i = 0; i < 6; i++) chat.addServerSystemMessage(Component.literal("[NPC] Banker: line " + i));
+				chat.addServerSystemMessage(Component.literal("▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬"));
+				chat.addPlayerMessage(Component.literal("<Artist> ====================="), null, null);
+				for (int i = 0; i < 6; i++) chat.addServerSystemMessage(Component.literal("<Server> notice " + i));
 				com.stellarclient.chat.ChatFilter.unblock("cheap coins");
+				com.stellarclient.module.Modules.CHAT.spamFilter.set(false);
 			});
 			String filtered = ctx.computeOnClient(mc -> {
 				StringBuilder seen = new StringBuilder();
 				for (var line : com.stellarclient.chat.StellarChat.HISTORY) seen.append(line.text().getString()).append('\n');
 				return seen.toString();
 			});
-			if (filtered.contains("COINS") || filtered.contains("AAAAAAAAAAAA") || filtered.contains("message 4") || !filtered.contains("message 3") || !filtered.contains("are now hidden")) {
+			if (filtered.contains("COINS") || filtered.contains("AAAAAAAAAAAA") || filtered.contains("message 4") || !filtered.contains("message 3") || !filtered.contains("are now hidden")
+				|| !filtered.contains("Banker: line 5") || !filtered.contains("▬▬▬▬▬▬▬▬▬▬▬▬") || !filtered.contains("=================") || !filtered.contains("notice 5")) {
 				throw new AssertionError("Chat filter let the wrong lines through:\n" + filtered);
 			}
 			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
@@ -1282,7 +1324,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			if (!tweaks.equals("false true")) throw new AssertionError("Entity render distance wrong: " + tweaks);
 			if (Integer.parseInt(particles.substring(particles.lastIndexOf("T ") + 2).trim()) > 300) throw new AssertionError("Particle cap not applied: " + particles);
 			world.getServer().runCommand("kill @e[type=pig]");
-			// Stellar Practice menu (outside Combat Hub), then a quick fight with a zombie for Insights.
+			// Stellar Practice menu (outside Combat Hub), then a quick fight with a zombie (Insights ignores it).
+			int insightsBefore = ctx.computeOnClient(mc -> com.stellarclient.insights.StellarInsights.fights().size());
 			ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null));
 			animate(ctx, 400);
 			ctx.takeScreenshot("stellar-31-practice-menu");
@@ -1308,17 +1351,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			}
 			world.getServer().runCommand("kill @e[type=zombie]");
 			ctx.waitTicks(5);
-			waitFor(ctx, () -> !com.stellarclient.insights.StellarInsights.fights().isEmpty(), "Insights to record the fight", 400);
+			// Insights only keeps fights against players: the zombie fight ends (combat times out) without a report.
+			ctx.waitTicks(220);
+			if (ctx.computeOnClient(mc -> com.stellarclient.insights.StellarInsights.fights().size()) != insightsBefore) {
+				throw new AssertionError("Insights recorded a fight against a mob");
+			}
 			ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null));
 			animate(ctx, 400);
 			ctx.takeScreenshot("stellar-34-insights");
-			if (ctx.computeOnClient(mc -> com.stellarclient.insights.StellarInsights.fights().getFirst().frames.size() < 3)) {
-				throw new AssertionError("Insights recorded no movement");
-			}
-			ctx.setScreen(() -> new com.stellarclient.insights.InsightsScreen(null)
-				.showReplay(com.stellarclient.insights.StellarInsights.fights().getFirst().durationMs * 0.6));
-			animate(ctx, 400);
-			ctx.takeScreenshot("stellar-37-insights-replay");
 			ctx.setScreen(() -> null);
 
 			// Stellar Studio: a vanilla screenshot gets Copy / Studio buttons, then the gallery.
@@ -1466,20 +1506,22 @@ public class StellarClientGameTest implements FabricClientGameTest {
 
 			stellarScreens(ctx, world);
 
-			// Leave the saved config as it was.
+			// Leave the saved config as it was, but with the session summary on (it's off on a fresh install).
 			ctx.runOnClient(mc -> {
 				Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults);
 				StellarConfig.save();
+				Modules.STATISTICS.summary.set(true);
 			});
 		}
 
-		// Leaving the world shows the session summary.
+		// Leaving the world shows the session summary (when switched on).
 		ctx.waitTicks(10);
 		if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.stats.SessionSummaryScreen)) {
 			throw new AssertionError("No session summary after leaving the world");
 		}
 		animate(ctx, 400);
 		ctx.takeScreenshot("stellar-29-session-summary");
+		ctx.runOnClient(mc -> Modules.STATISTICS.summary.reset());
 		ctx.runOnClient(mc -> mc.gui.screen().onClose());
 		ctx.waitTicks(2);
 
@@ -1525,7 +1567,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> {
 			Wardrobe.clear();
 			Wardrobe.toggle(Cosmetic.POLAR_SKY);
-			com.stellarclient.performance.StellarBoost.autoTuned = com.stellarclient.performance.PerformancePreset.COMPETITIVE;
+			// First launch: Stellar Boost only offers its preset (Apply / No thanks) and changes nothing by itself.
+			com.stellarclient.performance.StellarBoost.offered = com.stellarclient.performance.PerformancePreset.COMPETITIVE;
 			com.stellarclient.data.Links.setDiscordForTest("https://discord.gg/stellartest");
 		});
 		String linkCheck = ctx.computeOnClient(mc -> {
@@ -1539,6 +1582,13 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if (!linkCheck.equals("true https://discord.gg/stellartest")) throw new AssertionError("Discord link check: " + linkCheck);
 		ctx.waitTicks(10);
 		titleAndPause(ctx);
+		String declined = ctx.computeOnClient(mc -> {
+			var before = mc.options.renderDistance().get() + " " + mc.options.framerateLimit().get();
+			com.stellarclient.performance.StellarBoost.declineOffer();
+			var after = mc.options.renderDistance().get() + " " + mc.options.framerateLimit().get();
+			return (com.stellarclient.performance.StellarBoost.offered == null) + " " + before.equals(after);
+		});
+		if (!declined.equals("true true")) throw new AssertionError("Boost's No thanks: " + declined);
 		ctx.runOnClient(mc -> com.stellarclient.performance.StellarBoost.autoTuned = null);
 		realInput(ctx);
 		ctx.setScreen(() -> new StellarMenuScreen(null));
@@ -1880,7 +1930,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new ProfilesScreen(null));
 			animate(ctx, 500);
 			ctx.takeScreenshot("stellar-94-profiles-empty");
-			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+			ctx.runOnClient(StellarClientGameTest::resetAll);
 			ctx.setScreen(() -> null);
 		}
 		if (want.test("configs")) {
@@ -2065,6 +2115,20 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new SocialScreen(null));
 			animate(ctx, 500);
 			ctx.takeScreenshot("stellar-94-social-offline");
+			// Switched off in the launcher (-Dstellar.social.disabled=true): never connects, and says so.
+			String launcherOff = ctx.computeOnClient(mc -> {
+				System.setProperty("stellar.social.disabled", "true");
+				SocialClient.stop();
+				SocialClient.start();
+				return SocialClient.status() + " " + SocialClient.online();
+			});
+			if (!launcherOff.equals("DISABLED false")) throw new AssertionError("Social switched off in the launcher: " + launcherOff);
+			ctx.setScreen(() -> new SocialScreen(null));
+			animate(ctx, 500);
+			ctx.takeScreenshot("stellar-94-social-launcher-off");
+			ctx.waitTicks(80);
+			if (ctx.computeOnClient(mc -> SocialClient.status()) != SocialClient.Status.DISABLED) throw new AssertionError("Social tried to connect while switched off");
+			ctx.runOnClient(mc -> System.clearProperty("stellar.social.disabled"));
 			ctx.runOnClient(mc -> {
 				SocialClient.stop();
 				System.clearProperty("stellar.social.url");
@@ -3373,6 +3437,54 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	 * (fresh, hover states, Options and Singleplayer over the End backdrop, 854x480 and 1920x1080) and
 	 * stellar-91-pause-* (in a world, hover, Options from the menu, small window).
 	 */
+	/** Every module back to its default, then the HUD and options most steps here were written for ({@link #classic}). */
+	static void resetAll(net.minecraft.client.Minecraft mc) {
+		Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults);
+		classic(mc);
+	}
+
+	/**
+	 * What was on by default before the everyday-client defaults: CPS, Coordinates, Keystrokes, the minimap with its
+	 * radar and cave mode, Bow Charge, totem pops on nametags, Freelook and PvP Optimizer (other players' shields too).
+	 */
+	static void classic(net.minecraft.client.Minecraft mc) {
+		for (String id : List.of("cps", "coordinates", "keystrokes", "minimap", "bow_charge", "nametag_pops", "freelook", "pvp_optimizer")) {
+			Modules.byId(id).setEnabledQuietly(true);
+		}
+		var map = (com.stellarclient.map.MinimapModule) Modules.byId("minimap");
+		map.players.set(true);
+		map.mobs.set(true);
+		map.caves.set("Auto");
+		Modules.PVP_OPTIMIZER.othersShields.set(true);
+	}
+
+	/** A fresh install: only FPS, Potion Effects and Armor Status on the HUD, and the privacy and fair-play defaults. */
+	private static void freshDefaults(ClientGameTestContext ctx) {
+		String state = ctx.computeOnClient(mc -> {
+			StringBuilder wrong = new StringBuilder();
+			java.util.Set<String> hudOn = new java.util.TreeSet<>();
+			for (HudModule m : StellarHud.MODULES) if (m.enabled && m.category() == com.stellarclient.module.Category.HUD) hudOn.add(m.id());
+			// Scoreboard, boss bar and titles are Minecraft's own elements (on = shown as usual).
+			hudOn.removeAll(List.of("scoreboard", "boss_bar"));
+			if (!hudOn.equals(new java.util.TreeSet<>(List.of("armor_status", "fps", "potion_effects")))) wrong.append("HUD on: ").append(hudOn).append('\n');
+			for (String id : List.of("cps", "coordinates", "keystrokes", "minimap", "bow_charge", "nametag_pops", "freelook", "pvp_optimizer", "tier_tagger")) {
+				if (Modules.byId(id).enabled) wrong.append(id).append(" is on\n");
+			}
+			var map = (com.stellarclient.map.MinimapModule) Modules.byId("minimap");
+			if (map.players.get() || map.mobs.get() || !map.caves.is("Off")) wrong.append("minimap radar or caves on\n");
+			if (Modules.PVP_OPTIMIZER.othersShields.get()) wrong.append("other players' shields on\n");
+			if (Modules.SYNC.auto.get()) wrong.append("automatic Sync backups on\n");
+			if (Modules.STATISTICS.summary.get()) wrong.append("session summary on\n");
+			if (Modules.INSIGHTS.report.get()) wrong.append("fight summary in chat on\n");
+			if (Modules.SETTINGS.hoverSounds.get()) wrong.append("hover sounds on\n");
+			if (Modules.INVENTORY.watermark.get()) wrong.append("inventory watermark on\n");
+			if (Modules.CHAT.timestamps.get() || Modules.CHAT.spamFilter.get()) wrong.append("chat timestamps or spam filter on\n");
+			if (!Modules.SOCIAL.shareServer.get() || !Modules.SOCIAL.shareServer.name().contains("friends see")) wrong.append("share-server setting text\n");
+			return wrong.toString();
+		});
+		if (!state.isEmpty()) throw new AssertionError("Fresh-install defaults are wrong:\n" + state);
+	}
+
 	private static void titleAndPause(ClientGameTestContext ctx) {
 		String sp = "stellar-91-";
 		boolean resize = !"vulkan".equals(System.getProperty("stellar.graphicsBackend"));
@@ -3438,6 +3550,16 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			restCursor(ctx);
 			animate(ctx, 600);
 			ctx.takeScreenshot(sp + "title-854x480");
+			// The disclaimer always shows in full, even on the smallest window at the biggest GUI scale.
+			for (int scale : new int[] {0, 3, 4}) {
+				guiScale(ctx, scale);
+				animate(ctx, 400);
+				if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.gui.StellarTitleScreen t && t.shows("disclaimer"))) {
+					throw new AssertionError("Title screen disclaimer hidden or cut at 854x480, GUI scale " + scale);
+				}
+				if (scale != 0) ctx.takeScreenshot(sp + "title-854x480-scale" + scale);
+			}
+			guiScale(ctx, 0);
 		}
 
 		// The Esc menu in a world: Minecraft's PauseScreen request opens Stellar's.
@@ -3544,7 +3666,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
-			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+			ctx.runOnClient(StellarClientGameTest::resetAll);
 			ctx.waitTicks(20);
 
 			// ---- HUD editor: Right Shift, drag FPS to the centre (snaps), scroll to scale, Ctrl+Z twice, STELLAR SETTINGS.
@@ -3839,7 +3961,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			}
 			escape(ctx);
 			expectScreen(ctx, null, "Esc on the pause menu to go back to the game");
-			ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+			ctx.runOnClient(StellarClientGameTest::resetAll);
 		}
 		ctx.waitTicks(10);
 		ctx.runOnClient(mc -> {

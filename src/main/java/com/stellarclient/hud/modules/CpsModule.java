@@ -13,7 +13,7 @@ public class CpsModule extends TextModule {
 	private final HudCounter right = new HudCounter();
 
 	public CpsModule() {
-		super("cps", "CPS", "Left and right clicks per second.", 4, 21);
+		super("cps", "CPS", "Left and right clicks per second.", com.stellarclient.module.Category.HUD, 4, 21, false);
 	}
 
 	@Override

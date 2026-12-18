@@ -7,6 +7,20 @@ function newServerId() {
   return crypto.randomBytes(16).toString('hex');
 }
 
+/**
+ * The server id the client joins with: a hash of our nonce and the client's own nonce.
+ * The client never joins with an id the server picked outright, so a hostile Social server
+ * can't hand it a real Minecraft server's id and log in there as the player.
+ */
+function joinId(nonce, clientNonce) {
+  return crypto.createHash('sha1').update(`stellar-social:${nonce}:${clientNonce}`).digest('hex');
+}
+
+/** A client nonce: exactly 32 lowercase hex characters. */
+function validNonce(n) {
+  return typeof n === 'string' && /^[0-9a-f]{32}$/.test(n);
+}
+
 /** Dashed UUID from Mojang's undashed form. */
 function dashed(id) {
   const s = String(id).replace(/-/g, '').toLowerCase();
@@ -24,4 +38,4 @@ async function verify(name, serverId, fetchImpl = fetch) {
   return uuid ? { uuid, name: body.name } : null;
 }
 
-module.exports = { newServerId, verify, dashed };
+module.exports = { newServerId, joinId, validNonce, verify, dashed };

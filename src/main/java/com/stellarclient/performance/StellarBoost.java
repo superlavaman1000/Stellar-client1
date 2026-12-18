@@ -81,28 +81,53 @@ public final class StellarBoost {
 		applied = preset;
 	}
 
+	/** Written once the player answers the title screen's offer (Apply or No thanks), so it isn't asked again. */
 	private static final Path TUNED_MARKER = FabricLoader.getInstance().getConfigDir().resolve("stellar").resolve("auto-tuned");
-	/** The preset applied by {@link #autoTune} this session, so the title screen can say so (with Undo); null otherwise. */
+	/** The preset the title screen offers ("Optimize for your PC"), or null when there's nothing to offer. */
+	public static PerformancePreset offered;
+	/** The preset applied from that offer this session, so the title screen can say so (with Undo); null otherwise. */
 	public static PerformancePreset autoTuned;
+	private static boolean offerChecked;
 
 	/**
-	 * Once per install: if the video settings are still Minecraft's defaults (VSync on, 120 FPS cap), apply the
-	 * preset this PC should use, so everyone starts at high FPS without hunting through menus. Never touches
-	 * settings someone chose, and Undo puts the old ones back.
+	 * Once per session, until the player answers: if the video settings are still Minecraft's defaults (VSync
+	 * on, 120 FPS cap), offer the preset this PC should use on the title screen. Never changes a setting by
+	 * itself: only {@link #acceptOffer} does, and Undo puts the old ones back.
 	 */
-	public static void autoTune(Minecraft mc) {
+	public static void checkOffer(Minecraft mc) {
+		if (offerChecked) return;
+		offerChecked = true;
 		if (FabricLoader.getInstance().isDevelopmentEnvironment() || Files.exists(TUNED_MARKER)) return;
-		try {
-			Files.createDirectories(TUNED_MARKER.getParent());
-			Files.writeString(TUNED_MARKER, "Stellar Boost tuned the video settings once. Delete this file to let it run again.\n");
-		} catch (IOException e) {
-			return;
-		}
 		if (!mc.options.enableVsync().get() || mc.options.framerateLimit().get() != 120) return;
-		PerformancePreset preset = recommend(null);
+		offered = recommend(null);
+	}
+
+	/** Apply on the offer: the recommended preset, with Undo. */
+	public static void acceptOffer(Minecraft mc) {
+		PerformancePreset preset = offered;
+		if (preset == null) return;
+		offered = null;
 		applyPreset(mc, preset);
 		autoTuned = preset;
-		StellarClient.LOGGER.info("Stellar Boost: first run, applied the {} preset for this PC", preset.displayName);
+		rememberAnswer("applied the " + preset.displayName + " preset");
+		StellarClient.LOGGER.info("Stellar Boost: applied the {} preset for this PC", preset.displayName);
+	}
+
+	/** No thanks on the offer: nothing changes, and it isn't offered again. */
+	public static void declineOffer() {
+		if (offered == null) return;
+		offered = null;
+		rememberAnswer("declined");
+	}
+
+	private static void rememberAnswer(String answer) {
+		try {
+			Files.createDirectories(TUNED_MARKER.getParent());
+			Files.writeString(TUNED_MARKER, "Stellar Boost offered to optimize the video settings once (" + answer
+				+ "). Delete this file to be asked again.\n");
+		} catch (IOException e) {
+			StellarClient.LOGGER.warn("Couldn't remember the Stellar Boost answer", e);
+		}
 	}
 
 	public static void undo(Minecraft mc) {

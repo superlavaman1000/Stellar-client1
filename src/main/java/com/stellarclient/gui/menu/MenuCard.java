@@ -49,7 +49,8 @@ public final class MenuCard extends ModCard {
 		c.markNew(ModuleGroups.isNew(m));
 		c.matched = matchedSetting;
 		String blocked = ServerRules.blockedNote(m);
-		c.tooltip(blocked != null ? blocked : matchedSetting != null ? "Matches the setting \"" + matchedSetting + "\"" : m.description());
+		String about = ServerRules.caution(m) ? ServerRules.CAUTION + ". " + m.description() : m.description();
+		c.tooltip(blocked != null ? blocked : matchedSetting != null ? "Matches the setting \"" + matchedSetting + "\"" : about);
 		return c;
 	}
 
@@ -125,6 +126,9 @@ public final class MenuCard extends ModCard {
 		}
 		if (module != null && ServerRules.blockedNote(module) != null) {
 			Icons.drawCentered(c.g, Icons.WARNING, Icons.Weight.FILL, x + w - 32, y + 15, 8, Tokens.WARNING);
+		} else if (module != null && ServerRules.caution(module)) {
+			// May not be allowed on some servers: the same sign, outlined (the tooltip says why).
+			Icons.drawCentered(c.g, Icons.WARNING, Icons.Weight.BOLD, x + w - 32, y + 15, 8, Tokens.WARNING);
 		}
 	}
 }

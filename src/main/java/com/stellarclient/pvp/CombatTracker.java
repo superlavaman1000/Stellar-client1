@@ -166,7 +166,7 @@ public final class CombatTracker {
 	private static void onHitLanded(Pending p, long now) {
 		markCombat(now, true);
 		combo++;
-		com.stellarclient.insights.StellarInsights.onHit(combo, p.crit, p.healthBefore - p.target.getHealth());
+		com.stellarclient.insights.StellarInsights.onHit(p.target, combo, p.crit, p.healthBefore - p.target.getHealth());
 		com.stellarclient.stats.StellarStats.onHit(combo);
 		com.stellarclient.module.Modules.HIT_EFFECTS.onHit(net.minecraft.client.Minecraft.getInstance(), p.target, p.crit, combo);
 		com.stellarclient.module.Modules.CROSSHAIR_INDICATORS.onHit(p.crit);

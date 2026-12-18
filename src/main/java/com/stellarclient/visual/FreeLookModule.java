@@ -28,7 +28,7 @@ public class FreeLookModule extends Module {
 	private float yaw, pitch;
 
 	public FreeLookModule() {
-		super("freelook", "Freelook", "Look around without turning.", Category.VISUALS, true);
+		super("freelook", "Freelook", "Look around without turning.", Category.VISUALS, false);
 	}
 
 	@Override

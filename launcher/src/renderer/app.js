@@ -32,6 +32,8 @@ const state = {
   updates: {}, // id -> [available updates] after "Check for updates"
   checking: new Set(), // instance ids checking or applying updates
   diagnoses: {}, // id -> Stellar Diagnostics result for the last crash
+  /** From the main process at start: Discord app configured? developer mode? */
+  system: {},
   social: { status: 'not_configured', friends: [], incoming: [], outgoing: [], party: null, partyInvites: [], dms: {}, partyChat: [] },
   socialSelected: null,
   update: { status: 'idle' }, // launcher auto-update
@@ -438,7 +440,7 @@ function renderAccountChip() {
   const swap = S.moment('swap', 700, 'swapping');
   const so = state.social;
   const presence = so.status === 'online' ? 'online' : so.status === 'connecting' ? 'connecting' : 'offline';
-  const presenceText = { online: 'Online on Stellar', connecting: 'Connecting to Stellar…', offline: so.status === 'not_configured' ? 'Social not live yet' : 'Social offline' }[presence];
+  const presenceText = { online: 'Online on Stellar', connecting: 'Connecting to Stellar…', offline: so.status === 'not_configured' ? 'Social not live yet' : so.status === 'disabled' ? 'Social is off' : 'Social offline' }[presence];
   let i = 0;
   const row = (html) => html.replace('class="menu-row', `style="--i:${i++}" class="menu-row`);
   const rows = accounts
@@ -613,9 +615,12 @@ function newsCard(n, i) {
 const MS_LOGO =
   '<svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>';
 
-/** May this PC play without a Microsoft account? Developer mode or the developer switch (main/devmode.js). */
+/**
+ * May this PC play without a Microsoft account? Running from source, or developer mode / the developer
+ * switch on a PC where a real account has signed in before (main/devmode.js offlinePlay).
+ */
 function canPlayOffline() {
-  return Boolean(state.auth.dev || state.auth.offline);
+  return Boolean(state.auth.offline);
 }
 
 /** Pressing Play needs a Microsoft account first (players without the developer switch). */
@@ -1340,7 +1345,6 @@ function viewBrowse() {
   const tabs = `
       <div class="seg br-seg br-tabs" id="browse-type" data-seg="br-type" role="group" aria-label="What to browse">
         <span class="br-seg-ind" aria-hidden="true"></span>
-        <button type="button" data-type="stellar" aria-pressed="${b.type === 'stellar'}"><img src="logo.png" alt="" class="seg-logo">Stellar Mods</button>
         <button type="button" data-type="pvp" aria-pressed="${b.type === 'pvp'}">${ICONS.swords}PvP Styles</button>
         <button type="button" data-type="mod" aria-pressed="${b.type === 'mod'}">Mods</button>
         <button type="button" data-type="modpack" aria-pressed="${b.type === 'modpack'}">Modpacks</button>
@@ -1349,24 +1353,6 @@ function viewBrowse() {
       </div>`;
 
   if (b.type === 'pvp') return viewPvpStyles(ctx, tabs);
-  if (b.type === 'stellar') {
-    return `
-      <div class="br-page">
-        <div class="page-head"><h1>Browse</h1></div>
-        <div class="br-sticky"><div class="browse-bar">${tabs}</div></div>
-        <section class="stellar-hub panel br-hub">
-          <div class="br-hub-logo"><img src="logo.png" alt="" class="stellar-hub-logo"></div>
-          <div class="grow">
-            <h2>Stellar Mods</h2>
-            <p class="muted">Mods made by the Stellar community, built for Stellar Client. Creators will be able to upload their own mods here, and players install them with one click.</p>
-          </div>
-        </section>
-        <div class="panel empty">
-          <div class="muted">No Stellar Mods yet. Uploads open soon.</div>
-          <button class="btn" disabled title="Coming soon">${ICONS.plus} Upload a mod</button>
-        </div>
-      </div>`;
-  }
 
   const searching = b.loading && !b.appending;
   return `
@@ -1878,7 +1864,7 @@ function viewSettings() {
           : `<div class="field set-item" data-k="name offline player">
         <label for="username">Username</label>
         <input type="text" id="username" value="${esc(s.username)}" maxlength="16" spellcheck="false">
-        <div class="hint">${canPlayOffline() ? 'Developer: offline play without signing in. Works in singleplayer and on offline-mode servers.' : 'Offline test mode: works in singleplayer and on offline-mode servers.'}</div>
+        <div class="hint">${canPlayOffline() ? 'Developer: offline play without signing in. Works in singleplayer and on offline-mode servers.' : 'Offline play: works in singleplayer and on offline-mode servers.'}</div>
         ${canPlayOffline() && state.auth.configured ? '<button class="btn" data-action="show-gate">Sign in with Microsoft instead</button>' : ''}
       </div>`
       }
@@ -1922,9 +1908,13 @@ function viewSettings() {
         <input type="text" id="join-server" value="${esc(s.joinServer || '')}" placeholder="Optional, e.g. play.example.net" spellcheck="false">
         <div class="hint">Minecraft connects straight to this server when it starts.</div>
       </div>
-      <div class="opt-row set-item" data-k="discord rich presence status activity rpc">
+      ${state.system.discordAvailable ? `<div class="opt-row set-item" data-k="discord rich presence status activity rpc">
         <div class="grow"><div class="opt-title">Discord status</div><div class="opt-hint">Show "In the Stellar Launcher" and "Playing Minecraft" on your Discord profile, with the server you joined.</div></div>
         <label class="switch-box"><input type="checkbox" id="discord-rpc" class="sr-only" role="switch" aria-label="Discord status" ${s.discordRpc !== false ? 'checked' : ''}><span class="switch ${s.discordRpc !== false ? 'on' : ''}" aria-hidden="true"></span></label>
+      </div>` : ''}
+      <div class="opt-row set-item" data-k="social friends party messages store privacy online">
+        <div class="grow"><div class="opt-title">Stellar Social</div><div class="opt-hint">Friends, parties, messages and the Store. Turned off, the launcher doesn't connect, so it sends nothing about you. In game, the Stellar Social module has its own switch.</div></div>
+        <label class="switch-box"><input type="checkbox" id="social-on" class="sr-only" role="switch" aria-label="Stellar Social" ${s.social !== false ? 'checked' : ''}><span class="switch ${s.social !== false ? 'on' : ''}" aria-hidden="true"></span></label>
       </div>
     </section>
     <section class="settings-panel set-sec" id="set-advanced" data-k="expert">
@@ -1937,11 +1927,11 @@ function viewSettings() {
         <label for="java">Custom Java path</label>
         <input type="text" id="java" value="${esc(s.javaPath)}" placeholder="Leave empty: Stellar downloads the right Java automatically" spellcheck="false">
       </div>
-      <div class="field set-item" data-k="social server websocket friends url">
+      ${state.system.devMode ? `<div class="field set-item" data-k="social server websocket friends url">
         <label for="social-url">Stellar Social server</label>
         <input type="text" id="social-url" value="${esc(s.socialUrl || '')}" placeholder="Leave empty to use the official Stellar servers" spellcheck="false">
-        <div class="hint">For testing your own server, e.g. ws://127.0.0.1:8787.</div>
-      </div>
+        <div class="hint">Developer: for testing your own server, e.g. ws://127.0.0.1:8787.</div>
+      </div>` : ''}
       <div class="opt-row set-item" data-k="snapshots versions beta">
         <div class="grow"><div class="opt-title">Show snapshot versions</div><div class="opt-hint">List Minecraft snapshots when you create an instance.</div></div>
         <label class="switch-box"><input type="checkbox" id="snapshots" class="sr-only" role="switch" aria-label="Show snapshot versions" ${s.showSnapshots ? 'checked' : ''}><span class="switch ${s.showSnapshots ? 'on' : ''}" aria-hidden="true"></span></label>
@@ -1957,6 +1947,21 @@ function viewSettings() {
       <div class="opt-row set-item" data-k="folder files data logs directory">
         <div class="grow"><div class="opt-title">Launcher folder</div><div class="opt-hint">Instances, logs and settings live here.</div></div>
         <button class="btn btn-sm" data-action="open-root">${ICONS.folder} Open folder</button>
+      </div>
+      <div class="opt-row set-item privacy-row" data-k="privacy data social uuid name github mclo.gs upload tracking">
+        <div class="grow"><div class="opt-title">Privacy</div>
+          <ul class="privacy-list">
+            <li><b>Stellar Social</b> sends your Minecraft name, UUID, online status and the server you're on to your friends. Messages are passed along, not stored. Backups and workshop items are stored only when you choose to upload them.</li>
+            <li>News, badges, server rules and the PvP Styles lists are downloaded from GitHub.</li>
+            <li>A log is uploaded to mclo.gs only when you press <b>Get share link</b>.</li>
+            <li>You can turn Stellar Social off here under Game, and in game with the Stellar Social module in Stellar's menu.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="opt-row set-item legal-row" data-k="legal licence license mojang microsoft notices privacy policy">
+        <div class="grow"><div class="opt-hint">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</div>
+          <div class="legal-links"><a href="${STELLAR_DOCS}/PRIVACY.md" target="_blank" rel="noopener">${I.external}Privacy</a><a href="${STELLAR_DOCS}/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">${I.external}Licences</a></div>
+        </div>
       </div>
     </section>
     <div class="set-empty" hidden><div class="set-empty-orbit" aria-hidden="true"><i></i></div><p>No settings match “<b></b>”.</p><button type="button" class="btn btn-sm" data-set-clear>Clear search</button></div>
@@ -2069,10 +2074,16 @@ function renderSocialPane() {
     const text = {
       not_configured: 'Friends and parties turn on when the Stellar servers launch.',
       auth_failed: 'Sign in with Microsoft to see your friends.',
+      signed_out: 'Sign in with Microsoft to see your friends.',
       connecting: 'Connecting…',
-      offline: "Can't reach Stellar right now. Retrying.",
+      offline: 'Friends are offline right now',
+      disabled: 'Stellar Social is off. Turn it on in Settings.',
+      outdated: 'Friends are offline right now',
     }[so.status] || '';
-    body = `<div class="pane-empty"><div class="pane-orbit" aria-hidden="true"><i></i></div><p>${esc(text)}</p></div>`;
+    // Social being unreachable is quiet: one line, no spinner (it keeps trying in the background).
+    body = so.status === 'offline' || so.status === 'outdated' || so.status === 'disabled'
+      ? `<div class="pane-quiet"><i aria-hidden="true"></i>${esc(text)}</div>`
+      : `<div class="pane-empty"><div class="pane-orbit" aria-hidden="true"><i></i></div><p>${esc(text)}</p></div>`;
   } else {
     const sorted = sortFriends(so.friends);
     const online = sorted.filter((f) => f.online);
@@ -2139,8 +2150,11 @@ function viewFriends() {
     const detail = {
       not_configured: 'Friends, parties and messages turn on when the Stellar servers launch.',
       auth_failed: 'Social needs a Microsoft account. Sign in from the account menu.',
+      signed_out: 'Social needs a Microsoft account. Sign in from the account menu.',
       connecting: 'Your friends list will appear in a moment.',
-      offline: 'Check your connection. Stellar keeps trying in the background.',
+      offline: "Stellar Social can't be reached. It keeps trying in the background, so there's nothing you need to do.",
+      disabled: 'You turned Stellar Social off in Settings, so the launcher stays offline. Turn it on to see friends, parties and messages.',
+      outdated: 'The Stellar Social server needs an update before the launcher can sign in. Try again later.',
     }[so.status] || '';
     return `${head}<div class="panel empty">${ICONS.friends.replace('class="ph"', 'class="ph empty-icon"')}<h2>${esc(so.label || '')}</h2><p class="muted">${esc(detail)}</p></div>`;
   }
@@ -2234,6 +2248,8 @@ function viewFriends() {
     </div>`;
 }
 
+const STELLAR_DOCS = 'https://github.com/superlavaman1000/Stellar-client1/blob/main';
+
 function updateText() {
   const u = state.update;
   return {
@@ -2244,7 +2260,7 @@ function updateText() {
     ready: `Version ${u.version} is ready to install.`,
     waiting: `Version ${u.version} is ready. It installs when your game closes.`,
     restarting: `Restarting to update to ${u.version}…`,
-    error: `Couldn't check for updates: ${u.error || 'unknown error'}`,
+    error: u.error || "Couldn't check for updates right now. Try again later.",
   }[u.status] || 'Updates install automatically.';
 }
 
@@ -2436,12 +2452,6 @@ async function runSearch(append = false) {
     // Not a Modrinth search: the style catalogue loads once and the page draws from it.
     b.results = [];
     loadPvpStyles();
-    return;
-  }
-  if (b.type === 'stellar') {
-    // Stellar Mods has no catalog yet; the upload system will feed this tab.
-    b.results = [];
-    if (state.view === 'browse') render();
     return;
   }
   const target = state.instances.find((i) => i.id === b.target);
@@ -2761,8 +2771,7 @@ async function saveSettings() {
       memoryMb: Number(document.getElementById('memory').value),
       javaPath: document.getElementById('java').value,
       showSnapshots: document.getElementById('snapshots').checked,
-      discordRpc: document.getElementById('discord-rpc').checked,
-      socialUrl: document.getElementById('social-url').value,
+      social: document.getElementById('social-on').checked,
       gcPreset: document.getElementById('gc').value,
       afterLaunch: document.getElementById('after-launch').value,
       jvmArgs: document.getElementById('jvm-args').value,
@@ -2770,6 +2779,11 @@ async function saveSettings() {
     };
     const username = document.getElementById('username');
     if (username) patch.username = username.value;
+    // Only shown when there's a Discord app (the Discord switch) or in developer mode (the Social server).
+    const discordRpc = document.getElementById('discord-rpc');
+    if (discordRpc) patch.discordRpc = discordRpc.checked;
+    const socialUrl = document.getElementById('social-url');
+    if (socialUrl) patch.socialUrl = socialUrl.value;
     state.settings = await api.settings.save(patch);
     toast('Settings saved');
     render();
@@ -3213,6 +3227,8 @@ api.game.onLog(({ id, line }) => {
 
 api.game.onState(async ({ id, state: s, message, diagnosis }) => {
   if (s === 'running') Fx.launchDone(id, true);
+  // e.g. "You're offline: singleplayer works, servers need you back online."
+  if (s === 'running' && message) toast(message);
   else if (s === 'error') Fx.launchDone(id, false, message);
   else if (s === 'stopped' || s === 'repaired') Fx.launchHide();
   if (s === 'installing') state.installing.add(id);
@@ -3343,6 +3359,7 @@ async function boot() {
   checkSkinHeight();
   loadWardrobe();
   state.totalMemMb = system.totalMemMb;
+  state.system = system || {};
   active.running.forEach((id) => state.running.add(id));
   active.installing.forEach((id) => state.installing.add(id));
   await reloadInstances();

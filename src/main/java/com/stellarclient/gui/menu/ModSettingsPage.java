@@ -62,6 +62,8 @@ public final class ModSettingsPage extends Node {
 	private final Label name;
 	private final String description;
 	private final boolean blocked;
+	/** The whole mod is commonly disallowed: the description line starts with {@link ServerRules#CAUTION}. */
+	private final boolean caution;
 	private final IconButton backButton;
 	private final List<Node[]> actions = new ArrayList<>();
 	private final Button previewButton;
@@ -88,6 +90,7 @@ public final class ModSettingsPage extends Node {
 		this.name = new Label(m.name(), TextRole.TITLE);
 		String note = ServerRules.blockedNote(m);
 		this.blocked = note != null;
+		this.caution = !blocked && ServerRules.caution(m);
 		this.description = note != null ? note : m.description();
 		this.backButton = add(new IconButton(Icons.BACK, back).iconScale(0.6f).tooltip("Back (Esc)"));
 
@@ -187,6 +190,7 @@ public final class ModSettingsPage extends Node {
 		if (control == null) return;
 		SettingRow r = section.row(s.name(), control);
 		if (s.name().length() > 22) r.tooltip(s.name());
+		if (ServerRules.caution(s)) r.caution(ServerRules.CAUTION + ".");
 		rows.put(s, r);
 	}
 
@@ -327,8 +331,17 @@ public final class ModSettingsPage extends Node {
 		name.drawEllipsized(c.g, nameX, mid, maxName, Tokens.TEXT);
 		float dy = y + Tokens.H_CONTROL + 7;
 		int col = blocked ? Tokens.WARNING : Tokens.TEXT_LABEL;
-		Icons.drawCentered(c.g, blocked ? Icons.WARNING : Icons.INFO, Icons.Weight.BOLD, x + 5, dy, 8, col);
-		Text.drawEllipsized(c.g, TextRole.SMALL, description, x + 13, dy, w - 13, col);
+		if (caution) {
+			// "May not be allowed on some servers." in the warning colour, then the description.
+			String tag = ServerRules.CAUTION + ".  ";
+			Icons.drawCentered(c.g, Icons.WARNING, Icons.Weight.FILL, x + 5, dy, 8, Tokens.WARNING);
+			Text.drawEllipsized(c.g, TextRole.SMALL, tag, x + 13, dy, w - 13, Tokens.WARNING);
+			float tw = Text.width(TextRole.SMALL, tag);
+			if (13 + tw < w - 20) Text.drawEllipsized(c.g, TextRole.SMALL, description, x + 13 + tw, dy, w - 13 - tw, col);
+		} else {
+			Icons.drawCentered(c.g, blocked ? Icons.WARNING : Icons.INFO, Icons.Weight.BOLD, x + 5, dy, 8, col);
+			Text.drawEllipsized(c.g, TextRole.SMALL, description, x + 13, dy, w - 13, col);
+		}
 		Paint.hline(c.g, x, y + 30, w, 1, Tokens.HAIRLINE);
 	}
 

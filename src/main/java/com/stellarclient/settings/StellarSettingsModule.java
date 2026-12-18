@@ -26,7 +26,7 @@ public class StellarSettingsModule extends Module {
 	public final BooleanSetting reduceMotion = add(new BooleanSetting("reduce_motion", "Reduce motion", false));
 	/** Loudness of Stellar's interface sounds (they also follow Minecraft's own "Interface" volume slider). */
 	public final NumberSetting uiVolume = add(new NumberSetting("ui_volume", "Interface sound volume", 100, 0, 100, 5, "%"));
-	public final BooleanSetting hoverSounds = add(new BooleanSetting("hover_sounds", "Hover and typing sounds", true));
+	public final BooleanSetting hoverSounds = add(new BooleanSetting("hover_sounds", "Hover and typing sounds", false));
 	/** Anti-aliased rounded shapes drawn by a shader; off falls back to simple blocky corners. */
 	public final BooleanSetting smoothShapes = add(new BooleanSetting("smooth_shapes", "Smooth shapes (switch off if menus look broken)", true));
 

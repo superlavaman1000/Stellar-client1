@@ -35,7 +35,7 @@ public class BowChargeModule extends Module {
 	public BowChargeModule() {
 		super("bow_charge", "Bow Charge",
 			"Shows how far your bow is drawn around the crosshair: red when you start, orange when it's nearly ready, green when it's fully drawn.",
-			Category.PVP, true);
+			Category.PVP, false);
 	}
 
 	public void register() {

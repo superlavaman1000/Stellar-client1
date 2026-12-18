@@ -77,7 +77,7 @@ public final class Stardust {
 	/** Asks the server to buy it; the new wallet arrives when it's done. */
 	public static boolean buy(Cosmetic c) {
 		if (!SocialClient.online()) {
-			Notifications.toast("Stardust shop", "Stellar Social needs to be online to buy.", Theme.BAD);
+			Notifications.toast("Stardust shop", SocialClient.unavailableText() + ".", Theme.BAD);
 			return false;
 		}
 		int missing = price(c) - Math.max(0, balance);

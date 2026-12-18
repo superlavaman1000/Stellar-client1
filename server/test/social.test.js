@@ -138,6 +138,44 @@ test('production mode asks Mojang and refuses unverified players', async () => {
   }
 });
 
+test('newer clients join with a hash of both nonces, never the raw server id', async () => {
+  const auth = require('../src/auth');
+  const calls = [];
+  const server = createServer({
+    dataFile: null,
+    verify: async (name, serverId) => {
+      calls.push(serverId);
+      return { uuid: A.uuid, name: 'Alice' };
+    },
+  });
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+    const got = [];
+    ws.on('message', (raw) => got.push(JSON.parse(raw.toString())));
+    await new Promise((r) => ws.once('open', r));
+    ws.send(JSON.stringify({ t: 'hello', name: A.name, uuid: A.uuid, client: 'launcher' }));
+    const until = async (t) => {
+      for (let i = 0; i < 100; i++) {
+        const m = got.find((x) => x.t === t);
+        if (m) return m;
+        await new Promise((r) => setTimeout(r, 20));
+      }
+      throw new Error(`no ${t}`);
+    };
+    const challenge = await until('challenge');
+    assert.match(challenge.nonce, /^[0-9a-f]{32}$/);
+    const clientNonce = 'ab'.repeat(16);
+    ws.send(JSON.stringify({ t: 'auth', clientNonce }));
+    await until('welcome');
+    assert.deepStrictEqual(calls, [auth.joinId(challenge.nonce, clientNonce)]);
+    assert.notStrictEqual(calls[0], challenge.serverId);
+    ws.close();
+  } finally {
+    await server.close();
+  }
+});
+
 test('stellar sync and the workshop', async () => {
   const server = createServer({ dev: true, dataFile: null });
   const port = await server.listen(0, '127.0.0.1');

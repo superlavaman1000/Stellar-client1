@@ -29,14 +29,14 @@ final class QaGameplayTests {
 	static void run(ClientGameTestContext ctx) {
 		String only = System.getenv("STELLAR_QA");
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-			ctx.runOnClient(mc -> Modules.all().forEach(Module::resetToDefaults));
+			ctx.runOnClient(StellarClientGameTest::resetAll);
 			ctx.waitTicks(40);
 			if (want(only, "pvp")) section("pvp", () -> pvp(ctx, world));
 			if (want(only, "visuals")) section("visuals", () -> visuals(ctx, world));
 			if (want(only, "move")) section("move", () -> movement(ctx, world));
 			if (want(only, "map")) section("map", () -> maps(ctx, world));
 			if (want(only, "death")) section("death", () -> death(ctx, world));
-			ctx.runOnClient(mc -> Modules.all().forEach(Module::resetToDefaults));
+			ctx.runOnClient(StellarClientGameTest::resetAll);
 		}
 		if (want(only, "practice")) section("practice", () -> practice(ctx));
 		System.out.println("[QA] DONE, " + FAILED.size() + " failed: " + FAILED);

@@ -94,6 +94,9 @@ public class StellarTitleScreen extends UiScreen {
 	private final Button mods;
 	private final Button quit;
 	private final TextBlock version;
+	/** Always on screen (wrapped on narrow windows): Stellar isn't Mojang's or Microsoft's. */
+	private final TextBlock disclaimer;
+	public static final String DISCLAIMER = "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.";
 	private final AccountChip account;
 	private final IconButton discord;
 
@@ -101,6 +104,8 @@ public class StellarTitleScreen extends UiScreen {
 	private final Card serverCard;
 	private final Card newsCard;
 	private final Button undoBoost;
+	private final Button applyBoost;
+	private final Button skipBoost;
 	private final Button joinServer;
 	private final Button seeNews;
 
@@ -132,6 +137,7 @@ public class StellarTitleScreen extends UiScreen {
 		mods = row(MenuLinks.featherPrimary("Stellar Mods", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))).icon(Icons.GRID).large());
 		quit = root.tree.add(MenuLinks.glowLink("QUIT GAME", () -> minecraft.stop()).back());
 		version = root.tree.add(new TextBlock(versionText(true), TextRole.CAPTION, Tokens.TEXT_FAINT));
+		disclaimer = root.tree.add(new TextBlock(DISCLAIMER, TextRole.CAPTION, Tokens.TEXT_FAINT).wrap());
 		customize = root.tree.add(Button.secondary("Customize", () -> minecraft.gui.setScreen(new WardrobeScreen(this))).icon(Icons.COSMETICS));
 		customize.tooltip("Wardrobe: wear your capes, hats, pets and auras");
 
@@ -155,6 +161,17 @@ public class StellarTitleScreen extends UiScreen {
 			layout(width, height);
 		}).back());
 		undoBoost.h = Tokens.H_SMALL;
+		// First launch: Boost only offers its preset; nothing changes until Apply.
+		applyBoost = boostCard.add(Button.primary("Apply", () -> {
+			StellarBoost.acceptOffer(minecraft);
+			layout(width, height);
+		}));
+		applyBoost.h = Tokens.H_SMALL;
+		skipBoost = boostCard.add(Button.ghost("No thanks", () -> {
+			StellarBoost.declineOffer();
+			layout(width, height);
+		}));
+		skipBoost.h = Tokens.H_SMALL;
 		serverCard = card(new Card(this::drawServer, null));
 		joinServer = serverCard.add(Button.secondary("Join", this::joinLastServer).icon("arrow-up-right"));
 		joinServer.h = Tokens.H_SMALL;
@@ -188,14 +205,15 @@ public class StellarTitleScreen extends UiScreen {
 		return new IconButton(name, onClick).style(IconButton.Style.GHOST).weight(Icons.Weight.REGULAR).iconScale(0.62f).tooltip(tip);
 	}
 
+	/** The version line; the short form drops the Minecraft version when the window is narrow. */
 	private static String versionText(boolean full) {
 		String mc = SharedConstants.getCurrentVersion().name();
-		return "Stellar Client " + StellarClient.VERSION + "  ·  Minecraft " + mc + (full ? "  ·  Not an official Minecraft product" : "");
+		return "Stellar Client " + StellarClient.VERSION + (full ? "  ·  Minecraft " + mc : "");
 	}
 
 	@Override
 	protected void onOpened() {
-		StellarBoost.autoTune(minecraft);
+		StellarBoost.checkOffer(minecraft);
 		// The top of your server list: most people keep the server they play most up there.
 		try {
 			ServerList list = new ServerList(minecraft);
@@ -257,8 +275,18 @@ public class StellarTitleScreen extends UiScreen {
 		float g3 = clamp(h * 0.13f, 10, 72);
 		float quitH = Tokens.H_CONTROL;
 		float bottomPad = clamp(h * 0.035f, 4, 16);
+		// The disclaimer across the bottom, centred on the window and wrapped when it doesn't fit on one line.
+		float discMaxW = w - 2 * m;
+		float discW = Math.min(discMaxW, Text.width(TextRole.CAPTION, DISCLAIMER) + 1);
+		disclaimer.setText(DISCLAIMER);
+		disclaimer.bounds((w - discW) / 2f, 0, discW, 0);
+		float discH = disclaimer.prefHeight();
+		float discY = h - Math.max(3, bottomPad * 0.5f) - discH;
+		disclaimer.bounds((w - discW) / 2f, discY, discW, discH);
+		disclaimer.visible = true;
+		float floor = discY - 2;
 		float verH = TextRole.CAPTION.lineHeight();
-		float verY = h - bottomPad - verH;
+		float verY = floor - verH;
 		float minRow1 = barBottom + 8 + logoH + g1 + rowH / 2f;
 		float row1 = Math.max(h * 0.41f, minRow1);
 		version.visible = true;
@@ -275,7 +303,7 @@ public class StellarTitleScreen extends UiScreen {
 				row1 = Math.max(minRow1, row1 - excess);
 			} else {
 				version.visible = false;
-				verY = h - 2;
+				verY = floor + 2;
 			}
 		}
 		for (int i = 0; i < 4; i++) rows.get(i).bounds(colX, row1 + i * p - rowH / 2f, colW, rowH);
@@ -290,7 +318,7 @@ public class StellarTitleScreen extends UiScreen {
 		float colRight = colX + colW;
 		// Under the feet: the name plate and Customize.
 		float plateRoom = 4 + NamePlate.H + 4 + Tokens.H_CONTROL;
-		float feet = Math.min(h * 0.86f, h - bottomPad - plateRoom);
+		float feet = Math.min(h * 0.86f, floor - plateRoom);
 		float boxH = Math.min(Math.min(h * 0.56f, h - barBottom - 16), feet - barBottom - 6);
 		float boxW = boxH * 0.62f;
 		float cx = w * 0.78f;
@@ -304,7 +332,7 @@ public class StellarTitleScreen extends UiScreen {
 		avatarFits = boxH >= 90 && boxW > 40;
 		avatar.visible = avatarFits && !introPending;
 		avatarGlow.visible = avatar.visible;
-		float boxY = Math.min(feet - boxH, h - bottomPad - boxH);
+		float boxY = Math.min(feet - boxH, floor - boxH);
 		boxY = Math.max(boxY, barBottom + 6);
 		// Whole pixels: the entity preview reallocates its texture whenever the box size changes.
 		avatar.bounds(Math.round(cx - boxW / 2f), Math.round(boxY), Math.round(boxW), Math.round(boxH));
@@ -318,15 +346,16 @@ public class StellarTitleScreen extends UiScreen {
 		// Bottom-left cards, stacked up from the bottom; whatever doesn't fit beside the column is dropped.
 		float cardW = clamp(w * 0.17f, 128, 190);
 		boolean side = m + cardW + 12 <= colX;
-		boostCard.visible = side && StellarBoost.autoTuned != null;
+		boolean offer = StellarBoost.offered != null;
+		boostCard.visible = side && (offer || StellarBoost.autoTuned != null);
 		serverCard.visible = side && lastServer != null;
 		newsCard.visible = side;
-		float cy = h - m;
+		float cy = Math.min(h - m, floor - 2);
 		float top = m;
 		for (int i = cards.size() - 1; i >= 0; i--) {
 			Card c = cards.get(i);
 			if (!c.visible) continue;
-			float ch = c == newsCard ? 78 : 36;
+			float ch = c == newsCard ? 78 : c == boostCard && offer ? 36 + Tokens.H_SMALL + 4 : 36;
 			if (cy - ch < top) {
 				c.visible = false;
 				continue;
@@ -335,7 +364,8 @@ public class StellarTitleScreen extends UiScreen {
 			c.bounds(m, cy, cardW, ch);
 			cy -= 6;
 		}
-		// The version line, centred under Quit and kept clear of the cards (or bottom-left when Quit needs the room).
+		// The version line above the disclaimer, centred under Quit and kept clear of the cards; shortened (or
+		// left out) when there's no room. The disclaimer itself always shows.
 		float clear = newsCard.visible || serverCard.visible || boostCard.visible ? Math.max(m, cards.stream()
 			.filter(c -> c.visible).map(Node::right).reduce(0f, Math::max)) + 8 : m;
 		String full = versionText(true);
@@ -345,17 +375,28 @@ public class StellarTitleScreen extends UiScreen {
 			String text = Text.width(TextRole.CAPTION, full) <= maxW ? full : shortText;
 			version.setText(text);
 			float vw = Text.width(TextRole.CAPTION, text);
-			version.visible = vw <= maxW || clear <= m;
+			version.visible = vw <= maxW;
 			version.bounds((w - vw) / 2f, verY, vw + 1, verH);
-		} else {
-			version.visible = clear <= m;
-			version.setText(shortText);
-			float vw = Text.width(TextRole.CAPTION, shortText);
-			version.bounds(m, h - bottomPad - verH, vw + 1, verH);
+		}
+		if (!version.visible) {
+			// No room above: the short version goes in front of the disclaimer when both fit on its one line.
+			String both = shortText + "  ·  " + DISCLAIMER;
+			float bw = Text.width(TextRole.CAPTION, both) + 1;
+			if (bw <= discMaxW && discH <= TextRole.CAPTION.lineHeight() + 0.5f) {
+				disclaimer.setText(both);
+				disclaimer.bounds((w - bw) / 2f, discY, bw, discH);
+			}
 		}
 
 		float ux = Text.width(TextRole.LABEL, "Undo") + 16;
+		undoBoost.visible = !offer;
+		applyBoost.visible = skipBoost.visible = offer;
 		undoBoost.bounds(boostCard.right() - ux - 8, boostCard.y + (boostCard.h - Tokens.H_SMALL) / 2f, ux, Tokens.H_SMALL);
+		float aw = applyBoost.prefWidth();
+		float nw = skipBoost.prefWidth();
+		float by = boostCard.bottom() - Tokens.H_SMALL - 6;
+		applyBoost.bounds(boostCard.right() - aw - 8, by, aw, Tokens.H_SMALL);
+		skipBoost.bounds(applyBoost.x - 4 - nw, by, nw, Tokens.H_SMALL);
 		float jw = joinServer.prefWidth();
 		joinServer.bounds(serverCard.right() - jw - 8, serverCard.y + (serverCard.h - Tokens.H_SMALL) / 2f, jw, Tokens.H_SMALL);
 		float sw = seeNews.prefWidth();
@@ -404,6 +445,7 @@ public class StellarTitleScreen extends UiScreen {
 		for (int i = 0; i < rows.size(); i++) rows.get(i).enter(220 + i * 40);
 		quit.enter(460);
 		version.enter(500);
+		disclaimer.enter(500);
 		for (int i = 0; i < toolbar.size(); i++) toolbar.get(i).enter(320 + i * 20);
 		for (int i = 0; i < cards.size(); i++) cards.get(i).enter(400 + i * 40);
 		avatar.visible = avatarFits;
@@ -445,6 +487,7 @@ public class StellarTitleScreen extends UiScreen {
 			case "news" -> newsCard.visible;
 			case "server" -> serverCard.visible;
 			case "boost" -> boostCard.visible;
+			case "disclaimer" -> disclaimer.visible && disclaimer.text().endsWith(DISCLAIMER) && disclaimer.y >= 0 && disclaimer.bottom() <= height + 0.5f;
 			default -> false;
 		};
 	}
@@ -456,10 +499,19 @@ public class StellarTitleScreen extends UiScreen {
 
 	// ------------------------------------------------------------------ cards
 
-	/** Bottom-left: what Stellar Boost changed on first run, with Undo. */
+	/** Bottom-left: Stellar Boost's first-launch offer (Apply / No thanks), or what it changed, with Undo. */
 	private void drawBoost(Ctx c, Card card) {
 		float x = card.x;
 		float y = card.y;
+		if (StellarBoost.offered != null) {
+			iconTile(c, x + 8, y + 8, "rocket-launch", Tokens.accent());
+			float tx = x + 34;
+			float maxW = card.right() - 8 - tx;
+			String title = Text.width(TextRole.STRONG, "Optimize for your PC") <= maxW ? "Optimize for your PC" : "Optimize?";
+			Text.drawEllipsized(c.g, TextRole.STRONG, title, tx, y + 13, maxW, Tokens.TEXT);
+			Text.drawEllipsized(c.g, TextRole.CAPTION, StellarBoost.offered.displayName + " video settings", tx, y + 24, maxW, Tokens.TEXT_MUTED);
+			return;
+		}
 		iconTile(c, x + 8, y + (card.h - 20) / 2f, "rocket-launch", Tokens.SUCCESS);
 		float tx = x + 34;
 		float maxW = undoBoost.x - 6 - tx;

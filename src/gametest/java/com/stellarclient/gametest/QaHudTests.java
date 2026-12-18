@@ -46,7 +46,7 @@ public final class QaHudTests {
 			if (want.contains("user")) userHud(ctx, world);
 			if (want.contains("search")) {
 				search(ctx, "user");
-				ctx.runOnClient(mc -> Modules.all().forEach(Module::resetToDefaults));
+				ctx.runOnClient(StellarClientGameTest::resetAll);
 				ctx.waitTicks(5);
 				search(ctx, "default");
 			}
@@ -224,7 +224,7 @@ public final class QaHudTests {
 	// ------------------------------------------------------------------ 3: potions
 
 	private static void potions(ClientGameTestContext ctx, TestSingleplayerContext world) {
-		ctx.runOnClient(mc -> Modules.all().forEach(Module::resetToDefaults));
+		ctx.runOnClient(StellarClientGameTest::resetAll);
 		world.getServer().runCommand("effect give @a minecraft:speed 120 1");
 		world.getServer().runCommand("effect give @a minecraft:strength 90 0");
 		world.getServer().runCommand("effect give @a minecraft:poison 30 0");
@@ -340,7 +340,7 @@ public final class QaHudTests {
 	 * the test), and the HUD editor with everything on.
 	 */
 	private static void modules(ClientGameTestContext ctx, TestSingleplayerContext world) {
-		ctx.runOnClient(mc -> Modules.all().forEach(Module::resetToDefaults));
+		ctx.runOnClient(StellarClientGameTest::resetAll);
 		world.getServer().runCommand("time set noon");
 		world.getServer().runCommand("item replace entity @a armor.chest with diamond_chestplate");
 		world.getServer().runCommand("item replace entity @a armor.head with iron_helmet[damage=150]");

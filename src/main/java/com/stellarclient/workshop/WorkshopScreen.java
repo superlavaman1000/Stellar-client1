@@ -327,8 +327,8 @@ public class WorkshopScreen extends UiScreen {
 			String body;
 			if (!online) {
 				icon = "cloud-slash";
-				head = "Stellar Social is offline";
-				body = "The Workshop needs it to browse and share.";
+				head = SocialClient.unavailableText();
+				body = "The Workshop needs it to browse and share. Try again later.";
 			} else if (Workshop.loading) {
 				icon = "hourglass-medium";
 				head = "Loading...";

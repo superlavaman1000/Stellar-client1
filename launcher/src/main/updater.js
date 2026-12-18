@@ -1,8 +1,17 @@
 // Automatic launcher updates from GitHub Releases (installed builds only).
 // An update downloads in the background, then installs silently and restarts the launcher by itself.
-// It never interrupts a game: while Minecraft is running or an instance is installing, it waits and
-// restarts as soon as that's finished.
+// It never interrupts a game: while Minecraft is running, an instance is installing, a mod, modpack or
+// pack is being installed or a Microsoft sign-in is open, it waits and restarts as soon as that's finished.
 const { app } = require('electron');
+const { isNetworkError, isBusyError } = require('./friendly');
+
+/** What the About section says when a check fails. The updater's own message only goes to the log. */
+function updateError(err) {
+  console.warn('[Stellar] Update check failed:', String(err?.message || err).split('\n')[0]);
+  if (isNetworkError(err)) return "Couldn't check for updates. Check your internet connection and try again.";
+  if (isBusyError(err)) return 'The update server is busy, try again in a minute.';
+  return "Couldn't check for updates right now. Try again later.";
+}
 
 const CHECK_EVERY_MS = 60 * 60 * 1000;
 const BUSY_POLL_MS = 5000;
@@ -23,7 +32,7 @@ function set(patch) {
 
 /**
  * @param onChange called with the status on every change
- * @param opts.isBusy returns true while a game is running or an instance is installing
+ * @param opts.isBusy returns true while a game is running, something is installing or a sign-in is open
  */
 function start(onChange, opts = {}) {
   notify = onChange;
@@ -46,7 +55,7 @@ function start(onChange, opts = {}) {
     restartWhenFree();
   });
   updater.on('error', (err) => {
-    if (!restarting) set({ status: 'error', error: String(err?.message || err).split('\n')[0] });
+    if (!restarting) set({ status: 'error', error: updateError(err) });
   });
   check();
   setInterval(check, CHECK_EVERY_MS);

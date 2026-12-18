@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 /** Stellar Statistics: opens the statistics screen; its settings switch tracking and the session summary. */
 public class StatisticsModule extends Module {
 	public final BooleanSetting track = add(new BooleanSetting("track", "Track statistics", true));
-	public final BooleanSetting summary = add(new BooleanSetting("summary", "Session summary when you leave", true));
+	public final BooleanSetting summary = add(new BooleanSetting("summary", "Session summary when you leave", false));
 
 	public StatisticsModule() {
 		super("statistics", "Stellar Statistics", "Kills, deaths, combos, accuracy, playtime and performance, all-time and per session.",

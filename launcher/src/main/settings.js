@@ -24,6 +24,8 @@ const DEFAULTS = {
   afterLaunch: 'keep',
   /** Show "In the Stellar Launcher" / "Playing Minecraft" on your Discord profile. */
   discordRpc: true,
+  /** Stellar Social (friends, party, messages, the Store). Off: the launcher never connects or sends anything. */
+  social: true,
 };
 
 let cache = null;
@@ -59,6 +61,7 @@ function save(patch) {
   if ('javaPath' in patch) next.javaPath = String(patch.javaPath).trim();
   if ('showSnapshots' in patch) next.showSnapshots = Boolean(patch.showSnapshots);
   if ('discordRpc' in patch) next.discordRpc = Boolean(patch.discordRpc);
+  if ('social' in patch) next.social = Boolean(patch.social);
   if ('gcPreset' in patch) next.gcPreset = ['optimized', 'lowlatency', 'default'].includes(patch.gcPreset) ? patch.gcPreset : 'optimized';
   if ('afterLaunch' in patch) next.afterLaunch = ['keep', 'minimize', 'tray'].includes(patch.afterLaunch) ? patch.afterLaunch : 'keep';
   if ('jvmArgs' in patch) {
@@ -79,10 +82,27 @@ function save(patch) {
     next.socialUrl = value;
   }
 
+  return write(next);
+}
+
+function write(next) {
   fs.mkdirSync(paths.root(), { recursive: true });
   fs.writeFileSync(file(), JSON.stringify(next, null, 2));
   cache = next;
   return { ...next };
 }
 
-module.exports = { get, save, isServerAddress };
+/**
+ * Remembers that a Microsoft account that owns Minecraft signed in on this PC (see devmode.js).
+ * Not settable from the window: only a real sign-in calls this.
+ */
+function markVerified() {
+  if (get().msaVerified === true) return;
+  try {
+    write({ ...get(), msaVerified: true });
+  } catch {
+    // read-only folder: try again on the next sign-in
+  }
+}
+
+module.exports = { get, save, isServerAddress, markVerified };

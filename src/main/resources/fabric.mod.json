@@ -3,7 +3,7 @@
 	"id": "stellar",
 	"version": "${version}",
 	"name": "Stellar Client",
-	"description": "Light Years Ahead. A PvP-focused Minecraft client with a clean HUD and performance in mind.",
+	"description": "Light Years Ahead. A fast, clean Minecraft client with a customizable HUD, minimap, PvP tools and performance in mind.",
 	"authors": [
 		"Fixzy15",
 		"superlavaman1000"

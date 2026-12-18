@@ -8,7 +8,8 @@ const settings = require('./settings');
 /**
  * The "Application ID" of a Discord application named "Stellar Client" (discord.com/developers/applications).
  * Discord shows the application's name as the game name ("Playing Stellar Client"). Public, not a secret.
- * Empty: Rich Presence is off. STELLAR_DISCORD_CLIENT_ID overrides it for testing.
+ * Empty: Rich Presence is off (and Settings hides its switch). STELLAR_DISCORD_CLIENT_ID overrides it for
+ * testing in developer mode.
  */
 const DISCORD_CLIENT_ID = '';
 
@@ -35,7 +36,7 @@ const games = new Map();
 let partyServer = null;
 
 function clientId() {
-  return String(process.env.STELLAR_DISCORD_CLIENT_ID || DISCORD_CLIENT_ID).trim();
+  return String(require('./devmode').devEnv('STELLAR_DISCORD_CLIENT_ID') || DISCORD_CLIENT_ID).trim();
 }
 
 function enabled() {
@@ -253,4 +254,6 @@ module.exports = {
     }
   },
   DISCORD_CLIENT_ID,
+  /** Is a Discord application configured? Without one there is nothing to show, so Settings hides the switch. */
+  available: () => Boolean(clientId()),
 };

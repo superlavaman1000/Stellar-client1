@@ -359,7 +359,7 @@ public class WorldMapScreen extends UiScreen {
 		}
 
 		// Other players (where the server allows it), then waypoints, then you.
-		if (here() && ServerRules.allows("minimap_radar")) {
+		if (here() && ServerRules.allows("minimap_radar") && com.stellarclient.map.MinimapModule.showsPlayers()) {
 			for (Player p : minecraft.level.players()) {
 				if (p == minecraft.player || !(p instanceof AbstractClientPlayer cp)) continue;
 				int px = screenX(p.getX()), py = screenY(p.getZ());
@@ -914,6 +914,13 @@ public class WorldMapScreen extends UiScreen {
 			rest.append("Chunk ").append(bx >> 4).append(", ").append(bz >> 4);
 			Long seed = slime && OVERWORLD.equals(dimension) ? SlimeChunks.seed(minecraft) : null;
 			boolean slimeHere = seed != null && SlimeChunks.isSlime(seed, bx >> 4, bz >> 4);
+			if (ServerRules.hidesCoordinates(minecraft)) {
+				// The server set reduced debug info: no coordinates under the cursor either.
+				line.setLength(0);
+				line.append("Coordinates hidden by server");
+				rest.setLength(0);
+				slimeHere = false;
+			}
 
 			String coords = line.toString();
 			float maxRight = panel ? side.x - 6 : x + w;

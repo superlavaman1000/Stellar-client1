@@ -14,6 +14,9 @@ const stellar = require('./stellar');
 const auth = require('./auth');
 const social = require('./social');
 const diagnostics = require('./diagnostics');
+const { friendly } = require('./friendly');
+
+const OFFLINE_NOTICE = "You're offline: singleplayer works, servers need you back online.";
 
 const LAUNCHER_VERSION = require('../../package.json').version;
 const running = new Map(); // instance id -> child process
@@ -119,10 +122,16 @@ async function launchInstance(id, events, options = {}) {
     // A signed-in Microsoft account is required. Only developer mode or the developer switch (see
     // devmode.js) may play offline without one, under the username from Settings.
     let account;
+    let notice = null;
     if (auth.isConfigured() && auth.hasAccount()) {
       events.onProgress({ stage: 'Checking your account', done: 0, total: 1 });
       const a = await auth.getLaunchAccount();
       account = { name: a.name, uuid: a.id, accessToken: a.mcToken, xuid: a.xuid, type: 'msa' };
+      // Microsoft couldn't be reached and the saved token has run out: play with the saved profile.
+      if (a.offline) {
+        notice = OFFLINE_NOTICE;
+        events.onLog(`[Stellar] ${OFFLINE_NOTICE}`);
+      }
     } else if (auth.offlinePlay() || !auth.isConfigured()) {
       account = { name: config.username, uuid: offlineUuid(config.username), accessToken: '0', type: 'msa' };
     } else {
@@ -134,7 +143,11 @@ async function launchInstance(id, events, options = {}) {
       instance = instances.update(id, { loaderVersion: await latestFabricLoader(instance.mcVersion) });
     }
 
-    if (instance.stellar) await stellar.prepare(id, events.onProgress);
+    if (instance.stellar) {
+      for (const note of await stellar.prepare(id, events.onProgress)) events.onLog(`[Stellar] ${note}`);
+      // prepare may have moved the profile to the Minecraft version the new mod is built for
+      instance = instances.get(id);
+    }
 
     events.onProgress({ stage: 'Reading version info', done: 0, total: 1 });
     const version = await resolveVersion(instance);
@@ -157,7 +170,9 @@ async function launchInstance(id, events, options = {}) {
 
     const args = buildArgs(version, install, account, gameDir, config.memoryMb, config.gcPreset);
     // Tell Stellar Client where Stellar Social runs.
-    if (instance.stellar && social.url()) args.unshift(`-Dstellar.social.url=${social.url()}`);
+    if (instance.stellar && social.enabled() && social.url()) args.unshift(`-Dstellar.social.url=${social.url()}`);
+    // Social switched off in the launcher: the game mustn't connect on its own either.
+    if (instance.stellar && !social.enabled()) args.unshift('-Dstellar.social.disabled=true');
     // The Practice button: the mod opens the practice world on the title screen.
     if (instance.stellar && options.practice) args.unshift('-Dstellar.practice=true');
     // Your own JVM arguments go before the main class with the rest.
@@ -174,7 +189,7 @@ async function launchInstance(id, events, options = {}) {
     const child = spawn(javaPath, args, { cwd: gameDir, windowsHide: true });
     running.set(id, child);
     instances.update(id, { lastPlayed: Date.now() });
-    events.onState('running', null, null, { mcVersion: instance.mcVersion, joined: joinServer || null });
+    events.onState('running', notice, null, { mcVersion: instance.mcVersion, joined: joinServer || null });
 
     const pipe = (stream) => {
       let buffer = '';
@@ -214,8 +229,11 @@ async function launchInstance(id, events, options = {}) {
       }
     });
   } catch (err) {
-    events.onState('error', err.message);
-    throw err;
+    // Players see plain words; the technical detail goes to the game log.
+    const shown = friendly(err, 'launch');
+    if (shown !== err) events.onLog(`[Stellar] ${err?.message || err}${err?.cause?.code ? ` (${err.cause.code})` : ''}`);
+    events.onState('error', shown.message);
+    throw shown;
   } finally {
     busy.delete(id);
   }

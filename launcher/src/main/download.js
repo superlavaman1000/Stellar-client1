@@ -4,7 +4,20 @@ const fsp = fs.promises;
 const path = require('path');
 const crypto = require('crypto');
 
-const USER_AGENT = 'StellarLauncher/0.1.0';
+/** Who's asking, for Modrinth, GitHub and Mojang: StellarLauncher/<version> (github.com/superlavaman1000/Stellar-client1). */
+const USER_AGENT = `StellarLauncher/${launcherVersion()} (github.com/superlavaman1000/Stellar-client1)`;
+
+/** app.getVersion() in the app; package.json when this file runs outside Electron (tests, scripts). */
+function launcherVersion() {
+  try {
+    const { app } = require('electron');
+    // Running unpackaged through a wrapper, Electron reports its own version: package.json is right then.
+    if (app && app.isPackaged) return app.getVersion();
+  } catch {
+    // not in Electron
+  }
+  return require('../../package.json').version;
+}
 
 async function exists(p) {
   try {
@@ -20,10 +33,16 @@ async function fetchWithRetry(url, tries = 3) {
   for (let i = 0; i < tries; i++) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status} for ${url}`);
+        err.status = res.status;
+        throw err;
+      }
       return res;
     } catch (e) {
       lastError = e;
+      // A missing file (404) won't appear by asking again.
+      if (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) break;
       await new Promise((r) => setTimeout(r, 500 * (i + 1)));
     }
   }
@@ -120,4 +139,4 @@ async function downloadAll(tasks, onProgress = () => {}, concurrency = 16) {
   report(true);
 }
 
-module.exports = { exists, fetchJson, cachedJson, downloadFile, downloadAll, withVerification };
+module.exports = { exists, fetchJson, cachedJson, downloadFile, downloadAll, withVerification, USER_AGENT };

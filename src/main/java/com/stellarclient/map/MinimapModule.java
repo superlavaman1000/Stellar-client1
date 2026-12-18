@@ -45,10 +45,10 @@ public class MinimapModule extends HudModule {
 	public final NumberSetting zoom = add(new NumberSetting("map_zoom", "Zoom (1x = one pixel per block)", 2, 0.125, 8, 0.125, "x"));
 	public final BooleanSetting rotate = add(new BooleanSetting("rotate", "Turn with you (off: north up)", true));
 	public final ModeSetting shape = add(new ModeSetting("shape", "Shape", "Square", "Square", "Circle"));
-	public final ModeSetting caves = add(new ModeSetting("caves", "Cave mode", "Auto", "Auto", "Always", "Off"));
-	public final BooleanSetting players = add(new BooleanSetting("players", "Show players", true));
+	public final ModeSetting caves = add(new ModeSetting("caves", "Cave mode", "Off", "Auto", "Always", "Off"));
+	public final BooleanSetting players = add(new BooleanSetting("players", "Show players", false));
 	public final BooleanSetting faces = add(new BooleanSetting("faces", "Players as their faces", true));
-	public final BooleanSetting mobs = add(new BooleanSetting("mobs", "Show hostile mobs", true));
+	public final BooleanSetting mobs = add(new BooleanSetting("mobs", "Show hostile mobs", false));
 	public final BooleanSetting animals = add(new BooleanSetting("animals", "Show animals", false));
 	public final BooleanSetting waypoints = add(new BooleanSetting("waypoints", "Show waypoints", true));
 	public final BooleanSetting grid = add(new BooleanSetting("grid", "Chunk grid", false));
@@ -66,13 +66,18 @@ public class MinimapModule extends HudModule {
 
 	public MinimapModule() {
 		super("minimap", "Minimap", "A map in the corner with caves, players, mobs and waypoints.",
-			Category.WORLD, true, 4, 4, true, false);
+			Category.WORLD, false, 4, 4, true, false);
 	}
 
 	@Override
 	public String description() {
 		String k = boundKey(StellarClient.OPEN_MAP);
 		return super.description() + (k == null ? " The world map key is unbound (Controls)." : " " + k + " opens the world map.");
+	}
+
+	/** Whether "Show players" is on (the world map follows it too). */
+	public static boolean showsPlayers() {
+		return Modules.byId("minimap") instanceof MinimapModule mm && mm.players.get();
 	}
 
 	public static boolean recordAlways() {
@@ -86,7 +91,7 @@ public class MinimapModule extends HudModule {
 
 	/** Whether the map shows the cave layer right now. */
 	public boolean showingCaves(Minecraft mc) {
-		if (caves.is("Off")) return false;
+		if (caves.is("Off") || !ServerRules.allows("minimap_caves")) return false;
 		return caves.is("Always") || CaveMap.underground(mc);
 	}
 
@@ -113,7 +118,8 @@ public class MinimapModule extends HudModule {
 
 	@Override
 	public boolean shouldRender(Minecraft mc) {
-		return mc.player != null && mc.level != null;
+		// Servers can switch the minimap off with Xaero's "no minimap" code.
+		return mc.player != null && mc.level != null && ServerRules.minimapAllowed();
 	}
 
 	@Override
@@ -149,15 +155,17 @@ public class MinimapModule extends HudModule {
 	/** The lines under the map: coordinates, facing, biome, time. */
 	private List<String> infoLines(Minecraft mc) {
 		List<String> lines = new ArrayList<>();
-		if (coordinates.get()) lines.add(mc.player.getBlockX() + ", " + mc.player.getBlockY() + ", " + mc.player.getBlockZ());
-		if (facing.get()) {
+		// Reduced debug info from the server: no coordinates, facing or biome (like F3).
+		boolean hidden = ServerRules.hidesCoordinates(mc);
+		if (coordinates.get()) lines.add(hidden ? "Hidden by server" : mc.player.getBlockX() + ", " + mc.player.getBlockY() + ", " + mc.player.getBlockZ());
+		if (facing.get() && !hidden) {
 			float yaw = ((mc.player.getYRot() % 360) + 360) % 360; // 0 = south
 			String[] names = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
 			String dir = names[(int) Math.floor((yaw + 22.5) / 45) % 8];
 			int bearing = Math.round((yaw + 180) % 360); // compass bearing: 0 = north
 			lines.add(dir + "  " + bearing + "°");
 		}
-		if (biome.get() && mc.level != null) {
+		if (biome.get() && mc.level != null && !hidden) {
 			mc.level.getBiome(mc.player.blockPosition()).unwrapKey().ifPresent(k ->
 				lines.add(Component.translatable(k.identifier().toLanguageKey("biome")).getString()));
 		}

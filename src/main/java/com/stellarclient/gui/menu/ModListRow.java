@@ -45,7 +45,8 @@ public final class ModListRow extends Node {
 		this.icon = m != null ? Icons.module(m) : Icons.group(g.id());
 		this.name = new Label(m != null ? m.name() : g.name(), TextRole.STRONG);
 		String blocked = m == null ? null : ServerRules.blockedNote(m);
-		this.detail = blocked != null ? blocked : matched != null ? "⚙ " + matched : m != null ? m.description() : g.description();
+		this.detail = blocked != null ? blocked : matched != null ? "⚙ " + matched
+			: m != null && ServerRules.caution(m) ? ServerRules.CAUTION + ". " + m.description() : m != null ? m.description() : g.description();
 		this.on = m != null ? () -> m.enabled || !m.hasToggle() : () -> g.enabledCount() > 0;
 		boolean anyNew = m != null && ModuleGroups.isNew(m);
 		if (g != null) for (Module each : g.members()) anyNew |= ModuleGroups.isNew(each);
@@ -133,7 +134,7 @@ public final class ModListRow extends Node {
 			Paint.pill(c.g, bx, y + 6.5f, bw, 8, Tokens.NEW_BADGE);
 			Text.drawCentered(c.g, TextRole.CAPTION, "NEW", bx + bw / 2f, y + 10.5f, Tokens.TEXT);
 		}
-		boolean warn = module != null && ServerRules.blockedNote(module) != null;
+		boolean warn = module != null && (ServerRules.blockedNote(module) != null || detail.startsWith(ServerRules.CAUTION));
 		boolean match = detail.startsWith("⚙ ");
 		int detailColor = warn ? Tokens.WARNING : match ? Tokens.accentHover() : Tokens.TEXT_FAINT;
 		if (match) {

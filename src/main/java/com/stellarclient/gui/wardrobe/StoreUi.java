@@ -147,7 +147,7 @@ public final class StoreUi {
 
 		@Override
 		public String tooltip() {
-			if (!SocialClient.online()) return "Stardust: connect to Stellar Social to earn and spend it";
+			if (!SocialClient.online()) return "Stardust: " + SocialClient.unavailableText() + ", so it can't be earned or spent";
 			return "Stardust: " + Stardust.earnedToday() + " / " + Stardust.dailyCap() + " earned today by playing, plus a daily bonus";
 		}
 

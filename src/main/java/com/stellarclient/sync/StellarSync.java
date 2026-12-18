@@ -73,7 +73,7 @@ public final class StellarSync {
 
 	public static void push(boolean announce) {
 		if (!SocialClient.online()) {
-			status = "Stellar Social is offline.";
+			status = SocialClient.unavailableText() + ".";
 			return;
 		}
 		JsonObject data = collect();
@@ -86,7 +86,7 @@ public final class StellarSync {
 	/** Asks for the cloud copy and applies it when it arrives. */
 	public static void restore() {
 		if (!SocialClient.online()) {
-			status = "Stellar Social is offline.";
+			status = SocialClient.unavailableText() + ".";
 			return;
 		}
 		restoreRequested = true;

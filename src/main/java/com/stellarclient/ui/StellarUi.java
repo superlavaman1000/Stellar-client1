@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
-/** Starts the UI toolkit: shape pipelines, the reload hook for fonts and icons, and {@code /stellar uidemo}. */
+/** Starts the UI toolkit: shape pipelines, the reload hook for fonts and icons, and (in development only) {@code /stellar uidemo}. */
 public final class StellarUi {
 	private StellarUi() {
 	}
@@ -27,6 +27,8 @@ public final class StellarUi {
 		};
 		ResourceLoader.get(PackType.CLIENT_RESOURCES)
 			.registerReloadListener(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "ui_toolkit"), reload);
+		// The widget demo is a developer tool: players never get the command.
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()) return;
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(literal("stellar")
 			.then(literal("uidemo").executes(ctx -> {
 				Minecraft mc = Minecraft.getInstance();

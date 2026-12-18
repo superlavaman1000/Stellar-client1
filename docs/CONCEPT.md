@@ -1,3 +1,5 @@
+> **Internal concept notes.** Early brainstorming from the start of the project. It isn't a roadmap, a promise of features or a price list. For what Stellar does today, see the [README](../README.md).
+
 # 🌠 Stellar Client — Full Concept
 
 **Light Years Ahead.**

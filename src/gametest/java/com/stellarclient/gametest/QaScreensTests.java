@@ -73,7 +73,7 @@ final class QaScreensTests {
 			com.stellarclient.social.SocialClient.start();
 		});
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-			ctx.runOnClient(mc -> Modules.all().forEach(Module::resetToDefaults));
+			ctx.runOnClient(StellarClientGameTest::resetAll);
 			ctx.waitTicks(40);
 			longNames(ctx, true);
 			profileReplace(ctx);

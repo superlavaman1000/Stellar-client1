@@ -16,6 +16,8 @@ const wardrobe = require('./wardrobe');
 const updater = require('./updater');
 const discord = require('./discord');
 const pvpStyles = require('./pvpstyles');
+const devmode = require('./devmode');
+const { friendly } = require('./friendly');
 
 // Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
 app.setName('Stellar Launcher');
@@ -69,6 +71,31 @@ function notify(note) {
   else if (earlyNotes.length < 20) earlyNotes.push(note);
 }
 
+/**
+ * Every request from the window goes through here: network failures ("fetch failed", ENOTFOUND,
+ * "HTTP 503 for https://…") reach the player as plain words, the technical detail only goes to the log.
+ */
+function handle(channel, fn) {
+  ipcMain.handle(channel, async (...args) => {
+    try {
+      return await fn(...args);
+    } catch (err) {
+      throw friendly(err, channel);
+    }
+  });
+}
+
+/** Mod, modpack, pack and update installs running now: the auto-updater waits for them to finish. */
+let tasks = 0;
+const tracked = (fn) => async (...args) => {
+  tasks++;
+  try {
+    return await fn(...args);
+  } finally {
+    tasks--;
+  }
+};
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1280,
@@ -107,31 +134,36 @@ function createWindow() {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
 }
 
-ipcMain.handle('settings:get', () => settings.get());
-ipcMain.handle('settings:save', (_e, patch) => {
-  const before = social.url();
+handle('settings:get', () => settings.get());
+handle('settings:save', (_e, patch) => {
+  const before = `${social.enabled()} ${social.url()}`;
   const saved = settings.save(patch);
-  if (social.url() !== before) social.restart();
+  if (`${social.enabled()} ${social.url()}` !== before) social.restart();
   discord.refresh();
   return saved;
 });
-ipcMain.handle('settings:system', () => ({ totalMemMb: Math.floor(os.totalmem() / 1048576) }));
-ipcMain.handle('settings:openRoot', () => shell.openPath(paths.root()));
+handle('settings:system', () => ({
+  totalMemMb: Math.floor(os.totalmem() / 1048576),
+  // Settings hides the Discord status switch while no Discord application is set up.
+  discordAvailable: discord.available(),
+  devMode: devmode.devMode(),
+}));
+handle('settings:openRoot', () => shell.openPath(paths.root()));
 
-ipcMain.handle('versions:list', () => versions.listVersions());
-ipcMain.handle('versions:fabricGames', () => versions.getFabricGameVersions());
+handle('versions:list', () => versions.listVersions());
+handle('versions:fabricGames', () => versions.getFabricGameVersions());
 
-ipcMain.handle('instances:list', () => instances.list());
-ipcMain.handle('instances:create', (_e, data) => instances.create(data));
-ipcMain.handle('instances:update', (_e, id, patch) => instances.update(id, patch));
-ipcMain.handle('instances:remove', (_e, id) => {
+handle('instances:list', () => instances.list());
+handle('instances:create', (_e, data) => instances.create(data));
+handle('instances:update', (_e, id, patch) => instances.update(id, patch));
+handle('instances:remove', (_e, id) => {
   const { running, installing } = activeIds();
   if (running.includes(id) || installing.includes(id)) throw new Error('Close the game before deleting this instance');
   instances.remove(id);
 });
-ipcMain.handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(id)));
+handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(id)));
 
-ipcMain.handle('auth:status', () => auth.status());
+handle('auth:status', () => auth.status());
 // Minecraft's default Steve skin, read from a downloaded game jar, for players without a skin of their own.
 // Small JSON files from the repo's data folder (badges, links): downloaded from GitHub,
 // or read from the repo when offline or running from source.
@@ -153,9 +185,9 @@ async function repoData(name) {
   }
 }
 // Stellar ranks and badges (data/badges.json).
-ipcMain.handle('badges:get', () => repoData('badges.json'));
+handle('badges:get', () => repoData('badges.json'));
 // Community links (data/links.json): only a real Discord invite gets through.
-ipcMain.handle('links:get', async () => {
+handle('links:get', async () => {
   const links = (await repoData('links.json')) || {};
   const discord = typeof links.discord === 'string' ? links.discord.trim() : '';
   return { discord: /^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,32}$/.test(discord) ? discord : '' };
@@ -164,7 +196,7 @@ ipcMain.handle('links:get', async () => {
 // The Home page's "What's new" cards (data/news.json). null: the launcher keeps its built-in list.
 const NEWS_ACTIONS = new Set(['news-store', 'news-capes', 'news-shaders', 'news-practice']);
 const NEWS_ICONS = new Set(['browse', 'swords', 'settings', 'shop', 'wardrobe', 'friends', 'download', 'sparkle']);
-ipcMain.handle('news:get', async () => {
+handle('news:get', async () => {
   const data = await repoData('news.json');
   const list = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : null;
   if (!list) return null;
@@ -188,9 +220,9 @@ ipcMain.handle('news:get', async () => {
 });
 
 // Browse > PvP Styles (pvpstyles.js): GitHub's styles.json or the bundled copy, whichever is newer, checked.
-ipcMain.handle('pvp:styles', () => pvpStyles.get());
+handle('pvp:styles', () => pvpStyles.get());
 
-ipcMain.handle('skin:default', () => {
+handle('skin:default', () => {
   const fs = require('fs');
   const AdmZip = require('adm-zip');
   let dirs = [];
@@ -217,9 +249,9 @@ const withSocialRestart = (fn) => async (...args) => {
   social.restart();
   return result;
 };
-ipcMain.handle('auth:login', withSocialRestart(() => auth.login(win)));
-ipcMain.handle('auth:logout', withSocialRestart((_e, id) => auth.logout(id)));
-ipcMain.handle('auth:switch', withSocialRestart((_e, id) => auth.switchAccount(id)));
+handle('auth:login', withSocialRestart(() => auth.login(win)));
+handle('auth:logout', withSocialRestart((_e, id) => auth.logout(id)));
+handle('auth:switch', withSocialRestart((_e, id) => auth.switchAccount(id)));
 
 const SOCIAL_TYPES = new Set([
   'friend_add', 'friend_accept', 'friend_decline', 'friend_cancel', 'friend_remove', 'dm',
@@ -228,39 +260,39 @@ const SOCIAL_TYPES = new Set([
   // the Stellar Store and Wardrobe
   'shop_buy', 'wallet_get', 'cosmetics_set',
 ]);
-ipcMain.handle('updater:status', () => updater.status());
-ipcMain.handle('updater:check', () => updater.check());
-ipcMain.handle('updater:install', () => updater.install());
-ipcMain.handle('app:version', () => require('../../package.json').version);
+handle('updater:status', () => updater.status());
+handle('updater:check', () => updater.check());
+handle('updater:install', () => updater.install());
+handle('app:version', () => require('../../package.json').version);
 
-ipcMain.handle('social:get', () => social.snapshot());
-ipcMain.handle('social:send', (_e, type, fields) => {
+handle('social:get', () => social.snapshot());
+handle('social:send', (_e, type, fields) => {
   if (!SOCIAL_TYPES.has(type)) throw new Error('Unknown Social request');
   return social.send(type, fields && typeof fields === 'object' ? fields : {});
 });
 
-ipcMain.handle('stellar:instance', () => stellar.getOrCreate());
+handle('stellar:instance', () => stellar.getOrCreate());
 
 // The Wardrobe: what you wear, in the game's file and on the Social server.
-ipcMain.handle('wardrobe:get', () => wardrobe.get());
-ipcMain.handle('wardrobe:set', (_e, equipped) => {
+handle('wardrobe:get', () => wardrobe.get());
+handle('wardrobe:set', (_e, equipped) => {
   const outfit = wardrobe.set(equipped);
   social.send('cosmetics_set', { equipped: outfit });
   return outfit;
 });
 
-ipcMain.handle('modrinth:search', (_e, opts) => modrinth.search(opts));
-ipcMain.handle('mods:list', (_e, id) => modrinth.listMods(id));
-ipcMain.handle('mods:install', (_e, id, projectId) => modrinth.installMod(id, projectId));
-ipcMain.handle('packs:install', (_e, id, projectId, kind) => modrinth.installPack(id, projectId, kind));
-ipcMain.handle('mods:remove', (_e, id, projectId) => modrinth.removeMod(id, projectId));
-ipcMain.handle('mods:setEnabled', (_e, id, filename, enabled) => modrinth.setModEnabled(id, filename, enabled));
-ipcMain.handle('mods:checkUpdates', (_e, id) => modrinth.checkUpdates(id));
-ipcMain.handle('mods:applyUpdates', (_e, id, updates) =>
+handle('modrinth:search', (_e, opts) => modrinth.search(opts));
+handle('mods:list', (_e, id) => modrinth.listMods(id));
+handle('mods:install', tracked((_e, id, projectId) => modrinth.installMod(id, projectId)));
+handle('packs:install', tracked((_e, id, projectId, kind) => modrinth.installPack(id, projectId, kind)));
+handle('mods:remove', (_e, id, projectId) => modrinth.removeMod(id, projectId));
+handle('mods:setEnabled', (_e, id, filename, enabled) => modrinth.setModEnabled(id, filename, enabled));
+handle('mods:checkUpdates', (_e, id) => modrinth.checkUpdates(id));
+handle('mods:applyUpdates', tracked((_e, id, updates) =>
   modrinth.applyUpdates(id, updates, (p) => send('mods:progress', { id, ...p }))
-);
-ipcMain.handle('diagnostics:fix', (_e, id, action) => diagnostics.applyFix(id, action, { installMod: modrinth.installMod }));
-ipcMain.handle('diagnostics:openReport', (_e, id, file) => {
+));
+handle('diagnostics:fix', tracked((_e, id, action) => diagnostics.applyFix(id, action, { installMod: modrinth.installMod })));
+handle('diagnostics:openReport', (_e, id, file) => {
   // Only open crash reports inside this instance.
   const root = require('path').resolve(instances.dir(id));
   const target = require('path').resolve(String(file));
@@ -268,7 +300,7 @@ ipcMain.handle('diagnostics:openReport', (_e, id, file) => {
   return 'Not an instance file';
 });
 // "Get share link": uploads game output (already redacted by the window) to mclo.gs, copies the link and returns it.
-ipcMain.handle('diagnostics:shareLog', async (_e, text) => {
+handle('diagnostics:shareLog', async (_e, text) => {
   const content = String(text || '');
   if (!content.trim()) throw new Error('There is no game output to share yet');
   if (content.length > 10 * 1024 * 1024) throw new Error('The log is too big to upload');
@@ -290,11 +322,11 @@ ipcMain.handle('diagnostics:shareLog', async (_e, text) => {
   clipboard.writeText(json.url);
   return json.url;
 });
-ipcMain.handle('modpack:install', (_e, projectId) =>
+handle('modpack:install', tracked((_e, projectId) =>
   modrinth.installModpack(projectId, (p) => send('modpack:progress', { projectId, ...p }))
-);
+));
 
-ipcMain.handle('game:launch', async (_e, id, options) => {
+handle('game:launch', async (_e, id, options) => {
   // Join: a friend's server from the Friends list, launched straight into it.
   const join = typeof options?.join === 'string' ? options.join.trim() : '';
   if (join && !settings.isServerAddress(join)) throw new Error("That server address can't be joined from the launcher");
@@ -314,8 +346,8 @@ ipcMain.handle('game:launch', async (_e, id, options) => {
     },
   }, { practice: Boolean(options && options.practice), repair: Boolean(options && options.repair), join });
 });
-ipcMain.handle('game:kill', (_e, id) => killInstance(id));
-ipcMain.handle('game:active', () => activeIds());
+handle('game:kill', (_e, id) => killInstance(id));
+handle('game:active', () => activeIds());
 
 app.whenReady().then(() => {
   createWindow();
@@ -327,7 +359,7 @@ app.whenReady().then(() => {
   updater.start((status) => send('updater:status', status), {
     isBusy: () => {
       const a = activeIds();
-      return a.running.length > 0 || a.installing.length > 0;
+      return a.running.length > 0 || a.installing.length > 0 || tasks > 0 || auth.signInOpen();
     },
   });
   app.on('activate', () => {

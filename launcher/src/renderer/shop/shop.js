@@ -35,6 +35,16 @@ const fmt = (n) => Number(n).toLocaleString('en-US');
 const shopItem = (id) => SHOP_ITEMS.find((it) => it.id === id);
 const shopWallet = () => (state.social.status === 'online' ? state.social.wallet : null);
 
+/** Why buying isn't possible right now, in plain words (the Store needs Stellar Social). */
+function shopOfflineText() {
+  const status = state.social.status;
+  if (status === 'online') return 'Loading your Stardust…';
+  if (status === 'disabled') return 'The Store is closed because Stellar Social is turned off. Turn it on in Settings to buy. You can still look around.';
+  if (status === 'signed_out' || status === 'auth_failed') return 'Sign in with Microsoft to use the Store. You can still look around.';
+  if (status === 'connecting') return 'Connecting to the Store…';
+  return "The Store is offline right now. You can still look around, and buying opens again when it's back.";
+}
+
 /** Yours when it's free, or the server says you bought it. */
 function shopOwns(it) {
   if (it.price === 0 || it.price === null) return true;
@@ -99,7 +109,10 @@ function shopHero() {
 
 function shopWalletPill() {
   const w = shopWallet();
-  if (!w) return `<div class="shop-wallet off" title="Stellar Social is offline">${SD}<b>—</b><span class="muted">Stardust</span></div>`;
+  if (!w) {
+    const label = state.social.status === 'online' || state.social.status === 'connecting' ? 'Loading…' : 'Store offline';
+    return `<div class="shop-wallet off" title="${esc(shopOfflineText())}">${SD}<span class="muted">${label}</span></div>`;
+  }
   const pct = Math.min(100, Math.round((w.earnedToday / Math.max(1, w.dailyCap)) * 100));
   return `<div class="shop-wallet" title="Earned today: ${fmt(w.earnedToday)} of ${fmt(w.dailyCap)}">
     ${SD}<b>${fmt(w.stardust)}</b><span class="muted">Stardust</span>
@@ -110,7 +123,7 @@ function shopWalletPill() {
 function shopEarnStrip() {
   const w = shopWallet();
   if (state.social.status !== 'online') {
-    return `<div class="shop-earn off">${SI.warning}<span>The store opens when Stellar Social is online. You can still look around.</span></div>`;
+    return `<div class="shop-earn off">${SI.warning}<span>${esc(shopOfflineText())}</span></div>`;
   }
   if (!w) return '';
   const streak = w.streak > 1 ? `<span class="chip-streak">${w.streak}-day streak</span>` : '';
@@ -157,7 +170,7 @@ function openShopItem(id) {
     action = `<div class="shop-note good">${SI.check}<span>${it.price ? 'You own this.' : 'Free for everyone.'} Wear it from Cosmetics, here or in game.</span></div>
       <div class="modal-actions"><button class="btn" data-action="close-modal">Close</button></div>`;
   } else if (!w) {
-    action = `<div class="shop-note">Stellar Social is offline, so buying is paused. Prices and items are still here to browse.</div>
+    action = `<div class="shop-note">${esc(shopOfflineText())}</div>
       <div class="modal-actions"><button class="btn" data-action="close-modal">Close</button></div>`;
   } else if (w.stardust < it.price) {
     const need = it.price - w.stardust;

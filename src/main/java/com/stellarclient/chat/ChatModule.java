@@ -8,7 +8,7 @@ import com.stellarclient.setting.ModeSetting;
 
 /** Stellar Chat: timestamps, stacking, mentions, clickable coordinates and emoji shortcodes. */
 public class ChatModule extends Module {
-	public final BooleanSetting timestamps = add(new BooleanSetting("timestamps", "Timestamps", true));
+	public final BooleanSetting timestamps = add(new BooleanSetting("timestamps", "Timestamps", false));
 	public final BooleanSetting twelveHour = add(new BooleanSetting("twelve_hour", "12-hour timestamps", false));
 	public final BooleanSetting stack = add(new BooleanSetting("stack", "Stack repeated messages", true));
 	public final BooleanSetting mentions = add(new BooleanSetting("mentions", "Highlight mentions of your name", true));
@@ -22,7 +22,7 @@ public class ChatModule extends Module {
 	public final BooleanSetting friendHighlight = add(new BooleanSetting("friend_highlight", "Star messages from Stellar friends", true));
 	public final BooleanSetting copy = add(new BooleanSetting("copy", "Click a timestamp to copy the message", true));
 	public final BooleanSetting tabs = add(new BooleanSetting("tabs", "Chat tabs (All, Chat, Private, System)", true));
-	public final BooleanSetting spamFilter = add(new BooleanSetting("spam_filter", "Spam filter (floods and repeated characters)", true));
+	public final BooleanSetting spamFilter = add(new BooleanSetting("spam_filter", "Spam filter for player chat (floods and repeated letters)", false));
 	public final ColorSetting timestampColor = add(new ColorSetting("timestamp_color", "Timestamp color", 0xFFA1A1AA));
 	public final ColorSetting mentionColor = add(new ColorSetting("mention_color", "Mention color", 0xFFFACC15));
 	public final ColorSetting friendColor = add(new ColorSetting("friend_color", "Friend star color", 0xFF22D3EE));

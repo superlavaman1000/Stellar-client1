@@ -31,7 +31,7 @@ public abstract class DeathScreenMixin {
 		Screen self = (Screen) (Object) this;
 		Minecraft mc = Minecraft.getInstance();
 		List<String[]> rows = new ArrayList<>();
-		String where = Modules.STREAMER.hidesCoords() ? "Hidden"
+		String where = com.stellarclient.data.ServerRules.hidesCoordinates(mc) ? "Hidden by server" : Modules.STREAMER.hidesCoords() ? "Hidden"
 			: player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ();
 		String dimension = Waypoints.dimension(mc);
 		dimension = switch (dimension) {

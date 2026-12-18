@@ -37,8 +37,8 @@ public class TierTaggerModule extends Module {
 	public static final int UNRANKED_COLOR = 0xAAAAAA;
 
 	public TierTaggerModule() {
-		super("tier_tagger", "Tier Tagger", "Shows each player's PvP tier from MCTiers (HT1 to LT5) by their name and in the tab list.",
-			Category.PVP, true);
+		super("tier_tagger", "Tier Tagger", "Shows each player's PvP tier from MCTiers (HT1 to LT5) by their name and in the tab list. Looks up the names of players you see on mctiers.net.",
+			Category.PVP, false);
 	}
 
 	/** The colour MCTiers players know for each tier. */

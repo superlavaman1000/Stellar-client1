@@ -16,7 +16,7 @@ public class KeystrokesModule extends HudModule {
 	private static final int SPACE_H = 10;
 
 	public KeystrokesModule() {
-		super("keystrokes", "Keystrokes", "WASD, mouse buttons and space, lit while held.", 4, 56, false, false);
+		super("keystrokes", "Keystrokes", "WASD, mouse buttons and space, lit while held.", com.stellarclient.module.Category.HUD, false, 4, 56, false, false);
 	}
 
 	@Override

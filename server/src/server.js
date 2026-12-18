@@ -608,13 +608,14 @@ function createServer(options = {}) {
           ws.client = msg.client === 'launcher' ? 'launcher' : 'mod';
           ws.startStatus = STATUSES.includes(msg.status) ? msg.status : 'online';
           ws.serverId = auth.newServerId();
-          return send(ws, { t: 'challenge', serverId: ws.serverId, dev });
+          // serverId is for clients from before 0.10; newer ones join with joinId(nonce, clientNonce).
+          return send(ws, { t: 'challenge', serverId: ws.serverId, nonce: ws.serverId, dev });
         }
         if (msg.t === 'auth' && ws.serverId) {
           let who = null;
           try {
             who = dev ? (ws.claimedUuid && ws.claimedName ? { uuid: ws.claimedUuid, name: ws.claimedName } : null)
-              : await verify(ws.claimedName, ws.serverId);
+              : await verify(ws.claimedName, auth.validNonce(msg.clientNonce) ? auth.joinId(ws.serverId, msg.clientNonce) : ws.serverId);
           } catch (e) {
             console.error('Auth check failed', e.message);
           }

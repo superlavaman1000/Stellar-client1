@@ -29,13 +29,16 @@ import net.minecraft.network.chat.Component;
 
 /**
  * The spam filter and blocked words of Stellar Chat. A message is hidden when it contains a
- * blocked word, or when the spam filter is on and its sender is flooding the chat or it is
- * mostly one character repeated.
+ * blocked word, or when the spam filter is on, it is a player's chat message (never a server or
+ * NPC line) and its sender is flooding the chat or it is one letter or digit repeated.
  */
 public final class ChatFilter {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("stellar").resolve("chat-filter.json");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Pattern REPEATED = Pattern.compile("(\\S)\\1{11,}");
+	/** One letter or digit typed over and over ("AAAAAAAAAAAA"). Symbols are left alone: separator bars aren't spam. */
+	private static final Pattern REPEATED = Pattern.compile("([\\p{L}\\p{N}])\\1{11,}");
+	/** Server characters talking ("[NPC] Name: ..."), never a player. */
+	private static final Pattern NPC = Pattern.compile("^\\s*\\[NPC\\]", Pattern.CASE_INSENSITIVE);
 	/** How many messages one sender may send inside the flood window before the rest are hidden. */
 	static final int FLOOD_LIMIT = 4;
 	static final long FLOOD_WINDOW_MS = 5_000;
@@ -60,14 +63,17 @@ public final class ChatFilter {
 				.then(literal("blocked").executes(c -> list())))));
 	}
 
-	/** Whether this message should be hidden by the filter. */
-	public static boolean filtered(String text) {
+	/**
+	 * Whether this message should be hidden by the filter. Blocked words apply to every message; the spam
+	 * filter only to player chat (playerChat), so server messages and NPC lines always show.
+	 */
+	public static boolean filtered(String text, boolean playerChat) {
 		if (!Modules.CHAT.enabled || bypass) return false;
 		String lower = text.toLowerCase(Locale.ROOT);
 		for (String word : blocked) {
 			if (lower.contains(word)) return count();
 		}
-		if (!Modules.CHAT.spamFilter.get()) return false;
+		if (!playerChat || !Modules.CHAT.spamFilter.get() || NPC.matcher(text).find()) return false;
 		if (REPEATED.matcher(text).find()) return count();
 		String sender = StellarChat.sender(text);
 		if (sender != null && !sender.equalsIgnoreCase(StellarChat.myName()) && flooding(sender, System.currentTimeMillis())) return count();

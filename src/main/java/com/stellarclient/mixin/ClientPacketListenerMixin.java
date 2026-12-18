@@ -51,4 +51,19 @@ public abstract class ClientPacketListenerMixin {
 	private void stellar$onLogin(ClientboundLoginPacket packet, CallbackInfo ci) {
 		TpsTracker.reset();
 	}
+
+	/** A new server: forget the last one's fair-play codes, then read this one's MOTD for them. Client thread only. */
+	@Inject(method = "handleLogin", at = @At("TAIL"))
+	private void stellar$afterLogin(ClientboundLoginPacket packet, CallbackInfo ci) {
+		com.stellarclient.data.ServerRules.resetServerSignals();
+		var server = net.minecraft.client.Minecraft.getInstance().getCurrentServer();
+		if (server != null) com.stellarclient.data.ServerRules.onServerText(server.motd);
+	}
+
+	/** The tab list header and footer can carry Xaero's fair-play codes. */
+	@Inject(method = "handleTabListCustomisation", at = @At("TAIL"))
+	private void stellar$onTabList(net.minecraft.network.protocol.game.ClientboundTabListPacket packet, CallbackInfo ci) {
+		com.stellarclient.data.ServerRules.onServerText(packet.header());
+		com.stellarclient.data.ServerRules.onServerText(packet.footer());
+	}
 }

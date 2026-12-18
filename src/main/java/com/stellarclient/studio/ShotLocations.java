@@ -67,6 +67,8 @@ public final class ShotLocations {
 	public static void record(String fileName) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null || !com.stellarclient.module.Modules.STUDIO.saveLocations.get()) return;
+		// The server hides coordinates (reduced debug info): don't keep them with the screenshot either.
+		if (com.stellarclient.data.ServerRules.hidesCoordinates(mc)) return;
 		ensureLoaded();
 		String world = Profiles.currentKey(mc);
 		all.put(fileName, new Location(mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ(),

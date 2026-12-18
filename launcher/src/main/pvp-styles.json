@@ -1,5 +1,5 @@
 {
- "revision": 2,
+ "revision": 3,
  "updated": "2026-12-17",
  "about": "Recommended mods for each PvP style, researched from top players' setups and checked on Modrinth for Fabric 26.3. Grey mods act before the server confirms or are disallowed somewhere: check the server's rules.",
  "styles": [
@@ -11822,7 +11822,7 @@
      "tier": "optional",
      "legal": "allowed",
      "what": "Strips chat signing so messages cannot be reported to Mojang, and removes the secure-chat popups.",
-     "why": "Commonly run by PvP players because trash-talk can get an account chat-banned.",
+     "why": "Popular with players who prefer their chat unsigned; it also removes the secure-chat popups. Some servers require signed chat.",
      "note": "",
      "id": "qQyHxfxd",
      "name": "No Chat Reports",

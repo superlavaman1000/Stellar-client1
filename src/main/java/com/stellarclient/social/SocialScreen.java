@@ -638,7 +638,7 @@ public class SocialScreen extends UiScreen {
 			int color = switch (s) {
 				case ONLINE -> Tokens.SUCCESS;
 				case CONNECTING -> Tokens.WARNING;
-				case NOT_CONFIGURED, OFF -> Tokens.TEXT_FAINT;
+				case NOT_CONFIGURED, OFF, DISABLED -> Tokens.TEXT_FAINT;
 				default -> Tokens.DANGER;
 			};
 			if (s == SocialClient.Status.CONNECTING && Tokens.motion()) {
@@ -937,8 +937,10 @@ public class SocialScreen extends UiScreen {
 				case NOT_CONFIGURED -> "Friends, parties and messages turn on when Stellar servers launch.";
 				case OFF -> "Turn on Stellar Social in the Multiplayer section of the Stellar menu.";
 				case AUTH_FAILED -> "Sign in with a Microsoft account in the Stellar Launcher to use Social.";
+				case DISABLED -> "Switch it back on in the Stellar Launcher's settings to use friends, parties and messages.";
+				case SERVER_OUTDATED -> "Stellar Social needs an update before you can sign in. Friends come back once it's updated.";
 				case CONNECTING -> "Your friends list appears as soon as you're connected.";
-				default -> "Your friends, requests and messages come back as soon as it reconnects.";
+				default -> "Friends, parties and messages need it. They come back by themselves when it's reachable again.";
 			};
 			var lines = Text.wrap(TextRole.SMALL, detail, Math.min(w - 20, 260));
 			float ty = cy + 20;

@@ -67,4 +67,15 @@ function remove(id) {
   fs.rmSync(dir(id), { recursive: true, force: true });
 }
 
-module.exports = { dir, get, list, create, update, remove };
+/**
+ * Moves an instance to another Minecraft version and Fabric loader (the Stellar profile follows the
+ * Minecraft version its mod is built for, see stellar.js). Not reachable from the window.
+ */
+function setVersion(id, mcVersion, loaderVersion, extra = {}) {
+  const instance = get(id);
+  Object.assign(instance, extra, { mcVersion: String(mcVersion), loaderVersion: loaderVersion || null });
+  write(instance);
+  return instance;
+}
+
+module.exports = { dir, get, list, create, update, remove, setVersion };

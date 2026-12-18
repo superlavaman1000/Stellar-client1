@@ -49,3 +49,7 @@ server/data/
 
 # launcher: renamed Electron for "npm run app"
 launcher/.dev-app/
+
+# local agent worktrees and scratch
+.claude/
+ids.txt

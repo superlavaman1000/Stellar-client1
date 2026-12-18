@@ -101,10 +101,10 @@ public final class StellarChat {
 		}
 	}
 
-	/** Whether a message should be dropped entirely. */
-	public static boolean hide(Component message) {
+	/** Whether a message should be dropped entirely. playerChat: it came from a player, not the server. */
+	public static boolean hide(Component message, boolean playerChat) {
 		if (!Modules.CHAT.enabled) return false;
-		if (ChatFilter.filtered(message.getString())) return true;
+		if (ChatFilter.filtered(message.getString(), playerChat)) return true;
 		if (!Modules.CHAT.hideJoinLeave.get()) return false;
 		return message.getContents() instanceof TranslatableContents t
 			&& (t.getKey().equals("multiplayer.player.joined") || t.getKey().equals("multiplayer.player.left")

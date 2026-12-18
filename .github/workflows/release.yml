@@ -35,9 +35,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew && ./gradlew build
       - run: rm -f build/libs/*-sources.jar
+      # Release page text for players: what to download, then docs/releases/<version>.md if it exists.
+      - name: Release notes
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          {
+            echo "**New to Stellar?** Download **Stellar-Launcher-Setup-$v.exe** below and run it. Windows may say \"Windows protected your PC\" because the installer isn't code-signed yet: click **More info**, then **Run anyway**."
+            echo
+            echo "**Already installed?** The launcher updates itself; you don't need to download anything."
+            echo
+            if [ -f "docs/releases/$v.md" ]; then cat "docs/releases/$v.md"; echo; fi
+            echo "_Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft._"
+          } > release-notes.md
+          cat release-notes.md
       - uses: softprops/action-gh-release@v2
         with:
           files: build/libs/stellar-client-*.jar
+          body_path: release-notes.md
           generate_release_notes: true
 
   launcher:

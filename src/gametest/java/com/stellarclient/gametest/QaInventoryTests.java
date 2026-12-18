@@ -38,6 +38,8 @@ final class QaInventoryTests {
 	static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		FAILURES.clear();
 		setup(ctx, world);
+		// The watermark is off on a fresh install; these checks place it, so switch it on.
+		ctx.runOnClient(mc -> Modules.INVENTORY.watermark.set(true));
 		survivalInventory(ctx, world);
 		dropProtection(ctx, world);
 		containers(ctx, world);
@@ -497,7 +499,7 @@ final class QaInventoryTests {
 		ctx.waitTicks(5);
 		check(ctx.computeOnClient(mc -> !((com.stellarclient.hud.HudModule) Modules.byId("inventory_hud")).shouldRender(mc)), "inventory HUD hides when empty");
 		ctx.takeScreenshot("inv-74-huds-empty-inventory");
-		ctx.runOnClient(mc -> Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults));
+		ctx.runOnClient(StellarClientGameTest::resetAll);
 	}
 
 	private static String hudText(Minecraft mc, String id) {

@@ -519,3 +519,12 @@
 /* Reduced motion (OS or Settings): nothing waits to be revealed. */
 .no-motion .set-sec.set-wait { opacity: 1; transform: none; }
 .no-motion .save-bar { transform: none; }
+
+/* About > Privacy and the legal line */
+.privacy-list { margin: 6px 0 0; padding-left: 18px; color: var(--text-3); font-size: 12px; line-height: 1.55; }
+.privacy-list li + li { margin-top: 4px; }
+.privacy-list b { color: #fff; font-weight: 600; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 6px; }
+.legal-links a { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-3); text-decoration: none; transition: color var(--t-hover); }
+.legal-links a svg { width: 13px; height: 13px; }
+.legal-links a:hover { color: var(--accent-pale); }

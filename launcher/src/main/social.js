@@ -3,22 +3,32 @@
 const crypto = require('crypto');
 const settings = require('./settings');
 const auth = require('./auth');
+const devmode = require('./devmode');
 
-/** Empty until the Stellar servers launch. Set STELLAR_SOCIAL_URL or the Social server field in Settings. */
+/**
+ * Empty until the Stellar servers launch: the address comes from the repo's data/social.json. In developer
+ * mode STELLAR_SOCIAL_URL or the Social server field in Settings point it at a test server.
+ */
 const DEFAULT_URL = '';
 
 const LABELS = {
   not_configured: "Stellar Social isn't live yet",
   connecting: 'Connecting…',
   online: 'Online',
-  offline: "Can't reach Stellar Social, retrying…",
+  offline: 'Friends are offline right now',
   auth_failed: 'Sign in with Microsoft to use Social',
+  signed_out: 'Sign in to see your friends',
+  disabled: 'Stellar Social is off',
+  outdated: 'This Stellar Social server is out of date',
 };
+
+const FIRST_RETRY_MS = 3000;
+const MAX_RETRY_MS = 5 * 60 * 1000;
 
 let ws = null;
 let generation = 0;
 let retryTimer = null;
-let retryDelay = 3000;
+let retryDelay = FIRST_RETRY_MS;
 /** The address published in the repo's data/social.json (the server's tunnel address changes when it restarts). */
 const PUBLISHED = 'https://raw.githubusercontent.com/superlavaman1000/Stellar-client1/main/data/social.json';
 let publishedUrl = '';
@@ -43,11 +53,18 @@ const empty = () => ({
 let snap = empty();
 
 function url() {
-  return (process.env.STELLAR_SOCIAL_URL || settings.get().socialUrl || publishedUrl || DEFAULT_URL).trim();
+  const own = devmode.devMode() ? settings.get().socialUrl : '';
+  return (devmode.devEnv('STELLAR_SOCIAL_URL') || own || publishedUrl || DEFAULT_URL).trim();
+}
+
+/** The "Stellar Social" switch in Settings. Off: never connect, never send a name, UUID or presence. */
+function enabled() {
+  return settings.get().social !== false;
 }
 
 /** Looks up the published Social address; reconnects when it changed and we're not online. */
 async function lookUpAddress() {
+  if (!enabled()) return;
   try {
     const res = await fetch(PUBLISHED, { headers: { 'Cache-Control': 'no-cache' } });
     if (!res.ok) return;
@@ -56,8 +73,8 @@ async function lookUpAddress() {
     if (next && !/^wss?:\/\/\S+$/.test(next)) return;
     if (next === publishedUrl) return;
     publishedUrl = next;
-    if (snap.status !== 'online') {
-      retryDelay = 3000;
+    if (snap.status !== 'online' && enabled()) {
+      retryDelay = FIRST_RETRY_MS;
       connect();
     }
   } catch {}
@@ -76,10 +93,14 @@ function setStatus(status) {
   emit();
 }
 
-/** The account Social signs in as: the Microsoft account, or the offline name in test mode. */
+/**
+ * The account Social signs in as: the Microsoft account, or (developer offline play only) the offline name
+ * from Settings. null when nobody is signed in: then Social doesn't connect at all.
+ */
 function identity() {
   const status = auth.status();
   if (status.account) return { name: status.account.name, uuid: status.account.id, msa: true };
+  if (!auth.offlinePlay()) return null;
   const name = settings.get().username;
   const hash = crypto.createHash('md5').update(`OfflinePlayer:${name}`).digest();
   hash[6] = (hash[6] & 0x0f) | 0x30;
@@ -98,30 +119,44 @@ function send(type, fields = {}) {
   return true;
 }
 
+/** Tries again later, waiting twice as long each time (up to 5 minutes) so an outage stays quiet. */
 function scheduleRetry() {
   clearTimeout(retryTimer);
   // Every few failures, check whether the server has a new address.
   if (++failures % 3 === 0) lookUpAddress();
   retryTimer = setTimeout(connect, retryDelay);
-  retryDelay = Math.min(60000, retryDelay * 2);
+  retryDelay = Math.min(MAX_RETRY_MS, retryDelay * 2);
 }
 
-function connect() {
+/** Drops the connection without the close handler scheduling a retry. */
+function stop() {
   clearTimeout(retryTimer);
-  const gen = ++generation;
+  generation++;
   if (ws) {
     try {
       ws.close();
     } catch {}
     ws = null;
   }
-  const target = url();
-  const keep = { dms: snap.dms };
-  snap = { ...empty(), ...keep };
-  if (!target) return setStatus('not_configured');
-  setStatus('connecting');
+}
 
+function connect() {
+  stop();
+  const gen = generation;
+  const keep = { dms: snap.dms };
+  // A retry after a failure stays "offline" while it tries, so the Friends pane doesn't flicker.
+  const retrying = failures > 0 && snap.status === 'offline';
+  snap = { ...empty(), ...keep };
+  if (!enabled()) {
+    snap.dms = {};
+    return setStatus('disabled');
+  }
+  const target = url();
+  if (!target) return setStatus('not_configured');
   const who = identity();
+  if (!who) return setStatus('signed_out');
+  setStatus(retrying ? 'offline' : 'connecting');
+
   let socket;
   try {
     socket = new WebSocket(target);
@@ -142,7 +177,7 @@ function connect() {
     } catch {
       return;
     }
-    await handle(msg, socket, who);
+    await handle(msg, socket, who, gen);
   };
   socket.onclose = (event) => {
     if (gen !== generation) return;
@@ -155,33 +190,56 @@ function connect() {
   socket.onerror = () => {};
 }
 
-async function handle(msg, socket, who) {
+/**
+ * The server id we join with at Mojang: a hash of the server's nonce and our own. Never the server's own
+ * value, so a Social server can't make us "join" a real Minecraft server and log in there as us.
+ */
+function joinServerId(nonce, clientNonce) {
+  return crypto.createHash('sha1').update(`stellar-social:${nonce}:${clientNonce}`).digest('hex');
+}
+
+async function handle(msg, socket, who, gen) {
   switch (msg.t) {
     case 'challenge': {
-      if (!msg.dev) {
-        // Prove we own the account through Mojang, like joining a Minecraft server.
-        if (!who.msa) {
-          socket.close();
-          return setStatus('auth_failed');
-        }
-        try {
-          const account = await auth.getLaunchAccount();
-          const res = await fetch('https://sessionserver.mojang.com/session/minecraft/join', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ accessToken: account.mcToken, selectedProfile: account.id, serverId: msg.serverId }),
-          });
-          if (res.status !== 204 && res.status !== 200) throw new Error(`Mojang said ${res.status}`);
-        } catch {
-          socket.close();
-          return setStatus('auth_failed');
-        }
+      if (msg.dev) {
+        // A developer server that doesn't check accounts.
+        socket.send(JSON.stringify({ t: 'auth' }));
+        return;
       }
-      socket.send(JSON.stringify({ t: 'auth' }));
+      // Prove we own the account through Mojang, like joining a Minecraft server.
+      if (!who.msa) {
+        stop();
+        return setStatus('auth_failed');
+      }
+      const nonce = typeof msg.nonce === 'string' ? msg.nonce : '';
+      if (!/^[0-9a-f]{32}$/.test(nonce)) {
+        // A server from before 0.10 only sends its own serverId, which we must never join with.
+        console.warn('[Stellar] Social server sent no valid nonce; not signing in.');
+        stop();
+        return setStatus('outdated');
+      }
+      const clientNonce = crypto.randomBytes(16).toString('hex');
+      try {
+        const account = await auth.getLaunchAccount();
+        const res = await fetch('https://sessionserver.mojang.com/session/minecraft/join', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ accessToken: account.mcToken, selectedProfile: account.id, serverId: joinServerId(nonce, clientNonce) }),
+          signal: AbortSignal.timeout(15000),
+        });
+        if (res.status !== 204 && res.status !== 200) throw new Error(`Mojang said ${res.status}`);
+      } catch (err) {
+        // Mojang or the network let us down: the close handler retries later.
+        console.warn('[Stellar] Social sign-in through Mojang failed:', err?.message || err);
+        if (gen === generation) socket.close();
+        return;
+      }
+      if (gen !== generation) return;
+      socket.send(JSON.stringify({ t: 'auth', clientNonce }));
       return;
     }
     case 'welcome':
-      retryDelay = 3000;
+      retryDelay = FIRST_RETRY_MS;
       failures = 0;
       snap.self = msg.self;
       snap.status = 'online';
@@ -243,11 +301,14 @@ module.exports = {
     connect();
     lookUpAddress();
   },
+  enabled,
   /** Reconnects, e.g. after switching accounts or changing the server address. */
   restart() {
-    retryDelay = 3000;
+    retryDelay = FIRST_RETRY_MS;
+    failures = 0;
     snap.dms = {};
     connect();
+    if (enabled() && !publishedUrl) lookUpAddress();
   },
   snapshot,
   send,

@@ -36,12 +36,14 @@ public class DeathWaypointsModule extends Module {
 		wasDead = dead;
 	}
 
-	/** Whether a "Death" waypoint is set when you die. */
+	/** Whether a "Death" waypoint is set when you die (not where the server hides coordinates). */
 	public boolean keepsWaypoint() {
-		return enabled;
+		return enabled && !com.stellarclient.data.ServerRules.hidesCoordinates(Minecraft.getInstance());
 	}
 
 	private void onDeath(Minecraft mc) {
+		// Reduced debug info: the server hides coordinates, so no waypoint (and no coordinates in chat).
+		if (com.stellarclient.data.ServerRules.hidesCoordinates(mc)) return;
 		if (!keepOld.get()) Waypoints.remove(mc, NAME);
 		int x = mc.player.getBlockX(), y = mc.player.getBlockY(), z = mc.player.getBlockZ();
 		Waypoints.add(mc, NAME, x, y, z);

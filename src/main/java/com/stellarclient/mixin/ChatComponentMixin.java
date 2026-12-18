@@ -74,7 +74,7 @@ public abstract class ChatComponentMixin {
 	@Inject(method = "addMessage", at = @At("HEAD"), cancellable = true)
 	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
 		if (stellar$adding) return;
-		if (StellarChat.hide(contents)) {
+		if (StellarChat.hide(contents, source == GuiMessageSource.PLAYER)) {
 			ci.cancel();
 			return;
 		}

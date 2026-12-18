@@ -4,7 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const AdmZip = require('adm-zip');
 const instances = require('./instances');
-const { fetchJson, downloadFile, downloadAll } = require('./download');
+const { fetchJson, downloadFile, downloadAll, USER_AGENT } = require('./download');
 
 const API = 'https://api.modrinth.com/v2';
 
@@ -197,10 +197,14 @@ async function checkUpdates(instanceId) {
   if (!hashes.length) return [];
   const res = await fetch(`${API}/version_files/update`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'User-Agent': 'StellarLauncher/0.1.0' },
+    headers: { 'Content-Type': 'application/json', 'User-Agent': USER_AGENT },
     body: JSON.stringify({ hashes, algorithm: 'sha1', loaders: [instance.loader], game_versions: [instance.mcVersion] }),
   });
-  if (!res.ok) throw new Error(`Modrinth update check failed (HTTP ${res.status})`);
+  if (!res.ok) {
+    const err = new Error(`Modrinth update check failed (HTTP ${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
   const latest = await res.json();
   const updates = [];
   for (const [hash, version] of Object.entries(latest)) {
@@ -310,8 +314,12 @@ async function installModpack(projectId, onProgress = () => {}) {
   const file = primaryFile(version);
 
   onProgress({ stage: 'Downloading modpack', done: 0, total: 1 });
-  const res = await fetch(file.url, { headers: { 'User-Agent': 'StellarLauncher/0.1.0' } });
-  if (!res.ok) throw new Error(`HTTP ${res.status} downloading ${file.filename}`);
+  const res = await fetch(file.url, { headers: { 'User-Agent': USER_AGENT } });
+  if (!res.ok) {
+    const err = new Error(`HTTP ${res.status} downloading ${file.filename}`);
+    err.status = res.status;
+    throw err;
+  }
   const zip = new AdmZip(Buffer.from(await res.arrayBuffer()));
   const indexEntry = zip.getEntry('modrinth.index.json');
   if (!indexEntry) throw new Error('This modpack file is missing modrinth.index.json');

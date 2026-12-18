@@ -316,7 +316,7 @@ public class WardrobeScreen extends UiScreen {
 		}
 		note.setText(SocialClient.online()
 			? "Earn Stardust by playing: " + Stardust.earnedToday() + " / " + Stardust.dailyCap() + " today, plus a daily bonus."
-			: "Connect to Stellar Social to earn and spend Stardust.");
+			: SocialClient.unavailableText() + ", so the store can't sell or pay out Stardust.");
 	}
 
 	// ------------------------------------------------------------------ layout

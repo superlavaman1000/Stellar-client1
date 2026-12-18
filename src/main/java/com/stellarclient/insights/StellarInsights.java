@@ -20,10 +20,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 
 /**
- * Stellar Insights: records each fight as it happens and keeps the last few for the Insights screen.
- * The combat tracker calls in here; everything is what the client can see.
+ * Stellar Insights: records each fight against another player as it happens and keeps the last few for
+ * the Insights screen. Fights with mobs aren't kept. The combat tracker calls in here; everything is what
+ * the client can see.
  */
 public final class StellarInsights {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -35,6 +37,8 @@ public final class StellarInsights {
 	private static long swingsAtStart;
 	private static int lastSlot = -1;
 	private static LivingEntity opponent;
+	/** Whether another player took part in the current fight; fights with only mobs are dropped. */
+	private static boolean vsPlayer;
 	private static int frameTicks;
 	/** Five samples a second, for two minutes at most. */
 	private static final int FRAME_EVERY = 4;
@@ -81,19 +85,25 @@ public final class StellarInsights {
 		current.startedAt = System.currentTimeMillis();
 		swingsAtStart = StellarHud.LEFT_CLICKS.total() - (yourHit ? 1 : 0); // count the click that started it
 		lastSlot = mc.player == null ? -1 : mc.player.getInventory().getSelectedSlot();
-		opponent = com.stellarclient.pvp.CombatTracker.recentTarget();
+		opponent = playerOrNull(com.stellarclient.pvp.CombatTracker.recentTarget());
+		vsPlayer = opponent != null;
 		frameTicks = 0;
 	}
 
+	private static LivingEntity playerOrNull(LivingEntity e) {
+		return e instanceof Player ? e : null;
+	}
+
 	public static void onAttack(LivingEntity target, boolean crit) {
-		if (current == null) return;
+		if (current == null || !(target instanceof Player)) return;
+		vsPlayer = true;
 		current.attacks++;
 		if (current.opponent.isEmpty()) current.opponent = target.getName().getString();
 		if (opponent == null) opponent = target;
 	}
 
-	public static void onHit(int combo, boolean crit, float damage) {
-		if (current == null) return;
+	public static void onHit(LivingEntity target, int combo, boolean crit, float damage) {
+		if (current == null || !(target instanceof Player)) return;
 		current.hits++;
 		if (crit) current.crits++;
 		current.longestCombo = Math.max(current.longestCombo, combo);
@@ -106,7 +116,9 @@ public final class StellarInsights {
 	}
 
 	public static void onHurt(int comboLost, LivingEntity attacker) {
-		if (current == null) return;
+		// Only players count: a mob hitting you mid-fight isn't part of the report.
+		if (current == null || !(attacker instanceof Player)) return;
+		vsPlayer = true;
 		if (attacker != null && current.opponent.isEmpty()) current.opponent = attacker.getName().getString();
 		if (attacker != null && opponent == null) opponent = attacker;
 		current.events.add(new Fight.Event(now(), "hurt", 0));
@@ -126,9 +138,11 @@ public final class StellarInsights {
 
 	public static void onFightEnd(long durationMs) {
 		Fight f = current;
+		boolean player = vsPlayer;
 		current = null;
 		opponent = null;
-		if (f == null || durationMs < Modules.INSIGHTS.minSeconds.get() * 1000 || f.hits + f.events.size() < 2) return;
+		vsPlayer = false;
+		if (f == null || !player || durationMs < Modules.INSIGHTS.minSeconds.get() * 1000 || f.hits + f.events.size() < 2) return;
 		// You never landed a hit and never saw who you fought: nothing worth a report.
 		if (f.hits == 0 && f.opponent.isEmpty()) return;
 		f.durationMs = durationMs;
@@ -147,7 +161,7 @@ public final class StellarInsights {
 		lastSlot = slot;
 		if (frameTicks++ % FRAME_EVERY == 0 && current.frames.size() < MAX_FRAMES) {
 			if (opponent != null && opponent.isRemoved()) opponent = null;
-			if (opponent == null) opponent = com.stellarclient.pvp.CombatTracker.recentTarget();
+			if (opponent == null) opponent = playerOrNull(com.stellarclient.pvp.CombatTracker.recentTarget());
 			var p = mc.player;
 			float ox = opponent == null ? Fight.NONE : round(opponent.getX()), oz = opponent == null ? Fight.NONE : round(opponent.getZ());
 			current.frames.add(new float[] {now(), round(p.getX()), round(p.getZ()), Math.round(p.getYRot()), ox, oz});

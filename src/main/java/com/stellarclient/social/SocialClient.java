@@ -10,6 +10,10 @@ import com.stellarclient.cosmetics.RemoteCosmetics;
 import com.stellarclient.cosmetics.Wardrobe;
 import com.stellarclient.module.Modules;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.time.Duration;
@@ -18,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -25,6 +30,8 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 
@@ -45,10 +52,14 @@ public final class SocialClient {
 	public enum Status {
 		NOT_CONFIGURED("Stellar Social isn't live yet"),
 		OFF("Social is turned off"),
+		/** The player switched Stellar Social off in the launcher (-Dstellar.social.disabled=true). */
+		DISABLED("Stellar Social is switched off in the launcher"),
 		CONNECTING("Connecting…"),
 		ONLINE("Online"),
-		OFFLINE("Can't reach Stellar Social, retrying…"),
-		AUTH_FAILED("Couldn't verify your Minecraft account");
+		OFFLINE("Stellar Social is offline right now"),
+		AUTH_FAILED("Couldn't verify your Minecraft account"),
+		/** The Social server still uses the old sign-in; we won't sign in until it's updated. */
+		SERVER_OUTDATED("Stellar Social is out of date");
 
 		public final String label;
 
@@ -76,6 +87,10 @@ public final class SocialClient {
 	}
 
 	private static final Gson GSON = new Gson();
+	private static final Pattern NONCE = Pattern.compile("^[0-9a-f]{32}$");
+	private static final SecureRandom RANDOM = new SecureRandom();
+	/** Longest wait between reconnect attempts while Stellar Social can't be reached, in seconds. */
+	private static final int MAX_RETRY_DELAY = 300;
 	private static final ScheduledExecutorService EXEC = Executors.newSingleThreadScheduledExecutor(r -> {
 		Thread t = new Thread(r, "Stellar Social");
 		t.setDaemon(true);
@@ -120,6 +135,16 @@ public final class SocialClient {
 		return status == Status.ONLINE;
 	}
 
+	/** True when the launcher switched Stellar Social off: never connect, send nothing, look nothing up. */
+	public static boolean disabledByLauncher() {
+		return Boolean.getBoolean("stellar.social.disabled");
+	}
+
+	/** What menus that need Stellar Social say while it isn't connected. */
+	public static String unavailableText() {
+		return disabledByLauncher() ? Status.DISABLED.label : "Stellar Social is offline right now";
+	}
+
 	public static String url() {
 		String url = System.getProperty("stellar.social.url");
 		if (url == null || url.isBlank()) url = System.getenv("STELLAR_SOCIAL_URL");
@@ -148,6 +173,10 @@ public final class SocialClient {
 	/** Connects if Social is on and configured; safe to call repeatedly. */
 	public static synchronized void start() {
 		begun = true;
+		if (disabledByLauncher()) {
+			status = Status.DISABLED;
+			return;
+		}
 		if (!Modules.SOCIAL.enabled) {
 			status = Status.OFF;
 			return;
@@ -165,7 +194,8 @@ public final class SocialClient {
 		WebSocket ws = socket;
 		socket = null;
 		if (ws != null) ws.sendClose(WebSocket.NORMAL_CLOSURE, "bye");
-		status = Modules.SOCIAL.enabled ? (url().isEmpty() ? Status.NOT_CONFIGURED : Status.OFFLINE) : Status.OFF;
+		status = disabledByLauncher() ? Status.DISABLED
+			: Modules.SOCIAL.enabled ? (url().isEmpty() ? Status.NOT_CONFIGURED : Status.OFFLINE) : Status.OFF;
 		Minecraft.getInstance().execute(SocialClient::clearState);
 	}
 
@@ -180,6 +210,10 @@ public final class SocialClient {
 	}
 
 	private static synchronized void connect() {
+		if (disabledByLauncher()) {
+			status = Status.DISABLED;
+			return;
+		}
 		status = Status.CONNECTING;
 		long gen = ++generation;
 		HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build()
@@ -214,10 +248,11 @@ public final class SocialClient {
 		socket = null;
 		status = why;
 		Minecraft.getInstance().execute(SocialClient::clearState);
-		if (reconnectQueued || why == Status.AUTH_FAILED) return;
+		if (reconnectQueued || why == Status.AUTH_FAILED || why == Status.SERVER_OUTDATED || disabledByLauncher()) return;
 		reconnectQueued = true;
+		// Quietly back off (3 s, 6 s, 12 s ... up to 5 min) while it's down: no chat lines or toasts.
 		int delay = retryDelay;
-		retryDelay = Math.min(60, retryDelay * 2);
+		retryDelay = Math.min(MAX_RETRY_DELAY, retryDelay * 2);
 		// Every few failures, check whether the server has a new address.
 		if (++failures % 3 == 0) com.stellarclient.data.StellarData.fetch("social.json", SocialClient::readAddress);
 		EXEC.schedule(() -> {
@@ -303,22 +338,32 @@ public final class SocialClient {
 		String type = msg.get("t").getAsString();
 		switch (type) {
 			case "challenge" -> {
-				String serverId = msg.get("serverId").getAsString();
-				boolean dev = msg.has("dev") && msg.get("dev").getAsBoolean();
+				// The server's own serverId is never sent to Mojang: a hostile server could pass a real Minecraft
+				// server's id and sign us in there. We hash our own id from the server's nonce and a nonce of ours.
+				JsonElement n = msg.get("nonce");
+				String nonce = n != null && n.isJsonPrimitive() ? n.getAsString() : null;
+				if (nonce == null ||!NONCE.matcher(nonce).matches()) {
+					StellarClient.LOGGER.warn("Stellar Social sent an old-style sign-in challenge; not signing in");
+					failAuth(Status.SERVER_OUTDATED);
+					return;
+				}
+				// Skipping the Mojang check is only honoured in a development environment.
+				boolean dev = FabricLoader.getInstance().isDevelopmentEnvironment() && msg.has("dev") && msg.get("dev").getAsBoolean();
 				CompletableFuture.runAsync(() -> {
 					try {
+						String clientNonce = HexFormat.of().formatHex(randomBytes(16));
 						if (!dev) {
+							String serverId = joinId(nonce, clientNonce);
 							Minecraft mc = Minecraft.getInstance();
 							mc.services().sessionService().joinServer(mc.getUser().getProfileId(), mc.getUser().getAccessToken(), serverId);
 						}
 						JsonObject auth = new JsonObject();
 						auth.addProperty("t", "auth");
+						auth.addProperty("clientNonce", clientNonce);
 						sendRaw(auth);
 					} catch (Exception e) {
 						StellarClient.LOGGER.warn("Stellar Social sign-in failed: {}", e.getMessage());
-						status = Status.AUTH_FAILED;
-						WebSocket ws = socket;
-						if (ws != null) ws.abort();
+						failAuth(Status.AUTH_FAILED);
 					}
 				}, EXEC);
 			}
@@ -369,6 +414,32 @@ public final class SocialClient {
 			}
 		}
 		revision++;
+	}
+
+	/** Stops trying after a sign-in problem retrying can't fix (bad account, or a Social server too old to sign in safely). */
+	private static synchronized void failAuth(Status why) {
+		status = why;
+		WebSocket ws = socket;
+		socket = null;
+		generation++;
+		if (ws != null) ws.abort();
+		Minecraft.getInstance().execute(SocialClient::clearState);
+	}
+
+	private static byte[] randomBytes(int n) {
+		byte[] bytes = new byte[n];
+		RANDOM.nextBytes(bytes);
+		return bytes;
+	}
+
+	/** The id we join on Mojang's session server: lowercase hex SHA-1 of "stellar-social:" + nonce + ":" + clientNonce. */
+	static String joinId(String nonce, String clientNonce) {
+		try {
+			MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
+			return HexFormat.of().formatHex(sha1.digest(("stellar-social:" + nonce + ":" + clientNonce).getBytes(StandardCharsets.UTF_8)));
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	private static void push(Deque<ChatLine> log, ChatLine line) {
@@ -460,7 +531,7 @@ public final class SocialClient {
 		@Override
 		public void onError(WebSocket ws, Throwable error) {
 			synchronized (SocialClient.class) {
-				if (gen == generation && status != Status.AUTH_FAILED) scheduleReconnect(Status.OFFLINE);
+				if (gen == generation && status != Status.AUTH_FAILED && status != Status.SERVER_OUTDATED) scheduleReconnect(Status.OFFLINE);
 			}
 		}
 	}

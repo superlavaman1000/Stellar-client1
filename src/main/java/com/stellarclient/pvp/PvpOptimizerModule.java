@@ -2,6 +2,7 @@ package com.stellarclient.pvp;
 
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
+import com.stellarclient.module.Modules;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
 import com.stellarclient.setting.NumberSetting;
@@ -36,7 +37,7 @@ public class PvpOptimizerModule extends Module {
 	public final NumberSetting totemPop = add(new NumberSetting("totem_pop", "Totem pop animation size (0 hides it)", 45, 0, 100, 5, "%"));
 	public final NumberSetting heldTotem = add(new NumberSetting("held_totem", "Held totem size", 0.65, 0.3, 1, 0.05, "x"));
 
-	public final BooleanSetting othersShields = add(new BooleanSetting("others_shields", "Colour other players' shields too", true));
+	public final BooleanSetting othersShields = add(new BooleanSetting("others_shields", "Colour other players' shields too (guessed cooldown)", false));
 
 	/** The first-person shield being drawn right now, so its renderer can be tinted. */
 	private static ItemStack drawingShield = ItemStack.EMPTY;
@@ -51,8 +52,8 @@ public class PvpOptimizerModule extends Module {
 
 	public PvpOptimizerModule() {
 		super("pvp_optimizer", "PvP Optimizer",
-			"Shields go green when ready and red when an axe disables them (yours and other players'), a lower shield and fire, small flames on burning arrows, a smaller totem, and no explosion particles.",
-			Category.PVP, true);
+			"Shields go green when ready and red when an axe disables them (yours, and other players' if you switch it on), a lower shield and fire, small flames on burning arrows, a smaller totem, and no explosion particles.",
+			Category.PVP, false);
 	}
 
 	public static void beginHand(ItemStack stack) {
@@ -108,7 +109,7 @@ public class PvpOptimizerModule extends Module {
 	 */
 	public static void onSound(double x, double y, double z, Holder<SoundEvent> sound) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null || mc.player == null) return;
+		if (mc.level == null || mc.player == null || !Modules.PVP_OPTIMIZER.enabled || !Modules.PVP_OPTIMIZER.othersShields.get()) return;
 		Identifier played = sound.value().location();
 		LivingEntity best = null;
 		double bestDistance = 2.25;
