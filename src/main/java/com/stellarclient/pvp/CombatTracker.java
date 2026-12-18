@@ -188,10 +188,47 @@ public final class CombatTracker {
 		lastCombatAt = now;
 	}
 
-	/** Called from the entity-event mixin when any entity pops a totem. */
+	/** When each entity's last pop was counted, so the same pop seen twice (event and sound) counts once. */
+	private static final Map<UUID, Long> lastPopAt = new HashMap<>();
+	private static final long SAME_POP_MS = 600;
+
+	/** Called from the entity-event mixin when any entity pops a totem (the vanilla way). */
 	public static void onTotemPop(Entity entity) {
-		totemPops.merge(entity.getUUID(), 1, Integer::sum);
-		if (entity == net.minecraft.client.Minecraft.getInstance().player) com.stellarclient.stats.StellarStats.onTotemPop();
+		countPop(entity, "event");
+	}
+
+	/**
+	 * The totem sound sent by the server at a position. Vanilla never sends it (the pop event plays it on the
+	 * client), so this is a server faking pops with its own packets: the nearest living thing popped.
+	 */
+	public static void onTotemSound(double x, double y, double z) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null) return;
+		LivingEntity best = null;
+		double bestSq = 3.5 * 3.5;
+		for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(x - 4, y - 4, z - 4, x + 4, y + 4, z + 4))) {
+			double d = e.distanceToSqr(x, y, z);
+			if (d < bestSq) {
+				bestSq = d;
+				best = e;
+			}
+		}
+		if (best != null) countPop(best, "sound");
+	}
+
+	/** The totem sound sent by the server for one entity. */
+	public static void onTotemSound(Entity entity) {
+		countPop(entity, "sound");
+	}
+
+	private static void countPop(Entity entity, String how) {
+		long now = System.currentTimeMillis();
+		Long last = lastPopAt.get(entity.getUUID());
+		if (last != null && now - last < SAME_POP_MS) return;
+		lastPopAt.put(entity.getUUID(), now);
+		int total = totemPops.merge(entity.getUUID(), 1, Integer::sum);
+		com.stellarclient.StellarClient.LOGGER.info("Totem pop: {} now at {} (seen by {})", entity.getName().getString(), total, how);
+		if (entity == Minecraft.getInstance().player) com.stellarclient.stats.StellarStats.onTotemPop();
 	}
 
 	/** Someone died: totem pop counts start over as the Totem Pops on Nametags reset setting says. */
@@ -213,6 +250,7 @@ public final class CombatTracker {
 	private static void reset() {
 		pending.clear();
 		totemPops.clear();
+		lastPopAt.clear();
 		combo = 0;
 		lastReach = -1;
 		lastTarget = null;

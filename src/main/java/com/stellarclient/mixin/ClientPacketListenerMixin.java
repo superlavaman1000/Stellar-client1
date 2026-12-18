@@ -47,6 +47,19 @@ public abstract class ClientPacketListenerMixin {
 	@Inject(method = "handleSoundEvent", at = @At("TAIL"))
 	private void stellar$onSound(net.minecraft.network.protocol.game.ClientboundSoundPacket packet, CallbackInfo ci) {
 		com.stellarclient.pvp.PvpOptimizerModule.onSound(packet.getX(), packet.getY(), packet.getZ(), packet.getSound());
+		if (stellar$isTotem(packet.getSound())) CombatTracker.onTotemSound(packet.getX(), packet.getY(), packet.getZ());
+	}
+
+	/** Servers that fake totem pops send the sound themselves, tied to the entity. */
+	@Inject(method = "handleSoundEntityEvent", at = @At("TAIL"))
+	private void stellar$onEntitySound(net.minecraft.network.protocol.game.ClientboundSoundEntityPacket packet, CallbackInfo ci) {
+		if (level == null || !stellar$isTotem(packet.getSound())) return;
+		Entity entity = level.getEntity(packet.getId());
+		if (entity != null) CombatTracker.onTotemSound(entity);
+	}
+
+	private static boolean stellar$isTotem(net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> sound) {
+		return sound.value().location().equals(net.minecraft.sounds.SoundEvents.TOTEM_USE.location());
 	}
 
 	@Inject(method = "handleSetTime", at = @At("TAIL"))

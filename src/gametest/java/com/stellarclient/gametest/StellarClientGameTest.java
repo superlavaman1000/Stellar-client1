@@ -4431,6 +4431,21 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		int[] cols = {com.stellarclient.pvp.CrosshairIndicatorsModule.chargeColor(0.2f), com.stellarclient.pvp.CrosshairIndicatorsModule.chargeColor(0.7f),
 			com.stellarclient.pvp.CrosshairIndicatorsModule.chargeColor(1f)};
 		if (cols[0] != 0xFFFF4A4A || cols[1] != 0xFFFF9A2E || cols[2] != 0xFF5BE37A) throw new AssertionError("Attack icon colours are off");
+		// Totem pops a server fakes with only the sound still count, once per pop
+		ctx.runOnClient(mc -> com.stellarclient.pvp.CombatTracker.clearTotemPops());
+		world.getServer().runCommand("playsound minecraft:item.totem.use player @a 0 100 -2.2");
+		ctx.waitTicks(5);
+		world.getServer().runCommand("playsound minecraft:item.totem.use player @a 0 100 -2.2");
+		ctx.waitTicks(20);
+		world.getServer().runCommand("playsound minecraft:item.totem.use player @a 0 100 -2.2");
+		ctx.waitTicks(5);
+		int soundPops = ctx.computeOnClient(mc -> {
+			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+				if (e.getType() == net.minecraft.world.entity.EntityTypes.MANNEQUIN) return com.stellarclient.pvp.CombatTracker.totemPops(e);
+			}
+			return -1;
+		});
+		if (soundPops != 2) throw new AssertionError("Totem sounds near the mannequin counted " + soundPops + " pops, expected 2");
 		// Hitboxes, without F3+B
 		world.getServer().runCommand("summon minecraft:zombie 2 100 -4 {NoAI:1b,Tags:[\"stellar_new\"]}");
 		world.getServer().runCommand("summon minecraft:arrow -1.5 101.2 -2.5 {NoGravity:1b,Fire:2000s,Tags:[\"stellar_new\"]}");
