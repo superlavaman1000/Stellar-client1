@@ -9,5 +9,6 @@
 	"key.stellar.minimap_zoom_in": "Minimap zoom in",
 	"key.stellar.minimap_zoom_out": "Minimap zoom out",
 	"key.stellar.freelook": "Freelook",
+	"key.stellar.reset_totem_pops": "Reset totem pop counts",
 	"key.stellar.mark_area": "Mark a trap area"
 }

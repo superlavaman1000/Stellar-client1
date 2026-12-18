@@ -205,6 +205,11 @@ public final class CombatTracker {
 		}
 	}
 
+	/** Forgets every totem pop count (the reset key). */
+	public static void clearTotemPops() {
+		totemPops.clear();
+	}
+
 	private static void reset() {
 		pending.clear();
 		totemPops.clear();
