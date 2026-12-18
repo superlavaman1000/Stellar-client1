@@ -1,0 +1,961 @@
+{
+  "common": {
+    "operatorDefault": "tim Stellar Client",
+    "githubIssues": "issue GitHub",
+    "skip": "Langsung ke konten",
+    "homeLabel": "Beranda Stellar Client",
+    "mainNav": "Utama",
+    "language": "Bahasa",
+    "menu": "Menu",
+    "chooseLanguage": "Pilih bahasamu:",
+    "disclaimer": "Bukan produk resmi Minecraft. Tidak disetujui oleh atau terkait dengan Mojang atau Microsoft.",
+    "opensModrinth": "(dibuka di Modrinth)",
+    "read": "Baca",
+    "breadcrumb": "Breadcrumb",
+    "shownInEnglish": "Halaman ini ditampilkan dalam bahasa Inggris."
+  },
+  "nav": {
+    "features": "Fitur",
+    "pvp-styles": "Gaya PvP",
+    "download": "Unduh",
+    "faq": "FAQ",
+    "changelog": "Changelog",
+    "support": "Bantuan",
+    "downloadButton": "Unduh"
+  },
+  "footer": {
+    "tagline": "Client yang cepat dan rapi untuk Minecraft: Java Edition, semuanya disiapkan dari satu launcher. Gratis.",
+    "github": "Kode sumber di GitHub",
+    "navLabel": "Footer",
+    "product": "Stellar",
+    "help": "Bantuan",
+    "issues": "Laporkan bug",
+    "legal": "Hukum",
+    "copyright": "© 2026 Stellar Client. Minecraft adalah merek dagang Mojang Synergies AB. Merek dagang lain milik pemiliknya masing-masing."
+  },
+  "meta": {
+    "ogAlt": "Stellar Client: Light Years Ahead.",
+    "home": {
+      "title": "Stellar Client: Light Years Ahead.",
+      "description": "Client Minecraft: Java Edition gratis dan cepat untuk Windows. Satu tombol Play langsung menyiapkan Fabric, mod Stellar, dan mod performa, lengkap dengan 35+ modul HUD, minimap, alat PvP, dan kosmetik."
+    },
+    "features": {
+      "title": "Fitur",
+      "description": "Semua yang ada di Stellar: launcher, HUD, minimap dan peta dunia, visual, chat, alat PvP, Social, kosmetik, performa, dan berbagai alat."
+    },
+    "download": {
+      "title": "Unduh",
+      "description": "Unduh Stellar Launcher untuk Windows 10 dan 11. Cara memasang, melewati SmartScreen, masuk, memperbarui, dan menghapusnya."
+    },
+    "pvp-styles": {
+      "title": "Gaya PvP",
+      "description": "Mod dan resource pack yang dipakai pemain untuk tiap gaya PvP, plus modul Stellar yang sudah melakukan tugas yang sama. Pasang dengan sekali klik dari launcher."
+    },
+    "changelog": {
+      "title": "Changelog",
+      "description": "Apa saja yang berubah di tiap rilis Stellar, langsung dari GitHub Releases."
+    },
+    "faq": {
+      "title": "FAQ",
+      "description": "Jawaban seputar server, keamanan, SmartScreen, harga, Stardust, versi Minecraft, mod, crash, dan datamu."
+    },
+    "support": {
+      "title": "Bantuan",
+      "description": "Dapatkan bantuan untuk Stellar, laporkan bug, usulkan ide, laporkan masalah keamanan, atau kirim permintaan hukum."
+    },
+    "press": {
+      "title": "Kit pers",
+      "description": "Logo, warna merek, deskripsi, dan screenshot Stellar Client, beserta aturan penggunaannya."
+    },
+    "legal": {
+      "title": "Hukum",
+      "description": "Kebijakan privasi, ketentuan, hak cipta, lisensi, merek, dan keamanan untuk Stellar Client."
+    },
+    "privacy": {
+      "title": "Kebijakan Privasi",
+      "description": "Apa yang dikumpulkan Stellar Launcher, mod Stellar, Stellar Social, dan situs ini, alasannya, dan pilihan yang kamu punya."
+    },
+    "terms": {
+      "title": "Ketentuan Penggunaan",
+      "description": "Aturan penggunaan Stellar Client, Stellar Social, Workshop, dan Stardust."
+    },
+    "copyright": {
+      "title": "Hak Cipta & DMCA",
+      "description": "Cara melaporkan konten yang melanggar hak ciptamu, dan cara mengirim pemberitahuan balasan."
+    },
+    "licenses": {
+      "title": "Lisensi",
+      "description": "Lisensi Stellar Client sendiri dan karya pihak ketiga yang disertakan di dalamnya."
+    },
+    "brand": {
+      "title": "Merek & penafian",
+      "description": "Hubungan Stellar dengan Minecraft, Mojang, dan Microsoft, serta siapa pemilik merek dagang yang mana."
+    },
+    "security": {
+      "title": "Kebijakan keamanan",
+      "description": "Cara melaporkan celah keamanan di Stellar Client secara bertanggung jawab."
+    },
+    "404": {
+      "title": "Halaman tidak ditemukan",
+      "description": "Halaman ini sudah melayang ke luar angkasa."
+    }
+  },
+  "dl": {
+    "button": "Unduh untuk Windows",
+    "metaFallback": "Rilis terbaru · Windows 10/11 64-bit"
+  },
+  "home": {
+    "hero": {
+      "pill": "Client Minecraft: Java Edition gratis untuk Windows",
+      "title": "Light Years Ahead.",
+      "pitch": "Client yang cepat dan rapi untuk main sehari-hari: HUD yang bisa diatur, minimap dan peta dunia, zoom, chat yang lebih baik, kosmetik, alat PvP, dan mod performa, semuanya disiapkan dari satu launcher.",
+      "secondary": "Lihat fitur",
+      "note": "Gratis · Windows 10 dan 11, 64-bit · Butuh Minecraft: Java Edition · <a href='{{url:changelog}}'>Yang baru</a>"
+    },
+    "showcase": {
+      "eyebrow": "Screenshot asli",
+      "title": "Lihat dulu sebelum memasang",
+      "lead": "Semua gambar di sini adalah screenshot asli dari Stellar Launcher atau mod Stellar.",
+      "tabsLabel": "Screenshot",
+      "tabs": {
+        "title": "Layar judul",
+        "menu": "Menu Right Shift",
+        "hud-editor": "Editor HUD",
+        "wardrobe": "Lemari",
+        "minimap": "Minimap",
+        "launcher-pvp": "Gaya PvP",
+        "launcher-browse": "Jelajahi mod"
+      },
+      "captions": {
+        "title": "Layar judul khas Stellar, dengan Practice Hub dan Store tinggal sekali klik.",
+        "menu": "Tekan Right Shift untuk membuka menu Stellar: pencarian, favorit, dan pengaturan setiap modul.",
+        "hud-editor": "Seret, tempelkan, dan ubah ukuran setiap modul HUD di editor HUD.",
+        "wardrobe": "Jubah, topi, item punggung, pet, dan aura di lemari, dibayar dengan Stardust yang kamu kumpulkan dari bermain.",
+        "minimap": "Minimap dengan waypoint, koordinat, arah hadap, biome, dan waktu, plus penanda waypoint di dalam dunia.",
+        "launcher-pvp": "Gaya PvP di launcher: pilih cara mainmu dan pasang yang cocok.",
+        "launcher-browse": "Jelajahi mod, modpack, resource pack, dan shader Modrinth langsung dari launcher."
+      }
+    },
+    "features": {
+      "eyebrow": "Yang kamu dapat",
+      "title": "Semua yang kamu butuhkan, tanpa ada yang menghalangi",
+      "lead": "Stellar menyalakan fitur yang berguna dan menjaga layar tetap bersih. Matikan apa pun lewat menu Right Shift.",
+      "all": "Semua fitur",
+      "items": {
+        "launcher": {
+          "title": "Launcher sekali klik",
+          "desc": "Menyiapkan Minecraft, Fabric, mod Stellar, dan mod performa, lalu langsung menjalankan game."
+        },
+        "hud": {
+          "title": "35+ modul HUD",
+          "desc": "FPS, CPS, keystrokes, armor, potion, ping, koordinat, dan banyak lagi, ditempatkan di mana pun kamu mau."
+        },
+        "map": {
+          "title": "Minimap & peta dunia",
+          "desc": "Mode gua, waypoint dengan sinar beacon, slime chunk, dan peta dunia lengkap di tombol M."
+        },
+        "visuals": {
+          "title": "Zoom, freelook & lainnya",
+          "desc": "Zoom di tombol C, freelook, fullbright, tanpa kabut, air jernih, block outline, dan hurt camera."
+        },
+        "pvp": {
+          "title": "Alat PvP",
+          "desc": "Crosshair kustom, tampilan combo dan reach, bot latihan, dan laporan setelah setiap pertarungan."
+        },
+        "chat": {
+          "title": "Chat yang lebih baik",
+          "desc": "Stempel waktu, pesan berulang yang ditumpuk, notifikasi mention, pencarian chat, dan koordinat yang bisa diklik."
+        },
+        "social": {
+          "title": "Teman & party",
+          "desc": "Teman, party, pesan langsung, dan bergabung ke server teman."
+        },
+        "cosmetics": {
+          "title": "Kosmetik",
+          "desc": "Jubah, topi, pet, dan aura, didapat dengan Stardust dari bermain. Tanpa uang sungguhan."
+        },
+        "tools": {
+          "title": "Config & alat",
+          "desc": "Bagikan seluruh setup, cadangkan dengan Sync, rapikan screenshot di Studio, dan lainnya."
+        }
+      }
+    },
+    "steps": {
+      "eyebrow": "Play sekali klik",
+      "title": "Dari unduh sampai main dalam tiga langkah",
+      "lead": "Tak perlu memasang Java, tak perlu mengurus folder mod. Launcher yang menyiapkan semuanya.",
+      "s1": {
+        "title": "Unduh dan pasang",
+        "desc": "Ambil Stellar Launcher untuk Windows dan jalankan installer-nya."
+      },
+      "s2": {
+        "title": "Masuk dengan Microsoft",
+        "desc": "Pakai akun Microsoft yang memiliki Minecraft: Java Edition. Stellar tidak pernah melihat kata sandimu."
+      },
+      "s3": {
+        "title": "Tekan Play",
+        "desc": "Launcher mengunduh Minecraft 26.3, Fabric, Java, mod Stellar, dan mod performa, lalu menjalankan game."
+      }
+    },
+    "perf": {
+      "eyebrow": "Performa",
+      "title": "Mod performa, sudah disiapkan untukmu",
+      "lead": "Profil Stellar-mu sudah dilengkapi mod performa terkenal dari Modrinth, dipasang dan terus diperbarui oleh launcher.",
+      "note": "Seberapa besar dampaknya tergantung PC-mu dan apa yang kamu mainkan.",
+      "boost": {
+        "title": "Stellar Boost",
+        "desc": "Pengoptimal sekali klik di menu Stellar yang mengukur PC-mu dan memilih pengaturan video yang pas.",
+        "t1": "Preset dari Potato sampai Quality",
+        "t2": "Bekerja dengan Sodium",
+        "t3": "Performance Tweaks dan batas FPS di latar belakang"
+      }
+    },
+    "pvp": {
+      "eyebrow": "Gaya PvP",
+      "title": "Setup yang pas untuk gaya bertarungmu",
+      "lead": "{{v:pvp_styles_n}} gaya PvP dan {{v:pvp_total}} mod serta resource pack, dengan yang dibuat khusus untuk tiap gaya ditampilkan duluan. Modul Stellar yang sudah melakukan tugas yang sama ditandai, jadi kamu tidak memasang dua kali.",
+      "cta": "Jelajahi Gaya PvP"
+    },
+    "free": {
+      "w1": "Gratis.",
+      "w2": "Tanpa iklan.",
+      "w3": "Tanpa pay-to-win.",
+      "c1": {
+        "title": "Gratis diunduh dan dimainkan",
+        "desc": "Launcher, mod, dan semua fiturnya tidak dipungut biaya."
+      },
+      "c2": {
+        "title": "Tanpa iklan, tanpa pelacakan",
+        "desc": "Stellar tidak punya iklan, analitik, atau pelacakan. Lihat Kebijakan Privasi untuk data apa saja yang tetap dikirim."
+      },
+      "c3": {
+        "title": "Hanya kosmetik",
+        "desc": "Stardust didapat dari bermain, bukan dibeli dengan uang sungguhan, dan tidak ada isi lemari yang memberi keuntungan dalam permainan."
+      }
+    },
+    "safe": {
+      "eyebrow": "Aman untuk server",
+      "title": "Dibuat untuk tetap patuh aturan",
+      "lead": "Stellar adalah client untuk bermain lebih baik, bukan untuk curang. Stellar mengikuti permintaan server, jadi kamu tetap bisa main di tempat biasa kamu main.",
+      "more": "Apakah Stellar diizinkan di server?",
+      "i1": {
+        "title": "Tanpa cheat",
+        "desc": "Tanpa auto-clicker, tanpa reach, tanpa auto-totem."
+      },
+      "i2": {
+        "title": "Aturan server sudah terpasang",
+        "desc": "Di server yang dikenalnya, Stellar mematikan fitur yang dilarang dan menyalakannya lagi saat kamu keluar."
+      },
+      "i3": {
+        "title": "Sinyal fair-play dihormati",
+        "desc": "Di server yang mengirim sinyal fair-play untuk mod minimap, mode gua dan radar dimatikan, atau minimap tidak muncul sama sekali."
+      },
+      "i4": {
+        "title": "Ditandai dengan jelas",
+        "desc": "Fitur yang tidak diizinkan di sebagian server diberi tanda di menu, jadi kamu bisa mengecek sebelum bergabung."
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Pertanyaan dari para pemain",
+      "all": "Semua pertanyaan"
+    },
+    "cta": {
+      "title": "Siap meluncur?",
+      "lead": "Unduh Stellar Launcher, tekan Play, dan kamu langsung masuk.",
+      "note": "Unduh Stellar hanya dari situs ini atau <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>."
+    }
+  },
+  "perf": {
+    "sodium": {
+      "name": "Sodium",
+      "desc": "Mesin rendering yang lebih cepat untuk Minecraft."
+    },
+    "lithium": {
+      "name": "Lithium",
+      "desc": "Mengoptimalkan logika game seperti fisika, AI mob, dan pemuatan chunk."
+    },
+    "ferritecore": {
+      "name": "FerriteCore",
+      "desc": "Mengurangi pemakaian memori game."
+    },
+    "entityculling": {
+      "name": "EntityCulling",
+      "desc": "Tidak menggambar entity dan block entity yang tidak terlihat."
+    },
+    "immediatelyfast": {
+      "name": "ImmediatelyFast",
+      "desc": "Mempercepat penggambaran teks, HUD, dan rendering immediate-mode lainnya."
+    }
+  },
+  "features": {
+    "eyebrow": "Fitur",
+    "title": "Semua yang ada di Stellar",
+    "lead": "Launcher dan mod dalam game, dikelompokkan berdasarkan fungsinya. Tekan Right Shift di dalam game untuk menyalakan atau mematikan apa pun.",
+    "tocLabel": "Kelompok fitur",
+    "perfMods": "Mod performa yang dipasang launcher",
+    "ctaTitle": "Coba sendiri",
+    "ctaText": "Gratis, dan menyiapkan dirinya sendiri.",
+    "groups": {
+      "launcher": {
+        "title": "Launcher",
+        "intro": "Aplikasi Windows yang memasang, memperbarui, dan menjalankan semuanya untukmu.",
+        "items": {
+          "play": {
+            "title": "Satu tombol Play",
+            "desc": "Menyiapkan Minecraft 26.3, Fabric, mod Stellar, Java, dan mod performa, lalu menjalankan game."
+          },
+          "library": {
+            "title": "Library",
+            "desc": "Profil tambahan untuk versi Minecraft apa pun, vanilla atau Fabric, masing-masing dengan mod, world, dan pengaturannya sendiri."
+          },
+          "browse": {
+            "title": "Jelajahi Modrinth",
+            "desc": "Mod, modpack, resource pack, dan shader dari Modrinth, dipasang lengkap dengan semua yang dibutuhkannya."
+          },
+          "pvpstyles": {
+            "title": "Gaya PvP",
+            "desc": "Mod dan pack yang dipakai pemain untuk tiap gaya PvP, siap dipasang. <a href='{{url:pvp-styles}}'>Lihat daftarnya</a>."
+          },
+          "updates": {
+            "title": "Memperbarui sendiri",
+            "desc": "Launcher dan mod Stellar selalu terbarui. Pembaruan dipasang saat tidak ada game yang berjalan."
+          },
+          "crash": {
+            "title": "Bantuan crash",
+            "desc": "Saat game crash, Stellar menjelaskan masalahnya dengan bahasa yang mudah dan menawarkan perbaikan."
+          },
+          "store": {
+            "title": "Kosmetik dan Store",
+            "desc": "Coba dan pilih kosmetik dari launcher, pakai Stardust."
+          },
+          "friends": {
+            "title": "Teman",
+            "desc": "Lihat teman mana yang online dan gabung ke server tempat mereka main, langsung dari launcher."
+          }
+        }
+      },
+      "hud": {
+        "title": "HUD",
+        "intro": "Panel bulat yang rapi untuk angka-angka yang penting bagimu, ditempatkan persis di mana kamu mau.",
+        "items": {
+          "modules": {
+            "title": "35+ modul HUD",
+            "desc": "FPS, CPS, keystrokes, koordinat, status armor, efek potion, ping, kecepatan, penghitung item, cooldown, combo, reach, totem pop, dan banyak lagi."
+          },
+          "editor": {
+            "title": "Editor HUD",
+            "desc": "Seret modul dengan garis bantu yang menempel, ubah ukurannya, pilih beberapa sekaligus, dan batalkan kesalahan."
+          },
+          "menu": {
+            "title": "Menu Right Shift",
+            "desc": "Semua modul di satu tempat, dengan pencarian, filter, favorit, dan tampilan grid atau daftar."
+          },
+          "themes": {
+            "title": "Tema",
+            "desc": "Ubah tampilan panel dan menu Stellar."
+          },
+          "profiles": {
+            "title": "Profil",
+            "desc": "Simpan beberapa setup HUD dan berpindah di antaranya."
+          },
+          "serverhud": {
+            "title": "HUD Server",
+            "desc": "Pindahkan, ubah ukuran, atau sembunyikan scoreboard server, dan lihat ping dalam milidetik di daftar Tab."
+          }
+        }
+      },
+      "map": {
+        "title": "Peta & dunia",
+        "intro": "Tahu kamu sedang di mana, pernah ke mana, dan mau ke mana.",
+        "items": {
+          "minimap": {
+            "title": "Minimap",
+            "desc": "Kotak atau bulat, dengan mode gua, wajah pemain, mob, waypoint, grid chunk, tombol zoom, serta koordinat, arah hadap, biome, dan waktu di bawahnya."
+          },
+          "worldmap": {
+            "title": "Peta dunia",
+            "desc": "Tekan M untuk peta Overworld, Nether, dan End dengan daftar waypoint, mode ikuti, grid, serta biome, ketinggian, dan chunk di bawah kursormu."
+          },
+          "waypoints": {
+            "title": "Waypoint",
+            "desc": "Nama, koordinat persis, dimensi, warna apa pun, 12 ikon, dan pratinjau langsung. Waypoint kematian ditambahkan otomatis."
+          },
+          "beams": {
+            "title": "Penanda waypoint",
+            "desc": "Lihat waypoint-mu di dalam dunia, lengkap dengan jaraknya dan sinar beacon sesuai warnanya."
+          },
+          "slime": {
+            "title": "Slime chunk",
+            "desc": "Tampil di peta dunia dan minimap. Di singleplayer Stellar membaca seed sendiri; di server, ketik seed-nya."
+          },
+          "nether": {
+            "title": "Koordinat Nether",
+            "desc": "Koordinat Overworld dan Nether dikonversi otomatis untukmu."
+          }
+        }
+      },
+      "visuals": {
+        "title": "Visual",
+        "intro": "Lihat lebih banyak, lihat lebih jelas, dan jaga layar tetap mudah dibaca.",
+        "items": {
+          "zoom": {
+            "title": "Zoom",
+            "desc": "Zoom dengan tombol C."
+          },
+          "freelook": {
+            "title": "Freelook",
+            "desc": "Lihat ke sekeliling karaktermu tanpa berbalik badan."
+          },
+          "fullbright": {
+            "title": "Fullbright",
+            "desc": "Bisa melihat dalam gelap tanpa night vision."
+          },
+          "nofog": {
+            "title": "No Fog dan Clear Water",
+            "desc": "Tanpa kabut hujan, Nether, End, boss, lava, atau powder snow, dan air jernih tanpa warna biru. Blindness dan Darkness tetap berkabut, karena menyembunyikannya tidak adil."
+          },
+          "outline": {
+            "title": "Block Outline",
+            "desc": "Pilih warna, ketebalan, dan isi garis tepi pada blok yang sedang kamu lihat."
+          },
+          "hurtcam": {
+            "title": "Hurt Camera",
+            "desc": "Kurangi atau matikan guncangan layar saat kamu terkena damage."
+          },
+          "tnt": {
+            "title": "TNT Timer",
+            "desc": "Hitung mundur di atas TNT dan minecart TNT yang menyala."
+          },
+          "hitboxes": {
+            "title": "Hitbox",
+            "desc": "Hitbox entity tanpa F3+B: pilih siapa yang ditampilkan, warna, ketebalan garis, dan isinya."
+          }
+        }
+      },
+      "chat": {
+        "title": "Chat",
+        "intro": "Chat yang bisa mengimbangimu.",
+        "items": {
+          "stellarchat": {
+            "title": "Stellar Chat",
+            "desc": "Stempel waktu, pesan berulang yang ditumpuk, notifikasi mention, koordinat yang bisa diklik untuk membuat waypoint, dan shortcode :emoji:."
+          },
+          "search": {
+            "title": "Tab dan pencarian",
+            "desc": "Bagi chat ke beberapa tab dan cari apa yang pernah dikatakan."
+          },
+          "autotext": {
+            "title": "Auto Text dan Auto GG",
+            "desc": "Hotkey yang masing-masing mengirim satu pesan chat atau perintah, seperti /rq atau gg, dan gg sekali saat game selesai. Satu pesan per tekan, tidak pernah diulang."
+          },
+          "reconnect": {
+            "title": "Auto Reconnect dan Smart Disconnect",
+            "desc": "Tombol Reconnect saat koneksimu terputus dengan hitung mundur rejoin opsional, dan konfirmasi sebelum kamu tidak sengaja disconnect."
+          }
+        }
+      },
+      "pvp": {
+        "title": "PvP",
+        "intro": "Alat untuk membantumu berlatih dan memahami pertarunganmu. Tanpa cheat.",
+        "items": {
+          "crosshair": {
+            "title": "Crosshair dan efek hit",
+            "desc": "Crosshair kustom, warna hit, dan efek kill."
+          },
+          "readouts": {
+            "title": "Info pertarungan",
+            "desc": "Penghitung combo, reach, kill streak, timer pertarungan, CPS, dan totem pop."
+          },
+          "optimizer": {
+            "title": "PvP Optimizer",
+            "desc": "Shield-mu jadi hijau saat siap dan merah saat sedang dinonaktifkan kapak, shield dan overlay api lebih rendah, serta tanpa partikel ledakan atau asap."
+          },
+          "practice": {
+            "title": "Stellar Practice",
+            "desc": "Lawan bot berbentuk pemain di world latihanmu sendiri, dengan berbagai kit, level bot, dan arena. Mulai dari tombol Practice di launcher."
+          },
+          "insights": {
+            "title": "Stellar Insights",
+            "desc": "Laporan setelah setiap pertarungan: timeline hit, akurasi, miss, crit, combo yang putus, damage, dan tips, dibandingkan dengan performa biasamu."
+          },
+          "stats": {
+            "title": "Stellar Statistics",
+            "desc": "Kill, death, KDR, combo, akurasi, waktu bermain, jarak, FPS, dan ping, per sesi dan sepanjang waktu."
+          },
+          "tiertagger": {
+            "title": "Tier Tagger",
+            "desc": "Mati kecuali kamu menyalakannya: menampilkan tier PvP pemain dari mctiers.net."
+          },
+          "jumpreset": {
+            "title": "Jump Reset Indicator",
+            "desc": "Menunjukkan apakah lompatanmu setelah terkena hit terlalu cepat, pas, atau terlambat."
+          }
+        }
+      },
+      "social": {
+        "title": "Social",
+        "intro": "Main bareng teman. Stellar Social masih beta dan kadang bisa offline; semua fitur lainnya tetap jalan tanpanya.",
+        "items": {
+          "social": {
+            "title": "Teman dan pesan",
+            "desc": "Tambah teman, lihat siapa yang online, dan kirim pesan langsung, di dalam game atau di launcher."
+          },
+          "party": {
+            "title": "Party",
+            "desc": "Bikin grup dengan teman dan chat bersama."
+          },
+          "join": {
+            "title": "Gabung ke teman",
+            "desc": "Langsung masuk ke server tempat temanmu main."
+          },
+          "sync": {
+            "title": "Stellar Sync",
+            "desc": "Cadangkan pengaturan, profil, waypoint, lemari, dan statistikmu, lalu pulihkan di PC lain."
+          },
+          "workshop": {
+            "title": "Stellar Workshop",
+            "desc": "Jelajahi, pasang, dan bagikan layout HUD, crosshair, tema, dan config lengkap."
+          }
+        }
+      },
+      "cosmetics": {
+        "title": "Kosmetik",
+        "intro": "Tampil keren. Pemain Stellar lain bisa melihat apa yang kamu pakai.",
+        "items": {
+          "wardrobe": {
+            "title": "Lemari",
+            "desc": "Jubah, topi, item punggung, pet, dan aura, dengan pratinjau 3D karaktermu."
+          },
+          "stardust": {
+            "title": "Stardust",
+            "desc": "Didapat dari bermain, dengan bonus harian. Belanjakan di Store. Tidak bisa dibeli dengan uang sungguhan."
+          },
+          "fair": {
+            "title": "Hanya tampilan",
+            "desc": "Kosmetik tidak pernah mengubah cara game dimainkan."
+          }
+        }
+      },
+      "performance": {
+        "title": "Performa",
+        "intro": "Frame mulus tanpa repot mengutak-atik pengaturan.",
+        "items": {
+          "bundled": {
+            "title": "Mod performa sudah termasuk",
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling, dan ImmediatelyFast dipasang dan diperbarui oleh launcher."
+          },
+          "boost": {
+            "title": "Stellar Boost",
+            "desc": "Pengoptimal sekali klik yang mengukur PC-mu dan memilih pengaturan video yang pas, dengan preset dari Potato sampai Quality."
+          },
+          "tweaks": {
+            "title": "Performance Tweaks",
+            "desc": "Menjaga frame tetap stabil saat banyak partikel dan ledakan di layar."
+          },
+          "bgfps": {
+            "title": "Batas FPS di latar belakang",
+            "desc": "Menurunkan FPS saat kamu sedang alt-tab atau di menu utama, untuk menghemat daya dan menjaga PC-mu tetap dingin."
+          }
+        }
+      },
+      "tools": {
+        "title": "Alat",
+        "intro": "Hal-hal kecil yang menghemat waktu di setiap sesi.",
+        "items": {
+          "configs": {
+            "title": "Config",
+            "desc": "Simpan, bagikan, dan terapkan seluruh setup (keybind, resource pack, modul Stellar, dan pengaturan game), termasuk config publik dari para kreator."
+          },
+          "studio": {
+            "title": "Stellar Studio",
+            "desc": "Galeri screenshot dengan pratinjau besar, salin ke clipboard, buka, dan hapus. Screenshot baru mendapat tombol Copy dan Studio di chat."
+          },
+          "inventory": {
+            "title": "Inventory Tools",
+            "desc": "Pratinjau isi shulker box, persentase durability, dan tekan sekali lagi sebelum membuang item berharga."
+          },
+          "orbit": {
+            "title": "Stellar Orbit",
+            "desc": "Menu cepat melingkar: tahan Z."
+          },
+          "focus": {
+            "title": "Stellar Focus",
+            "desc": "Mode kompetitif: HUD minimal, notifikasi dibisukan, dan efek dikurangi. Matikan untuk mengembalikan setup-mu."
+          },
+          "streamer": {
+            "title": "Streamer Mode",
+            "desc": "Menyembunyikan server, koordinat, dan nama di layar."
+          },
+          "rules": {
+            "title": "Aturan server",
+            "desc": "Mematikan fitur yang dilarang server selama kamu di sana, dan mengikuti sinyal fair-play yang dikirim server. Fitur yang tidak diizinkan di sebagian server diberi tanda di menu."
+          }
+        }
+      }
+    }
+  },
+  "shots": {
+    "launcher-home": "Layar beranda Stellar Launcher dengan tombol Launch, instance, daftar teman, dan berita",
+    "launcher-library": "Library launcher dengan beberapa instance Minecraft",
+    "launcher-browse": "Halaman Browse di launcher yang menampilkan shader dari Modrinth dengan tombol Install",
+    "launcher-pvp": "Halaman Gaya PvP di launcher dengan kartu untuk tiap gaya PvP",
+    "launcher-store": "Store di launcher yang menampilkan kosmetik musim dingin dan harga Stardust-nya",
+    "title": "Layar judul Stellar dalam game dengan latar pemandangan End",
+    "menu": "Menu mod Right Shift dengan kartu modul HUD",
+    "hud-editor": "Editor HUD dengan panel FPS, CPS, koordinat, keystrokes, dan minimap",
+    "wardrobe": "Lemari dengan jubah dan pratinjau 3D karakter pemain",
+    "minimap": "Minimap, modul HUD, dan penanda waypoint di dalam dunia",
+    "worldmap": "Peta dunia dengan daftar waypoint",
+    "waypoint-editor": "Editor waypoint dengan palet warna, ikon, dan pratinjau langsung",
+    "freelook": "Freelook yang memperlihatkan karakter pemain sendiri dari depan",
+    "clear-water": "Clear Water: melihat jauh di bawah air tanpa warna biru",
+    "block-outline": "Block Outline menggambar garis tepi berisi pada blok yang dituju",
+    "chat": "Stellar Chat dengan tab, stempel waktu, dan pesan yang ditumpuk",
+    "practice": "Layar Practice dengan kit, arena, dan bot sparring",
+    "insights": "Laporan pertarungan Stellar Insights dengan timeline hit dan akurasi",
+    "shield": "PvP Optimizer mewarnai shield yang siap dengan warna hijau",
+    "social": "Layar teman dengan pesan langsung dan tombol Join",
+    "workshop": "Stellar Workshop yang menampilkan crosshair yang dibagikan",
+    "studio": "Galeri screenshot Stellar Studio dengan pratinjau besar",
+    "shulker": "Pratinjau shulker box di inventory"
+  },
+  "download": {
+    "eyebrow": "Unduh",
+    "title": "Dapatkan Stellar Launcher",
+    "lead": "Satu installer untuk Windows. Launcher yang mengunduh Minecraft, Java, Fabric, dan mod Stellar untukmu.",
+    "version": "Versi",
+    "released": "Dirilis",
+    "size": "Ukuran unduhan",
+    "checking": "Memeriksa…",
+    "fallback": "Tidak bisa terhubung ke GitHub saat ini. Tombolnya akan membuka <a href='{{v:latest_url}}' rel='noopener'>rilis terbaru di GitHub</a>; unduh <b>Stellar-Launcher-Setup-&lt;version&gt;.exe</b> di sana.",
+    "allReleases": "Semua rilis di GitHub",
+    "safety": {
+      "title": "Unduh Stellar hanya dari sini atau GitHub",
+      "text": "Tombol unduh mengambil installer langsung dari <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases proyek ini</a>. Salinan dari situs lain, video, atau server Discord bisa saja sudah diubah atau berisi malware. File <code>.jar</code> di halaman rilis adalah mod dalam game; launcher akan mengunduhnya untukmu."
+    },
+    "req": {
+      "title": "Persyaratan",
+      "os": {
+        "title": "Windows 10 atau 11",
+        "desc": "64-bit. Mac dan Linux belum didukung."
+      },
+      "account": {
+        "title": "Minecraft: Java Edition",
+        "desc": "Akun Microsoft yang memiliki game-nya."
+      },
+      "net": {
+        "title": "Internet untuk setup pertama",
+        "desc": "Launcher mengunduh file game satu kali."
+      },
+      "java": {
+        "title": "Tidak perlu Java",
+        "desc": "Launcher mengunduh versi yang tepat."
+      }
+    },
+    "install": {
+      "title": "Pasang",
+      "s1": {
+        "title": "Unduh installer-nya",
+        "desc": "Tekan <b>Unduh untuk Windows</b>. Kamu akan mendapat <code>Stellar-Launcher-Setup-&lt;version&gt;.exe</code>."
+      },
+      "s2": {
+        "title": "Jalankan",
+        "desc": "Buka file itu dari folder Unduhan. Kamu bisa memilih lokasi pemasangannya; Stellar menambahkan pintasan di desktop dan menu Start."
+      },
+      "s3": {
+        "title": "Kalau Windows bilang \"Windows melindungi PC Anda\"",
+        "desc": "Klik <b>Info selengkapnya</b>, lalu <b>Tetap jalankan</b>.",
+        "why": "Installer-nya belum memiliki tanda tangan kode, jadi Windows SmartScreen memberi peringatan. Ini wajar untuk aplikasi baru yang belum ditandatangani. Lakukan ini hanya untuk file yang kamu unduh dari situs ini atau GitHub."
+      },
+      "ss": {
+        "title": "Windows melindungi PC Anda",
+        "body": "Microsoft Defender SmartScreen mencegah aplikasi yang tidak dikenal untuk dimulai.",
+        "more": "Info selengkapnya",
+        "dont": "Jangan jalankan",
+        "body2": "Aplikasi: Stellar-Launcher-Setup.exe · Penerbit: Penerbit tidak dikenal",
+        "run": "Tetap jalankan"
+      },
+      "s4": {
+        "title": "Selesai",
+        "desc": "Setelah installer selesai, Stellar Launcher akan terbuka. Lain kali, jalankan dari desktop atau menu Start."
+      }
+    },
+    "first": {
+      "title": "Peluncuran pertama dan masuk",
+      "s1": {
+        "title": "Tekan Launch",
+        "desc": "Profil Stellar-mu sudah siap: Minecraft 26.3 dengan Fabric, mod Stellar, dan mod performa."
+      },
+      "s2": {
+        "title": "Masuk dengan Microsoft",
+        "desc": "Saat pertama kali main, masuk dengan akun Microsoft yang memiliki Minecraft: Java Edition. Proses masuk berlangsung di Microsoft; Stellar tidak pernah melihat kata sandimu. <a href='{{url:privacy}}'>Apa yang disimpan Stellar</a>."
+      },
+      "s3": {
+        "title": "Tunggu setup pertama",
+        "desc": "Launcher mengunduh file game, Java, dan mod satu kali, lalu menjalankan Minecraft. Di dalam game, tekan <b>Right Shift</b> (Shift kanan) untuk membuka menu Stellar."
+      }
+    },
+    "update": {
+      "title": "Memperbarui",
+      "desc": "Tidak perlu melakukan apa-apa. Launcher memeriksa pembaruan sendiri dan memasangnya saat tidak ada game yang berjalan. Launcher juga menjaga mod Stellar tetap terbaru."
+    },
+    "uninstall": {
+      "title": "Menghapus instalan",
+      "desc": "Hapus instalan Stellar Launcher dari <b>Pengaturan › Aplikasi</b> di Windows. Ini menghapus info masuk yang tersimpan, tetapi world, screenshot, dan pengaturanmu tetap ada di <code>%APPDATA%\\Stellar Launcher</code>. Hapus folder itu untuk menghapus semuanya."
+    },
+    "help": {
+      "title": "Mentok?",
+      "text": "Halaman FAQ dan Bantuan membahas masalah yang umum."
+    }
+  },
+  "pvp": {
+    "eyebrow": "Gaya PvP",
+    "title": "Gaya PvP",
+    "intro": "{styles} gaya PvP dan {total} mod serta resource pack. Untuk tiap gaya, yang dibuat khusus untuknya ditampilkan duluan, lalu yang juga cocok untuknya, beserta modul Stellar yang sudah melakukan tugas yang sama.",
+    "launcherNote": "Di Stellar Launcher, buka <b>Browse › PvP Styles</b> untuk memasang semua ini dengan sekali klik, atau tekan <b>Install all essentials</b> untuk satu gaya. Mod yang bertanda <b>Cek aturan server</b> tidak pernah dipasang sekaligus.",
+    "tabsLabel": "Gaya PvP",
+    "tier": {
+      "essential": "Wajib",
+      "recommended": "Disarankan",
+      "optional": "Opsional"
+    },
+    "legendTiers": "seberapa sering pemain mengandalkannya",
+    "grey": "Cek aturan server",
+    "legendGrey": "bertindak sebelum server mengonfirmasi, atau dilarang di sebagian server",
+    "source": "Tentang daftar ini:",
+    "updated": "Terakhir diperbarui",
+    "type": {
+      "mod": "Mod",
+      "resourcepack": "Resource pack"
+    },
+    "bundled": "Dipasang oleh launcher",
+    "why": "Alasan:",
+    "builtInAs": "sudah ada di Stellar sebagai",
+    "madeFor": "Dibuat untuk {style}",
+    "alsoGood": "Juga cocok untuk {style}",
+    "modulesFor": "Modul Stellar untuk {style}",
+    "counts": "{made} dibuat untuk gaya ini · {also} juga cocok · {modules} modul Stellar",
+    "modulesIntro": "Sudah ada di Stellar. Nyalakan di menu Right Shift.",
+    "builtin": "Sudah ada di Stellar",
+    "builtinIntro": "Tak perlu memasang ini: modul Stellar sudah melakukan tugas yang sama.",
+    "tips": "Tips",
+    "filter": "Tampilkan",
+    "filterAll": "Semua",
+    "filterMods": "Mod",
+    "filterPacks": "Resource pack"
+  },
+  "changelog": {
+    "eyebrow": "Changelog",
+    "title": "Yang baru",
+    "lead": "Setiap rilis Stellar, dimuat langsung dari GitHub Releases. Launcher memasang pembaruan dengan sendirinya.",
+    "loading": "Memuat rilis dari GitHub…",
+    "noscript": "Changelog butuh JavaScript untuk dimuat dari GitHub. <a href='{{v:releases_url}}' rel='noopener'>Lihat semua rilis di GitHub</a>.",
+    "all": "Semua rilis di GitHub"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Pertanyaan yang sering diajukan",
+    "lead": "Jawaban singkat untuk pertanyaan yang paling sering ditanyakan pemain.",
+    "moreTitle": "Masih mentok?",
+    "moreText": "Tanyakan di GitHub dan kami akan membantu.",
+    "items": {
+      "allowed": {
+        "q": "Apakah Stellar diizinkan di server?",
+        "a": "<p>Stellar tidak punya cheat: tanpa auto-clicker, tanpa reach, tanpa auto-totem. Sebagian server melarang fitur tertentu (misalnya, Hypixel melarang Freelook dan pemain di minimap). Stellar mematikan fitur-fitur itu sendiri di server yang dikenalnya, mengikuti sinyal \"fair play\" yang dikirim server ke mod minimap, dan menandai fitur di menu yang tidak diizinkan di sebagian server.</p><p>Setiap server punya aturannya sendiri, jadi cek dulu kalau kamu ragu. Kamu bertanggung jawab untuk mematuhinya.</p>"
+      },
+      "safe": {
+        "q": "Apakah Stellar aman?",
+        "a": "<p>Kode sumber Stellar terbuka untuk publik di <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>, jadi siapa pun bisa melihat cara kerjanya, dan setiap installer dibuat dari kode itu oleh GitHub Actions. Proses masuk berlangsung di Microsoft: Stellar tidak pernah melihat kata sandimu. Stellar tidak punya iklan, analitik, atau pelacakan.</p><p>Unduh Stellar hanya dari situs ini atau <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Salinan dari tempat lain bisa saja sudah diubah.</p>"
+      },
+      "smartscreen": {
+        "q": "Windows bilang \"Windows melindungi PC Anda\". Apa yang harus kulakukan?",
+        "a": "<p>Installer-nya belum memiliki tanda tangan kode, jadi Windows SmartScreen memberi peringatan. Klik <b>Info selengkapnya</b>, lalu <b>Tetap jalankan</b>. Lakukan ini hanya untuk installer yang kamu unduh dari situs ini atau GitHub. <a href='{{url:download}}#smartscreen'>Langkah demi langkah</a>.</p>"
+      },
+      "free": {
+        "q": "Apakah aku harus bayar?",
+        "a": "<p>Tidak. Stellar gratis, tanpa iklan. Kosmetik dibayar dengan Stardust yang kamu kumpulkan dari bermain; Stardust tidak bisa dibeli dengan uang sungguhan, dan tidak ada isi lemari yang memberi keuntungan dalam permainan. Kamu tetap butuh Minecraft: Java Edition milikmu sendiri.</p>"
+      },
+      "stardust": {
+        "q": "Apa itu Stardust?",
+        "a": "<p>Stardust ✦ adalah mata uang dalam game Stellar untuk kosmetik. Kamu mendapatkannya dari bermain, dengan bonus harian, dan bisa membelanjakannya di Store untuk jubah, topi, pet, aura, dan lainnya. Stardust tidak punya nilai uang dan tidak bisa dibeli, dijual, atau diperdagangkan. Stardust membutuhkan Stellar Social, jadi kamu tidak bisa mendapatkan atau membelanjakannya saat Social sedang offline.</p>"
+      },
+      "platforms": {
+        "q": "Apakah ada versi Mac atau Linux?",
+        "a": "<p>Belum. Stellar Launcher hanya berjalan di Windows 10 dan 11 (64-bit).</p>"
+      },
+      "version": {
+        "q": "Stellar memakai versi Minecraft yang mana?",
+        "a": "<p>Mod Stellar berjalan di <b>Minecraft: Java Edition 26.3</b> dengan Fabric. Di Library launcher, kamu juga bisa membuat profil untuk versi Minecraft lain, vanilla atau Fabric; profil itu tidak menyertakan mod Stellar.</p>"
+      },
+      "java": {
+        "q": "Apakah aku perlu memasang Java?",
+        "a": "<p>Tidak. Launcher mengunduh Java yang tepat untukmu.</p>"
+      },
+      "mods": {
+        "q": "Bisakah aku menambahkan mod, modpack, atau shader sendiri?",
+        "a": "<p>Bisa. Pakai <b>Browse</b> di launcher untuk memasang mod, modpack, resource pack, dan shader dari Modrinth, lengkap dengan semua yang dibutuhkannya. Mod membutuhkan instance Fabric. <a href='{{url:pvp-styles}}'>Gaya PvP</a> berisi daftar yang dipakai pemain untuk tiap gaya.</p>"
+      },
+      "crash": {
+        "q": "Game-nya crash. Sekarang bagaimana?",
+        "a": "<p>Launcher menunjukkan masalahnya dengan bahasa yang mudah dan menawarkan perbaikan. Kalau itu tidak membantu, tekan <b>Get share link</b> (setelah meminta izinmu, launcher mengunggah log game ke mclo.gs dengan token masuk dan nama pengguna Windows-mu dihapus) lalu <a href='{{v:new_issue_url}}' rel='noopener'>buka issue</a> dengan menyertakan link tersebut.</p>"
+      },
+      "data": {
+        "q": "Di mana file-fileku?",
+        "a": "<p>Profil, world, screenshot, dan pengaturan ada di <code>%APPDATA%\\Stellar Launcher</code>. Pengaturan Stellar dalam game ada di folder <code>config</code> Minecraft milik tiap instance.</p>"
+      },
+      "delete": {
+        "q": "Bagaimana cara menghapus dataku?",
+        "a": "<p>Di PC-mu: hapus instalan Stellar Launcher dan hapus <code>%APPDATA%\\Stellar Launcher</code>. Untuk data di Stellar Social (teman, Stardust, cadangan, item Workshop): <a href='{{v:new_issue_url}}' rel='noopener'>buka issue</a> berjudul \"Delete my Stellar Social data\" yang hanya berisi nama Minecraft-mu. Jangan tulis hal pribadi apa pun di sana. Lihat <a href='{{url:privacy}}'>Kebijakan Privasi</a>.</p>"
+      },
+      "social": {
+        "q": "Social, Sync, atau Store bilang sedang offline.",
+        "a": "<p>Teman, party, pesan, Sync, Workshop, Stardust, dan Store memakai Stellar Social, yang masih beta dan kadang bisa offline. Semua fitur Stellar lainnya tetap berjalan tanpanya. Kamu juga bisa mematikan Social di Settings launcher.</p>"
+      },
+      "languages": {
+        "q": "Bahasa apa saja yang didukung Stellar?",
+        "a": "<p>Launcher dan mod untuk sekarang masih berbahasa Inggris. Situs ini tersedia dalam 16 bahasa: pilih bahasamu di bagian atas atau bawah setiap halaman.</p>"
+      },
+      "contact": {
+        "q": "Bagaimana cara menghubungi tim Stellar?",
+        "a": "<p>Untuk bug dan ide, <a href='{{v:issues_url}}' rel='noopener'>buka issue di GitHub</a>. Untuk hal lainnya, lihat <a href='{{url:support}}'>Bantuan</a>.</p>"
+      }
+    }
+  },
+  "support": {
+    "eyebrow": "Bantuan",
+    "title": "Dapatkan bantuan",
+    "lead": "Bantuan untuk Stellar diberikan lewat GitHub secara terbuka, jadi jawabannya bermanfaat untuk semua orang.",
+    "bug": {
+      "title": "Laporkan bug",
+      "desc": "Ada yang rusak atau crash? Ceritakan apa yang terjadi dan cara memunculkannya lagi.",
+      "cta": "Buat laporan bug"
+    },
+    "idea": {
+      "title": "Usulkan ide",
+      "desc": "Ada fitur atau mod PvP yang kurang? Cari dulu di issue yang sudah ada, lalu tambahkan usulanmu.",
+      "cta": "Lihat issue"
+    },
+    "faq": {
+      "title": "Baca FAQ",
+      "desc": "SmartScreen, Java, mod, crash, dan data, semuanya terjawab.",
+      "cta": "Buka FAQ"
+    },
+    "report": {
+      "title": "Cara melaporkan bug",
+      "s1": {
+        "title": "Dapatkan share link untuk log",
+        "desc": "Setelah crash, launcher menunjukkan apa yang salah. Tekan <b>Get share link</b>: setelah meminta izinmu, launcher mengunggah log game ke mclo.gs dengan token masuk dan nama pengguna Windows-mu dihapus, lalu menyalin link-nya."
+      },
+      "s2": {
+        "title": "Buka issue",
+        "desc": "<a href='{{v:new_issue_url}}' rel='noopener'>Buka issue baru di GitHub</a> (perlu akun GitHub gratis). Cari dulu, siapa tahu sudah ada yang melaporkannya."
+      },
+      "s3": {
+        "title": "Ceritakan apa yang terjadi",
+        "desc": "Sertakan versi Stellar (Settings › About di launcher), apa yang sedang kamu lakukan, apa yang kamu harapkan, dan share link atau screenshot."
+      },
+      "private": "Issue bersifat publik. Jangan tulis email Microsoft, kode masuk, alamat IP, atau hal pribadi lainnya. Share link crash sudah otomatis menghapus token masuk dan nama pengguna Windows-mu."
+    },
+    "security": {
+      "title": "Masalah keamanan",
+      "desc": "Menemukan celah keamanan? Tolong jangan tulis di issue publik. Ikuti <a href='{{url:security}}'>kebijakan keamanan</a>."
+    },
+    "legal": {
+      "title": "Permintaan hukum dan privasi",
+      "desc": "Penghapusan data, pemberitahuan hak cipta, dan permintaan hukum lainnya: lihat <a href='{{url:privacy}}'>Kebijakan Privasi</a> dan <a href='{{url:copyright}}'>Hak Cipta &amp; DMCA</a>."
+    },
+    "contact": {
+      "title": "Kontak",
+      "email": "Email: <a href='mailto:{{v:contact_email}}'>{{v:contact_email}}</a>. Untuk bug, issue GitHub lebih cepat.",
+      "noEmail": "Belum ada email bantuan. Pakai <a href='{{v:issues_url}}' rel='noopener'>issue GitHub</a> untuk semua hal yang tidak rahasia.",
+      "discord": "Discord: <a href='{{v:discord}}' rel='noopener'>{{v:discord}}</a>",
+      "never": "Tim Stellar tidak akan pernah meminta kata sandi Microsoft, kode masuk, atau detail pembayaranmu."
+    }
+  },
+  "press": {
+    "eyebrow": "Kit pers",
+    "title": "Kit pers",
+    "lead": "Logo, warna, deskripsi, dan screenshot untuk menulis atau membuat video tentang Stellar Client.",
+    "download": "Unduh PNG",
+    "copy": "Salin",
+    "logos": {
+      "title": "Logo",
+      "logo": "Logo",
+      "logoAlt": "Logo Stellar: huruf S kotak bergradasi biru ke ungu dengan bintang plus kecil",
+      "wordmark": "Wordmark",
+      "wordmarkAlt": "Wordmark STELLAR dalam huruf kotak bergradasi biru ke ungu",
+      "icon": "Ikon aplikasi",
+      "iconAlt": "Ikon aplikasi Stellar Launcher"
+    },
+    "colors": {
+      "title": "Warna merek",
+      "purple": "Ungu kosmik",
+      "blue": "Biru elektrik",
+      "midnight": "Tengah malam",
+      "white": "Putih",
+      "font": "Jenis huruf: Nunito Sans (SIL Open Font License)."
+    },
+    "desc": {
+      "title": "Deskripsi",
+      "shortTitle": "Pendek",
+      "short": "Stellar Client adalah client Minecraft: Java Edition gratis untuk Windows dengan launcher sekali klik, HUD yang bisa diatur, minimap, alat PvP, dan kosmetik.",
+      "longTitle": "Panjang",
+      "long": "Stellar Client adalah client gratis untuk Minecraft: Java Edition di Windows. Launcher-nya menyiapkan Minecraft, Fabric, mod Stellar, dan mod performa seperti Sodium dengan satu tombol Play, serta memungkinkan pemain menjelajahi mod, modpack, resource pack, dan shader dari Modrinth. Di dalam game, Stellar menambahkan 35+ modul HUD dengan editor drag-and-drop, minimap dan peta dunia dengan waypoint, zoom, freelook, chat yang lebih baik, alat PvP seperti bot latihan dan laporan pertarungan, teman dan party, serta kosmetik yang didapat dengan Stardust dari bermain. Stellar tidak punya cheat, mengikuti aturan server, dan tanpa iklan maupun pelacakan."
+    },
+    "facts": {
+      "name": "Nama",
+      "tagline": "Tagline",
+      "platform": "Platform",
+      "platformV": "Windows 10 dan 11 (64-bit), untuk Minecraft: Java Edition",
+      "price": "Harga",
+      "priceV": "Gratis",
+      "source": "Kode sumber"
+    },
+    "shots": {
+      "title": "Screenshot",
+      "lead": "Screenshot asli dari launcher dan mod. Klik salah satunya untuk melihat gambar ukuran penuh."
+    },
+    "rules": {
+      "title": "Menggunakan merek Stellar",
+      "doTitle": "Silakan",
+      "do1": "Gunakan logo dan screenshot untuk menulis, mengulas, atau membuat video tentang Stellar.",
+      "do2": "Tautkan ke situs ini atau repositori GitHub sebagai tempat mengunduh Stellar.",
+      "do3": "Pertahankan warna dan proporsi logo, dengan sedikit ruang kosong di sekelilingnya.",
+      "do4": "Sebutkan bahwa Stellar bukan produk resmi Minecraft jika kamu menyebut Minecraft.",
+      "dontTitle": "Tolong jangan",
+      "dont1": "Mengubah, mewarnai ulang, meregangkan, atau menganimasikan logo dengan cara yang mengubah bentuknya.",
+      "dont2": "Memakai logo untuk produkmu sendiri, atau mengesankan bahwa Stellar mendukungmu.",
+      "dont3": "Menawarkan unduhan Stellar di tempat lain selain situs ini atau GitHub.",
+      "dont4": "Menggabungkan logo Stellar dengan logo Minecraft, Mojang, atau Microsoft.",
+      "note": "Logo dan nama Stellar tidak dilisensikan untuk penggunaan lain; lihat <a href='{{url:brand}}'>halaman merek</a>. Minecraft adalah merek dagang Mojang Synergies AB."
+    }
+  },
+  "legal": {
+    "eyebrow": "Hukum",
+    "lead": "Aturan dan kebijakan untuk Stellar Client, ditulis agar mudah dibaca.",
+    "updated": "Terakhir diperbarui 17 Desember 2026",
+    "notReviewed": "Dokumen-dokumen ini ditulis dengan bahasa sederhana dan belum ditinjau oleh pengacara.",
+    "translationApplies": "Jika terjemahan berbeda, versi bahasa Inggris yang berlaku.",
+    "onThisPage": "Di halaman ini"
+  },
+  "nf": {
+    "title": "Tersesat di luar angkasa",
+    "lead": "Halaman ini tidak ada, atau sudah dipindahkan. Ayo kembali ke jalur yang benar.",
+    "home": "Kembali ke beranda"
+  },
+  "js": {
+    "dlMeta": "{version} · {size} · Windows 10/11 64-bit",
+    "mb": "{n} MB",
+    "clError": "Tidak bisa memuat rilis dari GitHub saat ini.",
+    "clErrorLink": "Lihat semua rilis di GitHub",
+    "clLatest": "Terbaru",
+    "clNoNotes": "Tidak ada catatan untuk rilis ini.",
+    "clDownload": "Unduh {name}",
+    "clView": "Lihat di GitHub",
+    "clEmpty": "Belum ada rilis.",
+    "copied": "Tersalin",
+    "menuOpen": "Buka menu",
+    "menuClose": "Tutup menu"
+  }
+}

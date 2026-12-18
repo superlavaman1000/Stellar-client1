@@ -1,0 +1,44 @@
+<p>Stellar'ın ve oyuncularının güvenliğini ciddiye alıyoruz. Stellar Launcher'da, Stellar modunda, Stellar Social'da veya bu web sitesinde bir güvenlik açığı bulursan, kimseye karşı kullanılmadan düzeltebilmemiz için lütfen bunu bize gizli olarak bildir.</p>
+
+<h2 id="report">Nasıl bildirilir</h2>
+<ul>
+<li><b>Tercih edilen yol:</b> bu depo için GitHub'ın <a href="{{v:advisory_url}}" rel="noopener">özel güvenlik açığı bildirimi</a> özelliğiyle gizli olarak bildir.</li>
+{% if has_email %}<li><b>E-posta:</b> <a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a>, konu satırında "Security" yazarak.</li>{% endif %}
+<li>Bunların hiçbiri sana uygun değilse, yalnızca bir güvenlik raporun olduğunu belirten ve özel bir iletişim kanalı isteyen <a href="{{v:new_issue_url}}" rel="noopener">bir issue aç</a>. <b>Herkese açık bir issue'ya sorunun hiçbir ayrıntısını yazma.</b></li>
+</ul>
+
+<h2 id="include">Neler eklenmeli</h2>
+<ul>
+<li>neyin etkilendiği (launcher, mod, Stellar Social veya web sitesi) ve hangi sürüm;</li>
+<li>sorunun ne olduğu ve bir saldırganın bununla neler yapabileceği;</li>
+<li>sorunu yeniden oluşturma adımları ya da bir kavram kanıtı (proof of concept);</li>
+<li>istiyorsan, adının nasıl anılmasını istediğin.</li>
+</ul>
+
+<h2 id="promise">Neler yapacağız</h2>
+<ul>
+<li>Raporunu aldığımızı, genellikle birkaç gün içinde onaylayacağız.</li>
+<li>İnceleme ve düzeltme sürecinde seni bilgilendireceğiz.</li>
+<li>Düzeltmeyi launcher'ın otomatik güncellemeleriyle yayımlayacağız ve istersen sürüm notlarında adını anacağız.</li>
+<li>Bu politika kapsamında iyi niyetle yapılan araştırmalara karşı yasal işlem başlatmayacağız.</li>
+</ul>
+<p>Stellar ücretsiz bir projedir ve hata ödülü (bug bounty) sunmaz.</p>
+
+<h2 id="rules">Lütfen</h2>
+<ul>
+<li>Yalnızca kendi hesapların ve verilerin üzerinde test yap. Diğer oyuncuların verilerine, mesajlarına veya yedeklerine erişme, onları değiştirme ya da silme.</li>
+<li>Stellar Social'a karşı hizmet engelleme (DoS), spam veya yük testleri yapma.</li>
+<li>Başka birine anlatmadan önce sorunu düzeltmemiz için bize makul bir süre tanı.</li>
+<li>Oyunculara veya Stellar ekibine karşı sosyal mühendislik ya da oltalama (phishing) kullanma.</li>
+</ul>
+
+<h2 id="scope">Kapsam dışı</h2>
+<ul>
+<li>Stellar'ın kullandığı ama işletmediği hizmetlerdeki sorunlar; örneğin Microsoft, Xbox Live, Mojang, Modrinth, GitHub, mclo.gs, mctiers.net ve Discord. Bunları sahiplerine bildir.</li>
+<li>Modrinth'ten kurulan üçüncü taraf modlardaki veya paketlerdeki sorunlar.</li>
+<li>İmzasız kurulum dosyası hakkındaki Windows SmartScreen uyarıları (bu bilinen bir durumdur; <a href="{{url:faq}}#smartscreen">SSS</a> sayfasına bak).</li>
+<li>Minecraft'ın kendisindeki hileler veya açıklar.</li>
+</ul>
+
+<h2 id="safe">Güvende kalmak</h2>
+<p>Stellar'ı yalnızca <a href="{{url:download}}">bu siteden</a> veya <a href="{{v:releases_url}}" rel="noopener">GitHub Releases</a> üzerinden indir. Stellar ekibi senden asla Microsoft şifreni, giriş kodlarını veya ödeme bilgilerini istemez.</p>

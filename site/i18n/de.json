@@ -1,0 +1,961 @@
+{
+  "common": {
+    "operatorDefault": "das Stellar-Client-Team",
+    "githubIssues": "GitHub-Issues",
+    "skip": "Zum Inhalt springen",
+    "homeLabel": "Stellar Client Startseite",
+    "mainNav": "Hauptmenü",
+    "language": "Sprache",
+    "menu": "Menü",
+    "chooseLanguage": "Wähle deine Sprache:",
+    "disclaimer": "Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.",
+    "opensModrinth": "(öffnet Modrinth)",
+    "read": "Lesen",
+    "breadcrumb": "Brotkrümelnavigation",
+    "shownInEnglish": "Diese Seite wird auf Englisch angezeigt."
+  },
+  "nav": {
+    "features": "Features",
+    "pvp-styles": "PvP-Styles",
+    "download": "Download",
+    "faq": "FAQ",
+    "changelog": "Changelog",
+    "support": "Support",
+    "downloadButton": "Download"
+  },
+  "footer": {
+    "tagline": "Ein schneller, aufgeräumter Client für Minecraft: Java Edition – alles eingerichtet über einen Launcher. Kostenlos.",
+    "github": "Quellcode auf GitHub",
+    "navLabel": "Fußzeile",
+    "product": "Stellar",
+    "help": "Hilfe",
+    "issues": "Bug melden",
+    "legal": "Rechtliches",
+    "copyright": "© 2026 Stellar Client. Minecraft ist eine Marke von Mojang Synergies AB. Andere Marken gehören ihren jeweiligen Inhabern."
+  },
+  "meta": {
+    "ogAlt": "Stellar Client: Lichtjahre voraus.",
+    "home": {
+      "title": "Stellar Client: Lichtjahre voraus.",
+      "description": "Ein kostenloser, schneller Client für Minecraft: Java Edition unter Windows. Ein Play-Button richtet Fabric, den Stellar-Mod und Performance-Mods ein – mit 35+ HUD-Modulen, Minimap, PvP-Tools und Cosmetics."
+    },
+    "features": {
+      "title": "Features",
+      "description": "Alles in Stellar: Launcher, HUD, Minimap und Weltkarte, Visuals, Chat, PvP-Tools, Social, Cosmetics, Performance und Tools."
+    },
+    "download": {
+      "title": "Download",
+      "description": "Lade Stellar Launcher für Windows 10 und 11 herunter. So installierst du ihn, kommst an SmartScreen vorbei, meldest dich an, aktualisierst und deinstallierst."
+    },
+    "pvp-styles": {
+      "title": "PvP-Styles",
+      "description": "Die Mods und Ressourcenpakete, die Spieler für jeden PvP-Style nutzen – plus die Stellar-Module, die den Job schon erledigen. Mit einem Klick im Launcher installiert."
+    },
+    "changelog": {
+      "title": "Changelog",
+      "description": "Was sich in jedem Stellar-Release geändert hat, direkt aus den GitHub Releases."
+    },
+    "faq": {
+      "title": "FAQ",
+      "description": "Antworten zu Servern, Sicherheit, SmartScreen, Preis, Stardust, Minecraft-Versionen, Mods, Abstürzen und deinen Daten."
+    },
+    "support": {
+      "title": "Support",
+      "description": "Hol dir Hilfe zu Stellar, melde einen Bug, schlag eine Idee vor, melde ein Sicherheitsproblem oder schick eine rechtliche Anfrage."
+    },
+    "press": {
+      "title": "Pressekit",
+      "description": "Logos, Markenfarben, Beschreibungen und Screenshots von Stellar Client – mit den Regeln für ihre Verwendung."
+    },
+    "legal": {
+      "title": "Rechtliches",
+      "description": "Datenschutz, Nutzungsbedingungen, Urheberrecht, Lizenzen, Marke und Sicherheitsrichtlinien von Stellar Client."
+    },
+    "privacy": {
+      "title": "Datenschutzerklärung",
+      "description": "Was Stellar Launcher, der Stellar-Mod, Stellar Social und diese Website erfassen, warum, und welche Wahl du hast."
+    },
+    "terms": {
+      "title": "Nutzungsbedingungen",
+      "description": "Die Regeln für die Nutzung von Stellar Client, Stellar Social, dem Workshop und Stardust."
+    },
+    "copyright": {
+      "title": "Urheberrecht & DMCA",
+      "description": "So meldest du Inhalte, die dein Urheberrecht verletzen, und so legst du Widerspruch ein."
+    },
+    "licenses": {
+      "title": "Lizenzen",
+      "description": "Die eigene Lizenz von Stellar Client und die enthaltenen Werke Dritter."
+    },
+    "brand": {
+      "title": "Marke & Haftungsausschluss",
+      "description": "Wie Stellar zu Minecraft, Mojang und Microsoft steht und wem welche Marken gehören."
+    },
+    "security": {
+      "title": "Sicherheitsrichtlinie",
+      "description": "So meldest du eine Sicherheitslücke in Stellar Client verantwortungsvoll."
+    },
+    "404": {
+      "title": "Seite nicht gefunden",
+      "description": "Diese Seite ist ins All abgedriftet."
+    }
+  },
+  "dl": {
+    "button": "Download für Windows",
+    "metaFallback": "Neuestes Release · Windows 10/11 64-Bit"
+  },
+  "home": {
+    "hero": {
+      "pill": "Kostenloser Client für Minecraft: Java Edition unter Windows",
+      "title": "Lichtjahre voraus.",
+      "pitch": "Ein schneller, aufgeräumter Client fürs tägliche Spielen: anpassbares HUD, Minimap und Weltkarte, Zoom, besserer Chat, Cosmetics, PvP-Tools und Performance-Mods – alles eingerichtet über einen Launcher.",
+      "secondary": "Features ansehen",
+      "note": "Kostenlos · Windows 10 und 11, 64-Bit · Benötigt Minecraft: Java Edition · <a href='{{url:changelog}}'>Was ist neu</a>"
+    },
+    "showcase": {
+      "eyebrow": "Echte Screenshots",
+      "title": "Schau's dir an, bevor du es installierst",
+      "lead": "Jedes Bild hier ist ein echter Screenshot von Stellar Launcher oder dem Stellar-Mod.",
+      "tabsLabel": "Screenshots",
+      "tabs": {
+        "title": "Titelbildschirm",
+        "menu": "Right-Shift-Menü",
+        "hud-editor": "HUD-Editor",
+        "wardrobe": "Garderobe",
+        "minimap": "Minimap",
+        "launcher-pvp": "PvP-Styles",
+        "launcher-browse": "Mods durchsuchen"
+      },
+      "captions": {
+        "title": "Stellars eigener Titelbildschirm – Practice Hub und Store sind nur einen Klick entfernt.",
+        "menu": "Drück Right Shift (Umschalt rechts) für das Stellar-Menü: Suche, Favoriten und die Einstellungen jedes Moduls.",
+        "hud-editor": "Im HUD-Editor ziehst, rastest und skalierst du jedes HUD-Modul.",
+        "wardrobe": "Umhänge, Hüte, Rücken-Items, Pets und Auren in der Garderobe – bezahlt mit Stardust, das du beim Spielen verdienst.",
+        "minimap": "Minimap mit Wegpunkten, Koordinaten, Blickrichtung, Biom und Uhrzeit, dazu Wegpunkt-Marker in der Welt.",
+        "launcher-pvp": "PvP-Styles im Launcher: Wähl, wie du spielst, und installier, was passt.",
+        "launcher-browse": "Durchsuche Modrinth-Mods, Modpacks, Ressourcenpakete und Shader direkt im Launcher."
+      }
+    },
+    "features": {
+      "eyebrow": "Was du bekommst",
+      "title": "Alles, was du brauchst, nichts, was stört",
+      "lead": "Stellar schaltet die nützlichen Sachen ein und hält den Bildschirm sauber. Alles lässt sich im Right-Shift-Menü abschalten.",
+      "all": "Alle Features",
+      "items": {
+        "launcher": {
+          "title": "Ein-Klick-Launcher",
+          "desc": "Richtet Minecraft, Fabric, den Stellar-Mod und Performance-Mods ein und startet dann das Spiel."
+        },
+        "hud": {
+          "title": "35+ HUD-Module",
+          "desc": "FPS, CPS, Keystrokes, Rüstung, Tränke, Ping, Koordinaten und mehr – genau da, wo du sie willst."
+        },
+        "map": {
+          "title": "Minimap & Weltkarte",
+          "desc": "Höhlenmodus, Wegpunkte mit Leuchtfeuerstrahlen, Schleimchunks und eine komplette Weltkarte auf M."
+        },
+        "visuals": {
+          "title": "Zoom, Freelook & mehr",
+          "desc": "Zoom auf C, Freelook, Fullbright, kein Nebel, klares Wasser, Blockumriss und Hurt Camera."
+        },
+        "pvp": {
+          "title": "PvP-Tools",
+          "desc": "Eigenes Fadenkreuz, Combo- und Reach-Anzeigen, ein Trainings-Bot und eine Auswertung nach jedem Kampf."
+        },
+        "chat": {
+          "title": "Besserer Chat",
+          "desc": "Zeitstempel, gestapelte Wiederholungen, Erwähnungs-Alerts, Chatsuche und anklickbare Koordinaten."
+        },
+        "social": {
+          "title": "Freunde & Partys",
+          "desc": "Freunde, Partys, Direktnachrichten und Beitreten auf dem Server eines Freundes."
+        },
+        "cosmetics": {
+          "title": "Cosmetics",
+          "desc": "Umhänge, Hüte, Pets und Auren, verdient mit Stardust beim Spielen. Kein echtes Geld."
+        },
+        "tools": {
+          "title": "Configs & Tools",
+          "desc": "Teile komplette Setups, sichere sie mit Sync, sortiere Screenshots in Studio und mehr."
+        }
+      }
+    },
+    "steps": {
+      "eyebrow": "Ein Klick auf Play",
+      "title": "Vom Download zum Spielen in drei Schritten",
+      "lead": "Kein Java installieren, keine Mod-Ordner verwalten. Der Launcher übernimmt die Einrichtung.",
+      "s1": {
+        "title": "Herunterladen und installieren",
+        "desc": "Lade Stellar Launcher für Windows herunter und starte das Installationsprogramm."
+      },
+      "s2": {
+        "title": "Mit Microsoft anmelden",
+        "desc": "Nutze das Microsoft-Konto, dem Minecraft: Java Edition gehört. Stellar sieht dein Passwort nie."
+      },
+      "s3": {
+        "title": "Play drücken",
+        "desc": "Der Launcher lädt Minecraft 26.3, Fabric, Java, den Stellar-Mod und Performance-Mods herunter und startet dann das Spiel."
+      }
+    },
+    "perf": {
+      "eyebrow": "Performance",
+      "title": "Performance-Mods, fertig eingerichtet",
+      "lead": "Dein Stellar-Profil kommt mit bekannten Performance-Mods von Modrinth, die der Launcher installiert und aktuell hält.",
+      "note": "Wie viel sie bringen, hängt von deinem PC ab und davon, was du spielst.",
+      "boost": {
+        "title": "Stellar Boost",
+        "desc": "Ein Ein-Klick-Optimierer im Stellar-Menü, der deinen PC misst und passende Grafikeinstellungen wählt.",
+        "t1": "Presets von Potato bis Quality",
+        "t2": "Funktioniert mit Sodium",
+        "t3": "Performance Tweaks und ein FPS-Limit im Hintergrund"
+      }
+    },
+    "pvp": {
+      "eyebrow": "PvP-Styles",
+      "title": "Das richtige Setup für deinen Kampfstil",
+      "lead": "{{v:pvp_styles_n}} PvP-Styles und {{v:pvp_total}} Mods und Ressourcenpakete – die speziell für den jeweiligen Style gemachten stehen oben. Stellar-Module, die den Job schon erledigen, sind markiert, damit du nichts doppelt installierst.",
+      "cta": "PvP-Styles ansehen"
+    },
+    "free": {
+      "w1": "Kostenlos.",
+      "w2": "Keine Werbung.",
+      "w3": "Kein Pay-to-Win.",
+      "c1": {
+        "title": "Kostenlos herunterladen und spielen",
+        "desc": "Der Launcher, der Mod und jedes Feature kosten nichts."
+      },
+      "c2": {
+        "title": "Keine Werbung, kein Tracking",
+        "desc": "Stellar hat keine Werbung, keine Analytics und kein Tracking. Was Stellar tatsächlich sendet, steht in der Datenschutzerklärung."
+      },
+      "c3": {
+        "title": "Nur Cosmetics",
+        "desc": "Stardust verdienst du beim Spielen, du kannst es nicht mit echtem Geld kaufen, und nichts in der Garderobe bringt einen Vorteil im Spiel."
+      }
+    },
+    "safe": {
+      "eyebrow": "Server-sicher",
+      "title": "Gebaut, um innerhalb der Regeln zu bleiben",
+      "lead": "Stellar ist ein Client, um besser zu spielen, nicht um zu cheaten. Er hält sich an das, was Server verlangen – damit du weiter da spielen kannst, wo du spielst.",
+      "more": "Ist Stellar auf Servern erlaubt?",
+      "i1": {
+        "title": "Keine Cheats",
+        "desc": "Kein Autoclicker, kein Reach, kein Auto-Totem."
+      },
+      "i2": {
+        "title": "Server-Regeln eingebaut",
+        "desc": "Auf Servern, die Stellar kennt, schaltet es verbotene Features ab und aktiviert sie wieder, sobald du den Server verlässt."
+      },
+      "i3": {
+        "title": "Fair-Play-Signale respektiert",
+        "desc": "Server, die die Fair-Play-Signale für Minimap-Mods senden, bekommen keinen Höhlenmodus oder Radar – oder gar keine Minimap."
+      },
+      "i4": {
+        "title": "Klar gekennzeichnet",
+        "desc": "Features, die manche Server nicht erlauben, sind im Menü markiert, damit du vor dem Joinen nachsehen kannst."
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Fragen, die Spieler stellen",
+      "all": "Alle Fragen"
+    },
+    "cta": {
+      "title": "Bereit zum Abheben?",
+      "lead": "Stellar Launcher herunterladen, Play drücken, und du bist drin.",
+      "note": "Lade Stellar nur von dieser Website oder aus den <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> herunter."
+    }
+  },
+  "perf": {
+    "sodium": {
+      "name": "Sodium",
+      "desc": "Eine schnellere Rendering-Engine für Minecraft."
+    },
+    "lithium": {
+      "name": "Lithium",
+      "desc": "Optimiert die Spiellogik, etwa Physik, Mob-KI und das Laden von Chunks."
+    },
+    "ferritecore": {
+      "name": "FerriteCore",
+      "desc": "Senkt den Arbeitsspeicherverbrauch des Spiels."
+    },
+    "entityculling": {
+      "name": "EntityCulling",
+      "desc": "Überspringt das Zeichnen von Entities und Block-Entities, die du nicht sehen kannst."
+    },
+    "immediatelyfast": {
+      "name": "ImmediatelyFast",
+      "desc": "Beschleunigt das Zeichnen von Text, HUD und anderem Immediate-Mode-Rendering."
+    }
+  },
+  "features": {
+    "eyebrow": "Features",
+    "title": "Alles in Stellar",
+    "lead": "Der Launcher und der Ingame-Mod, sortiert nach dem, was sie tun. Drück im Spiel Right Shift (Umschalt rechts), um alles ein- oder auszuschalten.",
+    "tocLabel": "Feature-Gruppen",
+    "perfMods": "Performance-Mods, die der Launcher installiert",
+    "ctaTitle": "Probier's selbst aus",
+    "ctaText": "Es ist kostenlos und richtet sich selbst ein.",
+    "groups": {
+      "launcher": {
+        "title": "Launcher",
+        "intro": "Eine Windows-App, die alles für dich installiert, aktualisiert und startet.",
+        "items": {
+          "play": {
+            "title": "Ein Play-Button",
+            "desc": "Richtet Minecraft 26.3, Fabric, den Stellar-Mod, Java und Performance-Mods ein und startet dann das Spiel."
+          },
+          "library": {
+            "title": "Bibliothek",
+            "desc": "Zusätzliche Profile für jede Minecraft-Version, Vanilla oder Fabric, jeweils mit eigenen Mods, Welten und Einstellungen."
+          },
+          "browse": {
+            "title": "Modrinth durchsuchen",
+            "desc": "Mods, Modpacks, Ressourcenpakete und Shader von Modrinth, installiert mit allem, was sie brauchen."
+          },
+          "pvpstyles": {
+            "title": "PvP-Styles",
+            "desc": "Die Mods und Pakete, die Spieler für jeden PvP-Style nutzen, bereit zur Installation. <a href='{{url:pvp-styles}}'>Zur Liste</a>."
+          },
+          "updates": {
+            "title": "Aktualisiert sich selbst",
+            "desc": "Der Launcher und der Stellar-Mod bleiben aktuell. Updates werden installiert, sobald kein Spiel läuft."
+          },
+          "crash": {
+            "title": "Absturzhilfe",
+            "desc": "Wenn das Spiel abstürzt, erklärt Stellar in klaren Worten, was schiefgelaufen ist, und bietet eine Lösung an."
+          },
+          "store": {
+            "title": "Cosmetics und Store",
+            "desc": "Probier Cosmetics direkt im Launcher an und wähle sie mit Stardust aus."
+          },
+          "friends": {
+            "title": "Freunde",
+            "desc": "Sieh, welche Freunde online sind, und tritt ihrem Server direkt aus dem Launcher bei."
+          }
+        }
+      },
+      "hud": {
+        "title": "HUD",
+        "intro": "Saubere, abgerundete Panels für die Zahlen, die dir wichtig sind – genau da platziert, wo du sie willst.",
+        "items": {
+          "modules": {
+            "title": "35+ HUD-Module",
+            "desc": "FPS, CPS, Keystrokes, Koordinaten, Rüstungsstatus, Trankeffekte, Ping, Geschwindigkeit, Item-Zähler, Cooldowns, Combo, Reach, Totem-Pops und mehr."
+          },
+          "editor": {
+            "title": "HUD-Editor",
+            "desc": "Zieh Module mit Einrasthilfen herum, skalier sie, wähl mehrere gleichzeitig aus und mach Fehler rückgängig."
+          },
+          "menu": {
+            "title": "Right-Shift-Menü",
+            "desc": "Jedes Modul an einem Ort, mit Suche, Filtern, Favoriten und Raster- oder Listenansicht."
+          },
+          "themes": {
+            "title": "Themes",
+            "desc": "Ändere den Look von Stellars Panels und Menüs."
+          },
+          "profiles": {
+            "title": "Profile",
+            "desc": "Speichere verschiedene HUD-Setups und wechsle zwischen ihnen."
+          },
+          "serverhud": {
+            "title": "Server-HUD",
+            "desc": "Verschiebe, skaliere oder verstecke das Scoreboard des Servers und sieh den Ping in Millisekunden in der Tab-Liste."
+          }
+        }
+      },
+      "map": {
+        "title": "Karte & Welt",
+        "intro": "Wisse, wo du bist, wo du warst und wohin du willst.",
+        "items": {
+          "minimap": {
+            "title": "Minimap",
+            "desc": "Eckig oder rund, mit Höhlenmodus, Spielergesichtern, Mobs, Wegpunkten, Chunk-Raster und Zoom-Tasten – darunter Koordinaten, Blickrichtung, Biom und Uhrzeit."
+          },
+          "worldmap": {
+            "title": "Weltkarte",
+            "desc": "Drück M für Karten von Oberwelt, Nether und End mit Wegpunktliste, Folgemodus, Raster sowie Biom, Höhe und Chunk unter deinem Mauszeiger."
+          },
+          "waypoints": {
+            "title": "Wegpunkte",
+            "desc": "Name, exakte Koordinaten, Dimension, beliebige Farbe, 12 Icons und eine Live-Vorschau. Todes-Wegpunkte werden automatisch gesetzt."
+          },
+          "beams": {
+            "title": "Wegpunkt-Marker",
+            "desc": "Sieh deine Wegpunkte in der Welt, mit Entfernung und einem Leuchtfeuerstrahl in ihrer Farbe."
+          },
+          "slime": {
+            "title": "Schleimchunks",
+            "desc": "Auf der Weltkarte und der Minimap. Im Einzelspieler liest Stellar den Seed selbst aus, auf einem Server gibst du ihn ein."
+          },
+          "nether": {
+            "title": "Nether-Koordinaten",
+            "desc": "Koordinaten zwischen Oberwelt und Nether werden für dich umgerechnet."
+          }
+        }
+      },
+      "visuals": {
+        "title": "Visuals",
+        "intro": "Mehr sehen, klarer sehen und den Bildschirm lesbar halten.",
+        "items": {
+          "zoom": {
+            "title": "Zoom",
+            "desc": "Mit C reinzoomen."
+          },
+          "freelook": {
+            "title": "Freelook",
+            "desc": "Schau dich um deine Spielfigur herum um, ohne dich zu drehen."
+          },
+          "fullbright": {
+            "title": "Fullbright",
+            "desc": "Im Dunkeln sehen, ohne Nachtsicht."
+          },
+          "nofog": {
+            "title": "No Fog und Clear Water",
+            "desc": "Kein Nebel bei Regen, im Nether, im End, bei Bossen, in Lava oder Pulverschnee, und klares Wasser ohne Blaustich. Blindheit und Dunkelheit behalten ihren Nebel, weil alles andere unfair wäre."
+          },
+          "outline": {
+            "title": "Block Outline",
+            "desc": "Wähle Farbe, Dicke und Füllung des Umrisses um den Block, auf den du schaust."
+          },
+          "hurtcam": {
+            "title": "Hurt Camera",
+            "desc": "Schwäch das Wackeln des Bildschirms bei Schaden ab oder schalt es ganz aus."
+          },
+          "tnt": {
+            "title": "TNT Timer",
+            "desc": "Ein Countdown über gezündetem TNT und TNT-Loren."
+          },
+          "hitboxes": {
+            "title": "Hitboxes",
+            "desc": "Hitboxen von Entities ohne F3+B: Wähle, wer eine bekommt, sowie Farbe, Linienstärke und Füllung."
+          }
+        }
+      },
+      "chat": {
+        "title": "Chat",
+        "intro": "Ein Chat, der mithält.",
+        "items": {
+          "stellarchat": {
+            "title": "Stellar Chat",
+            "desc": "Zeitstempel, gestapelte Wiederholungen, Erwähnungs-Alerts, anklickbare Koordinaten, die Wegpunkte erstellen, und :emoji:-Shortcodes."
+          },
+          "search": {
+            "title": "Tabs und Suche",
+            "desc": "Teil den Chat in Tabs auf und durchsuche, was gesagt wurde."
+          },
+          "autotext": {
+            "title": "Auto Text und Auto GG",
+            "desc": "Hotkeys, die jeweils eine Chatnachricht oder einen Befehl wie /rq oder gg senden, und ein gg, sobald eine Runde endet. Eine Nachricht pro Tastendruck, niemals wiederholt."
+          },
+          "reconnect": {
+            "title": "Auto Reconnect und Smart Disconnect",
+            "desc": "Ein Reconnect-Button bei Verbindungsabbruch mit optionalem Rejoin-Countdown und eine Rückfrage, bevor du versehentlich die Verbindung trennst."
+          }
+        }
+      },
+      "pvp": {
+        "title": "PvP",
+        "intro": "Tools, mit denen du trainierst und deine Kämpfe verstehst. Keine Cheats.",
+        "items": {
+          "crosshair": {
+            "title": "Fadenkreuz und Treffereffekte",
+            "desc": "Ein eigenes Fadenkreuz, Trefferfarbe und Kill-Effekte."
+          },
+          "readouts": {
+            "title": "Kampfanzeigen",
+            "desc": "Zähler für Combo, Reach, Killstreak, Kampfdauer, CPS und Totem-Pops."
+          },
+          "optimizer": {
+            "title": "PvP Optimizer",
+            "desc": "Dein Schild wird grün, wenn er bereit ist, und rot, solange eine Axt ihn ausgeschaltet hat; dazu ein tieferer Schild, ein kleineres Feuer-Overlay und keine Explosionspartikel oder Rauch."
+          },
+          "practice": {
+            "title": "Stellar Practice",
+            "desc": "Kämpf in deiner eigenen Trainingswelt gegen einen Bot in Spielergestalt, mit mehreren Kits, Bot-Stufen und Arenen. Starte ihn über den Practice-Button im Launcher."
+          },
+          "insights": {
+            "title": "Stellar Insights",
+            "desc": "Eine Auswertung nach jedem Kampf: Treffer-Timeline, Genauigkeit, Fehlschläge, Crits, verlorene Combos, Schaden und Tipps – im Vergleich zu deinem Durchschnitt."
+          },
+          "stats": {
+            "title": "Stellar Statistics",
+            "desc": "Kills, Tode, KDR, Combos, Genauigkeit, Spielzeit, Distanz, FPS und Ping, pro Session und insgesamt."
+          },
+          "tiertagger": {
+            "title": "Tier Tagger",
+            "desc": "Aus, bis du ihn einschaltest: zeigt die PvP-Tiers von Spielern aus mctiers.net."
+          },
+          "jumpreset": {
+            "title": "Jump Reset Indicator",
+            "desc": "Zeigt, ob dein Sprung nach einem Treffer zu früh, perfekt oder zu spät war."
+          }
+        }
+      },
+      "social": {
+        "title": "Social",
+        "intro": "Spiel mit Freunden. Stellar Social ist in der Beta und kann zeitweise offline sein; alles andere funktioniert auch ohne.",
+        "items": {
+          "social": {
+            "title": "Freunde und Nachrichten",
+            "desc": "Füge Freunde hinzu, sieh, wer online ist, und schick Direktnachrichten – im Spiel oder im Launcher."
+          },
+          "party": {
+            "title": "Partys",
+            "desc": "Tu dich mit Freunden zusammen und chattet gemeinsam."
+          },
+          "join": {
+            "title": "Freund beitreten",
+            "desc": "Spring auf den Server, auf dem ein Freund gerade spielt."
+          },
+          "sync": {
+            "title": "Stellar Sync",
+            "desc": "Sichere deine Einstellungen, Profile, Wegpunkte, Garderobe und Statistiken und stell sie auf einem anderen PC wieder her."
+          },
+          "workshop": {
+            "title": "Stellar Workshop",
+            "desc": "Durchsuche, installiere und teile HUD-Layouts, Fadenkreuze, Themes und komplette Configs."
+          }
+        }
+      },
+      "cosmetics": {
+        "title": "Cosmetics",
+        "intro": "Mach was her. Andere Stellar-Spieler sehen, was du trägst.",
+        "items": {
+          "wardrobe": {
+            "title": "Garderobe",
+            "desc": "Umhänge, Hüte, Rücken-Items, Pets und Auren, mit einer 3D-Vorschau deiner Spielfigur."
+          },
+          "stardust": {
+            "title": "Stardust",
+            "desc": "Verdienst du beim Spielen, dazu gibt's einen täglichen Bonus. Ausgeben kannst du es im Store. Mit echtem Geld kaufen kannst du es nicht."
+          },
+          "fair": {
+            "title": "Nur Optik",
+            "desc": "Cosmetics verändern nie, wie sich das Spiel spielt."
+          }
+        }
+      },
+      "performance": {
+        "title": "Performance",
+        "intro": "Flüssige Frames, ohne an Einstellungen herumzufummeln.",
+        "items": {
+          "bundled": {
+            "title": "Performance-Mods inklusive",
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling und ImmediatelyFast werden vom Launcher installiert und aktualisiert."
+          },
+          "boost": {
+            "title": "Stellar Boost",
+            "desc": "Ein Ein-Klick-Optimierer, der deinen PC misst und passende Grafikeinstellungen wählt, mit Presets von Potato bis Quality."
+          },
+          "tweaks": {
+            "title": "Performance Tweaks",
+            "desc": "Hält die Framerate stabiler, wenn viele Partikel und Explosionen auf dem Bildschirm sind."
+          },
+          "bgfps": {
+            "title": "FPS-Limit im Hintergrund",
+            "desc": "Senkt die FPS, während du rausgetabbt oder in den Hauptmenüs bist – spart Strom und hält deinen PC kühl."
+          }
+        }
+      },
+      "tools": {
+        "title": "Tools",
+        "intro": "Die kleinen Dinge, die dir in jeder Session Zeit sparen.",
+        "items": {
+          "configs": {
+            "title": "Configs",
+            "desc": "Speichere, teile und übernimm komplette Setups (Tastenbelegung, Ressourcenpakete, Stellar-Module und Spieleinstellungen), auch öffentliche Configs von Creators."
+          },
+          "studio": {
+            "title": "Stellar Studio",
+            "desc": "Eine Screenshot-Galerie mit großer Vorschau, Kopieren in die Zwischenablage, Öffnen und Löschen. Neue Screenshots bekommen im Chat die Buttons Copy und Studio."
+          },
+          "inventory": {
+            "title": "Inventory Tools",
+            "desc": "Vorschau für Shulkerkisten, Haltbarkeit in Prozent und ein zweiter Tastendruck, bevor du wertvolle Items fallen lässt."
+          },
+          "orbit": {
+            "title": "Stellar Orbit",
+            "desc": "Ein radiales Schnellmenü: Halte Z gedrückt."
+          },
+          "focus": {
+            "title": "Stellar Focus",
+            "desc": "Ein Competitive-Modus: minimales HUD, stumme Alerts und weniger Effekte. Schalt ihn aus, um dein Setup wiederherzustellen."
+          },
+          "streamer": {
+            "title": "Streamer-Modus",
+            "desc": "Versteckt Server, Koordinaten und Namen auf dem Bildschirm."
+          },
+          "rules": {
+            "title": "Server-Regeln",
+            "desc": "Schaltet Features ab, die ein Server verbietet, solange du dort bist, und folgt den Fair-Play-Signalen, die Server senden. Features, die manche Server nicht erlauben, sind im Menü markiert."
+          }
+        }
+      }
+    }
+  },
+  "shots": {
+    "launcher-home": "Startbildschirm von Stellar Launcher mit Launch-Button, Instanzen, Freundesliste und News",
+    "launcher-library": "Launcher-Bibliothek mit mehreren Minecraft-Instanzen",
+    "launcher-browse": "Browse-Seite im Launcher mit Shadern von Modrinth und Install-Buttons",
+    "launcher-pvp": "PvP-Styles-Seite im Launcher mit einer Karte für jeden PvP-Style",
+    "launcher-store": "Store im Launcher mit Winter-Cosmetics und ihren Stardust-Preisen",
+    "title": "Stellars Ingame-Titelbildschirm vor einer End-Landschaft",
+    "menu": "Das Right-Shift-Modmenü mit Karten für HUD-Module",
+    "hud-editor": "Der HUD-Editor mit Panels für FPS, CPS, Koordinaten, Keystrokes und Minimap",
+    "wardrobe": "Die Garderobe mit Umhängen und einer 3D-Vorschau der Spielfigur",
+    "minimap": "Minimap, HUD-Module und ein Wegpunkt-Marker in der Welt",
+    "worldmap": "Die Weltkarte mit einer Wegpunktliste",
+    "waypoint-editor": "Der Wegpunkt-Editor mit Farbpalette, Icons und Live-Vorschau",
+    "freelook": "Freelook zeigt die eigene Spielfigur von vorne",
+    "clear-water": "Clear Water: weite Sicht unter Wasser ohne Blaustich",
+    "block-outline": "Block Outline zeichnet einen gefüllten Umriss um den anvisierten Block",
+    "chat": "Stellar Chat mit Tabs, Zeitstempeln und gestapelten Nachrichten",
+    "practice": "Der Practice-Bildschirm mit Kits, Arenen und dem Trainings-Bot",
+    "insights": "Kampfauswertung von Stellar Insights mit Treffer-Timeline und Genauigkeit",
+    "shield": "PvP Optimizer färbt einen bereiten Schild grün",
+    "social": "Freunde-Bildschirm mit Direktnachrichten und einem Join-Button",
+    "workshop": "Stellar Workshop mit geteilten Fadenkreuzen",
+    "studio": "Screenshot-Galerie von Stellar Studio mit großer Vorschau",
+    "shulker": "Vorschau einer Shulkerkiste im Inventar"
+  },
+  "download": {
+    "eyebrow": "Download",
+    "title": "Hol dir Stellar Launcher",
+    "lead": "Ein Installationsprogramm für Windows. Der Launcher lädt Minecraft, Java, Fabric und den Stellar-Mod für dich herunter.",
+    "version": "Version",
+    "released": "Veröffentlicht",
+    "size": "Downloadgröße",
+    "checking": "Wird geprüft …",
+    "fallback": "GitHub ist gerade nicht erreichbar. Der Button öffnet das <a href='{{v:latest_url}}' rel='noopener'>neueste Release auf GitHub</a>; lade dort <b>Stellar-Launcher-Setup-&lt;version&gt;.exe</b> herunter.",
+    "allReleases": "Alle Releases auf GitHub",
+    "safety": {
+      "title": "Lade Stellar nur hier oder auf GitHub herunter",
+      "text": "Der Download-Button holt das Installationsprogramm direkt aus den <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases dieses Projekts</a>. Kopien von anderen Websites, aus Videos oder von Discord-Servern können verändert sein oder Malware enthalten. Die <code>.jar</code> auf der Release-Seite ist der Ingame-Mod; den lädt der Launcher für dich herunter."
+    },
+    "req": {
+      "title": "Voraussetzungen",
+      "os": {
+        "title": "Windows 10 oder 11",
+        "desc": "64-Bit. Mac und Linux werden noch nicht unterstützt."
+      },
+      "account": {
+        "title": "Minecraft: Java Edition",
+        "desc": "Ein Microsoft-Konto, dem das Spiel gehört."
+      },
+      "net": {
+        "title": "Internet für die erste Einrichtung",
+        "desc": "Der Launcher lädt die Spieldateien einmal herunter."
+      },
+      "java": {
+        "title": "Kein Java nötig",
+        "desc": "Der Launcher lädt die richtige Version herunter."
+      }
+    },
+    "install": {
+      "title": "Installieren",
+      "s1": {
+        "title": "Installationsprogramm herunterladen",
+        "desc": "Drück auf <b>Download für Windows</b>. Du bekommst <code>Stellar-Launcher-Setup-&lt;version&gt;.exe</code>."
+      },
+      "s2": {
+        "title": "Ausführen",
+        "desc": "Öffne die Datei aus deinem Downloads-Ordner. Du kannst wählen, wo sie installiert wird; Stellar legt eine Verknüpfung auf dem Desktop und im Startmenü an."
+      },
+      "s3": {
+        "title": "Wenn Windows „Der Computer wurde durch Windows geschützt“ meldet",
+        "desc": "Klick auf <b>Weitere Informationen</b> und dann auf <b>Trotzdem ausführen</b>.",
+        "why": "Das Installationsprogramm ist noch nicht code-signiert, deshalb warnt Windows SmartScreen davor. Das ist bei neuen, unsignierten Apps normal. Mach das nur bei der Datei, die du von dieser Website oder von GitHub heruntergeladen hast."
+      },
+      "ss": {
+        "title": "Der Computer wurde durch Windows geschützt",
+        "body": "Von Microsoft Defender SmartScreen wurde der Start einer unbekannten App verhindert.",
+        "more": "Weitere Informationen",
+        "dont": "Nicht ausführen",
+        "body2": "App: Stellar-Launcher-Setup.exe · Herausgeber: Unbekannter Herausgeber",
+        "run": "Trotzdem ausführen"
+      },
+      "s4": {
+        "title": "Fertig",
+        "desc": "Wenn die Installation abgeschlossen ist, öffnet sich Stellar Launcher. Beim nächsten Mal startest du ihn über den Desktop oder das Startmenü."
+      }
+    },
+    "first": {
+      "title": "Erster Start und Anmeldung",
+      "s1": {
+        "title": "Launch drücken",
+        "desc": "Dein Stellar-Profil ist startklar: Minecraft 26.3 mit Fabric, dem Stellar-Mod und Performance-Mods."
+      },
+      "s2": {
+        "title": "Mit Microsoft anmelden",
+        "desc": "Beim ersten Spielen meldest du dich mit dem Microsoft-Konto an, dem Minecraft: Java Edition gehört. Die Anmeldung läuft direkt über Microsoft; Stellar sieht dein Passwort nie. <a href='{{url:privacy}}'>Was Stellar speichert</a>."
+      },
+      "s3": {
+        "title": "Erste Einrichtung abwarten",
+        "desc": "Der Launcher lädt einmalig Spieldateien, Java und Mods herunter und startet dann Minecraft. Drück im Spiel <b>Right Shift (Umschalt rechts)</b> für das Stellar-Menü."
+      }
+    },
+    "update": {
+      "title": "Aktualisieren",
+      "desc": "Du musst nichts tun. Der Launcher sucht selbst nach Updates und installiert sie, sobald kein Spiel läuft. Auch den Stellar-Mod hält er aktuell."
+    },
+    "uninstall": {
+      "title": "Deinstallieren",
+      "desc": "Deinstalliere Stellar Launcher über Windows <b>Einstellungen › Apps</b>. Dabei wird deine gespeicherte Anmeldung entfernt, deine Welten, Screenshots und Einstellungen in <code>%APPDATA%\\Stellar Launcher</code> bleiben aber erhalten. Lösch diesen Ordner, um alles zu entfernen."
+    },
+    "help": {
+      "title": "Hängst du fest?",
+      "text": "Die FAQ und die Support-Seite behandeln die häufigsten Probleme."
+    }
+  },
+  "pvp": {
+    "eyebrow": "PvP-Styles",
+    "title": "PvP-Styles",
+    "intro": "{styles} PvP-Styles und {total} Mods und Ressourcenpakete. Für jeden Style kommen zuerst die, die speziell dafür gemacht sind, dann die, die auch gut dafür sind – plus die Stellar-Module, die den Job schon erledigen.",
+    "launcherNote": "Öffne in Stellar Launcher <b>Browse › PvP Styles</b>, um alles hiervon mit einem Klick zu installieren, oder drück für einen Style auf <b>Install all essentials</b>. Mods mit der Markierung <b>Server-Regeln prüfen</b> werden nie gesammelt installiert.",
+    "tabsLabel": "PvP-Styles",
+    "tier": {
+      "essential": "Essenziell",
+      "recommended": "Empfohlen",
+      "optional": "Optional"
+    },
+    "legendTiers": "wie sehr Spieler darauf setzen",
+    "grey": "Server-Regeln prüfen",
+    "legendGrey": "reagiert, bevor der Server bestätigt, oder ist auf manchen Servern verboten",
+    "source": "Über diese Liste:",
+    "updated": "Zuletzt aktualisiert",
+    "type": {
+      "mod": "Mod",
+      "resourcepack": "Ressourcenpaket"
+    },
+    "bundled": "Vom Launcher installiert",
+    "why": "Warum:",
+    "builtInAs": "ist in Stellar eingebaut als",
+    "madeFor": "Gemacht für {style}",
+    "alsoGood": "Auch gut für {style}",
+    "modulesFor": "Stellar-Module für {style}",
+    "counts": "{made} für diesen Style gemacht · {also} auch gut · {modules} Stellar-Module",
+    "modulesIntro": "In Stellar eingebaut. Schalte sie im Right-Shift-Menü ein.",
+    "builtin": "Schon in Stellar eingebaut",
+    "builtinIntro": "Die musst du nicht installieren: Ein Stellar-Modul erledigt denselben Job.",
+    "tips": "Tipps",
+    "filter": "Zeigen",
+    "filterAll": "Alle",
+    "filterMods": "Mods",
+    "filterPacks": "Ressourcenpakete"
+  },
+  "changelog": {
+    "eyebrow": "Changelog",
+    "title": "Was ist neu",
+    "lead": "Jedes Stellar-Release, live aus den GitHub Releases geladen. Der Launcher installiert Updates von selbst.",
+    "loading": "Releases werden von GitHub geladen …",
+    "noscript": "Der Changelog braucht JavaScript, um von GitHub zu laden. <a href='{{v:releases_url}}' rel='noopener'>Alle Releases auf GitHub ansehen</a>.",
+    "all": "Alle Releases auf GitHub"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Häufig gestellte Fragen",
+    "lead": "Kurze Antworten auf das, was Spieler am häufigsten fragen.",
+    "moreTitle": "Immer noch nicht weiter?",
+    "moreText": "Frag auf GitHub, wir helfen dir.",
+    "items": {
+      "allowed": {
+        "q": "Ist Stellar auf Servern erlaubt?",
+        "a": "<p>Stellar hat keine Cheats: kein Autoclicker, kein Reach, kein Auto-Totem. Manche Server verbieten einzelne Features (Hypixel zum Beispiel verbietet Freelook und Spieler auf der Minimap). Stellar schaltet diese auf Servern, die es kennt, selbst ab, folgt den „Fair Play“-Signalen, die Server an Minimap-Mods senden, und markiert im Menü Features, die manche Server nicht erlauben.</p><p>Jeder Server hat eigene Regeln, also schau sie dir an, wenn du unsicher bist. Du bist selbst dafür verantwortlich, dich daran zu halten.</p>"
+      },
+      "safe": {
+        "q": "Ist Stellar sicher?",
+        "a": "<p>Der Quellcode von Stellar ist öffentlich auf <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>, sodass jeder sehen kann, wie es funktioniert, und jedes Installationsprogramm wird daraus von GitHub Actions gebaut. Die Anmeldung läuft über Microsoft: Stellar sieht dein Passwort nie. Stellar hat keine Werbung, keine Analytics und kein Tracking.</p><p>Lade Stellar nur von dieser Website oder aus den <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> herunter. Kopien von anderswo können verändert sein.</p>"
+      },
+      "smartscreen": {
+        "q": "Windows meldet „Der Computer wurde durch Windows geschützt“. Was tun?",
+        "a": "<p>Das Installationsprogramm ist noch nicht code-signiert, deshalb warnt Windows SmartScreen davor. Klick auf <b>Weitere Informationen</b> und dann auf <b>Trotzdem ausführen</b>. Mach das nur bei dem Installationsprogramm, das du von dieser Website oder von GitHub heruntergeladen hast. <a href='{{url:download}}#smartscreen'>Schritt für Schritt</a>.</p>"
+      },
+      "free": {
+        "q": "Muss ich etwas bezahlen?",
+        "a": "<p>Nein. Stellar ist kostenlos und werbefrei. Cosmetics bezahlst du mit Stardust, das du beim Spielen verdienst; Stardust kann man nicht mit echtem Geld kaufen, und nichts in der Garderobe bringt einen Vorteil im Spiel. Du brauchst aber dein eigenes Minecraft: Java Edition.</p>"
+      },
+      "stardust": {
+        "q": "Was ist Stardust?",
+        "a": "<p>Stardust ✦ ist Stellars Ingame-Währung für Cosmetics. Du verdienst es beim Spielen, dazu gibt's einen täglichen Bonus, und gibst es im Store für Umhänge, Hüte, Pets, Auren und mehr aus. Es hat keinen Geldwert und kann nicht gekauft, verkauft oder getauscht werden. Es braucht Stellar Social, du kannst es also nicht verdienen oder ausgeben, solange Social offline ist.</p>"
+      },
+      "platforms": {
+        "q": "Gibt es eine Version für Mac oder Linux?",
+        "a": "<p>Noch nicht. Stellar Launcher läuft nur unter Windows 10 und 11 (64-Bit).</p>"
+      },
+      "version": {
+        "q": "Mit welcher Minecraft-Version spielt Stellar?",
+        "a": "<p>Der Stellar-Mod läuft auf <b>Minecraft: Java Edition 26.3</b> mit Fabric. In der Bibliothek des Launchers kannst du auch Profile für jede andere Minecraft-Version anlegen, Vanilla oder Fabric; die enthalten den Stellar-Mod aber nicht.</p>"
+      },
+      "java": {
+        "q": "Muss ich Java installieren?",
+        "a": "<p>Nein. Der Launcher lädt das richtige Java für dich herunter.</p>"
+      },
+      "mods": {
+        "q": "Kann ich eigene Mods, Modpacks oder Shader hinzufügen?",
+        "a": "<p>Ja. Mit <b>Browse</b> im Launcher installierst du Mods, Modpacks, Ressourcenpakete und Shader von Modrinth, mit allem, was sie brauchen. Mods brauchen eine Fabric-Instanz. Unter <a href='{{url:pvp-styles}}'>PvP-Styles</a> steht, was Spieler für jeden Style nutzen.</p>"
+      },
+      "crash": {
+        "q": "Das Spiel ist abgestürzt. Was jetzt?",
+        "a": "<p>Der Launcher zeigt in klaren Worten, was schiefgelaufen ist, und bietet eine Lösung an. Hilft das nicht, drück auf <b>Get share link</b> (nach deiner Zustimmung wird das Spiel-Log auf mclo.gs hochgeladen, ohne Anmelde-Tokens und ohne deinen Windows-Benutzernamen) und <a href='{{v:new_issue_url}}' rel='noopener'>eröffne ein Issue</a> mit dem Link.</p>"
+      },
+      "data": {
+        "q": "Wo sind meine Dateien?",
+        "a": "<p>Profile, Welten, Screenshots und Einstellungen liegen in <code>%APPDATA%\\Stellar Launcher</code>. Stellars Ingame-Einstellungen liegen im Minecraft-Ordner <code>config</code> der jeweiligen Instanz.</p>"
+      },
+      "delete": {
+        "q": "Wie lösche ich meine Daten?",
+        "a": "<p>Auf deinem PC: Deinstalliere Stellar Launcher und lösch <code>%APPDATA%\\Stellar Launcher</code>. Für Daten bei Stellar Social (Freunde, Stardust, Backups, Workshop-Items): <a href='{{v:new_issue_url}}' rel='noopener'>Eröffne ein Issue</a> mit dem Titel „Delete my Stellar Social data“ und nur deinem Minecraft-Namen. Poste dort nichts Privates. Siehe die <a href='{{url:privacy}}'>Datenschutzerklärung</a>.</p>"
+      },
+      "social": {
+        "q": "Social, Sync oder der Store melden, dass sie offline sind.",
+        "a": "<p>Freunde, Partys, Nachrichten, Sync, der Workshop, Stardust und der Store nutzen Stellar Social, das in der Beta ist und zeitweise offline sein kann. Alles andere in Stellar funktioniert auch ohne. Du kannst Social in den Einstellungen des Launchers auch ganz ausschalten.</p>"
+      },
+      "languages": {
+        "q": "Welche Sprachen unterstützt Stellar?",
+        "a": "<p>Der Launcher und der Mod sind vorerst auf Englisch. Diese Website gibt es in 16 Sprachen: Wähl deine oben oder unten auf jeder Seite.</p>"
+      },
+      "contact": {
+        "q": "Wie erreiche ich das Stellar-Team?",
+        "a": "<p>Für Bugs und Ideen <a href='{{v:issues_url}}' rel='noopener'>eröffne ein Issue auf GitHub</a>. Für alles andere siehe <a href='{{url:support}}'>Support</a>.</p>"
+      }
+    }
+  },
+  "support": {
+    "eyebrow": "Support",
+    "title": "Hilfe bekommen",
+    "lead": "Support für Stellar läuft öffentlich über GitHub, damit Antworten allen helfen.",
+    "bug": {
+      "title": "Bug melden",
+      "desc": "Etwas kaputt oder stürzt ab? Sag uns, was passiert ist und wie man es nachstellen kann.",
+      "cta": "Bug-Report erstellen"
+    },
+    "idea": {
+      "title": "Idee vorschlagen",
+      "desc": "Fehlt dir ein Feature oder ein PvP-Mod? Durchsuch die bestehenden Issues und füg dann deins hinzu.",
+      "cta": "Issues ansehen"
+    },
+    "faq": {
+      "title": "FAQ lesen",
+      "desc": "SmartScreen, Java, Mods, Abstürze und Daten – beantwortet.",
+      "cta": "Zur FAQ"
+    },
+    "report": {
+      "title": "So meldest du einen Bug",
+      "s1": {
+        "title": "Share-Link für das Log holen",
+        "desc": "Nach einem Absturz zeigt der Launcher, was schiefgelaufen ist. Drück auf <b>Get share link</b>: Nach deiner Zustimmung lädt er das Spiel-Log ohne Anmelde-Tokens und ohne deinen Windows-Benutzernamen auf mclo.gs hoch und kopiert den Link."
+      },
+      "s2": {
+        "title": "Issue eröffnen",
+        "desc": "<a href='{{v:new_issue_url}}' rel='noopener'>Eröffne ein neues Issue auf GitHub</a> (du brauchst ein kostenloses GitHub-Konto). Such vorher, ob es schon jemand gemeldet hat."
+      },
+      "s3": {
+        "title": "Beschreib, was passiert ist",
+        "desc": "Gib die Stellar-Version an (Launcher-Einstellungen › About), was du gerade gemacht hast, was du erwartet hast, und den Share-Link oder einen Screenshot."
+      },
+      "private": "Issues sind öffentlich. Poste nicht deine Microsoft-E-Mail, Anmeldecodes, deine IP-Adresse oder sonst etwas Privates. Bei Absturz-Share-Links sind Anmelde-Tokens und dein Windows-Benutzername bereits entfernt."
+    },
+    "security": {
+      "title": "Sicherheitsprobleme",
+      "desc": "Eine Sicherheitslücke gefunden? Bitte poste sie nicht in einem öffentlichen Issue. Folge der <a href='{{url:security}}'>Sicherheitsrichtlinie</a>."
+    },
+    "legal": {
+      "title": "Rechtliche und Datenschutzanfragen",
+      "desc": "Datenlöschung, Urheberrechtsmeldungen und andere rechtliche Anfragen: siehe <a href='{{url:privacy}}'>Datenschutzerklärung</a> und <a href='{{url:copyright}}'>Urheberrecht &amp; DMCA</a>."
+    },
+    "contact": {
+      "title": "Kontakt",
+      "email": "E-Mail: <a href='mailto:{{v:contact_email}}'>{{v:contact_email}}</a>. Bei Bugs geht's über GitHub-Issues schneller.",
+      "noEmail": "Es gibt noch keine Support-E-Mail. Nutze <a href='{{v:issues_url}}' rel='noopener'>GitHub-Issues</a> für alles, was nicht vertraulich ist.",
+      "discord": "Discord: <a href='{{v:discord}}' rel='noopener'>{{v:discord}}</a>",
+      "never": "Das Stellar-Team wird dich nie nach deinem Microsoft-Passwort, Anmeldecodes oder Zahlungsdaten fragen."
+    }
+  },
+  "press": {
+    "eyebrow": "Pressekit",
+    "title": "Pressekit",
+    "lead": "Logos, Farben, Beschreibungen und Screenshots für Artikel oder Videos über Stellar Client.",
+    "download": "PNG herunterladen",
+    "copy": "Kopieren",
+    "logos": {
+      "title": "Logos",
+      "logo": "Logo",
+      "logoAlt": "Das Stellar-Logo: ein blau-violettes Block-S mit einem kleinen Plus-Stern",
+      "wordmark": "Schriftzug",
+      "wordmarkAlt": "Der STELLAR-Schriftzug in blau-violetten Blockbuchstaben",
+      "icon": "App-Icon",
+      "iconAlt": "Das App-Icon von Stellar Launcher"
+    },
+    "colors": {
+      "title": "Markenfarben",
+      "purple": "Kosmisches Violett",
+      "blue": "Elektrisches Blau",
+      "midnight": "Mitternacht",
+      "white": "Weiß",
+      "font": "Schrift: Nunito Sans (SIL Open Font License)."
+    },
+    "desc": {
+      "title": "Beschreibungen",
+      "shortTitle": "Kurz",
+      "short": "Stellar Client ist ein kostenloser Client für Minecraft: Java Edition unter Windows, mit Ein-Klick-Launcher, anpassbarem HUD, Minimap, PvP-Tools und Cosmetics.",
+      "longTitle": "Lang",
+      "long": "Stellar Client ist ein kostenloser Client für Minecraft: Java Edition unter Windows. Sein Launcher richtet Minecraft, Fabric, den Stellar-Mod und Performance-Mods wie Sodium mit einem einzigen Play-Button ein und lässt Spieler Mods, Modpacks, Ressourcenpakete und Shader von Modrinth durchsuchen. Im Spiel bietet Stellar über 35 HUD-Module mit Drag-and-Drop-Editor, eine Minimap und Weltkarte mit Wegpunkten, Zoom, Freelook, einen verbesserten Chat, PvP-Tools wie einen Trainings-Bot und Kampfauswertungen, Freunde und Partys sowie Cosmetics, die man sich mit Stardust beim Spielen verdient. Stellar hat keine Cheats, hält sich an die Regeln der Server und kommt ohne Werbung und Tracking aus."
+    },
+    "facts": {
+      "name": "Name",
+      "tagline": "Slogan",
+      "platform": "Plattform",
+      "platformV": "Windows 10 und 11 (64-Bit), für Minecraft: Java Edition",
+      "price": "Preis",
+      "priceV": "Kostenlos",
+      "source": "Quellcode"
+    },
+    "shots": {
+      "title": "Screenshots",
+      "lead": "Echte Screenshots des Launchers und des Mods. Klick auf einen für das Bild in voller Größe."
+    },
+    "rules": {
+      "title": "Die Marke Stellar verwenden",
+      "doTitle": "Bitte gerne",
+      "do1": "Nutze Logo und Screenshots, um über Stellar zu schreiben, es zu testen oder Videos darüber zu machen.",
+      "do2": "Verlinke diese Website oder das GitHub-Repository als Download-Quelle für Stellar.",
+      "do3": "Behalte Farben und Proportionen des Logos bei und lass etwas Platz drumherum.",
+      "do4": "Erwähne, dass Stellar kein offizielles Minecraft-Produkt ist, wenn du Minecraft nennst.",
+      "dontTitle": "Bitte nicht",
+      "dont1": "Das Logo so verändern, umfärben, verzerren oder animieren, dass es sich verändert.",
+      "dont2": "Das Logo für dein eigenes Produkt nutzen oder andeuten, dass Stellar dich unterstützt.",
+      "dont3": "Stellar-Downloads irgendwo anders als auf dieser Website oder GitHub anbieten.",
+      "dont4": "Das Stellar-Logo mit Logos von Minecraft, Mojang oder Microsoft kombinieren.",
+      "note": "Logo und Name von Stellar sind nicht für andere Zwecke lizenziert; siehe die <a href='{{url:brand}}'>Markenseite</a>. Minecraft ist eine Marke von Mojang Synergies AB."
+    }
+  },
+  "legal": {
+    "eyebrow": "Rechtliches",
+    "lead": "Die Regeln und Richtlinien für Stellar Client – geschrieben, um gelesen zu werden.",
+    "updated": "Zuletzt aktualisiert am 17. Dezember 2026",
+    "notReviewed": "Diese Dokumente sind in einfacher Sprache verfasst und wurden nicht von einem Anwalt geprüft.",
+    "translationApplies": "Wenn Übersetzungen abweichen, gilt die englische Fassung.",
+    "onThisPage": "Auf dieser Seite"
+  },
+  "nf": {
+    "title": "Im All verloren",
+    "lead": "Diese Seite gibt es nicht oder sie ist umgezogen. Wir bringen dich wieder auf Kurs.",
+    "home": "Zur Startseite"
+  },
+  "js": {
+    "dlMeta": "{version} · {size} · Windows 10/11 64-Bit",
+    "mb": "{n} MB",
+    "clError": "Releases konnten gerade nicht von GitHub geladen werden.",
+    "clErrorLink": "Alle Releases auf GitHub ansehen",
+    "clLatest": "Neueste",
+    "clNoNotes": "Keine Notizen zu diesem Release.",
+    "clDownload": "{name} herunterladen",
+    "clView": "Auf GitHub ansehen",
+    "clEmpty": "Noch keine Releases.",
+    "copied": "Kopiert",
+    "menuOpen": "Menü öffnen",
+    "menuClose": "Menü schließen"
+  }
+}

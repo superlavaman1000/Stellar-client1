@@ -1,0 +1,961 @@
+{
+  "common": {
+    "operatorDefault": "Stellar Client ekibi",
+    "githubIssues": "GitHub issue'ları",
+    "skip": "İçeriğe geç",
+    "homeLabel": "Stellar Client ana sayfa",
+    "mainNav": "Ana menü",
+    "language": "Dil",
+    "menu": "Menü",
+    "chooseLanguage": "Dilini seç:",
+    "disclaimer": "Resmî bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla bağlantılı değildir.",
+    "opensModrinth": "(Modrinth'te açılır)",
+    "read": "Oku",
+    "breadcrumb": "Sayfa yolu",
+    "shownInEnglish": "Bu sayfa İngilizce gösteriliyor."
+  },
+  "nav": {
+    "features": "Özellikler",
+    "pvp-styles": "PvP Stilleri",
+    "download": "İndir",
+    "faq": "SSS",
+    "changelog": "Sürüm notları",
+    "support": "Destek",
+    "downloadButton": "İndir"
+  },
+  "footer": {
+    "tagline": "Minecraft: Java Edition için hızlı ve sade bir istemci. Her şey tek bir launcher'dan kurulur. Ücretsiz.",
+    "github": "GitHub'daki kaynak kodu",
+    "navLabel": "Alt bilgi",
+    "product": "Stellar",
+    "help": "Yardım",
+    "issues": "Hata bildir",
+    "legal": "Yasal",
+    "copyright": "© 2026 Stellar Client. Minecraft, Mojang Synergies AB'nin ticari markasıdır. Diğer ticari markalar sahiplerine aittir."
+  },
+  "meta": {
+    "ogAlt": "Stellar Client: Işık yılı önde.",
+    "home": {
+      "title": "Stellar Client: Işık yılı önde.",
+      "description": "Windows için ücretsiz ve hızlı bir Minecraft: Java Edition istemcisi. Tek bir Oyna tuşu Fabric'i, Stellar modunu ve performans modlarını kurar; 35+ HUD modülü, mini harita, PvP araçları ve kozmetikler de cabası."
+    },
+    "features": {
+      "title": "Özellikler",
+      "description": "Stellar'daki her şey: launcher, HUD, mini harita ve dünya haritası, görseller, sohbet, PvP araçları, Social, kozmetikler, performans ve araçlar."
+    },
+    "download": {
+      "title": "İndir",
+      "description": "Windows 10 ve 11 için Stellar Launcher'ı indir. Nasıl kurulur, SmartScreen uyarısı nasıl geçilir, nasıl giriş yapılır, güncellenir ve kaldırılır."
+    },
+    "pvp-styles": {
+      "title": "PvP Stilleri",
+      "description": "Her PvP stili için oyuncuların kullandığı modlar ve kaynak paketleri, aynı işi zaten yapan Stellar modülleriyle birlikte. Launcher'dan tek tıkla kur."
+    },
+    "changelog": {
+      "title": "Sürüm notları",
+      "description": "Her Stellar sürümünde neyin değiştiği, doğrudan GitHub Releases'tan."
+    },
+    "faq": {
+      "title": "SSS",
+      "description": "Sunucular, güvenlik, SmartScreen, ücret, Stardust, Minecraft sürümleri, modlar, çökmeler ve verilerin hakkında yanıtlar."
+    },
+    "support": {
+      "title": "Destek",
+      "description": "Stellar ile ilgili yardım al, hata bildir, fikir öner, güvenlik sorunu bildir veya yasal talep gönder."
+    },
+    "press": {
+      "title": "Basın kiti",
+      "description": "Stellar Client logoları, marka renkleri, tanıtım metinleri ve ekran görüntüleri ile bunları kullanma kuralları."
+    },
+    "legal": {
+      "title": "Yasal",
+      "description": "Stellar Client için gizlilik, kullanım şartları, telif hakkı, lisanslar, marka ve güvenlik politikaları."
+    },
+    "privacy": {
+      "title": "Gizlilik Politikası",
+      "description": "Stellar Launcher, Stellar modu, Stellar Social ve bu web sitesi neleri toplar, neden toplar ve senin seçeneklerin neler."
+    },
+    "terms": {
+      "title": "Kullanım Şartları",
+      "description": "Stellar Client, Stellar Social, Workshop ve Stardust kullanım kuralları."
+    },
+    "copyright": {
+      "title": "Telif hakkı ve DMCA",
+      "description": "Telif hakkını ihlal eden içerik nasıl bildirilir ve itiraz bildirimi nasıl gönderilir."
+    },
+    "licenses": {
+      "title": "Lisanslar",
+      "description": "Stellar Client'ın kendi lisansı ve içerdiği üçüncü taraf çalışmalar."
+    },
+    "brand": {
+      "title": "Marka ve sorumluluk reddi",
+      "description": "Stellar'ın Minecraft, Mojang ve Microsoft ile ilişkisi ve hangi ticari markanın kime ait olduğu."
+    },
+    "security": {
+      "title": "Güvenlik politikası",
+      "description": "Stellar Client'taki bir güvenlik açığını sorumlu bir şekilde nasıl bildirirsin."
+    },
+    "404": {
+      "title": "Sayfa bulunamadı",
+      "description": "Bu sayfa uzayın derinliklerinde kayboldu."
+    }
+  },
+  "dl": {
+    "button": "Windows için indir",
+    "metaFallback": "Son sürüm · Windows 10/11 64 bit"
+  },
+  "home": {
+    "hero": {
+      "pill": "Windows için ücretsiz Minecraft: Java Edition istemcisi",
+      "title": "Işık yılı önde.",
+      "pitch": "Her günkü oyunun için hızlı ve sade bir istemci: özelleştirilebilir HUD, mini harita ve dünya haritası, zoom, gelişmiş sohbet, kozmetikler, PvP araçları ve performans modları. Hepsi tek bir launcher'dan kurulur.",
+      "secondary": "Özellikleri gör",
+      "note": "Ücretsiz · Windows 10 ve 11, 64 bit · Minecraft: Java Edition gerekir · <a href='{{url:changelog}}'>Yenilikler</a>"
+    },
+    "showcase": {
+      "eyebrow": "Gerçek ekran görüntüleri",
+      "title": "Kurmadan önce gör",
+      "lead": "Buradaki her görsel, Stellar Launcher'dan veya Stellar modundan alınmış gerçek bir ekran görüntüsü.",
+      "tabsLabel": "Ekran görüntüleri",
+      "tabs": {
+        "title": "Başlangıç ekranı",
+        "menu": "Right Shift menüsü",
+        "hud-editor": "HUD düzenleyici",
+        "wardrobe": "Gardırop",
+        "minimap": "Mini harita",
+        "launcher-pvp": "PvP Stilleri",
+        "launcher-browse": "Mod keşfet"
+      },
+      "captions": {
+        "title": "Stellar'ın kendi başlangıç ekranı; Practice Hub ve Store bir tık uzağında.",
+        "menu": "Stellar menüsü için Right Shift'e (Sağ Shift) bas: arama, favoriler ve her modülün ayarları.",
+        "hud-editor": "HUD düzenleyicide her HUD modülünü sürükle, hizala ve boyutlandır.",
+        "wardrobe": "Gardıropta pelerinler, şapkalar, sırt eşyaları, evcil hayvanlar ve auralar; hepsi oynayarak kazandığın Stardust ile.",
+        "minimap": "Yol noktaları, koordinatlar, yön, biyom ve saat gösteren mini harita; üstüne dünyada yol noktası işaretleri.",
+        "launcher-pvp": "Launcher'da PvP Stilleri: nasıl oynadığını seç, sana uyanı kur.",
+        "launcher-browse": "Modrinth'teki modlara, mod paketlerine, kaynak paketlerine ve shader'lara launcher'dan göz at."
+      }
+    },
+    "features": {
+      "eyebrow": "Neler var",
+      "title": "İhtiyacın olan her şey, ayağına dolanan hiçbir şey",
+      "lead": "Stellar işe yarayan her şeyi açar, ekranını ise temiz tutar. İstediğini Right Shift menüsünden kapatabilirsin.",
+      "all": "Tüm özellikler",
+      "items": {
+        "launcher": {
+          "title": "Tek tıkla launcher",
+          "desc": "Minecraft'ı, Fabric'i, Stellar modunu ve performans modlarını kurar, sonra oyunu başlatır."
+        },
+        "hud": {
+          "title": "35+ HUD modülü",
+          "desc": "FPS, CPS, tuş göstergesi, zırh, iksirler, ping, koordinatlar ve daha fazlası; istediğin yere yerleştir."
+        },
+        "map": {
+          "title": "Mini harita ve dünya haritası",
+          "desc": "Mağara modu, fener ışınlı yol noktaları, slime chunk'ları ve M tuşunda tam dünya haritası."
+        },
+        "visuals": {
+          "title": "Zoom, freelook ve fazlası",
+          "desc": "C ile zoom, freelook, fullbright, sissiz görüş, berrak su, blok çerçevesi ve hasar kamerası ayarı."
+        },
+        "pvp": {
+          "title": "PvP araçları",
+          "desc": "Özel nişangâh, combo ve reach göstergeleri, antrenman botu ve her dövüşün ardından bir rapor."
+        },
+        "chat": {
+          "title": "Daha iyi sohbet",
+          "desc": "Zaman damgaları, tekrarlanan mesajları birleştirme, bahsedilme uyarıları, sohbette arama ve tıklanabilir koordinatlar."
+        },
+        "social": {
+          "title": "Arkadaşlar ve partiler",
+          "desc": "Arkadaşlar, partiler, özel mesajlar ve arkadaşının sunucusuna katılma."
+        },
+        "cosmetics": {
+          "title": "Kozmetikler",
+          "desc": "Pelerinler, şapkalar, evcil hayvanlar ve auralar; oynayarak kazandığın Stardust ile. Gerçek para yok."
+        },
+        "tools": {
+          "title": "Config'ler ve araçlar",
+          "desc": "Tüm kurulumunu paylaş, Sync ile yedekle, ekran görüntülerini Studio'da düzenle ve daha fazlası."
+        }
+      }
+    },
+    "steps": {
+      "eyebrow": "Tek tıkla Oyna",
+      "title": "İndirmeden oyuna üç adımda",
+      "lead": "Java kurmak yok, mod klasörüyle uğraşmak yok. Kurulumu launcher yapar.",
+      "s1": {
+        "title": "İndir ve kur",
+        "desc": "Windows için Stellar Launcher'ı indir ve kurulum dosyasını çalıştır."
+      },
+      "s2": {
+        "title": "Microsoft ile giriş yap",
+        "desc": "Minecraft: Java Edition'a sahip Microsoft hesabını kullan. Stellar şifreni asla görmez."
+      },
+      "s3": {
+        "title": "Oyna'ya bas",
+        "desc": "Launcher; Minecraft 26.3'ü, Fabric'i, Java'yı, Stellar modunu ve performans modlarını indirir, sonra oyunu başlatır."
+      }
+    },
+    "perf": {
+      "eyebrow": "Performans",
+      "title": "Performans modları, senin için hazır",
+      "lead": "Stellar profilin, Modrinth'teki bilinen performans modlarıyla gelir; launcher bunları kurar ve güncel tutar.",
+      "note": "Ne kadar fark yaratacakları bilgisayarına ve ne oynadığına bağlı.",
+      "boost": {
+        "title": "Stellar Boost",
+        "desc": "Stellar menüsünde tek tıkla çalışan bir optimize edici: bilgisayarını ölçer ve ona uygun görüntü ayarlarını seçer.",
+        "t1": "Potato'dan Quality'ye hazır ayarlar",
+        "t2": "Sodium ile çalışır",
+        "t3": "Performance Tweaks ve arka plan FPS sınırı"
+      }
+    },
+    "pvp": {
+      "eyebrow": "PvP Stilleri",
+      "title": "Dövüş tarzına göre doğru kurulum",
+      "lead": "{{v:pvp_styles_n}} PvP stili ve {{v:pvp_total}} mod ve kaynak paketi; her stil için ona özel yapılanlar en başta. Aynı işi zaten yapan Stellar modülleri işaretli, böylece iki kez kurmazsın.",
+      "cta": "PvP Stillerine göz at"
+    },
+    "free": {
+      "w1": "Ücretsiz.",
+      "w2": "Reklam yok.",
+      "w3": "Pay-to-win yok.",
+      "c1": {
+        "title": "İndirmesi de oynaması da ücretsiz",
+        "desc": "Launcher, mod ve tüm özellikler tamamen ücretsiz."
+      },
+      "c2": {
+        "title": "Reklam yok, takip yok",
+        "desc": "Stellar'da reklam, analiz aracı ya da takip yok. Neyi gönderdiğini görmek için Gizlilik Politikası'na bak."
+      },
+      "c3": {
+        "title": "Sadece kozmetik",
+        "desc": "Stardust gerçek parayla satın alınmaz, oynayarak kazanılır. Gardıroptaki hiçbir şey oyunda avantaj sağlamaz."
+      }
+    },
+    "safe": {
+      "eyebrow": "Sunucu dostu",
+      "title": "Kuralların içinde kalmak için tasarlandı",
+      "lead": "Stellar hile yapmak için değil, daha iyi oynamak için bir istemci. Sunucuların isteklerine uyar, böylece oynadığın yerde oynamaya devam edebilirsin.",
+      "more": "Stellar sunucularda serbest mi?",
+      "i1": {
+        "title": "Hile yok",
+        "desc": "Auto-clicker yok, reach yok, auto-totem yok."
+      },
+      "i2": {
+        "title": "Sunucu kuralları dahili",
+        "desc": "Tanıdığı sunucularda Stellar, yasaklanan özellikleri kapatır ve sunucudan çıkınca geri açar."
+      },
+      "i3": {
+        "title": "Fair-play sinyallerine uyar",
+        "desc": "Mini harita modlarının kullandığı fair-play sinyallerini gönderen sunucularda mağara modu ya da radar, hatta mini haritanın kendisi kapanır."
+      },
+      "i4": {
+        "title": "Açıkça işaretli",
+        "desc": "Bazı sunucuların izin vermediği özellikler menüde etiketlidir, böylece girmeden önce kontrol edebilirsin."
+      }
+    },
+    "faq": {
+      "eyebrow": "SSS",
+      "title": "Oyuncuların sorduğu sorular",
+      "all": "Tüm sorular"
+    },
+    "cta": {
+      "title": "Kalkışa hazır mısın?",
+      "lead": "Stellar Launcher'ı indir, Oyna'ya bas ve oyundasın.",
+      "note": "Stellar'ı yalnızca bu siteden veya <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> üzerinden indir."
+    }
+  },
+  "perf": {
+    "sodium": {
+      "name": "Sodium",
+      "desc": "Minecraft için daha hızlı bir görüntü işleme motoru."
+    },
+    "lithium": {
+      "name": "Lithium",
+      "desc": "Fizik, mob yapay zekâsı ve chunk yükleme gibi oyun mantığını optimize eder."
+    },
+    "ferritecore": {
+      "name": "FerriteCore",
+      "desc": "Oyunun kullandığı bellek miktarını azaltır."
+    },
+    "entityculling": {
+      "name": "EntityCulling",
+      "desc": "Göremediğin varlıkları ve blok varlıklarını çizmeyi atlar."
+    },
+    "immediatelyfast": {
+      "name": "ImmediatelyFast",
+      "desc": "Yazıların, HUD'un ve diğer immediate-mode çizimlerin oluşturulmasını hızlandırır."
+    }
+  },
+  "features": {
+    "eyebrow": "Özellikler",
+    "title": "Stellar'daki her şey",
+    "lead": "Launcher ve oyun içi mod, ne işe yaradıklarına göre gruplandı. Herhangi birini açıp kapatmak için oyunda Right Shift'e (Sağ Shift) bas.",
+    "tocLabel": "Özellik grupları",
+    "perfMods": "Launcher'ın kurduğu performans modları",
+    "ctaTitle": "Kendin dene",
+    "ctaText": "Ücretsiz ve kendi kendini kuruyor.",
+    "groups": {
+      "launcher": {
+        "title": "Launcher",
+        "intro": "Her şeyi senin için kuran, güncelleyen ve başlatan bir Windows uygulaması.",
+        "items": {
+          "play": {
+            "title": "Tek bir Oyna tuşu",
+            "desc": "Minecraft 26.3'ü, Fabric'i, Stellar modunu, Java'yı ve performans modlarını kurar, sonra oyunu başlatır."
+          },
+          "library": {
+            "title": "Kütüphane",
+            "desc": "Her Minecraft sürümü için ek profiller, vanilla ya da Fabric; her birinin kendi modları, dünyaları ve ayarları var."
+          },
+          "browse": {
+            "title": "Modrinth'e göz at",
+            "desc": "Modrinth'teki modlar, mod paketleri, kaynak paketleri ve shader'lar, ihtiyaç duydukları her şeyle birlikte kurulur."
+          },
+          "pvpstyles": {
+            "title": "PvP Stilleri",
+            "desc": "Oyuncuların her PvP stili için kullandığı modlar ve paketler, kurulmaya hazır. <a href='{{url:pvp-styles}}'>Listeye bak</a>."
+          },
+          "updates": {
+            "title": "Kendini günceller",
+            "desc": "Launcher ve Stellar modu her zaman güncel kalır. Güncellemeler, açık oyun kalmadığında kurulur."
+          },
+          "crash": {
+            "title": "Çökme yardımı",
+            "desc": "Oyun çöktüğünde Stellar neyin ters gittiğini anlaşılır bir dille açıklar ve bir çözüm önerir."
+          },
+          "store": {
+            "title": "Kozmetikler ve Store",
+            "desc": "Kozmetikleri launcher'dan dene ve Stardust ile seç."
+          },
+          "friends": {
+            "title": "Arkadaşlar",
+            "desc": "Hangi arkadaşlarının çevrim içi olduğunu gör ve oynadıkları sunucuya doğrudan launcher'dan katıl."
+          }
+        }
+      },
+      "hud": {
+        "title": "HUD",
+        "intro": "Önemsediğin sayılar için temiz, yuvarlak paneller; tam istediğin yerde.",
+        "items": {
+          "modules": {
+            "title": "35+ HUD modülü",
+            "desc": "FPS, CPS, tuş göstergesi, koordinatlar, zırh durumu, iksir etkileri, ping, hız, eşya sayaçları, bekleme süreleri, combo, reach, totem patlamaları ve daha fazlası."
+          },
+          "editor": {
+            "title": "HUD düzenleyici",
+            "desc": "Modülleri hizalama kılavuzlarıyla sürükle, boyutlandır, aynı anda birkaçını seç ve hatalarını geri al."
+          },
+          "menu": {
+            "title": "Right Shift menüsü",
+            "desc": "Tüm modüller tek yerde: arama, filtreler, favoriler ve ızgara ya da liste görünümü."
+          },
+          "themes": {
+            "title": "Temalar",
+            "desc": "Stellar'ın panellerinin ve menülerinin görünümünü değiştir."
+          },
+          "profiles": {
+            "title": "Profiller",
+            "desc": "Farklı HUD düzenlerini kaydet ve aralarında geçiş yap."
+          },
+          "serverhud": {
+            "title": "Sunucu HUD'u",
+            "desc": "Sunucunun skor tablosunu taşı, boyutlandır ya da gizle; Tab listesinde pingi milisaniye olarak gör."
+          }
+        }
+      },
+      "map": {
+        "title": "Harita ve dünya",
+        "intro": "Nerede olduğunu, nerelerden geçtiğini ve nereye gittiğini bil.",
+        "items": {
+          "minimap": {
+            "title": "Mini harita",
+            "desc": "Kare ya da yuvarlak; mağara modu, oyuncu yüzleri, moblar, yol noktaları, chunk ızgarası, yakınlaştırma tuşları ve altında koordinat, yön, biyom ve saat."
+          },
+          "worldmap": {
+            "title": "Dünya haritası",
+            "desc": "M'ye basınca Overworld, Nether ve End haritaları; yol noktası listesi, takip modu, ızgara ve imlecin altındaki biyom, yükseklik ve chunk bilgisi."
+          },
+          "waypoints": {
+            "title": "Yol noktaları",
+            "desc": "İsim, tam koordinatlar, boyut, istediğin renk, 12 simge ve canlı önizleme. Ölüm noktaları otomatik eklenir."
+          },
+          "beams": {
+            "title": "Yol noktası işaretleri",
+            "desc": "Yol noktalarını dünyada, mesafeleri ve kendi renklerinde bir fener ışınıyla gör."
+          },
+          "slime": {
+            "title": "Slime chunk'ları",
+            "desc": "Dünya haritasında ve mini haritada. Tek oyunculuda Stellar seed'i kendisi okur; sunucudaysan seed'i elle gir."
+          },
+          "nether": {
+            "title": "Nether koordinatları",
+            "desc": "Overworld ve Nether koordinatları senin için dönüştürülür."
+          }
+        }
+      },
+      "visuals": {
+        "title": "Görseller",
+        "intro": "Daha fazlasını, daha net gör; ekranın okunaklı kalsın.",
+        "items": {
+          "zoom": {
+            "title": "Zoom",
+            "desc": "C ile yakınlaştır."
+          },
+          "freelook": {
+            "title": "Freelook",
+            "desc": "Karakterini döndürmeden etrafına bak."
+          },
+          "fullbright": {
+            "title": "Fullbright",
+            "desc": "Gece görüşü olmadan karanlıkta gör."
+          },
+          "nofog": {
+            "title": "No Fog ve Clear Water",
+            "desc": "Yağmur, Nether, End, boss, lav ve toz kar sisi yok; su da mavi renk tonu olmadan berrak. Blindness ve Darkness etkilerinin sisi kalır, çünkü onları gizlemek haksızlık olur."
+          },
+          "outline": {
+            "title": "Block Outline",
+            "desc": "Baktığın bloğun çerçevesinin rengini, kalınlığını ve dolgusunu seç."
+          },
+          "hurtcam": {
+            "title": "Hurt Camera",
+            "desc": "Hasar aldığında ekranın sallanmasını azalt ya da tamamen kapat."
+          },
+          "tnt": {
+            "title": "TNT Timer",
+            "desc": "Ateşlenmiş TNT'lerin ve TNT'li vagonların üstünde geri sayım."
+          },
+          "hitboxes": {
+            "title": "Hitbox'lar",
+            "desc": "F3+B'ye gerek kalmadan varlık hitbox'ları: kimde görüneceğini, rengini, çizgi kalınlığını ve dolgusunu seç."
+          }
+        }
+      },
+      "chat": {
+        "title": "Sohbet",
+        "intro": "Sana ayak uyduran bir sohbet.",
+        "items": {
+          "stellarchat": {
+            "title": "Stellar Chat",
+            "desc": "Zaman damgaları, tekrarlanan mesajları birleştirme, bahsedilme uyarıları, yol noktası oluşturan tıklanabilir koordinatlar ve :emoji: kısa kodları."
+          },
+          "search": {
+            "title": "Sekmeler ve arama",
+            "desc": "Sohbeti sekmelere ayır ve yazılanlar arasında ara."
+          },
+          "autotext": {
+            "title": "Auto Text ve Auto GG",
+            "desc": "Her biri tek bir sohbet mesajı ya da /rq veya gg gibi bir komut gönderen kısayol tuşları, ayrıca oyun bitince bir kez gg. Her basışta tek mesaj, asla tekrarlanmaz."
+          },
+          "reconnect": {
+            "title": "Auto Reconnect ve Smart Disconnect",
+            "desc": "Bağlantın koptuğunda isteğe bağlı yeniden katılma geri sayımlı bir Reconnect düğmesi ve yanlışlıkla çıkmadan önce bir onay."
+          }
+        }
+      },
+      "pvp": {
+        "title": "PvP",
+        "intro": "Antrenman yapmana ve dövüşlerini anlamana yardım eden araçlar. Hile yok.",
+        "items": {
+          "crosshair": {
+            "title": "Nişangâh ve vuruş efektleri",
+            "desc": "Özel nişangâh, vuruş rengi ve öldürme efektleri."
+          },
+          "readouts": {
+            "title": "Dövüş göstergeleri",
+            "desc": "Combo, reach, öldürme serisi, dövüş süresi, CPS ve totem patlama sayaçları."
+          },
+          "optimizer": {
+            "title": "PvP Optimizer",
+            "desc": "Kalkanın hazır olunca yeşile, balta onu devre dışı bıraktığında kırmızıya döner; daha alçak kalkan ve ateş görüntüsü, patlama parçacığı ve dumanı yok."
+          },
+          "practice": {
+            "title": "Stellar Practice",
+            "desc": "Kendi antrenman dünyanda oyuncu görünümlü bir botla dövüş; birden çok kit, bot seviyesi ve arena var. Launcher'daki Practice düğmesinden başlat."
+          },
+          "insights": {
+            "title": "Stellar Insights",
+            "desc": "Her dövüşten sonra bir rapor: vuruş zaman çizelgesi, isabet oranı, ıskalar, kritikler, kaçan combolar, hasar ve ipuçları; hepsi her zamanki performansınla karşılaştırmalı."
+          },
+          "stats": {
+            "title": "Stellar Statistics",
+            "desc": "Öldürmeler, ölümler, KDR, combolar, isabet, oynama süresi, mesafe, FPS ve ping; oturum başına ve tüm zamanlar."
+          },
+          "tiertagger": {
+            "title": "Tier Tagger",
+            "desc": "Sen açmadıkça kapalı: oyuncuların mctiers.net'teki PvP tier'larını gösterir."
+          },
+          "jumpreset": {
+            "title": "Jump Reset Indicator",
+            "desc": "Vuruştan sonraki zıplamanın erken mi, tam zamanında mı yoksa geç mi olduğunu gösterir."
+          }
+        }
+      },
+      "social": {
+        "title": "Social",
+        "intro": "Arkadaşlarınla oyna. Stellar Social beta aşamasında ve zaman zaman çevrim dışı olabilir; geri kalan her şey onsuz da çalışır.",
+        "items": {
+          "social": {
+            "title": "Arkadaşlar ve mesajlar",
+            "desc": "Arkadaş ekle, kimin çevrim içi olduğunu gör ve oyunda ya da launcher'da özel mesaj gönder."
+          },
+          "party": {
+            "title": "Partiler",
+            "desc": "Arkadaşlarınla grup kur ve birlikte sohbet et."
+          },
+          "join": {
+            "title": "Arkadaşına katıl",
+            "desc": "Arkadaşının oynadığı sunucuya atla."
+          },
+          "sync": {
+            "title": "Stellar Sync",
+            "desc": "Ayarlarını, profillerini, yol noktalarını, gardırobunu ve istatistiklerini yedekle, başka bir bilgisayarda geri yükle."
+          },
+          "workshop": {
+            "title": "Stellar Workshop",
+            "desc": "HUD düzenlerine, nişangâhlara, temalara ve komple config'lere göz at, kur ve paylaş."
+          }
+        }
+      },
+      "cosmetics": {
+        "title": "Kozmetikler",
+        "intro": "Tarzını konuştur. Diğer Stellar oyuncuları ne giydiğini görür.",
+        "items": {
+          "wardrobe": {
+            "title": "Gardırop",
+            "desc": "Pelerinler, şapkalar, sırt eşyaları, evcil hayvanlar ve auralar; karakterinin 3D önizlemesiyle."
+          },
+          "stardust": {
+            "title": "Stardust",
+            "desc": "Oynayarak kazanılır, üstüne günlük bonus. Store'da harca. Gerçek parayla satın alınamaz."
+          },
+          "fair": {
+            "title": "Sadece görünüm",
+            "desc": "Kozmetikler oyunun oynanışını asla değiştirmez."
+          }
+        }
+      },
+      "performance": {
+        "title": "Performans",
+        "intro": "Ayarlarla boğuşmadan akıcı kareler.",
+        "items": {
+          "bundled": {
+            "title": "Performans modları dahil",
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling ve ImmediatelyFast launcher tarafından kurulur ve güncellenir."
+          },
+          "boost": {
+            "title": "Stellar Boost",
+            "desc": "Tek tıkla çalışan bir optimize edici: bilgisayarını ölçer ve ona uygun görüntü ayarlarını seçer; Potato'dan Quality'ye hazır ayarlarla."
+          },
+          "tweaks": {
+            "title": "Performance Tweaks",
+            "desc": "Ekranda çok sayıda parçacık ve patlama olduğunda kare hızını daha kararlı tutar."
+          },
+          "bgfps": {
+            "title": "Arka plan FPS sınırı",
+            "desc": "Oyundan alt-tab ile çıktığında ya da ana menülerdeyken FPS'i düşürür; enerji tasarrufu sağlar, bilgisayarını serin tutar."
+          }
+        }
+      },
+      "tools": {
+        "title": "Araçlar",
+        "intro": "Her oturumda zaman kazandıran küçük şeyler.",
+        "items": {
+          "configs": {
+            "title": "Config'ler",
+            "desc": "Tüm kurulumları (tuş atamaları, kaynak paketleri, Stellar modülleri ve oyun ayarları) kaydet, paylaş ve uygula; içerik üreticilerinin herkese açık config'leri dahil."
+          },
+          "studio": {
+            "title": "Stellar Studio",
+            "desc": "Büyük önizlemeli bir ekran görüntüsü galerisi: panoya kopyala, aç ve sil. Yeni ekran görüntüleri sohbette Copy ve Studio düğmeleriyle gelir."
+          },
+          "inventory": {
+            "title": "Inventory Tools",
+            "desc": "Shulker kutusu önizlemeleri, yüzde olarak dayanıklılık ve değerli eşyaları atmadan önce ikinci bir basış."
+          },
+          "orbit": {
+            "title": "Stellar Orbit",
+            "desc": "Dairesel bir hızlı menü: Z'yi basılı tut."
+          },
+          "focus": {
+            "title": "Stellar Focus",
+            "desc": "Rekabetçi mod: minimal HUD, susturulmuş uyarılar ve daha az efekt. Kapatınca kurulumun geri gelir."
+          },
+          "streamer": {
+            "title": "Streamer Mode",
+            "desc": "Ekrandaki sunucuları, koordinatları ve isimleri gizler."
+          },
+          "rules": {
+            "title": "Sunucu kuralları",
+            "desc": "Bir sunucunun yasakladığı özellikleri sen oradayken kapatır ve sunucuların gönderdiği fair-play sinyallerine uyar. Bazı sunucuların izin vermediği özellikler menüde etiketlidir."
+          }
+        }
+      }
+    }
+  },
+  "shots": {
+    "launcher-home": "Launch düğmesi, kurulumlar, arkadaş listesi ve haberlerle Stellar Launcher ana ekranı",
+    "launcher-library": "Birkaç Minecraft kurulumu içeren launcher Kütüphanesi",
+    "launcher-browse": "Modrinth'teki shader'ları Install düğmeleriyle listeleyen launcher Browse sayfası",
+    "launcher-pvp": "Her PvP stili için bir kart bulunan launcher PvP Styles sayfası",
+    "launcher-store": "Kış kozmetiklerini ve Stardust fiyatlarını gösteren launcher Store sayfası",
+    "title": "Bir End manzarasının önünde Stellar'ın oyun içi başlangıç ekranı",
+    "menu": "HUD modülü kartlarıyla Right Shift mod menüsü",
+    "hud-editor": "FPS, CPS, koordinat, tuş göstergesi ve mini harita panelleriyle HUD düzenleyici",
+    "wardrobe": "Pelerinler ve oyuncunun 3D önizlemesiyle gardırop",
+    "minimap": "Mini harita, HUD modülleri ve dünyada bir yol noktası işareti",
+    "worldmap": "Yol noktası listesiyle dünya haritası",
+    "waypoint-editor": "Renk paleti, simgeler ve canlı önizlemeyle yol noktası düzenleyici",
+    "freelook": "Freelook ile oyuncunun kendi karakterini önden görmesi",
+    "clear-water": "Clear Water: mavi renk tonu olmadan su altında uzağı görme",
+    "block-outline": "Hedeflenen bloğun etrafına dolgulu çerçeve çizen Block Outline",
+    "chat": "Sekmeler, zaman damgaları ve birleştirilmiş mesajlarla Stellar Chat",
+    "practice": "Kitler, arenalar ve antrenman botuyla Practice ekranı",
+    "insights": "Vuruş zaman çizelgesi ve isabet oranıyla Stellar Insights dövüş raporu",
+    "shield": "Hazır bir kalkanı yeşile boyayan PvP Optimizer",
+    "social": "Özel mesajlar ve Join düğmesiyle arkadaşlar ekranı",
+    "workshop": "Paylaşılan nişangâhları listeleyen Stellar Workshop",
+    "studio": "Büyük önizlemeli Stellar Studio ekran görüntüsü galerisi",
+    "shulker": "Envanterde shulker kutusu önizlemesi"
+  },
+  "download": {
+    "eyebrow": "İndir",
+    "title": "Stellar Launcher'ı edin",
+    "lead": "Windows için tek bir kurulum dosyası. Launcher; Minecraft'ı, Java'yı, Fabric'i ve Stellar modunu senin için indirir.",
+    "version": "Sürüm",
+    "released": "Yayın tarihi",
+    "size": "İndirme boyutu",
+    "checking": "Kontrol ediliyor…",
+    "fallback": "Şu anda GitHub'a ulaşılamadı. Düğme <a href='{{v:latest_url}}' rel='noopener'>GitHub'daki son sürümü</a> açar; oradan <b>Stellar-Launcher-Setup-&lt;version&gt;.exe</b> dosyasını indir.",
+    "allReleases": "GitHub'daki tüm sürümler",
+    "safety": {
+      "title": "Stellar'ı yalnızca buradan veya GitHub'dan indir",
+      "text": "İndirme düğmesi, kurulum dosyasını doğrudan <a href='{{v:releases_url}}' rel='noopener'>bu projenin GitHub Releases sayfasından</a> alır. Başka sitelerden, videolardan veya Discord sunucularından gelen kopyalar değiştirilmiş olabilir ya da zararlı yazılım içerebilir. Sürüm sayfasındaki <code>.jar</code> dosyası oyun içi moddur; onu launcher senin için indirir."
+    },
+    "req": {
+      "title": "Gereksinimler",
+      "os": {
+        "title": "Windows 10 veya 11",
+        "desc": "64 bit. Mac ve Linux henüz desteklenmiyor."
+      },
+      "account": {
+        "title": "Minecraft: Java Edition",
+        "desc": "Oyuna sahip bir Microsoft hesabı."
+      },
+      "net": {
+        "title": "İlk kurulum için internet",
+        "desc": "Launcher oyun dosyalarını bir kez indirir."
+      },
+      "java": {
+        "title": "Java gerekmez",
+        "desc": "Launcher doğru sürümü kendisi indirir."
+      }
+    },
+    "install": {
+      "title": "Kurulum",
+      "s1": {
+        "title": "Kurulum dosyasını indir",
+        "desc": "<b>Windows için indir</b> düğmesine bas. <code>Stellar-Launcher-Setup-&lt;version&gt;.exe</code> dosyası iner."
+      },
+      "s2": {
+        "title": "Çalıştır",
+        "desc": "Dosyayı İndirilenler klasöründen aç. Nereye kurulacağını seçebilirsin; Stellar masaüstüne ve Başlat menüsüne bir kısayol ekler."
+      },
+      "s3": {
+        "title": "Windows \"Windows bilgisayarınızı korudu\" derse",
+        "desc": "<b>Ek bilgi</b>'ye, ardından <b>Yine de çalıştır</b>'a tıkla.",
+        "why": "Kurulum dosyası henüz kod imzalı değil, bu yüzden Windows SmartScreen uyarı veriyor. İmzasız yeni uygulamalarda bu beklenen bir durum. Bunu yalnızca bu siteden veya GitHub'dan indirdiğin dosya için yap."
+      },
+      "ss": {
+        "title": "Windows bilgisayarınızı korudu",
+        "body": "Microsoft Defender SmartScreen, tanınmayan bir uygulamanın başlatılmasını engelledi.",
+        "more": "Ek bilgi",
+        "dont": "Çalıştırma",
+        "body2": "Uygulama: Stellar-Launcher-Setup.exe · Yayımcı: Bilinmeyen yayımcı",
+        "run": "Yine de çalıştır"
+      },
+      "s4": {
+        "title": "Bitir",
+        "desc": "Kurulum bitince Stellar Launcher açılır. Sonraki seferlerde masaüstünden veya Başlat menüsünden başlat."
+      }
+    },
+    "first": {
+      "title": "İlk açılış ve giriş",
+      "s1": {
+        "title": "Launch'a bas",
+        "desc": "Stellar profilin kullanıma hazır: Fabric, Stellar modu ve performans modlarıyla Minecraft 26.3."
+      },
+      "s2": {
+        "title": "Microsoft ile giriş yap",
+        "desc": "İlk oynayışında, Minecraft: Java Edition'a sahip Microsoft hesabınla giriş yap. Giriş Microsoft üzerinden yapılır; Stellar şifreni asla görmez. <a href='{{url:privacy}}'>Stellar neleri saklar</a>."
+      },
+      "s3": {
+        "title": "İlk kurulumu bekle",
+        "desc": "Launcher oyun dosyalarını, Java'yı ve modları bir kez indirir, sonra Minecraft'ı başlatır. Oyunda Stellar menüsü için <b>Right Shift</b> (Sağ Shift) tuşuna bas."
+      }
+    },
+    "update": {
+      "title": "Güncelleme",
+      "desc": "Hiçbir şey yapmana gerek yok. Launcher güncellemeleri kendisi kontrol eder ve açık oyun kalmadığında kurar. Stellar modunu da güncel tutar."
+    },
+    "uninstall": {
+      "title": "Kaldırma",
+      "desc": "Stellar Launcher'ı Windows <b>Ayarlar › Uygulamalar</b> bölümünden kaldır. Bu, kayıtlı girişini siler ama dünyalarını, ekran görüntülerini ve ayarlarını <code>%APPDATA%\\Stellar Launcher</code> içinde tutar. Her şeyi silmek için o klasörü de sil."
+    },
+    "help": {
+      "title": "Takıldın mı?",
+      "text": "SSS ve Destek sayfaları sık karşılaşılan sorunları anlatıyor."
+    }
+  },
+  "pvp": {
+    "eyebrow": "PvP Stilleri",
+    "title": "PvP Stilleri",
+    "intro": "{styles} PvP stili ve {total} mod ve kaynak paketi. Her stil için önce ona özel yapılanlar, sonra ona da uygun olanlar geliyor; aynı işi zaten yapan Stellar modülleri de yanında.",
+    "launcherNote": "Bunlardan herhangi birini tek tıkla kurmak için Stellar Launcher'da <b>Browse › PvP Styles</b> bölümünü aç ya da bir stil için <b>Install all essentials</b> düğmesine bas. <b>Sunucu kurallarını kontrol et</b> olarak işaretli modlar asla toplu kurulmaz.",
+    "tabsLabel": "PvP stilleri",
+    "tier": {
+      "essential": "Olmazsa olmaz",
+      "recommended": "Önerilen",
+      "optional": "İsteğe bağlı"
+    },
+    "legendTiers": "oyuncuların ona ne kadar güvendiği",
+    "grey": "Sunucu kurallarını kontrol et",
+    "legendGrey": "sunucu onaylamadan önce işlem yapar ya da bazı sunucularda yasaktır",
+    "source": "Bu liste hakkında:",
+    "updated": "Son güncelleme",
+    "type": {
+      "mod": "Mod",
+      "resourcepack": "Kaynak paketi"
+    },
+    "bundled": "Launcher tarafından kurulur",
+    "why": "Neden:",
+    "builtInAs": "Stellar'da yerleşik olarak şu adla var:",
+    "madeFor": "{style} için yapılanlar",
+    "alsoGood": "{style} için de uygun",
+    "modulesFor": "{style} için Stellar modülleri",
+    "counts": "Bu stile özel: {made} · Ona da uygun: {also} · Stellar modülü: {modules}",
+    "modulesIntro": "Stellar'da yerleşik. Right Shift menüsünden aç.",
+    "builtin": "Zaten Stellar'da yerleşik",
+    "builtinIntro": "Bunları kurmana gerek yok: aynı işi bir Stellar modülü yapıyor.",
+    "tips": "İpuçları",
+    "filter": "Göster",
+    "filterAll": "Tümü",
+    "filterMods": "Modlar",
+    "filterPacks": "Kaynak paketleri"
+  },
+  "changelog": {
+    "eyebrow": "Sürüm notları",
+    "title": "Yenilikler",
+    "lead": "Her Stellar sürümü, GitHub Releases'tan canlı olarak yüklenir. Launcher güncellemeleri kendisi kurar.",
+    "loading": "Sürümler GitHub'dan yükleniyor…",
+    "noscript": "Sürüm notlarının GitHub'dan yüklenmesi için JavaScript gerekiyor. <a href='{{v:releases_url}}' rel='noopener'>Tüm sürümleri GitHub'da gör</a>.",
+    "all": "GitHub'daki tüm sürümler"
+  },
+  "faq": {
+    "eyebrow": "SSS",
+    "title": "Sıkça sorulan sorular",
+    "lead": "Oyuncuların en çok sorduklarına kısa yanıtlar.",
+    "moreTitle": "Hâlâ takıldın mı?",
+    "moreText": "GitHub'da sor, yardım edelim.",
+    "items": {
+      "allowed": {
+        "q": "Stellar sunucularda serbest mi?",
+        "a": "<p>Stellar'da hile yok: auto-clicker yok, reach yok, auto-totem yok. Bazı sunucular tek tek özellikleri yasaklar (örneğin Hypixel, Freelook'u ve mini haritada oyuncu göstermeyi yasaklar). Stellar tanıdığı sunucularda bunları kendiliğinden kapatır, sunucuların mini harita modlarına gönderdiği \"fair play\" sinyallerine uyar ve bazı sunucuların izin vermediği özellikleri menüde işaretler.</p><p>Her sunucunun kendi kuralları vardır; emin değilsen kontrol et. Kurallara uymak senin sorumluluğunda.</p>"
+      },
+      "safe": {
+        "q": "Stellar güvenli mi?",
+        "a": "<p>Stellar'ın kaynak kodu <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>'da herkese açık, yani nasıl çalıştığını herkes görebilir; her kurulum dosyası da bu koddan GitHub Actions ile derlenir. Giriş Microsoft üzerinden yapılır: Stellar şifreni asla görmez. Stellar'da reklam, analiz aracı ya da takip yok.</p><p>Stellar'ı yalnızca bu siteden veya <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> üzerinden indir. Başka yerlerden gelen kopyalar değiştirilmiş olabilir.</p>"
+      },
+      "smartscreen": {
+        "q": "Windows \"Windows bilgisayarınızı korudu\" diyor. Ne yapmalıyım?",
+        "a": "<p>Kurulum dosyası henüz kod imzalı değil, bu yüzden Windows SmartScreen uyarı veriyor. <b>Ek bilgi</b>'ye, ardından <b>Yine de çalıştır</b>'a tıkla. Bunu yalnızca bu siteden veya GitHub'dan indirdiğin kurulum dosyası için yap. <a href='{{url:download}}#smartscreen'>Adım adım anlatım</a>.</p>"
+      },
+      "free": {
+        "q": "Para ödemem gerekiyor mu?",
+        "a": "<p>Hayır. Stellar ücretsiz ve reklamsız. Kozmetikler, oynayarak kazandığın Stardust ile alınır; Stardust gerçek parayla satın alınamaz ve gardıroptaki hiçbir şey oyunda avantaj sağlamaz. Yalnızca kendine ait bir Minecraft: Java Edition kopyasına ihtiyacın var.</p>"
+      },
+      "stardust": {
+        "q": "Stardust nedir?",
+        "a": "<p>Stardust ✦, Stellar'ın kozmetikler için kullanılan oyun içi para birimidir. Oynayarak ve günlük bonusla kazanırsın; Store'da pelerinlere, şapkalara, evcil hayvanlara, auralara ve daha fazlasına harcarsın. Nakit değeri yoktur; satın alınamaz, satılamaz ya da takas edilemez. Stellar Social gerektirir, bu yüzden Social çevrim dışıyken kazanamaz veya harcayamazsın.</p>"
+      },
+      "platforms": {
+        "q": "Mac veya Linux sürümü var mı?",
+        "a": "<p>Henüz yok. Stellar Launcher yalnızca Windows 10 ve 11 (64 bit) üzerinde çalışır.</p>"
+      },
+      "version": {
+        "q": "Stellar hangi Minecraft sürümünde oynuyor?",
+        "a": "<p>Stellar modu Fabric ile <b>Minecraft: Java Edition 26.3</b> sürümünde oynar. Launcher'ın Kütüphane bölümünde başka herhangi bir Minecraft sürümü için de vanilla ya da Fabric profiller oluşturabilirsin; bunlarda Stellar modu bulunmaz.</p>"
+      },
+      "java": {
+        "q": "Java kurmam gerekiyor mu?",
+        "a": "<p>Hayır. Launcher doğru Java sürümünü senin için indirir.</p>"
+      },
+      "mods": {
+        "q": "Kendi modlarımı, mod paketlerimi veya shader'larımı ekleyebilir miyim?",
+        "a": "<p>Evet. Modrinth'teki modları, mod paketlerini, kaynak paketlerini ve shader'ları ihtiyaç duydukları her şeyle birlikte kurmak için launcher'daki <b>Browse</b> bölümünü kullan. Modlar için Fabric kurulumu gerekir. <a href='{{url:pvp-styles}}'>PvP Stilleri</a> sayfası, oyuncuların her stil için ne kullandığını listeler.</p>"
+      },
+      "crash": {
+        "q": "Oyun çöktü. Şimdi ne olacak?",
+        "a": "<p>Launcher neyin ters gittiğini anlaşılır bir dille gösterir ve bir çözüm önerir. İşe yaramazsa <b>Get share link</b> düğmesine bas (sana sorduktan sonra oyun kaydını giriş token'ları ve Windows kullanıcı adın çıkarılmış olarak mclo.gs'e yükler) ve bağlantıyla birlikte <a href='{{v:new_issue_url}}' rel='noopener'>bir issue aç</a>.</p>"
+      },
+      "data": {
+        "q": "Dosyalarım nerede?",
+        "a": "<p>Profiller, dünyalar, ekran görüntüleri ve ayarlar <code>%APPDATA%\\Stellar Launcher</code> içinde. Stellar'ın oyun içi ayarları ise her kurulumun Minecraft <code>config</code> klasöründe.</p>"
+      },
+      "delete": {
+        "q": "Verilerimi nasıl silerim?",
+        "a": "<p>Bilgisayarında: Stellar Launcher'ı kaldır ve <code>%APPDATA%\\Stellar Launcher</code> klasörünü sil. Stellar Social'daki veriler için (arkadaşlar, Stardust, yedekler, Workshop öğeleri): başlığı \"Delete my Stellar Social data\" olan ve yalnızca Minecraft adını içeren <a href='{{v:new_issue_url}}' rel='noopener'>bir issue aç</a>. Oraya özel hiçbir şey yazma. <a href='{{url:privacy}}'>Gizlilik Politikası</a>'na göz at.</p>"
+      },
+      "social": {
+        "q": "Social, Sync veya Store çevrim dışı olduğunu söylüyor.",
+        "a": "<p>Arkadaşlar, partiler, mesajlar, Sync, Workshop, Stardust ve Store, Stellar Social'ı kullanır; Stellar Social beta aşamasındadır ve zaman zaman çevrim dışı olabilir. Stellar'daki diğer her şey onsuz da çalışır. Social'ı launcher'ın Settings bölümünden kapatabilirsin de.</p>"
+      },
+      "languages": {
+        "q": "Stellar hangi dilleri destekliyor?",
+        "a": "<p>Başlatıcı ve mod şimdilik İngilizce. Bu web sitesi 16 dilde: her sayfanın üstünden veya altından kendi dilini seç.</p>"
+      },
+      "contact": {
+        "q": "Stellar ekibine nasıl ulaşırım?",
+        "a": "<p>Hatalar ve fikirler için <a href='{{v:issues_url}}' rel='noopener'>GitHub'da bir issue aç</a>. Diğer her şey için <a href='{{url:support}}'>Destek</a> sayfasına bak.</p>"
+      }
+    }
+  },
+  "support": {
+    "eyebrow": "Destek",
+    "title": "Yardım al",
+    "lead": "Stellar desteği GitHub üzerinden, herkesin görebileceği şekilde verilir; böylece yanıtlar herkesin işine yarar.",
+    "bug": {
+      "title": "Hata bildir",
+      "desc": "Bir şey bozuk mu ya da çöküyor mu? Ne olduğunu ve nasıl tekrar oluşturulacağını anlat.",
+      "cta": "Hata raporu aç"
+    },
+    "idea": {
+      "title": "Fikir öner",
+      "desc": "Eksik bir özellik ya da PvP modu mu var? Önce mevcut issue'lara bak, sonra kendininkini ekle.",
+      "cta": "Issue'lara bak"
+    },
+    "faq": {
+      "title": "SSS'yi oku",
+      "desc": "SmartScreen, Java, modlar, çökmeler ve veriler; hepsinin yanıtı burada.",
+      "cta": "SSS'yi aç"
+    },
+    "report": {
+      "title": "Hata nasıl bildirilir",
+      "s1": {
+        "title": "Kayıt için bir paylaşım bağlantısı al",
+        "desc": "Bir çökmeden sonra launcher neyin ters gittiğini gösterir. <b>Get share link</b> düğmesine bas: sana sorduktan sonra oyun kaydını giriş token'ları ve Windows kullanıcı adın çıkarılmış olarak mclo.gs'e yükler ve bağlantıyı kopyalar."
+      },
+      "s2": {
+        "title": "Bir issue aç",
+        "desc": "<a href='{{v:new_issue_url}}' rel='noopener'>GitHub'da yeni bir issue aç</a> (ücretsiz bir GitHub hesabı gerekir). Başkası zaten bildirmiş olabilir, önce bir arama yap."
+      },
+      "s3": {
+        "title": "Ne olduğunu anlat",
+        "desc": "Stellar sürümünü (launcher'da Settings › About), ne yaptığını, ne beklediğini ve paylaşım bağlantısını ya da bir ekran görüntüsünü ekle."
+      },
+      "private": "Issue'lar herkese açıktır. Microsoft e-posta adresini, giriş kodlarını, IP adresini ya da başka özel bir bilgini paylaşma. Çökme paylaşım bağlantılarında giriş token'ları ve Windows kullanıcı adın zaten çıkarılmış olur."
+    },
+    "security": {
+      "title": "Güvenlik sorunları",
+      "desc": "Bir güvenlik açığı mı buldun? Lütfen herkese açık bir issue'da paylaşma. <a href='{{url:security}}'>Güvenlik politikasını</a> izle."
+    },
+    "legal": {
+      "title": "Yasal ve gizlilik talepleri",
+      "desc": "Veri silme, telif hakkı bildirimleri ve diğer yasal talepler için <a href='{{url:privacy}}'>Gizlilik Politikası</a> ve <a href='{{url:copyright}}'>Telif hakkı &amp; DMCA</a> sayfalarına bak."
+    },
+    "contact": {
+      "title": "İletişim",
+      "email": "E-posta: <a href='mailto:{{v:contact_email}}'>{{v:contact_email}}</a>. Hatalar için GitHub issue'ları daha hızlı.",
+      "noEmail": "Henüz bir destek e-posta adresi yok. Gizli olmayan her şey için <a href='{{v:issues_url}}' rel='noopener'>GitHub issue'larını</a> kullan.",
+      "discord": "Discord: <a href='{{v:discord}}' rel='noopener'>{{v:discord}}</a>",
+      "never": "Stellar ekibi senden asla Microsoft şifreni, giriş kodlarını veya ödeme bilgilerini istemez."
+    }
+  },
+  "press": {
+    "eyebrow": "Basın kiti",
+    "title": "Basın kiti",
+    "lead": "Stellar Client hakkında yazı yazmak ya da video çekmek için logolar, renkler, tanıtım metinleri ve ekran görüntüleri.",
+    "download": "PNG indir",
+    "copy": "Kopyala",
+    "logos": {
+      "title": "Logolar",
+      "logo": "Logo",
+      "logoAlt": "Stellar logosu: maviden mora geçişli, küçük bir artı yıldızlı blok S",
+      "wordmark": "Yazı logo",
+      "wordmarkAlt": "Maviden mora geçişli blok harflerle STELLAR yazı logosu",
+      "icon": "Uygulama simgesi",
+      "iconAlt": "Stellar Launcher uygulama simgesi"
+    },
+    "colors": {
+      "title": "Marka renkleri",
+      "purple": "Kozmik mor",
+      "blue": "Elektrik mavisi",
+      "midnight": "Gece yarısı",
+      "white": "Beyaz",
+      "font": "Yazı tipi: Nunito Sans (SIL Open Font License)."
+    },
+    "desc": {
+      "title": "Tanıtım metinleri",
+      "shortTitle": "Kısa",
+      "short": "Stellar Client; tek tıkla çalışan launcher'ı, özelleştirilebilir HUD'u, mini haritası, PvP araçları ve kozmetikleriyle Windows için ücretsiz bir Minecraft: Java Edition istemcisidir.",
+      "longTitle": "Uzun",
+      "long": "Stellar Client, Windows'ta Minecraft: Java Edition için ücretsiz bir istemcidir. Launcher'ı tek bir Oyna düğmesiyle Minecraft'ı, Fabric'i, Stellar modunu ve Sodium gibi performans modlarını kurar; oyuncuların Modrinth'teki modlara, mod paketlerine, kaynak paketlerine ve shader'lara göz atmasını sağlar. Oyun içinde Stellar; sürükle-bırak düzenleyicili 35+ HUD modülü, yol noktalı mini harita ve dünya haritası, zoom, freelook, gelişmiş sohbet, antrenman botu ve dövüş raporları gibi PvP araçları, arkadaşlar ve partiler ile oynayarak kazanılan Stardust'la alınan kozmetikler ekler. Hile içermez, sunucuların kurallarına uyar; reklam ya da takip yoktur."
+    },
+    "facts": {
+      "name": "Ad",
+      "tagline": "Slogan",
+      "platform": "Platform",
+      "platformV": "Windows 10 ve 11 (64 bit), Minecraft: Java Edition için",
+      "price": "Fiyat",
+      "priceV": "Ücretsiz",
+      "source": "Kaynak kodu"
+    },
+    "shots": {
+      "title": "Ekran görüntüleri",
+      "lead": "Launcher'dan ve moddan gerçek ekran görüntüleri. Tam boyutlu görsel için birine tıkla."
+    },
+    "rules": {
+      "title": "Stellar markasını kullanma",
+      "doTitle": "Lütfen şunları yap",
+      "do1": "Stellar hakkında yazı, inceleme veya video hazırlarken logoyu ve ekran görüntülerini kullan.",
+      "do2": "Stellar'ın indirileceği yer olarak bu siteye veya GitHub deposuna bağlantı ver.",
+      "do3": "Logonun renklerini ve oranlarını koru, etrafında biraz boşluk bırak.",
+      "do4": "Minecraft'tan bahsediyorsan Stellar'ın resmî bir Minecraft ürünü olmadığını belirt.",
+      "dontTitle": "Lütfen şunları yapma",
+      "dont1": "Logoyu değiştirme, yeniden renklendirme, esnetme ya da onu değiştirecek şekilde canlandırma.",
+      "dont2": "Logoyu kendi ürünün için kullanma ya da Stellar'ın seni desteklediğini ima etme.",
+      "dont3": "Stellar'ı bu site ve GitHub dışında hiçbir yerde indirmeye sunma.",
+      "dont4": "Stellar logosunu Minecraft, Mojang veya Microsoft logolarıyla birleştirme.",
+      "note": "Stellar'ın logosu ve adı başka kullanımlar için lisanslanmamıştır; <a href='{{url:brand}}'>marka sayfasına</a> bak. Minecraft, Mojang Synergies AB'nin ticari markasıdır."
+    }
+  },
+  "legal": {
+    "eyebrow": "Yasal",
+    "lead": "Stellar Client'ın kuralları ve politikaları; okunsun diye yazıldı.",
+    "updated": "Son güncelleme: 17 Aralık 2026",
+    "notReviewed": "Bu belgeler sade bir dille yazılmıştır ve bir avukat tarafından incelenmemiştir.",
+    "translationApplies": "Çeviriler arasında fark olursa İngilizce sürüm geçerlidir.",
+    "onThisPage": "Bu sayfada"
+  },
+  "nf": {
+    "title": "Uzayda kayboldun",
+    "lead": "Bu sayfa yok ya da taşındı. Seni rotana geri döndürelim.",
+    "home": "Ana sayfaya dön"
+  },
+  "js": {
+    "dlMeta": "{version} · {size} · Windows 10/11 64 bit",
+    "mb": "{n} MB",
+    "clError": "Şu anda sürümler GitHub'dan yüklenemedi.",
+    "clErrorLink": "Tüm sürümleri GitHub'da gör",
+    "clLatest": "En yeni",
+    "clNoNotes": "Bu sürüm için not yok.",
+    "clDownload": "İndir: {name}",
+    "clView": "GitHub'da görüntüle",
+    "clEmpty": "Henüz sürüm yok.",
+    "copied": "Kopyalandı",
+    "menuOpen": "Menüyü aç",
+    "menuClose": "Menüyü kapat"
+  }
+}

@@ -1,0 +1,59 @@
+<section class="page-hero">
+  <canvas class="starfield" aria-hidden="true"></canvas>
+  <div class="container">
+    <p class="eyebrow">{{t:press.eyebrow}}</p>
+    <h1><span class="grad">{{t:press.title}}</span></h1>
+    <p class="lead">{{t:press.lead}}</p>
+  </div>
+</section>
+<div class="container">
+  <section class="doc-section reveal" aria-labelledby="logos-h">
+    <h2 id="logos-h">{{t:press.logos.title}}</h2>
+    <ul class="logo-grid">
+      <li class="logo-card glass"><div class="logo-prev"><img src="{{asset:img/logo-256.png}}" width="160" height="160" alt="{{t:press.logos.logoAlt}}" loading="lazy"></div><div class="logo-meta"><b>{{t:press.logos.logo}}</b><span>PNG · 1254 × 1254</span><a class="btn btn-ghost btn-sm" href="{{asset:press/stellar-logo.png}}" download>{{icon:download}}{{t:press.download}}</a></div></li>
+      <li class="logo-card glass"><div class="logo-prev"><img src="{{asset:img/wordmark-hero.png}}" width="300" height="102" alt="{{t:press.logos.wordmarkAlt}}" loading="lazy"></div><div class="logo-meta"><b>{{t:press.logos.wordmark}}</b><span>PNG · 2172 × 724</span><a class="btn btn-ghost btn-sm" href="{{asset:press/stellar-wordmark.png}}" download>{{icon:download}}{{t:press.download}}</a></div></li>
+      <li class="logo-card glass"><div class="logo-prev"><img src="{{asset:img/icon-192.png}}" width="128" height="128" alt="{{t:press.logos.iconAlt}}" loading="lazy"></div><div class="logo-meta"><b>{{t:press.logos.icon}}</b><span>PNG · 512 × 512</span><a class="btn btn-ghost btn-sm" href="{{asset:press/stellar-icon.png}}" download>{{icon:download}}{{t:press.download}}</a></div></li>
+    </ul>
+  </section>
+
+  <section class="doc-section reveal" aria-labelledby="colors-h">
+    <h2 id="colors-h">{{t:press.colors.title}}</h2>
+    <ul class="swatches">
+      <li><span class="sw" style="background:#8B5CF6"></span><b>{{t:press.colors.purple}}</b><code>#8B5CF6</code><button type="button" class="copy" data-copy="#8B5CF6">{{t:press.copy}}</button></li>
+      <li><span class="sw" style="background:#38BDF8"></span><b>{{t:press.colors.blue}}</b><code>#38BDF8</code><button type="button" class="copy" data-copy="#38BDF8">{{t:press.copy}}</button></li>
+      <li><span class="sw sw-dark" style="background:#09090F"></span><b>{{t:press.colors.midnight}}</b><code>#09090F</code><button type="button" class="copy" data-copy="#09090F">{{t:press.copy}}</button></li>
+      <li><span class="sw" style="background:#FFFFFF"></span><b>{{t:press.colors.white}}</b><code>#FFFFFF</code><button type="button" class="copy" data-copy="#FFFFFF">{{t:press.copy}}</button></li>
+    </ul>
+    <p class="muted small">{{t:press.colors.font}}</p>
+  </section>
+
+  <section class="doc-section reveal" aria-labelledby="desc-h">
+    <h2 id="desc-h">{{t:press.desc.title}}</h2>
+    <div class="two-col">
+      <div class="panel"><h3>{{t:press.desc.shortTitle}}</h3><p class="quote-box" id="desc-short">{{t:press.desc.short}}</p><button type="button" class="copy" data-copy-from="desc-short">{{t:press.copy}}</button></div>
+      <div class="panel"><h3>{{t:press.desc.longTitle}}</h3><p class="quote-box" id="desc-long">{{t:press.desc.long}}</p><button type="button" class="copy" data-copy-from="desc-long">{{t:press.copy}}</button></div>
+    </div>
+    <dl class="facts">
+      <div><dt>{{t:press.facts.name}}</dt><dd>Stellar Client</dd></div>
+      <div><dt>{{t:press.facts.tagline}}</dt><dd>{{t:home.hero.title}}</dd></div>
+      <div><dt>{{t:press.facts.platform}}</dt><dd>{{t:press.facts.platformV}}</dd></div>
+      <div><dt>{{t:press.facts.price}}</dt><dd>{{t:press.facts.priceV}}</dd></div>
+      <div><dt>{{t:press.facts.source}}</dt><dd><a href="{{v:repo_url}}" rel="noopener">github.com/superlavaman1000/Stellar-client1</a></dd></div>
+    </dl>
+  </section>
+
+  <section class="doc-section reveal" aria-labelledby="shots-h">
+    <h2 id="shots-h">{{t:press.shots.title}}</h2>
+    <p class="muted">{{t:press.shots.lead}}</p>
+    <ul class="press-shots">{{raw:press_shots}}</ul>
+  </section>
+
+  <section class="doc-section reveal" aria-labelledby="rules-h">
+    <h2 id="rules-h">{{t:press.rules.title}}</h2>
+    <div class="two-col">
+      <div class="panel rules-do"><h3>{{icon:check}} {{t:press.rules.doTitle}}</h3><ul class="ticks"><li>{{t:press.rules.do1}}</li><li>{{t:press.rules.do2}}</li><li>{{t:press.rules.do3}}</li><li>{{t:press.rules.do4}}</li></ul></div>
+      <div class="panel rules-dont"><h3>{{icon:x}} {{t:press.rules.dontTitle}}</h3><ul class="crosses"><li>{{t:press.rules.dont1}}</li><li>{{t:press.rules.dont2}}</li><li>{{t:press.rules.dont3}}</li><li>{{t:press.rules.dont4}}</li></ul></div>
+    </div>
+    <p class="muted small">{{html:press.rules.note}}</p>
+  </section>
+</div>

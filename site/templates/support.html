@@ -1,0 +1,43 @@
+<section class="page-hero">
+  <canvas class="starfield" aria-hidden="true"></canvas>
+  <div class="container">
+    <p class="eyebrow">{{t:support.eyebrow}}</p>
+    <h1><span class="grad">{{t:support.title}}</span></h1>
+    <p class="lead">{{t:support.lead}}</p>
+  </div>
+</section>
+<div class="container narrow-wide">
+  <ul class="support-grid">
+    <li class="scard glass reveal"><span class="scard-ic">{{icon:bug}}</span><h2 class="h3">{{t:support.bug.title}}</h2><p>{{t:support.bug.desc}}</p><a class="btn btn-primary btn-sm" href="{{v:new_issue_url}}" rel="noopener">{{t:support.bug.cta}}{{icon:external}}</a></li>
+    <li class="scard glass reveal"><span class="scard-ic">{{icon:sparkle}}</span><h2 class="h3">{{t:support.idea.title}}</h2><p>{{t:support.idea.desc}}</p><a class="btn btn-ghost btn-sm" href="{{v:issues_url}}" rel="noopener">{{t:support.idea.cta}}{{icon:external}}</a></li>
+    <li class="scard glass reveal"><span class="scard-ic">{{icon:book}}</span><h2 class="h3">{{t:support.faq.title}}</h2><p>{{t:support.faq.desc}}</p><a class="btn btn-ghost btn-sm" href="{{url:faq}}">{{t:support.faq.cta}}{{icon:arrow}}</a></li>
+  </ul>
+
+  <section class="doc-section reveal" aria-labelledby="report-h">
+    <h2 id="report-h">{{t:support.report.title}}</h2>
+    <ol class="howto">
+      <li><h3>{{t:support.report.s1.title}}</h3><p>{{html:support.report.s1.desc}}</p></li>
+      <li><h3>{{t:support.report.s2.title}}</h3><p>{{html:support.report.s2.desc}}</p></li>
+      <li><h3>{{t:support.report.s3.title}}</h3><p>{{html:support.report.s3.desc}}</p></li>
+    </ol>
+    <p class="notice notice-warn"><span class="notice-ic">{{icon:lock}}</span><span>{{html:support.report.private}}</span></p>
+  </section>
+
+  <div class="two-col">
+    <section class="panel reveal" aria-labelledby="sec-h">
+      <h2 id="sec-h" class="h3">{{icon:shield}} {{t:support.security.title}}</h2>
+      <p>{{html:support.security.desc}}</p>
+    </section>
+    <section class="panel reveal" aria-labelledby="legalc-h">
+      <h2 id="legalc-h" class="h3">{{icon:scale}} {{t:support.legal.title}}</h2>
+      <p>{{html:support.legal.desc}}</p>
+    </section>
+  </div>
+
+  <section class="panel reveal" aria-labelledby="contact-h">
+    <h2 id="contact-h" class="h3">{{icon:mail}} {{t:support.contact.title}}</h2>
+    {% if has_email %}<p>{{html:support.contact.email}}</p>{% else %}<p>{{html:support.contact.noEmail}}</p>{% endif %}
+    {% if has_discord %}<p>{{html:support.contact.discord}}</p>{% endif %}
+    <p class="muted small">{{t:support.contact.never}}</p>
+  </section>
+</div>

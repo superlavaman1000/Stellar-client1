@@ -1,0 +1,109 @@
+<div class="summary-box">
+<p><b>Versi singkatnya.</b> Stellar tidak punya iklan, analitik, atau pelacakan. Kata sandi Microsoft-mu tidak pernah sampai ke Stellar. Stellar Social (teman, party, Sync, Workshop, Stardust, dan kosmetik) hanya menyimpan apa yang dibutuhkannya agar bisa berfungsi, dan kamu bisa mematikannya. Situs ini tidak memasang cookie dan tidak memuat apa pun dari situs lain, kecuali satu permintaan ke GitHub untuk nomor versi terbaru.</p>
+</div>
+
+<h2 id="who">Siapa kami</h2>
+<p>Stellar Client (Stellar Launcher, mod Stellar, dan layanan Stellar Social) dibuat dan dijalankan oleh {{v:legal_entity}} ("kami"). Kebijakan ini menjelaskan apa yang dikirim, disimpan, dan dibagikan oleh Stellar dan situs ini, alasannya, serta pilihan dan hak yang kamu miliki.</p>
+<p>{% if has_email %}Pertanyaan tentang privasi: <a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a>.{% else %}Pertanyaan tentang privasi: <a href="{{v:issues_url}}" rel="noopener">buka issue di GitHub</a>. Jangan tulis hal pribadi apa pun di sana; minta cara pribadi untuk melanjutkan jika kamu membutuhkannya.{% endif %}</p>
+
+<h2 id="pc">Yang tetap ada di PC-mu</h2>
+<p>Semua yang disimpan launcher ada di <code>%APPDATA%\Stellar Launcher</code>: instance, world, screenshot, unduhan, dan pengaturanmu. Pengaturan Stellar dalam game, waypoint, statistik, dan salinan terakhir saldo Stardust-mu ada di folder <code>config</code> Minecraft milik tiap instance. Data ini tetap ada di PC-mu kecuali kamu memilih untuk mengirimnya (misalnya dengan Stellar Sync). Hapus folder-folder tersebut untuk menghapusnya.</p>
+
+<h2 id="microsoft">Akun Microsoft-mu</h2>
+<p>Saat kamu masuk, launcher hanya berkomunikasi dengan Microsoft, Xbox Live, dan Mojang, sama seperti launcher resmi Minecraft. Stellar tidak pernah melihat kata sandimu. Token masukmu disimpan di PC-mu di <code>%APPDATA%\Stellar Launcher\accounts.dat</code>, dienkripsi dengan Windows jika Windows mengizinkannya. Keluar dari akun, atau menghapus instalan launcher, akan menghapus token tersebut.</p>
+
+<h2 id="social">Stellar Social</h2>
+<p>Stellar Social menjalankan fitur teman, party, pesan, bergabung ke server teman, Stellar Sync, Workshop, Stardust, dan kosmetik. Kamu bisa mematikannya di Settings launcher; saat dimatikan, tidak ada data di bawah ini yang dikirim.</p>
+<p>Untuk memastikan identitasmu, Stellar Social meminta server sesi Mojang mengonfirmasi proses masukmu, seperti yang dilakukan server Minecraft. Stellar Social tidak pernah menerima kata sandi atau token masukmu.</p>
+<h3>Yang disimpan Stellar Social</h3>
+<ul>
+<li>Nama dan UUID Minecraft-mu, serta kapan terakhir kali kamu online.</li>
+<li>Teman, permintaan pertemanan, favorit, dan pemain yang kamu blokir.</li>
+<li>Saldo Stardust-mu, kosmetik yang kamu miliki, dan yang sedang kamu pakai. Pemain Stellar lain bisa melihat kosmetik yang kamu pakai.</li>
+<li>Cadangan Stellar Sync, hanya jika kamu membuatnya. Cadangan berisi pengaturan dan profil Stellar-mu, waypoint (beserta koordinat dan nama servernya), lemari, dan statistik. Hanya kamu yang bisa mengunduhnya.</li>
+<li>Item yang kamu terbitkan ke Workshop, yang bisa dilihat semua orang beserta namamu.</li>
+<li>Laporan yang kamu kirim tentang pemain lain: siapa yang kamu laporkan, alasannya, dan kapan.</li>
+</ul>
+<h3>Yang diteruskannya tanpa disimpan</h3>
+<ul>
+<li>Status online-mu dan server tempat kamu bermain dikirim ke teman-temanmu. Kamu bisa tampil offline atau berhenti membagikan servermu.</li>
+<li>Pesan langsung dan chat party dikirimkan kepada orang yang dituju. Pesan tersebut tidak disimpan di server.</li>
+<li>Untuk menampilkan kosmetik, mod menanyakan ke Stellar Social tentang pemain di sekitarmu, berdasarkan UUID.</li>
+</ul>
+<p>Stellar Social tidak mencatat alamat IP. Penyedia jaringan di depannya dapat melihat alamat IP-mu, seperti pada layanan online mana pun.</p>
+
+<h2 id="connections">Koneksi lainnya</h2>
+<p>Stellar terhubung ke layanan-layanan berikut agar bisa berfungsi. Masing-masing punya kebijakan privasinya sendiri, dan masing-masing dapat melihat alamat IP-mu saat Stellar terhubung dengannya.</p>
+<ul>
+<li><b>File game:</b> Minecraft, Java, dan library diunduh dari Mojang, Fabric dari FabricMC, dan mod Stellar dari GitHub Releases proyek ini.</li>
+<li><b>Modrinth:</b> Browse, pemasangan dari PvP Styles, pembaruan mod, dan mod performa menggunakan API publik Modrinth.</li>
+<li><b>GitHub:</b> pembaruan launcher, berita, lencana, aturan server, PvP Styles, dan config publik diunduh dari repositori GitHub proyek ini.</li>
+<li><b>Tier Tagger</b> (mati kecuali kamu menyalakannya): mencari nama pemain yang kamu lihat di mctiers.net untuk menampilkan tier PvP mereka.</li>
+<li><b>Share link untuk log crash</b> (hanya saat kamu menekannya): setelah meminta izinmu, launcher mengunggah output game ke mclo.gs, dengan token masuk dan nama pengguna Windows-mu dihapus. Siapa pun yang punya link-nya bisa membacanya.</li>
+<li><b>Status Discord</b> (hanya saat Discord berjalan dan pengaturannya aktif): statusmu dikirim ke aplikasi Discord di PC-mu.</li>
+</ul>
+
+<h2 id="why">Mengapa kami menggunakan datamu</h2>
+<p>Jika berlaku undang-undang perlindungan data seperti GDPR, kami mengandalkan dasar hukum berikut:</p>
+<ul>
+<li><b>Untuk menyediakan apa yang kamu minta</b> (pelaksanaan kontrak): memproses masukmu, menjalankan fitur Stellar Social yang kamu gunakan, menyimpan Stardust dan kosmetikmu, serta menyimpan cadangan Sync dan item Workshop yang kamu pilih untuk dibuat.</li>
+<li><b>Kepentingan yang sah:</b> menjaga Stellar Social tetap aman dan berfungsi, menangani laporan penyalahgunaan, menegakkan <a href="{{url:terms}}">Ketentuan Penggunaan</a>, dan memperbaiki bug. Kami menimbang kepentingan ini terhadap hak-hakmu dan membatasi data pada yang diperlukan.</li>
+<li><b>Persetujuan:</b> fitur opsional yang kamu nyalakan atau tekan, seperti Tier Tagger dan share link crash. Kamu bisa menarik persetujuan kapan saja dengan mematikan fitur tersebut.</li>
+</ul>
+<p>Kami tidak menjual datamu, tidak menggunakannya untuk iklan, dan tidak membuat profil tentang dirimu.</p>
+
+<h2 id="retention">Berapa lama kami menyimpannya</h2>
+<ul>
+<li><b>Data akun Stellar Social</b> (nama, UUID, terakhir online, teman, blokir, Stardust, kosmetik): disimpan selama kamu menggunakan Stellar Social, dan dihapus saat kamu memintanya.</li>
+<li><b>Cadangan Sync:</b> disimpan sampai kamu menghapusnya atau meminta kami menghapusnya.</li>
+<li><b>Item Workshop:</b> disimpan sampai kamu menghapusnya atau meminta kami menghapusnya, atau sampai kami menghapusnya berdasarkan Ketentuan.</li>
+<li><b>Laporan tentang pemain:</b> hanya 5.000 laporan terbaru yang disimpan; laporan yang lebih lama dihapus secara otomatis.</li>
+<li><b>Pesan langsung dan chat party:</b> tidak disimpan.</li>
+<li><b>Data di PC-mu:</b> disimpan sampai kamu menghapusnya.</li>
+</ul>
+
+<h2 id="sharing">Siapa yang bisa melihat datamu</h2>
+<ul>
+<li><b>Pemain lain:</b> temanmu melihat status online dan servermu (kecuali kamu mematikannya); semua orang melihat kosmetik yang kamu pakai dan item Workshop yang kamu terbitkan, beserta namamu.</li>
+<li><b>Tim Stellar:</b> untuk menjalankan Stellar Social, menangani laporan, dan menanggapi permintaanmu.</li>
+<li><b>Penyedia layanan:</b> penyedia hosting dan jaringan yang menjalankan Stellar Social, hanya untuk menyediakan layanan tersebut.</li>
+<li><b>Jika diwajibkan oleh hukum:</b> jika kami diwajibkan secara hukum untuk membagikan data, atau perlu melindungi keselamatan orang.</li>
+</ul>
+
+<h2 id="transfers">Transfer internasional</h2>
+<p>Stellar Social dan layanan yang tercantum di atas dapat menyimpan atau memproses data di negara selain negaramu, yang mungkin memiliki undang-undang perlindungan data yang berbeda. Kami membatasi data yang dikirim seminimal yang dijelaskan dalam kebijakan ini. Jika kamu tidak ingin mengirim data apa pun ke Stellar Social, matikan di Settings launcher.</p>
+
+<h2 id="rights">Hak dan pilihanmu</h2>
+<p>Tergantung tempat tinggalmu, kamu mungkin berhak untuk:</p>
+<ul>
+<li><b>Mengakses</b> data yang kami simpan tentang dirimu, dan mendapatkan salinannya;</li>
+<li><b>Memperbaiki</b> data yang salah;</li>
+<li><b>Menghapus</b> datamu;</li>
+<li><b>Menolak</b> atau <b>membatasi</b> cara kami menggunakannya;</li>
+<li><b>Membawa datamu</b> (cadangan Sync-mu bisa diunduh kapan saja);</li>
+<li><b>Menarik persetujuan</b> untuk fitur opsional dengan mematikannya;</li>
+<li><b>Mengajukan keluhan</b> kepada otoritas perlindungan data setempat.</li>
+</ul>
+<p>Untuk menghapus data Stellar Social-mu, {% if has_email %}kirim email ke <a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a> atau {% endif %}<a href="{{v:new_issue_url}}" rel="noopener">buka issue</a> berjudul "Delete my Stellar Social data" yang hanya berisi nama Minecraft-mu. Untuk permintaan lain, gunakan saluran yang sama. Jangan tulis hal pribadi apa pun di issue publik. Kami dapat memintamu membuktikan bahwa kamu pemilik akun Minecraft tersebut sebelum kami bertindak, dan kami akan menjawab dalam batas waktu yang diberikan hukum (biasanya satu bulan).</p>
+<p>Di PC-mu, kamu bisa menghapus semuanya sendiri: hapus instalan launcher lalu hapus <code>%APPDATA%\Stellar Launcher</code> dan folder <code>config</code> Minecraft-mu.</p>
+
+<h2 id="children">Anak-anak</h2>
+<p>Stellar tidak ditujukan untuk anak di bawah 13 tahun. Jika kamu berusia di bawah 13 tahun, atau di bawah 16 tahun di Uni Eropa atau Kawasan Ekonomi Eropa (atau usia persetujuan digital di tempat tinggalmu, jika berbeda), kamu memerlukan izin dari orang tua atau wali untuk menggunakan Stellar Social. Orang tua dan wali yang yakin anaknya telah memberi kami data tanpa izin dapat meminta kami menghapusnya, melalui opsi kontak di atas.</p>
+
+<h2 id="security">Keamanan</h2>
+<p>Token masuk dienkripsi dengan Windows jika Windows mengizinkannya, Stellar Social tidak pernah menerima kata sandi atau token masukmu, dan token dihapus dari log crash sebelum diunggah. Tidak ada sistem yang aman sempurna, jadi tolong laporkan apa pun yang kamu temukan sesuai <a href="{{url:security}}">kebijakan keamanan</a> kami.</p>
+
+<h2 id="website">Situs ini</h2>
+<ul>
+<li><b>Tanpa cookie, tanpa analitik, tanpa pelacak.</b> Situs ini tidak menggunakan cookie dan tidak memuat font, skrip, iklan, atau embed dari pihak ketiga, jadi tidak ada banner cookie.</li>
+<li><b>Hosting:</b> situs ini di-hosting di GitHub Pages. GitHub menerima alamat IP dan detail permintaanmu saat kamu berkunjung, dan dapat menyimpan log, sebagaimana dijelaskan dalam <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Pernyataan Privasi Umum GitHub</a>.</li>
+<li><b>Versi terbaru dan changelog:</b> tombol unduh dan changelog meminta rilis Stellar terbaru ke API publik GitHub (<code>api.github.com</code>), langsung dari browser-mu. GitHub melihat alamat IP-mu untuk permintaan tersebut. Jawabannya disimpan di session storage browser-mu selama 10 menit agar situs tidak bertanya lagi di setiap halaman; data ini dihapus saat kamu menutup tab.</li>
+<li><b>Bahasa:</b> jika kamu memilih bahasa, situs mengingatnya di local storage browser-mu (<code>stellar-lang</code>) agar lain kali terbuka dalam bahasa itu. Data ini tidak pernah keluar dari browser-mu. Hapus data situs di browser-mu untuk menghapusnya.</li>
+<li><b>Link</b> ke situs lain, seperti Modrinth dan GitHub, tunduk pada kebijakan situs-situs tersebut.</li>
+</ul>
+
+<h2 id="changes">Perubahan pada kebijakan ini</h2>
+<p>Jika kebijakan ini berubah, versi barunya akan dipublikasikan di sini dengan tanggal baru. Jika suatu perubahan berdampak signifikan pada cara kami menggunakan data yang sudah kamu berikan, kami juga akan mengumumkannya di berita launcher atau catatan rilis.</p>
+
+<h2 id="contact">Kontak</h2>
+<p>{% if has_email %}Kirim email ke <a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a>, atau <a href="{{v:issues_url}}" rel="noopener">buka issue di GitHub</a> untuk hal apa pun yang tidak bersifat pribadi.{% else %}<a href="{{v:issues_url}}" rel="noopener">Buka issue di GitHub</a>. Jangan sertakan detail pribadi di issue publik; mintalah cara pribadi untuk melanjutkan.{% endif %}</p>

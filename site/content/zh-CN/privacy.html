@@ -1,0 +1,109 @@
+<div class="summary-box">
+<p><b>简短版本。</b>Stellar 没有广告、没有统计分析、没有追踪。你的 Microsoft 密码永远不会到达 Stellar。Stellar Social（好友、组队、Sync、创意工坊、Stardust 和装扮）只存储运行所需的数据，而且你可以关闭它。本网站不设置 Cookie，除了向 GitHub 查询最新版本号之外，不从其他网站加载任何内容。</p>
+</div>
+
+<h2 id="who">我们是谁</h2>
+<p>Stellar Client（Stellar Launcher、Stellar 模组和 Stellar Social 服务）由 {{v:legal_entity}}（“我们”）制作和运营。本政策说明 Stellar 和本网站会发送、存储和共享哪些数据、原因是什么，以及你拥有哪些选择和权利。</p>
+<p>{% if has_email %}隐私相关问题：<a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a>。{% else %}隐私相关问题：<a href="{{v:issues_url}}" rel="noopener">在 GitHub 上提交 Issue</a>。不要在那里发布任何隐私信息；如有需要，请请求以私下方式继续沟通。{% endif %}</p>
+
+<h2 id="pc">保存在你电脑上的数据</h2>
+<p>启动器保存的所有内容都位于 <code>%APPDATA%\Stellar Launcher</code>：你的实例、存档、截图、下载内容和设置。Stellar 的游戏内设置、路径点、统计数据以及 Stardust 余额的最近一份副本位于每个实例的 Minecraft <code>config</code> 文件夹中。除非你选择发送（例如通过 Stellar Sync），这些数据都会留在你的电脑上。删除这些文件夹即可清除它们。</p>
+
+<h2 id="microsoft">你的 Microsoft 账户</h2>
+<p>你登录时，启动器只与 Microsoft、Xbox Live 和 Mojang 通信，方式与 Minecraft 官方启动器相同。Stellar 永远看不到你的密码。你的登录令牌保存在你电脑上的 <code>%APPDATA%\Stellar Launcher\accounts.dat</code> 中，在 Windows 允许的情况下使用 Windows 加密。退出登录或卸载启动器会删除它们。</p>
+
+<h2 id="social">Stellar Social</h2>
+<p>Stellar Social 为好友、组队、消息、加入好友的服务器、Stellar Sync、创意工坊、Stardust 和装扮提供支持。你可以在启动器的设置中关闭它；关闭后，下列数据都不会被发送。</p>
+<p>为了确认你的身份，Stellar Social 会像 Minecraft 服务器一样，请求 Mojang 的会话服务器确认你的登录。它永远不会收到你的密码或登录令牌。</p>
+<h3>Stellar Social 存储的内容</h3>
+<ul>
+<li>你的 Minecraft 名称和 UUID，以及你最后在线的时间。</li>
+<li>你的好友、好友请求、收藏和已屏蔽的玩家。</li>
+<li>你的 Stardust 余额、你拥有的装扮以及你正在穿戴的装扮。其他 Stellar 玩家可以看到你穿戴的装扮。</li>
+<li>Stellar Sync 备份，仅在你创建备份时存储。备份包含你的 Stellar 设置和配置方案、路径点（含坐标和服务器名称）、衣橱和统计数据。只有你可以下载它。</li>
+<li>你发布到创意工坊的内容，所有人都能看到这些内容及你的名称。</li>
+<li>你提交的关于其他玩家的举报：你举报了谁、原因和时间。</li>
+</ul>
+<h3>只转发、不存储的内容</h3>
+<ul>
+<li>你的在线状态和你正在玩的服务器会发送给你的好友。你可以显示为离线，或关闭服务器共享。</li>
+<li>私信和组队聊天会发送给对应的接收者，不会保存在服务器上。</li>
+<li>为了显示装扮，模组会通过 UUID 向 Stellar Social 查询你附近的玩家。</li>
+</ul>
+<p>Stellar Social 不记录 IP 地址。与任何在线服务一样，位于它前端的网络服务提供商可以看到你的 IP 地址。</p>
+
+<h2 id="connections">其他连接</h2>
+<p>Stellar 需要连接以下服务才能运行。每个服务都有自己的隐私政策，并且在 Stellar 连接时都能看到你的 IP 地址。</p>
+<ul>
+<li><b>游戏文件：</b>Minecraft、Java 和库文件从 Mojang 下载，Fabric 从 FabricMC 下载，Stellar 模组从本项目的 GitHub Releases 下载。</li>
+<li><b>Modrinth：</b>浏览、PvP 流派安装、模组更新和性能模组使用 Modrinth 的公开 API。</li>
+<li><b>GitHub：</b>启动器更新、新闻、徽章、服务器规则、PvP 流派和公开配置从本项目的 GitHub 仓库下载。</li>
+<li><b>Tier Tagger</b>（默认关闭，需手动开启）：在 mctiers.net 上查询你看到的玩家名称，以显示其 PvP 段位。</li>
+<li><b>崩溃日志分享链接</b>（仅在你点击时）：征得你同意后，启动器会将游戏输出上传到 mclo.gs，并去除登录令牌和你的 Windows 用户名。任何拥有该链接的人都能查看。</li>
+<li><b>Discord 状态</b>（仅在 Discord 正在运行且该设置开启时）：你的状态会发送给你电脑上的 Discord 应用。</li>
+</ul>
+
+<h2 id="why">我们为什么使用你的数据</h2>
+<p>在适用 GDPR 等数据保护法律的地区，我们依据以下法律基础：</p>
+<ul>
+<li><b>提供你所要求的服务</b>（履行合同）：为你登录、运行你使用的 Stellar Social 功能、保存你的 Stardust 和装扮，以及存储你选择创建的 Sync 备份和创意工坊内容。</li>
+<li><b>正当利益：</b>保障 Stellar Social 安全并正常运行、处理滥用举报、执行<a href="{{url:terms}}">使用条款</a>以及修复 Bug。我们会将这些利益与你的权利进行权衡，并将数据限制在必要范围内。</li>
+<li><b>同意：</b>你主动开启或点击的可选功能，例如 Tier Tagger 和崩溃日志分享链接。你可以随时关闭该功能来撤回同意。</li>
+</ul>
+<p>我们不会出售你的数据，不会将其用于广告，也不会建立关于你的用户画像。</p>
+
+<h2 id="retention">我们保留数据的时间</h2>
+<ul>
+<li><b>Stellar Social 账户数据</b>（名称、UUID、最后在线时间、好友、屏蔽、Stardust、装扮）：在你使用 Stellar Social 期间保留，在你要求时删除。</li>
+<li><b>Sync 备份：</b>保留到你删除它们或要求我们删除为止。</li>
+<li><b>创意工坊内容：</b>保留到你移除它们或要求我们移除为止，或直到我们依据条款将其移除。</li>
+<li><b>关于玩家的举报：</b>只保留最近的 5,000 条举报；更早的举报会自动删除。</li>
+<li><b>私信和组队聊天：</b>不存储。</li>
+<li><b>你电脑上的数据：</b>保留到你删除为止。</li>
+</ul>
+
+<h2 id="sharing">谁能看到你的数据</h2>
+<ul>
+<li><b>其他玩家：</b>你的好友可以看到你的在线状态和所在服务器（除非你关闭了该功能）；所有人都能看到你穿戴的装扮以及你发布的创意工坊内容及你的名称。</li>
+<li><b>Stellar 团队：</b>用于运营 Stellar Social、处理举报和回应你的请求。</li>
+<li><b>服务提供商：</b>运营 Stellar Social 的托管和网络服务提供商，仅用于提供该服务。</li>
+<li><b>法律要求时：</b>如果我们依法必须共享数据，或需要保护他人的人身安全。</li>
+</ul>
+
+<h2 id="transfers">跨境传输</h2>
+<p>Stellar Social 和上述服务可能会在你所在国家以外的国家存储或处理数据，这些国家的数据保护法律可能有所不同。我们会将发送的数据控制在本政策所述的最低限度。如果你不想向 Stellar Social 发送任何数据，请在启动器的设置中关闭它。</p>
+
+<h2 id="rights">你的权利和选择</h2>
+<p>根据你所在的地区，你可能有权：</p>
+<ul>
+<li><b>访问</b>我们持有的关于你的数据，并获取一份副本；</li>
+<li><b>更正</b>错误的数据；</li>
+<li><b>删除</b>你的数据；</li>
+<li><b>反对</b>或<b>限制</b>我们使用这些数据；</li>
+<li><b>带走你的数据</b>（你的 Sync 备份可以随时下载）；</li>
+<li>通过关闭可选功能来<b>撤回同意</b>；</li>
+<li>向你所在地的数据保护机构<b>投诉</b>。</li>
+</ul>
+<p>如需删除你的 Stellar Social 数据，请{% if has_email %}发送邮件至 <a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a> 或{% endif %}<a href="{{v:new_issue_url}}" rel="noopener">提交 Issue</a>，标题写“Delete my Stellar Social data”，内容只需写你的 Minecraft 名称。其他请求也请使用相同渠道。不要在公开 Issue 中发布任何隐私信息。在处理之前，我们可能会要求你证明自己拥有该 Minecraft 账户，并会在法律规定的期限内（通常为一个月）答复。</p>
+<p>在你的电脑上，你可以自行删除所有数据：卸载启动器，并删除 <code>%APPDATA%\Stellar Launcher</code> 和你的 Minecraft <code>config</code> 文件夹。</p>
+
+<h2 id="children">儿童</h2>
+<p>Stellar 并非面向 13 岁以下儿童。如果你未满 13 岁，或在欧盟或欧洲经济区未满 16 岁（如你所在地区的数字同意年龄不同，则以该年龄为准），你需要获得父母或监护人的许可才能使用 Stellar Social。如果父母或监护人认为其孩子未经许可向我们提供了数据，可以通过上述联系方式要求我们删除。</p>
+
+<h2 id="security">安全</h2>
+<p>在 Windows 允许的情况下，登录令牌会使用 Windows 加密；Stellar Social 永远不会收到你的密码或登录令牌；崩溃日志在上传前会去除令牌。没有任何系统是绝对安全的，因此如果你发现任何问题，请按照我们的<a href="{{url:security}}">安全政策</a>报告。</p>
+
+<h2 id="website">本网站</h2>
+<ul>
+<li><b>无 Cookie、无统计分析、无追踪器。</b>本网站不使用 Cookie，不加载任何第三方字体、脚本、广告或嵌入内容，因此没有 Cookie 提示横幅。</li>
+<li><b>托管：</b>本网站托管在 GitHub Pages 上。你访问时，GitHub 会收到你的 IP 地址和请求详情，并可能保留日志，详见 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub 通用隐私声明</a>。</li>
+<li><b>最新版本和更新日志：</b>下载按钮和更新日志会直接从你的浏览器向 GitHub 的公开 API（<code>api.github.com</code>）查询 Stellar 的最新版本。GitHub 会看到该请求的 IP 地址。查询结果会在你浏览器的会话存储中保留 10 分钟，这样网站不必在每个页面都重新查询；关闭标签页后即被清除。</li>
+<li><b>语言：</b>如果你选择了某种语言，网站会将其记录在浏览器的本地存储中（<code>stellar-lang</code>），以便下次以该语言打开。它永远不会离开你的浏览器。清除浏览器中的网站数据即可删除。</li>
+<li><b>指向其他网站的链接</b>，例如 Modrinth 和 GitHub，受这些网站自己的政策约束。</li>
+</ul>
+
+<h2 id="changes">本政策的变更</h2>
+<p>如果本政策发生变更，新版本将在此处发布并注明新的日期。如果某项变更会显著影响我们使用你已提供数据的方式，我们还会在启动器的新闻或更新说明中告知。</p>
+
+<h2 id="contact">联系方式</h2>
+<p>{% if has_email %}发送邮件至 <a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a>；非隐私事项也可以<a href="{{v:issues_url}}" rel="noopener">在 GitHub 上提交 Issue</a>。{% else %}<a href="{{v:issues_url}}" rel="noopener">在 GitHub 上提交 Issue</a>。不要在公开 Issue 中写入隐私信息；请改为请求以私下方式继续沟通。{% endif %}</p>

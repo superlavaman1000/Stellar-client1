@@ -1,0 +1,24 @@
+<section class="page-hero">
+  <canvas class="starfield" aria-hidden="true"></canvas>
+  <div class="container">
+    <p class="eyebrow">{{t:features.eyebrow}}</p>
+    <h1><span class="grad">{{t:features.title}}</span></h1>
+    <p class="lead">{{t:features.lead}}</p>
+    <div class="hero-ctas">{% include dlbutton %}</div>
+  </div>
+</section>
+<div class="container">
+  <nav class="toc-chips" aria-label="{{t:features.tocLabel}}"><ul>{{raw:feature_toc}}</ul></nav>
+  {{raw:feature_groups}}
+  <section class="section-tight reveal" aria-labelledby="perfmods-h">
+    <div class="panel">
+      <h2 id="perfmods-h" class="h3">{{t:features.perfMods}}</h2>
+      <ul class="perf-list perf-grid">{{raw:perf_list}}</ul>
+      <p class="muted small">{{t:home.perf.note}}</p>
+    </div>
+  </section>
+  <section class="cta-inline glass reveal">
+    <div><h2 class="h3">{{t:features.ctaTitle}}</h2><p class="muted">{{t:features.ctaText}}</p></div>
+    {% include dlbutton %}
+  </section>
+</div>

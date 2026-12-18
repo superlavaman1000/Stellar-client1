@@ -1,0 +1,158 @@
+<section class="hero" aria-labelledby="hero-h">
+  <canvas class="starfield" aria-hidden="true"></canvas>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <p class="pill reveal"><span class="pill-dot" aria-hidden="true"></span>{{t:home.hero.pill}}</p>
+    <img class="hero-word reveal" src="{{asset:img/wordmark-hero.png}}" width="1288" height="440" alt="Stellar Client" fetchpriority="high">
+    <h1 id="hero-h" class="hero-title reveal"><span class="grad">{{t:home.hero.title}}</span></h1>
+    <p class="hero-pitch reveal">{{t:home.hero.pitch}}</p>
+    <div class="hero-ctas reveal">
+      {% include dlbutton %}
+      <a class="btn btn-ghost btn-lg" href="{{url:features}}">{{t:home.hero.secondary}}{{icon:arrow}}</a>
+    </div>
+    <p class="hero-note reveal">{{html:home.hero.note}}</p>
+  </div>
+  <div class="container hero-shot-wrap reveal">
+    <div class="frame frame-hero">{{raw:hero_shot}}</div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="sc-h">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">{{t:home.showcase.eyebrow}}</p>
+      <h2 id="sc-h">{{t:home.showcase.title}}</h2>
+      <p class="lead">{{t:home.showcase.lead}}</p>
+    </div>
+    <div class="showcase reveal" data-showcase>
+      <div class="sc-tabs" role="tablist" aria-label="{{t:home.showcase.tabsLabel}}">{{raw:showcase_tabs}}</div>
+      <div class="sc-panels">{{raw:showcase_panels}}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="feat-h">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">{{t:home.features.eyebrow}}</p>
+      <h2 id="feat-h">{{t:home.features.title}}</h2>
+      <p class="lead">{{t:home.features.lead}}</p>
+    </div>
+    <ul class="feature-grid">
+      <li class="fg-card reveal"><a href="{{url:features}}#launcher"><span class="fg-ic">{{icon:rocket}}</span><h3>{{t:home.features.items.launcher.title}}</h3><p>{{t:home.features.items.launcher.desc}}</p></a></li>
+      <li class="fg-card reveal"><a href="{{url:features}}#hud"><span class="fg-ic">{{icon:layout}}</span><h3>{{t:home.features.items.hud.title}}</h3><p>{{t:home.features.items.hud.desc}}</p></a></li>
+      <li class="fg-card reveal"><a href="{{url:features}}#map"><span class="fg-ic">{{icon:map}}</span><h3>{{t:home.features.items.map.title}}</h3><p>{{t:home.features.items.map.desc}}</p></a></li>
+      <li class="fg-card reveal"><a href="{{url:features}}#visuals"><span class="fg-ic">{{icon:eye}}</span><h3>{{t:home.features.items.visuals.title}}</h3><p>{{t:home.features.items.visuals.desc}}</p></a></li>
+      <li class="fg-card reveal"><a href="{{url:features}}#pvp"><span class="fg-ic">{{icon:swords}}</span><h3>{{t:home.features.items.pvp.title}}</h3><p>{{t:home.features.items.pvp.desc}}</p></a></li>
+      <li class="fg-card reveal"><a href="{{url:features}}#chat"><span class="fg-ic">{{icon:chat}}</span><h3>{{t:home.features.items.chat.title}}</h3><p>{{t:home.features.items.chat.desc}}</p></a></li>
+      <li class="fg-card reveal"><a href="{{url:features}}#social"><span class="fg-ic">{{icon:users}}</span><h3>{{t:home.features.items.social.title}}</h3><p>{{t:home.features.items.social.desc}}</p></a></li>
+      <li class="fg-card reveal"><a href="{{url:features}}#cosmetics"><span class="fg-ic">{{icon:shirt}}</span><h3>{{t:home.features.items.cosmetics.title}}</h3><p>{{t:home.features.items.cosmetics.desc}}</p></a></li>
+      <li class="fg-card reveal"><a href="{{url:features}}#tools"><span class="fg-ic">{{icon:sliders}}</span><h3>{{t:home.features.items.tools.title}}</h3><p>{{t:home.features.items.tools.desc}}</p></a></li>
+    </ul>
+    <p class="center reveal"><a class="btn btn-ghost" href="{{url:features}}">{{t:home.features.all}}{{icon:arrow}}</a></p>
+  </div>
+</section>
+
+<section class="section section-band" aria-labelledby="steps-h">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">{{t:home.steps.eyebrow}}</p>
+      <h2 id="steps-h">{{t:home.steps.title}}</h2>
+      <p class="lead">{{t:home.steps.lead}}</p>
+    </div>
+    <ol class="steps">
+      <li class="step glass reveal"><span class="step-n" aria-hidden="true">1</span><h3>{{t:home.steps.s1.title}}</h3><p>{{t:home.steps.s1.desc}}</p></li>
+      <li class="step glass reveal"><span class="step-n" aria-hidden="true">2</span><h3>{{t:home.steps.s2.title}}</h3><p>{{t:home.steps.s2.desc}}</p></li>
+      <li class="step glass reveal"><span class="step-n" aria-hidden="true">3</span><h3>{{t:home.steps.s3.title}}</h3><p>{{t:home.steps.s3.desc}}</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="perf-h">
+  <div class="container split split-top">
+    <div class="split-text reveal">
+      <p class="eyebrow">{{t:home.perf.eyebrow}}</p>
+      <h2 id="perf-h">{{t:home.perf.title}}</h2>
+      <p class="lead">{{t:home.perf.lead}}</p>
+      <ul class="perf-list">{{raw:perf_list}}</ul>
+      <p class="muted small">{{t:home.perf.note}}</p>
+    </div>
+    <div class="split-media reveal">
+      <div class="perf-card glass">
+        <span class="perf-ic">{{icon:gauge}}</span>
+        <h3>{{t:home.perf.boost.title}}</h3>
+        <p>{{t:home.perf.boost.desc}}</p>
+        <ul class="ticks">
+          <li>{{icon:check}}{{t:home.perf.boost.t1}}</li>
+          <li>{{icon:check}}{{t:home.perf.boost.t2}}</li>
+          <li>{{icon:check}}{{t:home.perf.boost.t3}}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="pvp-h">
+  <div class="container split split-rev split-wide">
+    <div class="split-text reveal">
+      <p class="eyebrow">{{t:home.pvp.eyebrow}}</p>
+      <h2 id="pvp-h">{{t:home.pvp.title}}</h2>
+      <p class="lead">{{html:home.pvp.lead}}</p>
+      <ul class="style-chips">{{raw:pvp_teaser}}</ul>
+      <p><a class="btn btn-ghost" href="{{url:pvp-styles}}">{{t:home.pvp.cta}}{{icon:arrow}}</a></p>
+    </div>
+    <div class="split-media reveal"><div class="frame">{{raw:shot_pvp}}</div></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="free-h">
+  <div class="container">
+    <div class="free glass reveal">
+      <h2 id="free-h" class="free-title"><span>{{t:home.free.w1}}</span> <span>{{t:home.free.w2}}</span> <span class="grad">{{t:home.free.w3}}</span></h2>
+      <div class="free-cols">
+        <div><span class="free-ic">{{icon:tag}}</span><h3>{{t:home.free.c1.title}}</h3><p>{{t:home.free.c1.desc}}</p></div>
+        <div><span class="free-ic">{{icon:eye}}</span><h3>{{t:home.free.c2.title}}</h3><p>{{t:home.free.c2.desc}}</p></div>
+        <div><span class="free-ic">{{icon:sparkle}}</span><h3>{{t:home.free.c3.title}}</h3><p>{{t:home.free.c3.desc}}</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="safe-h">
+  <div class="container split">
+    <div class="split-text reveal">
+      <p class="eyebrow">{{t:home.safe.eyebrow}}</p>
+      <h2 id="safe-h">{{t:home.safe.title}}</h2>
+      <p class="lead">{{t:home.safe.lead}}</p>
+      <p><a class="link-arrow" href="{{url:faq}}#allowed">{{t:home.safe.more}}{{icon:arrow}}</a></p>
+    </div>
+    <ul class="safe-list reveal">
+      <li class="glass"><span class="safe-ic">{{icon:x}}</span><div><h3>{{t:home.safe.i1.title}}</h3><p>{{t:home.safe.i1.desc}}</p></div></li>
+      <li class="glass"><span class="safe-ic">{{icon:shield}}</span><div><h3>{{t:home.safe.i2.title}}</h3><p>{{t:home.safe.i2.desc}}</p></div></li>
+      <li class="glass"><span class="safe-ic">{{icon:map}}</span><div><h3>{{t:home.safe.i3.title}}</h3><p>{{t:home.safe.i3.desc}}</p></div></li>
+      <li class="glass"><span class="safe-ic">{{icon:warn}}</span><div><h3>{{t:home.safe.i4.title}}</h3><p>{{t:home.safe.i4.desc}}</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="faq-h">
+  <div class="container narrow">
+    <div class="section-head reveal">
+      <p class="eyebrow">{{t:home.faq.eyebrow}}</p>
+      <h2 id="faq-h">{{t:home.faq.title}}</h2>
+    </div>
+    <div class="faq reveal">{{raw:faq_teaser}}</div>
+    <p class="center reveal"><a class="btn btn-ghost" href="{{url:faq}}">{{t:home.faq.all}}{{icon:arrow}}</a></p>
+  </div>
+</section>
+
+<section class="cta-final" aria-labelledby="cta-h">
+  <div class="cta-bg" aria-hidden="true"></div>
+  <div class="container cta-inner reveal">
+    <img src="{{asset:img/logo-256.png}}" width="112" height="112" alt="" loading="lazy" class="cta-logo">
+    <h2 id="cta-h">{{t:home.cta.title}}</h2>
+    <p class="lead">{{t:home.cta.lead}}</p>
+    <div class="hero-ctas">{% include dlbutton %}</div>
+    <p class="hero-note">{{html:home.cta.note}}</p>
+  </div>
+</section>

@@ -1,0 +1,961 @@
+{
+  "common": {
+    "operatorDefault": "het Stellar Client-team",
+    "githubIssues": "GitHub-issues",
+    "skip": "Naar de inhoud",
+    "homeLabel": "Stellar Client-startpagina",
+    "mainNav": "Hoofdmenu",
+    "language": "Taal",
+    "menu": "Menu",
+    "chooseLanguage": "Kies je taal:",
+    "disclaimer": "Geen officieel Minecraft-product. Niet goedgekeurd door of verbonden met Mojang of Microsoft.",
+    "opensModrinth": "(opent op Modrinth)",
+    "read": "Lezen",
+    "breadcrumb": "Kruimelpad",
+    "shownInEnglish": "Deze pagina wordt in het Engels getoond."
+  },
+  "nav": {
+    "features": "Functies",
+    "pvp-styles": "PvP-stijlen",
+    "download": "Download",
+    "faq": "FAQ",
+    "changelog": "Changelog",
+    "support": "Support",
+    "downloadButton": "Download"
+  },
+  "footer": {
+    "tagline": "Een snelle, strakke client voor Minecraft: Java Edition, helemaal ingesteld vanuit één launcher. Gratis.",
+    "github": "Broncode op GitHub",
+    "navLabel": "Footer",
+    "product": "Stellar",
+    "help": "Hulp",
+    "issues": "Bug melden",
+    "legal": "Juridisch",
+    "copyright": "© 2026 Stellar Client. Minecraft is een handelsmerk van Mojang Synergies AB. Andere handelsmerken zijn eigendom van hun respectieve eigenaren."
+  },
+  "meta": {
+    "ogAlt": "Stellar Client: Light Years Ahead.",
+    "home": {
+      "title": "Stellar Client: Light Years Ahead.",
+      "description": "Een gratis, snelle Minecraft: Java Edition-client voor Windows. Eén Play-knop installeert Fabric, de Stellar-mod en performance-mods, met 35+ HUD-modules, een minimap, PvP-tools en cosmetics."
+    },
+    "features": {
+      "title": "Functies",
+      "description": "Alles in Stellar: de launcher, HUD, minimap en wereldkaart, visuals, chat, PvP-tools, Social, cosmetics, performance en tools."
+    },
+    "download": {
+      "title": "Download",
+      "description": "Download Stellar Launcher voor Windows 10 en 11. Zo installeer je hem, kom je langs SmartScreen, log je in, update je en verwijder je hem."
+    },
+    "pvp-styles": {
+      "title": "PvP-stijlen",
+      "description": "De mods en resourcepacks die spelers per PvP-stijl gebruiken, plus de Stellar-modules die dat al doen. Installeer ze met één klik vanuit de launcher."
+    },
+    "changelog": {
+      "title": "Changelog",
+      "description": "Wat er in elke Stellar-release is veranderd, rechtstreeks van GitHub Releases."
+    },
+    "faq": {
+      "title": "FAQ",
+      "description": "Antwoorden over servers, veiligheid, SmartScreen, prijs, Stardust, Minecraft-versies, mods, crashes en je gegevens."
+    },
+    "support": {
+      "title": "Support",
+      "description": "Krijg hulp met Stellar, meld een bug, stel een idee voor, meld een beveiligingsprobleem of stuur een juridisch verzoek."
+    },
+    "press": {
+      "title": "Perskit",
+      "description": "Logo's, merkkleuren, beschrijvingen en screenshots van Stellar Client, met de regels voor het gebruik ervan."
+    },
+    "legal": {
+      "title": "Juridisch",
+      "description": "Privacy, voorwaarden, auteursrecht, licenties, merk- en beveiligingsbeleid van Stellar Client."
+    },
+    "privacy": {
+      "title": "Privacybeleid",
+      "description": "Wat de Stellar Launcher, de Stellar-mod, Stellar Social en deze website verzamelen, waarom, en welke keuzes je hebt."
+    },
+    "terms": {
+      "title": "Gebruiksvoorwaarden",
+      "description": "De regels voor het gebruik van Stellar Client, Stellar Social, de Workshop en Stardust."
+    },
+    "copyright": {
+      "title": "Auteursrecht & DMCA",
+      "description": "Hoe je content meldt die inbreuk maakt op je auteursrecht, en hoe je een tegenmelding stuurt."
+    },
+    "licenses": {
+      "title": "Licenties",
+      "description": "De eigen licentie van Stellar Client en het werk van derden dat erin zit."
+    },
+    "brand": {
+      "title": "Merk & disclaimer",
+      "description": "De relatie van Stellar met Minecraft, Mojang en Microsoft, en wie welke handelsmerken bezit."
+    },
+    "security": {
+      "title": "Beveiligingsbeleid",
+      "description": "Hoe je een beveiligingslek in Stellar Client op een verantwoorde manier meldt."
+    },
+    "404": {
+      "title": "Pagina niet gevonden",
+      "description": "Deze pagina is de ruimte in gedreven."
+    }
+  },
+  "dl": {
+    "button": "Download voor Windows",
+    "metaFallback": "Nieuwste release · Windows 10/11 64-bit"
+  },
+  "home": {
+    "hero": {
+      "pill": "Gratis Minecraft: Java Edition-client voor Windows",
+      "title": "Light Years Ahead.",
+      "pitch": "Een snelle, strakke client voor elke dag: een aanpasbare HUD, een minimap en wereldkaart, zoom, betere chat, cosmetics, PvP-tools en performance-mods, allemaal ingesteld vanuit één launcher.",
+      "secondary": "Bekijk functies",
+      "note": "Gratis · Windows 10 en 11, 64-bit · Vereist Minecraft: Java Edition · <a href='{{url:changelog}}'>Wat is er nieuw</a>"
+    },
+    "showcase": {
+      "eyebrow": "Echte screenshots",
+      "title": "Bekijk het voordat je het installeert",
+      "lead": "Elke afbeelding hier is een echte screenshot van de Stellar Launcher of de Stellar-mod.",
+      "tabsLabel": "Screenshots",
+      "tabs": {
+        "title": "Titelscherm",
+        "menu": "Right Shift-menu",
+        "hud-editor": "HUD-editor",
+        "wardrobe": "Garderobe",
+        "minimap": "Minimap",
+        "launcher-pvp": "PvP-stijlen",
+        "launcher-browse": "Mods zoeken"
+      },
+      "captions": {
+        "title": "Het eigen titelscherm van Stellar, met de Practice Hub en de Store op één klik afstand.",
+        "menu": "Druk op Right Shift (rechter Shift) voor het Stellar-menu: zoeken, favorieten en de instellingen van elke module.",
+        "hud-editor": "Sleep, lijn uit en schaal elke HUD-module in de HUD-editor.",
+        "wardrobe": "Capes, hoeden, rugitems, pets en aura's in de garderobe, betaald met Stardust die je verdient door te spelen.",
+        "minimap": "Minimap met waypoints, coördinaten, kijkrichting, biome en tijd, plus waypointmarkeringen in de wereld.",
+        "launcher-pvp": "PvP-stijlen in de launcher: kies hoe je speelt en installeer wat erbij past.",
+        "launcher-browse": "Zoek Modrinth-mods, modpacks, resourcepacks en shaders vanuit de launcher."
+      }
+    },
+    "features": {
+      "eyebrow": "Wat je krijgt",
+      "title": "Alles wat je nodig hebt, niets dat in de weg zit",
+      "lead": "Stellar zet de handige dingen aan en houdt je scherm overzichtelijk. Zet alles uit wat je wilt in het Right Shift-menu.",
+      "all": "Alle functies",
+      "items": {
+        "launcher": {
+          "title": "Launcher met één klik",
+          "desc": "Installeert Minecraft, Fabric, de Stellar-mod en performance-mods, en start dan de game."
+        },
+        "hud": {
+          "title": "35+ HUD-modules",
+          "desc": "FPS, CPS, keystrokes, armor, potions, ping, coördinaten en meer, precies waar jij ze wilt."
+        },
+        "map": {
+          "title": "Minimap & wereldkaart",
+          "desc": "Grotmodus, waypoints met beacon-stralen, slime chunks en een volledige wereldkaart onder M."
+        },
+        "visuals": {
+          "title": "Zoom, freelook & meer",
+          "desc": "Zoom met C, freelook, fullbright, geen mist, helder water, blokomlijning en hurt camera."
+        },
+        "pvp": {
+          "title": "PvP-tools",
+          "desc": "Eigen crosshair, combo- en reach-weergave, een oefenbot en een rapport na elk gevecht."
+        },
+        "chat": {
+          "title": "Betere chat",
+          "desc": "Tijdstempels, gestapelde herhalingen, meldingen bij vermeldingen, chat doorzoeken en klikbare coördinaten."
+        },
+        "social": {
+          "title": "Vrienden & party's",
+          "desc": "Vrienden, party's, privéberichten en meejoinen op de server van een vriend."
+        },
+        "cosmetics": {
+          "title": "Cosmetics",
+          "desc": "Capes, hoeden, pets en aura's, verdiend met Stardust door te spelen. Geen echt geld."
+        },
+        "tools": {
+          "title": "Configs & tools",
+          "desc": "Deel complete setups, maak er back-ups van met Sync, sorteer screenshots in Studio en meer."
+        }
+      }
+    },
+    "steps": {
+      "eyebrow": "Spelen met één klik",
+      "title": "Van download tot spelen in drie stappen",
+      "lead": "Geen Java installeren, geen modmappen beheren. De launcher regelt de installatie.",
+      "s1": {
+        "title": "Downloaden en installeren",
+        "desc": "Download Stellar Launcher voor Windows en voer het installatieprogramma uit."
+      },
+      "s2": {
+        "title": "Inloggen met Microsoft",
+        "desc": "Gebruik het Microsoft-account waarop je Minecraft: Java Edition hebt. Stellar ziet je wachtwoord nooit."
+      },
+      "s3": {
+        "title": "Druk op Play",
+        "desc": "De launcher downloadt Minecraft 26.3, Fabric, Java, de Stellar-mod en performance-mods, en start dan de game."
+      }
+    },
+    "perf": {
+      "eyebrow": "Performance",
+      "title": "Performance-mods, voor je klaargezet",
+      "lead": "Je Stellar-profiel komt met bekende performance-mods van Modrinth, geïnstalleerd en up-to-date gehouden door de launcher.",
+      "note": "Hoeveel ze helpen hangt af van je pc en wat je speelt.",
+      "boost": {
+        "title": "Stellar Boost",
+        "desc": "Een optimizer met één klik in het Stellar-menu die je pc meet en videoinstellingen kiest die erbij passen.",
+        "t1": "Presets van Potato tot Quality",
+        "t2": "Werkt met Sodium",
+        "t3": "Performance Tweaks en een FPS-limiet op de achtergrond"
+      }
+    },
+    "pvp": {
+      "eyebrow": "PvP-stijlen",
+      "title": "De juiste setup voor hoe jij vecht",
+      "lead": "{{v:pvp_styles_n}} PvP-stijlen en {{v:pvp_total}} mods en resourcepacks, met de exemplaren die voor elke stijl gemaakt zijn bovenaan. Stellar-modules die dat al doen zijn gemarkeerd, zodat je niets dubbel installeert.",
+      "cta": "Bekijk PvP-stijlen"
+    },
+    "free": {
+      "w1": "Gratis.",
+      "w2": "Geen advertenties.",
+      "w3": "Geen pay-to-win.",
+      "c1": {
+        "title": "Gratis te downloaden en te spelen",
+        "desc": "De launcher, de mod en elke functie kosten niets."
+      },
+      "c2": {
+        "title": "Geen advertenties, geen tracking",
+        "desc": "Stellar heeft geen advertenties, geen analytics en geen tracking. In het privacybeleid lees je wat het wel verstuurt."
+      },
+      "c3": {
+        "title": "Alleen cosmetics",
+        "desc": "Stardust verdien je door te spelen, niet met echt geld, en niets in de garderobe geeft je een voordeel in de game."
+      }
+    },
+    "safe": {
+      "eyebrow": "Serverveilig",
+      "title": "Gebouwd om binnen de regels te blijven",
+      "lead": "Stellar is een client om beter te spelen, niet om vals te spelen. Het houdt zich aan wat servers vragen, zodat je kunt blijven spelen waar je speelt.",
+      "more": "Mag Stellar op servers?",
+      "i1": {
+        "title": "Geen cheats",
+        "desc": "Geen autoclicker, geen reach, geen auto-totem."
+      },
+      "i2": {
+        "title": "Serverregels ingebouwd",
+        "desc": "Op servers die Stellar kent, zet het de functies uit die daar verboden zijn en zet ze terug zodra je vertrekt."
+      },
+      "i3": {
+        "title": "Fair-play-signalen gerespecteerd",
+        "desc": "Servers die de fair-play-signalen voor minimapmods sturen, krijgen geen grotmodus of radar, of helemaal geen minimap."
+      },
+      "i4": {
+        "title": "Duidelijk gemarkeerd",
+        "desc": "Functies die sommige servers niet toestaan zijn in het menu gemarkeerd, zodat je het kunt checken voordat je joint."
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Vragen die spelers stellen",
+      "all": "Alle vragen"
+    },
+    "cta": {
+      "title": "Klaar voor lancering?",
+      "lead": "Download Stellar Launcher, druk op Play en je bent binnen.",
+      "note": "Download Stellar alleen via deze site of <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>."
+    }
+  },
+  "perf": {
+    "sodium": {
+      "name": "Sodium",
+      "desc": "Een snellere rendering-engine voor Minecraft."
+    },
+    "lithium": {
+      "name": "Lithium",
+      "desc": "Optimaliseert gamelogica zoals physics, mob-AI en het laden van chunks."
+    },
+    "ferritecore": {
+      "name": "FerriteCore",
+      "desc": "Verlaagt hoeveel geheugen de game gebruikt."
+    },
+    "entityculling": {
+      "name": "EntityCulling",
+      "desc": "Slaat het tekenen van entities en block entities die je niet kunt zien over."
+    },
+    "immediatelyfast": {
+      "name": "ImmediatelyFast",
+      "desc": "Versnelt het tekenen van tekst, de HUD en andere immediate-mode rendering."
+    }
+  },
+  "features": {
+    "eyebrow": "Functies",
+    "title": "Alles in Stellar",
+    "lead": "De launcher en de in-game mod, gegroepeerd op wat ze doen. Druk in de game op Right Shift (rechter Shift) om alles aan of uit te zetten.",
+    "tocLabel": "Functiegroepen",
+    "perfMods": "Performance-mods die de launcher installeert",
+    "ctaTitle": "Probeer het zelf",
+    "ctaText": "Het is gratis en het stelt zichzelf in.",
+    "groups": {
+      "launcher": {
+        "title": "Launcher",
+        "intro": "Een Windows-app die alles voor je installeert, bijwerkt en start.",
+        "items": {
+          "play": {
+            "title": "Eén Play-knop",
+            "desc": "Installeert Minecraft 26.3, Fabric, de Stellar-mod, Java en performance-mods, en start dan de game."
+          },
+          "library": {
+            "title": "Bibliotheek",
+            "desc": "Extra profielen voor elke Minecraft-versie, vanilla of Fabric, elk met eigen mods, werelden en instellingen."
+          },
+          "browse": {
+            "title": "Modrinth doorzoeken",
+            "desc": "Mods, modpacks, resourcepacks en shaders van Modrinth, geïnstalleerd met alles wat ze nodig hebben."
+          },
+          "pvpstyles": {
+            "title": "PvP-stijlen",
+            "desc": "De mods en packs die spelers per PvP-stijl gebruiken, klaar om te installeren. <a href='{{url:pvp-styles}}'>Bekijk de lijst</a>."
+          },
+          "updates": {
+            "title": "Werkt zichzelf bij",
+            "desc": "De launcher en de Stellar-mod blijven up-to-date. Updates worden geïnstalleerd zodra er geen game draait."
+          },
+          "crash": {
+            "title": "Hulp bij crashes",
+            "desc": "Als de game crasht, legt Stellar in gewone taal uit wat er misging en stelt een oplossing voor."
+          },
+          "store": {
+            "title": "Cosmetics en Store",
+            "desc": "Pas cosmetics aan en kies ze vanuit de launcher, met Stardust."
+          },
+          "friends": {
+            "title": "Vrienden",
+            "desc": "Zie welke vrienden online zijn en join de server waarop ze spelen, direct vanuit de launcher."
+          }
+        }
+      },
+      "hud": {
+        "title": "HUD",
+        "intro": "Strakke, afgeronde panelen voor de cijfers die ertoe doen, precies waar jij ze wilt.",
+        "items": {
+          "modules": {
+            "title": "35+ HUD-modules",
+            "desc": "FPS, CPS, keystrokes, coördinaten, armorstatus, potion-effecten, ping, snelheid, itemtellers, cooldowns, combo, reach, totem pops en meer."
+          },
+          "editor": {
+            "title": "HUD-editor",
+            "desc": "Sleep modules rond met uitlijnhulpen, schaal ze, selecteer er meerdere tegelijk en maak fouten ongedaan."
+          },
+          "menu": {
+            "title": "Right Shift-menu",
+            "desc": "Elke module op één plek, met zoeken, filters, favorieten en een raster- of lijstweergave."
+          },
+          "themes": {
+            "title": "Thema's",
+            "desc": "Verander het uiterlijk van de panelen en menu's van Stellar."
+          },
+          "profiles": {
+            "title": "Profielen",
+            "desc": "Sla verschillende HUD-setups op en wissel ertussen."
+          },
+          "serverhud": {
+            "title": "Server-HUD",
+            "desc": "Verplaats, schaal of verberg het scoreboard van de server, en zie je ping in milliseconden in de tablijst."
+          }
+        }
+      },
+      "map": {
+        "title": "Kaart & wereld",
+        "intro": "Weet waar je bent, waar je geweest bent en waar je heen gaat.",
+        "items": {
+          "minimap": {
+            "title": "Minimap",
+            "desc": "Vierkant of rond, met grotmodus, spelersgezichten, mobs, waypoints, een chunkraster, zoomtoetsen, en daaronder coördinaten, kijkrichting, biome en tijd."
+          },
+          "worldmap": {
+            "title": "Wereldkaart",
+            "desc": "Druk op M voor kaarten van de Overworld, Nether en End met een waypointlijst, volgmodus, een raster, en de biome, hoogte en chunk onder je cursor."
+          },
+          "waypoints": {
+            "title": "Waypoints",
+            "desc": "Naam, exacte coördinaten, dimensie, elke kleur, 12 iconen en een live preview. Doodswaypoints worden automatisch toegevoegd."
+          },
+          "beams": {
+            "title": "Waypointmarkeringen",
+            "desc": "Zie je waypoints in de wereld met hun afstand en een beacon-straal in hun kleur."
+          },
+          "slime": {
+            "title": "Slime chunks",
+            "desc": "Op de wereldkaart en de minimap. In singleplayer leest Stellar de seed zelf; op een server typ je de seed in."
+          },
+          "nether": {
+            "title": "Nether-coördinaten",
+            "desc": "Overworld- en Nether-coördinaten voor je omgerekend."
+          }
+        }
+      },
+      "visuals": {
+        "title": "Visuals",
+        "intro": "Zie meer, zie scherper en houd je scherm leesbaar.",
+        "items": {
+          "zoom": {
+            "title": "Zoom",
+            "desc": "Inzoomen met C."
+          },
+          "freelook": {
+            "title": "Freelook",
+            "desc": "Kijk rond je personage zonder te draaien."
+          },
+          "fullbright": {
+            "title": "Fullbright",
+            "desc": "Zie in het donker zonder nachtzicht."
+          },
+          "nofog": {
+            "title": "No Fog en Clear Water",
+            "desc": "Geen mist van regen, Nether, End, bosses, lava of poedersneeuw, en helder water zonder blauwe tint. Blindheid en Duisternis houden hun mist, want die verbergen zou oneerlijk zijn."
+          },
+          "outline": {
+            "title": "Block Outline",
+            "desc": "Kies de kleur, dikte en vulling van de omlijning van het blok waar je naar kijkt."
+          },
+          "hurtcam": {
+            "title": "Hurt Camera",
+            "desc": "Zet het schudden van je scherm bij schade lager, of helemaal uit."
+          },
+          "tnt": {
+            "title": "TNT Timer",
+            "desc": "Een aftelling boven aangestoken TNT en TNT-mijnkarren."
+          },
+          "hitboxes": {
+            "title": "Hitboxes",
+            "desc": "Hitboxes van entities zonder F3+B: kies wie er een krijgt, de kleur, lijndikte en vulling."
+          }
+        }
+      },
+      "chat": {
+        "title": "Chat",
+        "intro": "Chat die je bijhoudt.",
+        "items": {
+          "stellarchat": {
+            "title": "Stellar Chat",
+            "desc": "Tijdstempels, gestapelde herhalingen, meldingen bij vermeldingen, klikbare coördinaten die waypoints maken, en :emoji:-shortcodes."
+          },
+          "search": {
+            "title": "Tabbladen en zoeken",
+            "desc": "Verdeel de chat in tabbladen en zoek in wat er gezegd is."
+          },
+          "autotext": {
+            "title": "Auto Text en Auto GG",
+            "desc": "Sneltoetsen die elk één chatbericht of commando sturen, zoals /rq of gg, en één keer gg als een potje eindigt. Eén bericht per druk, nooit herhaald."
+          },
+          "reconnect": {
+            "title": "Auto Reconnect en Smart Disconnect",
+            "desc": "Een Reconnect-knop als je de verbinding verliest, met een optionele aftelling om opnieuw te joinen, en een check voordat je per ongeluk de verbinding verbreekt."
+          }
+        }
+      },
+      "pvp": {
+        "title": "PvP",
+        "intro": "Tools die je helpen trainen en je gevechten te begrijpen. Geen cheats.",
+        "items": {
+          "crosshair": {
+            "title": "Crosshair en hit-effecten",
+            "desc": "Een eigen crosshair, hitkleur en kill-effecten."
+          },
+          "readouts": {
+            "title": "Gevechtsstats",
+            "desc": "Tellers voor combo, reach, killstreak, gevechtstijd, CPS en totem pops."
+          },
+          "optimizer": {
+            "title": "PvP Optimizer",
+            "desc": "Je schild wordt groen als het klaar is en rood zolang een bijl het heeft uitgeschakeld, een lager schild en vuuroverlay, en geen explosiedeeltjes of rook."
+          },
+          "practice": {
+            "title": "Stellar Practice",
+            "desc": "Vecht tegen een bot in spelersvorm in je eigen oefenwereld, met meerdere kits, botniveaus en arena's. Start het met de Practice-knop in de launcher."
+          },
+          "insights": {
+            "title": "Stellar Insights",
+            "desc": "Een rapport na elk gevecht: een hit-tijdlijn, accuracy, missers, crits, verloren combo's, schade en tips, vergeleken met je gemiddelde."
+          },
+          "stats": {
+            "title": "Stellar Statistics",
+            "desc": "Kills, deaths, KDR, combo's, accuracy, speeltijd, afstand, FPS en ping, per sessie en all-time."
+          },
+          "tiertagger": {
+            "title": "Tier Tagger",
+            "desc": "Staat uit tot je hem aanzet: toont de PvP-tiers van spelers van mctiers.net."
+          },
+          "jumpreset": {
+            "title": "Jump Reset Indicator",
+            "desc": "Laat zien of je sprong na een hit te vroeg, perfect of te laat was."
+          }
+        }
+      },
+      "social": {
+        "title": "Social",
+        "intro": "Speel met vrienden. Stellar Social is in bèta en kan soms offline zijn; al het andere werkt zonder.",
+        "items": {
+          "social": {
+            "title": "Vrienden en berichten",
+            "desc": "Voeg vrienden toe, zie wie er online is en stuur privéberichten, in de game of in de launcher."
+          },
+          "party": {
+            "title": "Party's",
+            "desc": "Vorm een groep met vrienden en chat samen."
+          },
+          "join": {
+            "title": "Join een vriend",
+            "desc": "Spring op de server waar een vriend op speelt."
+          },
+          "sync": {
+            "title": "Stellar Sync",
+            "desc": "Maak een back-up van je instellingen, profielen, waypoints, garderobe en statistieken, en zet ze terug op een andere pc."
+          },
+          "workshop": {
+            "title": "Stellar Workshop",
+            "desc": "Bekijk, installeer en deel HUD-layouts, crosshairs, thema's en complete configs."
+          }
+        }
+      },
+      "cosmetics": {
+        "title": "Cosmetics",
+        "intro": "Zie er goed uit. Andere Stellar-spelers zien wat je draagt.",
+        "items": {
+          "wardrobe": {
+            "title": "Garderobe",
+            "desc": "Capes, hoeden, rugitems, pets en aura's, met een 3D-preview van je speler."
+          },
+          "stardust": {
+            "title": "Stardust",
+            "desc": "Verdien je door te spelen, met een dagelijkse bonus. Geef het uit in de Store. Je kunt het niet met echt geld kopen."
+          },
+          "fair": {
+            "title": "Alleen uiterlijk",
+            "desc": "Cosmetics veranderen nooit hoe de game speelt."
+          }
+        }
+      },
+      "performance": {
+        "title": "Performance",
+        "intro": "Soepele frames zonder te prutsen met instellingen.",
+        "items": {
+          "bundled": {
+            "title": "Performance-mods inbegrepen",
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling en ImmediatelyFast worden door de launcher geïnstalleerd en bijgewerkt."
+          },
+          "boost": {
+            "title": "Stellar Boost",
+            "desc": "Een optimizer met één klik die je pc meet en videoinstellingen kiest die erbij passen, met presets van Potato tot Quality."
+          },
+          "tweaks": {
+            "title": "Performance Tweaks",
+            "desc": "Houdt je frames stabieler als er veel deeltjes en explosies in beeld zijn."
+          },
+          "bgfps": {
+            "title": "FPS-limiet op de achtergrond",
+            "desc": "Verlaagt je FPS als je weggetabt bent of in de hoofdmenu's zit, om stroom te besparen en je pc koel te houden."
+          }
+        }
+      },
+      "tools": {
+        "title": "Tools",
+        "intro": "De kleine dingen die je elke sessie tijd besparen.",
+        "items": {
+          "configs": {
+            "title": "Configs",
+            "desc": "Sla complete setups op, deel ze en pas ze toe (keybinds, resourcepacks, Stellar-modules en game-instellingen), inclusief openbare configs van creators."
+          },
+          "studio": {
+            "title": "Stellar Studio",
+            "desc": "Een screenshotgalerij met een grote preview, kopiëren naar het klembord, openen en verwijderen. Nieuwe screenshots krijgen Copy- en Studio-knoppen in de chat."
+          },
+          "inventory": {
+            "title": "Inventory Tools",
+            "desc": "Previews van shulkerdozen, duurzaamheid in procenten, en een tweede druk voordat je waardevolle items laat vallen."
+          },
+          "orbit": {
+            "title": "Stellar Orbit",
+            "desc": "Een rond snelmenu: houd Z ingedrukt."
+          },
+          "focus": {
+            "title": "Stellar Focus",
+            "desc": "Een competitieve modus: minimale HUD, gedempte meldingen en minder effecten. Zet hem uit om je setup terug te krijgen."
+          },
+          "streamer": {
+            "title": "Streamer Mode",
+            "desc": "Verbergt servers, coördinaten en namen op je scherm."
+          },
+          "rules": {
+            "title": "Serverregels",
+            "desc": "Zet functies uit die een server verbiedt zolang je daar bent, en volgt de fair-play-signalen die servers sturen. Functies die sommige servers niet toestaan zijn in het menu gemarkeerd."
+          }
+        }
+      }
+    }
+  },
+  "shots": {
+    "launcher-home": "Startscherm van Stellar Launcher met de Launch-knop, instances, vriendenlijst en nieuws",
+    "launcher-library": "Bibliotheek van de launcher met meerdere Minecraft-instances",
+    "launcher-browse": "Browse-pagina van de launcher met shaders van Modrinth en Install-knoppen",
+    "launcher-pvp": "PvP Styles-pagina van de launcher met een kaart per PvP-stijl",
+    "launcher-store": "Store van de launcher met wintercosmetics en hun Stardust-prijzen",
+    "title": "Het in-game titelscherm van Stellar voor een End-landschap",
+    "menu": "Het Right Shift-modmenu met kaarten voor HUD-modules",
+    "hud-editor": "De HUD-editor met panelen voor FPS, CPS, coördinaten, keystrokes en minimap",
+    "wardrobe": "De garderobe met capes en een 3D-preview van de speler",
+    "minimap": "Minimap, HUD-modules en een waypointmarkering in de wereld",
+    "worldmap": "De wereldkaart met een waypointlijst",
+    "waypoint-editor": "De waypoint-editor met kleurenpalet, iconen en een live preview",
+    "freelook": "Freelook met het eigen personage van de speler van voren",
+    "clear-water": "Clear Water: ver onder water kijken zonder de blauwe tint",
+    "block-outline": "Block Outline tekent een gevulde omlijning op het geselecteerde blok",
+    "chat": "Stellar Chat met tabbladen, tijdstempels en gestapelde berichten",
+    "practice": "Het Practice-scherm met kits, arena's en de sparringbot",
+    "insights": "Gevechtsrapport van Stellar Insights met hit-tijdlijn en accuracy",
+    "shield": "PvP Optimizer kleurt een schild dat klaar is groen",
+    "social": "Vriendenscherm met privéberichten en een Join-knop",
+    "workshop": "Stellar Workshop met gedeelde crosshairs",
+    "studio": "Screenshotgalerij van Stellar Studio met een grote preview",
+    "shulker": "Preview van een shulkerdoos in de inventory"
+  },
+  "download": {
+    "eyebrow": "Download",
+    "title": "Download Stellar Launcher",
+    "lead": "Eén installatieprogramma voor Windows. De launcher downloadt Minecraft, Java, Fabric en de Stellar-mod voor je.",
+    "version": "Versie",
+    "released": "Uitgebracht",
+    "size": "Downloadgrootte",
+    "checking": "Controleren…",
+    "fallback": "GitHub is nu even niet bereikbaar. De knop opent de <a href='{{v:latest_url}}' rel='noopener'>nieuwste release op GitHub</a>; download daar <b>Stellar-Launcher-Setup-&lt;version&gt;.exe</b>.",
+    "allReleases": "Alle releases op GitHub",
+    "safety": {
+      "title": "Download Stellar alleen hier of via GitHub",
+      "text": "De downloadknop haalt het installatieprogramma rechtstreeks uit <a href='{{v:releases_url}}' rel='noopener'>de GitHub Releases van dit project</a>. Kopieën van andere sites, video's of Discord-servers kunnen aangepast zijn of malware bevatten. De <code>.jar</code> op de releasepagina is de in-game mod; die downloadt de launcher voor je."
+    },
+    "req": {
+      "title": "Vereisten",
+      "os": {
+        "title": "Windows 10 of 11",
+        "desc": "64-bit. Mac en Linux worden nog niet ondersteund."
+      },
+      "account": {
+        "title": "Minecraft: Java Edition",
+        "desc": "Een Microsoft-account waarop je de game hebt."
+      },
+      "net": {
+        "title": "Internet voor de eerste installatie",
+        "desc": "De launcher downloadt de gamebestanden één keer."
+      },
+      "java": {
+        "title": "Geen Java nodig",
+        "desc": "De launcher downloadt de juiste versie."
+      }
+    },
+    "install": {
+      "title": "Installeren",
+      "s1": {
+        "title": "Download het installatieprogramma",
+        "desc": "Druk op <b>Download voor Windows</b>. Je krijgt <code>Stellar-Launcher-Setup-&lt;version&gt;.exe</code>."
+      },
+      "s2": {
+        "title": "Voer het uit",
+        "desc": "Open het bestand vanuit je map Downloads. Je kunt kiezen waar je het installeert; Stellar maakt een snelkoppeling op het bureaublad en in het Startmenu."
+      },
+      "s3": {
+        "title": "Als Windows \"Windows heeft uw pc beveiligd\" zegt",
+        "desc": "Klik op <b>Meer informatie</b> en daarna op <b>Toch uitvoeren</b>.",
+        "why": "Het installatieprogramma is nog niet code-signed, dus Windows SmartScreen waarschuwt ervoor. Dat is normaal voor nieuwe apps die niet ondertekend zijn. Doe dit alleen voor het bestand dat je van deze site of GitHub hebt gedownload."
+      },
+      "ss": {
+        "title": "Windows heeft uw pc beveiligd",
+        "body": "Microsoft Defender SmartScreen heeft voorkomen dat een niet-herkende app werd gestart.",
+        "more": "Meer informatie",
+        "dont": "Niet uitvoeren",
+        "body2": "App: Stellar-Launcher-Setup.exe · Uitgever: Onbekende uitgever",
+        "run": "Toch uitvoeren"
+      },
+      "s4": {
+        "title": "Klaar",
+        "desc": "Als de installatie klaar is, opent Stellar Launcher. Start hem de volgende keer vanaf het bureaublad of het Startmenu."
+      }
+    },
+    "first": {
+      "title": "Eerste keer starten en inloggen",
+      "s1": {
+        "title": "Druk op Launch",
+        "desc": "Je Stellar-profiel staat klaar: Minecraft 26.3 met Fabric, de Stellar-mod en performance-mods."
+      },
+      "s2": {
+        "title": "Inloggen met Microsoft",
+        "desc": "De eerste keer dat je speelt, log je in met het Microsoft-account waarop je Minecraft: Java Edition hebt. Het inloggen gebeurt bij Microsoft; Stellar ziet je wachtwoord nooit. <a href='{{url:privacy}}'>Wat Stellar bewaart</a>."
+      },
+      "s3": {
+        "title": "Wacht op de eerste installatie",
+        "desc": "De launcher downloadt de gamebestanden, Java en mods één keer en start dan Minecraft. Druk in de game op <b>Right Shift</b> (rechter Shift) voor het Stellar-menu."
+      }
+    },
+    "update": {
+      "title": "Bijwerken",
+      "desc": "Je hoeft niets te doen. De launcher zoekt zelf naar updates en installeert ze zodra er geen game draait. Hij houdt ook de Stellar-mod up-to-date."
+    },
+    "uninstall": {
+      "title": "Verwijderen",
+      "desc": "Verwijder Stellar Launcher via Windows <b>Instellingen › Apps</b>. Dit wist je opgeslagen login, maar je werelden, screenshots en instellingen blijven bewaard in <code>%APPDATA%\\Stellar Launcher</code>. Verwijder die map om alles te wissen."
+    },
+    "help": {
+      "title": "Kom je er niet uit?",
+      "text": "De FAQ- en Support-pagina's behandelen de veelvoorkomende problemen."
+    }
+  },
+  "pvp": {
+    "eyebrow": "PvP-stijlen",
+    "title": "PvP-stijlen",
+    "intro": "{styles} PvP-stijlen en {total} mods en resourcepacks. Per stijl komen eerst de exemplaren die ervoor gemaakt zijn, dan de exemplaren die er ook goed voor zijn, met de Stellar-modules die dat al doen.",
+    "launcherNote": "Open in Stellar Launcher <b>Browse › PvP Styles</b> om een van deze met één klik te installeren, of druk op <b>Install all essentials</b> voor een stijl. Mods gemarkeerd met <b>Check serverregels</b> worden nooit in bulk geïnstalleerd.",
+    "tabsLabel": "PvP-stijlen",
+    "tier": {
+      "essential": "Essentieel",
+      "recommended": "Aanbevolen",
+      "optional": "Optioneel"
+    },
+    "legendTiers": "hoe sterk spelers erop leunen",
+    "grey": "Check serverregels",
+    "legendGrey": "handelt voordat de server bevestigt, of is op sommige servers niet toegestaan",
+    "source": "Over deze lijst:",
+    "updated": "Laatst bijgewerkt",
+    "type": {
+      "mod": "Mod",
+      "resourcepack": "Resourcepack"
+    },
+    "bundled": "Geïnstalleerd door de launcher",
+    "why": "Waarom:",
+    "builtInAs": "zit in Stellar ingebouwd als",
+    "madeFor": "Gemaakt voor {style}",
+    "alsoGood": "Ook goed voor {style}",
+    "modulesFor": "Stellar-modules voor {style}",
+    "counts": "{made} gemaakt voor deze stijl · {also} ook goed · {modules} Stellar-modules",
+    "modulesIntro": "Ingebouwd in Stellar. Zet ze aan in het Right Shift-menu.",
+    "builtin": "Al ingebouwd in Stellar",
+    "builtinIntro": "Deze hoef je niet te installeren: een Stellar-module doet hetzelfde.",
+    "tips": "Tips",
+    "filter": "Toon",
+    "filterAll": "Alles",
+    "filterMods": "Mods",
+    "filterPacks": "Resourcepacks"
+  },
+  "changelog": {
+    "eyebrow": "Changelog",
+    "title": "Wat is er nieuw",
+    "lead": "Elke Stellar-release, live geladen van GitHub Releases. De launcher installeert updates zelf.",
+    "loading": "Releases laden van GitHub…",
+    "noscript": "De changelog heeft JavaScript nodig om van GitHub te laden. <a href='{{v:releases_url}}' rel='noopener'>Bekijk alle releases op GitHub</a>.",
+    "all": "Alle releases op GitHub"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Veelgestelde vragen",
+    "lead": "Korte antwoorden op wat spelers het vaakst vragen.",
+    "moreTitle": "Kom je er nog steeds niet uit?",
+    "moreText": "Vraag het op GitHub en we helpen je.",
+    "items": {
+      "allowed": {
+        "q": "Mag Stellar op servers?",
+        "a": "<p>Stellar heeft geen cheats: geen autoclicker, geen reach, geen auto-totem. Sommige servers verbieden losse functies (Hypixel verbiedt bijvoorbeeld Freelook en spelers op de minimap). Op servers die Stellar kent, zet het die zelf uit, het volgt de \"fair play\"-signalen die servers naar minimapmods sturen, en het markeert in het menu functies die sommige servers niet toestaan.</p><p>Elke server heeft zijn eigen regels, dus check ze als je twijfelt. Jij bent verantwoordelijk voor het naleven ervan.</p>"
+      },
+      "safe": {
+        "q": "Is Stellar veilig?",
+        "a": "<p>De broncode van Stellar staat openbaar op <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>, dus iedereen kan zien hoe het werkt, en elk installatieprogramma wordt daaruit gebouwd door GitHub Actions. Inloggen gebeurt bij Microsoft: Stellar ziet je wachtwoord nooit. Stellar heeft geen advertenties, analytics of tracking.</p><p>Download Stellar alleen via deze site of <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Kopieën van ergens anders kunnen aangepast zijn.</p>"
+      },
+      "smartscreen": {
+        "q": "Windows zegt \"Windows heeft uw pc beveiligd\". Wat moet ik doen?",
+        "a": "<p>Het installatieprogramma is nog niet code-signed, dus Windows SmartScreen waarschuwt ervoor. Klik op <b>Meer informatie</b> en daarna op <b>Toch uitvoeren</b>. Doe dit alleen voor het installatieprogramma dat je van deze site of GitHub hebt gedownload. <a href='{{url:download}}#smartscreen'>Stap voor stap</a>.</p>"
+      },
+      "free": {
+        "q": "Moet ik betalen?",
+        "a": "<p>Nee. Stellar is gratis, zonder advertenties. Cosmetics betaal je met Stardust die je verdient door te spelen; Stardust kun je niet met echt geld kopen, en niets in de garderobe geeft je een voordeel in de game. Je hebt wel je eigen exemplaar van Minecraft: Java Edition nodig.</p>"
+      },
+      "stardust": {
+        "q": "Wat is Stardust?",
+        "a": "<p>Stardust ✦ is de in-game valuta van Stellar voor cosmetics. Je verdient het door te spelen, met een dagelijkse bonus, en geeft het uit in de Store aan capes, hoeden, pets, aura's en meer. Het heeft geen geldwaarde en kan niet worden gekocht, verkocht of geruild. Het werkt via Stellar Social, dus je kunt het niet verdienen of uitgeven als Social offline is.</p>"
+      },
+      "platforms": {
+        "q": "Is er een versie voor Mac of Linux?",
+        "a": "<p>Nog niet. Stellar Launcher draait alleen op Windows 10 en 11 (64-bit).</p>"
+      },
+      "version": {
+        "q": "Welke Minecraft-versie speelt Stellar?",
+        "a": "<p>De Stellar-mod speelt <b>Minecraft: Java Edition 26.3</b> met Fabric. In de Bibliotheek van de launcher kun je ook profielen maken voor elke andere Minecraft-versie, vanilla of Fabric; daar zit de Stellar-mod niet in.</p>"
+      },
+      "java": {
+        "q": "Moet ik Java installeren?",
+        "a": "<p>Nee. De launcher downloadt de juiste Java voor je.</p>"
+      },
+      "mods": {
+        "q": "Kan ik mijn eigen mods, modpacks of shaders toevoegen?",
+        "a": "<p>Ja. Gebruik <b>Browse</b> in de launcher om mods, modpacks, resourcepacks en shaders van Modrinth te installeren, met alles wat ze nodig hebben. Mods hebben een Fabric-instance nodig. <a href='{{url:pvp-styles}}'>PvP-stijlen</a> toont wat spelers per stijl gebruiken.</p>"
+      },
+      "crash": {
+        "q": "De game is gecrasht. Wat nu?",
+        "a": "<p>De launcher laat in gewone taal zien wat er misging en stelt een oplossing voor. Helpt dat niet, druk dan op <b>Get share link</b> (na je toestemming uploadt dit de gamelog naar mclo.gs, zonder inlogtokens en je Windows-gebruikersnaam) en <a href='{{v:new_issue_url}}' rel='noopener'>open een issue</a> met de link.</p>"
+      },
+      "data": {
+        "q": "Waar staan mijn bestanden?",
+        "a": "<p>Profielen, werelden, screenshots en instellingen staan in <code>%APPDATA%\\Stellar Launcher</code>. De in-game instellingen van Stellar staan in de Minecraft-map <code>config</code> van elke instance.</p>"
+      },
+      "delete": {
+        "q": "Hoe verwijder ik mijn gegevens?",
+        "a": "<p>Op je pc: verwijder Stellar Launcher en wis <code>%APPDATA%\\Stellar Launcher</code>. Voor gegevens op Stellar Social (vrienden, Stardust, back-ups, Workshop-items): <a href='{{v:new_issue_url}}' rel='noopener'>open een issue</a> met de titel \"Delete my Stellar Social data\" en alleen je Minecraft-naam. Zet daar niets privés in. Zie het <a href='{{url:privacy}}'>privacybeleid</a>.</p>"
+      },
+      "social": {
+        "q": "Social, Sync of de Store zegt dat ze offline zijn.",
+        "a": "<p>Vrienden, party's, berichten, Sync, de Workshop, Stardust en de Store gebruiken Stellar Social, dat in bèta is en soms offline kan zijn. Al het andere in Stellar werkt zonder. Je kunt Social ook uitzetten in de Instellingen van de launcher.</p>"
+      },
+      "languages": {
+        "q": "Welke talen ondersteunt Stellar?",
+        "a": "<p>De launcher en de mod zijn voorlopig in het Engels. Deze website is er in 16 talen: kies de jouwe boven- of onderaan elke pagina.</p>"
+      },
+      "contact": {
+        "q": "Hoe neem ik contact op met het Stellar-team?",
+        "a": "<p>Voor bugs en ideeën: <a href='{{v:issues_url}}' rel='noopener'>open een issue op GitHub</a>. Voor al het andere, zie <a href='{{url:support}}'>Support</a>.</p>"
+      }
+    }
+  },
+  "support": {
+    "eyebrow": "Support",
+    "title": "Hulp krijgen",
+    "lead": "Stellar wordt openlijk via GitHub ondersteund, zodat antwoorden iedereen helpen.",
+    "bug": {
+      "title": "Bug melden",
+      "desc": "Iets kapot of crasht het? Vertel ons wat er gebeurde en hoe we het opnieuw kunnen laten gebeuren.",
+      "cta": "Bugmelding openen"
+    },
+    "idea": {
+      "title": "Idee voorstellen",
+      "desc": "Mis je een functie of een PvP-mod? Doorzoek de bestaande issues en voeg dan de jouwe toe.",
+      "cta": "Bekijk issues"
+    },
+    "faq": {
+      "title": "Lees de FAQ",
+      "desc": "SmartScreen, Java, mods, crashes en gegevens: beantwoord.",
+      "cta": "Open de FAQ"
+    },
+    "report": {
+      "title": "Zo meld je een bug",
+      "s1": {
+        "title": "Maak een deellink voor de log",
+        "desc": "Na een crash laat de launcher zien wat er misging. Druk op <b>Get share link</b>: na je toestemming uploadt hij de gamelog naar mclo.gs, zonder inlogtokens en je Windows-gebruikersnaam, en kopieert hij de link."
+      },
+      "s2": {
+        "title": "Open een issue",
+        "desc": "<a href='{{v:new_issue_url}}' rel='noopener'>Open een nieuwe issue op GitHub</a> (je hebt een gratis GitHub-account nodig). Zoek eerst of iemand het al gemeld heeft."
+      },
+      "s3": {
+        "title": "Vertel wat er gebeurde",
+        "desc": "Vermeld de Stellar-versie (launcher Instellingen › Over), wat je aan het doen was, wat je verwachtte, en de deellink of een screenshot."
+      },
+      "private": "Issues zijn openbaar. Zet er niet je Microsoft-e-mailadres, inlogcodes, IP-adres of iets anders privés in. Crash-deellinks hebben de inlogtokens en je Windows-gebruikersnaam al verwijderd."
+    },
+    "security": {
+      "title": "Beveiligingsproblemen",
+      "desc": "Een kwetsbaarheid gevonden? Zet die alsjeblieft niet in een openbare issue. Volg het <a href='{{url:security}}'>beveiligingsbeleid</a>."
+    },
+    "legal": {
+      "title": "Juridische en privacyverzoeken",
+      "desc": "Gegevens verwijderen, auteursrechtmeldingen en andere juridische verzoeken: zie het <a href='{{url:privacy}}'>privacybeleid</a> en <a href='{{url:copyright}}'>Auteursrecht &amp; DMCA</a>."
+    },
+    "contact": {
+      "title": "Contact",
+      "email": "E-mail: <a href='mailto:{{v:contact_email}}'>{{v:contact_email}}</a>. Voor bugs zijn GitHub-issues sneller.",
+      "noEmail": "Er is nog geen support-e-mailadres. Gebruik <a href='{{v:issues_url}}' rel='noopener'>GitHub-issues</a> voor alles wat niet vertrouwelijk is.",
+      "discord": "Discord: <a href='{{v:discord}}' rel='noopener'>{{v:discord}}</a>",
+      "never": "Het Stellar-team vraagt nooit om je Microsoft-wachtwoord, inlogcodes of betaalgegevens."
+    }
+  },
+  "press": {
+    "eyebrow": "Perskit",
+    "title": "Perskit",
+    "lead": "Logo's, kleuren, beschrijvingen en screenshots om over Stellar Client te schrijven of er video's over te maken.",
+    "download": "PNG downloaden",
+    "copy": "Kopiëren",
+    "logos": {
+      "title": "Logo's",
+      "logo": "Logo",
+      "logoAlt": "Het Stellar-logo: een blauw-naar-paarse blok-S met een kleine plusster",
+      "wordmark": "Woordmerk",
+      "wordmarkAlt": "Het STELLAR-woordmerk in blauw-naar-paarse blokletters",
+      "icon": "App-icoon",
+      "iconAlt": "Het app-icoon van Stellar Launcher"
+    },
+    "colors": {
+      "title": "Merkkleuren",
+      "purple": "Kosmisch paars",
+      "blue": "Elektrisch blauw",
+      "midnight": "Middernacht",
+      "white": "Wit",
+      "font": "Lettertype: Nunito Sans (SIL Open Font License)."
+    },
+    "desc": {
+      "title": "Beschrijvingen",
+      "shortTitle": "Kort",
+      "short": "Stellar Client is een gratis Minecraft: Java Edition-client voor Windows met een launcher met één klik, een aanpasbare HUD, een minimap, PvP-tools en cosmetics.",
+      "longTitle": "Lang",
+      "long": "Stellar Client is een gratis client voor Minecraft: Java Edition op Windows. De launcher installeert Minecraft, Fabric, de Stellar-mod en performance-mods zoals Sodium met één Play-knop, en laat spelers Modrinth-mods, modpacks, resourcepacks en shaders doorzoeken. In de game voegt Stellar 35+ HUD-modules toe met een drag-and-drop-editor, een minimap en wereldkaart met waypoints, zoom, freelook, betere chat, PvP-tools zoals een oefenbot en gevechtsrapporten, vrienden en party's, en cosmetics die je verdient met Stardust door te spelen. Het heeft geen cheats, volgt de regels van servers en heeft geen advertenties of tracking."
+    },
+    "facts": {
+      "name": "Naam",
+      "tagline": "Slogan",
+      "platform": "Platform",
+      "platformV": "Windows 10 en 11 (64-bit), voor Minecraft: Java Edition",
+      "price": "Prijs",
+      "priceV": "Gratis",
+      "source": "Broncode"
+    },
+    "shots": {
+      "title": "Screenshots",
+      "lead": "Echte screenshots van de launcher en de mod. Klik erop voor de afbeelding op volledige grootte."
+    },
+    "rules": {
+      "title": "Het Stellar-merk gebruiken",
+      "doTitle": "Graag wel",
+      "do1": "Gebruik het logo en de screenshots om over Stellar te schrijven, het te reviewen of er video's over te maken.",
+      "do2": "Link naar deze site of de GitHub-repository als de plek om Stellar te downloaden.",
+      "do3": "Behoud de kleuren en verhoudingen van het logo, met wat ruimte eromheen.",
+      "do4": "Vermeld dat Stellar geen officieel Minecraft-product is als je Minecraft noemt.",
+      "dontTitle": "Liever niet",
+      "dont1": "Het logo aanpassen, herkleuren, uitrekken of animeren op een manier die het verandert.",
+      "dont2": "Het logo gebruiken voor je eigen product, of suggereren dat Stellar jou steunt.",
+      "dont3": "Stellar-downloads aanbieden op een andere plek dan deze site of GitHub.",
+      "dont4": "Het Stellar-logo combineren met logo's van Minecraft, Mojang of Microsoft.",
+      "note": "Het logo en de naam van Stellar zijn niet gelicentieerd voor ander gebruik; zie de <a href='{{url:brand}}'>merkpagina</a>. Minecraft is een handelsmerk van Mojang Synergies AB."
+    }
+  },
+  "legal": {
+    "eyebrow": "Juridisch",
+    "lead": "De regels en het beleid van Stellar Client, geschreven om gelezen te worden.",
+    "updated": "Laatst bijgewerkt op 17 december 2026",
+    "notReviewed": "Deze documenten zijn in gewone taal geschreven en zijn niet door een advocaat gecontroleerd.",
+    "translationApplies": "Als vertalingen verschillen, geldt de Engelse versie.",
+    "onThisPage": "Op deze pagina"
+  },
+  "nf": {
+    "title": "Verdwaald in de ruimte",
+    "lead": "Deze pagina bestaat niet, of is verplaatst. We brengen je weer op koers.",
+    "home": "Terug naar home"
+  },
+  "js": {
+    "dlMeta": "{version} · {size} · Windows 10/11 64-bit",
+    "mb": "{n} MB",
+    "clError": "Kon de releases nu niet van GitHub laden.",
+    "clErrorLink": "Bekijk alle releases op GitHub",
+    "clLatest": "Nieuwste",
+    "clNoNotes": "Geen notities voor deze release.",
+    "clDownload": "Download {name}",
+    "clView": "Bekijk op GitHub",
+    "clEmpty": "Nog geen releases.",
+    "copied": "Gekopieerd",
+    "menuOpen": "Menu openen",
+    "menuClose": "Menu sluiten"
+  }
+}

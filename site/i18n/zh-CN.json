@@ -1,0 +1,961 @@
+{
+  "common": {
+    "operatorDefault": "Stellar Client 团队",
+    "githubIssues": "GitHub Issues",
+    "skip": "跳到正文",
+    "homeLabel": "Stellar Client 首页",
+    "mainNav": "主导航",
+    "language": "语言",
+    "menu": "菜单",
+    "chooseLanguage": "选择语言：",
+    "disclaimer": "非 Minecraft 官方产品。未经 Mojang 或 Microsoft 批准，亦与 Mojang 或 Microsoft 无关。",
+    "opensModrinth": "（在 Modrinth 上打开）",
+    "read": "阅读",
+    "breadcrumb": "面包屑导航",
+    "shownInEnglish": "本页面以英文显示。"
+  },
+  "nav": {
+    "features": "功能",
+    "pvp-styles": "PvP 流派",
+    "download": "下载",
+    "faq": "常见问题",
+    "changelog": "更新日志",
+    "support": "支持",
+    "downloadButton": "下载"
+  },
+  "footer": {
+    "tagline": "快速、简洁的 Minecraft: Java Edition 客户端，一个启动器搞定所有设置。完全免费。",
+    "github": "GitHub 上的源代码",
+    "navLabel": "页脚",
+    "product": "Stellar",
+    "help": "帮助",
+    "issues": "报告 Bug",
+    "legal": "法律信息",
+    "copyright": "© 2026 Stellar Client。Minecraft 是 Mojang Synergies AB 的商标。其他商标归其各自所有者所有。"
+  },
+  "meta": {
+    "ogAlt": "Stellar Client：领先光年。",
+    "home": {
+      "title": "Stellar Client：领先光年。",
+      "description": "免费、流畅的 Windows 版 Minecraft: Java Edition 客户端。点一下“开始游戏”即可装好 Fabric、Stellar 模组和性能模组，内置 35+ 个 HUD 模块、小地图、PvP 工具和装扮。"
+    },
+    "features": {
+      "title": "功能",
+      "description": "Stellar 的全部功能：启动器、HUD、小地图与世界地图、视觉效果、聊天、PvP 工具、社交、装扮、性能与实用工具。"
+    },
+    "download": {
+      "title": "下载",
+      "description": "下载适用于 Windows 10 和 11 的 Stellar Launcher。介绍如何安装、绕过 SmartScreen 提示、登录、更新和卸载。"
+    },
+    "pvp-styles": {
+      "title": "PvP 流派",
+      "description": "各个 PvP 流派玩家常用的模组和资源包，并标出已有同类功能的 Stellar 模块。在启动器里一键安装。"
+    },
+    "changelog": {
+      "title": "更新日志",
+      "description": "Stellar 每个版本的更新内容，直接来自 GitHub Releases。"
+    },
+    "faq": {
+      "title": "常见问题",
+      "description": "关于服务器、安全性、SmartScreen、价格、Stardust、Minecraft 版本、模组、崩溃和个人数据的解答。"
+    },
+    "support": {
+      "title": "支持",
+      "description": "获取 Stellar 帮助、报告 Bug、提出建议、报告安全问题或提交法律请求。"
+    },
+    "press": {
+      "title": "媒体资料包",
+      "description": "Stellar Client 的标志、品牌色、介绍文案和截图，以及使用规范。"
+    },
+    "legal": {
+      "title": "法律信息",
+      "description": "Stellar Client 的隐私、条款、版权、许可、品牌和安全政策。"
+    },
+    "privacy": {
+      "title": "隐私政策",
+      "description": "Stellar Launcher、Stellar 模组、Stellar Social 和本网站会收集哪些信息、为什么收集，以及你有哪些选择。"
+    },
+    "terms": {
+      "title": "使用条款",
+      "description": "使用 Stellar Client、Stellar Social、创意工坊和 Stardust 的规则。"
+    },
+    "copyright": {
+      "title": "版权 & DMCA",
+      "description": "如何举报侵犯你版权的内容，以及如何提交反通知。"
+    },
+    "licenses": {
+      "title": "许可证",
+      "description": "Stellar Client 自身的许可证及其包含的第三方作品。"
+    },
+    "brand": {
+      "title": "品牌 & 免责声明",
+      "description": "Stellar 与 Minecraft、Mojang 和 Microsoft 的关系，以及各商标的归属。"
+    },
+    "security": {
+      "title": "安全政策",
+      "description": "如何负责任地报告 Stellar Client 的安全漏洞。"
+    },
+    "404": {
+      "title": "页面未找到",
+      "description": "这个页面飘进太空了。"
+    }
+  },
+  "dl": {
+    "button": "下载 Windows 版",
+    "metaFallback": "最新版本 · Windows 10/11 64 位"
+  },
+  "home": {
+    "hero": {
+      "pill": "免费的 Windows 版 Minecraft: Java Edition 客户端",
+      "title": "领先光年。",
+      "pitch": "快速、简洁，适合日常游玩：可自定义的 HUD、小地图和世界地图、缩放、更好用的聊天、装扮、PvP 工具和性能模组，一个启动器全部搞定。",
+      "secondary": "查看功能",
+      "note": "免费 · Windows 10 和 11（64 位） · 需要 Minecraft: Java Edition · <a href='{{url:changelog}}'>查看更新</a>"
+    },
+    "showcase": {
+      "eyebrow": "真实截图",
+      "title": "安装之前，先看一眼",
+      "lead": "这里的每张图都是 Stellar Launcher 或 Stellar 模组的真实截图。",
+      "tabsLabel": "截图",
+      "tabs": {
+        "title": "标题界面",
+        "menu": "右 Shift 菜单",
+        "hud-editor": "HUD 编辑器",
+        "wardrobe": "衣橱",
+        "minimap": "小地图",
+        "launcher-pvp": "PvP 流派",
+        "launcher-browse": "浏览模组"
+      },
+      "captions": {
+        "title": "Stellar 自己的标题界面，练习中心和商店一键直达。",
+        "menu": "按右 Shift 打开 Stellar 菜单：搜索、收藏，以及每个模块的设置。",
+        "hud-editor": "在 HUD 编辑器里拖动、吸附和缩放每个 HUD 模块。",
+        "wardrobe": "衣橱里有披风、帽子、背饰、宠物和光环，用游玩赚取的 Stardust 兑换。",
+        "minimap": "小地图显示路径点、坐标、朝向、生物群系和时间，还能在世界中显示路径点标记。",
+        "launcher-pvp": "启动器中的 PvP 流派：选好你的玩法，安装合适的内容。",
+        "launcher-browse": "在启动器里浏览 Modrinth 上的模组、整合包、资源包和光影。"
+      }
+    },
+    "features": {
+      "eyebrow": "你能得到什么",
+      "title": "该有的都有，多余的没有",
+      "lead": "Stellar 默认开启实用功能，同时保持画面干净。任何功能都能在右 Shift 菜单里关掉。",
+      "all": "全部功能",
+      "items": {
+        "launcher": {
+          "title": "一键启动器",
+          "desc": "自动装好 Minecraft、Fabric、Stellar 模组和性能模组，然后启动游戏。"
+        },
+        "hud": {
+          "title": "35+ 个 HUD 模块",
+          "desc": "FPS、CPS、按键显示、盔甲、药水、延迟、坐标等等，想放哪就放哪。"
+        },
+        "map": {
+          "title": "小地图和世界地图",
+          "desc": "洞穴模式、带信标光柱的路径点、史莱姆区块，按 M 打开完整世界地图。"
+        },
+        "visuals": {
+          "title": "缩放、自由视角等",
+          "desc": "按 C 缩放、自由视角、全亮、无雾、清澈水体、方块轮廓和受伤镜头摇晃调节。"
+        },
+        "pvp": {
+          "title": "PvP 工具",
+          "desc": "自定义准星、连击和攻击距离显示、练习机器人，以及每场战斗后的战报。"
+        },
+        "chat": {
+          "title": "更好的聊天",
+          "desc": "时间戳、重复消息合并、提及提醒、聊天搜索和可点击的坐标。"
+        },
+        "social": {
+          "title": "好友和组队",
+          "desc": "好友、组队、私信，还能加入好友所在的服务器。"
+        },
+        "cosmetics": {
+          "title": "装扮",
+          "desc": "披风、帽子、宠物和光环，用游玩获得的 Stardust 兑换。不花真钱。"
+        },
+        "tools": {
+          "title": "配置和工具",
+          "desc": "分享整套配置、用 Sync 备份、在 Studio 里整理截图，等等。"
+        }
+      }
+    },
+    "steps": {
+      "eyebrow": "一键开玩",
+      "title": "从下载到开玩，只需三步",
+      "lead": "不用装 Java，不用管模组文件夹。启动器帮你搞定一切。",
+      "s1": {
+        "title": "下载并安装",
+        "desc": "下载 Windows 版 Stellar Launcher 并运行安装程序。"
+      },
+      "s2": {
+        "title": "使用 Microsoft 账户登录",
+        "desc": "使用拥有 Minecraft: Java Edition 的 Microsoft 账户。Stellar 永远看不到你的密码。"
+      },
+      "s3": {
+        "title": "点击开始游戏",
+        "desc": "启动器会下载 Minecraft 26.3、Fabric、Java、Stellar 模组和性能模组，然后启动游戏。"
+      }
+    },
+    "perf": {
+      "eyebrow": "性能",
+      "title": "性能模组，已为你装好",
+      "lead": "你的 Stellar 配置文件自带 Modrinth 上知名的性能模组，由启动器安装并保持最新。",
+      "note": "实际提升取决于你的电脑配置和玩法。",
+      "boost": {
+        "title": "Stellar Boost",
+        "desc": "Stellar 菜单中的一键优化工具，会检测你的电脑并选择合适的视频设置。",
+        "t1": "从 Potato 到 Quality 的多档预设",
+        "t2": "兼容 Sodium",
+        "t3": "性能微调和后台 FPS 限制"
+      }
+    },
+    "pvp": {
+      "eyebrow": "PvP 流派",
+      "title": "适合你打法的配置",
+      "lead": "{{v:pvp_styles_n}} 种 PvP 流派、{{v:pvp_total}} 个模组和资源包，每个流派的专属内容排在最前面。已有同类功能的 Stellar 模块会被标出，免得重复安装。",
+      "cta": "浏览 PvP 流派"
+    },
+    "free": {
+      "w1": "免费。",
+      "w2": "无广告。",
+      "w3": "不氪金变强。",
+      "c1": {
+        "title": "免费下载，免费游玩",
+        "desc": "启动器、模组和所有功能都不要钱。"
+      },
+      "c2": {
+        "title": "无广告，无追踪",
+        "desc": "Stellar 没有广告、没有统计分析、没有追踪。它会发送哪些数据，请看隐私政策。"
+      },
+      "c3": {
+        "title": "只有装扮",
+        "desc": "Stardust 靠游玩获得，不能用真钱购买，衣橱里的任何东西都不会带来游戏优势。"
+      }
+    },
+    "safe": {
+      "eyebrow": "服务器友好",
+      "title": "生来守规矩",
+      "lead": "Stellar 是让你玩得更好的客户端，不是作弊工具。它会遵守服务器的要求，让你在常玩的服务器上安心继续玩。",
+      "more": "服务器允许使用 Stellar 吗？",
+      "i1": {
+        "title": "没有作弊功能",
+        "desc": "没有连点器、没有加长攻击距离、没有自动图腾。"
+      },
+      "i2": {
+        "title": "内置服务器规则",
+        "desc": "在已知的服务器上，Stellar 会自动关闭其禁止的功能，离开后再恢复。"
+      },
+      "i3": {
+        "title": "遵守公平游戏信号",
+        "desc": "如果服务器发送了小地图模组使用的公平游戏信号，就不会提供洞穴模式或雷达，甚至完全不显示小地图。"
+      },
+      "i4": {
+        "title": "标注清楚",
+        "desc": "部分服务器不允许的功能会在菜单中标出，进服前就能确认。"
+      }
+    },
+    "faq": {
+      "eyebrow": "常见问题",
+      "title": "玩家常问的问题",
+      "all": "全部问题"
+    },
+    "cta": {
+      "title": "准备发射了吗？",
+      "lead": "下载 Stellar Launcher，点击开始游戏，就这么简单。",
+      "note": "请只从本网站或 <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> 下载 Stellar。"
+    }
+  },
+  "perf": {
+    "sodium": {
+      "name": "Sodium",
+      "desc": "更快的 Minecraft 渲染引擎。"
+    },
+    "lithium": {
+      "name": "Lithium",
+      "desc": "优化物理、生物 AI 和区块加载等游戏逻辑。"
+    },
+    "ferritecore": {
+      "name": "FerriteCore",
+      "desc": "降低游戏的内存占用。"
+    },
+    "entityculling": {
+      "name": "EntityCulling",
+      "desc": "不渲染你看不到的实体和方块实体。"
+    },
+    "immediatelyfast": {
+      "name": "ImmediatelyFast",
+      "desc": "加快文字、HUD 等即时模式渲染的绘制速度。"
+    }
+  },
+  "features": {
+    "eyebrow": "功能",
+    "title": "Stellar 的全部功能",
+    "lead": "启动器和游戏内模组，按用途分类。在游戏里按右 Shift 即可开关任意功能。",
+    "tocLabel": "功能分类",
+    "perfMods": "启动器安装的性能模组",
+    "ctaTitle": "亲自试试",
+    "ctaText": "免费，而且自动配置好。",
+    "groups": {
+      "launcher": {
+        "title": "启动器",
+        "intro": "一个 Windows 应用，帮你安装、更新并启动所有内容。",
+        "items": {
+          "play": {
+            "title": "一个开始游戏按钮",
+            "desc": "自动装好 Minecraft 26.3、Fabric、Stellar 模组、Java 和性能模组，然后启动游戏。"
+          },
+          "library": {
+            "title": "游戏库",
+            "desc": "可为任意 Minecraft 版本（原版或 Fabric）创建额外的配置文件，每个都有独立的模组、存档和设置。"
+          },
+          "browse": {
+            "title": "浏览 Modrinth",
+            "desc": "Modrinth 上的模组、整合包、资源包和光影，连同所需依赖一起安装。"
+          },
+          "pvpstyles": {
+            "title": "PvP 流派",
+            "desc": "各个 PvP 流派玩家常用的模组和资源包，随时可装。<a href='{{url:pvp-styles}}'>查看列表</a>。"
+          },
+          "updates": {
+            "title": "自动更新",
+            "desc": "启动器和 Stellar 模组会保持最新。更新会在没有游戏运行时安装。"
+          },
+          "crash": {
+            "title": "崩溃帮助",
+            "desc": "游戏崩溃时，Stellar 会用通俗的话说明出了什么问题，并提供修复方案。"
+          },
+          "store": {
+            "title": "装扮和商店",
+            "desc": "在启动器里用 Stardust 试穿、挑选装扮。"
+          },
+          "friends": {
+            "title": "好友",
+            "desc": "在启动器里直接查看哪些好友在线，并加入他们正在玩的服务器。"
+          }
+        }
+      },
+      "hud": {
+        "title": "HUD",
+        "intro": "干净的圆角面板，显示你关心的数据，位置随你摆。",
+        "items": {
+          "modules": {
+            "title": "35+ 个 HUD 模块",
+            "desc": "FPS、CPS、按键显示、坐标、盔甲状态、药水效果、延迟、速度、物品计数、冷却、连击、攻击距离、图腾消耗次数等等。"
+          },
+          "editor": {
+            "title": "HUD 编辑器",
+            "desc": "借助吸附参考线拖动模块、缩放大小、多选，还能撤销误操作。"
+          },
+          "menu": {
+            "title": "右 Shift 菜单",
+            "desc": "所有模块集中一处，支持搜索、筛选、收藏，以及网格或列表视图。"
+          },
+          "themes": {
+            "title": "主题",
+            "desc": "更换 Stellar 面板和菜单的外观。"
+          },
+          "profiles": {
+            "title": "配置方案",
+            "desc": "保存多套 HUD 布局并随时切换。"
+          },
+          "serverhud": {
+            "title": "服务器 HUD",
+            "desc": "移动、缩放或隐藏服务器的计分板，并在 Tab 列表中以毫秒显示延迟。"
+          }
+        }
+      },
+      "map": {
+        "title": "地图与世界",
+        "intro": "知道你在哪、去过哪、要去哪。",
+        "items": {
+          "minimap": {
+            "title": "小地图",
+            "desc": "方形或圆形，支持洞穴模式、玩家头像、生物、路径点、区块网格、缩放快捷键，下方还显示坐标、朝向、生物群系和时间。"
+          },
+          "worldmap": {
+            "title": "世界地图",
+            "desc": "按 M 打开主世界、下界和末地地图，附带路径点列表、跟随模式、网格，并显示光标处的生物群系、高度和区块。"
+          },
+          "waypoints": {
+            "title": "路径点",
+            "desc": "名称、精确坐标、维度、任意颜色、12 种图标和实时预览。死亡点会自动添加。"
+          },
+          "beams": {
+            "title": "路径点标记",
+            "desc": "在世界中看到路径点及其距离，还有对应颜色的信标光柱。"
+          },
+          "slime": {
+            "title": "史莱姆区块",
+            "desc": "显示在世界地图和小地图上。单人游戏中 Stellar 会自动读取种子；在服务器上需手动输入种子。"
+          },
+          "nether": {
+            "title": "下界坐标",
+            "desc": "自动换算主世界与下界坐标。"
+          }
+        }
+      },
+      "visuals": {
+        "title": "视觉",
+        "intro": "看得更远、看得更清，画面始终清爽易读。",
+        "items": {
+          "zoom": {
+            "title": "缩放",
+            "desc": "按 C 放大视野。"
+          },
+          "freelook": {
+            "title": "自由视角",
+            "desc": "不转身就能环顾角色四周。"
+          },
+          "fullbright": {
+            "title": "全亮",
+            "desc": "不用夜视也能看清黑暗处。"
+          },
+          "nofog": {
+            "title": "无雾和清澈水体",
+            "desc": "去除雨天、下界、末地、Boss、岩浆和细雪的雾，水下也没有蓝色滤镜。失明和黑暗效果的雾会保留，因为隐藏它们不公平。"
+          },
+          "outline": {
+            "title": "方块轮廓",
+            "desc": "自定义你所看方块的轮廓颜色、粗细和填充。"
+          },
+          "hurtcam": {
+            "title": "受伤镜头",
+            "desc": "减弱或关闭受到伤害时的屏幕晃动。"
+          },
+          "tnt": {
+            "title": "TNT 计时器",
+            "desc": "在点燃的 TNT 和 TNT 矿车上方显示倒计时。"
+          },
+          "hitboxes": {
+            "title": "碰撞箱",
+            "desc": "不按 F3+B 也能显示实体碰撞箱：可选择显示对象、颜色、线宽和填充。"
+          }
+        }
+      },
+      "chat": {
+        "title": "聊天",
+        "intro": "跟得上你节奏的聊天。",
+        "items": {
+          "stellarchat": {
+            "title": "Stellar Chat",
+            "desc": "时间戳、重复消息合并、提及提醒、可点击生成路径点的坐标，以及 :emoji: 短代码。"
+          },
+          "search": {
+            "title": "标签页和搜索",
+            "desc": "把聊天分成多个标签页，并搜索聊天记录。"
+          },
+          "autotext": {
+            "title": "自动文本和自动 GG",
+            "desc": "每个快捷键发送一条聊天消息或命令，比如 /rq 或 gg；对局结束时自动发一次 gg。按一次只发一条，绝不重复刷屏。"
+          },
+          "reconnect": {
+            "title": "自动重连和防误断开",
+            "desc": "断线时显示重新连接按钮，可选自动重进倒计时；断开连接前会再确认一次，防止误操作。"
+          }
+        }
+      },
+      "pvp": {
+        "title": "PvP",
+        "intro": "帮你练习、看懂每场战斗的工具。没有作弊功能。",
+        "items": {
+          "crosshair": {
+            "title": "准星和击中效果",
+            "desc": "自定义准星、击中颜色和击杀特效。"
+          },
+          "readouts": {
+            "title": "战斗数据显示",
+            "desc": "连击、攻击距离、连杀、战斗计时、CPS 和图腾消耗计数。"
+          },
+          "optimizer": {
+            "title": "PvP Optimizer",
+            "desc": "盾牌就绪时变绿、被斧头破盾时变红，降低盾牌和火焰遮挡，并去除爆炸粒子和烟雾。"
+          },
+          "practice": {
+            "title": "Stellar Practice",
+            "desc": "在你自己的练习世界里和玩家外形的机器人对战，有多种装备套组、机器人难度和竞技场。从启动器的练习按钮进入。"
+          },
+          "insights": {
+            "title": "Stellar Insights",
+            "desc": "每场战斗后生成战报：命中时间线、命中率、空刀、暴击、断掉的连击、伤害和建议，并与你的平均水平对比。"
+          },
+          "stats": {
+            "title": "Stellar Statistics",
+            "desc": "击杀、死亡、KDR、连击、命中率、游戏时长、移动距离、FPS 和延迟，按单次会话和历史累计统计。"
+          },
+          "tiertagger": {
+            "title": "Tier Tagger",
+            "desc": "默认关闭，需手动开启：显示玩家在 mctiers.net 上的 PvP 段位。"
+          },
+          "jumpreset": {
+            "title": "跳跃重置指示器",
+            "desc": "显示你被击中后的起跳是太早、完美还是太晚。"
+          }
+        }
+      },
+      "social": {
+        "title": "社交",
+        "intro": "和好友一起玩。Stellar Social 处于测试阶段，偶尔可能离线；其他功能不受影响。",
+        "items": {
+          "social": {
+            "title": "好友和消息",
+            "desc": "添加好友、查看谁在线、发送私信，在游戏内或启动器里都可以。"
+          },
+          "party": {
+            "title": "组队",
+            "desc": "和好友组队，一起聊天。"
+          },
+          "join": {
+            "title": "加入好友",
+            "desc": "一键进入好友正在玩的服务器。"
+          },
+          "sync": {
+            "title": "Stellar Sync",
+            "desc": "备份你的设置、配置方案、路径点、衣橱和统计数据，并在另一台电脑上恢复。"
+          },
+          "workshop": {
+            "title": "Stellar Workshop",
+            "desc": "浏览、安装和分享 HUD 布局、准星、主题以及整套配置。"
+          }
+        }
+      },
+      "cosmetics": {
+        "title": "装扮",
+        "intro": "穿出风格。其他 Stellar 玩家都能看到你的装扮。",
+        "items": {
+          "wardrobe": {
+            "title": "衣橱",
+            "desc": "披风、帽子、背饰、宠物和光环，并有你角色的 3D 预览。"
+          },
+          "stardust": {
+            "title": "Stardust",
+            "desc": "通过游玩获得，每天还有额外奖励。可在商店中消费，不能用真钱购买。"
+          },
+          "fair": {
+            "title": "只改外观",
+            "desc": "装扮永远不会改变游戏玩法。"
+          }
+        }
+      },
+      "performance": {
+        "title": "性能",
+        "intro": "不用折腾设置，也能帧率流畅。",
+        "items": {
+          "bundled": {
+            "title": "内置性能模组",
+            "desc": "Sodium、Lithium、FerriteCore、EntityCulling 和 ImmediatelyFast 由启动器安装并更新。"
+          },
+          "boost": {
+            "title": "Stellar Boost",
+            "desc": "一键优化工具，检测你的电脑并选择合适的视频设置，提供从 Potato 到 Quality 的多档预设。"
+          },
+          "tweaks": {
+            "title": "性能微调",
+            "desc": "屏幕上粒子和爆炸很多时，让帧率更稳定。"
+          },
+          "bgfps": {
+            "title": "后台 FPS 限制",
+            "desc": "切出游戏或停留在主菜单时降低 FPS，省电又能让电脑保持凉爽。"
+          }
+        }
+      },
+      "tools": {
+        "title": "工具",
+        "intro": "每次游戏都能帮你省时间的小功能。",
+        "items": {
+          "configs": {
+            "title": "配置",
+            "desc": "保存、分享和应用整套配置（按键绑定、资源包、Stellar 模块和游戏设置），包括创作者公开的配置。"
+          },
+          "studio": {
+            "title": "Stellar Studio",
+            "desc": "截图图库，支持大图预览、复制到剪贴板、打开和删除。新截图会在聊天中显示复制和 Studio 按钮。"
+          },
+          "inventory": {
+            "title": "物品栏工具",
+            "desc": "潜影盒内容预览、耐久度百分比，丢弃贵重物品前需要再按一次确认。"
+          },
+          "orbit": {
+            "title": "Stellar Orbit",
+            "desc": "环形快捷菜单：按住 Z。"
+          },
+          "focus": {
+            "title": "Stellar Focus",
+            "desc": "竞技模式：精简 HUD、静音提醒、减少特效。关闭后恢复你原来的设置。"
+          },
+          "streamer": {
+            "title": "主播模式",
+            "desc": "隐藏屏幕上的服务器、坐标和名字。"
+          },
+          "rules": {
+            "title": "服务器规则",
+            "desc": "在服务器上自动关闭该服务器禁止的功能，并遵守服务器发送的公平游戏信号。部分服务器不允许的功能会在菜单中标出。"
+          }
+        }
+      }
+    }
+  },
+  "shots": {
+    "launcher-home": "Stellar Launcher 主页，包含启动按钮、实例、好友列表和新闻",
+    "launcher-library": "启动器游戏库中的多个 Minecraft 实例",
+    "launcher-browse": "启动器浏览页面，列出 Modrinth 上的光影及安装按钮",
+    "launcher-pvp": "启动器 PvP 流派页面，每个流派一张卡片",
+    "launcher-store": "启动器商店，展示冬季装扮及其 Stardust 价格",
+    "title": "Stellar 的游戏内标题界面，背景为末地风景",
+    "menu": "右 Shift 模组菜单，显示 HUD 模块卡片",
+    "hud-editor": "HUD 编辑器，包含 FPS、CPS、坐标、按键显示和小地图面板",
+    "wardrobe": "衣橱，显示披风和玩家的 3D 预览",
+    "minimap": "小地图、HUD 模块和世界中的路径点标记",
+    "worldmap": "带路径点列表的世界地图",
+    "waypoint-editor": "路径点编辑器，包含调色板、图标和实时预览",
+    "freelook": "自由视角下从正面看到玩家自己的角色",
+    "clear-water": "清澈水体：在水下看得很远，没有蓝色滤镜",
+    "block-outline": "方块轮廓功能在目标方块上绘制填充轮廓",
+    "chat": "Stellar Chat，带标签页、时间戳和合并的重复消息",
+    "practice": "练习界面，包含装备套组、竞技场和陪练机器人",
+    "insights": "Stellar Insights 战报，显示命中时间线和命中率",
+    "shield": "PvP Optimizer 将就绪的盾牌显示为绿色",
+    "social": "好友界面，包含私信和加入按钮",
+    "workshop": "Stellar Workshop 中分享的准星列表",
+    "studio": "Stellar Studio 截图图库和大图预览",
+    "shulker": "物品栏中的潜影盒内容预览"
+  },
+  "download": {
+    "eyebrow": "下载",
+    "title": "获取 Stellar Launcher",
+    "lead": "Windows 版一个安装程序就够了。启动器会帮你下载 Minecraft、Java、Fabric 和 Stellar 模组。",
+    "version": "版本",
+    "released": "发布日期",
+    "size": "下载大小",
+    "checking": "正在检查…",
+    "fallback": "暂时无法连接 GitHub。按钮会打开 <a href='{{v:latest_url}}' rel='noopener'>GitHub 上的最新版本</a>，请在那里下载 <b>Stellar-Launcher-Setup-&lt;version&gt;.exe</b>。",
+    "allReleases": "GitHub 上的所有版本",
+    "safety": {
+      "title": "只从这里或 GitHub 下载 Stellar",
+      "text": "下载按钮直接从 <a href='{{v:releases_url}}' rel='noopener'>本项目的 GitHub Releases</a> 获取安装程序。其他网站、视频或 Discord 服务器上的副本可能被篡改或含有恶意软件。发布页面上的 <code>.jar</code> 是游戏内模组，启动器会自动帮你下载。"
+    },
+    "req": {
+      "title": "系统要求",
+      "os": {
+        "title": "Windows 10 或 11",
+        "desc": "64 位。暂不支持 Mac 和 Linux。"
+      },
+      "account": {
+        "title": "Minecraft: Java Edition",
+        "desc": "一个拥有该游戏的 Microsoft 账户。"
+      },
+      "net": {
+        "title": "首次设置需要联网",
+        "desc": "启动器会下载一次游戏文件。"
+      },
+      "java": {
+        "title": "无需安装 Java",
+        "desc": "启动器会下载合适的版本。"
+      }
+    },
+    "install": {
+      "title": "安装",
+      "s1": {
+        "title": "下载安装程序",
+        "desc": "点击<b>下载 Windows 版</b>，你会得到 <code>Stellar-Launcher-Setup-&lt;version&gt;.exe</code>。"
+      },
+      "s2": {
+        "title": "运行安装程序",
+        "desc": "在“下载”文件夹中打开该文件。你可以选择安装位置，Stellar 会创建桌面和开始菜单快捷方式。"
+      },
+      "s3": {
+        "title": "如果 Windows 提示“Windows 已保护你的电脑”",
+        "desc": "点击<b>更多信息</b>，然后点击<b>仍要运行</b>。",
+        "why": "安装程序暂未进行代码签名，所以 Windows SmartScreen 会发出警告。未签名的新应用出现这种提示是正常的。请只对从本网站或 GitHub 下载的文件这样操作。"
+      },
+      "ss": {
+        "title": "Windows 已保护你的电脑",
+        "body": "Microsoft Defender SmartScreen 阻止了无法识别的应用启动。",
+        "more": "更多信息",
+        "dont": "不运行",
+        "body2": "应用：Stellar-Launcher-Setup.exe · 发布者：未知发布者",
+        "run": "仍要运行"
+      },
+      "s4": {
+        "title": "完成",
+        "desc": "安装完成后，Stellar Launcher 会自动打开。以后从桌面或开始菜单启动即可。"
+      }
+    },
+    "first": {
+      "title": "首次启动和登录",
+      "s1": {
+        "title": "点击启动",
+        "desc": "你的 Stellar 配置文件已准备就绪：Minecraft 26.3 + Fabric、Stellar 模组和性能模组。"
+      },
+      "s2": {
+        "title": "使用 Microsoft 账户登录",
+        "desc": "第一次游玩时，请使用拥有 Minecraft: Java Edition 的 Microsoft 账户登录。登录在 Microsoft 完成，Stellar 永远看不到你的密码。<a href='{{url:privacy}}'>Stellar 会保存什么</a>。"
+      },
+      "s3": {
+        "title": "等待首次设置完成",
+        "desc": "启动器会下载一次游戏文件、Java 和模组，然后启动 Minecraft。在游戏中按<b>右 Shift</b> 打开 Stellar 菜单。"
+      }
+    },
+    "update": {
+      "title": "更新",
+      "desc": "什么都不用做。启动器会自动检查更新，并在没有游戏运行时安装。它也会让 Stellar 模组保持最新。"
+    },
+    "uninstall": {
+      "title": "卸载",
+      "desc": "在 Windows 的<b>设置 › 应用</b>中卸载 Stellar Launcher。这会删除已保存的登录信息，但会保留 <code>%APPDATA%\\Stellar Launcher</code> 中的存档、截图和设置。删除该文件夹即可彻底清除所有内容。"
+    },
+    "help": {
+      "title": "遇到问题？",
+      "text": "常见问题和支持页面涵盖了常见问题的解决方法。"
+    }
+  },
+  "pvp": {
+    "eyebrow": "PvP 流派",
+    "title": "PvP 流派",
+    "intro": "{styles} 种 PvP 流派，{total} 个模组和资源包。每个流派先列出专为它打造的内容，然后是同样适用的内容，以及已有同类功能的 Stellar 模块。",
+    "launcherNote": "在 Stellar Launcher 中打开<b>浏览 › PvP 流派</b>，一键安装其中任意一项，或点击某个流派的<b>安装全部必备</b>。标有<b>请查看服务器规则</b>的模组永远不会被批量安装。",
+    "tabsLabel": "PvP 流派",
+    "tier": {
+      "essential": "必备",
+      "recommended": "推荐",
+      "optional": "可选"
+    },
+    "legendTiers": "玩家对它的依赖程度",
+    "grey": "请查看服务器规则",
+    "legendGrey": "会在服务器确认之前生效，或在部分服务器上被禁止",
+    "source": "关于此列表：",
+    "updated": "最后更新",
+    "type": {
+      "mod": "模组",
+      "resourcepack": "资源包"
+    },
+    "bundled": "由启动器安装",
+    "why": "理由：",
+    "builtInAs": "已内置于 Stellar，对应模块：",
+    "madeFor": "专为 {style} 打造",
+    "alsoGood": "同样适合 {style}",
+    "modulesFor": "适用于 {style} 的 Stellar 模块",
+    "counts": "{made} 个专属 · {also} 个同样适用 · {modules} 个 Stellar 模块",
+    "modulesIntro": "已内置于 Stellar。在右 Shift 菜单中开启。",
+    "builtin": "已内置于 Stellar",
+    "builtinIntro": "这些无需安装：Stellar 模块能实现同样的功能。",
+    "tips": "小贴士",
+    "filter": "显示",
+    "filterAll": "全部",
+    "filterMods": "模组",
+    "filterPacks": "资源包"
+  },
+  "changelog": {
+    "eyebrow": "更新日志",
+    "title": "更新内容",
+    "lead": "Stellar 的每个版本，实时从 GitHub Releases 加载。启动器会自动安装更新。",
+    "loading": "正在从 GitHub 加载版本信息…",
+    "noscript": "更新日志需要 JavaScript 才能从 GitHub 加载。<a href='{{v:releases_url}}' rel='noopener'>在 GitHub 上查看所有版本</a>。",
+    "all": "GitHub 上的所有版本"
+  },
+  "faq": {
+    "eyebrow": "常见问题",
+    "title": "常见问题",
+    "lead": "玩家最常问的问题，简短解答。",
+    "moreTitle": "还是没解决？",
+    "moreText": "到 GitHub 上提问，我们会帮你。",
+    "items": {
+      "allowed": {
+        "q": "服务器允许使用 Stellar 吗？",
+        "a": "<p>Stellar 没有任何作弊功能：没有连点器、没有加长攻击距离、没有自动图腾。有些服务器会禁止个别功能（例如 Hypixel 禁止自由视角和在小地图上显示玩家）。在已知的服务器上，Stellar 会自动关闭这些功能，遵守服务器发给小地图模组的“公平游戏”信号，并在菜单中标出部分服务器不允许的功能。</p><p>每个服务器的规则都不一样，不确定的话请先查看。遵守规则是你自己的责任。</p>"
+      },
+      "safe": {
+        "q": "Stellar 安全吗？",
+        "a": "<p>Stellar 的源代码公开在 <a href='{{v:repo_url}}' rel='noopener'>GitHub</a> 上，任何人都能查看它的工作原理，每个安装程序都由 GitHub Actions 从源代码构建。登录在 Microsoft 完成：Stellar 永远看不到你的密码。Stellar 没有广告、统计分析或追踪。</p><p>请只从本网站或 <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> 下载 Stellar。其他来源的副本可能被篡改过。</p>"
+      },
+      "smartscreen": {
+        "q": "Windows 提示“Windows 已保护你的电脑”，怎么办？",
+        "a": "<p>安装程序暂未进行代码签名，所以 Windows SmartScreen 会发出警告。点击<b>更多信息</b>，然后点击<b>仍要运行</b>。请只对从本网站或 GitHub 下载的安装程序这样操作。<a href='{{url:download}}#smartscreen'>查看分步说明</a>。</p>"
+      },
+      "free": {
+        "q": "需要付费吗？",
+        "a": "<p>不需要。Stellar 免费且无广告。装扮使用游玩获得的 Stardust 兑换；Stardust 不能用真钱购买，衣橱里的任何东西都不会带来游戏优势。你需要自己拥有一份 Minecraft: Java Edition。</p>"
+      },
+      "stardust": {
+        "q": "Stardust 是什么？",
+        "a": "<p>Stardust ✦ 是 Stellar 用于装扮的游戏内货币。你可以通过游玩获得它，每天还有额外奖励，然后在商店里兑换披风、帽子、宠物、光环等。它没有现金价值，不能购买、出售或交易。它依赖 Stellar Social，所以 Social 离线时无法获得或使用。</p>"
+      },
+      "platforms": {
+        "q": "有 Mac 或 Linux 版吗？",
+        "a": "<p>暂时没有。Stellar Launcher 目前只支持 Windows 10 和 11（64 位）。</p>"
+      },
+      "version": {
+        "q": "Stellar 运行的是哪个 Minecraft 版本？",
+        "a": "<p>Stellar 模组运行的是 <b>Minecraft: Java Edition 26.3</b> + Fabric。你也可以在启动器的游戏库中为其他任意 Minecraft 版本（原版或 Fabric）创建配置文件，但这些配置文件不包含 Stellar 模组。</p>"
+      },
+      "java": {
+        "q": "需要安装 Java 吗？",
+        "a": "<p>不需要。启动器会帮你下载合适的 Java。</p>"
+      },
+      "mods": {
+        "q": "可以添加自己的模组、整合包或光影吗？",
+        "a": "<p>可以。在启动器中使用<b>浏览</b>，即可从 Modrinth 安装模组、整合包、资源包和光影，连同所需依赖一起装好。模组需要 Fabric 实例。<a href='{{url:pvp-styles}}'>PvP 流派</a>列出了各流派玩家常用的内容。</p>"
+      },
+      "crash": {
+        "q": "游戏崩溃了，怎么办？",
+        "a": "<p>启动器会用通俗的话说明出了什么问题，并提供修复方案。如果还是不行，点击<b>获取分享链接</b>（征得你同意后，它会把游戏日志上传到 mclo.gs，并去除登录令牌和你的 Windows 用户名），然后带上链接<a href='{{v:new_issue_url}}' rel='noopener'>提交 Issue</a>。</p>"
+      },
+      "data": {
+        "q": "我的文件在哪里？",
+        "a": "<p>配置文件、存档、截图和设置位于 <code>%APPDATA%\\Stellar Launcher</code>。Stellar 的游戏内设置位于每个实例的 Minecraft <code>config</code> 文件夹中。</p>"
+      },
+      "delete": {
+        "q": "如何删除我的数据？",
+        "a": "<p>在你的电脑上：卸载 Stellar Launcher 并删除 <code>%APPDATA%\\Stellar Launcher</code>。对于 Stellar Social 上的数据（好友、Stardust、备份、创意工坊内容）：<a href='{{v:new_issue_url}}' rel='noopener'>提交 Issue</a>，标题写“Delete my Stellar Social data”，内容只需写你的 Minecraft 名称。不要在那里发布任何隐私信息。详见<a href='{{url:privacy}}'>隐私政策</a>。</p>"
+      },
+      "social": {
+        "q": "社交、Sync 或商店显示离线。",
+        "a": "<p>好友、组队、消息、Sync、创意工坊、Stardust 和商店都依赖 Stellar Social，它处于测试阶段，偶尔可能离线。Stellar 的其他功能都不受影响。你也可以在启动器的设置中关闭 Social。</p>"
+      },
+      "languages": {
+        "q": "Stellar 支持哪些语言？",
+        "a": "<p>启动器和模组目前只有英文版。本网站已支持多种语言。</p>"
+      },
+      "contact": {
+        "q": "如何联系 Stellar 团队？",
+        "a": "<p>Bug 和建议请<a href='{{v:issues_url}}' rel='noopener'>在 GitHub 上提交 Issue</a>。其他事项请查看<a href='{{url:support}}'>支持</a>页面。</p>"
+      }
+    }
+  },
+  "support": {
+    "eyebrow": "支持",
+    "title": "获取帮助",
+    "lead": "Stellar 通过 GitHub 公开提供支持，每个解答都能帮到所有人。",
+    "bug": {
+      "title": "报告 Bug",
+      "desc": "有东西坏了或者崩溃了？告诉我们发生了什么，以及如何复现。",
+      "cta": "提交 Bug 报告"
+    },
+    "idea": {
+      "title": "提出建议",
+      "desc": "缺少某个功能或 PvP 模组？先搜索已有的 Issue，再提交你的建议。",
+      "cta": "查看 Issue"
+    },
+    "faq": {
+      "title": "阅读常见问题",
+      "desc": "SmartScreen、Java、模组、崩溃和数据，都有解答。",
+      "cta": "打开常见问题"
+    },
+    "report": {
+      "title": "如何报告 Bug",
+      "s1": {
+        "title": "获取日志分享链接",
+        "desc": "崩溃后，启动器会显示出了什么问题。点击<b>获取分享链接</b>：征得你同意后，它会把游戏日志上传到 mclo.gs（已去除登录令牌和你的 Windows 用户名），并复制链接。"
+      },
+      "s2": {
+        "title": "提交 Issue",
+        "desc": "<a href='{{v:new_issue_url}}' rel='noopener'>在 GitHub 上提交新 Issue</a>（需要一个免费的 GitHub 账户）。请先搜索，看看是否已经有人报告过。"
+      },
+      "s3": {
+        "title": "说明发生了什么",
+        "desc": "请附上 Stellar 版本（启动器 设置 › 关于）、你当时在做什么、你预期的结果，以及分享链接或截图。"
+      },
+      "private": "Issue 是公开的。不要发布你的 Microsoft 邮箱、登录验证码、IP 地址或其他任何隐私信息。崩溃分享链接已经去除了登录令牌和你的 Windows 用户名。"
+    },
+    "security": {
+      "title": "安全问题",
+      "desc": "发现了漏洞？请不要在公开 Issue 中发布。请按照<a href='{{url:security}}'>安全政策</a>处理。"
+    },
+    "legal": {
+      "title": "法律和隐私请求",
+      "desc": "数据删除、版权通知和其他法律请求：请查看<a href='{{url:privacy}}'>隐私政策</a>和<a href='{{url:copyright}}'>版权 &amp; DMCA</a>。"
+    },
+    "contact": {
+      "title": "联系方式",
+      "email": "邮箱：<a href='mailto:{{v:contact_email}}'>{{v:contact_email}}</a>。报告 Bug 的话，GitHub Issue 更快。",
+      "noEmail": "目前还没有支持邮箱。所有非机密事项请使用 <a href='{{v:issues_url}}' rel='noopener'>GitHub Issues</a>。",
+      "discord": "Discord：<a href='{{v:discord}}' rel='noopener'>{{v:discord}}</a>",
+      "never": "Stellar 团队绝不会索要你的 Microsoft 密码、登录验证码或付款信息。"
+    }
+  },
+  "press": {
+    "eyebrow": "媒体资料包",
+    "title": "媒体资料包",
+    "lead": "撰写文章或制作 Stellar Client 相关视频时可用的标志、配色、介绍文案和截图。",
+    "download": "下载 PNG",
+    "copy": "复制",
+    "logos": {
+      "title": "标志",
+      "logo": "标志",
+      "logoAlt": "Stellar 标志：蓝紫渐变的方块字母 S，带一颗小十字星",
+      "wordmark": "文字标志",
+      "wordmarkAlt": "蓝紫渐变方块字母组成的 STELLAR 文字标志",
+      "icon": "应用图标",
+      "iconAlt": "Stellar Launcher 应用图标"
+    },
+    "colors": {
+      "title": "品牌色",
+      "purple": "宇宙紫",
+      "blue": "电光蓝",
+      "midnight": "午夜蓝",
+      "white": "白色",
+      "font": "字体：Nunito Sans（SIL Open Font License）。"
+    },
+    "desc": {
+      "title": "介绍文案",
+      "shortTitle": "简短版",
+      "short": "Stellar Client 是一款免费的 Windows 版 Minecraft: Java Edition 客户端，提供一键启动器、可自定义的 HUD、小地图、PvP 工具和装扮。",
+      "longTitle": "完整版",
+      "long": "Stellar Client 是一款适用于 Windows 的免费 Minecraft: Java Edition 客户端。它的启动器只需点一下开始游戏按钮，就能装好 Minecraft、Fabric、Stellar 模组以及 Sodium 等性能模组，还能让玩家浏览 Modrinth 上的模组、整合包、资源包和光影。在游戏中，Stellar 提供 35+ 个 HUD 模块和拖放式编辑器、带路径点的小地图和世界地图、缩放、自由视角、增强聊天、练习机器人和战报等 PvP 工具、好友和组队，以及用游玩获得的 Stardust 兑换的装扮。它没有作弊功能，遵守服务器规则，没有广告，也不追踪用户。"
+    },
+    "facts": {
+      "name": "名称",
+      "tagline": "标语",
+      "platform": "平台",
+      "platformV": "Windows 10 和 11（64 位），适用于 Minecraft: Java Edition",
+      "price": "价格",
+      "priceV": "免费",
+      "source": "源代码"
+    },
+    "shots": {
+      "title": "截图",
+      "lead": "启动器和模组的真实截图。点击可查看原图。"
+    },
+    "rules": {
+      "title": "使用 Stellar 品牌",
+      "doTitle": "可以这样做",
+      "do1": "使用标志和截图撰写 Stellar 相关文章、评测或制作视频。",
+      "do2": "将本网站或 GitHub 仓库作为 Stellar 的下载地址进行链接。",
+      "do3": "保持标志的颜色和比例，并在周围留出一定空白。",
+      "do4": "如果提到 Minecraft，请说明 Stellar 不是 Minecraft 官方产品。",
+      "dontTitle": "请不要这样做",
+      "dont1": "以改变标志的方式修改、重新上色、拉伸或制作标志动画。",
+      "dont2": "将标志用于你自己的产品，或暗示 Stellar 为你背书。",
+      "dont3": "在本网站或 GitHub 以外的任何地方提供 Stellar 下载。",
+      "dont4": "将 Stellar 标志与 Minecraft、Mojang 或 Microsoft 的标志组合使用。",
+      "note": "Stellar 的标志和名称不授权用于其他用途，详见<a href='{{url:brand}}'>品牌页面</a>。Minecraft 是 Mojang Synergies AB 的商标。"
+    }
+  },
+  "legal": {
+    "eyebrow": "法律信息",
+    "lead": "Stellar Client 的规则和政策，用看得懂的话写成。",
+    "updated": "最后更新：2026年12月17日",
+    "notReviewed": "这些文件以通俗语言撰写，未经律师审阅。",
+    "translationApplies": "如译文与英文版本有出入，以英文版本为准。",
+    "onThisPage": "本页内容"
+  },
+  "nf": {
+    "title": "迷失在太空",
+    "lead": "这个页面不存在，或者已经搬走了。我们带你回到正轨。",
+    "home": "返回首页"
+  },
+  "js": {
+    "dlMeta": "{version} · {size} · Windows 10/11 64 位",
+    "mb": "{n} MB",
+    "clError": "暂时无法从 GitHub 加载版本信息。",
+    "clErrorLink": "在 GitHub 上查看所有版本",
+    "clLatest": "最新",
+    "clNoNotes": "此版本没有更新说明。",
+    "clDownload": "下载 {name}",
+    "clView": "在 GitHub 上查看",
+    "clEmpty": "还没有发布任何版本。",
+    "copied": "已复制",
+    "menuOpen": "打开菜单",
+    "menuClose": "关闭菜单"
+  }
+}

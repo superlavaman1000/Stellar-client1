@@ -1,0 +1,961 @@
+{
+  "common": {
+    "operatorDefault": "Stellar Client 팀",
+    "githubIssues": "GitHub 이슈",
+    "skip": "본문으로 건너뛰기",
+    "homeLabel": "Stellar Client 홈",
+    "mainNav": "메인",
+    "language": "언어",
+    "menu": "메뉴",
+    "chooseLanguage": "언어를 선택하세요:",
+    "disclaimer": "공식 Minecraft 제품이 아닙니다. Mojang 또는 Microsoft의 승인을 받지 않았으며 이들과 관련이 없습니다.",
+    "opensModrinth": "(Modrinth에서 열림)",
+    "read": "읽기",
+    "breadcrumb": "현재 위치",
+    "shownInEnglish": "이 페이지는 영어로 표시됩니다."
+  },
+  "nav": {
+    "features": "기능",
+    "pvp-styles": "PvP 스타일",
+    "download": "다운로드",
+    "faq": "FAQ",
+    "changelog": "업데이트 내역",
+    "support": "지원",
+    "downloadButton": "다운로드"
+  },
+  "footer": {
+    "tagline": "Minecraft: Java Edition을 위한 빠르고 깔끔한 클라이언트. 런처 하나로 모든 설정이 끝나요. 무료예요.",
+    "github": "GitHub 소스 코드",
+    "navLabel": "푸터",
+    "product": "Stellar",
+    "help": "도움말",
+    "issues": "버그 신고",
+    "legal": "법적 고지",
+    "copyright": "© 2026 Stellar Client. Minecraft는 Mojang Synergies AB의 상표입니다. 그 밖의 상표는 각 소유자에게 있습니다."
+  },
+  "meta": {
+    "ogAlt": "Stellar Client: Light Years Ahead.",
+    "home": {
+      "title": "Stellar Client: Light Years Ahead.",
+      "description": "Windows용 무료 Minecraft: Java Edition 클라이언트. 플레이 버튼 하나로 Fabric, Stellar 모드, 성능 모드를 설치하고 35개 이상의 HUD 모듈, 미니맵, PvP 도구, 코스메틱을 제공해요."
+    },
+    "features": {
+      "title": "기능",
+      "description": "Stellar의 모든 것: 런처, HUD, 미니맵과 월드 맵, 비주얼, 채팅, PvP 도구, 소셜, 코스메틱, 성능, 각종 도구."
+    },
+    "download": {
+      "title": "다운로드",
+      "description": "Windows 10 및 11용 Stellar Launcher를 다운로드하세요. 설치 방법, SmartScreen 경고 넘기기, 로그인, 업데이트, 제거 방법을 안내해요."
+    },
+    "pvp-styles": {
+      "title": "PvP 스타일",
+      "description": "PvP 스타일별로 플레이어들이 쓰는 모드와 리소스 팩, 그리고 같은 기능을 이미 하는 Stellar 모듈을 정리했어요. 런처에서 클릭 한 번으로 설치하세요."
+    },
+    "changelog": {
+      "title": "업데이트 내역",
+      "description": "Stellar 릴리스마다 바뀐 내용을 GitHub Releases에서 바로 가져와요."
+    },
+    "faq": {
+      "title": "FAQ",
+      "description": "서버, 안전성, SmartScreen, 가격, Stardust, Minecraft 버전, 모드, 크래시, 개인 데이터에 대한 답변."
+    },
+    "support": {
+      "title": "지원",
+      "description": "Stellar 관련 도움 받기, 버그 신고, 아이디어 제안, 보안 문제 신고, 법적 요청 보내기."
+    },
+    "press": {
+      "title": "프레스 키트",
+      "description": "Stellar Client 로고, 브랜드 색상, 소개 문구, 스크린샷과 사용 규칙."
+    },
+    "legal": {
+      "title": "법적 고지",
+      "description": "Stellar Client의 개인정보, 이용약관, 저작권, 라이선스, 브랜드, 보안 정책."
+    },
+    "privacy": {
+      "title": "개인정보 처리방침",
+      "description": "Stellar Launcher, Stellar 모드, Stellar Social, 이 웹사이트가 무엇을 왜 수집하는지, 그리고 여러분이 선택할 수 있는 것."
+    },
+    "terms": {
+      "title": "이용약관",
+      "description": "Stellar Client, Stellar Social, 워크숍, Stardust 이용 규칙."
+    },
+    "copyright": {
+      "title": "저작권 & DMCA",
+      "description": "저작권을 침해하는 콘텐츠를 신고하는 방법과 이의 신청을 보내는 방법."
+    },
+    "licenses": {
+      "title": "라이선스",
+      "description": "Stellar Client 자체 라이선스와 포함된 서드파티 저작물."
+    },
+    "brand": {
+      "title": "브랜드 & 고지",
+      "description": "Stellar와 Minecraft, Mojang, Microsoft의 관계, 그리고 각 상표의 소유자."
+    },
+    "security": {
+      "title": "보안 정책",
+      "description": "Stellar Client의 보안 취약점을 책임감 있게 신고하는 방법."
+    },
+    "404": {
+      "title": "페이지를 찾을 수 없음",
+      "description": "이 페이지는 우주 저편으로 떠내려갔어요."
+    }
+  },
+  "dl": {
+    "button": "Windows용 다운로드",
+    "metaFallback": "최신 릴리스 · Windows 10/11 64비트"
+  },
+  "home": {
+    "hero": {
+      "pill": "Windows용 무료 Minecraft: Java Edition 클라이언트",
+      "title": "Light Years Ahead.",
+      "pitch": "매일 플레이하기 좋은 빠르고 깔끔한 클라이언트. 자유롭게 꾸미는 HUD, 미니맵과 월드 맵, 줌, 더 나은 채팅, 코스메틱, PvP 도구, 성능 모드까지 런처 하나로 전부 설정돼요.",
+      "secondary": "기능 보기",
+      "note": "무료 · Windows 10 및 11, 64비트 · Minecraft: Java Edition 필요 · <a href='{{url:changelog}}'>새로운 기능</a>"
+    },
+    "showcase": {
+      "eyebrow": "실제 스크린샷",
+      "title": "설치하기 전에 먼저 보세요",
+      "lead": "여기 있는 이미지는 모두 Stellar Launcher나 Stellar 모드의 실제 스크린샷이에요.",
+      "tabsLabel": "스크린샷",
+      "tabs": {
+        "title": "타이틀 화면",
+        "menu": "Right Shift 메뉴",
+        "hud-editor": "HUD 편집기",
+        "wardrobe": "옷장",
+        "minimap": "미니맵",
+        "launcher-pvp": "PvP 스타일",
+        "launcher-browse": "모드 둘러보기"
+      },
+      "captions": {
+        "title": "Stellar만의 타이틀 화면. 연습 허브와 상점이 클릭 한 번 거리에 있어요.",
+        "menu": "Right Shift(오른쪽 Shift)를 누르면 Stellar 메뉴가 열려요. 검색, 즐겨찾기, 모든 모듈의 설정이 여기 있어요.",
+        "hud-editor": "HUD 편집기에서 모든 HUD 모듈을 드래그하고, 정렬하고, 크기를 조절하세요.",
+        "wardrobe": "옷장에서 망토, 모자, 등 아이템, 펫, 오라를 골라요. 플레이해서 모은 Stardust로 결제해요.",
+        "minimap": "웨이포인트, 좌표, 방향, 바이옴, 시간이 표시되는 미니맵과 월드 안의 웨이포인트 마커.",
+        "launcher-pvp": "런처의 PvP 스타일: 내 플레이 방식을 고르고 맞는 것을 설치하세요.",
+        "launcher-browse": "런처에서 Modrinth의 모드, 모드팩, 리소스 팩, 셰이더를 둘러보세요."
+      }
+    },
+    "features": {
+      "eyebrow": "주요 기능",
+      "title": "필요한 건 다 있고, 거슬리는 건 없어요",
+      "lead": "Stellar는 쓸모 있는 기능은 켜 두고 화면은 깔끔하게 유지해요. 무엇이든 Right Shift 메뉴에서 끌 수 있어요.",
+      "all": "모든 기능",
+      "items": {
+        "launcher": {
+          "title": "원클릭 런처",
+          "desc": "Minecraft, Fabric, Stellar 모드, 성능 모드를 설치한 뒤 게임을 실행해요."
+        },
+        "hud": {
+          "title": "35개 이상의 HUD 모듈",
+          "desc": "FPS, CPS, 키 입력, 갑옷, 포션, 핑, 좌표 등을 원하는 자리에 배치하세요."
+        },
+        "map": {
+          "title": "미니맵 & 월드 맵",
+          "desc": "동굴 모드, 신호기 빔이 표시되는 웨이포인트, 슬라임 청크, M 키로 여는 전체 월드 맵."
+        },
+        "visuals": {
+          "title": "줌, 프리룩 등",
+          "desc": "C 키로 줌, 프리룩, 풀브라이트, 안개 제거, 맑은 물, 블록 외곽선, 피격 화면 흔들림 조절."
+        },
+        "pvp": {
+          "title": "PvP 도구",
+          "desc": "커스텀 조준점, 콤보와 리치 표시, 연습용 봇, 그리고 전투가 끝날 때마다 리포트."
+        },
+        "chat": {
+          "title": "더 나은 채팅",
+          "desc": "타임스탬프, 반복 메시지 묶기, 멘션 알림, 채팅 검색, 클릭 가능한 좌표."
+        },
+        "social": {
+          "title": "친구 & 파티",
+          "desc": "친구, 파티, 1:1 메시지, 친구가 있는 서버로 바로 접속."
+        },
+        "cosmetics": {
+          "title": "코스메틱",
+          "desc": "망토, 모자, 펫, 오라를 플레이로 모은 Stardust로 얻어요. 현금 결제는 없어요."
+        },
+        "tools": {
+          "title": "설정 & 도구",
+          "desc": "전체 설정 공유, Sync로 백업, Studio에서 스크린샷 정리 등."
+        }
+      }
+    },
+    "steps": {
+      "eyebrow": "클릭 한 번으로 플레이",
+      "title": "다운로드부터 플레이까지 3단계",
+      "lead": "Java를 설치할 필요도, 모드 폴더를 관리할 필요도 없어요. 설정은 런처가 해요.",
+      "s1": {
+        "title": "다운로드 및 설치",
+        "desc": "Windows용 Stellar Launcher를 받아서 설치 프로그램을 실행하세요."
+      },
+      "s2": {
+        "title": "Microsoft로 로그인",
+        "desc": "Minecraft: Java Edition을 보유한 Microsoft 계정을 사용하세요. Stellar는 비밀번호를 절대 볼 수 없어요."
+      },
+      "s3": {
+        "title": "플레이 누르기",
+        "desc": "런처가 Minecraft 26.3, Fabric, Java, Stellar 모드, 성능 모드를 다운로드한 뒤 게임을 실행해요."
+      }
+    },
+    "perf": {
+      "eyebrow": "성능",
+      "title": "성능 모드, 알아서 설정돼요",
+      "lead": "Stellar 프로필에는 Modrinth의 검증된 성능 모드가 들어 있어요. 설치와 업데이트는 런처가 맡아요.",
+      "note": "효과는 PC 사양과 플레이하는 콘텐츠에 따라 달라요.",
+      "boost": {
+        "title": "Stellar Boost",
+        "desc": "Stellar 메뉴에 있는 원클릭 최적화 도구예요. PC 성능을 측정해서 알맞은 비디오 설정을 골라 줘요.",
+        "t1": "Potato부터 Quality까지 프리셋",
+        "t2": "Sodium과 함께 작동",
+        "t3": "Performance Tweaks와 백그라운드 FPS 제한"
+      }
+    },
+    "pvp": {
+      "eyebrow": "PvP 스타일",
+      "title": "내 전투 스타일에 딱 맞는 세팅",
+      "lead": "PvP 스타일 {{v:pvp_styles_n}}개, 모드와 리소스 팩 {{v:pvp_total}}개. 스타일마다 그 스타일 전용인 것이 먼저 나와요. 같은 기능을 이미 하는 Stellar 모듈은 표시돼 있어서 두 번 설치할 일이 없어요.",
+      "cta": "PvP 스타일 둘러보기"
+    },
+    "free": {
+      "w1": "무료.",
+      "w2": "광고 없음.",
+      "w3": "Pay-to-win 없음.",
+      "c1": {
+        "title": "다운로드도 플레이도 무료",
+        "desc": "런처, 모드, 모든 기능이 무료예요."
+      },
+      "c2": {
+        "title": "광고 없음, 추적 없음",
+        "desc": "Stellar에는 광고도, 분석 도구도, 추적도 없어요. 실제로 보내는 정보는 개인정보 처리방침에서 확인하세요."
+      },
+      "c3": {
+        "title": "코스메틱만",
+        "desc": "Stardust는 현금으로 사는 게 아니라 플레이해서 모아요. 옷장의 어떤 아이템도 게임에서 유리해지지 않아요."
+      }
+    },
+    "safe": {
+      "eyebrow": "서버 안심",
+      "title": "규칙을 지키도록 만들었어요",
+      "lead": "Stellar는 더 잘 플레이하기 위한 클라이언트지, 핵이 아니에요. 서버가 요구하는 대로 따르니까 지금 하던 서버에서 계속 플레이할 수 있어요.",
+      "more": "서버에서 Stellar를 써도 되나요?",
+      "i1": {
+        "title": "핵 없음",
+        "desc": "오토클릭, 리치, 오토 토템 없음."
+      },
+      "i2": {
+        "title": "서버 규칙 내장",
+        "desc": "Stellar가 알고 있는 서버에서는 금지된 기능을 끄고, 서버를 나가면 다시 켜요."
+      },
+      "i3": {
+        "title": "페어플레이 신호 준수",
+        "desc": "미니맵 모드용 페어플레이 신호를 보내는 서버에서는 동굴 모드나 레이더, 또는 미니맵 전체가 꺼져요."
+      },
+      "i4": {
+        "title": "한눈에 표시",
+        "desc": "일부 서버에서 허용하지 않는 기능은 메뉴에 태그가 붙어 있어서 접속하기 전에 확인할 수 있어요."
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "자주 묻는 질문",
+      "all": "모든 질문"
+    },
+    "cta": {
+      "title": "발사 준비 됐나요?",
+      "lead": "Stellar Launcher를 다운로드하고 플레이를 누르면 끝이에요.",
+      "note": "Stellar는 이 사이트나 <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>에서만 다운로드하세요."
+    }
+  },
+  "perf": {
+    "sodium": {
+      "name": "Sodium",
+      "desc": "Minecraft를 위한 더 빠른 렌더링 엔진."
+    },
+    "lithium": {
+      "name": "Lithium",
+      "desc": "물리, 몹 AI, 청크 로딩 같은 게임 로직을 최적화해요."
+    },
+    "ferritecore": {
+      "name": "FerriteCore",
+      "desc": "게임의 메모리 사용량을 줄여요."
+    },
+    "entityculling": {
+      "name": "EntityCulling",
+      "desc": "보이지 않는 엔티티와 블록 엔티티는 그리지 않아요."
+    },
+    "immediatelyfast": {
+      "name": "ImmediatelyFast",
+      "desc": "텍스트, HUD 등 즉시 모드 렌더링 속도를 높여요."
+    }
+  },
+  "features": {
+    "eyebrow": "기능",
+    "title": "Stellar의 모든 것",
+    "lead": "런처와 인게임 모드를 용도별로 정리했어요. 게임 안에서 Right Shift를 누르면 무엇이든 켜고 끌 수 있어요.",
+    "tocLabel": "기능 분류",
+    "perfMods": "런처가 설치하는 성능 모드",
+    "ctaTitle": "직접 써 보세요",
+    "ctaText": "무료이고, 설정은 알아서 돼요.",
+    "groups": {
+      "launcher": {
+        "title": "런처",
+        "intro": "모든 걸 설치하고, 업데이트하고, 실행해 주는 Windows 앱.",
+        "items": {
+          "play": {
+            "title": "플레이 버튼 하나",
+            "desc": "Minecraft 26.3, Fabric, Stellar 모드, Java, 성능 모드를 설치한 뒤 게임을 실행해요."
+          },
+          "library": {
+            "title": "라이브러리",
+            "desc": "어떤 Minecraft 버전이든 바닐라나 Fabric으로 프로필을 추가할 수 있어요. 프로필마다 모드, 월드, 설정이 따로예요."
+          },
+          "browse": {
+            "title": "Modrinth 둘러보기",
+            "desc": "Modrinth의 모드, 모드팩, 리소스 팩, 셰이더를 필요한 것까지 함께 설치해요."
+          },
+          "pvpstyles": {
+            "title": "PvP 스타일",
+            "desc": "PvP 스타일별로 플레이어들이 쓰는 모드와 팩을 바로 설치할 수 있어요. <a href='{{url:pvp-styles}}'>목록 보기</a>."
+          },
+          "updates": {
+            "title": "자동 업데이트",
+            "desc": "런처와 Stellar 모드가 항상 최신으로 유지돼요. 업데이트는 게임이 실행 중이 아닐 때 설치돼요."
+          },
+          "crash": {
+            "title": "크래시 도움말",
+            "desc": "게임이 튕기면 무엇이 잘못됐는지 쉬운 말로 설명하고 해결 방법을 제안해요."
+          },
+          "store": {
+            "title": "코스메틱과 상점",
+            "desc": "런처에서 코스메틱을 미리 입어 보고 Stardust로 고르세요."
+          },
+          "friends": {
+            "title": "친구",
+            "desc": "어떤 친구가 접속 중인지 보고, 친구가 플레이 중인 서버에 런처에서 바로 들어가세요."
+          }
+        }
+      },
+      "hud": {
+        "title": "HUD",
+        "intro": "중요한 숫자를 깔끔하고 둥근 패널로, 원하는 자리에 정확히.",
+        "items": {
+          "modules": {
+            "title": "35개 이상의 HUD 모듈",
+            "desc": "FPS, CPS, 키 입력, 좌표, 갑옷 상태, 포션 효과, 핑, 속도, 아이템 개수, 쿨다운, 콤보, 리치, 토템 사용 횟수 등."
+          },
+          "editor": {
+            "title": "HUD 편집기",
+            "desc": "정렬 가이드에 맞춰 모듈을 드래그하고, 크기를 조절하고, 여러 개를 한 번에 선택하고, 실수는 되돌리세요."
+          },
+          "menu": {
+            "title": "Right Shift 메뉴",
+            "desc": "모든 모듈을 한곳에. 검색, 필터, 즐겨찾기, 그리드 또는 목록 보기."
+          },
+          "themes": {
+            "title": "테마",
+            "desc": "Stellar 패널과 메뉴의 디자인을 바꿔요."
+          },
+          "profiles": {
+            "title": "프로필",
+            "desc": "HUD 구성을 여러 개 저장해 두고 바꿔 가며 쓰세요."
+          },
+          "serverhud": {
+            "title": "서버 HUD",
+            "desc": "서버 스코어보드를 옮기거나, 크기를 바꾸거나, 숨기세요. 탭 목록에서 핑을 밀리초 단위로 볼 수 있어요."
+          }
+        }
+      },
+      "map": {
+        "title": "맵 & 월드",
+        "intro": "지금 어디 있는지, 어디를 다녀왔는지, 어디로 가는지 한눈에.",
+        "items": {
+          "minimap": {
+            "title": "미니맵",
+            "desc": "사각형 또는 원형. 동굴 모드, 플레이어 얼굴, 몹, 웨이포인트, 청크 격자, 줌 키, 그리고 아래에 좌표, 방향, 바이옴, 시간까지."
+          },
+          "worldmap": {
+            "title": "월드 맵",
+            "desc": "M을 누르면 오버월드, 네더, 엔드 맵이 열려요. 웨이포인트 목록, 따라가기 모드, 격자, 커서 아래의 바이옴, 높이, 청크 표시."
+          },
+          "waypoints": {
+            "title": "웨이포인트",
+            "desc": "이름, 정확한 좌표, 차원, 원하는 색상, 아이콘 12종, 실시간 미리보기. 죽은 위치에는 웨이포인트가 자동으로 추가돼요."
+          },
+          "beams": {
+            "title": "웨이포인트 마커",
+            "desc": "월드 안에서 웨이포인트를 거리와 함께, 그 색깔의 신호기 빔으로 보여 줘요."
+          },
+          "slime": {
+            "title": "슬라임 청크",
+            "desc": "월드 맵과 미니맵에 표시돼요. 싱글플레이에서는 Stellar가 시드를 직접 읽고, 서버에서는 시드를 입력하면 돼요."
+          },
+          "nether": {
+            "title": "네더 좌표",
+            "desc": "오버월드와 네더 좌표를 자동으로 변환해요."
+          }
+        }
+      },
+      "visuals": {
+        "title": "비주얼",
+        "intro": "더 많이, 더 선명하게 보면서 화면은 읽기 쉽게.",
+        "items": {
+          "zoom": {
+            "title": "줌",
+            "desc": "C 키로 확대해요."
+          },
+          "freelook": {
+            "title": "프리룩",
+            "desc": "캐릭터 방향은 그대로 두고 주위를 둘러봐요."
+          },
+          "fullbright": {
+            "title": "풀브라이트",
+            "desc": "야간 투시 없이도 어둠 속을 볼 수 있어요."
+          },
+          "nofog": {
+            "title": "안개 제거 & 맑은 물",
+            "desc": "비, 네더, 엔드, 보스, 용암, 가루눈 안개를 없애고, 물의 파란 색조 없이 맑게 보여요. 실명과 어둠 효과의 안개는 그대로예요. 그걸 숨기면 불공평하니까요."
+          },
+          "outline": {
+            "title": "블록 외곽선",
+            "desc": "바라보는 블록 외곽선의 색, 두께, 채우기를 골라요."
+          },
+          "hurtcam": {
+            "title": "피격 카메라",
+            "desc": "피해를 입었을 때 화면 흔들림을 줄이거나 꺼요."
+          },
+          "tnt": {
+            "title": "TNT 타이머",
+            "desc": "불붙은 TNT와 TNT 광산 수레 위에 카운트다운을 표시해요."
+          },
+          "hitboxes": {
+            "title": "히트박스",
+            "desc": "F3+B 없이 엔티티 히트박스를 표시해요. 대상, 색, 선 굵기, 채우기를 골라요."
+          }
+        }
+      },
+      "chat": {
+        "title": "채팅",
+        "intro": "나를 따라오는 채팅.",
+        "items": {
+          "stellarchat": {
+            "title": "Stellar Chat",
+            "desc": "타임스탬프, 반복 메시지 묶기, 멘션 알림, 클릭하면 웨이포인트가 되는 좌표, :emoji: 단축 코드."
+          },
+          "search": {
+            "title": "탭과 검색",
+            "desc": "채팅을 탭으로 나누고 지난 대화를 검색해요."
+          },
+          "autotext": {
+            "title": "Auto Text와 Auto GG",
+            "desc": "단축키마다 /rq나 gg 같은 채팅 메시지나 명령어 하나를 보내고, 게임이 끝나면 gg를 한 번 보내요. 한 번 누르면 메시지 하나, 반복 전송은 없어요."
+          },
+          "reconnect": {
+            "title": "자동 재접속과 스마트 접속 종료",
+            "desc": "연결이 끊기면 재접속 버튼이 나오고, 원하면 재접속 카운트다운도 켤 수 있어요. 실수로 접속을 끊기 전에 한 번 더 확인해요."
+          }
+        }
+      },
+      "pvp": {
+        "title": "PvP",
+        "intro": "연습하고 전투를 이해하는 데 도움이 되는 도구. 핵은 없어요.",
+        "items": {
+          "crosshair": {
+            "title": "조준점과 타격 효과",
+            "desc": "커스텀 조준점, 타격 색상, 킬 효과."
+          },
+          "readouts": {
+            "title": "전투 정보",
+            "desc": "콤보, 리치, 연속 킬, 전투 타이머, CPS, 토템 사용 카운터."
+          },
+          "optimizer": {
+            "title": "PvP Optimizer",
+            "desc": "방패가 준비되면 초록색, 도끼에 막혀 있는 동안은 빨간색으로 바뀌어요. 방패와 불 오버레이를 낮추고, 폭발 파티클과 연기를 없애요."
+          },
+          "practice": {
+            "title": "Stellar Practice",
+            "desc": "나만의 연습 월드에서 플레이어 모양의 봇과 싸워요. 여러 키트, 봇 레벨, 아레나가 있어요. 런처의 연습 버튼으로 시작하세요."
+          },
+          "insights": {
+            "title": "Stellar Insights",
+            "desc": "전투가 끝날 때마다 리포트: 타격 타임라인, 정확도, 빗나감, 크리티컬, 끊긴 콤보, 피해량, 팁을 평소 기록과 비교해 보여 줘요."
+          },
+          "stats": {
+            "title": "Stellar Statistics",
+            "desc": "킬, 데스, KDR, 콤보, 정확도, 플레이 시간, 이동 거리, FPS, 핑을 세션별, 전체 기간별로."
+          },
+          "tiertagger": {
+            "title": "Tier Tagger",
+            "desc": "직접 켜야 작동해요. mctiers.net에서 플레이어의 PvP 티어를 가져와 보여 줘요."
+          },
+          "jumpreset": {
+            "title": "점프 리셋 표시",
+            "desc": "맞은 뒤 점프가 빨랐는지, 완벽했는지, 늦었는지 알려 줘요."
+          }
+        }
+      },
+      "social": {
+        "title": "소셜",
+        "intro": "친구와 함께 플레이하세요. Stellar Social은 베타라서 가끔 오프라인일 수 있어요. 그 밖의 기능은 모두 Social 없이도 작동해요.",
+        "items": {
+          "social": {
+            "title": "친구와 메시지",
+            "desc": "친구를 추가하고, 누가 접속 중인지 보고, 1:1 메시지를 보내세요. 게임 안에서도 런처에서도 돼요."
+          },
+          "party": {
+            "title": "파티",
+            "desc": "친구와 파티를 맺고 함께 채팅해요."
+          },
+          "join": {
+            "title": "친구 따라가기",
+            "desc": "친구가 플레이 중인 서버로 바로 접속해요."
+          },
+          "sync": {
+            "title": "Stellar Sync",
+            "desc": "설정, 프로필, 웨이포인트, 옷장, 통계를 백업하고 다른 PC에서 복원하세요."
+          },
+          "workshop": {
+            "title": "Stellar Workshop",
+            "desc": "HUD 레이아웃, 조준점, 테마, 전체 설정을 둘러보고, 설치하고, 공유하세요."
+          }
+        }
+      },
+      "cosmetics": {
+        "title": "코스메틱",
+        "intro": "멋지게 꾸며 보세요. 다른 Stellar 플레이어에게도 내 모습이 보여요.",
+        "items": {
+          "wardrobe": {
+            "title": "옷장",
+            "desc": "망토, 모자, 등 아이템, 펫, 오라를 내 캐릭터 3D 미리보기로 확인해요."
+          },
+          "stardust": {
+            "title": "Stardust",
+            "desc": "플레이하면 모이고, 매일 보너스도 있어요. 상점에서 쓰세요. 현금으로는 살 수 없어요."
+          },
+          "fair": {
+            "title": "외형만",
+            "desc": "코스메틱은 게임플레이에 절대 영향을 주지 않아요."
+          }
+        }
+      },
+      "performance": {
+        "title": "성능",
+        "intro": "설정을 만지작거리지 않아도 부드러운 프레임.",
+        "items": {
+          "bundled": {
+            "title": "성능 모드 포함",
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast를 런처가 설치하고 업데이트해요."
+          },
+          "boost": {
+            "title": "Stellar Boost",
+            "desc": "PC 성능을 측정해서 알맞은 비디오 설정을 골라 주는 원클릭 최적화 도구. Potato부터 Quality까지 프리셋이 있어요."
+          },
+          "tweaks": {
+            "title": "Performance Tweaks",
+            "desc": "파티클과 폭발이 화면에 가득할 때도 프레임을 더 안정적으로 유지해요."
+          },
+          "bgfps": {
+            "title": "백그라운드 FPS 제한",
+            "desc": "다른 창으로 전환했거나 메인 메뉴에 있을 때 FPS를 낮춰서 전력을 아끼고 PC를 시원하게 유지해요."
+          }
+        }
+      },
+      "tools": {
+        "title": "도구",
+        "intro": "매번 시간을 아껴 주는 작은 기능들.",
+        "items": {
+          "configs": {
+            "title": "설정 공유",
+            "desc": "키 설정, 리소스 팩, Stellar 모듈, 게임 설정까지 전체 세팅을 저장하고, 공유하고, 적용하세요. 크리에이터의 공개 설정도 쓸 수 있어요."
+          },
+          "studio": {
+            "title": "Stellar Studio",
+            "desc": "큰 미리보기, 클립보드 복사, 열기, 삭제가 되는 스크린샷 갤러리. 새 스크린샷을 찍으면 채팅에 복사 버튼과 Studio 버튼이 떠요."
+          },
+          "inventory": {
+            "title": "인벤토리 도구",
+            "desc": "셜커 상자 미리보기, 내구도 퍼센트 표시, 귀한 아이템을 버릴 때 한 번 더 누르도록 확인."
+          },
+          "orbit": {
+            "title": "Stellar Orbit",
+            "desc": "원형 빠른 메뉴: Z를 꾹 누르세요."
+          },
+          "focus": {
+            "title": "Stellar Focus",
+            "desc": "경쟁 모드: 최소한의 HUD, 알림 음소거, 효과 줄이기. 끄면 원래 세팅으로 돌아가요."
+          },
+          "streamer": {
+            "title": "스트리머 모드",
+            "desc": "화면에 나오는 서버, 좌표, 이름을 숨겨요."
+          },
+          "rules": {
+            "title": "서버 규칙",
+            "desc": "서버가 금지한 기능은 그 서버에 있는 동안 꺼지고, 서버가 보내는 페어플레이 신호를 따라요. 일부 서버에서 허용하지 않는 기능은 메뉴에 태그가 붙어 있어요."
+          }
+        }
+      }
+    }
+  },
+  "shots": {
+    "launcher-home": "실행 버튼, 인스턴스, 친구 목록, 뉴스가 있는 Stellar Launcher 홈 화면",
+    "launcher-library": "여러 Minecraft 인스턴스가 있는 런처 라이브러리",
+    "launcher-browse": "Modrinth의 셰이더 목록과 설치 버튼이 있는 런처 둘러보기 페이지",
+    "launcher-pvp": "PvP 스타일마다 카드가 있는 런처 PvP 스타일 페이지",
+    "launcher-store": "겨울 코스메틱과 Stardust 가격이 표시된 런처 상점",
+    "title": "엔드 풍경을 배경으로 한 Stellar 인게임 타이틀 화면",
+    "menu": "HUD 모듈 카드가 있는 Right Shift 모드 메뉴",
+    "hud-editor": "FPS, CPS, 좌표, 키 입력, 미니맵 패널이 있는 HUD 편집기",
+    "wardrobe": "망토와 플레이어 3D 미리보기가 있는 옷장",
+    "minimap": "미니맵, HUD 모듈, 월드 안의 웨이포인트 마커",
+    "worldmap": "웨이포인트 목록이 있는 월드 맵",
+    "waypoint-editor": "색상 팔레트, 아이콘, 실시간 미리보기가 있는 웨이포인트 편집기",
+    "freelook": "프리룩으로 내 캐릭터를 앞에서 본 모습",
+    "clear-water": "맑은 물: 파란 색조 없이 물속 멀리까지 보이는 모습",
+    "block-outline": "바라보는 블록에 채워진 외곽선을 그리는 블록 외곽선",
+    "chat": "탭, 타임스탬프, 묶인 메시지가 있는 Stellar Chat",
+    "practice": "키트, 아레나, 스파링 봇이 있는 연습 화면",
+    "insights": "타격 타임라인과 정확도가 표시된 Stellar Insights 전투 리포트",
+    "shield": "준비된 방패를 초록색으로 표시하는 PvP Optimizer",
+    "social": "1:1 메시지와 참가 버튼이 있는 친구 화면",
+    "workshop": "공유된 조준점 목록이 있는 Stellar Workshop",
+    "studio": "큰 미리보기가 있는 Stellar Studio 스크린샷 갤러리",
+    "shulker": "인벤토리 속 셜커 상자 미리보기"
+  },
+  "download": {
+    "eyebrow": "다운로드",
+    "title": "Stellar Launcher 받기",
+    "lead": "Windows용 설치 프로그램 하나면 돼요. Minecraft, Java, Fabric, Stellar 모드는 런처가 다운로드해요.",
+    "version": "버전",
+    "released": "출시일",
+    "size": "다운로드 크기",
+    "checking": "확인 중…",
+    "fallback": "지금은 GitHub에 연결할 수 없어요. 버튼을 누르면 <a href='{{v:latest_url}}' rel='noopener'>GitHub의 최신 릴리스</a>가 열려요. 거기서 <b>Stellar-Launcher-Setup-&lt;version&gt;.exe</b>를 다운로드하세요.",
+    "allReleases": "GitHub의 모든 릴리스",
+    "safety": {
+      "title": "Stellar는 여기나 GitHub에서만 받으세요",
+      "text": "다운로드 버튼은 <a href='{{v:releases_url}}' rel='noopener'>이 프로젝트의 GitHub Releases</a>에서 설치 프로그램을 바로 가져와요. 다른 사이트, 영상, Discord 서버에 올라온 사본은 변조되었거나 악성코드가 들어 있을 수 있어요. 릴리스 페이지의 <code>.jar</code>는 인게임 모드이고, 런처가 알아서 다운로드해요."
+    },
+    "req": {
+      "title": "요구 사항",
+      "os": {
+        "title": "Windows 10 또는 11",
+        "desc": "64비트. Mac과 Linux는 아직 지원하지 않아요."
+      },
+      "account": {
+        "title": "Minecraft: Java Edition",
+        "desc": "게임을 보유한 Microsoft 계정."
+      },
+      "net": {
+        "title": "첫 설정 시 인터넷 연결",
+        "desc": "런처가 게임 파일을 한 번 다운로드해요."
+      },
+      "java": {
+        "title": "Java 설치 불필요",
+        "desc": "런처가 알맞은 버전을 다운로드해요."
+      }
+    },
+    "install": {
+      "title": "설치",
+      "s1": {
+        "title": "설치 프로그램 다운로드",
+        "desc": "<b>Windows용 다운로드</b>를 누르세요. <code>Stellar-Launcher-Setup-&lt;version&gt;.exe</code> 파일을 받게 돼요."
+      },
+      "s2": {
+        "title": "실행하기",
+        "desc": "다운로드 폴더에서 파일을 여세요. 설치 위치를 고를 수 있고, 바탕 화면과 시작 메뉴에 바로 가기가 추가돼요."
+      },
+      "s3": {
+        "title": "Windows에서 \"Windows의 PC 보호\"가 뜨면",
+        "desc": "<b>추가 정보</b>를 누른 다음 <b>실행</b>을 누르세요.",
+        "why": "설치 프로그램에 아직 코드 서명이 없어서 Windows SmartScreen이 경고를 띄워요. 서명되지 않은 새 앱에서는 흔한 일이에요. 이 사이트나 GitHub에서 받은 파일에만 이렇게 하세요."
+      },
+      "ss": {
+        "title": "Windows의 PC 보호",
+        "body": "Microsoft Defender SmartScreen에서 인식할 수 없는 앱의 시작을 차단했습니다.",
+        "more": "추가 정보",
+        "dont": "실행 안 함",
+        "body2": "앱: Stellar-Launcher-Setup.exe · 게시자: 알 수 없는 게시자",
+        "run": "실행"
+      },
+      "s4": {
+        "title": "완료",
+        "desc": "설치가 끝나면 Stellar Launcher가 열려요. 다음부터는 바탕 화면이나 시작 메뉴에서 실행하세요."
+      }
+    },
+    "first": {
+      "title": "첫 실행과 로그인",
+      "s1": {
+        "title": "실행 누르기",
+        "desc": "Stellar 프로필은 바로 쓸 수 있게 준비돼 있어요: Fabric이 적용된 Minecraft 26.3, Stellar 모드, 성능 모드."
+      },
+      "s2": {
+        "title": "Microsoft로 로그인",
+        "desc": "처음 플레이할 때 Minecraft: Java Edition을 보유한 Microsoft 계정으로 로그인하세요. 로그인은 Microsoft에서 이루어지고, Stellar는 비밀번호를 절대 볼 수 없어요. <a href='{{url:privacy}}'>Stellar가 저장하는 정보</a>."
+      },
+      "s3": {
+        "title": "첫 설정 기다리기",
+        "desc": "런처가 게임 파일, Java, 모드를 한 번 다운로드한 뒤 Minecraft를 실행해요. 게임 안에서 <b>Right Shift</b>(오른쪽 Shift)를 누르면 Stellar 메뉴가 열려요."
+      }
+    },
+    "update": {
+      "title": "업데이트",
+      "desc": "따로 할 일은 없어요. 런처가 알아서 업데이트를 확인하고, 게임이 실행 중이 아닐 때 설치해요. Stellar 모드도 최신으로 유지해요."
+    },
+    "uninstall": {
+      "title": "제거",
+      "desc": "Windows <b>설정 › 앱</b>에서 Stellar Launcher를 제거하세요. 저장된 로그인 정보는 지워지지만, 월드, 스크린샷, 설정은 <code>%APPDATA%\\Stellar Launcher</code>에 남아요. 전부 지우려면 그 폴더를 삭제하세요."
+    },
+    "help": {
+      "title": "막혔나요?",
+      "text": "흔한 문제는 FAQ와 지원 페이지에서 다루고 있어요."
+    }
+  },
+  "pvp": {
+    "eyebrow": "PvP 스타일",
+    "title": "PvP 스타일",
+    "intro": "PvP 스타일 {styles}개, 모드와 리소스 팩 {total}개. 스타일마다 그 스타일 전용인 것이 먼저, 그다음에 함께 쓰기 좋은 것이 나오고, 같은 기능을 이미 하는 Stellar 모듈도 함께 보여 줘요.",
+    "launcherNote": "Stellar Launcher에서 <b>둘러보기 › PvP 스타일</b>을 열면 클릭 한 번으로 설치할 수 있고, 스타일별로 <b>필수 항목 모두 설치</b>를 누를 수도 있어요. <b>서버 규칙 확인</b> 표시가 있는 모드는 일괄 설치되지 않아요.",
+    "tabsLabel": "PvP 스타일",
+    "tier": {
+      "essential": "필수",
+      "recommended": "추천",
+      "optional": "선택"
+    },
+    "legendTiers": "플레이어들이 얼마나 많이 쓰는지",
+    "grey": "서버 규칙 확인",
+    "legendGrey": "서버가 확인하기 전에 작동하거나, 일부 서버에서 금지됨",
+    "source": "이 목록에 대해:",
+    "updated": "마지막 업데이트",
+    "type": {
+      "mod": "모드",
+      "resourcepack": "리소스 팩"
+    },
+    "bundled": "런처가 설치함",
+    "why": "이유:",
+    "builtInAs": "는 Stellar에 다음으로 내장되어 있어요:",
+    "madeFor": "{style} 전용",
+    "alsoGood": "{style}에도 좋아요",
+    "modulesFor": "{style}용 Stellar 모듈",
+    "counts": "전용 {made}개 · 함께 쓰기 좋은 것 {also}개 · Stellar 모듈 {modules}개",
+    "modulesIntro": "Stellar에 내장돼 있어요. Right Shift 메뉴에서 켜세요.",
+    "builtin": "이미 Stellar에 내장됨",
+    "builtinIntro": "따로 설치할 필요 없어요. Stellar 모듈이 같은 역할을 해요.",
+    "tips": "팁",
+    "filter": "표시",
+    "filterAll": "전체",
+    "filterMods": "모드",
+    "filterPacks": "리소스 팩"
+  },
+  "changelog": {
+    "eyebrow": "업데이트 내역",
+    "title": "새로운 기능",
+    "lead": "모든 Stellar 릴리스를 GitHub Releases에서 실시간으로 불러와요. 업데이트는 런처가 알아서 설치해요.",
+    "loading": "GitHub에서 릴리스를 불러오는 중…",
+    "noscript": "업데이트 내역을 GitHub에서 불러오려면 JavaScript가 필요해요. <a href='{{v:releases_url}}' rel='noopener'>GitHub에서 모든 릴리스 보기</a>.",
+    "all": "GitHub의 모든 릴리스"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "자주 묻는 질문",
+    "lead": "플레이어들이 가장 많이 묻는 질문에 짧게 답했어요.",
+    "moreTitle": "아직 해결이 안 됐나요?",
+    "moreText": "GitHub에 물어보시면 도와드릴게요.",
+    "items": {
+      "allowed": {
+        "q": "서버에서 Stellar를 써도 되나요?",
+        "a": "<p>Stellar에는 핵이 없어요. 오토클릭, 리치, 오토 토템 모두 없어요. 일부 서버는 특정 기능을 금지해요(예를 들어 Hypixel은 프리룩과 미니맵의 플레이어 표시를 금지해요). Stellar는 알고 있는 서버에서는 그런 기능을 알아서 끄고, 서버가 미니맵 모드에 보내는 \"페어플레이\" 신호를 따르며, 일부 서버에서 허용하지 않는 기능은 메뉴에 표시해 둬요.</p><p>서버마다 규칙이 다르니 잘 모르겠으면 확인하세요. 규칙을 지킬 책임은 플레이어 본인에게 있어요.</p>"
+      },
+      "safe": {
+        "q": "Stellar는 안전한가요?",
+        "a": "<p>Stellar의 소스 코드는 <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>에 공개되어 있어서 누구나 작동 방식을 볼 수 있고, 모든 설치 프로그램은 그 코드로 GitHub Actions가 빌드해요. 로그인은 Microsoft에서 이루어지며, Stellar는 비밀번호를 절대 볼 수 없어요. Stellar에는 광고, 분석 도구, 추적이 없어요.</p><p>Stellar는 이 사이트나 <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>에서만 다운로드하세요. 다른 곳에 올라온 사본은 변조되었을 수 있어요.</p>"
+      },
+      "smartscreen": {
+        "q": "Windows에서 \"Windows의 PC 보호\"라고 떠요. 어떻게 하나요?",
+        "a": "<p>설치 프로그램에 아직 코드 서명이 없어서 Windows SmartScreen이 경고를 띄워요. <b>추가 정보</b>를 누른 다음 <b>실행</b>을 누르세요. 이 사이트나 GitHub에서 받은 설치 프로그램에만 이렇게 하세요. <a href='{{url:download}}#smartscreen'>단계별 안내</a>.</p>"
+      },
+      "free": {
+        "q": "돈을 내야 하나요?",
+        "a": "<p>아니요. Stellar는 무료이고 광고도 없어요. 코스메틱은 플레이해서 모은 Stardust로 사요. Stardust는 현금으로 살 수 없고, 옷장의 어떤 아이템도 게임에서 유리해지지 않아요. 단, Minecraft: Java Edition은 직접 보유하고 있어야 해요.</p>"
+      },
+      "stardust": {
+        "q": "Stardust가 뭔가요?",
+        "a": "<p>Stardust ✦는 코스메틱용 Stellar 인게임 화폐예요. 플레이하면 모이고 매일 보너스도 있으며, 상점에서 망토, 모자, 펫, 오라 등에 쓸 수 있어요. 현금 가치가 없고 사거나, 팔거나, 거래할 수 없어요. Stellar Social이 필요해서 Social이 오프라인일 때는 모으거나 쓸 수 없어요.</p>"
+      },
+      "platforms": {
+        "q": "Mac이나 Linux 버전이 있나요?",
+        "a": "<p>아직 없어요. Stellar Launcher는 Windows 10 및 11(64비트)에서만 작동해요.</p>"
+      },
+      "version": {
+        "q": "Stellar는 어떤 Minecraft 버전으로 플레이하나요?",
+        "a": "<p>Stellar 모드는 Fabric 기반 <b>Minecraft: Java Edition 26.3</b>에서 작동해요. 런처의 라이브러리에서 다른 Minecraft 버전으로 바닐라나 Fabric 프로필을 만들 수도 있지만, 거기에는 Stellar 모드가 들어가지 않아요.</p>"
+      },
+      "java": {
+        "q": "Java를 설치해야 하나요?",
+        "a": "<p>아니요. 런처가 알맞은 Java를 다운로드해요.</p>"
+      },
+      "mods": {
+        "q": "내 모드, 모드팩, 셰이더를 추가할 수 있나요?",
+        "a": "<p>네. 런처의 <b>둘러보기</b>에서 Modrinth의 모드, 모드팩, 리소스 팩, 셰이더를 필요한 것까지 함께 설치할 수 있어요. 모드는 Fabric 인스턴스가 필요해요. <a href='{{url:pvp-styles}}'>PvP 스타일</a>에서 스타일별로 플레이어들이 쓰는 것을 볼 수 있어요.</p>"
+      },
+      "crash": {
+        "q": "게임이 튕겼어요. 어떻게 하죠?",
+        "a": "<p>런처가 무엇이 잘못됐는지 쉬운 말로 보여 주고 해결 방법을 제안해요. 그래도 안 되면 <b>공유 링크 받기</b>를 누르고(확인을 받은 뒤 로그인 토큰과 Windows 사용자 이름을 지운 게임 로그를 mclo.gs에 올려요) 그 링크와 함께 <a href='{{v:new_issue_url}}' rel='noopener'>이슈를 열어</a> 주세요.</p>"
+      },
+      "data": {
+        "q": "내 파일은 어디 있나요?",
+        "a": "<p>프로필, 월드, 스크린샷, 설정은 <code>%APPDATA%\\Stellar Launcher</code>에 있어요. Stellar 인게임 설정은 각 인스턴스의 Minecraft <code>config</code> 폴더에 있어요.</p>"
+      },
+      "delete": {
+        "q": "내 데이터를 어떻게 삭제하나요?",
+        "a": "<p>PC에서는 Stellar Launcher를 제거하고 <code>%APPDATA%\\Stellar Launcher</code>를 삭제하세요. Stellar Social의 데이터(친구, Stardust, 백업, 워크숍 아이템)는 \"Delete my Stellar Social data\"라는 제목으로 Minecraft 이름만 적어서 <a href='{{v:new_issue_url}}' rel='noopener'>이슈를 열어</a> 주세요. 개인적인 정보는 거기에 올리지 마세요. <a href='{{url:privacy}}'>개인정보 처리방침</a>도 확인하세요.</p>"
+      },
+      "social": {
+        "q": "소셜, Sync, 상점이 오프라인이라고 떠요.",
+        "a": "<p>친구, 파티, 메시지, Sync, 워크숍, Stardust, 상점은 Stellar Social을 사용하는데, 베타라서 가끔 오프라인일 수 있어요. Stellar의 다른 기능은 모두 Social 없이 작동해요. 런처 설정에서 Social을 끌 수도 있어요.</p>"
+      },
+      "languages": {
+        "q": "Stellar는 어떤 언어를 지원하나요?",
+        "a": "<p>런처와 모드는 지금은 영어만 지원해요. 이 웹사이트는 여러 언어로 볼 수 있어요.</p>"
+      },
+      "contact": {
+        "q": "Stellar 팀에 어떻게 연락하나요?",
+        "a": "<p>버그와 아이디어는 <a href='{{v:issues_url}}' rel='noopener'>GitHub에 이슈를 열어</a> 주세요. 그 밖의 문의는 <a href='{{url:support}}'>지원</a>을 확인하세요.</p>"
+      }
+    }
+  },
+  "support": {
+    "eyebrow": "지원",
+    "title": "도움 받기",
+    "lead": "Stellar 지원은 GitHub에서 공개적으로 이루어져요. 그래서 하나의 답변이 모두에게 도움이 돼요.",
+    "bug": {
+      "title": "버그 신고",
+      "desc": "고장 나거나 튕기나요? 무슨 일이 있었는지, 어떻게 하면 다시 일어나는지 알려 주세요.",
+      "cta": "버그 신고하기"
+    },
+    "idea": {
+      "title": "아이디어 제안",
+      "desc": "원하는 기능이나 PvP 모드가 없나요? 기존 이슈를 먼저 검색한 뒤 제안을 올려 주세요.",
+      "cta": "이슈 보기"
+    },
+    "faq": {
+      "title": "FAQ 읽기",
+      "desc": "SmartScreen, Java, 모드, 크래시, 데이터에 대한 답변.",
+      "cta": "FAQ 열기"
+    },
+    "report": {
+      "title": "버그 신고 방법",
+      "s1": {
+        "title": "로그 공유 링크 받기",
+        "desc": "크래시가 나면 런처가 무엇이 잘못됐는지 보여 줘요. <b>공유 링크 받기</b>를 누르면, 확인을 받은 뒤 로그인 토큰과 Windows 사용자 이름을 지운 게임 로그를 mclo.gs에 올리고 링크를 복사해요."
+      },
+      "s2": {
+        "title": "이슈 열기",
+        "desc": "<a href='{{v:new_issue_url}}' rel='noopener'>GitHub에서 새 이슈를 여세요</a>(무료 GitHub 계정이 필요해요). 이미 누가 신고했을 수 있으니 먼저 검색해 보세요."
+      },
+      "s3": {
+        "title": "무슨 일이 있었는지 적기",
+        "desc": "Stellar 버전(런처 설정 › 정보), 무엇을 하고 있었는지, 원래 어떻게 될 거라고 예상했는지, 그리고 공유 링크나 스크린샷을 함께 적어 주세요."
+      },
+      "private": "이슈는 공개돼요. Microsoft 이메일, 로그인 코드, IP 주소 등 개인적인 정보는 올리지 마세요. 크래시 공유 링크에서는 로그인 토큰과 Windows 사용자 이름이 이미 지워져 있어요."
+    },
+    "security": {
+      "title": "보안 문제",
+      "desc": "취약점을 발견했나요? 공개 이슈에는 올리지 말아 주세요. <a href='{{url:security}}'>보안 정책</a>을 따라 주세요."
+    },
+    "legal": {
+      "title": "법적 요청 및 개인정보 요청",
+      "desc": "데이터 삭제, 저작권 통지 등 법적 요청은 <a href='{{url:privacy}}'>개인정보 처리방침</a>과 <a href='{{url:copyright}}'>저작권 &amp; DMCA</a>를 확인하세요."
+    },
+    "contact": {
+      "title": "연락처",
+      "email": "이메일: <a href='mailto:{{v:contact_email}}'>{{v:contact_email}}</a>. 버그는 GitHub 이슈가 더 빨라요.",
+      "noEmail": "아직 지원 이메일은 없어요. 기밀이 아닌 모든 문의는 <a href='{{v:issues_url}}' rel='noopener'>GitHub 이슈</a>를 이용하세요.",
+      "discord": "Discord: <a href='{{v:discord}}' rel='noopener'>{{v:discord}}</a>",
+      "never": "Stellar 팀은 Microsoft 비밀번호, 로그인 코드, 결제 정보를 절대 요구하지 않아요."
+    }
+  },
+  "press": {
+    "eyebrow": "프레스 키트",
+    "title": "프레스 키트",
+    "lead": "Stellar Client에 대해 글을 쓰거나 영상을 만들 때 쓸 수 있는 로고, 색상, 소개 문구, 스크린샷.",
+    "download": "PNG 다운로드",
+    "copy": "복사",
+    "logos": {
+      "title": "로고",
+      "logo": "로고",
+      "logoAlt": "Stellar 로고: 파란색에서 보라색으로 이어지는 블록 모양 S와 작은 플러스 모양 별",
+      "wordmark": "워드마크",
+      "wordmarkAlt": "파란색에서 보라색으로 이어지는 블록 글자로 된 STELLAR 워드마크",
+      "icon": "앱 아이콘",
+      "iconAlt": "Stellar Launcher 앱 아이콘"
+    },
+    "colors": {
+      "title": "브랜드 색상",
+      "purple": "코스믹 퍼플",
+      "blue": "일렉트릭 블루",
+      "midnight": "미드나이트",
+      "white": "화이트",
+      "font": "서체: Nunito Sans (SIL Open Font License)."
+    },
+    "desc": {
+      "title": "소개 문구",
+      "shortTitle": "짧은 소개",
+      "short": "Stellar Client는 Windows용 무료 Minecraft: Java Edition 클라이언트로, 원클릭 런처, 자유롭게 꾸미는 HUD, 미니맵, PvP 도구, 코스메틱을 제공합니다.",
+      "longTitle": "긴 소개",
+      "long": "Stellar Client는 Windows에서 Minecraft: Java Edition을 위한 무료 클라이언트입니다. 런처는 플레이 버튼 하나로 Minecraft, Fabric, Stellar 모드, 그리고 Sodium 같은 성능 모드를 설치하며, Modrinth의 모드, 모드팩, 리소스 팩, 셰이더를 둘러볼 수 있게 해 줍니다. 게임 안에서는 드래그 앤 드롭 편집기가 있는 35개 이상의 HUD 모듈, 웨이포인트가 있는 미니맵과 월드 맵, 줌, 프리룩, 향상된 채팅, 연습용 봇과 전투 리포트 같은 PvP 도구, 친구와 파티, 플레이로 모은 Stardust로 얻는 코스메틱을 제공합니다. 핵이 없고, 서버 규칙을 따르며, 광고나 추적도 없습니다."
+    },
+    "facts": {
+      "name": "이름",
+      "tagline": "슬로건",
+      "platform": "플랫폼",
+      "platformV": "Windows 10 및 11(64비트), Minecraft: Java Edition용",
+      "price": "가격",
+      "priceV": "무료",
+      "source": "소스 코드"
+    },
+    "shots": {
+      "title": "스크린샷",
+      "lead": "런처와 모드의 실제 스크린샷이에요. 클릭하면 원본 크기로 볼 수 있어요."
+    },
+    "rules": {
+      "title": "Stellar 브랜드 사용하기",
+      "doTitle": "이렇게 해 주세요",
+      "do1": "Stellar에 대한 글, 리뷰, 영상을 만들 때 로고와 스크린샷을 사용하세요.",
+      "do2": "Stellar 다운로드 경로로는 이 사이트나 GitHub 저장소를 링크하세요.",
+      "do3": "로고의 색상과 비율을 유지하고, 주변에 여백을 두세요.",
+      "do4": "Minecraft를 언급한다면 Stellar가 공식 Minecraft 제품이 아니라고 밝혀 주세요.",
+      "dontTitle": "이렇게 하지 마세요",
+      "dont1": "로고를 바꾸거나, 색을 바꾸거나, 늘리거나, 형태가 달라지게 애니메이션을 넣지 마세요.",
+      "dont2": "로고를 자신의 제품에 쓰거나, Stellar가 보증하는 것처럼 보이게 하지 마세요.",
+      "dont3": "이 사이트나 GitHub 외의 곳에서 Stellar 다운로드를 제공하지 마세요.",
+      "dont4": "Stellar 로고를 Minecraft, Mojang, Microsoft 로고와 함께 조합하지 마세요.",
+      "note": "Stellar의 로고와 이름은 다른 용도로는 사용이 허락되지 않아요. <a href='{{url:brand}}'>브랜드 페이지</a>를 확인하세요. Minecraft는 Mojang Synergies AB의 상표입니다."
+    }
+  },
+  "legal": {
+    "eyebrow": "법적 고지",
+    "lead": "읽기 쉽게 쓴 Stellar Client의 규칙과 정책.",
+    "updated": "마지막 업데이트: 2026년 12월 17일",
+    "notReviewed": "이 문서들은 쉬운 말로 작성되었으며 변호사의 검토를 받지 않았습니다.",
+    "translationApplies": "번역본과 내용이 다를 경우 영어판이 우선합니다.",
+    "onThisPage": "이 페이지의 내용"
+  },
+  "nf": {
+    "title": "우주에서 길을 잃었어요",
+    "lead": "이 페이지는 없거나 다른 곳으로 옮겨졌어요. 다시 항로로 돌아가 볼까요?",
+    "home": "홈으로 돌아가기"
+  },
+  "js": {
+    "dlMeta": "{version} · {size} · Windows 10/11 64비트",
+    "mb": "{n} MB",
+    "clError": "지금은 GitHub에서 릴리스를 불러올 수 없어요.",
+    "clErrorLink": "GitHub에서 모든 릴리스 보기",
+    "clLatest": "최신",
+    "clNoNotes": "이 릴리스에는 설명이 없어요.",
+    "clDownload": "{name} 다운로드",
+    "clView": "GitHub에서 보기",
+    "clEmpty": "아직 릴리스가 없어요.",
+    "copied": "복사됨",
+    "menuOpen": "메뉴 열기",
+    "menuClose": "메뉴 닫기"
+  }
+}

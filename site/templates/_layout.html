@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="{{v:lang}}" dir="{{v:dir}}" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{v:meta_title}}</title>
+<meta name="description" content="{{v:meta_description}}">
+<meta name="robots" content="{{v:robots}}">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09090F">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+{% if !is_404 %}<link rel="canonical" href="{{v:canonical}}">
+{{raw:alternates}}{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stellar Client">
+<meta property="og:title" content="{{v:meta_title}}">
+<meta property="og:description" content="{{v:meta_description}}">
+<meta property="og:url" content="{{v:canonical}}">
+<meta property="og:image" content="{{v:og_image}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{t:meta.ogAlt}}">
+<meta property="og:locale" content="{{v:og_locale}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{v:meta_title}}">
+<meta name="twitter:description" content="{{v:meta_description}}">
+<meta name="twitter:image" content="{{v:og_image}}">
+<link rel="icon" href="{{asset:img/favicon.ico}}" sizes="48x48">
+<link rel="icon" href="{{asset:img/favicon-32.png}}" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{{asset:img/apple-touch-icon.png}}">
+<link rel="manifest" href="{{v:base}}site.webmanifest">
+<link rel="preload" href="{{asset:fonts/NunitoSans-Regular.ttf}}" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="{{asset:fonts/NunitoSans-ExtraBold.ttf}}" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="{{asset:css/site.css}}">
+<script>document.documentElement.classList.replace('no-js','js');</script>
+{% if is_root %}<script>
+(function(){var c={{raw:locales_json}};var pick=c.default;try{var s=localStorage.getItem('stellar-lang');if(s&&c.build.indexOf(s)>=0){pick=s;}else{var L=navigator.languages||[navigator.language||''];outer:for(var i=0;i<L.length;i++){var l=String(L[i]);for(var j=0;j<c.build.length;j++){if(c.build[j].toLowerCase()===l.toLowerCase()){pick=c.build[j];break outer;}}for(var k=0;k<c.build.length;k++){if(c.build[k].split('-')[0].toLowerCase()===l.split('-')[0].toLowerCase()){pick=c.build[k];break outer;}}}}}catch(e){}location.replace(c.base+pick+'/'+location.hash);})();
+</script>{% endif %}
+{{raw:json_ld}}
+</head>
+<body data-page="{{v:page_id}}">
+<a class="skip" href="#main">{{t:common.skip}}</a>
+<header class="site-header" id="top">
+  <div class="container header-inner">
+    <a class="brand" href="{{url:home}}" aria-label="{{t:common.homeLabel}}">
+      <img src="{{asset:img/logo-64.png}}" width="32" height="32" alt="">
+      <img class="brand-word" src="{{asset:img/wordmark-small.png}}" width="76" height="26" alt="Stellar">
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="{{t:common.mainNav}}">
+      <ul>{{raw:nav}}</ul>
+    </nav>
+    <div class="header-actions">
+      <details class="lang-menu">
+        <summary aria-label="{{t:common.language}}: {{v:lang_name}}">{{icon:globe}}<span class="lang-cur">{{v:lang_name}}</span>{{icon:chevron}}</summary>
+        <ul class="lang-list">{{raw:lang_links}}</ul>
+      </details>
+      <a class="btn btn-primary btn-sm header-dl" href="{{url:download}}">{{icon:download}}<span>{{t:nav.downloadButton}}</span></a>
+      <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="{{t:common.menu}}">{{icon:menu}}</button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+{% if is_root %}<noscript><div class="container noscript-langs"><p>{{t:common.chooseLanguage}}</p><ul>{{raw:lang_links}}</ul></div></noscript>{% endif %}
+{{raw:body}}
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="{{url:home}}" aria-label="{{t:common.homeLabel}}">
+          <img src="{{asset:img/logo-64.png}}" width="36" height="36" alt="" loading="lazy">
+          <img class="brand-word" src="{{asset:img/wordmark-small.png}}" width="88" height="30" alt="Stellar" loading="lazy">
+        </a>
+        <p>{{t:footer.tagline}}</p>
+        <a class="btn btn-ghost btn-sm" href="{{v:repo_url}}" rel="noopener">{{icon:code}}<span>{{t:footer.github}}</span></a>
+      </div>
+      <nav class="footer-cols" aria-label="{{t:footer.navLabel}}">
+        <div>
+          <h2>{{t:footer.product}}</h2>
+          <ul>
+            <li><a href="{{url:features}}">{{t:nav.features}}</a></li>
+            <li><a href="{{url:pvp-styles}}">{{t:nav.pvp-styles}}</a></li>
+            <li><a href="{{url:download}}">{{t:nav.download}}</a></li>
+            <li><a href="{{url:changelog}}">{{t:nav.changelog}}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>{{t:footer.help}}</h2>
+          <ul>
+            <li><a href="{{url:faq}}">{{t:nav.faq}}</a></li>
+            <li><a href="{{url:support}}">{{t:nav.support}}</a></li>
+            <li><a href="{{url:press}}">{{t:meta.press.title}}</a></li>
+            <li><a href="{{v:issues_url}}" rel="noopener">{{t:footer.issues}}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>{{t:footer.legal}}</h2>
+          <ul>
+            <li><a href="{{url:legal}}">{{t:meta.legal.title}}</a></li>
+            {{raw:footer_legal}}
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p class="disclaimer">{{t:common.disclaimer}}</p>
+      <p>{{t:footer.copyright}}</p>
+      <details class="lang-menu lang-up">
+        <summary aria-label="{{t:common.language}}: {{v:lang_name}}">{{icon:globe}}<span class="lang-cur">{{v:lang_name}}</span>{{icon:chevron}}</summary>
+        <ul class="lang-list">{{raw:lang_links}}</ul>
+      </details>
+    </div>
+  </div>
+</footer>
+<script id="site-data" type="application/json">{"base":"{{v:base}}","lang":"{{v:lang}}","api":{"latest":"{{v:api_latest}}","releases":"{{v:api_releases}}"},"latest":"{{v:latest_url}}","strings":{{raw:js_strings}}}</script>
+<script src="{{asset:js/site.js}}" defer></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<div class="summary-box">
+<p><b>Kısaca.</b> Stellar'da reklam, analiz aracı ve takip yok. Microsoft şifren Stellar'a asla ulaşmaz. Stellar Social (arkadaşlar, partiler, Sync, Workshop, Stardust ve kozmetikler) yalnızca çalışması için gerekenleri saklar ve onu kapatabilirsin. Bu web sitesi çerez kullanmaz ve en son sürüm numarası için GitHub'a yapılan bir istek dışında başka sitelerden hiçbir şey yüklemez.</p>
+</div>
+
+<h2 id="who">Biz kimiz</h2>
+<p>Stellar Client (Stellar Launcher, Stellar modu ve Stellar Social hizmeti) {{v:legal_entity}} ("biz") tarafından geliştirilir ve işletilir. Bu politika; Stellar'ın ve bu web sitesinin neleri gönderdiğini, sakladığını ve paylaştığını, bunu neden yaptığını ve sahip olduğun seçenekleri ve hakları açıklar.</p>
+<p>{% if has_email %}Gizlilikle ilgili sorular için: <a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a>.{% else %}Gizlilikle ilgili sorular için: <a href="{{v:issues_url}}" rel="noopener">GitHub'da bir issue aç</a>. Oraya özel hiçbir şey yazma; gerekirse görüşmeye özel bir kanaldan devam etmeyi iste.{% endif %}</p>
+
+<h2 id="pc">Bilgisayarında kalanlar</h2>
+<p>Launcher'ın sakladığı her şey <code>%APPDATA%\Stellar Launcher</code> içindedir: kurulumların, dünyaların, ekran görüntülerin, indirmelerin ve ayarların. Stellar'ın oyun içi ayarları, yol noktaları, istatistikleri ve Stardust bakiyenin son kopyası, her kurulumun Minecraft <code>config</code> klasöründedir. Bu veriler, göndermeyi sen seçmedikçe (örneğin Stellar Sync ile) bilgisayarında kalır. Silmek için bu klasörleri sil.</p>
+
+<h2 id="microsoft">Microsoft hesabın</h2>
+<p>Giriş yaptığında launcher yalnızca Microsoft, Xbox Live ve Mojang ile iletişim kurar; tıpkı Minecraft'ın kendi launcher'ı gibi. Stellar şifreni asla görmez. Giriş token'ların bilgisayarında <code>%APPDATA%\Stellar Launcher\accounts.dat</code> dosyasında saklanır ve Windows izin verdiğinde Windows ile şifrelenir. Çıkış yaptığında veya launcher'ı kaldırdığında silinirler.</p>
+
+<h2 id="social">Stellar Social</h2>
+<p>Stellar Social; arkadaşları, partileri, mesajları, arkadaşlarının sunucularına katılmayı, Stellar Sync'i, Workshop'u, Stardust'ı ve kozmetikleri çalıştırır. Onu launcher'ın Settings bölümünden kapatabilirsin; kapalıyken aşağıdaki verilerin hiçbiri gönderilmez.</p>
+<p>Kim olduğunu doğrulamak için Stellar Social, tıpkı bir Minecraft sunucusunun yaptığı gibi Mojang'ın oturum sunucusundan girişini onaylamasını ister. Şifreni veya giriş token'ını asla almaz.</p>
+<h3>Stellar Social neleri saklar</h3>
+<ul>
+<li>Minecraft adın ve UUID'n, ayrıca en son ne zaman çevrim içi olduğun.</li>
+<li>Arkadaşların, arkadaşlık istekleri, favorilerin ve engellediğin oyuncular.</li>
+<li>Stardust bakiyen, sahip olduğun kozmetikler ve giydiklerin. Diğer Stellar oyuncuları giydiğin kozmetikleri görebilir.</li>
+<li>Stellar Sync yedekleri, yalnızca sen bir yedek oluşturduğunda. Bir yedek; Stellar ayarlarını ve profillerini, yol noktalarını (koordinatları ve sunucu adlarıyla birlikte), gardırobunu ve istatistiklerini içerir. Onu yalnızca sen indirebilirsin.</li>
+<li>Workshop'ta yayımladığın öğeler; bunları herkes adınla birlikte görebilir.</li>
+<li>Diğer oyuncular hakkında gönderdiğin raporlar: kimi, neden ve ne zaman bildirdiğin.</li>
+</ul>
+<h3>Saklamadan ilettikleri</h3>
+<ul>
+<li>Çevrim içi durumun ve oynadığın sunucu arkadaşlarına gider. Çevrim dışı görünebilir veya sunucu paylaşımını kapatabilirsin.</li>
+<li>Özel mesajlar ve parti sohbeti, gönderildikleri kişilere iletilir. Sunucuda saklanmazlar.</li>
+<li>Kozmetikleri göstermek için mod, yakınındaki oyuncuları UUID ile Stellar Social'a sorar.</li>
+</ul>
+<p>Stellar Social IP adreslerini kaydetmez. Önündeki ağ sağlayıcısı, her çevrim içi hizmette olduğu gibi IP adresini görebilir.</p>
+
+<h2 id="connections">Diğer bağlantılar</h2>
+<p>Stellar, çalışmak için şu hizmetlere bağlanır. Her birinin kendi gizlilik politikası vardır ve Stellar bağlandığında her biri IP adresini görebilir.</p>
+<ul>
+<li><b>Oyun dosyaları:</b> Minecraft, Java ve kütüphaneler Mojang'dan, Fabric FabricMC'den, Stellar modu ise bu projenin GitHub Releases sayfasından indirilir.</li>
+<li><b>Modrinth:</b> Browse, PvP Styles kurulumları, mod güncellemeleri ve performans modları Modrinth'in herkese açık API'sini kullanır.</li>
+<li><b>GitHub:</b> launcher güncellemeleri, haberler, rozetler, sunucu kuralları, PvP Styles ve herkese açık config'ler bu projenin GitHub deposundan indirilir.</li>
+<li><b>Tier Tagger</b> (sen açmadıkça kapalı): oyuncuların PvP tier'larını göstermek için gördüğün oyuncuların adlarını mctiers.net'te arar.</li>
+<li><b>Çökme kayıtları için paylaşım bağlantısı</b> (yalnızca düğmeye bastığında): launcher, sana sorduktan sonra oyun çıktısını giriş token'ları ve Windows kullanıcı adın çıkarılmış olarak mclo.gs'e yükler. Bağlantıya sahip olan herkes onu okuyabilir.</li>
+<li><b>Discord durumu</b> (yalnızca Discord çalışırken ve ayar açıkken): durumun bilgisayarındaki Discord uygulamasına gider.</li>
+</ul>
+
+<h2 id="why">Verilerini neden kullanıyoruz</h2>
+<p>GDPR gibi veri koruma yasalarının geçerli olduğu yerlerde şu hukuki dayanaklara dayanırız:</p>
+<ul>
+<li><b>İstediğin şeyi sağlamak</b> (sözleşmenin ifası): seni giriş yaptırmak, kullandığın Stellar Social özelliklerini çalıştırmak, Stardust'ını ve kozmetiklerini tutmak, oluşturmayı seçtiğin Sync yedeklerini ve Workshop öğelerini saklamak.</li>
+<li><b>Meşru menfaatler:</b> Stellar Social'ı güvenli ve çalışır durumda tutmak, kötüye kullanım raporlarıyla ilgilenmek, <a href="{{url:terms}}">Kullanım Şartları</a>'nı uygulamak ve hataları düzeltmek. Bunları senin haklarına karşı tartar ve verileri gerekenle sınırlı tutarız.</li>
+<li><b>Rıza:</b> Tier Tagger ve çökme paylaşım bağlantıları gibi açtığın veya bastığın isteğe bağlı özellikler. Özelliği kapatarak rızanı istediğin zaman geri çekebilirsin.</li>
+</ul>
+<p>Verilerini satmayız, reklam için kullanmayız ve hakkında profil oluşturmayız.</p>
+
+<h2 id="retention">Ne kadar süre saklıyoruz</h2>
+<ul>
+<li><b>Stellar Social hesap verileri</b> (ad, UUID, son çevrim içi olma zamanı, arkadaşlar, engellemeler, Stardust, kozmetikler): Stellar Social'ı kullandığın sürece saklanır ve bizden istediğinde silinir.</li>
+<li><b>Sync yedekleri:</b> sen silene ya da silmemizi isteyene kadar saklanır.</li>
+<li><b>Workshop öğeleri:</b> sen kaldırana ya da kaldırmamızı isteyene kadar veya biz Şartlar uyarınca kaldırana kadar saklanır.</li>
+<li><b>Oyuncular hakkındaki raporlar:</b> yalnızca en son 5.000 rapor saklanır; daha eskiler otomatik olarak silinir.</li>
+<li><b>Özel mesajlar ve parti sohbeti:</b> saklanmaz.</li>
+<li><b>Bilgisayarındaki veriler:</b> sen silene kadar saklanır.</li>
+</ul>
+
+<h2 id="sharing">Verilerini kimler görebilir</h2>
+<ul>
+<li><b>Diğer oyuncular:</b> arkadaşların çevrim içi durumunu ve sunucunu görür (sen bunu kapatmadıkça); giydiğin kozmetikleri ve yayımladığın Workshop öğelerini ise herkes adınla birlikte görür.</li>
+<li><b>Stellar ekibi:</b> Stellar Social'ı işletmek, raporlarla ilgilenmek ve taleplerini yanıtlamak için.</li>
+<li><b>Hizmet sağlayıcılar:</b> Stellar Social'ı çalıştıran barındırma ve ağ sağlayıcıları, yalnızca bu hizmeti sunmak için.</li>
+<li><b>Yasa gerektirdiğinde:</b> verileri paylaşmamız yasal olarak gerekiyorsa veya insanların güvenliğini korumamız gerekiyorsa.</li>
+</ul>
+
+<h2 id="transfers">Uluslararası aktarımlar</h2>
+<p>Stellar Social ve yukarıda listelenen hizmetler, verileri senin ülkenden farklı, veri koruma yasaları farklı olabilecek ülkelerde saklayabilir veya işleyebilir. Gönderilenleri bu politikada anlatılan asgari düzeyde tutarız. Stellar Social'a hiç veri göndermek istemiyorsan onu launcher'ın Settings bölümünden kapat.</p>
+
+<h2 id="rights">Hakların ve seçeneklerin</h2>
+<p>Yaşadığın yere bağlı olarak şu haklara sahip olabilirsin:</p>
+<ul>
+<li>Hakkında tuttuğumuz verilere <b>erişme</b> ve bir kopyasını alma;</li>
+<li>Yanlış verileri <b>düzeltme</b>;</li>
+<li>Verilerini <b>silme</b>;</li>
+<li>Verilerini nasıl kullandığımıza <b>itiraz etme</b> veya bunu <b>kısıtlama</b>;</li>
+<li><b>Verilerini yanında götürme</b> (Sync yedeklerin istediğin zaman indirilebilir);</li>
+<li>İsteğe bağlı özellikleri kapatarak <b>rızanı geri çekme</b>;</li>
+<li>Yerel veri koruma otoritene <b>şikâyette bulunma</b>.</li>
+</ul>
+<p>Stellar Social verilerini sildirmek için {% if has_email %}<a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a> adresine e-posta gönder ya da {% endif %}başlığı "Delete my Stellar Social data" olan ve yalnızca Minecraft adını içeren <a href="{{v:new_issue_url}}" rel="noopener">bir issue aç</a>. Diğer talepler için de aynı kanalları kullan. Herkese açık bir issue'ya özel hiçbir şey yazma. Harekete geçmeden önce Minecraft hesabının sahibi olduğunu göstermeni isteyebiliriz ve yasanın tanıdığı süre içinde (genellikle bir ay) yanıt veririz.</p>
+<p>Bilgisayarındaki her şeyi kendin silebilirsin: launcher'ı kaldır, <code>%APPDATA%\Stellar Launcher</code> klasörünü ve Minecraft <code>config</code> klasörünü sil.</p>
+
+<h2 id="children">Çocuklar</h2>
+<p>Stellar, 13 yaşından küçük çocuklara yönelik değildir. 13 yaşından küçüksen ya da Avrupa Birliği veya Avrupa Ekonomik Alanı'nda 16 yaşından küçüksen (veya yaşadığın yerde dijital rıza yaşı farklıysa o yaştan küçüksen), Stellar Social'ı kullanmak için bir ebeveynin veya vasinin iznine ihtiyacın var. Çocuklarının izinsiz olarak bize veri verdiğini düşünen ebeveynler ve vasiler, yukarıdaki iletişim seçeneklerini kullanarak bu verilerin silinmesini isteyebilir.</p>
+
+<h2 id="security">Güvenlik</h2>
+<p>Giriş token'ları Windows izin verdiğinde Windows ile şifrelenir, Stellar Social şifreni veya giriş token'larını asla almaz ve çökme kayıtlarındaki token'lar yüklenmeden önce çıkarılır. Hiçbir sistem kusursuz güvenli değildir; bu yüzden bulduğun her şeyi lütfen <a href="{{url:security}}">güvenlik politikamıza</a> göre bildir.</p>
+
+<h2 id="website">Bu web sitesi</h2>
+<ul>
+<li><b>Çerez yok, analiz yok, izleyici yok.</b> Bu site çerez kullanmaz ve üçüncü taraf yazı tipi, betik, reklam veya gömülü içerik yüklemez; bu yüzden çerez bildirimi de yoktur.</li>
+<li><b>Barındırma:</b> site GitHub Pages üzerinde barındırılır. Siteyi ziyaret ettiğinde GitHub, IP adresini ve istek ayrıntılarını alır ve <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub Genel Gizlilik Bildirimi</a>'nde açıklandığı şekilde kayıt tutabilir.</li>
+<li><b>Son sürüm ve sürüm notları:</b> indirme düğmeleri ve sürüm notları sayfası, en son Stellar sürümünü doğrudan tarayıcından GitHub'ın herkese açık API'sine (<code>api.github.com</code>) sorar. GitHub bu istek için IP adresini görür. Site her sayfada yeniden sormasın diye yanıt, tarayıcının oturum depolamasında 10 dakika tutulur; sekmeyi kapattığında silinir.</li>
+<li><b>Dil:</b> bir dil seçersen site, bir dahaki sefere o dilde açılabilmek için bunu tarayıcının yerel depolamasında (<code>stellar-lang</code>) hatırlar. Bu bilgi tarayıcından asla çıkmaz. Silmek için tarayıcındaki site verilerini temizle.</li>
+<li>Modrinth ve GitHub gibi diğer sitelere verilen <b>bağlantılar</b>, o sitelerin kendi politikalarına tabidir.</li>
+</ul>
+
+<h2 id="changes">Bu politikadaki değişiklikler</h2>
+<p>Bu politika değişirse yeni sürüm yeni bir tarihle burada yayımlanır. Bir değişiklik, bize daha önce verdiğin verileri nasıl kullandığımızı önemli ölçüde etkiliyorsa bunu launcher'ın haberlerinde veya sürüm notlarında da duyururuz.</p>
+
+<h2 id="contact">İletişim</h2>
+<p>{% if has_email %}<a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a> adresine e-posta gönder ya da özel olmayan her şey için <a href="{{v:issues_url}}" rel="noopener">GitHub'da bir issue aç</a>.{% else %}<a href="{{v:issues_url}}" rel="noopener">GitHub'da bir issue aç</a>. Herkese açık bir issue'ya özel bilgiler yazma; bunun yerine görüşmeye özel bir kanaldan devam etmeyi iste.{% endif %}</p>

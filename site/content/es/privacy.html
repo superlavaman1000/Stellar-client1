@@ -1,0 +1,109 @@
+<div class="summary-box">
+<p><b>En resumen.</b> Stellar no tiene anuncios, analíticas ni rastreo. Tu contraseña de Microsoft nunca llega a Stellar. Stellar Social (amigos, parties, Sync, el Workshop, Stardust y cosméticos) guarda solo lo que necesita para funcionar, y puedes desactivarlo. Este sitio web no usa cookies y no carga nada de otros sitios, salvo una consulta a GitHub para obtener el número de la última versión.</p>
+</div>
+
+<h2 id="who">Quiénes somos</h2>
+<p>Stellar Client (Stellar Launcher, el mod Stellar y el servicio Stellar Social) es creado y administrado por {{v:legal_entity}} ("nosotros"). Esta política explica qué envían, guardan y comparten Stellar y este sitio web, para qué, y qué opciones y derechos tienes.</p>
+<p>{% if has_email %}Preguntas sobre privacidad: <a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a>.{% else %}Preguntas sobre privacidad: <a href="{{v:issues_url}}" rel="noopener">abre un issue en GitHub</a>. No publiques nada privado ahí; si lo necesitas, pide una vía privada para continuar.{% endif %}</p>
+
+<h2 id="pc">Lo que se queda en tu PC</h2>
+<p>Todo lo que guarda el launcher está en <code>%APPDATA%\Stellar Launcher</code>: tus instancias, mundos, capturas de pantalla, descargas y configuración. La configuración de Stellar dentro del juego, los waypoints, las estadísticas y la última copia de tu saldo de Stardust están en la carpeta <code>config</code> de Minecraft de cada instancia. Estos datos se quedan en tu PC, a menos que decidas enviarlos (por ejemplo, con Stellar Sync). Borra esas carpetas para eliminarlos.</p>
+
+<h2 id="microsoft">Tu cuenta de Microsoft</h2>
+<p>Cuando inicias sesión, el launcher se comunica solo con Microsoft, Xbox Live y Mojang, de la misma forma que el launcher oficial de Minecraft. Stellar nunca ve tu contraseña. Tus tokens de inicio de sesión se guardan en tu PC en <code>%APPDATA%\Stellar Launcher\accounts.dat</code>, cifrados con Windows cuando Windows lo permite. Cerrar sesión o desinstalar el launcher los elimina.</p>
+
+<h2 id="social">Stellar Social</h2>
+<p>Stellar Social hace funcionar los amigos, las parties, los mensajes, unirte a los servidores de tus amigos, Stellar Sync, el Workshop, Stardust y los cosméticos. Puedes desactivarlo en la configuración del launcher; si está desactivado, no se envía ninguno de los datos que se describen abajo.</p>
+<p>Para comprobar quién eres, Stellar Social le pide al servidor de sesiones de Mojang que confirme tu inicio de sesión, como lo hace un servidor de Minecraft. Nunca recibe tu contraseña ni tu token de inicio de sesión.</p>
+<h3>Qué guarda Stellar Social</h3>
+<ul>
+<li>Tu nombre y UUID de Minecraft, y cuándo estuviste conectado por última vez.</li>
+<li>Tus amigos, solicitudes de amistad, favoritos y jugadores bloqueados.</li>
+<li>Tu saldo de Stardust, los cosméticos que tienes y los que llevas puestos. Los demás jugadores de Stellar pueden ver los cosméticos que llevas puestos.</li>
+<li>Los respaldos de Stellar Sync, solo cuando creas uno. Un respaldo contiene tu configuración y perfiles de Stellar, tus waypoints (con sus coordenadas y nombres de servidores), tu guardarropa y tus estadísticas. Solo tú puedes descargarlo.</li>
+<li>Los ítems que publicas en el Workshop, que todos pueden ver junto con tu nombre.</li>
+<li>Los reportes que envías sobre otros jugadores: a quién reportaste, por qué y cuándo.</li>
+</ul>
+<h3>Lo que transmite sin guardarlo</h3>
+<ul>
+<li>Tu estado de conexión y el servidor en el que estás jugando se envían a tus amigos. Puedes aparecer como desconectado o dejar de compartir tu servidor.</li>
+<li>Los mensajes directos y el chat de party se entregan a las personas a quienes van dirigidos. No se guardan en el servidor.</li>
+<li>Para mostrar los cosméticos, el mod le pregunta a Stellar Social por los jugadores que están cerca de ti, por su UUID.</li>
+</ul>
+<p>Stellar Social no registra direcciones IP. El proveedor de red que está delante del servicio puede ver tu dirección IP, como ocurre con cualquier servicio en línea.</p>
+
+<h2 id="connections">Otras conexiones</h2>
+<p>Stellar se conecta a estos servicios para funcionar. Cada uno tiene su propia política de privacidad, y cada uno puede ver tu dirección IP cuando Stellar se conecta a él.</p>
+<ul>
+<li><b>Archivos del juego:</b> Minecraft, Java y las bibliotecas se descargan de Mojang, Fabric de FabricMC, y el mod Stellar de GitHub Releases de este proyecto.</li>
+<li><b>Modrinth:</b> Browse, las instalaciones de Estilos PvP, las actualizaciones de mods y los mods de rendimiento usan la API pública de Modrinth.</li>
+<li><b>GitHub:</b> las actualizaciones del launcher, las noticias, las insignias, las reglas de servidores, los Estilos PvP y las configs públicas se descargan del repositorio de GitHub de este proyecto.</li>
+<li><b>Tier Tagger</b> (desactivado salvo que lo actives): busca en mctiers.net los nombres de los jugadores que ves para mostrar sus tiers de PvP.</li>
+<li><b>Enlace para compartir registros de crasheo</b> (solo cuando lo presionas): después de preguntarte, el launcher sube la salida del juego a mclo.gs, sin los tokens de inicio de sesión ni tu nombre de usuario de Windows. Cualquiera que tenga el enlace puede leerlo.</li>
+<li><b>Estado de Discord</b> (solo mientras Discord está abierto y la opción está activada): tu estado se envía a la app de Discord en tu PC.</li>
+</ul>
+
+<h2 id="why">Por qué usamos tus datos</h2>
+<p>Donde se aplican leyes de protección de datos como el RGPD (GDPR), nos basamos en estas bases legales:</p>
+<ul>
+<li><b>Para darte lo que pides</b> (ejecución de un contrato): iniciar tu sesión, hacer funcionar las funciones de Stellar Social que usas, conservar tu Stardust y tus cosméticos, y guardar los respaldos de Sync y los ítems del Workshop que decides crear.</li>
+<li><b>Intereses legítimos:</b> mantener Stellar Social seguro y funcionando, gestionar reportes de abuso, hacer cumplir los <a href="{{url:terms}}">Términos de uso</a> y corregir bugs. Los sopesamos frente a tus derechos y limitamos los datos a lo necesario.</li>
+<li><b>Consentimiento:</b> funciones opcionales que activas o presionas, como Tier Tagger y los enlaces para compartir crasheos. Puedes retirar tu consentimiento en cualquier momento desactivando la función.</li>
+</ul>
+<p>No vendemos tus datos, no los usamos para publicidad ni creamos perfiles sobre ti.</p>
+
+<h2 id="retention">Cuánto tiempo los conservamos</h2>
+<ul>
+<li><b>Datos de la cuenta de Stellar Social</b> (nombre, UUID, última conexión, amigos, bloqueos, Stardust, cosméticos): se conservan mientras uses Stellar Social y se eliminan cuando nos lo pidas.</li>
+<li><b>Respaldos de Sync:</b> se conservan hasta que los borres o nos pidas borrarlos.</li>
+<li><b>Ítems del Workshop:</b> se conservan hasta que los quites o nos pidas quitarlos, o hasta que los quitemos según los Términos.</li>
+<li><b>Reportes sobre jugadores:</b> solo se conservan los 5.000 reportes más recientes; los más antiguos se eliminan automáticamente.</li>
+<li><b>Mensajes directos y chat de party:</b> no se guardan.</li>
+<li><b>Datos en tu PC:</b> se conservan hasta que los borres.</li>
+</ul>
+
+<h2 id="sharing">Quién puede ver tus datos</h2>
+<ul>
+<li><b>Otros jugadores:</b> tus amigos ven tu estado de conexión y tu servidor (salvo que lo desactives); todos ven los cosméticos que llevas puestos y los ítems que publicas en el Workshop, junto con tu nombre.</li>
+<li><b>El equipo de Stellar:</b> para operar Stellar Social, gestionar reportes y responder tus solicitudes.</li>
+<li><b>Proveedores de servicios:</b> los proveedores de hosting y de red que hacen funcionar Stellar Social, solo para prestar ese servicio.</li>
+<li><b>Cuando la ley lo exige:</b> si estamos legalmente obligados a compartir datos, o si es necesario para proteger la seguridad de las personas.</li>
+</ul>
+
+<h2 id="transfers">Transferencias internacionales</h2>
+<p>Stellar Social y los servicios mencionados arriba pueden guardar o procesar datos en países distintos al tuyo, que pueden tener leyes de protección de datos diferentes. Limitamos lo que se envía al mínimo descrito en esta política. Si prefieres no enviar ningún dato a Stellar Social, desactívalo en la configuración del launcher.</p>
+
+<h2 id="rights">Tus derechos y opciones</h2>
+<p>Según dónde vivas, puedes tener derecho a:</p>
+<ul>
+<li><b>Acceder</b> a los datos que tenemos sobre ti y obtener una copia;</li>
+<li><b>Corregir</b> los datos que estén mal;</li>
+<li><b>Eliminar</b> tus datos;</li>
+<li><b>Oponerte</b> a cómo los usamos o <b>limitarlo</b>;</li>
+<li><b>Llevarte tus datos</b> (puedes descargar tus respaldos de Sync en cualquier momento);</li>
+<li><b>Retirar tu consentimiento</b> para las funciones opcionales desactivándolas;</li>
+<li><b>Presentar una queja</b> ante la autoridad de protección de datos de tu país.</li>
+</ul>
+<p>Para eliminar tus datos de Stellar Social, {% if has_email %}escribe a <a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a> o {% endif %}<a href="{{v:new_issue_url}}" rel="noopener">abre un issue</a> con el título "Delete my Stellar Social data" y solo tu nombre de Minecraft. Para otras solicitudes, usa los mismos canales. No publiques nada privado en un issue público. Podemos pedirte que demuestres que eres el dueño de la cuenta de Minecraft antes de actuar, y responderemos dentro del plazo que fija la ley (normalmente un mes).</p>
+<p>En tu PC, puedes borrarlo todo tú mismo: desinstala el launcher y borra <code>%APPDATA%\Stellar Launcher</code> y tu carpeta <code>config</code> de Minecraft.</p>
+
+<h2 id="children">Menores</h2>
+<p>Stellar no está dirigido a menores de 13 años. Si tienes menos de 13 años, o menos de 16 en la Unión Europea o el Espacio Económico Europeo (o la edad de consentimiento digital del lugar donde vives, si es diferente), necesitas el permiso de tu madre, padre o tutor para usar Stellar Social. Los padres y tutores que crean que su hijo o hija nos dio datos sin permiso pueden pedirnos que los eliminemos, usando las vías de contacto indicadas arriba.</p>
+
+<h2 id="security">Seguridad</h2>
+<p>Los tokens de inicio de sesión se cifran con Windows cuando Windows lo permite, Stellar Social nunca recibe tu contraseña ni tus tokens de inicio de sesión, y a los registros de crasheo se les quitan los tokens antes de subirlos. Ningún sistema es perfectamente seguro, así que te pedimos que reportes cualquier problema que encuentres según nuestra <a href="{{url:security}}">política de seguridad</a>.</p>
+
+<h2 id="website">Este sitio web</h2>
+<ul>
+<li><b>Sin cookies, sin analíticas, sin rastreadores.</b> Este sitio no usa cookies y no carga fuentes, scripts, anuncios ni contenido incrustado de terceros, por eso no hay aviso de cookies.</li>
+<li><b>Hosting:</b> el sitio está alojado en GitHub Pages. GitHub recibe tu dirección IP y los detalles de la solicitud cuando lo visitas, y puede guardar registros, según se describe en la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Declaración general de privacidad de GitHub</a>.</li>
+<li><b>Última versión y novedades:</b> los botones de descarga y la página de novedades le piden a la API pública de GitHub (<code>api.github.com</code>) la última versión de Stellar, directamente desde tu navegador. GitHub ve tu dirección IP en esa solicitud. La respuesta se guarda en el almacenamiento de sesión de tu navegador durante 10 minutos para que el sitio no vuelva a preguntar en cada página; se borra cuando cierras la pestaña.</li>
+<li><b>Idioma:</b> si eliges un idioma, el sitio lo recuerda en el almacenamiento local de tu navegador (<code>stellar-lang</code>) para abrirse en ese idioma la próxima vez. Nunca sale de tu navegador. Borra los datos del sitio en tu navegador para eliminarlo.</li>
+<li><b>Los enlaces</b> a otros sitios, como Modrinth y GitHub, se rigen por las políticas propias de esos sitios.</li>
+</ul>
+
+<h2 id="changes">Cambios a esta política</h2>
+<p>Si esta política cambia, la nueva versión se publicará aquí con una fecha nueva. Si un cambio afecta de forma importante cómo usamos datos que ya nos diste, también lo avisaremos en las noticias del launcher o en las notas de la versión.</p>
+
+<h2 id="contact">Contacto</h2>
+<p>{% if has_email %}Escribe a <a href="mailto:{{v:contact_email}}">{{v:contact_email}}</a>, o <a href="{{v:issues_url}}" rel="noopener">abre un issue en GitHub</a> para todo lo que no sea privado.{% else %}<a href="{{v:issues_url}}" rel="noopener">Abre un issue en GitHub</a>. No incluyas datos privados en un issue público; en su lugar, pide una vía privada para continuar.{% endif %}</p>

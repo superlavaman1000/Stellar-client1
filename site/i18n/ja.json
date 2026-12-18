@@ -1,0 +1,961 @@
+{
+  "common": {
+    "operatorDefault": "Stellar Clientチーム",
+    "githubIssues": "GitHub Issues",
+    "skip": "本文へスキップ",
+    "homeLabel": "Stellar Client ホーム",
+    "mainNav": "メイン",
+    "language": "言語",
+    "menu": "メニュー",
+    "chooseLanguage": "言語を選択：",
+    "disclaimer": "Minecraft公式の製品ではありません。MojangまたはMicrosoftによって承認されたものではなく、関連もありません。",
+    "opensModrinth": "（Modrinthで開きます）",
+    "read": "読む",
+    "breadcrumb": "パンくずリスト",
+    "shownInEnglish": "このページは英語で表示しています。"
+  },
+  "nav": {
+    "features": "機能",
+    "pvp-styles": "PvPスタイル",
+    "download": "ダウンロード",
+    "faq": "よくある質問",
+    "changelog": "更新履歴",
+    "support": "サポート",
+    "downloadButton": "ダウンロード"
+  },
+  "footer": {
+    "tagline": "Minecraft: Java Edition向けの、速くてすっきりしたクライアント。ランチャーひとつで全部セットアップ。無料です。",
+    "github": "GitHubでソースを見る",
+    "navLabel": "フッター",
+    "product": "Stellar",
+    "help": "ヘルプ",
+    "issues": "バグを報告",
+    "legal": "法的情報",
+    "copyright": "© 2026 Stellar Client. MinecraftはMojang Synergies ABの商標です。その他の商標はそれぞれの所有者に帰属します。"
+  },
+  "meta": {
+    "ogAlt": "Stellar Client: Light Years Ahead.",
+    "home": {
+      "title": "Stellar Client：光年先を行く。",
+      "description": "Windows向けの無料・高速なMinecraft: Java Editionクライアント。Playボタンひとつで、Fabric、Stellar MOD、軽量化MODをまとめてセットアップ。35種類以上のHUDモジュール、ミニマップ、PvPツール、コスメを搭載。"
+    },
+    "features": {
+      "title": "機能",
+      "description": "Stellarのすべて：ランチャー、HUD、ミニマップとワールドマップ、表示系、チャット、PvPツール、ソーシャル、コスメ、パフォーマンス、ツール。"
+    },
+    "download": {
+      "title": "ダウンロード",
+      "description": "Windows 10/11向けStellar Launcherのダウンロード。インストール方法、SmartScreenの警告への対処、サインイン、アップデート、アンインストールについて。"
+    },
+    "pvp-styles": {
+      "title": "PvPスタイル",
+      "description": "PvPスタイルごとにプレイヤーが使っているMODとリソースパック、そして同じ役割をすでに果たすStellarのモジュールを紹介します。ランチャーからワンクリックで導入できます。"
+    },
+    "changelog": {
+      "title": "更新履歴",
+      "description": "Stellarの各リリースの変更点を、GitHub Releasesから直接お届けします。"
+    },
+    "faq": {
+      "title": "よくある質問",
+      "description": "サーバーでの利用、安全性、SmartScreen、料金、Stardust、Minecraftのバージョン、MOD、クラッシュ、データについての回答。"
+    },
+    "support": {
+      "title": "サポート",
+      "description": "Stellarのヘルプ、バグ報告、アイデアの提案、セキュリティ問題の報告、法的なリクエストの送付。"
+    },
+    "press": {
+      "title": "プレスキット",
+      "description": "Stellar Clientのロゴ、ブランドカラー、紹介文、スクリーンショットと、その利用ルール。"
+    },
+    "legal": {
+      "title": "法的情報",
+      "description": "Stellar Clientのプライバシー、利用規約、著作権、ライセンス、ブランド、セキュリティに関するポリシー。"
+    },
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "description": "Stellar Launcher、Stellar MOD、Stellar Social、このウェブサイトが何を収集するのか、その理由、そしてあなたが選べること。"
+    },
+    "terms": {
+      "title": "利用規約",
+      "description": "Stellar Client、Stellar Social、ワークショップ、Stardustを利用する際のルール。"
+    },
+    "copyright": {
+      "title": "著作権 & DMCA",
+      "description": "あなたの著作権を侵害するコンテンツの報告方法と、異議申し立て通知の送り方。"
+    },
+    "licenses": {
+      "title": "ライセンス",
+      "description": "Stellar Client自身のライセンスと、同梱しているサードパーティ製の成果物について。"
+    },
+    "brand": {
+      "title": "ブランド & 免責事項",
+      "description": "StellarとMinecraft、Mojang、Microsoftとの関係、そして各商標の所有者について。"
+    },
+    "security": {
+      "title": "セキュリティポリシー",
+      "description": "Stellar Clientのセキュリティ脆弱性を責任をもって報告する方法。"
+    },
+    "404": {
+      "title": "ページが見つかりません",
+      "description": "このページは宇宙の彼方へ漂っていってしまいました。"
+    }
+  },
+  "dl": {
+    "button": "Windows版をダウンロード",
+    "metaFallback": "最新リリース · Windows 10/11 64ビット"
+  },
+  "home": {
+    "hero": {
+      "pill": "Windows向け無料Minecraft: Java Editionクライアント",
+      "title": "光年先を行く。",
+      "pitch": "毎日のプレイのための、速くてすっきりしたクライアント。カスタマイズできるHUD、ミニマップとワールドマップ、ズーム、強化されたチャット、コスメ、PvPツール、軽量化MOD。すべてランチャーひとつでセットアップできます。",
+      "secondary": "機能を見る",
+      "note": "無料 · Windows 10/11（64ビット） · Minecraft: Java Editionが必要です · <a href='{{url:changelog}}'>新機能</a>"
+    },
+    "showcase": {
+      "eyebrow": "実際のスクリーンショット",
+      "title": "インストールする前にチェック",
+      "lead": "ここにある画像はすべて、Stellar LauncherまたはStellar MODの実際のスクリーンショットです。",
+      "tabsLabel": "スクリーンショット",
+      "tabs": {
+        "title": "タイトル画面",
+        "menu": "Right Shiftメニュー",
+        "hud-editor": "HUDエディター",
+        "wardrobe": "ワードローブ",
+        "minimap": "ミニマップ",
+        "launcher-pvp": "PvPスタイル",
+        "launcher-browse": "MODを探す"
+      },
+      "captions": {
+        "title": "Stellar独自のタイトル画面。Practice Hubとストアにはワンクリックでアクセスできます。",
+        "menu": "Right Shift（右Shift）でStellarメニューを開けます。検索、お気に入り、すべてのモジュールの設定がここに。",
+        "hud-editor": "HUDエディターで、すべてのHUDモジュールをドラッグ、スナップ、拡大縮小できます。",
+        "wardrobe": "マント、帽子、背中アイテム、ペット、オーラがそろうワードローブ。支払いはプレイして貯めたStardustで。",
+        "minimap": "ウェイポイント、座標、向き、バイオーム、時刻を表示するミニマップ。ワールド内にもウェイポイントのマーカーを表示します。",
+        "launcher-pvp": "ランチャーのPvPスタイル画面。自分のプレイスタイルを選んで、合うものを導入できます。",
+        "launcher-browse": "ModrinthのMOD、Modパック、リソースパック、シェーダーをランチャーから探せます。"
+      }
+    },
+    "features": {
+      "eyebrow": "できること",
+      "title": "必要なものは全部。邪魔なものはなし。",
+      "lead": "Stellarは便利な機能をオンにしつつ、画面はすっきり保ちます。どの機能もRight Shiftメニューからオフにできます。",
+      "all": "すべての機能",
+      "items": {
+        "launcher": {
+          "title": "ワンクリックのランチャー",
+          "desc": "Minecraft、Fabric、Stellar MOD、軽量化MODをセットアップして、そのままゲームを起動します。"
+        },
+        "hud": {
+          "title": "35種類以上のHUDモジュール",
+          "desc": "FPS、CPS、キーストローク、防具、ポーション、Ping、座標など。好きな場所に配置できます。"
+        },
+        "map": {
+          "title": "ミニマップとワールドマップ",
+          "desc": "洞窟モード、ビーコンの光が出るウェイポイント、スライムチャンク、Mキーで開く全体マップ。"
+        },
+        "visuals": {
+          "title": "ズーム、フリールックなど",
+          "desc": "Cキーでズーム、フリールック、フルブライト、霧の除去、水中をクリアに、ブロックの枠線、被ダメージ時の画面の揺れ調整。"
+        },
+        "pvp": {
+          "title": "PvPツール",
+          "desc": "カスタムクロスヘア、コンボとリーチの表示、練習用ボット、そして毎回の戦闘後のレポート。"
+        },
+        "chat": {
+          "title": "もっと便利なチャット",
+          "desc": "タイムスタンプ、同じメッセージのまとめ表示、メンション通知、チャット検索、クリックできる座標。"
+        },
+        "social": {
+          "title": "フレンドとパーティー",
+          "desc": "フレンド、パーティー、ダイレクトメッセージ、フレンドがいるサーバーへの参加。"
+        },
+        "cosmetics": {
+          "title": "コスメ",
+          "desc": "マント、帽子、ペット、オーラ。プレイして貯めるStardustで手に入ります。課金は一切なし。"
+        },
+        "tools": {
+          "title": "設定共有とツール",
+          "desc": "セットアップ丸ごとの共有、Syncでのバックアップ、Studioでのスクリーンショット整理など。"
+        }
+      }
+    },
+    "steps": {
+      "eyebrow": "ワンクリックでPlay",
+      "title": "ダウンロードからプレイまで3ステップ",
+      "lead": "Javaのインストールも、MODフォルダーの管理も不要。セットアップはランチャーにおまかせ。",
+      "s1": {
+        "title": "ダウンロードしてインストール",
+        "desc": "Windows版Stellar Launcherを入手して、インストーラーを実行します。"
+      },
+      "s2": {
+        "title": "Microsoftでサインイン",
+        "desc": "Minecraft: Java Editionを所有しているMicrosoftアカウントを使います。Stellarがあなたのパスワードを見ることはありません。"
+      },
+      "s3": {
+        "title": "Playを押す",
+        "desc": "ランチャーがMinecraft 26.3、Fabric、Java、Stellar MOD、軽量化MODをダウンロードして、ゲームを起動します。"
+      }
+    },
+    "perf": {
+      "eyebrow": "パフォーマンス",
+      "title": "軽量化MODはセットアップ済み",
+      "lead": "Stellarのプロファイルには、Modrinthで定番の軽量化MODが入っています。インストールも更新もランチャーが行います。",
+      "note": "効果はPCのスペックやプレイ内容によって変わります。",
+      "boost": {
+        "title": "Stellar Boost",
+        "desc": "Stellarメニューにあるワンクリック最適化ツール。PCの性能を測って、ぴったりのビデオ設定を選びます。",
+        "t1": "PotatoからQualityまでのプリセット",
+        "t2": "Sodiumと連携",
+        "t3": "Performance Tweaksとバックグラウンド時のFPS制限"
+      }
+    },
+    "pvp": {
+      "eyebrow": "PvPスタイル",
+      "title": "あなたの戦い方にぴったりの環境を",
+      "lead": "{{v:pvp_styles_n}}種類のPvPスタイルと、{{v:pvp_total}}個のMOD・リソースパック。各スタイル専用のものを先頭に表示します。同じ役割をすでに果たすStellarのモジュールには印が付くので、二重に入れる心配はありません。",
+      "cta": "PvPスタイルを見る"
+    },
+    "free": {
+      "w1": "無料。",
+      "w2": "広告なし。",
+      "w3": "課金で強くならない。",
+      "c1": {
+        "title": "ダウンロードもプレイも無料",
+        "desc": "ランチャーもMODも、すべての機能も無料です。"
+      },
+      "c2": {
+        "title": "広告なし、トラッキングなし",
+        "desc": "Stellarには広告もアクセス解析もトラッキングもありません。送信される情報についてはプライバシーポリシーをご覧ください。"
+      },
+      "c3": {
+        "title": "あるのは見た目だけ",
+        "desc": "Stardustはプレイで貯めるもので、現金では買えません。ワードローブのアイテムがゲームプレイで有利になることもありません。"
+      }
+    },
+    "safe": {
+      "eyebrow": "サーバーでも安心",
+      "title": "ルールを守るように作られています",
+      "lead": "Stellarは上手にプレイするためのクライアントで、チートのためのものではありません。サーバーの求めることに従うので、いつものサーバーで遊び続けられます。",
+      "more": "Stellarはサーバーで使っても大丈夫？",
+      "i1": {
+        "title": "チートなし",
+        "desc": "オートクリッカーも、リーチも、オートトーテムもありません。"
+      },
+      "i2": {
+        "title": "サーバーのルールを内蔵",
+        "desc": "対応しているサーバーでは、禁止されている機能をStellarが自動でオフにし、サーバーを抜けると元に戻します。"
+      },
+      "i3": {
+        "title": "フェアプレイ信号に対応",
+        "desc": "ミニマップMOD向けのフェアプレイ信号を送るサーバーでは、洞窟モードやレーダー、またはミニマップそのものが無効になります。"
+      },
+      "i4": {
+        "title": "ひと目でわかる表示",
+        "desc": "一部のサーバーで禁止されている機能にはメニューで印が付くので、参加する前に確認できます。"
+      }
+    },
+    "faq": {
+      "eyebrow": "よくある質問",
+      "title": "プレイヤーからよく寄せられる質問",
+      "all": "すべての質問"
+    },
+    "cta": {
+      "title": "発射準備はいいですか？",
+      "lead": "Stellar Launcherをダウンロードして、Playを押せば準備完了です。",
+      "note": "Stellarはこのサイトか<a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>からのみダウンロードしてください。"
+    }
+  },
+  "perf": {
+    "sodium": {
+      "name": "Sodium",
+      "desc": "Minecraftの描画をより高速にするレンダリングエンジン。"
+    },
+    "lithium": {
+      "name": "Lithium",
+      "desc": "物理演算、MobのAI、チャンク読み込みなどのゲームロジックを最適化します。"
+    },
+    "ferritecore": {
+      "name": "FerriteCore",
+      "desc": "ゲームのメモリ使用量を減らします。"
+    },
+    "entityculling": {
+      "name": "EntityCulling",
+      "desc": "見えていないエンティティやブロックエンティティの描画を省きます。"
+    },
+    "immediatelyfast": {
+      "name": "ImmediatelyFast",
+      "desc": "テキスト、HUD、その他の即時モード描画を高速化します。"
+    }
+  },
+  "features": {
+    "eyebrow": "機能",
+    "title": "Stellarのすべて",
+    "lead": "ランチャーとゲーム内MODの機能を、役割ごとにまとめました。ゲーム内でRight Shiftを押せば、どの機能もオン・オフできます。",
+    "tocLabel": "機能のカテゴリー",
+    "perfMods": "ランチャーが導入する軽量化MOD",
+    "ctaTitle": "試してみよう",
+    "ctaText": "無料で、セットアップも自動です。",
+    "groups": {
+      "launcher": {
+        "title": "ランチャー",
+        "intro": "インストール、更新、起動をすべて代わりにやってくれるWindowsアプリ。",
+        "items": {
+          "play": {
+            "title": "Playボタンひとつ",
+            "desc": "Minecraft 26.3、Fabric、Stellar MOD、Java、軽量化MODをセットアップして、ゲームを起動します。"
+          },
+          "library": {
+            "title": "ライブラリ",
+            "desc": "どのMinecraftバージョンでも、バニラでもFabricでも追加のプロファイルを作れます。MOD、ワールド、設定はプロファイルごとに別々です。"
+          },
+          "browse": {
+            "title": "Modrinthを探す",
+            "desc": "ModrinthのMOD、Modパック、リソースパック、シェーダーを、必要な前提MODごとまとめて導入できます。"
+          },
+          "pvpstyles": {
+            "title": "PvPスタイル",
+            "desc": "PvPスタイルごとにプレイヤーが使っているMODとパックを、すぐ導入できる形で用意しています。<a href='{{url:pvp-styles}}'>一覧を見る</a>。"
+          },
+          "updates": {
+            "title": "自動アップデート",
+            "desc": "ランチャーとStellar MODは常に最新に保たれます。アップデートはゲームを起動していないときにインストールされます。"
+          },
+          "crash": {
+            "title": "クラッシュ時のサポート",
+            "desc": "ゲームがクラッシュすると、何が起きたのかをStellarがわかりやすく説明し、解決策を提案します。"
+          },
+          "store": {
+            "title": "コスメとストア",
+            "desc": "ランチャーからコスメを試着して、Stardustで選べます。"
+          },
+          "friends": {
+            "title": "フレンド",
+            "desc": "オンラインのフレンドを確認して、フレンドが遊んでいるサーバーにランチャーから直接参加できます。"
+          }
+        }
+      },
+      "hud": {
+        "title": "HUD",
+        "intro": "気になる数値を、角の丸いすっきりしたパネルで。置きたい場所にぴったり配置できます。",
+        "items": {
+          "modules": {
+            "title": "35種類以上のHUDモジュール",
+            "desc": "FPS、CPS、キーストローク、座標、防具の状態、ポーション効果、Ping、速度、アイテム数、クールダウン、コンボ、リーチ、トーテム消費数など。"
+          },
+          "editor": {
+            "title": "HUDエディター",
+            "desc": "スナップガイド付きでモジュールをドラッグ、拡大縮小、複数選択でき、操作の取り消しもできます。"
+          },
+          "menu": {
+            "title": "Right Shiftメニュー",
+            "desc": "すべてのモジュールをひとつの画面に。検索、フィルター、お気に入り、グリッド表示とリスト表示に対応。"
+          },
+          "themes": {
+            "title": "テーマ",
+            "desc": "Stellarのパネルやメニューの見た目を変えられます。"
+          },
+          "profiles": {
+            "title": "プロファイル",
+            "desc": "HUDの配置を複数保存して切り替えられます。"
+          },
+          "serverhud": {
+            "title": "サーバーHUD",
+            "desc": "サーバーのスコアボードを移動・リサイズ・非表示にでき、Tabリストではミリ秒単位のPingを確認できます。"
+          }
+        }
+      },
+      "map": {
+        "title": "マップとワールド",
+        "intro": "今いる場所、通ってきた場所、これから向かう場所がわかります。",
+        "items": {
+          "minimap": {
+            "title": "ミニマップ",
+            "desc": "四角形か円形を選べて、洞窟モード、プレイヤーの顔、Mob、ウェイポイント、チャンクグリッド、ズームキーに対応。下には座標、向き、バイオーム、時刻を表示します。"
+          },
+          "worldmap": {
+            "title": "ワールドマップ",
+            "desc": "Mキーでオーバーワールド、ネザー、エンドのマップを表示。ウェイポイント一覧、追従モード、グリッド、カーソル位置のバイオーム・高さ・チャンクも確認できます。"
+          },
+          "waypoints": {
+            "title": "ウェイポイント",
+            "desc": "名前、正確な座標、ディメンション、好きな色、12種類のアイコン、リアルタイムのプレビュー。死亡地点のウェイポイントは自動で追加されます。"
+          },
+          "beams": {
+            "title": "ウェイポイントマーカー",
+            "desc": "ワールド内にウェイポイントを距離付きで表示し、その色のビーコンの光を出します。"
+          },
+          "slime": {
+            "title": "スライムチャンク",
+            "desc": "ワールドマップとミニマップに表示。シングルプレイではStellarがシード値を自動で読み取り、サーバーではシード値を入力します。"
+          },
+          "nether": {
+            "title": "ネザー座標",
+            "desc": "オーバーワールドとネザーの座標を自動で換算します。"
+          }
+        }
+      },
+      "visuals": {
+        "title": "表示",
+        "intro": "もっと見える、はっきり見える、画面は見やすいまま。",
+        "items": {
+          "zoom": {
+            "title": "ズーム",
+            "desc": "Cキーでズームします。"
+          },
+          "freelook": {
+            "title": "フリールック",
+            "desc": "体の向きを変えずに、キャラクターの周りを見回せます。"
+          },
+          "fullbright": {
+            "title": "フルブライト",
+            "desc": "暗視なしでも暗い場所がよく見えます。"
+          },
+          "nofog": {
+            "title": "霧の除去と水中クリア",
+            "desc": "雨、ネザー、エンド、ボス、溶岩、粉雪の霧を消し、水の青みもなくしてクリアに見えます。盲目と暗闇の霧は、消すと不公平になるのでそのまま残します。"
+          },
+          "outline": {
+            "title": "ブロックの枠線",
+            "desc": "見ているブロックの枠線の色、太さ、塗りつぶしを選べます。"
+          },
+          "hurtcam": {
+            "title": "被ダメージ時の揺れ",
+            "desc": "ダメージを受けたときの画面の揺れを弱めたり、オフにしたりできます。"
+          },
+          "tnt": {
+            "title": "TNTタイマー",
+            "desc": "着火したTNTとTNT付きトロッコの上にカウントダウンを表示します。"
+          },
+          "hitboxes": {
+            "title": "ヒットボックス",
+            "desc": "F3+Bなしでエンティティのヒットボックスを表示。対象、色、線の太さ、塗りつぶしを選べます。"
+          }
+        }
+      },
+      "chat": {
+        "title": "チャット",
+        "intro": "あなたのペースについてくるチャット。",
+        "items": {
+          "stellarchat": {
+            "title": "Stellar Chat",
+            "desc": "タイムスタンプ、同じメッセージのまとめ表示、メンション通知、クリックするとウェイポイントになる座標、:emoji:形式の絵文字ショートコード。"
+          },
+          "search": {
+            "title": "タブと検索",
+            "desc": "チャットをタブに分けたり、過去の発言を検索したりできます。"
+          },
+          "autotext": {
+            "title": "Auto TextとAuto GG",
+            "desc": "/rqやggなど、チャットメッセージやコマンドを1つ送るホットキー。ゲーム終了時には一度だけggを送ります。1回押すごとに1メッセージで、繰り返し送信はしません。"
+          },
+          "reconnect": {
+            "title": "自動再接続とうっかり切断防止",
+            "desc": "接続が切れたときは再接続ボタンを表示し、カウントダウン付きの自動再参加も選べます。うっかり切断しそうなときは確認も表示します。"
+          }
+        }
+      },
+      "pvp": {
+        "title": "PvP",
+        "intro": "練習して、自分の戦いを理解するためのツール。チートはありません。",
+        "items": {
+          "crosshair": {
+            "title": "クロスヘアとヒットエフェクト",
+            "desc": "カスタムクロスヘア、ヒット時の色、キルエフェクト。"
+          },
+          "readouts": {
+            "title": "戦闘データ表示",
+            "desc": "コンボ、リーチ、連続キル数、戦闘時間、CPS、トーテム消費数のカウンター。"
+          },
+          "optimizer": {
+            "title": "PvP Optimizer",
+            "desc": "盾は使えるときは緑に、斧で無効化されている間は赤に。盾と炎の表示位置を下げ、爆発のパーティクルや煙を消します。"
+          },
+          "practice": {
+            "title": "Stellar Practice",
+            "desc": "自分専用の練習ワールドで、プレイヤーの姿をしたボットと対戦。キット、ボットの強さ、アリーナを複数から選べます。ランチャーのPracticeボタンから始められます。"
+          },
+          "insights": {
+            "title": "Stellar Insights",
+            "desc": "毎回の戦闘後にレポートを表示。ヒットのタイムライン、命中率、空振り、クリティカル、途切れたコンボ、ダメージ、アドバイスを、普段の自分と比べて確認できます。"
+          },
+          "stats": {
+            "title": "Stellar Statistics",
+            "desc": "キル、デス、KDR、コンボ、命中率、プレイ時間、移動距離、FPS、Pingを、セッションごとと通算で記録します。"
+          },
+          "tiertagger": {
+            "title": "Tier Tagger",
+            "desc": "オンにした場合のみ動作：mctiers.netからプレイヤーのPvPティアを表示します。"
+          },
+          "jumpreset": {
+            "title": "ジャンプリセット表示",
+            "desc": "攻撃を受けた後のジャンプが早すぎたか、ぴったりか、遅すぎたかを表示します。"
+          }
+        }
+      },
+      "social": {
+        "title": "ソーシャル",
+        "intro": "フレンドと一緒に遊ぼう。Stellar Socialはベータ版のため、一時的にオフラインになることがあります。それ以外の機能はSocialなしでも動きます。",
+        "items": {
+          "social": {
+            "title": "フレンドとメッセージ",
+            "desc": "フレンドを追加して、オンライン状況を確認し、ゲーム内やランチャーでダイレクトメッセージを送れます。"
+          },
+          "party": {
+            "title": "パーティー",
+            "desc": "フレンドとグループを組んで一緒にチャットできます。"
+          },
+          "join": {
+            "title": "フレンドに合流",
+            "desc": "フレンドが遊んでいるサーバーにそのまま参加できます。"
+          },
+          "sync": {
+            "title": "Stellar Sync",
+            "desc": "設定、プロファイル、ウェイポイント、ワードローブ、統計をバックアップして、別のPCで復元できます。"
+          },
+          "workshop": {
+            "title": "Stellar Workshop",
+            "desc": "HUDレイアウト、クロスヘア、テーマ、設定一式を探して、導入して、共有できます。"
+          }
+        }
+      },
+      "cosmetics": {
+        "title": "コスメ",
+        "intro": "見た目もばっちり。あなたが身につけたものは、ほかのStellarプレイヤーにも見えます。",
+        "items": {
+          "wardrobe": {
+            "title": "ワードローブ",
+            "desc": "マント、帽子、背中アイテム、ペット、オーラ。自分のキャラクターの3Dプレビュー付き。"
+          },
+          "stardust": {
+            "title": "Stardust",
+            "desc": "プレイすると貯まり、毎日のボーナスもあります。ストアで使えます。現金では購入できません。"
+          },
+          "fair": {
+            "title": "見た目だけ",
+            "desc": "コスメがゲームプレイに影響することはありません。"
+          }
+        }
+      },
+      "performance": {
+        "title": "パフォーマンス",
+        "intro": "設定をいじらなくても、なめらかなフレームレート。",
+        "items": {
+          "bundled": {
+            "title": "軽量化MOD入り",
+            "desc": "Sodium、Lithium、FerriteCore、EntityCulling、ImmediatelyFastを、ランチャーがインストール・更新します。"
+          },
+          "boost": {
+            "title": "Stellar Boost",
+            "desc": "ワンクリックの最適化ツール。PCの性能を測って、ぴったりのビデオ設定を選びます。PotatoからQualityまでのプリセット付き。"
+          },
+          "tweaks": {
+            "title": "Performance Tweaks",
+            "desc": "パーティクルや爆発が画面にたくさんあるときも、フレームレートを安定させます。"
+          },
+          "bgfps": {
+            "title": "バックグラウンド時のFPS制限",
+            "desc": "ウィンドウを切り替えているときやメインメニューにいるときはFPSを下げて、電力を節約しPCの発熱を抑えます。"
+          }
+        }
+      },
+      "tools": {
+        "title": "ツール",
+        "intro": "毎回のプレイで時間を節約してくれる、ちょっとした便利機能。",
+        "items": {
+          "configs": {
+            "title": "設定共有",
+            "desc": "キー設定、リソースパック、Stellarのモジュール、ゲーム設定などのセットアップ一式を保存・共有・適用できます。クリエイターが公開している設定も使えます。"
+          },
+          "studio": {
+            "title": "Stellar Studio",
+            "desc": "大きなプレビュー付きのスクリーンショットギャラリー。クリップボードへのコピー、開く、削除ができます。新しく撮ったスクリーンショットには、チャットにコピーボタンとStudioボタンが表示されます。"
+          },
+          "inventory": {
+            "title": "インベントリツール",
+            "desc": "シュルカーボックスの中身のプレビュー、耐久値のパーセント表示、貴重なアイテムを捨てる前の二度押し確認。"
+          },
+          "orbit": {
+            "title": "Stellar Orbit",
+            "desc": "円形のクイックメニュー。Zキーを長押しで開きます。"
+          },
+          "focus": {
+            "title": "Stellar Focus",
+            "desc": "対戦向けモード：HUDを最小限にし、通知をミュートして、エフェクトを減らします。オフにすると元のセットアップに戻ります。"
+          },
+          "streamer": {
+            "title": "配信者モード",
+            "desc": "画面上のサーバー名、座標、名前を隠します。"
+          },
+          "rules": {
+            "title": "サーバーのルール",
+            "desc": "サーバーで禁止されている機能を、そのサーバーにいる間はオフにし、サーバーが送るフェアプレイ信号にも従います。一部のサーバーで禁止されている機能にはメニューで印が付きます。"
+          }
+        }
+      }
+    }
+  },
+  "shots": {
+    "launcher-home": "Stellar Launcherのホーム画面。起動ボタン、インスタンス、フレンドリスト、ニュース",
+    "launcher-library": "複数のMinecraftインスタンスが並ぶランチャーのライブラリ",
+    "launcher-browse": "Modrinthのシェーダーがインストールボタン付きで並ぶランチャーの「探す」画面",
+    "launcher-pvp": "PvPスタイルごとのカードが並ぶランチャーのPvPスタイル画面",
+    "launcher-store": "冬のコスメとStardustの価格が並ぶランチャーのストア",
+    "title": "エンドの景色を背景にしたStellarのゲーム内タイトル画面",
+    "menu": "HUDモジュールのカードが並ぶRight ShiftのMODメニュー",
+    "hud-editor": "FPS、CPS、座標、キーストローク、ミニマップのパネルが並ぶHUDエディター",
+    "wardrobe": "マントとプレイヤーの3Dプレビューが表示されたワードローブ",
+    "minimap": "ミニマップ、HUDモジュール、ワールド内のウェイポイントマーカー",
+    "worldmap": "ウェイポイント一覧付きのワールドマップ",
+    "waypoint-editor": "カラーパレット、アイコン、リアルタイムプレビュー付きのウェイポイントエディター",
+    "freelook": "フリールックで自分のキャラクターを正面から見たところ",
+    "clear-water": "水中クリア：青みなしで水中の遠くまで見える様子",
+    "block-outline": "狙っているブロックに塗りつぶしの枠線を表示したブロックの枠線機能",
+    "chat": "タブ、タイムスタンプ、まとめ表示されたメッセージがあるStellar Chat",
+    "practice": "キット、アリーナ、練習用ボットが表示されたPractice画面",
+    "insights": "ヒットのタイムラインと命中率が表示されたStellar Insightsの戦闘レポート",
+    "shield": "使える状態の盾を緑に色付けするPvP Optimizer",
+    "social": "ダイレクトメッセージと参加ボタンがあるフレンド画面",
+    "workshop": "共有されたクロスヘアが並ぶStellar Workshop",
+    "studio": "大きなプレビュー付きのStellar Studioスクリーンショットギャラリー",
+    "shulker": "インベントリ内のシュルカーボックスのプレビュー"
+  },
+  "download": {
+    "eyebrow": "ダウンロード",
+    "title": "Stellar Launcherを入手",
+    "lead": "Windows用のインストーラーはひとつだけ。Minecraft、Java、Fabric、Stellar MODはランチャーがダウンロードします。",
+    "version": "バージョン",
+    "released": "リリース日",
+    "size": "ダウンロードサイズ",
+    "checking": "確認中…",
+    "fallback": "現在GitHubに接続できません。ボタンを押すと<a href='{{v:latest_url}}' rel='noopener'>GitHubの最新リリース</a>が開くので、そこから<b>Stellar-Launcher-Setup-&lt;version&gt;.exe</b>をダウンロードしてください。",
+    "allReleases": "GitHubのすべてのリリース",
+    "safety": {
+      "title": "Stellarはここか、GitHubからのみダウンロードしてください",
+      "text": "ダウンロードボタンは、<a href='{{v:releases_url}}' rel='noopener'>このプロジェクトのGitHub Releases</a>から直接インストーラーを取得します。ほかのサイト、動画、Discordサーバーにあるコピーは、改ざんされていたりマルウェアが含まれていたりするおそれがあります。リリースページにある<code>.jar</code>はゲーム内MODで、ランチャーが自動でダウンロードします。"
+    },
+    "req": {
+      "title": "動作環境",
+      "os": {
+        "title": "Windows 10または11",
+        "desc": "64ビット版。MacとLinuxにはまだ対応していません。"
+      },
+      "account": {
+        "title": "Minecraft: Java Edition",
+        "desc": "ゲームを所有しているMicrosoftアカウント。"
+      },
+      "net": {
+        "title": "初回セットアップ時のインターネット接続",
+        "desc": "ランチャーがゲームファイルを一度だけダウンロードします。"
+      },
+      "java": {
+        "title": "Javaは不要",
+        "desc": "適切なバージョンをランチャーがダウンロードします。"
+      }
+    },
+    "install": {
+      "title": "インストール",
+      "s1": {
+        "title": "インストーラーをダウンロード",
+        "desc": "<b>Windows版をダウンロード</b>を押すと、<code>Stellar-Launcher-Setup-&lt;version&gt;.exe</code>がダウンロードされます。"
+      },
+      "s2": {
+        "title": "実行する",
+        "desc": "ダウンロードフォルダーからファイルを開きます。インストール先は選べます。デスクトップとスタートメニューにショートカットが作成されます。"
+      },
+      "s3": {
+        "title": "「WindowsによってPCが保護されました」と表示されたら",
+        "desc": "<b>詳細情報</b>をクリックし、<b>実行</b>をクリックします。",
+        "why": "インストーラーはまだコード署名されていないため、Windows SmartScreenが警告を表示します。署名のない新しいアプリでは想定どおりの動作です。この操作は、このサイトかGitHubからダウンロードしたファイルに対してだけ行ってください。"
+      },
+      "ss": {
+        "title": "WindowsによってPCが保護されました",
+        "body": "Microsoft Defender SmartScreenは認識されないアプリの起動を停止しました。",
+        "more": "詳細情報",
+        "dont": "実行しない",
+        "body2": "アプリ: Stellar-Launcher-Setup.exe · 発行元: 不明な発行元",
+        "run": "実行"
+      },
+      "s4": {
+        "title": "完了",
+        "desc": "インストールが終わると、Stellar Launcherが起動します。次回からはデスクトップかスタートメニューから起動できます。"
+      }
+    },
+    "first": {
+      "title": "初回起動とサインイン",
+      "s1": {
+        "title": "起動を押す",
+        "desc": "Stellarのプロファイルはすぐに使えます：Fabric入りのMinecraft 26.3、Stellar MOD、軽量化MOD。"
+      },
+      "s2": {
+        "title": "Microsoftでサインイン",
+        "desc": "初めてプレイするときは、Minecraft: Java Editionを所有しているMicrosoftアカウントでサインインします。サインインはMicrosoft上で行われるため、Stellarがあなたのパスワードを見ることはありません。<a href='{{url:privacy}}'>Stellarが保存するもの</a>。"
+      },
+      "s3": {
+        "title": "初回セットアップを待つ",
+        "desc": "ランチャーがゲームファイル、Java、MODを一度だけダウンロードして、Minecraftを起動します。ゲーム内で<b>Right Shift</b>（右Shift）を押すとStellarメニューが開きます。"
+      }
+    },
+    "update": {
+      "title": "アップデート",
+      "desc": "何もする必要はありません。ランチャーが自動で更新を確認し、ゲームを起動していないときにインストールします。Stellar MODも常に最新に保たれます。"
+    },
+    "uninstall": {
+      "title": "アンインストール",
+      "desc": "Windowsの<b>設定 › アプリ</b>からStellar Launcherをアンインストールします。保存されたサインイン情報は削除されますが、ワールド、スクリーンショット、設定は<code>%APPDATA%\\Stellar Launcher</code>に残ります。すべて削除したい場合は、このフォルダーも削除してください。"
+    },
+    "help": {
+      "title": "困ったときは",
+      "text": "よくある問題は「よくある質問」と「サポート」のページで解説しています。"
+    }
+  },
+  "pvp": {
+    "eyebrow": "PvPスタイル",
+    "title": "PvPスタイル",
+    "intro": "{styles}種類のPvPスタイルと、{total}個のMOD・リソースパック。スタイルごとに、専用のものを先に、次にそのスタイルにも向いているものを、同じ役割をすでに果たすStellarのモジュールと一緒に紹介します。",
+    "launcherNote": "Stellar Launcherで<b>探す › PvPスタイル</b>を開くと、どれでもワンクリックで導入できます。スタイルごとに<b>必須をすべて導入</b>を押すこともできます。<b>サーバーのルールを確認</b>の印が付いたMODは、一括導入されることはありません。",
+    "tabsLabel": "PvPスタイル",
+    "tier": {
+      "essential": "必須",
+      "recommended": "おすすめ",
+      "optional": "任意"
+    },
+    "legendTiers": "プレイヤーがどれだけ頼っているか",
+    "grey": "サーバーのルールを確認",
+    "legendGrey": "サーバーの確認より先に動作する、または一部のサーバーで禁止されている",
+    "source": "このリストについて：",
+    "updated": "最終更新",
+    "type": {
+      "mod": "MOD",
+      "resourcepack": "リソースパック"
+    },
+    "bundled": "ランチャーが導入",
+    "why": "理由：",
+    "builtInAs": "はStellarに次の機能として内蔵されています",
+    "madeFor": "{style}専用",
+    "alsoGood": "{style}にも向いている",
+    "modulesFor": "{style}向けのStellarモジュール",
+    "counts": "専用 {made} · こちらもおすすめ {also} · Stellarモジュール {modules}",
+    "modulesIntro": "Stellarに内蔵。Right Shiftメニューでオンにできます。",
+    "builtin": "Stellarに内蔵済み",
+    "builtinIntro": "インストール不要：Stellarのモジュールが同じ役割を果たします。",
+    "tips": "ヒント",
+    "filter": "表示",
+    "filterAll": "すべて",
+    "filterMods": "MOD",
+    "filterPacks": "リソースパック"
+  },
+  "changelog": {
+    "eyebrow": "更新履歴",
+    "title": "新機能",
+    "lead": "Stellarのすべてのリリースを、GitHub Releasesからリアルタイムで読み込んでいます。アップデートはランチャーが自動でインストールします。",
+    "loading": "GitHubからリリースを読み込み中…",
+    "noscript": "更新履歴をGitHubから読み込むにはJavaScriptが必要です。<a href='{{v:releases_url}}' rel='noopener'>すべてのリリースをGitHubで見る</a>。",
+    "all": "GitHubのすべてのリリース"
+  },
+  "faq": {
+    "eyebrow": "よくある質問",
+    "title": "よくある質問",
+    "lead": "プレイヤーからよく聞かれる質問に、手短にお答えします。",
+    "moreTitle": "まだ解決しない？",
+    "moreText": "GitHubで質問してください。お手伝いします。",
+    "items": {
+      "allowed": {
+        "q": "Stellarはサーバーで使っても大丈夫？",
+        "a": "<p>Stellarにはチートはありません。オートクリッカーも、リーチも、オートトーテムもありません。一部のサーバーでは個別の機能が禁止されています（たとえばHypixelでは、フリールックとミニマップでのプレイヤー表示が禁止です）。Stellarは対応しているサーバーではそれらを自動でオフにし、サーバーがミニマップMOD向けに送る「フェアプレイ」信号に従い、一部のサーバーで禁止されている機能にはメニューで印を付けます。</p><p>ルールはサーバーごとに異なるので、不安な場合は確認してください。ルールを守る責任はあなた自身にあります。</p>"
+      },
+      "safe": {
+        "q": "Stellarは安全？",
+        "a": "<p>Stellarのソースコードは<a href='{{v:repo_url}}' rel='noopener'>GitHub</a>で公開されているので、誰でも仕組みを確認できます。すべてのインストーラーはGitHub Actionsによってそのソースコードからビルドされています。サインインはMicrosoft上で行われ、Stellarがあなたのパスワードを見ることはありません。Stellarには広告もアクセス解析もトラッキングもありません。</p><p>Stellarはこのサイトか<a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>からのみダウンロードしてください。それ以外の場所にあるコピーは改ざんされているおそれがあります。</p>"
+      },
+      "smartscreen": {
+        "q": "「WindowsによってPCが保護されました」と表示されます。どうすればいい？",
+        "a": "<p>インストーラーはまだコード署名されていないため、Windows SmartScreenが警告を表示します。<b>詳細情報</b>をクリックし、<b>実行</b>をクリックしてください。この操作は、このサイトかGitHubからダウンロードしたインストーラーに対してだけ行ってください。<a href='{{url:download}}#smartscreen'>詳しい手順</a>。</p>"
+      },
+      "free": {
+        "q": "お金はかかりますか？",
+        "a": "<p>いいえ。Stellarは無料で、広告もありません。コスメはプレイして貯めるStardustで手に入れます。Stardustは現金では購入できず、ワードローブのアイテムがゲームプレイで有利になることもありません。ただし、Minecraft: Java Editionは自分で購入したものが必要です。</p>"
+      },
+      "stardust": {
+        "q": "Stardustとは？",
+        "a": "<p>Stardust ✦はコスメ用のStellarのゲーム内通貨です。プレイすると貯まり、毎日のボーナスもあります。ストアでマント、帽子、ペット、オーラなどに使えます。換金性はなく、購入・売却・トレードはできません。Stellar Socialが必要なため、Socialがオフラインの間は貯めることも使うこともできません。</p>"
+      },
+      "platforms": {
+        "q": "MacやLinux版はありますか？",
+        "a": "<p>まだありません。Stellar LauncherはWindows 10/11（64ビット）専用です。</p>"
+      },
+      "version": {
+        "q": "StellarはどのMinecraftバージョンで遊べますか？",
+        "a": "<p>Stellar MODは、Fabricを使った<b>Minecraft: Java Edition 26.3</b>で動作します。ランチャーのライブラリでは、ほかのどのMinecraftバージョンでも、バニラまたはFabricのプロファイルを作れます。ただし、それらにはStellar MODは含まれません。</p>"
+      },
+      "java": {
+        "q": "Javaのインストールは必要？",
+        "a": "<p>いいえ。適切なJavaをランチャーがダウンロードします。</p>"
+      },
+      "mods": {
+        "q": "自分でMOD、Modパック、シェーダーを追加できますか？",
+        "a": "<p>はい。ランチャーの<b>探す</b>から、ModrinthのMOD、Modパック、リソースパック、シェーダーを、必要な前提MODごとまとめて導入できます。MODを入れるにはFabricのインスタンスが必要です。各スタイルでプレイヤーが使っているものは<a href='{{url:pvp-styles}}'>PvPスタイル</a>にまとめています。</p>"
+      },
+      "crash": {
+        "q": "ゲームがクラッシュしました。どうすればいい？",
+        "a": "<p>ランチャーが何が起きたのかをわかりやすく表示し、解決策を提案します。それでも解決しない場合は、<b>共有リンクを取得</b>を押してください（確認のうえ、サインイン用トークンとWindowsのユーザー名を取り除いてゲームログをmclo.gsにアップロードします）。そのリンクを添えて<a href='{{v:new_issue_url}}' rel='noopener'>Issueを作成</a>してください。</p>"
+      },
+      "data": {
+        "q": "ファイルはどこにありますか？",
+        "a": "<p>プロファイル、ワールド、スクリーンショット、設定は<code>%APPDATA%\\Stellar Launcher</code>にあります。Stellarのゲーム内設定は、各インスタンスのMinecraftの<code>config</code>フォルダーにあります。</p>"
+      },
+      "delete": {
+        "q": "データを削除するには？",
+        "a": "<p>PC上のデータ：Stellar Launcherをアンインストールし、<code>%APPDATA%\\Stellar Launcher</code>を削除します。Stellar Social上のデータ（フレンド、Stardust、バックアップ、ワークショップのアイテム）：「Delete my Stellar Social data」というタイトルで、Minecraftの名前だけを書いて<a href='{{v:new_issue_url}}' rel='noopener'>Issueを作成</a>してください。そこには個人的な情報を書かないでください。詳しくは<a href='{{url:privacy}}'>プライバシーポリシー</a>をご覧ください。</p>"
+      },
+      "social": {
+        "q": "Social、Sync、ストアがオフラインと表示されます。",
+        "a": "<p>フレンド、パーティー、メッセージ、Sync、ワークショップ、Stardust、ストアはStellar Socialを使っています。Stellar Socialはベータ版のため、一時的にオフラインになることがあります。それ以外のStellarの機能はSocialなしでも動きます。Socialはランチャーの設定からオフにすることもできます。</p>"
+      },
+      "languages": {
+        "q": "Stellarはどの言語に対応していますか？",
+        "a": "<p>ランチャーとMODは、今のところ英語のみです。このウェブサイトは複数の言語で表示できます。</p>"
+      },
+      "contact": {
+        "q": "Stellarチームに連絡するには？",
+        "a": "<p>バグやアイデアは<a href='{{v:issues_url}}' rel='noopener'>GitHubでIssueを作成</a>してください。それ以外のことは<a href='{{url:support}}'>サポート</a>をご覧ください。</p>"
+      }
+    }
+  },
+  "support": {
+    "eyebrow": "サポート",
+    "title": "ヘルプ",
+    "lead": "StellarのサポートはGitHub上でオープンに行っています。だから、回答がみんなの役に立ちます。",
+    "bug": {
+      "title": "バグを報告",
+      "desc": "何かが壊れている、クラッシュする？何が起きたのか、どうすれば再現できるのかを教えてください。",
+      "cta": "バグレポートを作成"
+    },
+    "idea": {
+      "title": "アイデアを提案",
+      "desc": "欲しい機能やPvP用MODがありますか？既存のIssueを検索してから、あなたの提案を追加してください。",
+      "cta": "Issueを見る"
+    },
+    "faq": {
+      "title": "よくある質問を読む",
+      "desc": "SmartScreen、Java、MOD、クラッシュ、データについての回答。",
+      "cta": "よくある質問を開く"
+    },
+    "report": {
+      "title": "バグの報告方法",
+      "s1": {
+        "title": "ログの共有リンクを取得",
+        "desc": "クラッシュ後、ランチャーが何が起きたのかを表示します。<b>共有リンクを取得</b>を押すと、確認のうえ、サインイン用トークンとWindowsのユーザー名を取り除いてゲームログをmclo.gsにアップロードし、リンクをコピーします。"
+      },
+      "s2": {
+        "title": "Issueを作成",
+        "desc": "<a href='{{v:new_issue_url}}' rel='noopener'>GitHubで新しいIssueを作成</a>します（無料のGitHubアカウントが必要です）。すでに誰かが報告していないか、先に検索してください。"
+      },
+      "s3": {
+        "title": "何が起きたかを書く",
+        "desc": "Stellarのバージョン（ランチャーの設定 › About）、何をしていたか、本来どうなるはずだったか、そして共有リンクかスクリーンショットを書いてください。"
+      },
+      "private": "Issueは公開されます。Microsoftのメールアドレス、サインインコード、IPアドレスなどの個人的な情報は書かないでください。クラッシュの共有リンクでは、サインイン用トークンとWindowsのユーザー名はすでに取り除かれています。"
+    },
+    "security": {
+      "title": "セキュリティの問題",
+      "desc": "脆弱性を見つけましたか？公開のIssueには書かないでください。<a href='{{url:security}}'>セキュリティポリシー</a>に従って報告してください。"
+    },
+    "legal": {
+      "title": "法的なリクエストとプライバシーに関するリクエスト",
+      "desc": "データの削除、著作権侵害の通知、その他の法的なリクエストについては、<a href='{{url:privacy}}'>プライバシーポリシー</a>と<a href='{{url:copyright}}'>著作権 &amp; DMCA</a>をご覧ください。"
+    },
+    "contact": {
+      "title": "お問い合わせ",
+      "email": "メール：<a href='mailto:{{v:contact_email}}'>{{v:contact_email}}</a>。バグについてはGitHubのIssueのほうが早く対応できます。",
+      "noEmail": "サポート用のメールアドレスはまだありません。機密でない内容は、すべて<a href='{{v:issues_url}}' rel='noopener'>GitHub Issues</a>をご利用ください。",
+      "discord": "Discord：<a href='{{v:discord}}' rel='noopener'>{{v:discord}}</a>",
+      "never": "Stellarチームが、あなたのMicrosoftのパスワード、サインインコード、支払い情報を尋ねることは絶対にありません。"
+    }
+  },
+  "press": {
+    "eyebrow": "プレスキット",
+    "title": "プレスキット",
+    "lead": "Stellar Clientについて記事を書いたり動画を作ったりするためのロゴ、カラー、紹介文、スクリーンショット。",
+    "download": "PNGをダウンロード",
+    "copy": "コピー",
+    "logos": {
+      "title": "ロゴ",
+      "logo": "ロゴ",
+      "logoAlt": "Stellarのロゴ：青から紫へのグラデーションのブロック体のSと、小さなプラス形の星",
+      "wordmark": "ワードマーク",
+      "wordmarkAlt": "青から紫へのグラデーションのブロック体で書かれたSTELLARのワードマーク",
+      "icon": "アプリアイコン",
+      "iconAlt": "Stellar Launcherのアプリアイコン"
+    },
+    "colors": {
+      "title": "ブランドカラー",
+      "purple": "コズミックパープル",
+      "blue": "エレクトリックブルー",
+      "midnight": "ミッドナイト",
+      "white": "ホワイト",
+      "font": "書体：Nunito Sans（SIL Open Font License）。"
+    },
+    "desc": {
+      "title": "紹介文",
+      "shortTitle": "短い紹介文",
+      "short": "Stellar Clientは、Windows向けの無料のMinecraft: Java Editionクライアントです。ワンクリックのランチャー、カスタマイズできるHUD、ミニマップ、PvPツール、コスメを備えています。",
+      "longTitle": "長い紹介文",
+      "long": "Stellar Clientは、Windows版Minecraft: Java Edition向けの無料クライアントです。ランチャーはPlayボタンひとつでMinecraft、Fabric、Stellar MOD、Sodiumなどの軽量化MODをセットアップし、ModrinthのMOD、Modパック、リソースパック、シェーダーを探して導入することもできます。ゲーム内では、ドラッグ＆ドロップのエディター付きの35種類以上のHUDモジュール、ウェイポイント対応のミニマップとワールドマップ、ズーム、フリールック、強化されたチャット、練習用ボットや戦闘レポートなどのPvPツール、フレンドとパーティー、そしてプレイで貯めるStardustで手に入るコスメを追加します。チートは一切なく、サーバーのルールに従い、広告やトラッキングもありません。"
+    },
+    "facts": {
+      "name": "名前",
+      "tagline": "タグライン",
+      "platform": "プラットフォーム",
+      "platformV": "Windows 10/11（64ビット）、Minecraft: Java Edition向け",
+      "price": "価格",
+      "priceV": "無料",
+      "source": "ソースコード"
+    },
+    "shots": {
+      "title": "スクリーンショット",
+      "lead": "ランチャーとMODの実際のスクリーンショットです。クリックするとフルサイズの画像が開きます。"
+    },
+    "rules": {
+      "title": "Stellarブランドの使用について",
+      "doTitle": "OKなこと",
+      "do1": "Stellarについての記事、レビュー、動画にロゴやスクリーンショットを使うこと。",
+      "do2": "Stellarのダウンロード先として、このサイトかGitHubリポジトリにリンクすること。",
+      "do3": "ロゴの色と比率を保ち、周囲に余白をとること。",
+      "do4": "Minecraftに触れる場合は、StellarがMinecraft公式の製品ではないことを明記すること。",
+      "dontTitle": "NGなこと",
+      "dont1": "ロゴを変更、色変更、引き伸ばし、またはロゴが変わってしまうようなアニメーションをさせること。",
+      "dont2": "自分の製品にロゴを使うこと、またはStellarがあなたを推奨しているかのように見せること。",
+      "dont3": "このサイトかGitHub以外の場所でStellarのダウンロードを提供すること。",
+      "dont4": "StellarのロゴをMinecraft、Mojang、Microsoftのロゴと組み合わせること。",
+      "note": "Stellarのロゴと名前は、ほかの用途にはライセンスされていません。<a href='{{url:brand}}'>ブランドのページ</a>をご覧ください。MinecraftはMojang Synergies ABの商標です。"
+    }
+  },
+  "legal": {
+    "eyebrow": "法的情報",
+    "lead": "Stellar Clientのルールとポリシー。読んでわかるように書いています。",
+    "updated": "最終更新日：2026年12月17日",
+    "notReviewed": "これらの文書はわかりやすい言葉で書かれており、弁護士による確認は受けていません。",
+    "translationApplies": "翻訳版と内容が異なる場合は、英語版が優先されます。",
+    "onThisPage": "このページの内容"
+  },
+  "nf": {
+    "title": "宇宙で迷子",
+    "lead": "このページは存在しないか、移動しました。元の航路に戻りましょう。",
+    "home": "ホームに戻る"
+  },
+  "js": {
+    "dlMeta": "{version} · {size} · Windows 10/11 64ビット",
+    "mb": "{n} MB",
+    "clError": "現在GitHubからリリースを読み込めません。",
+    "clErrorLink": "すべてのリリースをGitHubで見る",
+    "clLatest": "最新",
+    "clNoNotes": "このリリースにはリリースノートがありません。",
+    "clDownload": "{name}をダウンロード",
+    "clView": "GitHubで見る",
+    "clEmpty": "リリースはまだありません。",
+    "copied": "コピーしました",
+    "menuOpen": "メニューを開く",
+    "menuClose": "メニューを閉じる"
+  }
+}

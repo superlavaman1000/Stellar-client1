@@ -1,0 +1,961 @@
+{
+  "common": {
+    "operatorDefault": "đội ngũ Stellar Client",
+    "githubIssues": "GitHub issues",
+    "skip": "Chuyển đến nội dung",
+    "homeLabel": "Trang chủ Stellar Client",
+    "mainNav": "Chính",
+    "language": "Ngôn ngữ",
+    "menu": "Menu",
+    "chooseLanguage": "Chọn ngôn ngữ của bạn:",
+    "disclaimer": "Không phải là sản phẩm Minecraft chính thức. Không được Mojang hay Microsoft phê duyệt hoặc liên kết.",
+    "opensModrinth": "(mở trên Modrinth)",
+    "read": "Đọc",
+    "breadcrumb": "Đường dẫn",
+    "shownInEnglish": "Trang này đang hiển thị bằng tiếng Anh."
+  },
+  "nav": {
+    "features": "Tính năng",
+    "pvp-styles": "Lối chơi PvP",
+    "download": "Tải về",
+    "faq": "Hỏi đáp",
+    "changelog": "Nhật ký cập nhật",
+    "support": "Hỗ trợ",
+    "downloadButton": "Tải về"
+  },
+  "footer": {
+    "tagline": "Client nhanh, gọn cho Minecraft: Java Edition, mọi thứ được cài đặt từ một launcher duy nhất. Miễn phí.",
+    "github": "Mã nguồn trên GitHub",
+    "navLabel": "Chân trang",
+    "product": "Stellar",
+    "help": "Trợ giúp",
+    "issues": "Báo lỗi",
+    "legal": "Pháp lý",
+    "copyright": "© 2026 Stellar Client. Minecraft là nhãn hiệu của Mojang Synergies AB. Các nhãn hiệu khác thuộc về chủ sở hữu tương ứng."
+  },
+  "meta": {
+    "ogAlt": "Stellar Client: Đi trước hàng năm ánh sáng.",
+    "home": {
+      "title": "Stellar Client: Đi trước hàng năm ánh sáng.",
+      "description": "Client Minecraft: Java Edition miễn phí, nhanh cho Windows. Chỉ một nút Play là cài xong Fabric, mod Stellar và các mod hiệu năng, kèm hơn 35 module HUD, minimap, công cụ PvP và cosmetic."
+    },
+    "features": {
+      "title": "Tính năng",
+      "description": "Mọi thứ trong Stellar: launcher, HUD, minimap và bản đồ thế giới, hình ảnh, chat, công cụ PvP, Social, cosmetic, hiệu năng và công cụ."
+    },
+    "download": {
+      "title": "Tải về",
+      "description": "Tải Stellar Launcher cho Windows 10 và 11. Cách cài đặt, vượt qua SmartScreen, đăng nhập, cập nhật và gỡ cài đặt."
+    },
+    "pvp-styles": {
+      "title": "Lối chơi PvP",
+      "description": "Các mod và resource pack người chơi dùng cho từng lối chơi PvP, cùng các module Stellar đã làm sẵn việc đó. Cài chỉ với một cú nhấp từ launcher."
+    },
+    "changelog": {
+      "title": "Nhật ký cập nhật",
+      "description": "Những gì thay đổi trong mỗi bản phát hành Stellar, lấy trực tiếp từ GitHub Releases."
+    },
+    "faq": {
+      "title": "Hỏi đáp",
+      "description": "Giải đáp về server, độ an toàn, SmartScreen, giá, Stardust, phiên bản Minecraft, mod, crash và dữ liệu của bạn."
+    },
+    "support": {
+      "title": "Hỗ trợ",
+      "description": "Nhận trợ giúp với Stellar, báo lỗi, đề xuất ý tưởng, báo cáo vấn đề bảo mật hoặc gửi yêu cầu pháp lý."
+    },
+    "press": {
+      "title": "Bộ tài liệu báo chí",
+      "description": "Logo, màu thương hiệu, mô tả và ảnh chụp màn hình của Stellar Client, kèm quy tắc sử dụng."
+    },
+    "legal": {
+      "title": "Pháp lý",
+      "description": "Chính sách quyền riêng tư, điều khoản, bản quyền, giấy phép, thương hiệu và bảo mật của Stellar Client."
+    },
+    "privacy": {
+      "title": "Chính sách quyền riêng tư",
+      "description": "Stellar Launcher, mod Stellar, Stellar Social và trang web này thu thập những gì, vì sao, và các lựa chọn của bạn."
+    },
+    "terms": {
+      "title": "Điều khoản sử dụng",
+      "description": "Quy tắc sử dụng Stellar Client, Stellar Social, Workshop và Stardust."
+    },
+    "copyright": {
+      "title": "Bản quyền & DMCA",
+      "description": "Cách báo cáo nội dung vi phạm bản quyền của bạn và cách gửi phản thông báo."
+    },
+    "licenses": {
+      "title": "Giấy phép",
+      "description": "Giấy phép riêng của Stellar Client và các thành phần bên thứ ba mà nó sử dụng."
+    },
+    "brand": {
+      "title": "Thương hiệu & tuyên bố miễn trừ",
+      "description": "Mối quan hệ của Stellar với Minecraft, Mojang và Microsoft, và ai sở hữu nhãn hiệu nào."
+    },
+    "security": {
+      "title": "Chính sách bảo mật",
+      "description": "Cách báo cáo lỗ hổng bảo mật trong Stellar Client một cách có trách nhiệm."
+    },
+    "404": {
+      "title": "Không tìm thấy trang",
+      "description": "Trang này đã trôi dạt vào vũ trụ."
+    }
+  },
+  "dl": {
+    "button": "Tải về cho Windows",
+    "metaFallback": "Bản phát hành mới nhất · Windows 10/11 64-bit"
+  },
+  "home": {
+    "hero": {
+      "pill": "Client Minecraft: Java Edition miễn phí cho Windows",
+      "title": "Đi trước hàng năm ánh sáng.",
+      "pitch": "Client nhanh, gọn cho việc chơi hằng ngày: HUD tùy chỉnh, minimap và bản đồ thế giới, zoom, chat nâng cấp, cosmetic, công cụ PvP và mod hiệu năng, tất cả được cài đặt từ một launcher duy nhất.",
+      "secondary": "Xem tính năng",
+      "note": "Miễn phí · Windows 10 và 11, 64-bit · Cần Minecraft: Java Edition · <a href='{{url:changelog}}'>Có gì mới</a>"
+    },
+    "showcase": {
+      "eyebrow": "Ảnh chụp thật",
+      "title": "Xem trước khi cài",
+      "lead": "Mọi hình ở đây đều là ảnh chụp màn hình thật của Stellar Launcher hoặc mod Stellar.",
+      "tabsLabel": "Ảnh chụp màn hình",
+      "tabs": {
+        "title": "Màn hình chính",
+        "menu": "Menu Right Shift",
+        "hud-editor": "Trình chỉnh HUD",
+        "wardrobe": "Tủ đồ",
+        "minimap": "Minimap",
+        "launcher-pvp": "Lối chơi PvP",
+        "launcher-browse": "Duyệt mod"
+      },
+      "captions": {
+        "title": "Màn hình chính riêng của Stellar, Practice Hub và Store chỉ cách một cú nhấp.",
+        "menu": "Nhấn Right Shift (Shift phải) để mở menu Stellar: tìm kiếm, mục yêu thích và cài đặt của mọi module.",
+        "hud-editor": "Kéo, căn chỉnh và thay đổi kích thước mọi module HUD trong trình chỉnh HUD.",
+        "wardrobe": "Áo choàng, mũ, phụ kiện đeo lưng, thú cưng và hào quang trong tủ đồ, trả bằng Stardust kiếm được khi chơi.",
+        "minimap": "Minimap với điểm đánh dấu, tọa độ, hướng nhìn, biome và thời gian, cùng điểm đánh dấu hiển thị ngay trong thế giới.",
+        "launcher-pvp": "Lối chơi PvP trong launcher: chọn cách bạn chơi và cài những gì phù hợp.",
+        "launcher-browse": "Duyệt mod, modpack, resource pack và shader từ Modrinth ngay trong launcher."
+      }
+    },
+    "features": {
+      "eyebrow": "Bạn nhận được gì",
+      "title": "Đủ mọi thứ bạn cần, không gì vướng víu",
+      "lead": "Stellar bật sẵn những thứ hữu ích và giữ màn hình gọn gàng. Tắt bất cứ thứ gì trong menu Right Shift.",
+      "all": "Tất cả tính năng",
+      "items": {
+        "launcher": {
+          "title": "Launcher một cú nhấp",
+          "desc": "Cài đặt Minecraft, Fabric, mod Stellar và các mod hiệu năng, rồi khởi động game."
+        },
+        "hud": {
+          "title": "Hơn 35 module HUD",
+          "desc": "FPS, CPS, phím bấm, giáp, hiệu ứng thuốc, ping, tọa độ và nhiều hơn nữa, đặt ở bất cứ đâu bạn muốn."
+        },
+        "map": {
+          "title": "Minimap & bản đồ thế giới",
+          "desc": "Chế độ hang động, điểm đánh dấu có tia beacon, slime chunk và bản đồ thế giới đầy đủ trên phím M."
+        },
+        "visuals": {
+          "title": "Zoom, freelook & hơn thế",
+          "desc": "Zoom bằng phím C, freelook, fullbright, tắt sương mù, nước trong, viền khối và rung màn hình khi bị đánh."
+        },
+        "pvp": {
+          "title": "Công cụ PvP",
+          "desc": "Tâm ngắm tùy chỉnh, chỉ số combo và reach, bot luyện tập và báo cáo sau mỗi trận đấu."
+        },
+        "chat": {
+          "title": "Chat xịn hơn",
+          "desc": "Dấu thời gian, gộp tin lặp, báo khi được nhắc tên, tìm kiếm chat và tọa độ có thể nhấp."
+        },
+        "social": {
+          "title": "Bạn bè & nhóm",
+          "desc": "Bạn bè, nhóm (party), tin nhắn riêng và vào server bạn bè đang chơi."
+        },
+        "cosmetics": {
+          "title": "Cosmetic",
+          "desc": "Áo choàng, mũ, thú cưng và hào quang, mở khóa bằng Stardust kiếm được khi chơi. Không dùng tiền thật."
+        },
+        "tools": {
+          "title": "Config & công cụ",
+          "desc": "Chia sẻ cả bộ thiết lập, sao lưu bằng Sync, sắp xếp ảnh chụp màn hình trong Studio và nhiều hơn nữa."
+        }
+      }
+    },
+    "steps": {
+      "eyebrow": "Một cú nhấp Play",
+      "title": "Từ lúc tải về đến lúc chơi chỉ ba bước",
+      "lead": "Không cần cài Java, không phải quản lý thư mục mod. Launcher lo hết phần cài đặt.",
+      "s1": {
+        "title": "Tải về và cài đặt",
+        "desc": "Tải Stellar Launcher cho Windows và chạy trình cài đặt."
+      },
+      "s2": {
+        "title": "Đăng nhập bằng Microsoft",
+        "desc": "Dùng tài khoản Microsoft sở hữu Minecraft: Java Edition. Stellar không bao giờ thấy mật khẩu của bạn."
+      },
+      "s3": {
+        "title": "Nhấn Play",
+        "desc": "Launcher tải Minecraft 26.3, Fabric, Java, mod Stellar và các mod hiệu năng, rồi khởi động game."
+      }
+    },
+    "perf": {
+      "eyebrow": "Hiệu năng",
+      "title": "Mod hiệu năng, cài sẵn cho bạn",
+      "lead": "Profile Stellar của bạn đi kèm các mod hiệu năng nổi tiếng từ Modrinth, được launcher cài đặt và luôn cập nhật.",
+      "note": "Mức cải thiện tùy thuộc vào PC của bạn và thứ bạn chơi.",
+      "boost": {
+        "title": "Stellar Boost",
+        "desc": "Trình tối ưu một cú nhấp trong menu Stellar, đo cấu hình PC của bạn và chọn thiết lập đồ họa phù hợp.",
+        "t1": "Preset từ Potato đến Quality",
+        "t2": "Hoạt động cùng Sodium",
+        "t3": "Performance Tweaks và giới hạn FPS khi chạy nền"
+      }
+    },
+    "pvp": {
+      "eyebrow": "Lối chơi PvP",
+      "title": "Thiết lập chuẩn cho cách bạn chiến đấu",
+      "lead": "{{v:pvp_styles_n}} lối chơi PvP và {{v:pvp_total}} mod cùng resource pack, những cái dành riêng cho từng lối chơi được xếp lên đầu. Các module Stellar đã làm sẵn việc đó đều được đánh dấu, để bạn không phải cài hai lần.",
+      "cta": "Xem các lối chơi PvP"
+    },
+    "free": {
+      "w1": "Miễn phí.",
+      "w2": "Không quảng cáo.",
+      "w3": "Không pay-to-win.",
+      "c1": {
+        "title": "Tải và chơi miễn phí",
+        "desc": "Launcher, mod và mọi tính năng đều không tốn một đồng."
+      },
+      "c2": {
+        "title": "Không quảng cáo, không theo dõi",
+        "desc": "Stellar không có quảng cáo, không có phân tích và không theo dõi. Xem Chính sách quyền riêng tư để biết những gì nó gửi đi."
+      },
+      "c3": {
+        "title": "Chỉ có cosmetic",
+        "desc": "Stardust kiếm được bằng cách chơi, không mua bằng tiền thật, và không món nào trong tủ đồ mang lại lợi thế khi chơi."
+      }
+    },
+    "safe": {
+      "eyebrow": "An toàn với server",
+      "title": "Được làm ra để đúng luật",
+      "lead": "Stellar là client để chơi tốt hơn, không phải để gian lận. Nó tuân theo yêu cầu của server, để bạn cứ yên tâm chơi ở nơi bạn vẫn chơi.",
+      "more": "Stellar có được phép dùng trên server không?",
+      "i1": {
+        "title": "Không hack",
+        "desc": "Không auto-click, không reach, không auto-totem."
+      },
+      "i2": {
+        "title": "Tích hợp sẵn luật server",
+        "desc": "Trên các server nó biết, Stellar tự tắt những tính năng bị cấm và bật lại khi bạn rời đi."
+      },
+      "i3": {
+        "title": "Tôn trọng tín hiệu fair-play",
+        "desc": "Server nào gửi tín hiệu fair-play dành cho mod minimap sẽ không có chế độ hang động hay radar, hoặc không có minimap luôn."
+      },
+      "i4": {
+        "title": "Đánh dấu rõ ràng",
+        "desc": "Những tính năng một số server không cho phép đều được gắn nhãn trong menu, để bạn kiểm tra trước khi vào."
+      }
+    },
+    "faq": {
+      "eyebrow": "Hỏi đáp",
+      "title": "Câu hỏi người chơi hay hỏi",
+      "all": "Tất cả câu hỏi"
+    },
+    "cta": {
+      "title": "Sẵn sàng cất cánh?",
+      "lead": "Tải Stellar Launcher, nhấn Play, và vào game thôi.",
+      "note": "Chỉ tải Stellar từ trang này hoặc <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>."
+    }
+  },
+  "perf": {
+    "sodium": {
+      "name": "Sodium",
+      "desc": "Engine render nhanh hơn cho Minecraft."
+    },
+    "lithium": {
+      "name": "Lithium",
+      "desc": "Tối ưu logic game như vật lý, AI của mob và việc tải chunk."
+    },
+    "ferritecore": {
+      "name": "FerriteCore",
+      "desc": "Giảm lượng bộ nhớ game sử dụng."
+    },
+    "entityculling": {
+      "name": "EntityCulling",
+      "desc": "Bỏ qua việc vẽ các thực thể và block entity mà bạn không nhìn thấy."
+    },
+    "immediatelyfast": {
+      "name": "ImmediatelyFast",
+      "desc": "Tăng tốc vẽ chữ, HUD và các phần render immediate-mode khác."
+    }
+  },
+  "features": {
+    "eyebrow": "Tính năng",
+    "title": "Mọi thứ trong Stellar",
+    "lead": "Launcher và mod trong game, được nhóm theo chức năng. Nhấn Right Shift trong game để bật hoặc tắt bất cứ thứ gì.",
+    "tocLabel": "Nhóm tính năng",
+    "perfMods": "Các mod hiệu năng mà launcher cài đặt",
+    "ctaTitle": "Tự mình trải nghiệm",
+    "ctaText": "Miễn phí, và tự cài đặt mọi thứ.",
+    "groups": {
+      "launcher": {
+        "title": "Launcher",
+        "intro": "Ứng dụng Windows cài đặt, cập nhật và khởi động mọi thứ cho bạn.",
+        "items": {
+          "play": {
+            "title": "Một nút Play duy nhất",
+            "desc": "Cài đặt Minecraft 26.3, Fabric, mod Stellar, Java và các mod hiệu năng, rồi khởi động game."
+          },
+          "library": {
+            "title": "Thư viện",
+            "desc": "Thêm profile cho bất kỳ phiên bản Minecraft nào, vanilla hoặc Fabric, mỗi profile có mod, thế giới và thiết lập riêng."
+          },
+          "browse": {
+            "title": "Duyệt Modrinth",
+            "desc": "Mod, modpack, resource pack và shader từ Modrinth, được cài cùng mọi thứ chúng cần."
+          },
+          "pvpstyles": {
+            "title": "Lối chơi PvP",
+            "desc": "Các mod và pack người chơi dùng cho từng lối chơi PvP, sẵn sàng để cài. <a href='{{url:pvp-styles}}'>Xem danh sách</a>."
+          },
+          "updates": {
+            "title": "Tự cập nhật",
+            "desc": "Launcher và mod Stellar luôn được cập nhật. Bản cập nhật được cài khi không có game nào đang chạy."
+          },
+          "crash": {
+            "title": "Hỗ trợ khi crash",
+            "desc": "Khi game bị crash, Stellar giải thích lỗi bằng lời dễ hiểu và đề xuất cách sửa."
+          },
+          "store": {
+            "title": "Cosmetic và Store",
+            "desc": "Thử và chọn cosmetic ngay từ launcher, bằng Stardust."
+          },
+          "friends": {
+            "title": "Bạn bè",
+            "desc": "Xem bạn bè nào đang online và vào server họ đang chơi, ngay từ launcher."
+          }
+        }
+      },
+      "hud": {
+        "title": "HUD",
+        "intro": "Các bảng bo tròn, gọn gàng cho những con số bạn quan tâm, đặt đúng chỗ bạn muốn.",
+        "items": {
+          "modules": {
+            "title": "Hơn 35 module HUD",
+            "desc": "FPS, CPS, phím bấm, tọa độ, tình trạng giáp, hiệu ứng thuốc, ping, tốc độ, bộ đếm vật phẩm, thời gian hồi, combo, reach, số totem đã nổ và nhiều hơn nữa."
+          },
+          "editor": {
+            "title": "Trình chỉnh HUD",
+            "desc": "Kéo module với đường căn hỗ trợ, thay đổi kích thước, chọn nhiều module cùng lúc và hoàn tác khi lỡ tay."
+          },
+          "menu": {
+            "title": "Menu Right Shift",
+            "desc": "Mọi module ở cùng một chỗ, có tìm kiếm, bộ lọc, mục yêu thích và chế độ xem lưới hoặc danh sách."
+          },
+          "themes": {
+            "title": "Giao diện",
+            "desc": "Đổi diện mạo các bảng và menu của Stellar."
+          },
+          "profiles": {
+            "title": "Profile",
+            "desc": "Lưu nhiều bố cục HUD khác nhau và chuyển đổi giữa chúng."
+          },
+          "serverhud": {
+            "title": "HUD server",
+            "desc": "Di chuyển, đổi kích thước hoặc ẩn bảng điểm của server, và xem ping theo mili giây trong danh sách Tab."
+          }
+        }
+      },
+      "map": {
+        "title": "Bản đồ & thế giới",
+        "intro": "Biết bạn đang ở đâu, đã đi qua đâu và sắp đi đâu.",
+        "items": {
+          "minimap": {
+            "title": "Minimap",
+            "desc": "Vuông hoặc tròn, có chế độ hang động, mặt người chơi, mob, điểm đánh dấu, lưới chunk, phím zoom, cùng tọa độ, hướng nhìn, biome và thời gian bên dưới."
+          },
+          "worldmap": {
+            "title": "Bản đồ thế giới",
+            "desc": "Nhấn M để xem bản đồ Overworld, Nether và End, có danh sách điểm đánh dấu, chế độ bám theo, lưới, cùng biome, độ cao và chunk dưới con trỏ."
+          },
+          "waypoints": {
+            "title": "Điểm đánh dấu",
+            "desc": "Tên, tọa độ chính xác, chiều không gian, màu tùy ý, 12 biểu tượng và xem trước trực tiếp. Điểm đánh dấu nơi bạn chết được thêm tự động."
+          },
+          "beams": {
+            "title": "Hiển thị điểm đánh dấu",
+            "desc": "Thấy điểm đánh dấu ngay trong thế giới, kèm khoảng cách và một tia beacon mang màu của nó."
+          },
+          "slime": {
+            "title": "Slime chunk",
+            "desc": "Trên bản đồ thế giới và minimap. Ở chế độ chơi đơn, Stellar tự đọc seed; trên server, bạn nhập seed vào."
+          },
+          "nether": {
+            "title": "Tọa độ Nether",
+            "desc": "Tọa độ Overworld và Nether được quy đổi sẵn cho bạn."
+          }
+        }
+      },
+      "visuals": {
+        "title": "Hình ảnh",
+        "intro": "Thấy nhiều hơn, thấy rõ hơn, và giữ màn hình dễ nhìn.",
+        "items": {
+          "zoom": {
+            "title": "Zoom",
+            "desc": "Phóng to bằng phím C."
+          },
+          "freelook": {
+            "title": "Freelook",
+            "desc": "Nhìn quanh nhân vật mà không cần xoay người."
+          },
+          "fullbright": {
+            "title": "Fullbright",
+            "desc": "Nhìn trong bóng tối mà không cần thuốc nhìn đêm."
+          },
+          "nofog": {
+            "title": "No Fog và Clear Water",
+            "desc": "Bỏ sương mù khi mưa, ở Nether, End, khi đánh boss, trong dung nham hay tuyết bột, và nước trong không còn ám xanh. Blindness và Darkness vẫn giữ sương mù, vì ẩn nó đi sẽ không công bằng."
+          },
+          "outline": {
+            "title": "Block Outline",
+            "desc": "Chọn màu, độ dày và phần tô của viền trên khối bạn đang nhìn."
+          },
+          "hurtcam": {
+            "title": "Hurt Camera",
+            "desc": "Giảm hoặc tắt hiệu ứng rung màn hình khi bạn bị sát thương."
+          },
+          "tnt": {
+            "title": "TNT Timer",
+            "desc": "Đồng hồ đếm ngược phía trên TNT và xe goòng TNT đã kích nổ."
+          },
+          "hitboxes": {
+            "title": "Hitbox",
+            "desc": "Hitbox thực thể mà không cần F3+B: chọn ai được hiển thị, màu, độ dày nét và phần tô."
+          }
+        }
+      },
+      "chat": {
+        "title": "Chat",
+        "intro": "Chat theo kịp nhịp chơi của bạn.",
+        "items": {
+          "stellarchat": {
+            "title": "Stellar Chat",
+            "desc": "Dấu thời gian, gộp tin lặp, báo khi được nhắc tên, tọa độ có thể nhấp để tạo điểm đánh dấu, và mã tắt :emoji:."
+          },
+          "search": {
+            "title": "Tab và tìm kiếm",
+            "desc": "Chia chat thành các tab và tìm lại những gì đã nói."
+          },
+          "autotext": {
+            "title": "Auto Text và Auto GG",
+            "desc": "Phím tắt, mỗi phím gửi một tin nhắn chat hoặc lệnh, như /rq hay gg, và gửi gg một lần khi ván đấu kết thúc. Mỗi lần nhấn một tin, không bao giờ lặp lại."
+          },
+          "reconnect": {
+            "title": "Auto Reconnect và Smart Disconnect",
+            "desc": "Nút Kết nối lại khi bạn mất kết nối, có thể bật đếm ngược tự vào lại, và một bước xác nhận trước khi bạn lỡ tay ngắt kết nối."
+          }
+        }
+      },
+      "pvp": {
+        "title": "PvP",
+        "intro": "Công cụ giúp bạn luyện tập và hiểu rõ các trận đấu của mình. Không hack.",
+        "items": {
+          "crosshair": {
+            "title": "Tâm ngắm và hiệu ứng đòn đánh",
+            "desc": "Tâm ngắm tùy chỉnh, màu khi đánh trúng và hiệu ứng hạ gục."
+          },
+          "readouts": {
+            "title": "Chỉ số trận đấu",
+            "desc": "Bộ đếm combo, reach, chuỗi hạ gục, thời gian giao tranh, CPS và số totem đã nổ."
+          },
+          "optimizer": {
+            "title": "PvP Optimizer",
+            "desc": "Khiên chuyển xanh khi sẵn sàng và đỏ khi bị rìu vô hiệu hóa, khiên và lớp lửa hạ thấp hơn, không còn hạt và khói vụ nổ."
+          },
+          "practice": {
+            "title": "Stellar Practice",
+            "desc": "Đấu với bot hình người chơi trong thế giới luyện tập của riêng bạn, với nhiều kit, cấp độ bot và đấu trường. Mở từ nút Practice của launcher."
+          },
+          "insights": {
+            "title": "Stellar Insights",
+            "desc": "Báo cáo sau mỗi trận: dòng thời gian đòn đánh, độ chính xác, số đòn trượt, chí mạng, combo bị mất, sát thương và mẹo, so với phong độ thường ngày của bạn."
+          },
+          "stats": {
+            "title": "Stellar Statistics",
+            "desc": "Kill, death, KDR, combo, độ chính xác, thời gian chơi, quãng đường, FPS và ping, theo từng phiên và mọi thời điểm."
+          },
+          "tiertagger": {
+            "title": "Tier Tagger",
+            "desc": "Tắt cho đến khi bạn bật lên: hiện tier PvP của người chơi từ mctiers.net."
+          },
+          "jumpreset": {
+            "title": "Jump Reset Indicator",
+            "desc": "Cho biết cú nhảy sau khi bị đánh của bạn là sớm, hoàn hảo hay muộn."
+          }
+        }
+      },
+      "social": {
+        "title": "Social",
+        "intro": "Chơi cùng bạn bè. Stellar Social đang ở giai đoạn beta và đôi khi có thể ngoại tuyến; mọi thứ khác vẫn hoạt động bình thường mà không cần nó.",
+        "items": {
+          "social": {
+            "title": "Bạn bè và tin nhắn",
+            "desc": "Kết bạn, xem ai đang online và gửi tin nhắn riêng, trong game hoặc trong launcher."
+          },
+          "party": {
+            "title": "Nhóm",
+            "desc": "Lập nhóm với bạn bè và chat cùng nhau."
+          },
+          "join": {
+            "title": "Vào cùng bạn bè",
+            "desc": "Nhảy vào server bạn bè đang chơi."
+          },
+          "sync": {
+            "title": "Stellar Sync",
+            "desc": "Sao lưu thiết lập, profile, điểm đánh dấu, tủ đồ và thống kê, rồi khôi phục chúng trên PC khác."
+          },
+          "workshop": {
+            "title": "Stellar Workshop",
+            "desc": "Duyệt, cài đặt và chia sẻ bố cục HUD, tâm ngắm, giao diện và cả bộ config."
+          }
+        }
+      },
+      "cosmetics": {
+        "title": "Cosmetic",
+        "intro": "Trông thật chất. Người chơi Stellar khác sẽ thấy những gì bạn mặc.",
+        "items": {
+          "wardrobe": {
+            "title": "Tủ đồ",
+            "desc": "Áo choàng, mũ, phụ kiện đeo lưng, thú cưng và hào quang, có xem trước nhân vật 3D."
+          },
+          "stardust": {
+            "title": "Stardust",
+            "desc": "Kiếm được bằng cách chơi, kèm thưởng hằng ngày. Tiêu trong Store. Không thể mua bằng tiền thật."
+          },
+          "fair": {
+            "title": "Chỉ để làm đẹp",
+            "desc": "Cosmetic không bao giờ thay đổi lối chơi."
+          }
+        }
+      },
+      "performance": {
+        "title": "Hiệu năng",
+        "intro": "Khung hình mượt mà, không cần mày mò thiết lập.",
+        "items": {
+          "bundled": {
+            "title": "Có sẵn mod hiệu năng",
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling và ImmediatelyFast được launcher cài đặt và cập nhật."
+          },
+          "boost": {
+            "title": "Stellar Boost",
+            "desc": "Trình tối ưu một cú nhấp, đo cấu hình PC của bạn và chọn thiết lập đồ họa phù hợp, với các preset từ Potato đến Quality."
+          },
+          "tweaks": {
+            "title": "Performance Tweaks",
+            "desc": "Giữ khung hình ổn định hơn khi màn hình đầy hạt hiệu ứng và vụ nổ."
+          },
+          "bgfps": {
+            "title": "Giới hạn FPS khi chạy nền",
+            "desc": "Giảm FPS khi bạn chuyển sang cửa sổ khác hoặc đang ở menu chính, để tiết kiệm điện và giữ PC mát."
+          }
+        }
+      },
+      "tools": {
+        "title": "Công cụ",
+        "intro": "Những thứ nhỏ giúp tiết kiệm thời gian mỗi lần chơi.",
+        "items": {
+          "configs": {
+            "title": "Config",
+            "desc": "Lưu, chia sẻ và áp dụng cả bộ thiết lập (phím tắt, resource pack, module Stellar và cài đặt game), kể cả config công khai từ các creator."
+          },
+          "studio": {
+            "title": "Stellar Studio",
+            "desc": "Thư viện ảnh chụp màn hình với khung xem trước lớn, sao chép vào clipboard, mở và xóa. Ảnh chụp mới có nút Copy và Studio ngay trong chat."
+          },
+          "inventory": {
+            "title": "Inventory Tools",
+            "desc": "Xem trước hộp shulker, độ bền theo phần trăm, và phải nhấn thêm lần nữa trước khi vứt vật phẩm giá trị."
+          },
+          "orbit": {
+            "title": "Stellar Orbit",
+            "desc": "Menu nhanh dạng vòng tròn: giữ phím Z."
+          },
+          "focus": {
+            "title": "Stellar Focus",
+            "desc": "Chế độ thi đấu: HUD tối giản, tắt thông báo và giảm hiệu ứng. Tắt nó đi để khôi phục thiết lập của bạn."
+          },
+          "streamer": {
+            "title": "Streamer Mode",
+            "desc": "Ẩn server, tọa độ và tên trên màn hình."
+          },
+          "rules": {
+            "title": "Luật server",
+            "desc": "Tắt các tính năng server cấm khi bạn đang ở đó, và tuân theo các tín hiệu fair-play server gửi. Những tính năng một số server không cho phép đều được gắn nhãn trong menu."
+          }
+        }
+      }
+    }
+  },
+  "shots": {
+    "launcher-home": "Màn hình chính Stellar Launcher với nút Launch, các instance, danh sách bạn bè và tin tức",
+    "launcher-library": "Thư viện của launcher với nhiều instance Minecraft",
+    "launcher-browse": "Trang Duyệt của launcher liệt kê shader từ Modrinth với nút Cài đặt",
+    "launcher-pvp": "Trang Lối chơi PvP của launcher với một thẻ cho mỗi lối chơi PvP",
+    "launcher-store": "Store của launcher hiển thị cosmetic mùa đông và giá Stardust",
+    "title": "Màn hình chính trong game của Stellar trước khung cảnh End",
+    "menu": "Menu mod Right Shift với các thẻ module HUD",
+    "hud-editor": "Trình chỉnh HUD với các bảng FPS, CPS, tọa độ, phím bấm và minimap",
+    "wardrobe": "Tủ đồ với áo choàng và bản xem trước 3D của người chơi",
+    "minimap": "Minimap, các module HUD và một điểm đánh dấu trong thế giới",
+    "worldmap": "Bản đồ thế giới với danh sách điểm đánh dấu",
+    "waypoint-editor": "Trình chỉnh điểm đánh dấu với bảng màu, biểu tượng và xem trước trực tiếp",
+    "freelook": "Freelook nhìn thấy nhân vật của chính người chơi từ phía trước",
+    "clear-water": "Clear Water: nhìn xa dưới nước mà không bị ám xanh",
+    "block-outline": "Block Outline vẽ viền có tô màu trên khối đang nhắm",
+    "chat": "Stellar Chat với tab, dấu thời gian và tin nhắn được gộp",
+    "practice": "Màn hình Practice với kit, đấu trường và bot luyện tập",
+    "insights": "Báo cáo trận đấu Stellar Insights với dòng thời gian đòn đánh và độ chính xác",
+    "shield": "PvP Optimizer tô xanh chiếc khiên đã sẵn sàng",
+    "social": "Màn hình Bạn bè với tin nhắn riêng và nút Join",
+    "workshop": "Stellar Workshop liệt kê các tâm ngắm được chia sẻ",
+    "studio": "Thư viện ảnh chụp màn hình Stellar Studio với khung xem trước lớn",
+    "shulker": "Xem trước hộp shulker trong túi đồ"
+  },
+  "download": {
+    "eyebrow": "Tải về",
+    "title": "Tải Stellar Launcher",
+    "lead": "Một trình cài đặt cho Windows. Launcher tự tải Minecraft, Java, Fabric và mod Stellar cho bạn.",
+    "version": "Phiên bản",
+    "released": "Phát hành",
+    "size": "Dung lượng tải",
+    "checking": "Đang kiểm tra…",
+    "fallback": "Hiện chưa kết nối được tới GitHub. Nút tải sẽ mở <a href='{{v:latest_url}}' rel='noopener'>bản phát hành mới nhất trên GitHub</a>; hãy tải <b>Stellar-Launcher-Setup-&lt;version&gt;.exe</b> ở đó.",
+    "allReleases": "Tất cả bản phát hành trên GitHub",
+    "safety": {
+      "title": "Chỉ tải Stellar từ đây hoặc GitHub",
+      "text": "Nút tải lấy trình cài đặt trực tiếp từ <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases của dự án này</a>. Bản sao từ trang web khác, video hay server Discord có thể đã bị chỉnh sửa hoặc chứa mã độc. File <code>.jar</code> trên trang phát hành là mod trong game; launcher sẽ tự tải nó cho bạn."
+    },
+    "req": {
+      "title": "Yêu cầu",
+      "os": {
+        "title": "Windows 10 hoặc 11",
+        "desc": "64-bit. Chưa hỗ trợ Mac và Linux."
+      },
+      "account": {
+        "title": "Minecraft: Java Edition",
+        "desc": "Tài khoản Microsoft sở hữu game."
+      },
+      "net": {
+        "title": "Có Internet cho lần cài đầu",
+        "desc": "Launcher tải file game một lần."
+      },
+      "java": {
+        "title": "Không cần Java",
+        "desc": "Launcher tự tải đúng phiên bản."
+      }
+    },
+    "install": {
+      "title": "Cài đặt",
+      "s1": {
+        "title": "Tải trình cài đặt",
+        "desc": "Nhấn <b>Tải về cho Windows</b>. Bạn sẽ nhận được <code>Stellar-Launcher-Setup-&lt;version&gt;.exe</code>."
+      },
+      "s2": {
+        "title": "Chạy file",
+        "desc": "Mở file từ thư mục Tải xuống (Downloads). Bạn có thể chọn nơi cài đặt; Stellar sẽ thêm lối tắt trên màn hình nền và menu Start."
+      },
+      "s3": {
+        "title": "Nếu Windows báo \"Windows đã bảo vệ PC của bạn\"",
+        "desc": "Nhấp <b>Thông tin thêm</b>, rồi <b>Vẫn chạy</b>.",
+        "why": "Trình cài đặt chưa được ký số (code-signing), nên Windows SmartScreen cảnh báo. Điều này là bình thường với ứng dụng mới chưa được ký. Chỉ làm vậy với file bạn đã tải từ trang này hoặc GitHub."
+      },
+      "ss": {
+        "title": "Windows đã bảo vệ PC của bạn",
+        "body": "Microsoft Defender SmartScreen đã ngăn một ứng dụng không xác định khởi động.",
+        "more": "Thông tin thêm",
+        "dont": "Không chạy",
+        "body2": "Ứng dụng: Stellar-Launcher-Setup.exe · Nhà phát hành: Nhà phát hành không xác định",
+        "run": "Vẫn chạy"
+      },
+      "s4": {
+        "title": "Hoàn tất",
+        "desc": "Khi cài đặt xong, Stellar Launcher sẽ mở ra. Lần sau, hãy khởi động nó từ màn hình nền hoặc menu Start."
+      }
+    },
+    "first": {
+      "title": "Lần khởi động đầu tiên và đăng nhập",
+      "s1": {
+        "title": "Nhấn Launch",
+        "desc": "Profile Stellar của bạn đã sẵn sàng: Minecraft 26.3 với Fabric, mod Stellar và các mod hiệu năng."
+      },
+      "s2": {
+        "title": "Đăng nhập bằng Microsoft",
+        "desc": "Lần đầu chơi, hãy đăng nhập bằng tài khoản Microsoft sở hữu Minecraft: Java Edition. Việc đăng nhập diễn ra với Microsoft; Stellar không bao giờ thấy mật khẩu của bạn. <a href='{{url:privacy}}'>Stellar lưu những gì</a>."
+      },
+      "s3": {
+        "title": "Chờ lần cài đặt đầu tiên",
+        "desc": "Launcher tải file game, Java và mod một lần, rồi khởi động Minecraft. Trong game, nhấn <b>Right Shift</b> (Shift phải) để mở menu Stellar."
+      }
+    },
+    "update": {
+      "title": "Cập nhật",
+      "desc": "Bạn không cần làm gì cả. Launcher tự kiểm tra cập nhật và cài đặt khi không có game nào đang chạy. Nó cũng giữ mod Stellar luôn được cập nhật."
+    },
+    "uninstall": {
+      "title": "Gỡ cài đặt",
+      "desc": "Gỡ Stellar Launcher trong Windows <b>Cài đặt › Ứng dụng</b>. Thao tác này xóa thông tin đăng nhập đã lưu nhưng giữ lại thế giới, ảnh chụp màn hình và thiết lập của bạn trong <code>%APPDATA%\\Stellar Launcher</code>. Xóa thư mục đó để xóa sạch mọi thứ."
+    },
+    "help": {
+      "title": "Gặp khó khăn?",
+      "text": "Trang Hỏi đáp và Hỗ trợ có hướng dẫn cho các lỗi thường gặp."
+    }
+  },
+  "pvp": {
+    "eyebrow": "Lối chơi PvP",
+    "title": "Lối chơi PvP",
+    "intro": "{styles} lối chơi PvP và {total} mod cùng resource pack. Với mỗi lối chơi, những cái làm riêng cho nó được xếp trước, tiếp đến là những cái cũng hợp với nó, kèm các module Stellar đã làm sẵn việc đó.",
+    "launcherNote": "Trong Stellar Launcher, mở <b>Browse › PvP Styles</b> để cài bất kỳ mục nào chỉ với một cú nhấp, hoặc nhấn <b>Install all essentials</b> cho một lối chơi. Mod được đánh dấu <b>Kiểm tra luật server</b> sẽ không bao giờ được cài hàng loạt.",
+    "tabsLabel": "Lối chơi PvP",
+    "tier": {
+      "essential": "Thiết yếu",
+      "recommended": "Nên dùng",
+      "optional": "Tùy chọn"
+    },
+    "legendTiers": "mức độ người chơi dựa vào nó",
+    "grey": "Kiểm tra luật server",
+    "legendGrey": "hoạt động trước khi server xác nhận, hoặc bị cấm trên một số server",
+    "source": "Về danh sách này:",
+    "updated": "Cập nhật lần cuối",
+    "type": {
+      "mod": "Mod",
+      "resourcepack": "Resource pack"
+    },
+    "bundled": "Được launcher cài sẵn",
+    "why": "Vì sao:",
+    "builtInAs": "được tích hợp vào Stellar dưới dạng",
+    "madeFor": "Làm riêng cho {style}",
+    "alsoGood": "Cũng hợp với {style}",
+    "modulesFor": "Module Stellar cho {style}",
+    "counts": "{made} làm riêng cho lối chơi này · {also} cũng hợp · {modules} module Stellar",
+    "modulesIntro": "Tích hợp sẵn trong Stellar. Bật chúng trong menu Right Shift.",
+    "builtin": "Đã tích hợp sẵn trong Stellar",
+    "builtinIntro": "Không cần cài những cái này: một module Stellar làm được việc tương tự.",
+    "tips": "Mẹo",
+    "filter": "Hiển thị",
+    "filterAll": "Tất cả",
+    "filterMods": "Mod",
+    "filterPacks": "Resource pack"
+  },
+  "changelog": {
+    "eyebrow": "Nhật ký cập nhật",
+    "title": "Có gì mới",
+    "lead": "Mọi bản phát hành Stellar, tải trực tiếp từ GitHub Releases. Launcher tự cài đặt các bản cập nhật.",
+    "loading": "Đang tải các bản phát hành từ GitHub…",
+    "noscript": "Nhật ký cập nhật cần JavaScript để tải từ GitHub. <a href='{{v:releases_url}}' rel='noopener'>Xem mọi bản phát hành trên GitHub</a>.",
+    "all": "Tất cả bản phát hành trên GitHub"
+  },
+  "faq": {
+    "eyebrow": "Hỏi đáp",
+    "title": "Câu hỏi thường gặp",
+    "lead": "Trả lời ngắn gọn cho những điều người chơi hỏi nhiều nhất.",
+    "moreTitle": "Vẫn chưa giải quyết được?",
+    "moreText": "Hỏi trên GitHub, chúng tôi sẽ giúp bạn.",
+    "items": {
+      "allowed": {
+        "q": "Stellar có được phép dùng trên server không?",
+        "a": "<p>Stellar không có hack: không auto-click, không reach, không auto-totem. Một số server cấm từng tính năng riêng lẻ (ví dụ, Hypixel cấm Freelook và hiển thị người chơi trên minimap). Stellar tự tắt những tính năng đó trên các server nó biết, tuân theo tín hiệu \"fair play\" mà server gửi tới mod minimap, và đánh dấu trong menu những tính năng một số server không cho phép.</p><p>Mỗi server có luật riêng, nên hãy kiểm tra nếu bạn chưa chắc. Bạn chịu trách nhiệm tuân thủ các luật đó.</p>"
+      },
+      "safe": {
+        "q": "Stellar có an toàn không?",
+        "a": "<p>Mã nguồn của Stellar được công khai trên <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>, nên ai cũng có thể xem nó hoạt động thế nào, và mọi trình cài đặt đều được GitHub Actions build từ đó. Việc đăng nhập diễn ra với Microsoft: Stellar không bao giờ thấy mật khẩu của bạn. Stellar không có quảng cáo, phân tích hay theo dõi.</p><p>Chỉ tải Stellar từ trang này hoặc <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Bản sao từ nơi khác có thể đã bị chỉnh sửa.</p>"
+      },
+      "smartscreen": {
+        "q": "Windows báo \"Windows đã bảo vệ PC của bạn\". Tôi phải làm gì?",
+        "a": "<p>Trình cài đặt chưa được ký số, nên Windows SmartScreen cảnh báo. Nhấp <b>Thông tin thêm</b>, rồi <b>Vẫn chạy</b>. Chỉ làm vậy với trình cài đặt bạn đã tải từ trang này hoặc GitHub. <a href='{{url:download}}#smartscreen'>Hướng dẫn từng bước</a>.</p>"
+      },
+      "free": {
+        "q": "Tôi có phải trả tiền không?",
+        "a": "<p>Không. Stellar miễn phí và không có quảng cáo. Cosmetic được trả bằng Stardust bạn kiếm được khi chơi; Stardust không thể mua bằng tiền thật, và không món nào trong tủ đồ mang lại lợi thế khi chơi. Bạn cần có bản Minecraft: Java Edition của riêng mình.</p>"
+      },
+      "stardust": {
+        "q": "Stardust là gì?",
+        "a": "<p>Stardust ✦ là tiền tệ trong game của Stellar dùng cho cosmetic. Bạn kiếm nó bằng cách chơi, kèm thưởng hằng ngày, và tiêu trong Store cho áo choàng, mũ, thú cưng, hào quang và nhiều thứ khác. Nó không có giá trị quy đổi thành tiền và không thể mua, bán hay trao đổi. Nó cần Stellar Social, nên bạn không thể kiếm hay tiêu khi Social đang ngoại tuyến.</p>"
+      },
+      "platforms": {
+        "q": "Có phiên bản cho Mac hoặc Linux không?",
+        "a": "<p>Chưa có. Stellar Launcher hiện chỉ chạy trên Windows 10 và 11 (64-bit).</p>"
+      },
+      "version": {
+        "q": "Stellar chạy phiên bản Minecraft nào?",
+        "a": "<p>Mod Stellar chạy <b>Minecraft: Java Edition 26.3</b> với Fabric. Trong Thư viện của launcher, bạn cũng có thể tạo profile cho bất kỳ phiên bản Minecraft nào khác, vanilla hoặc Fabric; các profile đó không có mod Stellar.</p>"
+      },
+      "java": {
+        "q": "Tôi có cần cài Java không?",
+        "a": "<p>Không. Launcher tự tải đúng bản Java cho bạn.</p>"
+      },
+      "mods": {
+        "q": "Tôi có thể thêm mod, modpack hoặc shader của riêng mình không?",
+        "a": "<p>Có. Dùng <b>Browse</b> trong launcher để cài mod, modpack, resource pack và shader từ Modrinth, cùng mọi thứ chúng cần. Mod cần một instance Fabric. <a href='{{url:pvp-styles}}'>Lối chơi PvP</a> liệt kê những gì người chơi dùng cho từng lối chơi.</p>"
+      },
+      "crash": {
+        "q": "Game bị crash. Giờ sao đây?",
+        "a": "<p>Launcher cho biết lỗi gì bằng lời dễ hiểu và đề xuất cách sửa. Nếu vẫn chưa được, nhấn <b>Get share link</b> (sau khi hỏi ý bạn, nó tải log game lên mclo.gs, đã xóa token đăng nhập và tên người dùng Windows của bạn) rồi <a href='{{v:new_issue_url}}' rel='noopener'>mở một issue</a> kèm đường link.</p>"
+      },
+      "data": {
+        "q": "File của tôi nằm ở đâu?",
+        "a": "<p>Profile, thế giới, ảnh chụp màn hình và thiết lập nằm trong <code>%APPDATA%\\Stellar Launcher</code>. Thiết lập trong game của Stellar nằm trong thư mục <code>config</code> Minecraft của mỗi instance.</p>"
+      },
+      "delete": {
+        "q": "Làm sao để xóa dữ liệu của tôi?",
+        "a": "<p>Trên PC của bạn: gỡ cài đặt Stellar Launcher và xóa <code>%APPDATA%\\Stellar Launcher</code>. Với dữ liệu trên Stellar Social (bạn bè, Stardust, bản sao lưu, mục Workshop): <a href='{{v:new_issue_url}}' rel='noopener'>mở một issue</a> có tiêu đề \"Delete my Stellar Social data\" chỉ kèm tên Minecraft của bạn. Đừng đăng bất cứ thông tin riêng tư nào ở đó. Xem <a href='{{url:privacy}}'>Chính sách quyền riêng tư</a>.</p>"
+      },
+      "social": {
+        "q": "Social, Sync hoặc Store báo đang ngoại tuyến.",
+        "a": "<p>Bạn bè, nhóm, tin nhắn, Sync, Workshop, Stardust và Store dùng Stellar Social, dịch vụ đang ở giai đoạn beta và đôi khi có thể ngoại tuyến. Mọi thứ khác trong Stellar vẫn hoạt động mà không cần nó. Bạn cũng có thể tắt Social trong Cài đặt của launcher.</p>"
+      },
+      "languages": {
+        "q": "Stellar hỗ trợ những ngôn ngữ nào?",
+        "a": "<p>Hiện tại launcher và mod chỉ có tiếng Anh. Trang web này có 16 ngôn ngữ: chọn ngôn ngữ của bạn ở đầu hoặc cuối mỗi trang.</p>"
+      },
+      "contact": {
+        "q": "Làm sao để liên hệ đội ngũ Stellar?",
+        "a": "<p>Với lỗi và ý tưởng, hãy <a href='{{v:issues_url}}' rel='noopener'>mở một issue trên GitHub</a>. Với mọi việc khác, xem trang <a href='{{url:support}}'>Hỗ trợ</a>.</p>"
+      }
+    }
+  },
+  "support": {
+    "eyebrow": "Hỗ trợ",
+    "title": "Nhận trợ giúp",
+    "lead": "Stellar được hỗ trợ công khai qua GitHub, để câu trả lời giúp được tất cả mọi người.",
+    "bug": {
+      "title": "Báo lỗi",
+      "desc": "Có gì bị hỏng hay crash? Cho chúng tôi biết chuyện gì đã xảy ra và cách để nó xảy ra lại.",
+      "cta": "Gửi báo cáo lỗi"
+    },
+    "idea": {
+      "title": "Đề xuất ý tưởng",
+      "desc": "Thiếu một tính năng hay một mod PvP? Tìm trong các issue hiện có, rồi thêm ý tưởng của bạn.",
+      "cta": "Xem các issue"
+    },
+    "faq": {
+      "title": "Đọc Hỏi đáp",
+      "desc": "SmartScreen, Java, mod, crash và dữ liệu, đều đã có câu trả lời.",
+      "cta": "Mở trang Hỏi đáp"
+    },
+    "report": {
+      "title": "Cách báo lỗi",
+      "s1": {
+        "title": "Lấy link chia sẻ cho log",
+        "desc": "Sau khi crash, launcher cho biết lỗi gì. Nhấn <b>Get share link</b>: sau khi hỏi ý bạn, nó tải log game lên mclo.gs, đã xóa token đăng nhập và tên người dùng Windows của bạn, rồi sao chép link."
+      },
+      "s2": {
+        "title": "Mở một issue",
+        "desc": "<a href='{{v:new_issue_url}}' rel='noopener'>Mở issue mới trên GitHub</a> (cần một tài khoản GitHub miễn phí). Hãy tìm trước, phòng khi đã có người báo rồi."
+      },
+      "s3": {
+        "title": "Mô tả chuyện đã xảy ra",
+        "desc": "Ghi rõ phiên bản Stellar (Cài đặt của launcher › Giới thiệu), bạn đang làm gì, bạn mong đợi điều gì, và link chia sẻ hoặc ảnh chụp màn hình."
+      },
+      "private": "Issue là công khai. Đừng đăng email Microsoft, mã đăng nhập, địa chỉ IP hay bất cứ thông tin riêng tư nào khác. Link chia sẻ crash đã được xóa sẵn token đăng nhập và tên người dùng Windows của bạn."
+    },
+    "security": {
+      "title": "Vấn đề bảo mật",
+      "desc": "Phát hiện lỗ hổng? Vui lòng đừng đăng nó trong issue công khai. Hãy làm theo <a href='{{url:security}}'>chính sách bảo mật</a>."
+    },
+    "legal": {
+      "title": "Yêu cầu pháp lý và quyền riêng tư",
+      "desc": "Xóa dữ liệu, thông báo bản quyền và các yêu cầu pháp lý khác: xem <a href='{{url:privacy}}'>Chính sách quyền riêng tư</a> và <a href='{{url:copyright}}'>Bản quyền &amp; DMCA</a>."
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "email": "Email: <a href='mailto:{{v:contact_email}}'>{{v:contact_email}}</a>. Với lỗi, GitHub issues sẽ nhanh hơn.",
+      "noEmail": "Hiện chưa có email hỗ trợ. Hãy dùng <a href='{{v:issues_url}}' rel='noopener'>GitHub issues</a> cho mọi việc không cần bảo mật.",
+      "discord": "Discord: <a href='{{v:discord}}' rel='noopener'>{{v:discord}}</a>",
+      "never": "Đội ngũ Stellar sẽ không bao giờ hỏi mật khẩu Microsoft, mã đăng nhập hay thông tin thanh toán của bạn."
+    }
+  },
+  "press": {
+    "eyebrow": "Bộ tài liệu báo chí",
+    "title": "Bộ tài liệu báo chí",
+    "lead": "Logo, màu sắc, mô tả và ảnh chụp màn hình để viết bài hoặc làm video về Stellar Client.",
+    "download": "Tải PNG",
+    "copy": "Sao chép",
+    "logos": {
+      "title": "Logo",
+      "logo": "Logo",
+      "logoAlt": "Logo Stellar: chữ S dạng khối chuyển màu từ xanh dương sang tím, kèm một ngôi sao hình dấu cộng nhỏ",
+      "wordmark": "Logo chữ",
+      "wordmarkAlt": "Logo chữ STELLAR với các chữ cái dạng khối chuyển màu từ xanh dương sang tím",
+      "icon": "Biểu tượng ứng dụng",
+      "iconAlt": "Biểu tượng ứng dụng Stellar Launcher"
+    },
+    "colors": {
+      "title": "Màu thương hiệu",
+      "purple": "Tím vũ trụ",
+      "blue": "Xanh điện",
+      "midnight": "Xanh nửa đêm",
+      "white": "Trắng",
+      "font": "Phông chữ: Nunito Sans (SIL Open Font License)."
+    },
+    "desc": {
+      "title": "Mô tả",
+      "shortTitle": "Ngắn",
+      "short": "Stellar Client là client Minecraft: Java Edition miễn phí cho Windows, với launcher một cú nhấp, HUD tùy chỉnh, minimap, công cụ PvP và cosmetic.",
+      "longTitle": "Dài",
+      "long": "Stellar Client là client miễn phí cho Minecraft: Java Edition trên Windows. Launcher của nó cài đặt Minecraft, Fabric, mod Stellar và các mod hiệu năng như Sodium chỉ với một nút Play, đồng thời cho phép người chơi duyệt mod, modpack, resource pack và shader từ Modrinth. Trong game, Stellar bổ sung hơn 35 module HUD với trình chỉnh kéo-thả, minimap và bản đồ thế giới có điểm đánh dấu, zoom, freelook, chat nâng cấp, công cụ PvP như bot luyện tập và báo cáo trận đấu, bạn bè và nhóm, cùng cosmetic mở khóa bằng Stardust kiếm được khi chơi. Stellar không có hack, tuân thủ luật của server, không quảng cáo và không theo dõi."
+    },
+    "facts": {
+      "name": "Tên",
+      "tagline": "Khẩu hiệu",
+      "platform": "Nền tảng",
+      "platformV": "Windows 10 và 11 (64-bit), cho Minecraft: Java Edition",
+      "price": "Giá",
+      "priceV": "Miễn phí",
+      "source": "Mã nguồn"
+    },
+    "shots": {
+      "title": "Ảnh chụp màn hình",
+      "lead": "Ảnh chụp thật của launcher và mod. Nhấp vào một ảnh để xem kích thước đầy đủ."
+    },
+    "rules": {
+      "title": "Sử dụng thương hiệu Stellar",
+      "doTitle": "Bạn có thể",
+      "do1": "Dùng logo và ảnh chụp màn hình để viết bài, đánh giá hoặc làm video về Stellar.",
+      "do2": "Dẫn link tới trang này hoặc kho GitHub làm nơi tải Stellar.",
+      "do3": "Giữ nguyên màu sắc và tỷ lệ của logo, chừa một khoảng trống xung quanh.",
+      "do4": "Nói rõ Stellar không phải là sản phẩm Minecraft chính thức nếu bạn có nhắc đến Minecraft.",
+      "dontTitle": "Vui lòng không",
+      "dont1": "Sửa đổi, đổi màu, kéo giãn hoặc tạo chuyển động cho logo theo cách làm thay đổi nó.",
+      "dont2": "Dùng logo cho sản phẩm của riêng bạn, hoặc ngụ ý rằng Stellar xác nhận hay bảo trợ bạn.",
+      "dont3": "Cung cấp bản tải Stellar ở bất kỳ đâu ngoài trang này hoặc GitHub.",
+      "dont4": "Ghép logo Stellar với logo Minecraft, Mojang hoặc Microsoft.",
+      "note": "Logo và tên Stellar không được cấp phép cho các mục đích khác; xem <a href='{{url:brand}}'>trang thương hiệu</a>. Minecraft là nhãn hiệu của Mojang Synergies AB."
+    }
+  },
+  "legal": {
+    "eyebrow": "Pháp lý",
+    "lead": "Các quy tắc và chính sách của Stellar Client, viết ra để mọi người đọc được.",
+    "updated": "Cập nhật lần cuối ngày 17 tháng 12 năm 2026",
+    "notReviewed": "Các tài liệu này được viết bằng ngôn ngữ dễ hiểu và chưa được luật sư xem xét.",
+    "translationApplies": "Nếu các bản dịch có khác biệt, bản tiếng Anh sẽ được áp dụng.",
+    "onThisPage": "Trên trang này"
+  },
+  "nf": {
+    "title": "Lạc giữa vũ trụ",
+    "lead": "Trang này không tồn tại, hoặc đã được chuyển đi. Để chúng tôi đưa bạn về đúng quỹ đạo.",
+    "home": "Về trang chủ"
+  },
+  "js": {
+    "dlMeta": "{version} · {size} · Windows 10/11 64-bit",
+    "mb": "{n} MB",
+    "clError": "Hiện chưa tải được các bản phát hành từ GitHub.",
+    "clErrorLink": "Xem mọi bản phát hành trên GitHub",
+    "clLatest": "Mới nhất",
+    "clNoNotes": "Bản phát hành này không có ghi chú.",
+    "clDownload": "Tải {name}",
+    "clView": "Xem trên GitHub",
+    "clEmpty": "Chưa có bản phát hành nào.",
+    "copied": "Đã sao chép",
+    "menuOpen": "Mở menu",
+    "menuClose": "Đóng menu"
+  }
+}

@@ -1,0 +1,371 @@
+{
+ "launcher-home": {
+  "w": 1280,
+  "h": 800,
+  "files": [
+   [
+    "launcher-home-640.webp",
+    640
+   ],
+   [
+    "launcher-home-1280.webp",
+    1280
+   ]
+  ],
+  "source": "01-home.png"
+ },
+ "launcher-library": {
+  "w": 1280,
+  "h": 800,
+  "files": [
+   [
+    "launcher-library-640.webp",
+    640
+   ],
+   [
+    "launcher-library-1280.webp",
+    1280
+   ]
+  ],
+  "source": "03-instance.png"
+ },
+ "launcher-browse": {
+  "w": 1280,
+  "h": 780,
+  "files": [
+   [
+    "launcher-browse-640.webp",
+    640
+   ],
+   [
+    "launcher-browse-1280.webp",
+    1280
+   ]
+  ],
+  "source": "12-shaders.png"
+ },
+ "launcher-pvp": {
+  "w": 1280,
+  "h": 780,
+  "files": [
+   [
+    "launcher-pvp-640.webp",
+    640
+   ],
+   [
+    "launcher-pvp-1280.webp",
+    1280
+   ]
+  ],
+  "source": "01-styles.png"
+ },
+ "launcher-store": {
+  "w": 1280,
+  "h": 780,
+  "files": [
+   [
+    "launcher-store-640.webp",
+    640
+   ],
+   [
+    "launcher-store-1280.webp",
+    1280
+   ]
+  ],
+  "source": "store.png"
+ },
+ "title": {
+  "w": 1600,
+  "h": 900,
+  "files": [
+   [
+    "title-640.webp",
+    640
+   ],
+   [
+    "title-1280.webp",
+    1280
+   ],
+   [
+    "title-1600.webp",
+    1600
+   ]
+  ],
+  "source": "0287_stellar-91-title-1920x1080.png"
+ },
+ "menu": {
+  "w": 1600,
+  "h": 900,
+  "files": [
+   [
+    "menu-640.webp",
+    640
+   ],
+   [
+    "menu-1280.webp",
+    1280
+   ],
+   [
+    "menu-1600.webp",
+    1600
+   ]
+  ],
+  "source": "0045_stellar-92-menu-1080p-scale3.png"
+ },
+ "hud-editor": {
+  "w": 1600,
+  "h": 900,
+  "files": [
+   [
+    "hud-editor-640.webp",
+    640
+   ],
+   [
+    "hud-editor-1280.webp",
+    1280
+   ],
+   [
+    "hud-editor-1600.webp",
+    1600
+   ]
+  ],
+  "source": "0019_stellar-93-hud-1080p.png"
+ },
+ "wardrobe": {
+  "w": 1600,
+  "h": 900,
+  "files": [
+   [
+    "wardrobe-640.webp",
+    640
+   ],
+   [
+    "wardrobe-1280.webp",
+    1280
+   ],
+   [
+    "wardrobe-1600.webp",
+    1600
+   ]
+  ],
+  "source": "0135_stellar-94-wardrobe-1080p.png"
+ },
+ "minimap": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "minimap-640.webp",
+    640
+   ],
+   [
+    "minimap-854.webp",
+    854
+   ]
+  ],
+  "source": "0086_stellar-50-minimap.png"
+ },
+ "worldmap": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "worldmap-640.webp",
+    640
+   ],
+   [
+    "worldmap-854.webp",
+    854
+   ]
+  ],
+  "source": "0088_stellar-52-world-map.png"
+ },
+ "waypoint-editor": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "waypoint-editor-640.webp",
+    640
+   ],
+   [
+    "waypoint-editor-854.webp",
+    854
+   ]
+  ],
+  "source": "0089_stellar-66-waypoint-editor.png"
+ },
+ "freelook": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "freelook-640.webp",
+    640
+   ],
+   [
+    "freelook-854.webp",
+    854
+   ]
+  ],
+  "source": "0102_stellar-55-freelook.png"
+ },
+ "clear-water": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "clear-water-640.webp",
+    640
+   ],
+   [
+    "clear-water-854.webp",
+    854
+   ]
+  ],
+  "source": "0079_stellar-65-clear-water.png"
+ },
+ "block-outline": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "block-outline-640.webp",
+    640
+   ],
+   [
+    "block-outline-854.webp",
+    854
+   ]
+  ],
+  "source": "0265_cv-3-block-outline-fill.png"
+ },
+ "chat": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "chat-640.webp",
+    640
+   ],
+   [
+    "chat-854.webp",
+    854
+   ]
+  ],
+  "source": "0108_stellar-25-chat.png"
+ },
+ "practice": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "practice-640.webp",
+    640
+   ],
+   [
+    "practice-854.webp",
+    854
+   ]
+  ],
+  "source": "0208_stellar-94-practice.png"
+ },
+ "insights": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "insights-640.webp",
+    640
+   ],
+   [
+    "insights-854.webp",
+    854
+   ]
+  ],
+  "source": "0206_stellar-94-insights.png"
+ },
+ "shield": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "shield-640.webp",
+    640
+   ],
+   [
+    "shield-854.webp",
+    854
+   ]
+  ],
+  "source": "0066_stellar-62-shield-ready.png"
+ },
+ "social": {
+  "w": 1600,
+  "h": 900,
+  "files": [
+   [
+    "social-640.webp",
+    640
+   ],
+   [
+    "social-1280.webp",
+    1280
+   ],
+   [
+    "social-1600.webp",
+    1600
+   ]
+  ],
+  "source": "0197_stellar-94-social-1080p.png"
+ },
+ "workshop": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "workshop-640.webp",
+    640
+   ],
+   [
+    "workshop-854.webp",
+    854
+   ]
+  ],
+  "source": "0224_stellar-94-workshop.png"
+ },
+ "studio": {
+  "w": 1600,
+  "h": 900,
+  "files": [
+   [
+    "studio-640.webp",
+    640
+   ],
+   [
+    "studio-1280.webp",
+    1280
+   ],
+   [
+    "studio-1600.webp",
+    1600
+   ]
+  ],
+  "source": "0222_stellar-94-studio-1080p.png"
+ },
+ "shulker": {
+  "w": 854,
+  "h": 480,
+  "files": [
+   [
+    "shulker-640.webp",
+    640
+   ],
+   [
+    "shulker-854.webp",
+    854
+   ]
+  ],
+  "source": "0111_stellar-26-shulker-preview.png"
+ }
+}

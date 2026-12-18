@@ -1,0 +1,21 @@
+<section class="page-hero">
+  <canvas class="starfield" aria-hidden="true"></canvas>
+  <div class="container">
+    <p class="eyebrow">{{t:pvp.eyebrow}}</p>
+    <h1><span class="grad">{{t:pvp.title}}</span></h1>
+    <p class="lead">{{v:pvp_intro}}</p>
+    <div class="notice notice-info">
+      <span class="notice-ic">{{icon:download}}</span>
+      <div><p>{{html:pvp.launcherNote}}</p></div>
+    </div>
+  </div>
+</section>
+<div class="container">
+  <nav class="style-tabs" aria-label="{{t:pvp.tabsLabel}}"><ul>{{raw:pvp_tabs}}</ul></nav>
+  <div class="legend muted small">
+    <span><span class="badge tier-essential">{{t:pvp.tier.essential}}</span> <span class="badge tier-recommended">{{t:pvp.tier.recommended}}</span> <span class="badge tier-optional">{{t:pvp.tier.optional}}</span> {{t:pvp.legendTiers}}</span>
+    <span><span class="badge badge-grey">{{icon:warn}}{{t:pvp.grey}}</span> {{t:pvp.legendGrey}}</span>
+  </div>
+  <div class="styles">{{raw:pvp_sections}}</div>
+  <p class="muted small pvp-source">{{t:pvp.source}} <span lang="en">{{v:pvp_about}}</span> {{t:pvp.updated}} {{v:pvp_updated}}.</p>
+</div>

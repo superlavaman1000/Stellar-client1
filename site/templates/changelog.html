@@ -1,0 +1,15 @@
+<section class="page-hero">
+  <canvas class="starfield" aria-hidden="true"></canvas>
+  <div class="container">
+    <p class="eyebrow">{{t:changelog.eyebrow}}</p>
+    <h1><span class="grad">{{t:changelog.title}}</span></h1>
+    <p class="lead">{{t:changelog.lead}}</p>
+  </div>
+</section>
+<div class="container narrow">
+  <div class="releases" id="changelog" aria-live="polite">
+    <p class="loading">{{t:changelog.loading}}</p>
+  </div>
+  <noscript><p class="notice notice-info">{{html:changelog.noscript}}</p></noscript>
+  <p class="center"><a class="btn btn-ghost" href="{{v:releases_url}}" rel="noopener">{{t:changelog.all}}{{icon:external}}</a></p>
+</div>
