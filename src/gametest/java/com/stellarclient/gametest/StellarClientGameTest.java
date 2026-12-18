@@ -53,6 +53,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			QaHudTests.run(ctx);
 			return;
 		}
+		if ("mapshots".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The minimap and world map in a real world (MapShots); STELLAR_MAPSHOTS=forest,peaks picks places.
+			MapShots.run(ctx);
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("uikit".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for UI toolkit work: only the toolkit demo, in a world and on the title backdrop.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

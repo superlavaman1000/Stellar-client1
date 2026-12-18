@@ -276,6 +276,7 @@ public class WorldMapScreen extends UiScreen {
 			centerZ = minecraft.player.getZ();
 		}
 
+		long perfStart = System.nanoTime();
 		int minRx = Math.floorDiv((int) Math.floor(worldX(0)), MapStore.REGION);
 		int maxRx = Math.floorDiv((int) Math.floor(worldX(width)), MapStore.REGION);
 		int minRz = Math.floorDiv((int) Math.floor(worldZ(0)), MapStore.REGION);
@@ -291,6 +292,7 @@ public class WorldMapScreen extends UiScreen {
 			}
 		}
 		store.releaseTexturesExcept(minecraft, minRx, minRz, maxRx, maxRz);
+		MapPerf.WORLDMAP_FRAME.add(System.nanoTime() - perfStart);
 		if (slime) drawSlime(g);
 		if (grid) drawGrid(g);
 	}

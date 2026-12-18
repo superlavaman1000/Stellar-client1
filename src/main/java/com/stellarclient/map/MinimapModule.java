@@ -182,6 +182,7 @@ public class MinimapModule extends HudModule {
 		int n = mapSize();
 		MapStore store = MapStore.get(mc);
 		if (store == null) return;
+		long perfStart = System.nanoTime();
 		// The map is drawn at the screen's real resolution, so at 1x one block is one screen pixel.
 		int scale = Math.max(1, mc.getWindow().getGuiScale());
 		int tn = Math.min(n * scale, 1024);
@@ -305,6 +306,7 @@ public class MinimapModule extends HudModule {
 			g.text(mc.font, line, left + (n + 4 - tw) / 2, ly, text(), true);
 			ly += 10;
 		}
+		MapPerf.MINIMAP_FRAME.add(System.nanoTime() - perfStart);
 	}
 
 	private void drawEntities(GuiGraphicsExtractor g, Minecraft mc, double[] a, double z, double half, int cx, int cy) {

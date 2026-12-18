@@ -56,6 +56,7 @@ public final class MapScanner {
 			scannedAt.clear();
 		}
 		store.tick();
+		long perfStart = System.nanoTime();
 
 		int pcx = mc.player.chunkPosition().x(), pcz = mc.player.chunkPosition().z();
 		int radius = Math.min(mc.options.getEffectiveRenderDistance(), 16);
@@ -79,6 +80,7 @@ public final class MapScanner {
 			}
 		}
 		if (scannedAt.size() > 20000) scannedAt.clear();
+		MapPerf.SCAN_TICK.add(System.nanoTime() - perfStart);
 	}
 
 	/** The 16 x 16 colors of a loaded chunk, z-major. */
