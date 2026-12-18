@@ -14,6 +14,12 @@ contextBridge.exposeInMainWorld('stellar', {
     system: () => ipcRenderer.invoke('settings:system'),
     openRoot: () => ipcRenderer.invoke('settings:openRoot'),
   },
+  // Settings > Appearance: your own background picture (everything else rides on settings.save).
+  look: {
+    pickBackground: () => ipcRenderer.invoke('look:pickBackground'),
+    background: () => ipcRenderer.invoke('look:background'),
+    clearBackground: () => ipcRenderer.invoke('look:clearBackground'),
+  },
   versions: {
     list: () => ipcRenderer.invoke('versions:list'),
     fabricGames: () => ipcRenderer.invoke('versions:fabricGames'),
@@ -39,6 +45,9 @@ contextBridge.exposeInMainWorld('stellar', {
   },
   stellar: {
     instance: () => ipcRenderer.invoke('stellar:instance'),
+    supported: () => ipcRenderer.invoke('stellar:supported'),
+    addon: (id) => ipcRenderer.invoke('stellar:addon', id),
+    setAddon: (id, on) => ipcRenderer.invoke('stellar:setAddon', id, on),
     links: () => ipcRenderer.invoke('links:get'),
     news: () => ipcRenderer.invoke('news:get'),
     pvpStyles: () => ipcRenderer.invoke('pvp:styles'),

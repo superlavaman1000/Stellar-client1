@@ -1,5 +1,6 @@
 // What you're wearing, shared with the game: the same config/stellar/wardrobe.json the mod reads and writes
-// ({ slot: COSMETIC_ID }), kept in every Stellar instance, plus a launcher copy for before the instance
+// ({ slot: COSMETIC_ID }), kept in every Stellar instance (the Stellar Client profile and your own instances with
+// "Add Stellar" on), plus a launcher copy for before the instance
 // exists. Whichever was changed last wins, so picking in game or in the launcher both stick.
 const fs = require('fs');
 const path = require('path');
@@ -10,7 +11,7 @@ const SLOTS = ['cape', 'hat', 'back', 'pet', 'aura'];
 
 const ownFile = () => path.join(paths.root(), 'wardrobe.json');
 const fileOf = (id) => path.join(instances.dir(id), 'config', 'stellar', 'wardrobe.json');
-const stellarInstances = () => instances.list().filter((i) => i.stellar);
+const stellarInstances = () => instances.list().filter((i) => i.stellar || i.addStellar);
 
 /** Keeps only known slots with an item id (upper-case letters, digits and underscores). */
 function clean(equipped) {

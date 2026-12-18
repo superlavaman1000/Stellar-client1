@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const paths = require('./paths');
+const appearance = require('./appearance');
 
 /** Memory for Minecraft that leaves the rest of the PC room to breathe: 4 GB, less on small machines. */
 function defaultMemoryMb() {
@@ -26,6 +27,8 @@ const DEFAULTS = {
   discordRpc: true,
   /** Stellar Social (friends, party, messages, the Store). Off: the launcher never connects or sends anything. */
   social: true,
+  /** Theme, background, sidebar and the rest of Settings > Appearance (appearance.js cleans and fills it). */
+  appearance: appearance.defaults(),
 };
 
 let cache = null;
@@ -44,8 +47,9 @@ function get() {
     } catch {
       cache = { ...DEFAULTS };
     }
+    cache.appearance = appearance.sanitize(cache.appearance);
   }
-  return { ...cache };
+  return { ...cache, appearance: appearance.sanitize(cache.appearance) };
 }
 
 function save(patch) {
@@ -81,6 +85,8 @@ function save(patch) {
     if (value && !/^wss?:\/\/[^\s]+$/.test(value)) throw new Error('The Social server address must start with ws:// or wss://');
     next.socialUrl = value;
   }
+  // A change to the look: only the keys sent change, and the result is always a complete, valid appearance.
+  if ('appearance' in patch) next.appearance = appearance.merge(next.appearance, patch.appearance);
 
   return write(next);
 }

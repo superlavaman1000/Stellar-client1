@@ -1,5 +1,5 @@
 // Electron entry point: creates the window and connects the UI to the launcher back end.
-const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, clipboard, dialog } = require('electron');
 const os = require('os');
 const path = require('path');
 const paths = require('./paths');
@@ -9,6 +9,9 @@ const versions = require('./versions');
 const { launchInstance, killInstance, activeIds } = require('./launch');
 const modrinth = require('./modrinth');
 const stellar = require('./stellar');
+const stellarAddon = require('./stellar-addon');
+const appearance = require('./appearance');
+const backgrounds = require('./backgrounds');
 const auth = require('./auth');
 const diagnostics = require('./diagnostics');
 const social = require('./social');
@@ -97,16 +100,18 @@ const tracked = (fn) => async (...args) => {
 };
 
 function createWindow() {
+  // The theme's title bar from the first frame (Settings > Appearance), so nothing flashes dark or light.
+  const look = appearance.windowLook(settings.get().appearance);
   win = new BrowserWindow({
     width: 1280,
     height: 780,
     minWidth: 960,
     minHeight: 600,
-    backgroundColor: '#0A0C0F',
+    backgroundColor: look.background,
     title: 'Stellar Launcher',
     icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#0B0D10', symbolColor: '#E6E8EB', height: 52 },
+    titleBarOverlay: look.overlay,
     show: false,
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload.js'),
@@ -121,6 +126,8 @@ function createWindow() {
   win.once('ready-to-show', () => win.show());
   win.webContents.on('did-start-loading', () => (pageReady = false));
   win.webContents.on('did-finish-load', () => {
+    // Interface size (zoom) belongs to the page, so it is set again whenever the page loads.
+    appearance.applyToWindow(win, settings.get().appearance);
     pageReady = true;
     for (const note of earlyNotes.splice(0)) send('social:notify', note);
   });
@@ -140,7 +147,26 @@ handle('settings:save', (_e, patch) => {
   const saved = settings.save(patch);
   if (`${social.enabled()} ${social.url()}` !== before) social.restart();
   discord.refresh();
+  if (patch && 'appearance' in patch) appearance.applyToWindow(win, saved.appearance);
   return saved;
+});
+
+// Settings > Appearance > Background > Your picture: pick a PNG or JPEG; a scaled copy is kept in the
+// launcher folder (backgrounds.js). Returns the new settings, or null when the picker was cancelled.
+handle('look:pickBackground', async () => {
+  const res = await dialog.showOpenDialog(win, {
+    title: 'Pick a background picture',
+    properties: ['openFile'],
+    filters: [{ name: 'Pictures', extensions: ['png', 'jpg', 'jpeg'] }],
+  });
+  if (res.canceled || !res.filePaths[0]) return null;
+  const name = backgrounds.importImage(res.filePaths[0]);
+  return settings.save({ appearance: { backgroundImage: name, backgroundMode: 'image' } });
+});
+handle('look:background', () => backgrounds.dataUrl(settings.get().appearance.backgroundImage));
+handle('look:clearBackground', () => {
+  backgrounds.removeAll();
+  return settings.save({ appearance: { backgroundImage: '', backgroundMode: 'scene' } });
 });
 handle('settings:system', () => ({
   totalMemMb: Math.floor(os.totalmem() / 1048576),
@@ -155,7 +181,8 @@ handle('versions:fabricGames', () => versions.getFabricGameVersions());
 
 handle('instances:list', () => instances.list());
 handle('instances:create', (_e, data) => instances.create(data));
-handle('instances:update', (_e, id, patch) => instances.update(id, patch));
+// The window may rename an instance; everything else in instance.json belongs to the launcher.
+handle('instances:update', (_e, id, patch) => instances.rename(id, patch?.name));
 handle('instances:remove', (_e, id) => {
   const { running, installing } = activeIds();
   if (running.includes(id) || installing.includes(id)) throw new Error('Close the game before deleting this instance');
@@ -272,6 +299,15 @@ handle('social:send', (_e, type, fields) => {
 });
 
 handle('stellar:instance', () => stellar.getOrCreate());
+// "Add Stellar" for your own instances and modpacks (stellar-addon.js).
+handle('stellar:supported', () => stellarAddon.supported().mcVersion);
+handle('stellar:addon', (_e, id) => stellarAddon.info(id));
+handle('stellar:setAddon', (_e, id, on) => {
+  const { running, installing } = activeIds();
+  if (running.includes(id) || installing.includes(id)) throw new Error('Close the game before changing this');
+  stellarAddon.setEnabled(id, Boolean(on));
+  return stellarAddon.info(id);
+});
 
 // The Wardrobe: what you wear, in the game's file and on the Social server.
 handle('wardrobe:get', () => wardrobe.get());
