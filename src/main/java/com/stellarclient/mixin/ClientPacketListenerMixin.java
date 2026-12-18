@@ -25,7 +25,14 @@ public abstract class ClientPacketListenerMixin {
 	// TAIL only runs on the client thread: on the network thread the method hands off and returns early.
 	@Inject(method = "handleEntityEvent", at = @At("TAIL"))
 	private void stellar$onEntityEvent(ClientboundEntityEventPacket packet, CallbackInfo ci) {
-		if (packet.getEventId() != TOTEM_EVENT || level == null) return;
+		if (level == null) return;
+		// 3 is the death event: their pop count starts over for their next life.
+		if (packet.getEventId() == 3) {
+			Entity dead = packet.getEntity(level);
+			if (dead != null) CombatTracker.onDeathOf(dead);
+			return;
+		}
+		if (packet.getEventId() != TOTEM_EVENT) return;
 		Entity entity = packet.getEntity(level);
 		if (entity != null) CombatTracker.onTotemPop(entity);
 	}

@@ -193,6 +193,11 @@ public final class CombatTracker {
 		if (entity == net.minecraft.client.Minecraft.getInstance().player) com.stellarclient.stats.StellarStats.onTotemPop();
 	}
 
+	/** Someone died: their totem pop count starts again from zero. */
+	public static void onDeathOf(Entity entity) {
+		totemPops.remove(entity.getUUID());
+	}
+
 	private static void reset() {
 		pending.clear();
 		totemPops.clear();

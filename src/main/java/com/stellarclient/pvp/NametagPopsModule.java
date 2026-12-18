@@ -9,7 +9,7 @@ import net.minecraft.world.entity.Entity;
 /** Shows how many totems each player has popped, after their name: "Steve -2". */
 public class NametagPopsModule extends Module {
 	public NametagPopsModule() {
-		super("nametag_pops", "Totem Pops on Nametags", "Shows each player's totem pops after their name, like -2.", Category.PVP, false);
+		super("nametag_pops", "Totem Pops on Nametags", "Shows how many totems every player around you has popped, after their name, like -2. The count starts over when they die.", Category.PVP, false);
 	}
 
 	public Component decorate(Entity entity, Component name) {
