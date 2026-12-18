@@ -11,6 +11,7 @@ const modrinth = require('./modrinth');
 const stellar = require('./stellar');
 const auth = require('./auth');
 const diagnostics = require('./diagnostics');
+const modcheck = require('./modcheck');
 const social = require('./social');
 const wardrobe = require('./wardrobe');
 const updater = require('./updater');
@@ -322,6 +323,14 @@ handle('diagnostics:shareLog', async (_e, text) => {
   clipboard.writeText(json.url);
   return json.url;
 });
+// The mod check (modcheck.js): mods that won't load together, and fixes from Modrinth. Fixes are taken from
+// the main process's own last check (the window only says which one), and count as busy for the auto-updater.
+handle('modcheck:run', (_e, id) => modcheck.run(id));
+handle('modcheck:fix', tracked((_e, id, which) => {
+  const { running, installing } = activeIds();
+  if (running.includes(id) || installing.includes(id)) throw new Error('Close the game before changing its mods');
+  return modcheck.applyFixes(id, String(which || ''), (p) => send('modcheck:progress', { id, ...p }));
+}));
 handle('modpack:install', tracked((_e, projectId) =>
   modrinth.installModpack(projectId, (p) => send('modpack:progress', { projectId, ...p }))
 ));
@@ -330,7 +339,8 @@ handle('game:launch', async (_e, id, options) => {
   // Join: a friend's server from the Friends list, launched straight into it.
   const join = typeof options?.join === 'string' ? options.join.trim() : '';
   if (join && !settings.isServerAddress(join)) throw new Error("That server address can't be joined from the launcher");
-  await launchInstance(id, {
+  // { blocked, modcheck } when the mod check stopped the launch (the window shows "Can't start yet")
+  return launchInstance(id, {
     onProgress: (p) => send('game:progress', { id, ...p }),
     onLog: (line) => {
       send('game:log', { id, line });
@@ -344,7 +354,12 @@ handle('game:launch', async (_e, id, options) => {
       } else if (state === 'stopped' || state === 'error') discord.gameStopped(id);
       if ((state === 'stopped' || state === 'error' || state === 'repaired') && activeIds().running.length === 0) showFromGame();
     },
-  }, { practice: Boolean(options && options.practice), repair: Boolean(options && options.repair), join });
+  }, {
+    practice: Boolean(options && options.practice),
+    repair: Boolean(options && options.repair),
+    skipModCheck: Boolean(options && options.skipModCheck),
+    join,
+  });
 });
 handle('game:kill', (_e, id) => killInstance(id));
 handle('game:active', () => activeIds());

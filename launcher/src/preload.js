@@ -71,6 +71,11 @@ contextBridge.exposeInMainWorld('stellar', {
     applyUpdates: (id, updates) => ipcRenderer.invoke('mods:applyUpdates', id, updates),
     onProgress: (fn) => ipcRenderer.on('mods:progress', (_e, data) => fn(data)),
   },
+  modcheck: {
+    run: (id) => ipcRenderer.invoke('modcheck:run', id),
+    fix: (id, which) => ipcRenderer.invoke('modcheck:fix', id, which),
+    onProgress: listen('modcheck:progress'),
+  },
   diagnostics: {
     fix: (id, action) => ipcRenderer.invoke('diagnostics:fix', id, action),
     openReport: (id, file) => ipcRenderer.invoke('diagnostics:openReport', id, file),

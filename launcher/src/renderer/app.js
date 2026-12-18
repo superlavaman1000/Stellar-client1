@@ -2733,7 +2733,15 @@ async function play(id, options = {}) {
   state.progress[id] = { stage: 'Preparing', done: 0, total: 1 };
   render();
   try {
-    await api.game.launch(id, options);
+    const result = await api.game.launch(id, options);
+    // The mod check stopped it: mods that won't load together, with their fixes.
+    if (result?.blocked) {
+      state.installing.delete(id);
+      delete state.progress[id];
+      Fx.launchHide();
+      render();
+      openModCheck(id, result.modcheck, options);
+    }
   } catch (err) {
     // the game:state "error" event shows the message on the instance page
     Fx.launchDone(id, false, cleanError(err));
@@ -2838,6 +2846,8 @@ async function applyUpdates(filename) {
 function openDiagnosis(id) {
   const d = state.diagnoses[id];
   if (!d) return;
+  // Fabric refused the mods: the same "Can't start yet" list and fixes as before a launch.
+  if (d.modcheck) return openModCheck(id, d.modcheck, {}, true);
   openModal(`
     <div class="diag-head modal-head warn"><span class="diag-icon modal-ico" aria-hidden="true">!</span><div><div class="faint">Stellar Diagnostics</div><h2>${esc(d.title)}</h2></div></div>
     <p>${esc(d.explanation)}</p>
@@ -2867,6 +2877,148 @@ async function applyDiagnosisFix(id) {
     toast(cleanError(err), 'error');
   }
 }
+
+// ---------- mod check ----------
+// "Can't start yet": mods that won't load together (missing, wrong version, made for another Minecraft
+// version, breaking each other), each with the fix the mod check (main/modcheck.js) found on Modrinth.
+// The main process keeps the plan; the window only says which fix to apply.
+
+const modCheck = { id: null, result: null, options: {}, crashed: false, busy: false, error: '' };
+
+function modCheckItemHtml(item, r) {
+  const sub = item.fix
+    ? `${esc(item.fix.label)}${item.fix.also.length ? `, with ${esc(item.fix.also.join(', '))}` : ''}`
+    : item.note
+      ? esc(item.note)
+      : r.offline
+        ? ''
+        : 'No automatic fix for this one.';
+  return `
+    <li class="mc-item${item.fix ? '' : ' no-fix'}">
+      <span class="mc-dot" aria-hidden="true"></span>
+      <div class="grow"><div class="mc-text">${esc(item.text)}</div>${sub ? `<div class="faint">${sub}</div>` : ''}</div>
+      ${item.fix ? `<button class="btn btn-sm" data-mc-fix="${esc(item.id)}">${item.fix.verb === 'disable' ? '' : `${ICONS.download} `}${esc(item.fix.button)}</button>` : ''}
+    </li>`;
+}
+
+function modCheckHtml() {
+  const { id, result: r, crashed } = modCheck;
+  const inst = state.instances.find((i) => i.id === id);
+  const name = esc(inst?.name || r.name || 'Minecraft');
+  const progress = `
+    <div class="mc-progress"${modCheck.busy ? '' : ' hidden'} aria-live="polite">
+      <div class="mc-progress-row"><span class="mc-stage">Fixing your mods</span><span class="mc-count"></span></div>
+      <div class="mc-bar indeterminate"><div></div></div>
+    </div>`;
+  if (r.ok) {
+    return `
+      <div class="modal-head"><span class="modal-ico mc-ico is-ok" aria-hidden="true">${ICONS.check}</span><div><div class="faint">Mod check · ${name}</div><h2>Ready to play</h2></div></div>
+      <p class="muted">Every mod in ${name} loads with Minecraft ${esc(r.mcVersion)} now.</p>
+      <div class="modal-actions">
+        <button class="btn" data-action="close-modal">Close</button>
+        <button class="btn btn-primary" data-mc-launch data-autofocus>${ICONS.play} Launch</button>
+      </div>`;
+  }
+  const n = r.items.length;
+  const fixable = r.plan.actions.length > 0;
+  const lead = r.soft
+    ? `${n === 1 ? 'This mod is' : 'These mods are'} made for another Minecraft version and will probably crash Minecraft ${esc(r.mcVersion)}.`
+    : `${n === 1 ? 'One problem' : `${n} problems`} would stop Minecraft ${esc(r.mcVersion)} from starting.`;
+  return `
+    <div class="modal-head warn"><span class="modal-ico mc-ico" aria-hidden="true">${I.warning}</span><div><div class="faint">${crashed ? 'Stellar Diagnostics' : 'Mod check'} · ${name}</div><h2>${crashed ? 'Some mods don\'t work together' : 'Can\'t start yet'}</h2></div></div>
+    <p class="muted">${lead}${fixable ? ' Each fix uses the newest version on Modrinth that works.' : ''}</p>
+    <ul class="mc-list">${r.items.map((item) => modCheckItemHtml(item, r)).join('')}</ul>
+    ${r.offline ? `<p class="mc-note">${I.warning}<span>Couldn't reach Modrinth, so there are no fixes right now. Check your internet connection and try again, or launch anyway.</span></p>` : ''}
+    ${r.error && !r.offline ? `<p class="mc-note">${I.warning}<span>Stellar couldn't work out fixes this time. You can still launch anyway.</span></p>` : ''}
+    ${fixable && r.plan.remaining.length ? `<p class="mc-note">${I.warning}<span>Fix all can't solve everything: ${esc(r.plan.remaining.join(' '))}</span></p>` : ''}
+    ${modCheck.error ? `<p class="mc-note mc-error" role="alert">${I.warning}<span>${esc(modCheck.error)}</span></p>` : ''}
+    ${progress}
+    <p class="faint mc-foot">Replaced mods move to the instance's stellar-backups folder and turned-off mods stay in its mod list, so nothing is deleted.</p>
+    <div class="modal-actions">
+      <button class="btn" data-action="close-modal">Cancel</button>
+      <button class="btn" data-mc-anyway title="Start without changing anything. Minecraft may refuse to load or crash.">Launch anyway</button>
+      ${fixable ? `<button class="btn btn-primary" data-mc-all data-autofocus>${ICONS.repair} Fix all and launch</button>` : ''}
+    </div>`;
+}
+
+function openModCheck(id, result, options = {}, crashed = false) {
+  if (!result) return;
+  Object.assign(modCheck, { id, result, options: { ...options, skipModCheck: false }, crashed, busy: false, error: '' });
+  openModal(modCheckHtml());
+  const modal = document.querySelector('#modal-root .modal');
+  modal.classList.add('mc-modal');
+  modal.addEventListener('click', onModCheckClick);
+}
+
+/** Redraws the open dialog in place (after a fix); false when the player already closed it. */
+function renderModCheck() {
+  const modal = document.querySelector('#modal-root .modal.mc-modal');
+  if (!modal || modal.closest('.overlay.closing')) return false;
+  modal.innerHTML = modCheckHtml();
+  modal.classList.toggle('is-busy', modCheck.busy);
+  (modal.querySelector('[data-autofocus]') || modal.querySelector('button'))?.focus();
+  return true;
+}
+
+function onModCheckClick(e) {
+  const t = e.target.closest('button');
+  if (!t || modCheck.busy) return;
+  const { id, options } = modCheck;
+  if (t.hasAttribute('data-mc-anyway')) {
+    closeModal();
+    play(id, { ...options, skipModCheck: true });
+  } else if (t.hasAttribute('data-mc-launch')) {
+    closeModal();
+    play(id, options);
+  } else if (t.hasAttribute('data-mc-all')) {
+    applyModCheckFix('all', true);
+  } else if (t.dataset.mcFix) {
+    applyModCheckFix(t.dataset.mcFix, false);
+  }
+}
+
+async function applyModCheckFix(which, launchAfter) {
+  const { id, options } = modCheck;
+  modCheck.busy = true;
+  modCheck.error = '';
+  renderModCheck();
+  try {
+    const next = await api.modcheck.fix(id, which);
+    modCheck.busy = false;
+    delete state.diagnoses[id];
+    delete state.errors[id];
+    await reloadInstances();
+    if (state.view === 'instance' && state.instanceId === id) loadMods(id);
+    if (next.stale) toast('Your mods changed, so Stellar checked them again.');
+    modCheck.result = next;
+    if (next.ok && launchAfter) {
+      closeModal();
+      toast('Mods fixed. Launching.', '', 'installed');
+      play(id, options);
+      return;
+    }
+    if (!renderModCheck()) {
+      toast(next.ok ? 'Mods fixed. Ready to play.' : 'Fixed. Some mods still need attention: press Play to see them.');
+    }
+  } catch (err) {
+    modCheck.busy = false;
+    modCheck.error = `The fix didn't finish: ${cleanError(err)}`;
+    if (!renderModCheck()) toast(modCheck.error, 'error');
+  }
+}
+
+api.modcheck.onProgress(({ id, stage, done, total }) => {
+  if (!modCheck.busy || id !== modCheck.id) return;
+  const box = document.querySelector('#modal-root .mc-progress');
+  if (!box) return;
+  box.hidden = false;
+  box.querySelector('.mc-stage').textContent = stage;
+  box.querySelector('.mc-count').textContent = total > 1 ? `${Math.min(done + 1, total)} / ${total}` : '';
+  const bar = box.querySelector('.mc-bar');
+  const real = total > 1;
+  bar.classList.toggle('indeterminate', !real);
+  bar.firstElementChild.style.width = real ? `${Math.round((done / total) * 100)}%` : '';
+});
 
 /** "Get share link": asks first, because anyone with the link can read the uploaded log. */
 function confirmShareLog(id) {
@@ -3206,7 +3358,8 @@ api.game.onState(async ({ id, state: s, message, diagnosis }) => {
   // e.g. "You're offline: singleplayer works, servers need you back online."
   if (s === 'running' && message) toast(message);
   else if (s === 'error') Fx.launchDone(id, false, message);
-  else if (s === 'stopped' || s === 'repaired') Fx.launchHide();
+  else if (s === 'stopped' || s === 'repaired' || s === 'blocked') Fx.launchHide();
+  if (s === 'blocked') delete state.progress[id];
   if (s === 'installing') state.installing.add(id);
   else state.installing.delete(id);
   if (s === 'running') state.running.add(id);

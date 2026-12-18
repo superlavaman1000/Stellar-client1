@@ -6,6 +6,7 @@ const os = require('os');
 const AdmZip = require('adm-zip');
 const instances = require('./instances');
 const settings = require('./settings');
+const modcheck = require('./modcheck');
 
 /** mod id -> jar file name, read from each jar's fabric.mod.json (disabled jars included). */
 function modIndex(instanceId) {
@@ -70,30 +71,21 @@ function analyze(instanceId, logLines, startedAt) {
   const modName = (id) => (mods[id] ? mods[id].name : id);
   const result = (title, explanation, fix = null) => ({ title, explanation, fix, crashReport });
 
-  // Missing dependency (Fabric's resolver message).
-  let m = text.match(/Mod '([^']+)' \(([\w.-]+)\)[^\n]*?requires (?:any |version [^\s]+ |)(?:version of |of )?'?([\w .-]+?)'?(?: \(([\w.-]+)\))?, which is missing/);
-  if (m) {
-    const depId = m[4] || m[3].trim();
-    return result(
-      'A mod needs another mod that isn\'t installed',
-      `${m[1]} needs ${m[3].trim()} to work, but it isn't in this instance.`,
-      { label: `Install ${m[3].trim()}`, action: { type: 'install-mod', slug: depId.toLowerCase().replace(/[^a-z0-9-]/g, '-') } }
-    );
-  }
-
-  // Incompatible mods.
-  m = text.match(/Mod '([^']+)' \(([\w.-]+)\)[^\n]*?(?:is incompatible with|breaks) [^\n]*?'?([^'\n(]+)'? ?\(?([\w.-]*)\)?/);
-  if (m && /incompatible mod set|incompatible with|breaks/.test(text)) {
-    const target = mods[m[2]] ? m[2] : m[4];
-    return result(
-      'Two mods don\'t work together',
-      `${m[1]} doesn't work with ${m[3].trim()}. Turn one of them off.`,
-      mods[target] ? disableFix(mods[target]) : null
-    );
+  // Fabric refused the mod set: a mod is missing, the wrong version, made for another Minecraft version or
+  // breaks another one. launch.js runs the mod check (modcheck.js) on the instance and adds its problems and
+  // fixes to this result (as `modcheck`), so the player gets the same "Can't start yet" fixes as before a launch.
+  if (modcheck.resolverFailed(text)) {
+    return {
+      ...result(
+        'Some mods don\'t work together',
+        'Fabric stopped the game because a mod needs another mod, a different version of one, or doesn\'t work with another mod.'
+      ),
+      resolver: true,
+    };
   }
 
   // Duplicate mods.
-  m = text.match(/[Dd]uplicate mod[^\n]*?['"]?([\w.-]+)['"]?/) || text.match(/found duplicate[^\n]*?([\w.-]+)/i);
+  let m = text.match(/[Dd]uplicate mod[^\n]*?['"]?([\w.-]+)['"]?/) || text.match(/found duplicate[^\n]*?([\w.-]+)/i);
   if (m) {
     return result(
       'The same mod is installed twice',

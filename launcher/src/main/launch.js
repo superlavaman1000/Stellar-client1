@@ -14,6 +14,7 @@ const stellar = require('./stellar');
 const auth = require('./auth');
 const social = require('./social');
 const diagnostics = require('./diagnostics');
+const modcheck = require('./modcheck');
 const { friendly } = require('./friendly');
 
 const OFFLINE_NOTICE = "You're offline: singleplayer works, servers need you back online.";
@@ -151,6 +152,29 @@ async function launchInstance(id, events, options = {}) {
 
     events.onProgress({ stage: 'Reading version info', done: 0, total: 1 });
     const version = await resolveVersion(instance);
+    // The Java the game will run on (unknown with a custom Java path from Settings).
+    const javaMajor = config.javaPath ? null : version.javaVersion?.majorVersion || null;
+
+    // Mods that won't load together (modcheck.js): stop before downloading anything else and hand the
+    // problems and their fixes to the window. "Launch anyway" skips this; a failing check never blocks.
+    if (instance.loader === 'fabric' && !options.repair) {
+      if (options.skipModCheck) {
+        modcheck.accept(id);
+      } else {
+        events.onProgress({ stage: 'Checking your mods', done: 0, total: 1 });
+        let check = null;
+        try {
+          check = await modcheck.precheck(id, { javaMajor, onProgress: (stage) => events.onProgress({ stage, done: 0, total: 1 }) });
+        } catch (err) {
+          events.onLog(`[Stellar] The mod check didn't finish, launching anyway: ${err?.message || err}`);
+        }
+        if (check) {
+          for (const item of check.items) events.onLog(`[Stellar] Mod check: ${item.text}${item.fix ? ` Fix: ${item.fix.label}.` : ''}`);
+          events.onState('blocked');
+          return { blocked: true, modcheck: check };
+        }
+      }
+    }
 
     let javaPath = config.javaPath;
     if (!javaPath) {
@@ -213,7 +237,7 @@ async function launchInstance(id, events, options = {}) {
       running.delete(id);
       events.onState('error', `Could not start Java: ${err.message}`);
     });
-    child.on('exit', (code) => {
+    child.on('exit', async (code) => {
       running.delete(id);
       events.onLog(`[Stellar] Minecraft exited with code ${code}`);
       if (code === 0 || code === null) events.onState('stopped');
@@ -223,6 +247,15 @@ async function launchInstance(id, events, options = {}) {
           diagnosis = diagnostics.analyze(id, recent, startedAt);
         } catch (err) {
           events.onLog(`[Stellar] Diagnostics failed: ${err.message}`);
+        }
+        // Fabric refused the mods: the mod check finds which ones and the fixes.
+        if (diagnosis?.resolver) {
+          try {
+            const check = await modcheck.run(id, { javaMajor });
+            if (!check.ok) diagnosis = { ...diagnosis, modcheck: check };
+          } catch (err) {
+            events.onLog(`[Stellar] The mod check didn't finish: ${err?.message || err}`);
+          }
         }
         const message = diagnosis ? `${diagnosis.title}. ${diagnosis.explanation}` : `Minecraft closed unexpectedly (exit code ${code}). Check the log.`;
         events.onState('error', message, diagnosis);

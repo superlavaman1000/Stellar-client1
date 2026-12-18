@@ -29,11 +29,16 @@ async function getFabricGameVersions() {
   return list.map((v) => v.version);
 }
 
-async function latestFabricLoader(mcVersion) {
-  const list = await cachedJson(
+/** Every Fabric loader for a Minecraft version, newest first: [{ loader: { version, stable } }]. */
+async function fabricLoaders(mcVersion) {
+  return cachedJson(
     `${FABRIC_META}/versions/loader/${encodeURIComponent(mcVersion)}`,
     path.join(paths.meta(), `fabric-loader-${mcVersion}.json`)
   );
+}
+
+async function latestFabricLoader(mcVersion) {
+  const list = await fabricLoaders(mcVersion);
   if (!list.length) throw new Error(`Fabric doesn't support Minecraft ${mcVersion} yet`);
   return (list.find((e) => e.loader.stable) || list[0]).loader.version;
 }
@@ -84,4 +89,4 @@ async function resolveVersion(instance) {
   return mergeVersions(vanilla, fabric);
 }
 
-module.exports = { listVersions, getFabricGameVersions, latestFabricLoader, resolveVersion };
+module.exports = { listVersions, getFabricGameVersions, latestFabricLoader, fabricLoaders, resolveVersion };

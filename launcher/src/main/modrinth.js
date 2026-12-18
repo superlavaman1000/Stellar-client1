@@ -251,6 +251,60 @@ async function applyUpdates(instanceId, updates, onProgress = () => {}) {
   return done;
 }
 
+/**
+ * Puts one exact Modrinth version of a mod into an instance (the mod check, modcheck.js, picks which one).
+ * spec: { projectId, slug, title, icon, versionId, versionNumber, url, sha1, size, filename, file?, cacheFile? }.
+ * The jar must match Modrinth's sha1; a copy the mod check already downloaded (cacheFile) is used when it
+ * does. The jar it replaces (spec.file, or one with the same name) moves into `backup`, never deleted.
+ */
+async function installVersion(instanceId, spec, backup) {
+  const instance = instances.get(instanceId);
+  if (instance.loader !== 'fabric') throw new Error('Mods need a Fabric instance');
+  if (!/^https:\/\/cdn\.modrinth\.com\//.test(String(spec.url || ''))) throw new Error('That download is not from Modrinth');
+  if (!/^[0-9a-f]{40}$/.test(String(spec.sha1 || ''))) throw new Error('That download has no checksum');
+  const dir = modsDirOf(instanceId);
+  fs.mkdirSync(dir, { recursive: true });
+  const filename = safeFileName(spec.filename);
+  const dest = path.join(dir, filename);
+  const tmp = `${dest}.stellar-new`;
+  fs.rmSync(tmp, { force: true });
+  let ready = false;
+  if (spec.cacheFile && fs.existsSync(spec.cacheFile)) {
+    const buf = fs.readFileSync(spec.cacheFile);
+    if (crypto.createHash('sha1').update(buf).digest('hex') === spec.sha1) {
+      fs.writeFileSync(tmp, buf);
+      ready = true;
+    }
+  }
+  if (!ready) await downloadFile({ url: spec.url, path: tmp, sha1: spec.sha1, size: spec.size });
+
+  const old = spec.file ? safeFileName(spec.file) : null;
+  const moveAside = (name) => {
+    const file = path.join(dir, name);
+    if (!fs.existsSync(file)) return;
+    fs.mkdirSync(backup, { recursive: true });
+    fs.renameSync(file, path.join(backup, name));
+  };
+  for (const name of new Set([old, filename, `${filename}.disabled`].filter(Boolean))) moveAside(name);
+  fs.renameSync(tmp, dest);
+
+  const mods = { ...(instances.get(instanceId).mods || {}) };
+  for (const [key, m] of Object.entries(mods)) {
+    if (m.filename === old || m.filename === filename) delete mods[key];
+  }
+  mods[spec.projectId] = {
+    projectId: spec.projectId,
+    slug: spec.slug || null,
+    versionId: spec.versionId,
+    versionNumber: spec.versionNumber,
+    filename,
+    title: spec.title || filename,
+    icon: spec.icon || null,
+  };
+  instances.update(instanceId, { mods });
+  return mods[spec.projectId];
+}
+
 const PACKS = {
   resourcepack: { folder: 'resourcepacks', loaders: ['minecraft'], name: 'resource pack' },
   shader: { folder: 'shaderpacks', loaders: ['iris'], name: 'shader pack' },
@@ -361,4 +415,4 @@ async function installModpack(projectId, onProgress = () => {}) {
   return instances.get(instance.id);
 }
 
-module.exports = { search, installPack, installMod, removeMod, listMods, setModEnabled, checkUpdates, applyUpdates, installModpack, compatibleVersions, safeFileName };
+module.exports = { search, installPack, installMod, installVersion, removeMod, listMods, setModEnabled, checkUpdates, applyUpdates, installModpack, compatibleVersions, safeFileName };
