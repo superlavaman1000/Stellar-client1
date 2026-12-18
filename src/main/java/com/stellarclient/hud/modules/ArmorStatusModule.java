@@ -15,8 +15,9 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Worn armor plus the held item with remaining durability. Shown as a list you can place anywhere, or as
- * extra hotbar slots right beside the hotbar. Durability can be a number, a percentage, a bar or hidden.
+ * Worn armor plus the held item (and the offhand item, if you switch it on) with remaining durability or
+ * stack size. Shown as a list you can place anywhere, or as extra hotbar slots right beside the hotbar.
+ * Durability can be a number, a percentage, a bar or hidden.
  */
 public class ArmorStatusModule extends HudModule {
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -28,9 +29,10 @@ public class ArmorStatusModule extends HudModule {
 	public final ModeSetting side = add(new ModeSetting("side", "Hotbar side", "Left", "Left", "Right"));
 	public final ModeSetting durability = add(new ModeSetting("durability", "Durability", "Number", "Number", "Percent", "Bar", "Off"));
 	public final BooleanSetting held = add(new BooleanSetting("held", "Include held item", true));
+	public final BooleanSetting offhand = add(new BooleanSetting("offhand", "Include offhand item", false));
 
 	public ArmorStatusModule() {
-		super("armor_status", "Armor Status", "Armor and held item with durability, as a list or beside your hotbar.", 4, 40, true, true);
+		super("armor_status", "Armor Status", "Armor, held and offhand items with durability, as a list or beside your hotbar.", 4, 40, true, true);
 	}
 
 	private boolean nextToHotbar() {
@@ -47,6 +49,10 @@ public class ArmorStatusModule extends HudModule {
 		if (held.get()) {
 			ItemStack hand = mc.player.getItemBySlot(EquipmentSlot.MAINHAND);
 			if (!hand.isEmpty()) list.add(hand);
+		}
+		if (offhand.get()) {
+			ItemStack off = mc.player.getItemBySlot(EquipmentSlot.OFFHAND);
+			if (!off.isEmpty()) list.add(off);
 		}
 		return list;
 	}
@@ -136,7 +142,8 @@ public class ArmorStatusModule extends HudModule {
 			ItemStack stack = items.get(i);
 			int sx = x + 3 + i * 20, sy = y + 3;
 			g.item(stack, sx, sy);
-			if (durability.is("Bar")) {
+			if (durability.is("Bar") || !stack.isDamageableItem()) {
+				// Vanilla's own decorations: the durability bar, or the stack size of totems, pearls, blocks...
 				g.itemDecorations(mc.font, stack, sx, sy);
 			} else {
 				String text = label(stack, false);
