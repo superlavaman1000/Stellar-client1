@@ -4409,6 +4409,13 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(20);
 		if (!ctx.computeOnClient(mc -> Modules.CROSSHAIR_INDICATORS.squareActive(mc))) throw new AssertionError("No square crosshair with a target 2 blocks away");
 		ctx.takeScreenshot("new-1-square-in-reach");
+		for (String shape : new String[] {"Brackets", "Tight corners", "Diamond", "X", "Dots", "Bold diamond", "Square"}) {
+			ctx.runOnClient(mc -> Modules.CROSSHAIR_INDICATORS.reachStyle.set(shape));
+			ctx.waitTicks(2);
+			ctx.takeScreenshot("shape-" + shape.toLowerCase().replace(' ', '-'));
+			boolean hides = ctx.computeOnClient(mc -> Modules.CROSSHAIR_INDICATORS.hidesCrosshair(mc));
+			if (hides != shape.equals("Square")) throw new AssertionError(shape + ": crosshair hidden = " + hides);
+		}
 		ctx.runOnClient(mc -> Modules.CROSSHAIR_INDICATORS.squareTargets.set("Players"));
 		if (ctx.computeOnClient(mc -> Modules.CROSSHAIR_INDICATORS.squareActive(mc))) throw new AssertionError("Square crosshair on a non-player with Players only");
 		ctx.runOnClient(mc -> {

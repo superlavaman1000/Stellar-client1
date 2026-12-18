@@ -22,7 +22,7 @@ public abstract class HudMixin {
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
 	private boolean stellar$crosshairSprites(GuiGraphicsExtractor graphics, com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline, Identifier sprite, int x, int y, int w, int h) {
 		if (sprite.getPath().contains("attack_indicator")) return !Modules.CROSSHAIR_INDICATORS.drawsCharge();
-		return !Modules.CROSSHAIR_INDICATORS.squareActive(net.minecraft.client.Minecraft.getInstance());
+		return !Modules.CROSSHAIR_INDICATORS.hidesCrosshair(net.minecraft.client.Minecraft.getInstance());
 	}
 
 	@WrapWithCondition(method = "extractCrosshair", at = @At(value = "INVOKE",

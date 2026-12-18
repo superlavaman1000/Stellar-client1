@@ -24,17 +24,19 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Indicators around the crosshair: a hit marker when your hit lands (gold for crits, red for the kill), the
- * attack indicator in colour as your attack recharges, a square crosshair when your target is in reach, the health and distance of what you're aiming at, and red arcs
+ * attack indicator in colour as your attack recharges, a crosshair indicator when your target is in reach, the health and distance of what you're aiming at, and red arcs
  * pointing to where hits on you came from.
  */
 public class CrosshairIndicatorsModule extends Module {
 	public final BooleanSetting hitMarker = add(new BooleanSetting("hit_marker", "Hit marker", true));
 	public final BooleanSetting killMarker = add(new BooleanSetting("kill_marker", "Kill marker", true));
 	public final ModeSetting charge = add(new ModeSetting("charge", "Attack charge", "Colored icon", "Colored icon", "Circle", "Off"));
-	public final BooleanSetting reachSquare = add(new BooleanSetting("reach_square", "Square crosshair when your target is in reach", true));
-	public final ModeSetting squareTargets = add(new ModeSetting("square_targets", "Square for", "Players", "Players", "Players and mobs"));
+	public final BooleanSetting reachSquare = add(new BooleanSetting("reach_square", "Crosshair indicator when your target is in reach", true));
+	public final ModeSetting reachStyle = add(new ModeSetting("reach_style", "Indicator shape", "Brackets",
+		"Brackets", "Tight corners", "Diamond", "X", "Dots", "Bold diamond", "Square"));
+	public final ModeSetting squareTargets = add(new ModeSetting("square_targets", "Indicator for", "Players", "Players", "Players and mobs"));
 	public final NumberSetting reachDistance = add(new NumberSetting("reach_distance", "Square within", 3, 1, 6, 0.5, " blocks"));
-	public final ColorSetting squareColor = add(new ColorSetting("square_color", "Square color", 0xFFFFFFFF));
+	public final ColorSetting squareColor = add(new ColorSetting("square_color", "Indicator color", 0xFFFFFFFF));
 	public final BooleanSetting targetInfo = add(new BooleanSetting("target_info", "Target health and distance", true));
 	public final BooleanSetting damageDirection = add(new BooleanSetting("damage_direction", "Show where hits come from", true));
 	public final ColorSetting hitColor = add(new ColorSetting("hit_color", "Hit marker color", 0xFFFFFFFF));
@@ -50,7 +52,7 @@ public class CrosshairIndicatorsModule extends Module {
 
 	public CrosshairIndicatorsModule() {
 		super("crosshair_indicators", "Crosshair Indicators",
-			"Hit and kill markers, a colored attack indicator, a square crosshair when a player is in reach, your target's health and distance, and arrows to where hits come from.",
+			"Hit and kill markers, a colored attack indicator, a crosshair indicator (brackets, corners, diamond, X, dots or a square) when a player is in reach, your target's health and distance, and arrows to where hits come from.",
 			Category.PVP, false);
 	}
 
@@ -102,7 +104,10 @@ public class CrosshairIndicatorsModule extends Module {
 		g.pose().scale(1 / gs, 1 / gs);
 
 		if (charge.is("Circle")) chargeRing(g, mc, u, now, delta.getGameTimeDeltaPartialTick(false));
-		if (squareActive(mc)) square(g, u);
+		if (squareActive(mc)) {
+			if (reachStyle.is("Square")) square(g, u);
+			else indicator(g, u, reachStyle.get(), squareColor.get());
+		}
 		if (damageDirection.get()) hurtArcs(g, mc, u, now);
 		if (hitMarker.get() && hitAt > 0) {
 			float age = (now - hitAt) / 1000f, life = hitCrit ? 0.42f : 0.32f;
@@ -168,6 +173,51 @@ public class CrosshairIndicatorsModule extends Module {
 		if (squareTargets.is("Players") && !(living instanceof net.minecraft.world.entity.player.Player)) return false;
 		double reach = Math.sqrt(living.getBoundingBox().distanceToSqr(mc.player.getEyePosition()));
 		return reach <= reachDistance.get();
+	}
+
+	/** Whether the in-reach indicator replaces the crosshair (the Square shape); the other shapes sit around it. */
+	public boolean hidesCrosshair(Minecraft mc) {
+		return reachStyle.is("Square") && squareActive(mc);
+	}
+
+	/**
+	 * One corner of each indicator shape, as rectangles {x0, y0, x1, y1} in crosshair units for the bottom-right
+	 * quarter; the other three corners mirror it. A vanilla crosshair arm is about 3.5 units long.
+	 */
+	static float[][] shape(String style) {
+		return switch (style) {
+			case "Tight corners" -> new float[][] {{1.5f, 1.5f, 4.5f, 2.5f}, {1.5f, 2.5f, 2.5f, 4.5f}};
+			case "Diamond" -> squares(1.4f, 5.3f, 2.7f, 4f, 4f, 2.7f, 5.3f);
+			case "X" -> squares(1.3f, 2.6f, 2.6f, 3.9f, 3.9f, 5.2f, 5.2f);
+			case "Dots" -> new float[][] {{2.8f, 2.8f, 4.6f, 4.6f}};
+			case "Bold diamond" -> squares(1.5f, 5.6f, 2.4f, 4.8f, 3.2f, 4f, 4f, 3.2f, 4.8f, 2.4f, 5.6f);
+			default -> new float[][] {{2f, 5f, 6f, 6f}, {5f, 2f, 6f, 5f}}; // Brackets
+		};
+	}
+
+	/** Squares of one size centred on the given (x, y) pairs. */
+	private static float[][] squares(float size, float... centres) {
+		float[][] out = new float[centres.length / 2][];
+		float h = size / 2;
+		for (int i = 0; i < out.length; i++) out[i] = new float[] {centres[i * 2] - h, centres[i * 2 + 1] - h, centres[i * 2] + h, centres[i * 2 + 1] + h};
+		return out;
+	}
+
+	/** Draws an indicator shape around (0, 0) in real pixels: a dark edge first, then the colour. */
+	static void indicator(GuiGraphicsExtractor g, float u, String style, int color) {
+		float unit = Math.max(1f, u * 1.1f);
+		float[][] rects = shape(style);
+		for (int pass = 0; pass < 2; pass++) {
+			int grow = pass == 0 ? 1 : 0, c = pass == 0 ? withAlpha(0xFF000000, 0.75f * ((color >>> 24) / 255f)) : color;
+			for (int sx = -1; sx <= 1; sx += 2)
+				for (int sy = -1; sy <= 1; sy += 2)
+					for (float[] r : rects) {
+						int x0 = Math.round(r[0] * unit), y0 = Math.round(r[1] * unit), x1 = Math.round(r[2] * unit), y1 = Math.round(r[3] * unit);
+						// the crosshair centre is a pixel, not a line: mirror around it
+						int ax = sx > 0 ? x0 : -x1, bx = sx > 0 ? x1 : -x0, ay = sy > 0 ? y0 : -y1, by = sy > 0 ? y1 : -y0;
+						g.fill(ax - grow, ay - grow, bx + grow, by + grow, c);
+					}
+		}
 	}
 
 	/** A hollow square where the crosshair was, with a dark edge so it shows on any background. */
