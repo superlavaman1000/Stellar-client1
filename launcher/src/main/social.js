@@ -276,6 +276,8 @@ async function handle(msg, socket, who, gen) {
       snap.wallet = {
         stardust: msg.stardust,
         owned: msg.owned || [],
+        // earned cosmetics this account has: id -> {note}, e.g. FIRST_100: {note: '#7 of 100'}
+        earned: msg.earned || {},
         earnedToday: msg.earnedToday,
         dailyCap: msg.dailyCap,
         perMinute: msg.perMinute,

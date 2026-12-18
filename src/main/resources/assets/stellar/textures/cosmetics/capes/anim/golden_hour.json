@@ -1,0 +1,7 @@
+{
+  "fps": 20,
+  "layers": [
+    {"image": "@art"},
+    {"image": "golden_hour_glints", "blend": "add", "frames": 8, "frameTime": 0.28, "crossfade": true}
+  ]
+}

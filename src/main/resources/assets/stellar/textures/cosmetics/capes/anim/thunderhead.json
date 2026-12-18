@@ -1,0 +1,13 @@
+{
+  "fps": 20,
+  "layers": [
+    {"image": "thunderhead_sky"},
+    {"image": "thunderhead_scud", "scroll": [5, 0]},
+    {"image": "thunderhead_glow0", "blend": "add", "period": 7.3, "keys": [0, 0, 0.38, 0, 0.386, 1, 0.41, 0.25, 0.42, 0.95, 0.45, 0.2, 0.456, 0.7, 0.51, 0]},
+    {"image": "thunderhead_bolt0", "blend": "add", "period": 7.3, "keys": [0, 0, 0.382, 0, 0.386, 1, 0.402, 0, 0.416, 0, 0.42, 1, 0.438, 0]},
+    {"image": "thunderhead_glow1", "blend": "add", "period": 11.9, "keys": [0, 0, 0.61, 0, 0.616, 1, 0.64, 0.25, 0.65, 0.95, 0.68, 0.2, 0.686, 0.7, 0.74, 0]},
+    {"image": "thunderhead_bolt1", "blend": "add", "period": 11.9, "keys": [0, 0, 0.612, 0, 0.616, 1, 0.632, 0, 0.646, 0, 0.65, 1, 0.668, 0]},
+    {"image": "thunderhead_rain", "scroll": [-48, 236]},
+    {"image": "thunderhead_rain2", "scroll": [-30, 168]}
+  ]
+}

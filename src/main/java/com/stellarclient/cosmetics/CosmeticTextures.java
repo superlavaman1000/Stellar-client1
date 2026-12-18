@@ -41,6 +41,13 @@ public final class CosmeticTextures {
 		return id;
 	}
 
+	/** For tests: a fingerprint of the picture an animated cape shows right now (0 for a still cape). */
+	public static int faceHashForTest(Cosmetic c) {
+		cape(c);
+		Moving moving = MOVING.get(c);
+		return moving == null ? 0 : java.util.Arrays.hashCode(moving.showsStill ? moving.still : moving.frame);
+	}
+
 	/** Builds a picture cape's texture from its art the first time it is needed. */
 	private static Identifier pictureCape(Cosmetic c) {
 		Identifier existing = CAPES.get(c);

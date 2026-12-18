@@ -1,0 +1,12 @@
+{
+  "fps": 20,
+  "layers": [
+    {"image": "fireflies_meadow"},
+    {"image": "fireflies_flies0", "blend": "add", "scroll": [4, -3], "wave": [6, 70, 0.13], "period": 2.9, "keys": [0, 0.04, 0.28, 1, 0.52, 1, 0.8, 0.04], "mask": "fireflies_low"},
+    {"image": "fireflies_flies1", "blend": "add", "scroll": [-3, -2], "wave": [6, 82, 0.16], "period": 3.7, "keys": [0, 0.04, 0.28, 1, 0.52, 1, 0.8, 0.04], "mask": "fireflies_low"},
+    {"image": "fireflies_flies2", "blend": "add", "scroll": [2, 2.5], "wave": [6, 94, 0.19], "period": 4.6, "keys": [0, 0.04, 0.28, 1, 0.52, 1, 0.8, 0.04], "mask": "fireflies_low"},
+    {"image": "fireflies_flies3", "blend": "add", "scroll": [-5, 1], "wave": [6, 106, 0.22], "period": 5.9, "keys": [0, 0.04, 0.28, 1, 0.52, 1, 0.8, 0.04], "mask": "fireflies_low"},
+    {"image": "fireflies_flies4", "blend": "add", "scroll": [1.5, -1.5], "wave": [6, 118, 0.25], "period": 7.1, "keys": [0, 0.04, 0.28, 1, 0.52, 1, 0.8, 0.04], "mask": "fireflies_low"},
+    {"image": "fireflies_grass"}
+  ]
+}

@@ -8,6 +8,7 @@ window.STELLAR_SHOP = {
       "rarity": "LEGENDARY",
       "description": "A snowy village asleep under a starry Christmas sky.",
       "festive": true,
+      "animated": true,
       "price": 500
     },
     {
@@ -62,6 +63,7 @@ window.STELLAR_SHOP = {
       "rarity": "EPIC",
       "description": "Cherry blossom branches under a pale spring moon.",
       "festive": false,
+      "animated": true,
       "price": 300
     },
     {
@@ -80,6 +82,7 @@ window.STELLAR_SHOP = {
       "rarity": "EPIC",
       "description": "A glowing paper lantern over a rainy old street.",
       "festive": false,
+      "animated": true,
       "price": 300
     },
     {
@@ -98,6 +101,7 @@ window.STELLAR_SHOP = {
       "rarity": "CELESTIAL",
       "description": "A glowing blue jellyfish in the deep.",
       "festive": false,
+      "animated": true,
       "price": 800
     },
     {
@@ -251,6 +255,7 @@ window.STELLAR_SHOP = {
       "rarity": "UNCOMMON",
       "description": "Pixel-art sunlight sparkling on the sea.",
       "festive": false,
+      "animated": true,
       "price": 0
     },
     {
@@ -260,7 +265,8 @@ window.STELLAR_SHOP = {
       "rarity": "EXCLUSIVE",
       "description": "Black velvet and gold leaf, worn only by the first hundred players of Stellar.",
       "festive": false,
-      "earned": "Be one of the first 100 players to sign in to Stellar",
+      "earned": "Given to the first 100 players to sign in to Stellar",
+      "animated": true,
       "price": null
     },
     {
@@ -270,7 +276,8 @@ window.STELLAR_SHOP = {
       "rarity": "EXCLUSIVE",
       "description": "The Stellar mark on a blueprint of the stars, for everyone who tested Stellar before launch.",
       "festive": false,
-      "earned": "Sign in to Stellar during the testing period",
+      "earned": "Given to everyone who signs in to Stellar during the testing period",
+      "animated": true,
       "price": null
     },
     {
@@ -280,6 +287,7 @@ window.STELLAR_SHOP = {
       "rarity": "CELESTIAL",
       "description": "A spiral galaxy among stars that drift and twinkle.",
       "festive": false,
+      "animated": true,
       "price": 800
     },
     {
@@ -289,6 +297,7 @@ window.STELLAR_SHOP = {
       "rarity": "CELESTIAL",
       "description": "Curtains of northern lights rippling over a fjord.",
       "festive": false,
+      "animated": true,
       "price": 800
     },
     {
@@ -298,6 +307,7 @@ window.STELLAR_SHOP = {
       "rarity": "LEGENDARY",
       "description": "Lava flowing under a crust of cracked black rock.",
       "festive": false,
+      "animated": true,
       "price": 500
     },
     {
@@ -307,6 +317,7 @@ window.STELLAR_SHOP = {
       "rarity": "LEGENDARY",
       "description": "A storm cloud lit from inside by lightning, over driving rain.",
       "festive": false,
+      "animated": true,
       "price": 500
     },
     {
@@ -316,6 +327,7 @@ window.STELLAR_SHOP = {
       "rarity": "EPIC",
       "description": "Rain running down a window over the lights of a city at night.",
       "festive": false,
+      "animated": true,
       "price": 300
     },
     {
@@ -325,6 +337,7 @@ window.STELLAR_SHOP = {
       "rarity": "EPIC",
       "description": "A neon sign buzzing and flickering on a brick wall.",
       "festive": false,
+      "animated": true,
       "price": 300
     },
     {
@@ -334,6 +347,7 @@ window.STELLAR_SHOP = {
       "rarity": "EPIC",
       "description": "Snow falling on a lit cabin in the pines.",
       "festive": false,
+      "animated": true,
       "price": 300
     },
     {
@@ -343,6 +357,7 @@ window.STELLAR_SHOP = {
       "rarity": "RARE",
       "description": "Fireflies glowing over a meadow at dusk.",
       "festive": false,
+      "animated": true,
       "price": 150
     },
     {

@@ -36,6 +36,10 @@ import net.minecraft.server.packs.resources.Resource;
  * this many cycles a second), fade in and out ({@code opacity} times the looping {@code keys}: time 0..1 and
  * value pairs over {@code period} seconds), and flip through {@code frames} stacked top to bottom in its
  * picture. {@code mask} keeps a moving layer inside a fixed shape. {@code blend} is normal, add or screen.
+ * The image {@code "@art"} is the cape's own still picture (for capes that only add moving things on top).
+ * {@code "polar": [cx, cy, radius, squash, tiltDegrees]} wraps the picture round a centre instead: across the
+ * picture is once round the circle, down it is from the centre out to radius, so scrolling sideways turns it
+ * (a galaxy, a sweeping beam). squash flattens the circle into a tilted disc.
  * <p>
  * Layers that drift at unrelated speeds never visibly repeat, cost a few small pictures instead of a film
  * strip, and are smooth at any frame rate. Making a frame is a few passes over 41,000 pixels, done only for
@@ -109,7 +113,7 @@ public final class CapeAnimations {
 		for (JsonElement e : json.getAsJsonArray("layers")) {
 			JsonObject o = e.getAsJsonObject();
 			Layer l = new Layer();
-			int[][] picture = picture(mc, pictures, o.get("image").getAsString());
+			int[][] picture = picture(mc, pictures, art, o.get("image").getAsString());
 			l.frames = Math.max(1, o.has("frames") ? o.get("frames").getAsInt() : 1);
 			l.px = picture[0];
 			l.w = picture[1][0];
@@ -140,10 +144,14 @@ public final class CapeAnimations {
 				l.period = o.has("period") ? Math.max(0.05f, o.get("period").getAsFloat()) : 1;
 			}
 			if (o.has("mask")) {
-				int[][] mask = picture(mc, pictures, o.get("mask").getAsString());
+				int[][] mask = picture(mc, pictures, art, o.get("mask").getAsString());
 				if (mask[1][0] != W || mask[1][1] != H) throw new IllegalArgumentException("Mask " + o.get("mask") + " must be " + W + " x " + H);
 				l.mask = new byte[W * H];
 				for (int i = 0; i < l.mask.length; i++) l.mask[i] = (byte) (mask[0][i] >>> 24);
+			}
+			if (o.has("polar")) {
+				JsonArray p = o.getAsJsonArray("polar");
+				l.polar(p.get(0).getAsFloat(), p.get(1).getAsFloat(), p.get(2).getAsFloat(), p.get(3).getAsFloat(), p.get(4).getAsFloat());
 			}
 			layers.add(l);
 		}
@@ -153,10 +161,11 @@ public final class CapeAnimations {
 	}
 
 	/** A layer picture's pixels (alpha in the top byte; the colour bytes in the texture's order) and {width, height}. */
-	private static int[][] picture(Minecraft mc, Map<String, int[][]> loaded, String name) throws Exception {
+	private static int[][] picture(Minecraft mc, Map<String, int[][]> loaded, String art, String name) throws Exception {
 		int[][] got = loaded.get(name);
 		if (got != null) return got;
-		try (InputStream in = mc.getResourceManager().getResource(file(name + ".png")).orElseThrow().open(); NativeImage img = NativeImage.read(in)) {
+		Identifier id = name.equals("@art") ? Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "textures/cosmetics/capes/" + art + ".png") : file(name + ".png");
+		try (InputStream in = mc.getResourceManager().getResource(id).orElseThrow().open(); NativeImage img = NativeImage.read(in)) {
 			got = new int[][] {img.getPixelsABGR(), {img.getWidth(), img.getHeight()}};
 		}
 		loaded.put(name, got);
@@ -179,6 +188,22 @@ public final class CapeAnimations {
 		float opacity = 1, vx, vy, waveAmp, waveLen = 1, waveSpeed, frameTime = 0.1f, period = 1;
 		boolean crossfade;
 		float[] keys;
+		/** For a polar layer: where in the picture each face pixel reads (y * w + x), or -1 outside the circle. */
+		int[] polar;
+
+		void polar(float cx, float cy, float radius, float squash, float tiltDegrees) {
+			polar = new int[W * H];
+			double cos = Math.cos(Math.toRadians(-tiltDegrees)), sin = Math.sin(Math.toRadians(-tiltDegrees));
+			for (int y = 0; y < H; y++) {
+				for (int x = 0; x < W; x++) {
+					double dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+					double rx = dx * cos - dy * sin, ry = (dx * sin + dy * cos) / Math.max(0.01, squash);
+					int v = (int) (Math.sqrt(rx * rx + ry * ry) / radius * h);
+					int u = (int) Math.floor((Math.atan2(ry, rx) / (Math.PI * 2) + 0.5) * w);
+					polar[y * W + x] = v >= h ? -1 : v * w + Math.min(w - 1, Math.max(0, u));
+				}
+			}
+		}
 
 		/** The looping opacity keys at time t: straight lines between (time 0..1, value) pairs, the last wrapping to the first. */
 		private float key(double t) {
@@ -217,9 +242,20 @@ public final class CapeAnimations {
 				if (waveAmp != 0) sx = Math.floorMod(ox + Math.round(waveAmp * (float) Math.sin((y / waveLen + t * waveSpeed) * (Math.PI * 2))), w);
 				int o = y * W;
 				for (int x = 0; x < W; x++, o++) {
-					int s = px[row0 + sx];
-					if (mixF != 0) s = lerp(s, px[row1 + sx], mixF);
-					if (++sx == w) sx = 0;
+					int s;
+					if (polar != null) {
+						int p = polar[o];
+						if (p < 0) continue;
+						int pu = p % w + ox, pv = p / w + oy;
+						if (pu >= w) pu -= w;
+						if (pv >= h) pv -= h;
+						s = px[(f0 * h + pv) * w + pu];
+						if (mixF != 0) s = lerp(s, px[(f1 * h + pv) * w + pu], mixF);
+					} else {
+						s = px[row0 + sx];
+						if (mixF != 0) s = lerp(s, px[row1 + sx], mixF);
+						if (++sx == w) sx = 0;
+					}
 					int a = s >>> 24;
 					if (a == 0) continue;
 					a = (a + (a >> 7)) * op >> 8; // 0..256
