@@ -1,9 +1,0 @@
-{
-  "fps": 20,
-  "layers": [
-    {"image": "@art"},
-    {"image": "lantern_lane_lantern", "blend": "add", "period": 4.1, "keys": [0, 0.45, 0.2, 1, 0.45, 0.6, 0.7, 0.92]},
-    {"image": "lantern_lane_rain", "scroll": [-30, 220]},
-    {"image": "lantern_lane_rain2", "scroll": [-18, 160]}
-  ]
-}

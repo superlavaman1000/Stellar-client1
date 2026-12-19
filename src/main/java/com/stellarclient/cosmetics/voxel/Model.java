@@ -27,7 +27,7 @@ public final class Model {
 	}
 
 	/**
-	 * What the wearer is doing, for parts that react to it (tails, scarf ends, a swinging lantern): see
+	 * What the wearer is doing, for parts that react to it (a swinging cup or lantern): see
 	 * {@link Part#sway}. The pulls come from the same lagging point vanilla swings the cape with, so everything
 	 * on a player moves together.
 	 */
@@ -78,9 +78,7 @@ public final class Model {
 	public enum Fit {
 		/** Moves back a little, off the armour's back plate (back items; the default). */
 		BACK,
-		/** Widens around the body and lifts onto the armour's shoulders (a scarf round the neck). */
-		WRAP,
-		/** Stays where it is (it starts inside the body anyway, like a tail). */
+		/** Stays where it is. */
 		NONE
 	}
 

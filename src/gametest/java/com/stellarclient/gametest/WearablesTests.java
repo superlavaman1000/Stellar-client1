@@ -12,13 +12,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 
 /**
- * STELLAR_GAMETEST_ONLY=wearables: every hat, face item, scarf, back item and tail on your player from the
+ * STELLAR_GAMETEST_ONLY=wearables: every hat and back item on your player from the
  * front, the side and the back, then the awkward cases (armour, sneaking, running, swimming, an elytra, a cape
  * underneath, everything at once) and the store and wardrobe. STELLAR_WEAR=a,b picks items by id (lower case)
  * or the sections "each", "cases", "screens"; the shop pictures and launcher models are exported at the end.
  */
 final class WearablesTests {
-	private static final Cosmetic.Slot[] SLOTS = {Cosmetic.Slot.HAT, Cosmetic.Slot.FACE, Cosmetic.Slot.NECK, Cosmetic.Slot.BACK, Cosmetic.Slot.TAIL};
+	private static final Cosmetic.Slot[] SLOTS = {Cosmetic.Slot.HAT, Cosmetic.Slot.BACK};
 
 	private WearablesTests() {
 	}
@@ -45,7 +45,7 @@ final class WearablesTests {
 			if (pick != null && !pick.contains("each") && !pick.contains(c.name().toLowerCase())) continue;
 			stand(ctx, world, "", c);
 			String base = "wear-" + c.slot.name().toLowerCase() + "-" + c.name().toLowerCase() + "-";
-			boolean head = c.slot == Cosmetic.Slot.HAT || c.slot == Cosmetic.Slot.FACE;
+			boolean head = c.slot == Cosmetic.Slot.HAT;
 			view(ctx, head ? 335 : 20, 12);
 			snap(ctx, base + "front");
 			view(ctx, 270, 10);
@@ -77,14 +77,14 @@ final class WearablesTests {
 	private static void cases(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		var server = world.getServer();
 		Cosmetic[][] outfits = {
-			{Cosmetic.PIRATE_TRICORN, Cosmetic.EYE_PATCH, Cosmetic.BANDANA, Cosmetic.GREATSWORD, Cosmetic.DEVIL_TAIL},
-			{Cosmetic.COWBOY_HAT, Cosmetic.SUNGLASSES, Cosmetic.WANDERER_SCARF, Cosmetic.GUITAR, Cosmetic.FOX_TAIL},
-			{Cosmetic.ASTRONAUT_HELMET, Cosmetic.STELLAR_VISOR, Cosmetic.STELLAR_SCARF, Cosmetic.FAIRY_LANTERN, Cosmetic.DRAGON_TAIL},
-			{Cosmetic.MUSHROOM_CAP, Cosmetic.ONI_MASK, Cosmetic.WINTER_SCARF, Cosmetic.EXPLORER_PACK, Cosmetic.CAT_TAIL},
-			{Cosmetic.PROPELLER_CAP, Cosmetic.GAS_MASK, Cosmetic.WANDERER_SCARF, Cosmetic.QUIVER, Cosmetic.FOX_TAIL},
-			{Cosmetic.FLOWER_CROWN, Cosmetic.PLAGUE_MASK, Cosmetic.STELLAR_SCARF, Cosmetic.FAIRY_LANTERN, Cosmetic.CAT_TAIL},
-			{Cosmetic.CHEF_HAT, Cosmetic.MONOCLE, Cosmetic.BANDANA, Cosmetic.EXPLORER_PACK, Cosmetic.DRAGON_TAIL},
-			{Cosmetic.TRAFFIC_CONE, Cosmetic.SUNGLASSES, Cosmetic.WINTER_SCARF, Cosmetic.QUIVER, Cosmetic.DEVIL_TAIL},
+			{Cosmetic.PIRATE_TRICORN, Cosmetic.GREATSWORD},
+			{Cosmetic.COWBOY_HAT, Cosmetic.GUITAR},
+			{Cosmetic.ASTRONAUT_HELMET, Cosmetic.FAIRY_LANTERN},
+			{Cosmetic.MUSHROOM_CAP, Cosmetic.EXPLORER_PACK},
+			{Cosmetic.PROPELLER_CAP, Cosmetic.QUIVER},
+			{Cosmetic.FLOWER_CROWN, Cosmetic.FAIRY_LANTERN},
+			{Cosmetic.CHEF_HAT, Cosmetic.EXPLORER_PACK},
+			{Cosmetic.TRAFFIC_CONE, Cosmetic.QUIVER},
 		};
 		for (int i = 0; i < outfits.length; i++) {
 			String n = "wearcase-" + i + "-";
@@ -95,7 +95,7 @@ final class WearablesTests {
 			snap(ctx, n + "all-front");
 			view(ctx, 160, 14);
 			snap(ctx, n + "all-back");
-			// full armour (hats and face wear shown over the helmet)
+			// full armour (hats shown over the helmet)
 			stand(ctx, world, "armor", o);
 			view(ctx, 20, 12);
 			snap(ctx, n + "armor-front");
@@ -179,7 +179,7 @@ final class WearablesTests {
 	}
 
 	private static void screens(ClientGameTestContext ctx) {
-		for (Cosmetic c : new Cosmetic[] {Cosmetic.ONI_MASK, Cosmetic.STELLAR_SCARF, Cosmetic.FOX_TAIL, Cosmetic.PIRATE_TRICORN, Cosmetic.FAIRY_LANTERN}) {
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.PIRATE_TRICORN, Cosmetic.FAIRY_LANTERN, Cosmetic.GINGERBREAD}) {
 			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(c));
 			ctx.waitTicks(12);
 			ctx.takeScreenshot("wearscreen-shop-" + c.name().toLowerCase());

@@ -1,8 +1,0 @@
-{
-  "fps": 20,
-  "layers": [
-    {"image": "@art"},
-    {"image": "sakura_petals0", "scroll": [-9, 19], "wave": [6, 120, 0.12]},
-    {"image": "sakura_petals1", "scroll": [-15, 31], "wave": [9, 120, 0.17]}
-  ]
-}

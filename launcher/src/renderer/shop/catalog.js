@@ -2,16 +2,6 @@
 window.STELLAR_SHOP = {
   "items": [
     {
-      "id": "SILENT_NIGHT",
-      "name": "Silent Night",
-      "slot": "cape",
-      "rarity": "LEGENDARY",
-      "description": "A snowy village asleep under a starry Christmas sky.",
-      "festive": true,
-      "animated": true,
-      "price": 500
-    },
-    {
       "id": "WINTER_AURORA",
       "name": "Winter Aurora",
       "slot": "cape",
@@ -28,15 +18,6 @@ window.STELLAR_SHOP = {
       "description": "Red wrapping paper, a gold ribbon and a big bow.",
       "festive": true,
       "price": 150
-    },
-    {
-      "id": "SYNTHWAVE",
-      "name": "Synthwave",
-      "slot": "cape",
-      "rarity": "EPIC",
-      "description": "A striped retro sun setting over a neon grid.",
-      "festive": false,
-      "price": 300
     },
     {
       "id": "NEBULA",
@@ -57,16 +38,6 @@ window.STELLAR_SHOP = {
       "price": 500
     },
     {
-      "id": "SAKURA",
-      "name": "Sakura",
-      "slot": "cape",
-      "rarity": "EPIC",
-      "description": "Cherry blossom branches under a pale spring moon.",
-      "festive": false,
-      "animated": true,
-      "price": 300
-    },
-    {
       "id": "CAPYBARA",
       "name": "Capybara",
       "slot": "cape",
@@ -74,16 +45,6 @@ window.STELLAR_SHOP = {
       "description": "A capybara soaking in a hot spring, orange on its head.",
       "festive": false,
       "price": 150
-    },
-    {
-      "id": "LANTERN_LANE",
-      "name": "Lantern Lane",
-      "slot": "cape",
-      "rarity": "EPIC",
-      "description": "A glowing paper lantern over a rainy old street.",
-      "festive": false,
-      "animated": true,
-      "price": 300
     },
     {
       "id": "KOI",
@@ -103,33 +64,6 @@ window.STELLAR_SHOP = {
       "festive": false,
       "animated": true,
       "price": 800
-    },
-    {
-      "id": "FUJI",
-      "name": "Fuji",
-      "slot": "cape",
-      "rarity": "LEGENDARY",
-      "description": "Mount Fuji at dusk over a quiet street.",
-      "festive": false,
-      "price": 500
-    },
-    {
-      "id": "NIGHT_SHIFT",
-      "name": "Night Shift",
-      "slot": "cape",
-      "rarity": "EPIC",
-      "description": "A neon vending machine on a wet night street.",
-      "festive": false,
-      "price": 300
-    },
-    {
-      "id": "LAVENDER_HAZE",
-      "name": "Lavender Haze",
-      "slot": "cape",
-      "rarity": "RARE",
-      "description": "Purple mountains in the mist under a crescent moon.",
-      "festive": false,
-      "price": 150
     },
     {
       "id": "RONIN",
@@ -177,15 +111,6 @@ window.STELLAR_SHOP = {
       "price": 500
     },
     {
-      "id": "WINDOW_SEAT",
-      "name": "Window Seat",
-      "slot": "cape",
-      "rarity": "RARE",
-      "description": "Sunset above the clouds from a plane window.",
-      "festive": false,
-      "price": 150
-    },
-    {
       "id": "POLAR_SKY",
       "name": "Polar Sky",
       "slot": "cape",
@@ -202,24 +127,6 @@ window.STELLAR_SHOP = {
       "description": "A blood moon rising over a dark sea.",
       "festive": false,
       "price": 500
-    },
-    {
-      "id": "WEST_COAST",
-      "name": "West Coast",
-      "slot": "cape",
-      "rarity": "UNCOMMON",
-      "description": "Palm trees against a burning sunset.",
-      "festive": false,
-      "price": 0
-    },
-    {
-      "id": "ALPENGLOW",
-      "name": "Alpenglow",
-      "slot": "cape",
-      "rarity": "RARE",
-      "description": "A snowy peak lit gold at dawn.",
-      "festive": false,
-      "price": 150
     },
     {
       "id": "EMBER_MOON",
@@ -291,16 +198,6 @@ window.STELLAR_SHOP = {
       "price": 800
     },
     {
-      "id": "AURORA_VEIL",
-      "name": "Aurora Veil",
-      "slot": "cape",
-      "rarity": "CELESTIAL",
-      "description": "Curtains of northern lights rippling over a fjord.",
-      "festive": false,
-      "animated": true,
-      "price": 800
-    },
-    {
       "id": "MOLTEN",
       "name": "Molten",
       "slot": "cape",
@@ -311,36 +208,6 @@ window.STELLAR_SHOP = {
       "price": 500
     },
     {
-      "id": "THUNDERHEAD",
-      "name": "Thunderhead",
-      "slot": "cape",
-      "rarity": "LEGENDARY",
-      "description": "A storm cloud lit from inside by lightning, over driving rain.",
-      "festive": false,
-      "animated": true,
-      "price": 500
-    },
-    {
-      "id": "RAINY_WINDOW",
-      "name": "Rainy Window",
-      "slot": "cape",
-      "rarity": "EPIC",
-      "description": "Rain running down a window over the lights of a city at night.",
-      "festive": false,
-      "animated": true,
-      "price": 300
-    },
-    {
-      "id": "NEON_NIGHTS",
-      "name": "Neon Nights",
-      "slot": "cape",
-      "rarity": "EPIC",
-      "description": "A neon sign buzzing and flickering on a brick wall.",
-      "festive": false,
-      "animated": true,
-      "price": 300
-    },
-    {
       "id": "FIRST_SNOW",
       "name": "First Snow",
       "slot": "cape",
@@ -349,16 +216,6 @@ window.STELLAR_SHOP = {
       "festive": false,
       "animated": true,
       "price": 300
-    },
-    {
-      "id": "FIREFLIES",
-      "name": "Fireflies",
-      "slot": "cape",
-      "rarity": "RARE",
-      "description": "Fireflies glowing over a meadow at dusk.",
-      "festive": false,
-      "animated": true,
-      "price": 150
     },
     {
       "id": "ROSE_WINDOW",
@@ -395,33 +252,6 @@ window.STELLAR_SHOP = {
       "description": "Overlapping emerald scales edged with gold.",
       "festive": false,
       "price": 300
-    },
-    {
-      "id": "DUNE_SEA",
-      "name": "Dune Sea",
-      "slot": "cape",
-      "rarity": "RARE",
-      "description": "Sand dunes rolling away under a low desert sun.",
-      "festive": false,
-      "price": 150
-    },
-    {
-      "id": "MAINFRAME",
-      "name": "Mainframe",
-      "slot": "cape",
-      "rarity": "RARE",
-      "description": "Glowing traces on a dark circuit board.",
-      "festive": false,
-      "price": 150
-    },
-    {
-      "id": "MISTY_PINES",
-      "name": "Misty Pines",
-      "slot": "cape",
-      "rarity": "UNCOMMON",
-      "description": "A pine forest fading into the morning mist.",
-      "festive": false,
-      "price": 0
     },
     {
       "id": "SANTA_HAT",
@@ -595,105 +425,6 @@ window.STELLAR_SHOP = {
       "price": 150
     },
     {
-      "id": "SUNGLASSES",
-      "name": "Aviators",
-      "slot": "face",
-      "rarity": "RARE",
-      "description": "Gold-rimmed aviators with smoked glass lenses.",
-      "festive": false,
-      "price": 150
-    },
-    {
-      "id": "MONOCLE",
-      "name": "Monocle",
-      "slot": "face",
-      "rarity": "UNCOMMON",
-      "description": "A gold monocle on a fine chain that swings as you walk.",
-      "festive": false,
-      "price": 0
-    },
-    {
-      "id": "ONI_MASK",
-      "name": "Oni Mask",
-      "slot": "face",
-      "rarity": "LEGENDARY",
-      "description": "Red lacquer, ivory horns and tusks, and eyes that glow.",
-      "festive": false,
-      "price": 500
-    },
-    {
-      "id": "PLAGUE_MASK",
-      "name": "Plague Mask",
-      "slot": "face",
-      "rarity": "EPIC",
-      "description": "Stitched leather with a long beak and red glass goggles.",
-      "festive": false,
-      "price": 300
-    },
-    {
-      "id": "EYE_PATCH",
-      "name": "Eye Patch",
-      "slot": "face",
-      "rarity": "UNCOMMON",
-      "description": "A stitched black leather patch on a knotted cord.",
-      "festive": false,
-      "price": 0
-    },
-    {
-      "id": "GAS_MASK",
-      "name": "Gas Mask",
-      "slot": "face",
-      "rarity": "EPIC",
-      "description": "Black rubber, green lenses and twin filter canisters.",
-      "festive": false,
-      "price": 300
-    },
-    {
-      "id": "STELLAR_VISOR",
-      "name": "Stellar Visor",
-      "slot": "face",
-      "rarity": "CELESTIAL",
-      "description": "A glowing visor in the Stellar colours with a sweeping scan line.",
-      "festive": false,
-      "price": 800
-    },
-    {
-      "id": "WINTER_SCARF",
-      "name": "Candy Stripe Scarf",
-      "slot": "neck",
-      "rarity": "EPIC",
-      "description": "A chunky striped scarf with snowflake ends and fat pompoms.",
-      "festive": true,
-      "price": 300
-    },
-    {
-      "id": "WANDERER_SCARF",
-      "name": "Wanderer's Scarf",
-      "slot": "neck",
-      "rarity": "RARE",
-      "description": "A long red knitted scarf whose ends stream out behind you.",
-      "festive": false,
-      "price": 150
-    },
-    {
-      "id": "BANDANA",
-      "name": "Bandana",
-      "slot": "neck",
-      "rarity": "UNCOMMON",
-      "description": "A red paisley bandana knotted at the nape.",
-      "festive": false,
-      "price": 0
-    },
-    {
-      "id": "STELLAR_SCARF",
-      "name": "Stellar Scarf",
-      "slot": "neck",
-      "rarity": "LEGENDARY",
-      "description": "Purple and cyan stripes with glowing stars down a long trailing end.",
-      "festive": false,
-      "price": 500
-    },
-    {
       "id": "FROST_WINGS",
       "name": "Frost Wings",
       "slot": "back",
@@ -827,42 +558,6 @@ window.STELLAR_SHOP = {
       "description": "A vine-wound staff with a swinging lantern and a fairy light inside.",
       "festive": false,
       "price": 800
-    },
-    {
-      "id": "FOX_TAIL",
-      "name": "Fox Tail",
-      "slot": "tail",
-      "rarity": "EPIC",
-      "description": "A big russet brush with a white tip.",
-      "festive": false,
-      "price": 300
-    },
-    {
-      "id": "CAT_TAIL",
-      "name": "Cat Tail",
-      "slot": "tail",
-      "rarity": "RARE",
-      "description": "A striped tabby tail that curls and flicks.",
-      "festive": false,
-      "price": 150
-    },
-    {
-      "id": "DRAGON_TAIL",
-      "name": "Dragon Tail",
-      "slot": "tail",
-      "rarity": "LEGENDARY",
-      "description": "Emerald scales, bone spines and a spade tip.",
-      "festive": false,
-      "price": 500
-    },
-    {
-      "id": "DEVIL_TAIL",
-      "name": "Devil Tail",
-      "slot": "tail",
-      "rarity": "RARE",
-      "description": "A whipping crimson tail with a glowing barb.",
-      "festive": false,
-      "price": 150
     },
     {
       "id": "SNOWMAN",

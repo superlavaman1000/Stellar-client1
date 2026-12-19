@@ -36,7 +36,7 @@ async function main() {
   const orion = bot(BOTS.orion, (msg, send) => {
     if (msg.t === 'welcome') {
       send({ t: 'presence', server: 'play.stellarpvp.net' });
-      send({ t: 'cosmetics_set', equipped: { cape: 'FUJI' } });
+      send({ t: 'cosmetics_set', equipped: { cape: 'KOI' } });
       // A few Workshop items to browse.
       const cross = (style, size, gap, color) => ({ modules: { crosshair: { settings: { style, size, gap, color } } } });
       send({ t: 'workshop_publish', kind: 'crosshair', name: 'Orion Dot', description: 'A tiny cyan dot for clean aim.', data: cross('Dot', 4, 0, '#FF22D3EE') });

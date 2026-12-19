@@ -255,10 +255,9 @@ public class WardrobeScreen extends UiScreen {
 	/** The angle that shows a slot best (0 faces you). */
 	private static float showAngle(Cosmetic.Slot s) {
 		return switch (s) {
-			case CAPE, BACK, NECK -> 165;
-			case TAIL -> 140;
+			case CAPE, BACK -> 165;
 			case PET -> 330;
-			case HAT, FACE, AURA, TRIM, EMOTE -> 20;
+			case HAT, AURA, TRIM, EMOTE -> 20;
 			case SHIELD -> 35;
 		};
 	}

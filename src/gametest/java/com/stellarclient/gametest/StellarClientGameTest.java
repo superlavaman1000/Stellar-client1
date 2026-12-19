@@ -541,12 +541,12 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(30);
 			ctx.takeScreenshot("stellar-16-cosmetics-back");
 			ctx.runOnClient(mc -> {
-				Wardrobe.toggle(Cosmetic.FUJI);
+				Wardrobe.toggle(Cosmetic.RED_TIDE);
 				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
 			});
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("stellar-17-cosmetics-front");
-			if (!ctx.computeOnClient(mc -> Wardrobe.isEquipped(Cosmetic.FUJI) && !Wardrobe.isEquipped(Cosmetic.ABYSS))) throw new AssertionError("Fuji did not replace Abyss");
+			if (!ctx.computeOnClient(mc -> Wardrobe.isEquipped(Cosmetic.RED_TIDE) && !Wardrobe.isEquipped(Cosmetic.ABYSS))) throw new AssertionError("Red Tide did not replace Abyss");
 
 			// Picture capes: the art shows on the outside of the cape and on the Wardrobe cards.
 			ctx.runOnClient(mc -> {
@@ -593,7 +593,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				Wardrobe.toggle(Cosmetic.ROYAL_CROWN);
 				Wardrobe.toggle(Cosmetic.PHOENIX_WINGS);
 				Wardrobe.toggle(Cosmetic.SNOWMAN);
-				Wardrobe.toggle(Cosmetic.SILENT_NIGHT);
+				Wardrobe.toggle(Cosmetic.HOLIDAY_KITTEN);
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 			});
 			ctx.waitTicks(20);
@@ -665,11 +665,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			world.getServer().runCommand("effect clear @a");
 			// The wardrobe shop: balance, prices on locked capes, owned ones equip.
 			ctx.runOnClient(mc -> com.stellarclient.cosmetics.Stardust.receiveForTest(
-				"{\"stardust\":420,\"owned\":[\"SOLITUDE\",\"WEST_COAST\",\"GOLDEN_HOUR\",\"KOI\"],\"prices\":{},\"earnedToday\":64,\"dailyCap\":240}"));
+				"{\"stardust\":420,\"owned\":[\"SOLITUDE\",\"TORII\",\"GOLDEN_HOUR\",\"KOI\"],\"prices\":{},\"earnedToday\":64,\"dailyCap\":240}"));
 			String shopCheck = ctx.computeOnClient(mc -> com.stellarclient.cosmetics.Stardust.balance() + " "
 				+ com.stellarclient.cosmetics.Stardust.owns(com.stellarclient.cosmetics.Cosmetic.KOI) + " "
-				+ com.stellarclient.cosmetics.Stardust.owns(com.stellarclient.cosmetics.Cosmetic.FUJI) + " "
-				+ com.stellarclient.cosmetics.Stardust.price(com.stellarclient.cosmetics.Cosmetic.FUJI));
+				+ com.stellarclient.cosmetics.Stardust.owns(com.stellarclient.cosmetics.Cosmetic.RED_TIDE) + " "
+				+ com.stellarclient.cosmetics.Stardust.price(com.stellarclient.cosmetics.Cosmetic.RED_TIDE));
 			if (!shopCheck.equals("420 true false 500")) throw new AssertionError("Stardust wallet: " + shopCheck);
 			ctx.setScreen(() -> new WardrobeScreen(null).slot(Cosmetic.Slot.CAPE));
 			ctx.waitTicks(5);
@@ -692,12 +692,12 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(Cosmetic.ANGEL_WINGS));
 			ctx.waitTicks(8);
 			ctx.takeScreenshot("stellar-90-store-back");
-			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(Cosmetic.SYNTHWAVE));
+			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(Cosmetic.EMBER_MOON));
 			ctx.waitTicks(8);
 			ctx.runOnClient(mc -> ((com.stellarclient.gui.ShopScreen) mc.gui.screen()).pressBuy());
 			ctx.waitTicks(3);
 			String storeState = ctx.computeOnClient(mc -> ((com.stellarclient.gui.ShopScreen) mc.gui.screen()).state());
-			if (!storeState.equals("CAPES SYNTHWAVE true")) throw new AssertionError("Store: " + storeState);
+			if (!storeState.equals("CAPES EMBER_MOON true")) throw new AssertionError("Store: " + storeState);
 			ctx.takeScreenshot("stellar-91-store-buy");
 			ctx.setScreen(() -> null);
 			// Shop pictures for the launcher.
@@ -1974,13 +1974,13 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			animate(ctx, 600);
 			ctx.takeScreenshot("stellar-94-wardrobe-hover");
 			ctx.getInput().setCursorPos(2, 2);
-			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).previewForTest(Cosmetic.FUJI));
+			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).previewForTest(Cosmetic.RED_TIDE));
 			animate(ctx, 500);
 			ctx.takeScreenshot("stellar-94-wardrobe-preview");
-			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).equipForTest(Cosmetic.FUJI));
+			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).equipForTest(Cosmetic.RED_TIDE));
 			animate(ctx, 250);
 			ctx.takeScreenshot("stellar-94-wardrobe-equip");
-			if (!ctx.computeOnClient(mc -> Wardrobe.isEquipped(Cosmetic.FUJI) && !Wardrobe.isEquipped(Cosmetic.ABYSS))) throw new AssertionError("Equip didn't swap Abyss for Fuji");
+			if (!ctx.computeOnClient(mc -> Wardrobe.isEquipped(Cosmetic.RED_TIDE) && !Wardrobe.isEquipped(Cosmetic.ABYSS))) throw new AssertionError("Equip didn't swap Abyss for Red Tide");
 			animate(ctx, 1800);
 			ctx.takeScreenshot("stellar-94-wardrobe-equipped");
 			ctx.runOnClient(mc -> ((WardrobeScreen) mc.gui.screen()).rarityForTest("Legendary"));
@@ -3990,7 +3990,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			Cosmetic item = ctx.computeOnClient(mc -> (Cosmetic) read(findUi(mc, tile), "item"));
 			// Since the Stardust store, an unowned item offers Buy instead of Equip: make the first one free for this step.
 			ctx.runOnClient(mc -> com.stellarclient.cosmetics.Stardust.receiveForTest(
-				"{\"stardust\":420,\"owned\":[\"SOLITUDE\",\"WEST_COAST\",\"GOLDEN_HOUR\",\"KOI\"],\"prices\":{\"" + item.name() + "\":0},\"earnedToday\":64,\"dailyCap\":240}"));
+				"{\"stardust\":420,\"owned\":[\"SOLITUDE\",\"TORII\",\"GOLDEN_HOUR\",\"KOI\"],\"prices\":{\"" + item.name() + "\":0},\"earnedToday\":64,\"dailyCap\":240}"));
 			animate(ctx, 200);
 			click(ctx, "the first tile", tile);
 			animate(ctx, 300);
@@ -4013,7 +4013,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> Wardrobe.clear());
 			// Back to the wallet the rest of the test expects (normal prices).
 			ctx.runOnClient(mc -> com.stellarclient.cosmetics.Stardust.receiveForTest(
-				"{\"stardust\":420,\"owned\":[\"SOLITUDE\",\"WEST_COAST\",\"GOLDEN_HOUR\",\"KOI\"],\"prices\":{},\"earnedToday\":64,\"dailyCap\":240}"));
+				"{\"stardust\":420,\"owned\":[\"SOLITUDE\",\"TORII\",\"GOLDEN_HOUR\",\"KOI\"],\"prices\":{},\"earnedToday\":64,\"dailyCap\":240}"));
 			animate(ctx, 400);
 
 			// ---- Profiles: type a name, click Save.
@@ -4799,13 +4799,13 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(40);
 		if (System.getenv("STELLAR_CLOSEUPS") != null) CosmeticsCloseups.run(ctx, world, System.getenv("STELLAR_CLOSEUPS"));
 		java.util.LinkedHashMap<String, Cosmetic[]> outfits = new java.util.LinkedHashMap<>();
-		outfits.put("cape", new Cosmetic[] {Cosmetic.SYNTHWAVE});
-		outfits.put("cape-wings", new Cosmetic[] {Cosmetic.SILENT_NIGHT, Cosmetic.ANGEL_WINGS});
+		outfits.put("cape", new Cosmetic[] {Cosmetic.EMBER_MOON});
+		outfits.put("cape-wings", new Cosmetic[] {Cosmetic.HOLIDAY_KITTEN, Cosmetic.ANGEL_WINGS});
 		outfits.put("demon", new Cosmetic[] {Cosmetic.RED_TIDE, Cosmetic.DEMON_WINGS, Cosmetic.VIKING_HELM});
 		outfits.put("frost", new Cosmetic[] {Cosmetic.WINTER_AURORA, Cosmetic.FROST_WINGS, Cosmetic.FROST_CROWN, Cosmetic.HOLIDAY_PENGUIN});
 		outfits.put("dragon", new Cosmetic[] {Cosmetic.NEBULA, Cosmetic.DRAGON_WINGS, Cosmetic.WIZARD_HAT, Cosmetic.MINI_DRAGON});
 		outfits.put("phoenix", new Cosmetic[] {Cosmetic.EMBER_MOON, Cosmetic.PHOENIX_WINGS, Cosmetic.ROYAL_CROWN, Cosmetic.FOX_KIT});
-		outfits.put("butterfly", new Cosmetic[] {Cosmetic.SAKURA, Cosmetic.BUTTERFLY_WINGS, Cosmetic.CAT_EARS, Cosmetic.BUMBLEBEE});
+		outfits.put("butterfly", new Cosmetic[] {Cosmetic.GOLDEN_HOUR, Cosmetic.BUTTERFLY_WINGS, Cosmetic.CAT_EARS, Cosmetic.BUMBLEBEE});
 		outfits.put("hats1", new Cosmetic[] {Cosmetic.SANTA_HAT, Cosmetic.SNOWMAN});
 		outfits.put("hats2", new Cosmetic[] {Cosmetic.REINDEER_ANTLERS, Cosmetic.GINGERBREAD});
 		outfits.put("hats3", new Cosmetic[] {Cosmetic.SERAPH_HALO, Cosmetic.GHOSTY});
@@ -4814,8 +4814,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		outfits.put("misc", new Cosmetic[] {Cosmetic.GIFT_PACK, Cosmetic.SLIME});
 		outfits.put("misc2", new Cosmetic[] {Cosmetic.KOI, Cosmetic.CANDY_CANES});
 		outfits.put("misc3", new Cosmetic[] {Cosmetic.KATANA});
-		outfits.put("parrot", new Cosmetic[] {Cosmetic.SAKURA, Cosmetic.PARROT, Cosmetic.LIZARD});
-		outfits.put("capybara", new Cosmetic[] {Cosmetic.FUJI, Cosmetic.SLEEPY_CAPYBARA, Cosmetic.ANGEL_WINGS});
+		outfits.put("parrot", new Cosmetic[] {Cosmetic.GOLDEN_HOUR, Cosmetic.PARROT, Cosmetic.LIZARD});
+		outfits.put("capybara", new Cosmetic[] {Cosmetic.RED_TIDE, Cosmetic.SLEEPY_CAPYBARA, Cosmetic.ANGEL_WINGS});
 		for (Cosmetic c : Cosmetic.values()) if (c.slot == Cosmetic.Slot.AURA) outfits.put("aura-" + c.name().toLowerCase(), new Cosmetic[] {c});
 		String only = System.getenv("STELLAR_OUTFITS");
 		java.util.Set<String> pick = only == null ? null : java.util.Set.of(only.split(","));

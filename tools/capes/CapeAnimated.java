@@ -529,18 +529,10 @@ public class CapeAnimated {
 	public static void main(String[] args) throws Exception {
 		java.util.LinkedHashMap<String, Maker> capes = new java.util.LinkedHashMap<>();
 		capes.put("galaxy_drift", CapeAnimated::galaxyDrift);
-		capes.put("aurora_veil", CapeAnimated::auroraVeil);
 		capes.put("molten", CapeAnimated::molten);
 		capes.put("first_snow", CapeAnimated::firstSnow);
-		capes.put("thunderhead", CapeAnimated::thunderhead);
-		capes.put("rainy_window", CapeAnimated::rainyWindow);
-		capes.put("neon_nights", CapeAnimated::neonNights);
-		capes.put("fireflies", CapeAnimated::fireflies);
 		capes.put("first_100", CapeAnimated::first100);
 		capes.put("stellar_tester", CapeAnimated::stellarTester);
-		capes.put("silent_night", CapeAnimated::silentNight);
-		capes.put("sakura", CapeAnimated::sakura);
-		capes.put("lantern_lane", CapeAnimated::lanternLane);
 		capes.put("abyss", CapeAnimated::abyss);
 		capes.put("golden_hour", CapeAnimated::goldenHour);
 		String sheet = null;
@@ -608,62 +600,6 @@ public class CapeAnimated {
 		for (int i = 0; i < 26; i++) pts.add(new double[] {rnd.nextInt(W), rnd.nextInt(H), 3 + rnd.nextInt(5), rnd.nextInt(3) == 0 ? 0xBFD8FF : 0xFFFFFF});
 		a.add("twinkle", twinkle(pts, 10, 3)).blend("add").frames(10, 0.45, true);
 		a.still = 4;
-		return a;
-	}
-
-	static A auroraVeil() {
-		A a = new A("aurora_veil");
-		a.add("sky", paint((g, img) -> {
-			CapeScenes.vgrad(g, 0, H, new float[] {0f, 0.5f, 0.78f, 1f}, new Color[] {new Color(0x03051A), new Color(0x071436), new Color(0x0C2A4A), new Color(0x123A52)});
-			CapeScenes.stars(img, new Random(12), 240, 190, 0.8f);
-		}));
-		// Three curtains: bright along a wavy lower edge, streaked upward into violet, each sliding and swaying
-		// at its own pace.
-		int[][] cols = {{0x3DFFA2, 0x23D9C0, 0x8A5CFF}, {0x7CFF6B, 0x2FE0A0, 0xC062E0}, {0x34F0D0, 0x3D9BFF, 0x9A5CF0}};
-		double[][] set = {{72, 26, 90, 7, 0}, {104, 20, 70, -5, 60}, {50, 16, 60, 11, 130}};
-		for (int k = 0; k < 3; k++) {
-			int tw = 320, seed = 40 + k * 9;
-			int[] col = cols[k];
-			double baseY = set[k][0], sway = set[k][1], tall = set[k][2];
-			BufferedImage curtain = each(tw, H, (x, y) -> {
-				double edge = baseY + sway * Math.sin(x / (double) tw * Math.PI * 2 * 2 + seed) + sway * 0.5 * Math.sin(x / (double) tw * Math.PI * 2 * 5 + seed * 2);
-				double up = (edge - y) / tall; // 0 at the lower edge, 1 at the top of the rays
-				if (up < -0.14 || up > 1) return 0;
-				double rays = 0.12 + 0.9 * Math.pow(tnoise(x * 80.0 / tw, 0.5, 80, 1, seed), 1.8) + 0.45 * Math.pow(tnoise(x * 24.0 / tw, 0.5, 24, 1, seed + 1), 1.5);
-				double body = up < 0 ? Math.pow(smoothstep(-0.14, 0, up), 2) : Math.pow(1 - up, 2.3);
-				double i = body * rays * (0.55 + 0.45 * tnoise(x * 6.0 / tw, 0.5, 6, 1, seed + 2));
-				return rgb(ramp(clamp(up * 1.25), col[0], col[1], col[2]), clamp(i * 0.95));
-			});
-			a.add("curtain" + k, curtain).blend("screen").scroll(set[k][3], 0).wave(5 + k * 2, 110 + k * 30, 0.07 + k * 0.03)
-				.keys(11 + k * 4.3, 0, 0.6, 0.35, 1, 0.7, 0.75).opacity(k == 0 ? 1 : 0.85);
-		}
-		// The fjord: snowy mountains, and still water that carries the lights.
-		BufferedImage land = draw(W, H, g -> {
-			peaks(g, 200, new double[][] {{-6, 52, 1.1}, {34, 84, 1.25}, {70, 46, 1.0}, {112, 96, 1.3}, {150, 60, 1.1}, {172, 40, 1}}, 3, new Color(0x263C68), new Color(0x0C1832));
-			peaks(g, 202, new double[][] {{12, 30, 0.8}, {58, 22, 0.7}, {90, 34, 0.9}, {136, 26, 0.8}, {164, 36, 0.9}}, 8, new Color(0x0E1A36), new Color(0x050A18));
-			g.setPaint(new GradientPaint(0, 198, new Color(0x0A1C34), 0, H, new Color(0x030812)));
-			g.fill(new Rectangle2D.Float(0, 198, W, H - 198));
-		});
-		// snow on the ridges' upper slopes
-		for (int x = 0; x < W; x++) {
-			int top = -1;
-			for (int y = 100; y < 198; y++) if ((land.getRGB(x, y) >>> 24) > 200) {
-				top = y;
-				break;
-			}
-			if (top < 0) continue;
-			int depth = top > 150 ? 0 : 1 + (int) (CapeScenes.fbm(x * 0.15, 2, 6, 3) * (152 - top) * 0.55);
-			for (int y = top; y < Math.min(198, top + depth); y++) over(land, x, y, 0xB4C8EA, 0.75 * (1 - (y - top) / (double) depth));
-		}
-		a.add("land", land);
-		// Reflection: green light lying on the water in broken streaks that shimmer.
-		BufferedImage water = each(W, H, (x, y) -> y < 200 ? 0 : 0xFF000000);
-		BufferedImage glints = each(320, 64, (x, y) -> {
-			double n = tnoise(x * 64.0 / 320, y * 32.0 / 64, 64, 32, 5) * (0.4 + 0.6 * tnoise(x * 10.0 / 320, y * 4.0 / 64, 10, 4, 6));
-			return rgb(mix(0x39F0A8, 0x7FD8E8, tnoise(x * 5.0 / 320, 0.5, 5, 1, 9)), smoothstep(0.38, 0.6, n) * 0.55);
-		});
-		a.add("glints", glints).blend("add").scroll(9, 0).wave(2, 9, 0.3).mask("aurora_veil_water", fadeMask(water, 200, 256, 1, 0.2));
-		a.still = 5;
 		return a;
 	}
 
@@ -828,78 +764,6 @@ public class CapeAnimated {
 		return new Color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int) Math.round(clamp(a) * 255));
 	}
 
-	static A thunderhead() {
-		A a = new A("thunderhead");
-		a.add("sky", paint((g, img) -> {
-			for (int y = 0; y < H; y++)
-				for (int x = 0; x < W; x++) {
-					int c = ramp(y / (double) H, 0x070A14, 0x121A2E, 0x26324C, 0x4A5068, 0x2A2C3A);
-					double d = CapeScenes.fbm(x * 0.012, y * 0.016, 3, 6) * 0.7 + (1 - y / 172.0) * 0.75 - 0.5;
-					double puff = CapeScenes.fbm(x * 0.05, y * 0.06 + 3, 11, 4);
-					double big = CapeScenes.fbm(x * 0.022, y * 0.03, 3, 5);
-					double lit = CapeScenes.fbm(x * 0.022 + 0.2, y * 0.03 + 0.35, 3, 5) - big; // lit from below by the last light
-					int cloud = mix(0x0A0D18, 0x55607E, clamp(0.3 + lit * 4.5 + (puff - 0.5) * 0.35 + (big - 0.5) * 0.5 + Math.pow(y / 172.0, 2) * 0.3));
-					c = mix(c, cloud, smoothstep(0, 0.1, d));
-					img.setRGB(x, y, 0xFF000000 | c);
-				}
-			CapeScenes.ridge(g, 236, 26, 0.03, 5, new Color(0x0C101A), new Color(0x05070C), 0.7);
-			Random r = new Random(4);
-			for (int i = 0; i < 9; i++) CapeScenes.add(img, 20 + r.nextInt(120), 238 + r.nextInt(8), 0xFFC878, 0.7);
-		}));
-		// Dark scud sliding across under the cloud.
-		BufferedImage scud = each(320, H, (x, y) -> rgb(0x0A0D18, smoothstep(0.5, 0.72, tfbm(x, y, 320, H, 5, 5, 23, 5)) * 0.6 * smoothstep(200, 150, y)));
-		a.add("scud", scud).scroll(5, 0);
-		// Two places the lightning lives, each on its own beat: the cloud glows from inside, then the bolt.
-		double[][] spots = {{52, 92, 7.3}, {114, 70, 11.9}};
-		for (int k = 0; k < 2; k++) {
-			double sx = spots[k][0], sy = spots[k][1];
-			int kk = k;
-			BufferedImage glow = each(W, H, (x, y) -> {
-				double d = Math.hypot(x - sx, (y - sy) * 0.9) / 62;
-				double n = CapeScenes.fbm(x * 0.04, y * 0.045, 50 + kk, 4);
-				return rgb(mix(0x8A7CFF, 0xE8ECFF, clamp(1.2 - d * 1.6)), clamp(Math.pow(Math.max(0, 1 - d), 1.6) * (0.5 + n) * 1.2) * smoothstep(205, 170, y));
-			});
-			Random r = new Random(30 + k);
-			BufferedImage bolt = draw(W, H, g -> {
-				Path2D p = new Path2D.Double();
-				double x = sx, y = sy + 18;
-				p.moveTo(x, y);
-				List<double[]> forks = new ArrayList<>();
-				while (y < 232) {
-					x += r.nextGaussian() * 5 + (80 - sx) * 0.03;
-					y += 5 + r.nextDouble() * 8;
-					p.lineTo(x, y);
-					if (r.nextInt(4) == 0) forks.add(new double[] {x, y, r.nextBoolean() ? 1 : -1});
-				}
-				for (double[] f : forks) {
-					double fx = f[0], fy = f[1];
-					p.moveTo(fx, fy);
-					for (int i = 0; i < 3 + r.nextInt(3); i++) {
-						fx += f[2] * (3 + r.nextDouble() * 6);
-						fy += 4 + r.nextDouble() * 7;
-						p.lineTo(fx, fy);
-					}
-				}
-				g.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-				g.setPaint(col(0x7F8CFF, 0.25));
-				g.draw(p);
-				g.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-				g.setPaint(col(0xB8C4FF, 0.7));
-				g.draw(p);
-				g.setStroke(new BasicStroke(1f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-				g.setPaint(Color.WHITE);
-				g.draw(p);
-			});
-			double p = spots[k][2], s = k == 0 ? 0.38 : 0.61;
-			a.add("glow" + k, glow).blend("add").keys(p, 0, 0, s, 0, s + 0.006, 1, s + 0.03, 0.25, s + 0.04, 0.95, s + 0.07, 0.2, s + 0.076, 0.7, s + 0.13, 0);
-			a.add("bolt" + k, bolt).blend("add").keys(p, 0, 0, s + 0.002, 0, s + 0.006, 1, s + 0.022, 0, s + 0.036, 0, s + 0.04, 1, s + 0.058, 0);
-		}
-		a.add("rain", streaks(W, 160, 1, 70, -3, 13, 0xB8C6E6, 0.3)).scroll(-48, 236);
-		a.add("rain2", streaks(W, 192, 2, 90, -2, 8, 0x9FB0D6, 0.22)).scroll(-30, 168);
-		a.still = 7.3 * 0.42;
-		return a;
-	}
-
 	/** A drop of water on glass: dark at the top, bright at the bottom (it turns the view upside down), a glint. */
 	static void drop(BufferedImage img, double cx, double cy, double r, boolean wrapY) {
 		int h = img.getHeight();
@@ -911,65 +775,6 @@ public class CapeAnimated {
 				over(img, x, wrapY ? Math.floorMod(y, h) : y, c, 0.55 * smoothstep(1, 0.75, d) + 0.1);
 			}
 		if (r > 1.4) over(img, (int) (cx - r * 0.35), wrapY ? Math.floorMod((int) (cy - r * 0.45), h) : (int) (cy - r * 0.45), 0xFFFFFF, 0.8);
-	}
-
-	static A rainyWindow() {
-		A a = new A("rainy_window");
-		Random rnd = new Random(14);
-		int[] lights = {0xFFB347, 0xFF6A3D, 0xFFD98A, 0x4FD1C5, 0xE0465A, 0xFFF4E0, 0x6FA8FF, 0xFF9A3D};
-		BufferedImage city = paint((g, img) -> {
-			CapeScenes.vgrad(g, 0, H, new float[] {0f, 0.45f, 1f}, new Color[] {new Color(0x070D1A), new Color(0x12243A), new Color(0x090E1A)});
-			for (int i = 0; i < 80; i++) {
-				double x = rnd.nextDouble() * W, y = 40 + Math.pow(rnd.nextDouble(), 0.7) * 200, r = 4 + rnd.nextDouble() * 10;
-				int c = lights[rnd.nextInt(lights.length)];
-				double al = 0.12 + rnd.nextDouble() * 0.3;
-				g.setPaint(col(c, al));
-				g.fill(new Ellipse2D.Double(x - r, y - r, r * 2, r * 2));
-				g.setStroke(new BasicStroke(0.8f));
-				g.setPaint(col(c, al * 0.7));
-				g.draw(new Ellipse2D.Double(x - r, y - r, r * 2, r * 2));
-			}
-		});
-		a.add("city", blur(city, 1, false));
-		// Traffic: lights sliding along the street below, out of focus.
-		for (int k = 0; k < 2; k++) {
-			int kk = k;
-			BufferedImage cars = draw(320, H, g -> {
-				for (int i = 0; i < 7; i++) {
-					double x = rnd.nextDouble() * 320, y = 176 + rnd.nextDouble() * 44, r = 6 + rnd.nextDouble() * 5;
-					int c = kk == 0 ? 0xFF3B30 : 0xFFF1D0;
-					for (int o = -1; o <= 1; o++) {
-						g.setPaint(col(c, 0.42));
-						g.fill(new Ellipse2D.Double(x - r + o * 320, y - r, r * 2, r * 2));
-						g.fill(new Ellipse2D.Double(x - r + r * 2.6 + o * 320, y - r, r * 2, r * 2));
-					}
-				}
-			});
-			a.add("cars" + k, cars).blend("screen").scroll(k == 0 ? 15 : -11, 0);
-		}
-		// Small drops that sit on the glass.
-		BufferedImage still = img();
-		for (int i = 0; i < 240; i++) drop(still, rnd.nextDouble() * W, rnd.nextDouble() * H, 0.8 + Math.pow(rnd.nextDouble(), 2.5) * 2.6, false);
-		a.add("drops", still);
-		// Drops that run: each wanders a little on its way down and leaves a wet trail of beads.
-		double[][] runs = {{512, 7, 40, 2.5, 55}, {384, 4, 70, 2, 75}, {448, 5, 24, 3, 40}};
-		for (int k = 0; k < runs.length; k++) {
-			int th = (int) runs[k][0];
-			BufferedImage run = img(W, th);
-			for (int i = 0; i < runs[k][1]; i++) {
-				double x = 8 + rnd.nextDouble() * (W - 16), y = rnd.nextDouble() * th, len = 60 + rnd.nextDouble() * 150, r = 2.2 + rnd.nextDouble() * 1.3;
-				for (int d = 0; d < len; d++) {
-					double al = 0.2 * (1 - d / len);
-					over(run, (int) x, Math.floorMod((int) (y - d), th), 0xC6DCF6, al);
-					over(run, (int) x + 1, Math.floorMod((int) (y - d), th), 0x0A1018, al * 0.8);
-					if (d > 8 && rnd.nextInt(14) == 0) drop(run, x + rnd.nextDouble() - 0.5, y - d, 0.9 + rnd.nextDouble() * 0.8, true);
-				}
-				drop(run, x + 0.5, y, r, true);
-			}
-			a.add("run" + k, run).scroll(0, runs[k][2]).wave(runs[k][3], runs[k][4], 0);
-		}
-		a.still = 2;
-		return a;
 	}
 
 	/** A lit neon tube along a shape: a wide soft glow on the wall, the coloured tube and its white-hot middle. */
@@ -1006,111 +811,6 @@ public class CapeAnimated {
 		t.translate(cx - b.getCenterX() * k, baseline);
 		t.scale(k, k);
 		return t.createTransformedShape(outline);
-	}
-
-	static A neonNights() {
-		A a = new A("neon_nights");
-		Shape planet = new Ellipse2D.Double(58, 38, 44, 44);
-		Shape ring = AffineTransform.getRotateInstance(Math.toRadians(-18), 80, 60).createTransformedShape(new Ellipse2D.Double(40, 50, 80, 20));
-		Font font = new Font("Arial Rounded MT Bold", Font.PLAIN, 40);
-		Shape pl = text("PL", font, 54, 144, 50), aa = text("A", font, 96.5, 144, 27), yy = text("Y", font, 127, 144, 26);
-		java.awt.geom.Area steady = new java.awt.geom.Area(new BasicStroke(0.1f).createStrokedShape(pl));
-		Shape[] chev = new Shape[3];
-		for (int i = 0; i < 3; i++) {
-			Path2D p = new Path2D.Double();
-			p.moveTo(58, 166 + i * 22);
-			p.lineTo(80, 180 + i * 22);
-			p.lineTo(102, 166 + i * 22);
-			chev[i] = p;
-		}
-		a.add("wall", paint((g, img) -> {
-			for (int y = 0; y < H; y++)
-				for (int x = 0; x < W; x++) {
-					int row = y / 8, bx = (x + (row % 2) * 9) / 18;
-					boolean mortar = y % 8 == 0 || (x + (row % 2) * 9) % 18 == 0;
-					double tone = CapeScenes.hash(bx, row, 7), grain = CapeScenes.fbm(x * 0.5, y * 0.5, 3, 2);
-					int c = mortar ? 0x0D0810 : mix(0x24121C, 0x3A1C26, tone * 0.8 + grain * 0.3);
-					if (!mortar && y % 8 == 1) c = mix(c, 0x5A3040, 0.25); // a lit top edge on each brick
-					double v = Math.hypot((x - 80) / 110.0, (y - 128) / 170.0);
-					img.setRGB(x, y, 0xFF000000 | mix(c, 0x04030A, clamp(v * v * 0.9)));
-				}
-			// the tubes, unlit, and the wire that feeds them
-			g.setStroke(new BasicStroke(1f));
-			g.setPaint(new Color(0x15, 0x10, 0x18));
-			g.draw(new Line2D.Double(104, 0, 104, 44));
-			g.setStroke(new BasicStroke(2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-			g.setPaint(new Color(0x4A, 0x3C, 0x52));
-			for (Shape s : new Shape[] {planet, ring, pl, aa, yy, chev[0], chev[1], chev[2]}) g.draw(s);
-		}));
-		a.add("planet", neon(planet, 0x2FE6FF)).blend("screen").keys(0.31, 0, 1, 0.5, 0.9);
-		a.add("ring", neon(ring, 0xFF3D9A)).blend("screen").keys(6.1, 0, 1, 0.30, 1, 0.304, 0.1, 0.33, 0.1, 0.334, 1, 0.36, 1, 0.364, 0.2, 0.375, 1, 0.80, 1, 0.804, 0.3, 0.82, 1);
-		Path2D ply = new Path2D.Double(pl);
-		ply.append(yy, false);
-		a.add("ply", neon(ply, 0xFFD23D)).blend("screen").keys(0.43, 0, 1, 0.5, 0.93);
-		a.add("a", neon(aa, 0xFFD23D)).blend("screen").keys(4.7, 0, 1, 0.5, 1, 0.504, 0.05, 0.56, 0.05, 0.564, 1, 0.6, 1, 0.604, 0.05, 0.62, 0.05, 0.624, 1, 0.9, 1, 0.904, 0.25, 0.93, 1);
-		for (int i = 0; i < 3; i++) {
-			double t0 = 0.05 + i * 0.22;
-			a.add("chevron" + i, neon(chev[i], 0xFF4FD8)).blend("screen").keys(1.6, 0, 0.07, t0 - 0.01, 0.07, t0, 1, t0 + 0.3, 1, t0 + 0.34, 0.07);
-		}
-		a.still = 1.6 * 0.6;
-		return a;
-	}
-
-	static A fireflies() {
-		A a = new A("fireflies");
-		Random rnd = new Random(9);
-		a.add("meadow", paint((g, img) -> {
-			CapeScenes.vgrad(g, 0, 170, new float[] {0f, 0.45f, 0.8f, 1f}, new Color[] {new Color(0x081428), new Color(0x143A52), new Color(0x4A6A6A), new Color(0xE0A060)});
-			CapeScenes.stars(img, rnd, 70, 80, 0.5f);
-			CapeScenes.glow(g, 118, 150, 46, new Color(0xFF, 0xD0, 0x90, 90));
-			CapeScenes.ridge(g, 172, 26, 0.035, 2, new Color(0x1C4048), new Color(0x10282E), 0.3);
-			CapeScenes.ridge(g, 182, 20, 0.07, 5, new Color(0x0C2226), new Color(0x08181A), 0.2);
-			g.setPaint(new GradientPaint(0, 180, new Color(0x0E2A22), 0, H, new Color(0x040C09)));
-			g.fill(new Rectangle2D.Float(0, 184, W, H));
-			// an old tree leaning in from the left
-			g.setPaint(new Color(0x05100E));
-			Path2D trunk = new Path2D.Double();
-			trunk.moveTo(14, 200);
-			trunk.curveTo(20, 150, 24, 120, 38, 84);
-			trunk.lineTo(44, 86);
-			trunk.curveTo(34, 124, 32, 160, 30, 200);
-			trunk.closePath();
-			g.fill(trunk);
-			for (int i = 0; i < 46; i++) {
-				double x = 34 + rnd.nextGaussian() * 26, y = 62 + rnd.nextGaussian() * 20, r = 7 + rnd.nextDouble() * 9;
-				g.fill(new Ellipse2D.Double(x - r, y - r * 0.8, r * 2, r * 1.6));
-			}
-		}));
-		BufferedImage low = each(W, H, (x, y) -> rgb(0xFFFFFF, smoothstep(60, 130, y)));
-		double[][] set = {{4, -3, 2.9}, {-3, -2, 3.7}, {2, 2.5, 4.6}, {-5, 1, 5.9}, {1.5, -1.5, 7.1}};
-		for (int k = 0; k < set.length; k++) {
-			BufferedImage flies = img();
-			for (int i = 0; i < 8; i++) {
-				double x = rnd.nextDouble() * W, y = rnd.nextDouble() * H;
-				dot(flies, x, y, 6.5, 0xA8E832, 0.5);
-				dot(flies, x, y, 2.2, 0xF2FFB0, 1);
-			}
-			double o = k * 0.17;
-			L l = a.add("flies" + k, flies).blend("add").scroll(set[k][0], set[k][1]).wave(6, 70 + k * 12, 0.13 + k * 0.03)
-				.keys(set[k][2], 0, 0.04, 0.28, 1, 0.52, 1, 0.8, 0.04);
-			l.mask = "fireflies_low";
-			l.maskImg = low;
-		}
-		// Grass in front, so the lights pass behind the blades.
-		a.add("grass", draw(W, H, g -> {
-			for (int i = 0; i < 150; i++) {
-				double x = rnd.nextDouble() * W, hgt = 16 + rnd.nextDouble() * 46, lean = rnd.nextGaussian() * 9;
-				Path2D b = new Path2D.Double();
-				b.moveTo(x - 1.4, H);
-				b.quadTo(x + lean * 0.3, H - hgt * 0.6, x + lean, H - hgt);
-				b.quadTo(x + lean * 0.4 + 1, H - hgt * 0.5, x + 1.4, H);
-				b.closePath();
-				g.setPaint(new Color(mix(0x030A07, 0x0C2A1C, rnd.nextDouble())));
-				g.fill(b);
-			}
-		}));
-		a.still = 1.2;
-		return a;
 	}
 
 	/** The Stellar mark (branding/logo.png), size pixels across. */
@@ -1329,54 +1029,6 @@ public class CapeAnimated {
 	}
 
 	// ---- older capes that now move: their picture stays, with moving layers on top
-
-	static A silentNight() throws Exception {
-		A a = new A("silent_night");
-		a.art();
-		Random rnd = new Random(1);
-		List<double[]> pts = new ArrayList<>();
-		for (int i = 0; i < 20; i++) pts.add(new double[] {rnd.nextInt(W), rnd.nextInt(130), 2 + rnd.nextInt(4), 0xFFFFFF});
-		a.add("twinkle", twinkle(pts, 8, 4)).blend("add").frames(8, 0.5, true);
-		a.add("snow_far", specks(W, H, 11, 110, 0.7, 1.1, 0xFFFFFF, 0.8)).scroll(-2, 14).wave(2, 130, 0.08).opacity(0.7);
-		a.add("snow_mid", specks(W, H, 12, 60, 1.1, 1.7, 0xFFFFFF, 1)).scroll(-4, 24).wave(4, 100, 0.12);
-		a.add("snow_near", specks(W, H, 13, 18, 1.8, 2.8, 0xFFFFFF, 0.95)).scroll(-7, 40).wave(7, 140, 0.15);
-		return a;
-	}
-
-	static A sakura() throws Exception {
-		A a = new A("sakura");
-		a.art();
-		Random rnd = new Random(2);
-		for (int k = 0; k < 2; k++) {
-			int count = k == 0 ? 16 : 8;
-			double size = k == 0 ? 1 : 1.5;
-			BufferedImage petals = draw(W, H, g -> {
-				for (int i = 0; i < count; i++) {
-					double x = rnd.nextDouble() * W, y = rnd.nextDouble() * H, ang = rnd.nextDouble() * Math.PI;
-					g.setPaint(col(rnd.nextBoolean() ? 0xFFC4DE : 0xFFE4EF, 0.92));
-					for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++) {
-						AffineTransform t = AffineTransform.getTranslateInstance(x + ox * W, y + oy * H);
-						t.rotate(ang);
-						g.fill(t.createTransformedShape(new Ellipse2D.Double(-2.6 * size, -1.5 * size, 5.2 * size, 3 * size)));
-					}
-				}
-			});
-			a.add("petals" + k, petals).scroll(k == 0 ? -9 : -15, k == 0 ? 19 : 31).wave(k == 0 ? 6 : 9, 120, 0.12 + k * 0.05);
-		}
-		return a;
-	}
-
-	static A lanternLane() throws Exception {
-		A a = new A("lantern_lane");
-		a.art();
-		BufferedImage glow = img();
-		dot(glow, 88, 44, 46, 0xFF5A20, 0.36);
-		dot(glow, 88, 44, 22, 0xFFB060, 0.3);
-		a.add("lantern", glow).blend("add").keys(4.1, 0, 0.45, 0.2, 1, 0.45, 0.6, 0.7, 0.92);
-		a.add("rain", streaks(W, 160, 5, 60, -2, 12, 0xC8D8F0, 0.3)).scroll(-30, 220);
-		a.add("rain2", streaks(W, 192, 6, 80, -1, 7, 0xA8B8D8, 0.22)).scroll(-18, 160);
-		return a;
-	}
 
 	static A abyss() throws Exception {
 		A a = new A("abyss");

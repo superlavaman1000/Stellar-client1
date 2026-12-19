@@ -13,17 +13,14 @@ const SHOP_TABS = [
   ['featured', 'Winter Festival'],
   ['cape', 'Capes'],
   ['hat', 'Hats'],
-  ['face', 'Face'],
-  ['neck', 'Neck'],
   ['back', 'Back'],
-  ['tail', 'Tails'],
   ['pet', 'Pets'],
   ['aura', 'Auras'],
   ['shield', 'Shields'],
   ['trim', 'Trims'],
   ['emote', 'Emotes'],
 ];
-const SHOP_SLOT = { cape: 'Cape', hat: 'Hat', face: 'Face item', neck: 'Scarf', back: 'Back item', tail: 'Tail', pet: 'Pet', aura: 'Aura', shield: 'Shield skin', trim: 'Armor trim', emote: 'Emote' };
+const SHOP_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back item', pet: 'Pet', aura: 'Aura', shield: 'Shield skin', trim: 'Armor trim', emote: 'Emote' };
 const SHOP_RARITY = {
   COMMON: ['Common', '#a1a1aa'],
   UNCOMMON: ['Uncommon', '#4ade80'],

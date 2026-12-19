@@ -27,7 +27,7 @@ public class CapeScenes {
 
 	public static void main(String[] args) throws Exception {
 		String only = args.length > 0 ? args[0] : null;
-		String[] names = {"silent_night", "winter_aurora", "gift_wrap", "synthwave", "nebula", "saturn", "sakura"};
+		String[] names = {"winter_aurora", "gift_wrap", "nebula", "saturn"};
 		for (String n : names) {
 			if (only != null && !only.equals(n)) continue;
 			BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
@@ -36,13 +36,10 @@ public class CapeScenes {
 			g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
 			g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 			switch (n) {
-				case "silent_night" -> silentNight(g, img);
 				case "winter_aurora" -> winterAurora(g, img);
 				case "gift_wrap" -> giftWrap(g, img);
-				case "synthwave" -> synthwave(g, img);
 				case "nebula" -> nebula(g, img);
-				case "saturn" -> saturn(g, img);
-				default -> sakura(g, img);
+				default -> saturn(g, img);
 			}
 			g.dispose();
 			vignette(img, 0.28f);
@@ -225,55 +222,6 @@ public class CapeScenes {
 	}
 
 	// ---------------------------------------------------------------- scenes
-
-	static void silentNight(Graphics2D g, BufferedImage img) {
-		Random rnd = new Random(1225);
-		vgrad(g, 0, H, new float[] {0f, 0.55f, 0.8f, 1f}, new Color[] {c(0x070D2A), c(0x13245A), c(0x2F4A8A), c(0x3B5A99)});
-		stars(img, rnd, 230, 170, 0.9f);
-		// Moon with a soft halo.
-		glow(g, 112, 52, 70, c(0xFFF1C8, 70));
-		glow(g, 112, 52, 34, c(0xFFF6DD, 120));
-		g.setPaint(new GradientPaint(100, 40, c(0xFFFBEA), 124, 66, c(0xF2DFA8)));
-		g.fill(new Ellipse2D.Float(97, 37, 30, 30));
-		g.setPaint(c(0xE9D49A, 90));
-		g.fill(new Ellipse2D.Float(104, 44, 6, 5));
-		g.fill(new Ellipse2D.Float(114, 55, 5, 4));
-		// Distant hills.
-		ridge(g, 168, 22, 0.018, 4, c(0x5B77B3), c(0x3E5A96), 0);
-		ridge(g, 186, 18, 0.025, 9, c(0x8DA6D6), c(0x6F8BC4), 0);
-		// The village on the hill.
-		int[][] houses = {{22, 178, 18, 14}, {44, 174, 16, 18}, {70, 179, 22, 13}, {98, 176, 15, 16}, {118, 180, 20, 12}};
-		for (int[] h : houses) house(g, img, h[0], h[1], h[2], h[3]);
-		// Church with a steeple.
-		g.setPaint(c(0x1B2550));
-		g.fill(new Rectangle2D.Float(84, 150, 10, 28));
-		Path2D spire = new Path2D.Float();
-		spire.moveTo(82, 151);
-		spire.lineTo(89, 132);
-		spire.lineTo(96, 151);
-		spire.closePath();
-		g.fill(spire);
-		g.setPaint(c(0xFFF3C4));
-		g.fill(new Rectangle2D.Float(88.5f, 128, 1, 4));
-		g.fill(new Rectangle2D.Float(87.5f, 129.5f, 3, 1));
-		g.setPaint(c(0xFFC861));
-		g.fill(new Ellipse2D.Float(86.5f, 155, 5, 6));
-		glow(g, 89, 158, 10, c(0xFFC861, 110));
-		// Snow-capped pines in front of the village.
-		for (int i = 0; i < 9; i++) pine(g, 6 + i * 19 + rnd.nextInt(6), 206 + rnd.nextInt(6), 24 + rnd.nextInt(14), c(0x10294A), c(0xE6EEFF));
-		// Foreground snow.
-		Path2D snow = new Path2D.Float();
-		snow.moveTo(0, H);
-		snow.lineTo(0, 212);
-		snow.curveTo(40, 202, 80, 222, 120, 210);
-		snow.curveTo(140, 205, 152, 210, 160, 208);
-		snow.lineTo(160, H);
-		snow.closePath();
-		g.setPaint(new GradientPaint(0, 205, c(0xF2F6FF), 0, H, c(0xA9BDE6)));
-		g.fill(snow);
-		// Footpath glow and falling snow.
-		snowfall(img, rnd, 170);
-	}
 
 	static void house(Graphics2D g, BufferedImage img, int x, int y, int w, int h) {
 		g.setPaint(c(0x1E2A5C));
@@ -470,61 +418,6 @@ public class CapeScenes {
 		g.fill(p);
 	}
 
-	static void synthwave(Graphics2D g, BufferedImage img) {
-		Random rnd = new Random(1984);
-		int horizon = 150;
-		vgrad(g, 0, horizon, new float[] {0f, 0.45f, 0.8f, 1f}, new Color[] {c(0x0B0221), c(0x2A0A4A), c(0xB01C6E), c(0xFF7A45)});
-		stars(img, rnd, 120, 90, 0.7f);
-		// Striped sun.
-		float sx = 80, sy = 112, sr = 40;
-		glow(g, sx, sy, 80, c(0xFF4FA0, 90));
-		for (int y = (int) (sy - sr); y <= sy + sr; y++) {
-			double t = (y - (sy - sr)) / (2 * sr);
-			if (y > sy - 4) {
-				int band = (int) ((y - sy) / 7);
-				double gapH = 1 + band * 0.8;
-				if ((y - sy) % 7 < gapH) continue;
-			}
-			double half = Math.sqrt(Math.max(0, sr * sr - (y - sy) * (y - sy)));
-			int col = mix(0xFFE45E, 0xFF2E88, t);
-			for (int x = (int) (sx - half); x <= sx + half; x++) blend(img, x, y, col, 1);
-		}
-		// Purple mountains with neon edges.
-		GeneralPath m = new GeneralPath();
-		m.moveTo(0, horizon);
-		double[][] pts = {{0, 128}, {18, 118}, {32, 132}, {48, 110}, {62, 136}, {98, 136}, {112, 114}, {128, 126}, {142, 104}, {160, 124}};
-		for (double[] p : pts) m.lineTo(p[0], p[1]);
-		m.lineTo(160, horizon);
-		m.closePath();
-		g.setPaint(new GradientPaint(0, 104, c(0x3A0E63), 0, horizon, c(0x1A0533)));
-		g.fill(m);
-		g.setStroke(new BasicStroke(1f));
-		g.setPaint(c(0xFF5BD1));
-		GeneralPath edge = new GeneralPath();
-		edge.moveTo(pts[0][0], pts[0][1]);
-		for (double[] p : pts) edge.lineTo(p[0], p[1]);
-		g.draw(edge);
-		// The grid floor.
-		vgrad(g, horizon, H, new float[] {0f, 1f}, new Color[] {c(0x1B0536), c(0x07010F)});
-		glow(g, 80, horizon, 70, c(0xFF2E88, 120));
-		g.setPaint(c(0xFF4FD8));
-		for (int i = -12; i <= 12; i++) {
-			g.setStroke(new BasicStroke(1f));
-			g.draw(new java.awt.geom.Line2D.Double(80 + i * 4, horizon, 80 + i * 40, H));
-		}
-		double z = 1;
-		for (int i = 0; i < 14; i++) {
-			double y = horizon + 120.0 / z * 0.9 - 8;
-			z += 0.55 + i * 0.12;
-			double yy = horizon + (H - horizon) * Math.pow(i / 13.0, 1.8);
-			g.setPaint(c(0xFF4FD8, 120 + i * 9));
-			g.draw(new java.awt.geom.Line2D.Double(0, yy, W, yy));
-			if (y < 0) break;
-		}
-		g.setPaint(c(0xFFFFFF, 160));
-		g.draw(new java.awt.geom.Line2D.Double(0, horizon, W, horizon));
-	}
-
 	static void nebula(Graphics2D g, BufferedImage img) {
 		Random rnd = new Random(42);
 		g.setPaint(c(0x03030C));
@@ -607,37 +500,6 @@ public class CapeScenes {
 				double shade = Math.hypot(dx, dy) < r * 1.05 && !back ? 0.85 : 1;
 				blend(img, x, y, mix(0, col, shade), a);
 			}
-	}
-
-	static void sakura(Graphics2D g, BufferedImage img) {
-		Random rnd = new Random(404);
-		vgrad(g, 0, H, new float[] {0f, 0.5f, 1f}, new Color[] {c(0x5B6EA8), c(0xD9A4C4), c(0xFAD9DA)});
-		glow(g, 98, 82, 60, c(0xFFF4F0, 110));
-		g.setPaint(c(0xFFF8F2));
-		g.fill(new Ellipse2D.Float(80, 64, 36, 36));
-		// Distant pagoda and hills in the haze.
-		ridge(g, 214, 30, 0.015, 12, c(0xB38AB8), c(0xA07CA8), 0);
-		g.setPaint(c(0x7D5A8A, 210));
-		for (int i = 0; i < 4; i++) {
-			float w = 26 - i * 5, y = 196 - i * 12;
-			Path2D roof = new Path2D.Float();
-			roof.moveTo(40 - w / 2 - 4, y);
-			roof.quadTo(40, y - 7, 40 + w / 2 + 4, y);
-			roof.lineTo(40 + w / 2, y + 2);
-			roof.lineTo(40 - w / 2, y + 2);
-			roof.closePath();
-			g.fill(roof);
-			g.fill(new Rectangle2D.Float(40 - w / 2 + 3, y + 2, w - 6, 9));
-		}
-		g.fill(new Rectangle2D.Float(39.5f, 140, 1, 12));
-		// Branches from the top left and the right.
-		g.setPaint(c(0x2B1A22));
-		branch(g, rnd, -4, 20, 0.35, 58, 7, 0);
-		branch(g, rnd, 166, 150, Math.PI + 0.45, 52, 6, 0);
-		// Blossoms clustered on the branch tips.
-		for (double[] b : BLOSSOMS) blossom(g, rnd, b[0], b[1], b[2]);
-		// Falling petals.
-		for (int i = 0; i < 26; i++) petal(g, rnd.nextInt(W), rnd.nextInt(H), rnd.nextDouble() * Math.PI, 2 + rnd.nextDouble() * 1.5);
 	}
 
 	static final java.util.List<double[]> BLOSSOMS = new java.util.ArrayList<>();

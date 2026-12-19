@@ -2,16 +2,13 @@ package com.stellarclient.cosmetics;
 
 import com.stellarclient.cosmetics.models.Back;
 import com.stellarclient.cosmetics.models.BackGear;
-import com.stellarclient.cosmetics.models.Face;
 import com.stellarclient.cosmetics.models.Floaters;
 import com.stellarclient.cosmetics.models.HeadPets;
 import com.stellarclient.cosmetics.models.Hats;
 import com.stellarclient.cosmetics.models.Headwear;
-import com.stellarclient.cosmetics.models.Neck;
 import com.stellarclient.cosmetics.models.Pets;
 import com.stellarclient.cosmetics.models.ShoulderPals;
 import com.stellarclient.cosmetics.models.ShoulderPets;
-import com.stellarclient.cosmetics.models.Tails;
 import com.stellarclient.cosmetics.models.Walkers;
 import com.stellarclient.cosmetics.voxel.Model;
 import java.util.function.Supplier;
@@ -19,30 +16,20 @@ import java.util.function.Supplier;
 /** Every Stellar cosmetic. One per slot can be worn at a time (emotes aren't worn: up to eight go on the emote wheel). */
 public enum Cosmetic {
 	// ---- Capes: art in assets/stellar/textures/cosmetics/capes (CapeFace.java for photos, CapeScenes.java for painted scenes) ----
-	SILENT_NIGHT("Silent Night", Slot.CAPE, Rarity.LEGENDARY, "A snowy village asleep under a starry Christmas sky.", "silent_night", true),
 	WINTER_AURORA("Winter Aurora", Slot.CAPE, Rarity.CELESTIAL, "Northern lights over snowy pines.", "winter_aurora", true),
 	GIFT_WRAP("Gift Wrap", Slot.CAPE, Rarity.RARE, "Red wrapping paper, a gold ribbon and a big bow.", "gift_wrap", true),
-	SYNTHWAVE("Synthwave", Slot.CAPE, Rarity.EPIC, "A striped retro sun setting over a neon grid.", "synthwave", false),
 	NEBULA("Nebula", Slot.CAPE, Rarity.CELESTIAL, "Glowing clouds of gas where new stars are born.", "nebula", false),
 	SATURN("Saturn", Slot.CAPE, Rarity.LEGENDARY, "A ringed planet rising over a sea of stars.", "saturn", false),
-	SAKURA("Sakura", Slot.CAPE, Rarity.EPIC, "Cherry blossom branches under a pale spring moon.", "sakura", false),
 	CAPYBARA("Capybara", Slot.CAPE, Rarity.RARE, "A capybara soaking in a hot spring, orange on its head.", "capybara", false),
-	LANTERN_LANE("Lantern Lane", Slot.CAPE, Rarity.EPIC, "A glowing paper lantern over a rainy old street.", "lantern_lane", false),
 	KOI("Koi", Slot.CAPE, Rarity.EPIC, "A red and white koi gliding through dark water.", "koi", false),
 	ABYSS("Abyss", Slot.CAPE, Rarity.CELESTIAL, "A glowing blue jellyfish in the deep.", "abyss", false),
-	FUJI("Fuji", Slot.CAPE, Rarity.LEGENDARY, "Mount Fuji at dusk over a quiet street.", "fuji", false),
-	NIGHT_SHIFT("Night Shift", Slot.CAPE, Rarity.EPIC, "A neon vending machine on a wet night street.", "night_shift", false),
-	LAVENDER_HAZE("Lavender Haze", Slot.CAPE, Rarity.RARE, "Purple mountains in the mist under a crescent moon.", "lavender_haze", false),
 	RONIN("Ronin", Slot.CAPE, Rarity.LEGENDARY, "A lone wanderer in the fog.", "ronin", false),
 	NEVERMORE("Nevermore", Slot.CAPE, Rarity.EPIC, "A raven against the full moon.", "nevermore", false),
 	SOLITUDE("Solitude", Slot.CAPE, Rarity.UNCOMMON, "A bare tree mirrored in still water.", "solitude", false),
 	GHOST("Ghost", Slot.CAPE, Rarity.CELESTIAL, "A pale jellyfish drifting through the dark.", "ghost", false),
 	SUMI("Sumi", Slot.CAPE, Rarity.LEGENDARY, "An ink-wash painting of mountains and a pagoda.", "sumi", false),
-	WINDOW_SEAT("Window Seat", Slot.CAPE, Rarity.RARE, "Sunset above the clouds from a plane window.", "window_seat", false),
 	POLAR_SKY("Polar Sky", Slot.CAPE, Rarity.CELESTIAL, "Green northern lights over a frozen lake.", "polar_sky", false),
 	RED_TIDE("Red Tide", Slot.CAPE, Rarity.LEGENDARY, "A blood moon rising over a dark sea.", "red_tide", false),
-	WEST_COAST("West Coast", Slot.CAPE, Rarity.UNCOMMON, "Palm trees against a burning sunset.", "west_coast", false),
-	ALPENGLOW("Alpenglow", Slot.CAPE, Rarity.RARE, "A snowy peak lit gold at dawn.", "alpenglow", false),
 	EMBER_MOON("Ember Moon", Slot.CAPE, Rarity.EPIC, "Pixel-art clouds glowing under an orange moon.", "ember_moon", false),
 	HOLIDAY_KITTEN("Holiday Kitten", Slot.CAPE, Rarity.LEGENDARY, "A pixel-art kitten climbing the Christmas tree.", "holiday_kitten", true),
 	TORII("Torii", Slot.CAPE, Rarity.RARE, "A pixel-art torii gate standing in misty water.", "torii", false),
@@ -52,21 +39,13 @@ public enum Cosmetic {
 	STELLAR_TESTER("Stellar Tester", Slot.CAPE, Rarity.EXCLUSIVE, "The Stellar mark on a blueprint of the stars, for everyone who tested Stellar before launch.", "stellar_tester", false, "Given to everyone who signs in to Stellar during the testing period"),
 	// Animated capes: layers and timing in textures/cosmetics/capes/anim (painted by tools/capes/CapeAnimated.java, played by CapeAnimations).
 	GALAXY_DRIFT("Drifting Galaxy", Slot.CAPE, Rarity.CELESTIAL, "A spiral galaxy among stars that drift and twinkle.", "galaxy_drift", false),
-	AURORA_VEIL("Aurora Veil", Slot.CAPE, Rarity.CELESTIAL, "Curtains of northern lights rippling over a fjord.", "aurora_veil", false),
 	MOLTEN("Molten", Slot.CAPE, Rarity.LEGENDARY, "Lava flowing under a crust of cracked black rock.", "molten", false),
-	THUNDERHEAD("Thunderhead", Slot.CAPE, Rarity.LEGENDARY, "A storm cloud lit from inside by lightning, over driving rain.", "thunderhead", false),
-	RAINY_WINDOW("Rainy Window", Slot.CAPE, Rarity.EPIC, "Rain running down a window over the lights of a city at night.", "rainy_window", false),
-	NEON_NIGHTS("Neon Nights", Slot.CAPE, Rarity.EPIC, "A neon sign buzzing and flickering on a brick wall.", "neon_nights", false),
 	FIRST_SNOW("First Snow", Slot.CAPE, Rarity.EPIC, "Snow falling on a lit cabin in the pines.", "first_snow", false),
-	FIREFLIES("Fireflies", Slot.CAPE, Rarity.RARE, "Fireflies glowing over a meadow at dusk.", "fireflies", false),
 	// Painted capes (tools/capes/CapeGallery.java)
 	ROSE_WINDOW("Rose Window", Slot.CAPE, Rarity.LEGENDARY, "A stained glass window glowing with coloured light.", "rose_window", false),
 	ROYAL_STANDARD("Royal Standard", Slot.CAPE, Rarity.LEGENDARY, "A crimson banner with a crowned golden sword.", "royal_standard", false),
 	ECLIPSE("Eclipse", Slot.CAPE, Rarity.EPIC, "The sun's corona blazing around a black moon.", "eclipse", false),
 	DRAGONSCALE("Dragonscale", Slot.CAPE, Rarity.EPIC, "Overlapping emerald scales edged with gold.", "dragonscale", false),
-	DUNE_SEA("Dune Sea", Slot.CAPE, Rarity.RARE, "Sand dunes rolling away under a low desert sun.", "dune_sea", false),
-	MAINFRAME("Mainframe", Slot.CAPE, Rarity.RARE, "Glowing traces on a dark circuit board.", "mainframe", false),
-	MISTY_PINES("Misty Pines", Slot.CAPE, Rarity.UNCOMMON, "A pine forest fading into the morning mist.", "misty_pines", false),
 
 	// ---- Hats ----
 	SANTA_HAT("Santa Hat", Slot.HAT, Rarity.EPIC, "A floppy red hat with a fluffy white pompom.", Hats::santaHat, true),
@@ -89,21 +68,6 @@ public enum Cosmetic {
 	ASTRONAUT_HELMET("Astronaut Helmet", Slot.HAT, Rarity.LEGENDARY, "A white space helmet with a tinted visor, lamps and a blinking antenna.", Headwear::astronautHelmet, false),
 	FLOWER_CROWN("Flower Crown", Slot.HAT, Rarity.RARE, "Wild blossoms and leaves woven on a twisted vine.", Headwear::flowerCrown, false),
 
-	// ---- Face ----
-	SUNGLASSES("Aviators", Slot.FACE, Rarity.RARE, "Gold-rimmed aviators with smoked glass lenses.", Face::sunglasses, false),
-	MONOCLE("Monocle", Slot.FACE, Rarity.UNCOMMON, "A gold monocle on a fine chain that swings as you walk.", Face::monocle, false),
-	ONI_MASK("Oni Mask", Slot.FACE, Rarity.LEGENDARY, "Red lacquer, ivory horns and tusks, and eyes that glow.", Face::oniMask, false),
-	PLAGUE_MASK("Plague Mask", Slot.FACE, Rarity.EPIC, "Stitched leather with a long beak and red glass goggles.", Face::plagueMask, false),
-	EYE_PATCH("Eye Patch", Slot.FACE, Rarity.UNCOMMON, "A stitched black leather patch on a knotted cord.", Face::eyePatch, false),
-	GAS_MASK("Gas Mask", Slot.FACE, Rarity.EPIC, "Black rubber, green lenses and twin filter canisters.", Face::gasMask, false),
-	STELLAR_VISOR("Stellar Visor", Slot.FACE, Rarity.CELESTIAL, "A glowing visor in the Stellar colours with a sweeping scan line.", Face::stellarVisor, false),
-
-	// ---- Neck: scarf ends fly out behind like the cloth capes ----
-	WINTER_SCARF("Candy Stripe Scarf", Slot.NECK, Rarity.EPIC, "A chunky striped scarf with snowflake ends and fat pompoms.", Neck::winterScarf, true),
-	WANDERER_SCARF("Wanderer's Scarf", Slot.NECK, Rarity.RARE, "A long red knitted scarf whose ends stream out behind you.", Neck::wandererScarf, false),
-	BANDANA("Bandana", Slot.NECK, Rarity.UNCOMMON, "A red paisley bandana knotted at the nape.", Neck::bandana, false),
-	STELLAR_SCARF("Stellar Scarf", Slot.NECK, Rarity.LEGENDARY, "Purple and cyan stripes with glowing stars down a long trailing end.", Neck::stellarScarf, false),
-
 	// ---- Back ----
 	FROST_WINGS("Frost Wings", Slot.BACK, Rarity.CELESTIAL, "Wings of clear ice that beat slowly.", Back::frostWings, true),
 	GIFT_PACK("Gift Pack", Slot.BACK, Rarity.RARE, "A wrapped present worn as a backpack, bow on top.", Back::giftPack, true),
@@ -120,12 +84,6 @@ public enum Cosmetic {
 	GREATSWORD("Runed Greatsword", Slot.BACK, Rarity.LEGENDARY, "A broad blade with glowing runes and a jewelled pommel.", BackGear::greatsword, false),
 	GUITAR("Acoustic Guitar", Slot.BACK, Rarity.EPIC, "A sunburst guitar slung on a woven strap.", BackGear::guitar, false),
 	FAIRY_LANTERN("Fairy Lantern", Slot.BACK, Rarity.CELESTIAL, "A vine-wound staff with a swinging lantern and a fairy light inside.", BackGear::fairyLantern, false),
-
-	// ---- Tails: they sway, wag as you walk and stream out when you run ----
-	FOX_TAIL("Fox Tail", Slot.TAIL, Rarity.EPIC, "A big russet brush with a white tip.", Tails::foxTail, false),
-	CAT_TAIL("Cat Tail", Slot.TAIL, Rarity.RARE, "A striped tabby tail that curls and flicks.", Tails::catTail, false),
-	DRAGON_TAIL("Dragon Tail", Slot.TAIL, Rarity.LEGENDARY, "Emerald scales, bone spines and a spade tip.", Tails::dragonTail, false),
-	DEVIL_TAIL("Devil Tail", Slot.TAIL, Rarity.RARE, "A whipping crimson tail with a glowing barb.", Tails::devilTail, false),
 
 	// ---- Pets ----
 	SNOWMAN("Snowman", Slot.PET, Rarity.EPIC, "A little snowman with a scarf and top hat.", Pets::snowman, true),
@@ -220,10 +178,7 @@ public enum Cosmetic {
 	public enum Slot {
 		CAPE("Capes"),
 		HAT("Hats"),
-		FACE("Face"),
-		NECK("Neck"),
 		BACK("Back"),
-		TAIL("Tails"),
 		PET("Pets"),
 		AURA("Auras"),
 		SHIELD("Shields"),
