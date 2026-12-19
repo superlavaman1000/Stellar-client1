@@ -220,7 +220,10 @@ public class StellarMenuScreen extends UiScreen {
 		boolean listening = focused instanceof KeybindField k && k.listening();
 		if (root.hasOverlay() || listening) return super.keyPressed(event);
 		boolean typing = focused instanceof TextField;
+		//? if >=26.3 {
 		if (!typing && KeyMappingHelper.isActiveAndMatches(StellarClient.OPEN_MENU, event)) {
+		//?} else
+		/*if (!typing && StellarClient.OPEN_MENU.matches(event)) {*/
 			onClose();
 			return true;
 		}

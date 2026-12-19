@@ -12,7 +12,10 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.2 {
 import net.minecraft.client.gui.Hud;
+//?} else
+/*import net.minecraft.client.gui.Gui;*/
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -155,7 +158,10 @@ public class PotionEffectsModule extends HudModule {
 	/** One effect as an advancement toast, laid out like vanilla's: icon at 8,8, title at 30,7, line at 30,18. */
 	private void renderToast(GuiGraphicsExtractor g, Minecraft mc, MobEffectInstance effect, int x, int y) {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, TOAST, x, y, TOAST_W, TOAST_H);
+		//? if >=26.2 {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(effect.getEffect()), x + 7, y + 7, 18, 18, ARGB.white(iconAlpha(effect)));
+		//?} else
+		/*g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effect.getEffect()), x + 7, y + 7, 18, 18, ARGB.white(iconAlpha(effect)));*/
 		boolean harmful = effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL;
 		g.text(mc.font, Ui.ellipsize(mc.font, name(effect), TOAST_W - 30 - 6), x + 30, y + 7, harmful ? TITLE_HARMFUL : TITLE, false);
 		String line = effect.isInfiniteDuration() ? "No time limit" : time(mc, effect) + " left";
@@ -179,7 +185,10 @@ public class PotionEffectsModule extends HudModule {
 		int ix = x + 7;
 		for (MobEffectInstance effect : rest) {
 			if (ix + 18 > textX - 4) break;
+			//? if >=26.2 {
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(effect.getEffect()), ix, y + 7, 18, 18, ARGB.white(iconAlpha(effect)));
+			//?} else
+			/*g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effect.getEffect()), ix, y + 7, 18, 18, ARGB.white(iconAlpha(effect)));*/
 			ix += 20;
 		}
 		g.text(mc.font, count, textX, y + 12, TITLE, false);

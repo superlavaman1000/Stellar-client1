@@ -71,8 +71,20 @@ public class BlockOutlineModule extends Module {
 		poseStack.translate(-cx, -cy, -cz);
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
+		//? if >=26.3 {
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
+		//?} else
+		/*var type = RenderTypes.linesTranslucent();*/
+		//? if >=26.2 {
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
+		//?} else {
+		/*// No shape outline submit before 26.3: the edges as lines, the way vanilla's ShapeRenderer draws them.
+		collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+			org.joml.Vector3f n = new org.joml.Vector3f((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1)).normalize();
+			buffer.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(lineArgb).setNormal(pose, n).setLineWidth(width);
+			buffer.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(lineArgb).setNormal(pose, n).setLineWidth(width);
+		}));
+		*///?}
 		poseStack.popPose();
 		lastDrawn = pos.immutable();
 		return false;

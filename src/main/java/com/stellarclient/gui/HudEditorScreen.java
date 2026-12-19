@@ -158,7 +158,10 @@ public class HudEditorScreen extends UiScreen {
 	private final IconButton friends = cluster.add(shortcut(Icons.FRIENDS, "Friends", () -> open(new SocialScreen(this))));
 	private final IconButton profiles = cluster.add(shortcut(Icons.PROFILES, "Profiles", () -> open(new ProfilesScreen(this))));
 	private final IconButton options = cluster.add(shortcut("sliders-horizontal", "Minecraft options",
+		//? if >=26.3 {
 		() -> open(new OptionsScreen(this, minecraft.options))));
+		//?} else
+		/*() -> open(new OptionsScreen(this, minecraft.options, minecraft.level != null))));*/
 	private final HelpButton help = root.tree.add(new HelpButton(this::toggleLegend));
 
 	public HudEditorScreen(Screen parent, HudModule select) {

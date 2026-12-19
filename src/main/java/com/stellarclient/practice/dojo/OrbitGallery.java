@@ -101,7 +101,10 @@ final class OrbitGallery {
   var list=new ArrayList<Component>();
   for(int i=0;i<4;i++)list.add(Component.literal(i<lines.length?lines[i]:""));
   if(!(w.getBlockEntity(pos) instanceof SignBlockEntity s))return;
+  //? if >=26.3 {
   s.setText(new SignText(list,list,color,true),SignTextSlot.FRONT);
+  //?} else
+  /*s.setText(new SignText(list.toArray(new Component[0]),list.toArray(new Component[0]),color,true),true);*/
   s.setWaxed(true);s.setChanged();
   w.sendBlockUpdated(pos,w.getBlockState(pos),w.getBlockState(pos),3);
  }

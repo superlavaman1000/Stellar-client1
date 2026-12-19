@@ -454,7 +454,10 @@ public class MinimapModule extends HudModule {
 				out[row + i] = c;
 			}
 		}
+		//? if >=26.2 {
 		texture.getPixels().getPixelBytes().order(ByteOrder.nativeOrder()).asIntBuffer().put(out, 0, tn * tn);
+		//?} else
+		/*org.lwjgl.system.MemoryUtil.memIntBuffer(texture.getPixels().getPointer(), texture.getPixels().getWidth() * texture.getPixels().getHeight()).put(out, 0, tn * tn);*/
 		texture.upload();
 	}
 

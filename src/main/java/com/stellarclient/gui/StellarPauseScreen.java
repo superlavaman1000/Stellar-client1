@@ -19,9 +19,13 @@ import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+//? if >=26.3 {
 import net.minecraft.client.gui.screens.WorldOptionsScreen;
+//?} else
+/*import net.minecraft.client.gui.screens.options.WorldOptionsScreen;*/
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+//? if >=26.2
 import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
 import net.minecraft.client.gui.screens.options.OnlineOptionsScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -69,7 +73,10 @@ public class StellarPauseScreen extends UiScreen {
 		row(MenuLinks.featherPrimary("Stellar Settings", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))).icon(Icons.GRID).large());
 		com.stellarclient.settings.CustomizeModule cm = com.stellarclient.module.Modules.CUSTOMIZE;
 		if (cm.pauseEditHud.get()) row(Button.ghost("Edit HUD", () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))).icon(Icons.EDIT_HUD).large());
+		//? if >=26.3 {
 		row(Button.ghost("Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))).icon(Icons.SETTINGS).large());
+		//?} else
+		/*row(Button.ghost("Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options, true))).icon(Icons.SETTINGS).large());*/
 		customDialog().ifPresent(dialog -> row(Button.ghost(dialog.value().common().computeExternalTitle().getString(),
 			() -> minecraft.player.connection.showDialog(dialog, this)).icon(Icons.EXTERNAL).large())
 			.tooltip(Component.translatable("menu.custom_options.tooltip").getString()));
@@ -80,10 +87,13 @@ public class StellarPauseScreen extends UiScreen {
 		link("gui.advancements", () -> minecraft.gui.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this)));
 		link("gui.stats", () -> minecraft.gui.setScreen(new StatsScreen(this, minecraft.player.getStats())));
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
+		// The friends list arrived in Minecraft 26.2.
+		//? if >=26.2 {
 		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
 			link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
 				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this));
 		}
+		//?}
 		Button report = link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
 		if (minecraft.getSingleplayerServer() != null && minecraft.player != null
 			&& minecraft.player.connection.getSeenPlayers().keySet().stream().allMatch(id -> id.equals(minecraft.player.getUUID()))) {

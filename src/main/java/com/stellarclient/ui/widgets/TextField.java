@@ -169,8 +169,13 @@ public class TextField extends Node {
 	public static void textInput(Object owner, boolean on) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc == null || mc.getWindow() == null) return;
+		//? if >=26.3 {
 		if (on) mc.textInputManager().startTextInput(owner);
 		else mc.textInputManager().stopTextInput(owner);
+		//?} else {
+		/*if (on) mc.textInputManager().startTextInput();
+		else mc.textInputManager().stopTextInput();
+		*///?}
 	}
 
 	private boolean hasSelection() {

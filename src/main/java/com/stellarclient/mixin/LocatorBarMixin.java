@@ -10,7 +10,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
+//? if >=26.2 {
 import net.minecraft.client.gui.contextualbar.LocatorBar;
+//?} else
+/*import net.minecraft.client.gui.contextualbar.LocatorBarRenderer;*/
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -20,7 +23,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /** Locator Heads: a player's face in place of their coloured locator bar dot (see LocatorHeadsModule). */
+//? if >=26.2 {
 @Mixin(LocatorBar.class)
+//?} else
+/*@Mixin(LocatorBarRenderer.class)*/
 public class LocatorBarMixin {
 	/** The dot: the only coloured sprite the bar draws per waypoint (the arrows and background have no colour). */
 	@WrapOperation(method = "lambda$extractRenderState$1", at = @At(value = "INVOKE",

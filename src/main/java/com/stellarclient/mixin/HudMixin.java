@@ -3,17 +3,28 @@ package com.stellarclient.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.2 {
 import net.minecraft.client.gui.Hud;
+//?} else
+/*import net.minecraft.client.gui.Gui;*/
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+//? if >=26.2 {
 @Mixin(Hud.class)
+//?} else
+/*@Mixin(Gui.class)*/
 public abstract class HudMixin {
 	/** Skips the carved-pumpkin blur when Clear Overlays asks for it. */
 	@WrapWithCondition(method = "extractCameraOverlays", at = @At(value = "INVOKE",
+	//? if >=26.2 {
 		target = "Lnet/minecraft/client/gui/Hud;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V"))
 	private boolean stellar$pumpkin(Hud hud, GuiGraphicsExtractor graphics, Identifier texture, float alpha) {
+	//?} else {
+		/*target = "Lnet/minecraft/client/gui/Gui;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V"))
+	private boolean stellar$pumpkin(Gui hud, GuiGraphicsExtractor graphics, Identifier texture, float alpha) {
+	*///?}
 		return !(Modules.OVERLAYS.enabled && Modules.OVERLAYS.hidePumpkin.get() && texture.getPath().contains("pumpkin"));
 	}
 

@@ -115,3 +115,64 @@ java {
 	sourceCompatibility = JavaVersion.toVersion(javaRelease)
 	targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
+
+// ---- Renames for the families below 26.3 / 26.2 (added by the 26.1 port, docs/port/26.1.md) ----
+// Minecraft 26.3 moved the GPU API to com.mojang.renderpearl.api; 26.2 and older have it in com.mojang.blaze3d.
+stonecutter {
+	replacements.string(sc.current.parsed.matches('<26.3')) {
+		replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline'
+		replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Lcom/mojang/blaze3d/pipeline/RenderPipeline;'
+		replace 'com.mojang.renderpearl.api.pipeline.BlendFunction', 'com.mojang.blaze3d.pipeline.BlendFunction'
+		replace 'com.mojang.renderpearl.api.pipeline.ColorTargetState', 'com.mojang.blaze3d.pipeline.ColorTargetState'
+		replace 'com.mojang.renderpearl.api.textures.GpuSampler', 'com.mojang.blaze3d.textures.GpuSampler'
+		replace 'com.mojang.renderpearl.api.textures.GpuTextureView', 'com.mojang.blaze3d.textures.GpuTextureView'
+		replace 'com.mojang.renderpearl.api.textures.FilterMode', 'com.mojang.blaze3d.textures.FilterMode'
+		replace 'com.mojang.renderpearl.api.vertex.VertexFormat;', 'com.mojang.blaze3d.vertex.VertexFormat;'
+		// 26.3 renamed the keyboard key type and dropped the window argument of isKeyDown.
+		replace 'InputConstants.Type.KEYBOARD', 'InputConstants.Type.KEYSYM'
+		replace 'InputConstants.isKeyDown(', 'InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow(), '
+	}
+	// 26.3 moved the entity type constants from EntityType to EntityTypes (the import keeps a marker so it can be undone).
+	replacements.regex(sc.current.parsed.matches('<26.3')) {
+		replace '\\bEntityTypes\\.([A-Z][A-Z_0-9]*)\\b', 'EntityType.$1', '\\bEntityType\\.([A-Z][A-Z_0-9]*)\\b', 'EntityTypes.$1'
+		replace 'import net\\.minecraft\\.world\\.entity\\.EntityTypes;', 'import net.minecraft.world.entity.EntityType; // EntityTypes before 26.3',
+			'import net\\.minecraft\\.world\\.entity\\.EntityType; // EntityTypes before 26\\.3', 'import net.minecraft.world.entity.EntityTypes;'
+	}
+	replacements.string(sc.current.parsed.matches('<26.2')) {
+		// 26.2 renamed GameRenderer.getMainCamera().
+		replace '.gameRenderer.mainCamera()', '.gameRenderer.getMainCamera()'
+		// 26.2 grouped coloured and copper blocks into collections (Items.BED.red()); before that each has its own field.
+		replace 'CUT_COPPER.waxed().unaffected()', 'WAXED_CUT_COPPER'
+		replace 'STAINED_GLASS_PANE.gray()', 'GRAY_STAINED_GLASS_PANE'
+		replace 'STAINED_GLASS_PANE.cyan()', 'CYAN_STAINED_GLASS_PANE'
+		replace 'STAINED_GLASS_PANE.orange()', 'ORANGE_STAINED_GLASS_PANE'
+		replace 'STAINED_GLASS_PANE.purple()', 'PURPLE_STAINED_GLASS_PANE'
+		replace 'STAINED_GLASS_PANE.lime()', 'LIME_STAINED_GLASS_PANE'
+		replace 'STAINED_GLASS_PANE.red()', 'RED_STAINED_GLASS_PANE'
+		replace 'BED.red()', 'RED_BED'
+		replace 'BED.blue()', 'BLUE_BED'
+		replace 'DYED_SHULKER_BOX.red()', 'RED_SHULKER_BOX'
+	}
+	// Minecraft 26.2 split the screen manager (Minecraft.gui: screen(), setScreen(), overlay()) from the in-game
+	// HUD (Minecraft.gui.hud). Before 26.2 the screen lives on Minecraft and Minecraft.gui is the HUD.
+	// Only these receivers are rewritten: mc, minecraft, Minecraft.getInstance() and the game tests' Minecraft().
+	// Each reverse pattern matches nothing in the 26.3 src/, so 26.2 and newer stay untouched.
+	replacements.regex(sc.current.parsed.matches('<26.2')) {
+		replace '(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.gui\\.screen\\(\\)', '$1.screen',
+			'(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.screen\\b(?!\\()', '$1.gui.screen()'
+		replace '(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.gui\\.setScreen\\(', '$1.setScreen(',
+			'(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.setScreen\\(', '$1.gui.setScreen('
+		replace '(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.gui\\.overlay\\(\\)', '$1.getOverlay()',
+			'(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.getOverlay\\(\\)', '$1.gui.overlay()'
+		replace '(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.gui\\.toastManager\\(\\)', '$1.getToastManager()',
+			'(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.getToastManager\\(\\)', '$1.gui.toastManager()'
+		replace '(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.gui\\.hud\\.(?!(?:isHidden|toggle)\\(\\))', '$1.gui.',
+			'(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.gui\\.(?!(?:screen\\(\\)|setScreen\\(|overlay\\(\\)|toastManager\\(\\)|isPausing\\(\\)|hud\\b))', '$1.gui.hud.'
+		// Hiding the HUD (F1) was Options.hideGui before 26.2.
+		replace '(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.gui\\.hud\\.isHidden\\(\\)', '$1.options.hideGui',
+			'(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.options\\.hideGui\\b(?! \\^= true)', '$1.gui.hud.isHidden()'
+		replace '(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.gui\\.hud\\.toggle\\(\\)', '$1.options.hideGui ^= true',
+			'(\\bmc|\\bminecraft|Minecraft\\.getInstance\\(\\)|\\bMinecraft\\(\\))\\.options\\.hideGui \\^= true', '$1.gui.hud.toggle()'
+	}
+}
+// ---- end of the 26.1 port's renames ----
