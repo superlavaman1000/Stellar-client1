@@ -448,14 +448,113 @@ final class SkinsCloseups {
 		ctx.waitTicks(2);
 	}
 
+	/**
+	 * STELLAR_GAMETEST_ONLY=festivetrims: each Winter Festival trim on another Stellar player (a mannequin in a
+	 * full suit): on netherite in its own colour from the front, front-left and close on the legs, and on diamond
+	 * in a picked colour from the front and on the legs; the fairy lights twice, a moment apart, to see them
+	 * twinkle; a vanilla trim to hold them up against; then the store, the wardrobe and the card pictures.
+	 * Screenshots: skin-fest-*.
+	 */
+	static void festiveTrims(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("time set noon");
+		server.runCommand("weather clear");
+		server.runCommand("gamemode creative @a");
+		server.runCommand("fill -12 99 -40 12 99 12 minecraft:smooth_stone");
+		server.runCommand("fill -12 100 -40 12 112 12 minecraft:air");
+		server.runCommand("clear @a");
+		ctx.runOnClient(mc -> {
+			if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+			Modules.FREELOOK.setEnabled(false);
+			Modules.COSMETICS.setEnabledQuietly(true);
+			Modules.COSMETICS.showOthers.set(true);
+			mc.options.setCameraType(CameraType.FIRST_PERSON);
+			mc.options.fov().set(30);
+			Wardrobe.clear();
+		});
+		// each trim, and the colour it is picked in on diamond (on netherite it wears its own)
+		String[][] trims = {{"TRIM_CANDY_CANE", "EMERALD"}, {"TRIM_SNOWFLAKE", "PEARL"}, {"TRIM_HOLLY", "GOLD"}, {"TRIM_ICING", "PEARL"},
+			{"TRIM_RIBBON", "RUBY"}, {"TRIM_FAIRY_LIGHTS", "GOLD"}};
+		for (String[] t : trims) {
+			String name = t[0].substring(5).toLowerCase();
+			for (String m : new String[] {"netherite", "diamond"}) {
+				boolean own = m.equals("netherite");
+				server.runCommand("kill @e[tag=stellar_con]");
+				ctx.waitTicks(40);
+				server.runCommand("summon minecraft:mannequin 0.5 100 -3.5 {Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{"
+					+ "head:{id:\"minecraft:" + m + "_helmet\",count:1},chest:{id:\"minecraft:" + m + "_chestplate\",count:1},"
+					+ "legs:{id:\"minecraft:" + m + "_leggings\",count:1},feet:{id:\"minecraft:" + m + "_boots\",count:1}}}");
+				ctx.waitTicks(20);
+				wearTrim(ctx, t[0], own ? null : t[1]);
+				String id = "fest-" + name + "-" + m;
+				lookFrom(ctx, world, 0.5, 10);
+				snap(ctx, id + "-front");
+				lookFrom(ctx, world, -1.4, 32);
+				snap(ctx, id + "-legs");
+				if (t[0].equals("TRIM_FAIRY_LIGHTS")) {
+					ctx.waitTicks(10);
+					snap(ctx, id + "-legs-twinkle");
+				}
+				if (own) {
+					server.runCommand("data merge entity @e[tag=stellar_con,limit=1] {Rotation:[-60f,0f]}");
+					lookFrom(ctx, world, 0.5, 10);
+					snap(ctx, id + "-frontleft");
+				}
+			}
+		}
+		server.runCommand("kill @e[tag=stellar_con]");
+		ctx.runOnClient(mc -> RemoteCosmetics.clear());
+		// a vanilla trim on netherite, for comparison
+		ctx.waitTicks(40);
+		String trim = ",components:{\"minecraft:trim\":{material:\"minecraft:redstone\",pattern:\"minecraft:sentry\"}}";
+		StringBuilder eq = new StringBuilder();
+		String[][] slots = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
+		for (String[] s : slots) eq.append(eq.isEmpty() ? "" : ",").append(s[0]).append(":{id:\"minecraft:netherite_").append(s[1]).append("\",count:1").append(trim).append('}');
+		server.runCommand("summon minecraft:mannequin 0.5 100 -3.5 {Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{" + eq + "}}");
+		ctx.waitTicks(20);
+		lookFrom(ctx, world, 0.5, 10);
+		snap(ctx, "fest-vanilla-sentry-netherite-front");
+		server.runCommand("kill @e[tag=stellar_con]");
+		Cosmetic c = Cosmetic.TRIM_FAIRY_LIGHTS;
+		ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(c));
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("skin-fest-shop");
+		ctx.setScreen(() -> new com.stellarclient.gui.WardrobeScreen(null).slot(c.slot));
+		ctx.waitTicks(4);
+		ctx.runOnClient(mc -> ((com.stellarclient.gui.WardrobeScreen) mc.gui.screen()).previewForTest(Cosmetic.TRIM_CANDY_CANE));
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("skin-fest-wardrobe");
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(4);
+		int exported = ctx.computeOnClient(mc -> {
+			try {
+				return com.stellarclient.cosmetics.CosmeticIcons.export(java.nio.file.Path.of("../../shop-export"));
+			} catch (Exception ex) {
+				throw new RuntimeException(ex);
+			}
+		});
+		if (exported != Cosmetic.values().length) throw new AssertionError("Exported " + exported + " shop pictures");
+		ctx.runOnClient(mc -> {
+			mc.options.fov().set(70);
+			Wardrobe.clear();
+			if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+		});
+		ctx.waitTicks(2);
+	}
+
 	/** Tells the game the mannequin is a Stellar player wearing the Constellation trim in this colour. */
 	private static void wearConstellation(ClientGameTestContext ctx, String color) {
+		wearTrim(ctx, "TRIM_CONSTELLATION", color);
+	}
+
+	/** Tells the game the mannequin is a Stellar player wearing this trim, in this colour (null: the trim's own). */
+	private static void wearTrim(ClientGameTestContext ctx, String trim, String color) {
 		ctx.runOnClient(mc -> {
 			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
 				if (e.getType() != net.minecraft.world.entity.EntityTypes.MANNEQUIN) continue;
 				com.google.gson.JsonObject worn = new com.google.gson.JsonObject();
-				worn.addProperty("trim", "TRIM_CONSTELLATION");
-				worn.addProperty("trim_color", color);
+				worn.addProperty("trim", trim);
+				if (color != null) worn.addProperty("trim_color", color);
 				com.google.gson.JsonObject players = new com.google.gson.JsonObject();
 				players.add(e.getUUID().toString(), worn);
 				RemoteCosmetics.receive(players);

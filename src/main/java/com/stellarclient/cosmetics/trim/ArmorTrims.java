@@ -26,7 +26,13 @@ public final class ArmorTrims {
 	private static int serial;
 	/** The colour each pattern is shown in on cards, and worn in until you pick one. */
 	private static final TrimColor[] SIGNATURE = {TrimColor.SILVER, TrimColor.EMBER, TrimColor.RUBY, TrimColor.EMERALD, TrimColor.AQUA, TrimColor.SAPPHIRE,
-		TrimColor.AMETHYST, TrimColor.GOLD};
+		TrimColor.AMETHYST, TrimColor.GOLD,
+		// the Winter Festival trims: candy cane, snowflake, holly, icing, ribbon, fairy lights (the wire)
+		TrimColor.RUBY, TrimColor.AQUA, TrimColor.EMERALD, TrimColor.PEARL, TrimColor.GOLD, TrimColor.SILVER};
+	/** The fixed colours some festive trims use for a part (by TrimPatterns.family; TINT is the picked colour). */
+	private static final TrimColor[] FIXED = {null, TrimColor.PEARL, TrimColor.RUBY, TrimColor.EMERALD, TrimColor.GOLD, TrimColor.SAPPHIRE};
+	/** How long each frame of an animated trim shows, in milliseconds. */
+	private static final long FRAME_MS = 450;
 
 	private ArmorTrims() {
 	}
@@ -73,10 +79,13 @@ public final class ArmorTrims {
 	 * if the armor's textures couldn't be read.
 	 */
 	public static Identifier texture(Worn worn, List<Identifier> armorTextures) {
-		String key = worn.trim().name() + "|" + worn.color().name() + "|" + armorTextures;
+		// an animated trim has a texture per frame, made as each is first shown
+		int frames = TrimPatterns.frames(TrimPatterns.index(worn.trim().name()));
+		int frame = frames > 1 ? (int) (System.currentTimeMillis() / FRAME_MS % frames) : 0;
+		String key = worn.trim().name() + "|" + worn.color().name() + "|" + armorTextures + "|" + frame;
 		if (TEXTURES.containsKey(key)) return TEXTURES.get(key);
 		Identifier id = null;
-		int[] px = pixels(worn, armorTextures);
+		int[] px = pixels(worn, armorTextures, frames > 1 ? frame : -1);
 		if (px != null) {
 			NativeImage image = new NativeImage(TrimPatterns.W, TrimPatterns.H, true);
 			for (int y = 0; y < TrimPatterns.H; y++) for (int x = 0; x < TrimPatterns.W; x++) image.setPixel(x, y, px[y * TrimPatterns.W + x]);
@@ -95,13 +104,20 @@ public final class ArmorTrims {
 		TEXTURES.clear();
 	}
 
-	private static int[] pixels(Worn worn, List<Identifier> armorTextures) {
+	private static int[] pixels(Worn worn, List<Identifier> armorTextures, int frame) {
 		boolean[] mask = mask(armorTextures, null);
 		if (mask == null) return null;
-		byte[] shades = TrimPatterns.paint(TrimPatterns.index(worn.trim().name()), mask);
+		byte[] shades = TrimPatterns.paint(TrimPatterns.index(worn.trim().name()), mask, frame);
 		int[] px = new int[shades.length];
-		for (int i = 0; i < px.length; i++) if (shades[i] > 0) px[i] = worn.color().shade(shades[i] - 1);
+		for (int i = 0; i < px.length; i++) if (shades[i] > 0) px[i] = colour(shades[i], worn.color());
 		return px;
+	}
+
+	/** The colour of a painted trim pixel (see TrimPatterns.family): the picked colour, or a fixed one. */
+	public static int colour(int painted, TrimColor picked) {
+		int family = TrimPatterns.family(painted);
+		TrimColor c = family > 0 && family < FIXED.length ? FIXED[family] : picked;
+		return c.shade(TrimPatterns.shadeOf(painted) - 1);
 	}
 
 	/** Where the armor is on the 64 x 32 layout, from its textures (any size); also its colours when asked. */
@@ -175,7 +191,7 @@ public final class ArmorTrims {
 			for (int y = 0; y < p[3]; y++) {
 				for (int x = 0; x < p[2]; x++) {
 					int i = (p[1] + y) * TrimPatterns.W + p[0] + (p[6] == 1 ? p[2] - 1 - x : x);
-					int c = trim[i] > 0 ? color.shade(trim[i] - 1) : armor[i];
+					int c = trim[i] > 0 ? colour(trim[i], color) : armor[i];
 					if (c != 0) doll[(p[5] + y) * 16 + p[4] + x] = c;
 				}
 			}

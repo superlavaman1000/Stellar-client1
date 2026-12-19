@@ -157,6 +157,13 @@ public enum Cosmetic {
 	TRIM_RUNIC("Runic", Slot.TRIM, Rarity.EPIC, "A band of runes between two lines across the chest, brow and boots.", false),
 	TRIM_CONSTELLATION("Constellation", Slot.TRIM, Rarity.LEGENDARY, "Bright stars joined by faint lines over every plate, a starlit hem and a drawn constellation on the leggings and boots.", false),
 	TRIM_REGAL("Regal", Slot.TRIM, Rarity.LEGENDARY, "A fine border, a dotted inner line and a diamond on the chest and brow.", false),
+	// Winter Festival trims: the colour you pick tints one part, the rest keeps its festive colour (see trim/Festive)
+	TRIM_CANDY_CANE("Candy Cane", Slot.TRIM, Rarity.RARE, "Red and white stripes at the cuffs, brow and boots, a striped sash and a candy stick down each leg.", true),
+	TRIM_SNOWFLAKE("Snowflake", Slot.TRIM, Rarity.RARE, "Little snowflakes falling over every plate, and snow on your toes.", true),
+	TRIM_HOLLY("Holly", Slot.TRIM, Rarity.EPIC, "A garland of holly with red berries, and a sprig on the chest.", true),
+	TRIM_ICING("Icing", Slot.TRIM, Rarity.UNCOMMON, "Gingerbread icing: drips on the helmet, wavy lines at the cuffs and boots, and three gumdrop buttons.", true),
+	TRIM_RIBBON("Ribbon", Slot.TRIM, Rarity.EPIC, "Wrapped like a gift: ribbons crossing over your armor and a bow on the chest.", true),
+	TRIM_FAIRY_LIGHTS("Fairy Lights", Slot.TRIM, Rarity.LEGENDARY, "Strings of red, gold, green and blue lights looped round your armor, twinkling.", true),
 
 	// ---- Emotes: animations played from the emote wheel (see com.stellarclient.emotes.EmoteClips) ----
 	EMOTE_WAVE("Wave", Slot.EMOTE, Rarity.UNCOMMON, "A big friendly wave hello.", false),

@@ -291,6 +291,18 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("festivetrims".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The Winter Festival trims on full suits, front and legs, on netherite and diamond (SkinsCloseups).
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				SkinsCloseups.festiveTrims(ctx, world);
+			}
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("shieldanim".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Every shield skin moves: third person shots at several moments, frames change, and stay still when turned off.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
