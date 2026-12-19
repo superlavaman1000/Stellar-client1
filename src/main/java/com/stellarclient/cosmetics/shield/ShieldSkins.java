@@ -37,7 +37,9 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
  */
 public final class ShieldSkins {
 	private static final Map<Cosmetic, Skin> SKINS = new EnumMap<>(Cosmetic.class);
-	private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield/shield_base_nopattern.png");
+	// The shield textures moved into entity/shield/ in 26.1.
+	private static final Identifier VANILLA = Identifier.withDefaultNamespace(
+		/*? if >=26.1 {*/"textures/entity/shield/shield_base_nopattern.png"/*?} else {*//*"textures/entity/shield_base_nopattern.png"*//*?}*/);
 	private static int[] vanilla;
 	/** How often a moving face is repainted (about 15 a second). */
 	private static final long FRAME_MS = 66;
