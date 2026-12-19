@@ -277,10 +277,9 @@ public final class Floaters {
 		return 13 + wave(t, 44, side * 0.25f) * (8 + 9 * move) + 6 * move;
 	}
 
-	/** The whole book: it hangs tilted so the pages face up and forward, the way you face, and rides its wingbeats. */
+	/** The whole book: it hangs tilted so the pages face up and back toward you, its reader, and rides its wingbeats. */
 	static void bookBody(Matrix4f m, float t, float move) {
 		m.translate(0, 3.2f + wave(t, 44, 2.2f) * (0.45f + 0.3f * move), 0);
-		m.rotateY(rad(180));
 		m.rotateX(rad(-34 + wave(t, 88, 0) * 3)).rotateZ(rad(wave(t, 120, 1) * 3));
 	}
 
