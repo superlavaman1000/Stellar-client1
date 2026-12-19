@@ -109,9 +109,10 @@ public final class Paint {
 		tr = fade(tr);
 		if (ARGB.alpha(tl) == 0 && ARGB.alpha(bl) == 0 && ARGB.alpha(br) == 0 && ARGB.alpha(tr) == 0) return;
 		if (smooth()) {
-			//? if >=1.21.2
+			//? if >=1.21.2 {
 			submit(g, ShapeState.of(g, UiPipelines.FILL, TextureSetup.noTexture(), x, y, x + w, y + h, r, 0, 0,
 				tl, bl, br, tr, 0, 0, 0, 0));
+			//?}
 		} else {
 			Fallback.rect(g, x, y, w, h, r, tl, bl, br, tr);
 		}
@@ -144,9 +145,10 @@ public final class Paint {
 		argb = fade(argb);
 		if (ARGB.alpha(argb) == 0) return;
 		if (smooth()) {
-			//? if >=1.21.2
+			//? if >=1.21.2 {
 			submit(g, ShapeState.of(g, UiPipelines.OUTLINE, TextureSetup.noTexture(), x, y, x + w, y + h, r, width, 0,
 				argb, argb, argb, argb, 0, 0, 0, 0));
+			//?}
 		} else {
 			Fallback.outline(g, x, y, w, h, r, width, argb);
 		}
@@ -168,9 +170,10 @@ public final class Paint {
 		if (ARGB.alpha(argb) == 0 || w <= 0 || h <= 0) return;
 		if (smooth()) {
 			float b = Math.max(0.5f, blur);
-			//? if >=1.21.2
+			//? if >=1.21.2 {
 			submit(g, ShapeState.of(g, UiPipelines.SHADOW, TextureSetup.noTexture(), x, y + dy, x + w, y + h + dy, r, b, b,
 				argb, argb, argb, argb, 0, 0, 0, 0));
+			//?}
 		} else {
 			Fallback.shadow(g, x, y + dy, w, h, r, blur, argb);
 		}

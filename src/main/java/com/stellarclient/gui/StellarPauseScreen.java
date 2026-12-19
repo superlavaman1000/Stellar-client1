@@ -76,7 +76,7 @@ public class StellarPauseScreen extends UiScreen {
 		row(Button.ghost("Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))).icon(Icons.SETTINGS).large());
 		//? if <1.21.2 {
 		/*if (minecraft.player != null && !minecraft.player.connection.serverLinks().isEmpty()) row(Button.ghost(Component.translatable("menu.server_links").getString(),
-			() -> minecraft.setScreen(new net.minecraft.client.gui.screens.ServerLinksScreen(this, minecraft.player.connection.serverLinks()))).icon(Icons.EXTERNAL).large());
+			() -> minecraft.setScreen(new net.minecraft.client.gui.screens.multiplayer.ServerLinksScreen(this, minecraft.player.connection.serverLinks()))).icon(Icons.EXTERNAL).large());
 		disconnect = row(Button.ghost(Component.translatable(minecraft.isLocalServer() ? "menu.returnToMenu" : "menu.disconnect").getString(), this::leave)
 		*///?} else {
 		customDialog().ifPresent(dialog -> row(Button.ghost(dialog.value().common().computeExternalTitle().getString(),

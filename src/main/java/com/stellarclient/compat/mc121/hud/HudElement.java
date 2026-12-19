@@ -8,6 +8,6 @@ import net.minecraft.client.DeltaTracker;
 // 26.3 Fabric API's HUD element.
 @FunctionalInterface
 public interface HudElement {
-	void render(GuiGraphicsExtractor graphics, DeltaTracker delta);
+	void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker delta);
 }
 *///?}

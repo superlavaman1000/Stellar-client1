@@ -79,6 +79,9 @@ public class BossBarModule extends VanillaHudElement {
 		// Minecraft draws the bars at its own place; shift them so that place lands on (left, top).
 		g.pose().pushMatrix();
 		g.pose().translate(left - (g.guiWidth() / 2 - BAR_W / 2), top - (FIRST_BAR_Y - NAME_ABOVE));
+		//? if <1.21.2 {
+		/*overlay.render(g.raw());
+		*///?} else
 		overlay.extractRenderState(g);
 		g.pose().popMatrix();
 	}

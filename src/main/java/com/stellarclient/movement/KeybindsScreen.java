@@ -133,8 +133,10 @@ public class KeybindsScreen extends UiScreen {
 	}
 
 	private static OptionInstance<Boolean> toggleOption(Options o, KeyMapping k) {
+		//? if >=1.21.2 {
 		if (k == o.keyAttack) return o.toggleAttack();
 		if (k == o.keyUse) return o.toggleUse();
+		//?}
 		if (k == o.keySprint) return o.toggleSprint();
 		if (k == o.keyShift) return o.toggleCrouch();
 		return null;

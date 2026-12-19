@@ -5,9 +5,11 @@ import com.stellarclient.StellarClient;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+//? if >=1.21.2 {
 import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
+//?}
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -57,6 +59,22 @@ public final class StellarLoading {
 	}
 
 	/** The wordmark for the loading screen, loaded from the jar rather than the (still loading) resources. */
+	//? if <1.21.2 {
+	/*public static final class WordmarkTexture extends net.minecraft.client.renderer.texture.SimpleTexture {
+		public WordmarkTexture() {
+			super(WORDMARK);
+		}
+
+		@Override
+		protected net.minecraft.client.renderer.texture.SimpleTexture.TextureImage getTextureImage(ResourceManager resources) {
+			try (InputStream in = open(WORDMARK_FILE)) {
+				return new net.minecraft.client.renderer.texture.SimpleTexture.TextureImage(new TextureMetadataSection(true, true), NativeImage.read(in));
+			} catch (IOException e) {
+				return new net.minecraft.client.renderer.texture.SimpleTexture.TextureImage(e);
+			}
+		}
+	}
+	*///?} else {
 	public static final class WordmarkTexture extends ReloadableTexture {
 		public WordmarkTexture() {
 			super(WORDMARK);
@@ -69,4 +87,5 @@ public final class StellarLoading {
 			}
 		}
 	}
+	//?}
 }

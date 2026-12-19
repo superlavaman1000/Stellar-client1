@@ -49,13 +49,13 @@ public final class HudElementRegistry {
 	public static void first(GuiGraphics raw, DeltaTracker delta) {
 		if (FIRST.isEmpty()) return;
 		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
-		for (HudElement e : FIRST) e.render(g, delta);
+		for (HudElement e : FIRST) e.extractRenderState(g, delta);
 	}
 
 	public static void last(GuiGraphics raw, DeltaTracker delta) {
 		if (LAST.isEmpty()) return;
 		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
-		for (HudElement e : LAST) e.render(g, delta);
+		for (HudElement e : LAST) e.extractRenderState(g, delta);
 	}
 
 	// Runs a hooked vanilla layer with Stellar's elements around it. Returns true when the caller must skip the
@@ -66,7 +66,7 @@ public final class HudElementRegistry {
 		List<Function<HudElement, HudElement>> replace = REPLACE.get(id);
 		if (before == null && after == null && replace == null) return false;
 		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
-		if (before != null) for (HudElement e : before) e.render(g, delta);
+		if (before != null) for (HudElement e : before) e.extractRenderState(g, delta);
 		HudElement element = (gg, d) -> {
 			ResourceLocation was = passing;
 			passing = id;
@@ -77,8 +77,8 @@ public final class HudElementRegistry {
 			}
 		};
 		if (replace != null) for (Function<HudElement, HudElement> r : replace) element = r.apply(element);
-		element.render(g, delta);
-		if (after != null) for (HudElement e : after) e.render(g, delta);
+		element.extractRenderState(g, delta);
+		if (after != null) for (HudElement e : after) e.extractRenderState(g, delta);
 		return true;
 	}
 }

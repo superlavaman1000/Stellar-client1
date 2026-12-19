@@ -25,13 +25,14 @@ public record MouseButtonEvent(double x, double y, MouseButtonInfo buttonInfo) i
 	public static int currentModifiers() {
 		long w = net.minecraft.client.Minecraft.getInstance().getWindow().getWindow();
 		int m = 0;
-		if (com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT)
-			|| com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT)) m |= org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT;
-		if (com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_CONTROL)
-			|| com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_CONTROL)) m |= org.lwjgl.glfw.GLFW.GLFW_MOD_CONTROL;
-		if (com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT)
-			|| com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_ALT)) m |= org.lwjgl.glfw.GLFW.GLFW_MOD_ALT;
+		if (down(w, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT) || down(w, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT)) m |= org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT;
+		if (down(w, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_CONTROL) || down(w, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_CONTROL)) m |= org.lwjgl.glfw.GLFW.GLFW_MOD_CONTROL;
+		if (down(w, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT) || down(w, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_ALT)) m |= org.lwjgl.glfw.GLFW.GLFW_MOD_ALT;
 		return m;
+	}
+
+	private static boolean down(long window, int key) {
+		return org.lwjgl.glfw.GLFW.glfwGetKey(window, key) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
 	}
 }
 *///?}
