@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.6 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -71,3 +72,63 @@ public abstract class FogRendererMixin {
 		}
 	}
 }
+//?} else {
+/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.mojang.blaze3d.shaders.FogShape;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.Camera;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.FogParameters;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.material.FogType;
+import org.joml.Vector4f;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+// No Fog, Clear Water and Clear Lava on 1.21.5: FogRenderer.setupFog returns one FogParameters per mode (terrain or
+// sky); the same rules as 26.3's FogData version, with the sky mode standing in for 26.3's sky and cloud ends.
+@Mixin(FogRenderer.class)
+public abstract class FogRendererMixin {
+	private static final float FAR = 100_000f;
+
+	@ModifyReturnValue(method = "setupFog", at = @At("RETURN"))
+	private static FogParameters stellar$clearFog(FogParameters fog, Camera camera, FogRenderer.FogMode mode, Vector4f color, float renderDistance,
+		boolean thick, float partialTick) {
+		if (fog == FogParameters.NO_FOG) return fog;
+		boolean sky = mode == FogRenderer.FogMode.FOG_SKY;
+		// Blindness and Darkness keep their fog: seeing through them would be an unfair advantage.
+		if (camera.getEntity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS))) return fog;
+		FogType type = camera.getFluidInCamera();
+		if (type == FogType.WATER) {
+			if (!Modules.CLEAR_WATER.enabled) return fog;
+			float times = Modules.CLEAR_WATER.multiplier();
+			if (times == 0) return far(fog);
+			float end = fog.end();
+			if (Modules.CLEAR_WATER.instant.get() && camera.getEntity() instanceof LocalPlayer player) {
+				end /= Math.max(0.25f, player.getWaterVision()); // undo the slow fade-in after diving
+			}
+			return with(fog, fog.start(), end * times);
+		}
+		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !(Modules.NO_FOG.enabled && Modules.NO_FOG.lava.get())) {
+			if (Modules.CLEAR_LAVA.noFog()) return far(fog);
+			// A thin haze in lava's own orange: clear up close, orange in the distance.
+			return with(fog, 0, com.stellarclient.visual.ClearLavaModule.HAZE_END);
+		}
+		if (!Modules.NO_FOG.enabled) return fog;
+		if (type == FogType.LAVA && Modules.NO_FOG.lava.get()) return far(fog);
+		if (type == FogType.POWDER_SNOW && Modules.NO_FOG.snow.get()) return far(fog);
+		if (type == FogType.NONE && Modules.NO_FOG.world.get() && !sky) return far(fog);
+		return fog;
+	}
+
+	private static FogParameters far(FogParameters fog) {
+		return with(fog, FAR, FAR);
+	}
+
+	private static FogParameters with(FogParameters fog, float start, float end) {
+		return new FogParameters(start, end, fog.shape(), fog.red(), fog.green(), fog.blue(), fog.alpha());
+	}
+}
+*///?}

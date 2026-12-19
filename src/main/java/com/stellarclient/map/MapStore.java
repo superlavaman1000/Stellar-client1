@@ -1,7 +1,10 @@
 package com.stellarclient.map;
 
 import com.mojang.blaze3d.platform.NativeImage;
+//? if >=1.21.6 {
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+//?} else
+/*import net.minecraft.resources.ResourceLocation;*/
 import com.stellarclient.StellarClient;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -100,7 +103,10 @@ public final class MapStore {
 		long wantAt;
 
 		final DynamicTexture[] textures = new DynamicTexture[LEVELS];
+		//? if >=1.21.6 {
 		final GpuTextureView[] views = new GpuTextureView[LEVELS];
+		//?} else
+		/*final ResourceLocation[] views = new ResourceLocation[LEVELS]; // 1.21.5 draws textures by id*/
 		final int[] uploaded = new int[LEVELS];
 		final long[] drawnAt = new long[LEVELS];
 
@@ -549,13 +555,18 @@ public final class MapStore {
 
 	/** Uploads at most this many big pictures per frame, so a burst of new tiles never stalls a frame. */
 	private static int uploadBudget;
+	//? if <1.21.6
+	/*private static int textureIds;*/
 
 	static void newFrame() {
 		uploadBudget = 3;
 	}
 
 	/** The GPU copy of a region's picture at a level, refreshed when the picture changed. Game thread. */
+	//? if >=1.21.6 {
 	GpuTextureView view(Region r, int level) {
+	//?} else
+	/*ResourceLocation view(Region r, int level) {*/
 		int[] pixels = r.shaded[level];
 		if (pixels == null) return null;
 		int size = REGION >> level;
@@ -564,7 +575,12 @@ public final class MapStore {
 		if (r.textures[level] == null) {
 			if (uploadBudget <= 0) return null;
 			r.textures[level] = new DynamicTexture(() -> "Stellar map " + r.rx + "," + r.rz, size, size, false);
+			//? if >=1.21.6 {
 			r.views[level] = r.textures[level].getTextureView();
+			//?} else {
+			/*r.views[level] = ResourceLocation.fromNamespaceAndPath(StellarClient.MOD_ID, "map/" + (textureIds++) + "_" + level);
+			Minecraft.getInstance().getTextureManager().register(r.views[level], r.textures[level]);
+			*///?}
 			r.uploaded[level] = -1;
 		}
 		int version = r.shadedVersion;
@@ -579,7 +595,10 @@ public final class MapStore {
 	}
 
 	private static void releaseTexture(Region r, int level) {
+		//? if >=1.21.6 {
 		if (r.textures[level] != null) r.textures[level].close();
+		//?} else
+		/*if (r.views[level] != null) Minecraft.getInstance().getTextureManager().release(r.views[level]); // closes it*/
 		r.textures[level] = null;
 		r.views[level] = null;
 	}

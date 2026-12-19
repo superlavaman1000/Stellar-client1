@@ -39,6 +39,11 @@ public final class FutureItems {
 
 	public static final ResourceKey<Enchantment> LUNGE = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace("lunge"));
 
+	// 26.x Items.BED.pick(color): one item per colour before
+	public static Item bed(net.minecraft.world.item.DyeColor color) {
+		return item(color.getName() + "_bed");
+	}
+
 	private static Item item(String id) {
 		return BuiltInRegistries.ITEM.getOptional(ResourceLocation.withDefaultNamespace(id)).orElse(Items.AIR);
 	}

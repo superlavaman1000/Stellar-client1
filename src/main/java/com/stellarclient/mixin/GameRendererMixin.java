@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.9 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stellarclient.module.Modules;
@@ -37,3 +38,45 @@ public abstract class GameRendererMixin {
 		return radius;
 	}
 }
+//?} else {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import com.stellarclient.module.Modules;
+import java.util.function.Consumer;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// 1.21.5: camera roll next to the hurt tilt, the HUD frame sample, and the totem pop size (GameRenderer draws the
+// totem animation here; 26.3 does it in ScreenEffectRenderer). The menu blur radius has no hook: 1.21.5's blur
+// reads the vanilla Menu Background Blur option directly.
+@Mixin(GameRenderer.class)
+public abstract class GameRendererMixin {
+	@Inject(method = "bobHurt", at = @At("TAIL"))
+	private void stellar$roll(PoseStack poseStack, float partialTicks, CallbackInfo ci) {
+		float roll = Modules.CAMERA.rollDegrees();
+		if (roll != 0) poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
+	}
+
+	@Inject(method = "render", at = @At("HEAD"))
+	private void stellar$frame(CallbackInfo ci) {
+		com.stellarclient.hud.StellarHud.frame();
+	}
+
+	// Shrinks or hides the totem pop animation.
+	@WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphics;drawSpecial(Ljava/util/function/Consumer;)V"))
+	private void stellar$totemSize(GuiGraphics graphics, Consumer<MultiBufferSource> draw, Operation<Void> original) {
+		float s = Modules.PVP_OPTIMIZER.totemScale();
+		if (s <= 0) return;
+		if (s < 0.999f) graphics.pose().scale(s, s, s);
+		original.call(graphics, draw);
+	}
+}
+*///?}

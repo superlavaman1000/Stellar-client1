@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.9 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.random.WeightedList;
@@ -18,3 +19,22 @@ public abstract class ExplosionParticlesMixin {
 		if (Modules.PVP_OPTIMIZER.hidesExplosions()) ci.cancel();
 	}
 }
+//?} else {
+/*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.core.particles.ParticleOptions;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+// 1.21.5: an explosion is one emitter particle added by ClientPacketListener.handleExplosion (no block particles yet).
+@Mixin(ClientPacketListener.class)
+public abstract class ExplosionParticlesMixin {
+	@WrapWithCondition(method = "handleExplosion", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"))
+	private boolean stellar$noExplosionClouds(ClientLevel level, ParticleOptions options, double x, double y, double z, double xa, double ya, double za) {
+		return !Modules.PVP_OPTIMIZER.hidesExplosions();
+	}
+}
+*///?}

@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.9 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -46,3 +47,40 @@ public abstract class ScreenEffectRendererMixin {
 		original.call(item, poseStack, collector, light, overlay, outline);
 	}
 }
+//?} else {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.ScreenEffectRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+// 1.21.5: ScreenEffectRenderer draws straight away (renderFire / renderWater); the totem size is in GameRendererMixin.
+@Mixin(ScreenEffectRenderer.class)
+public abstract class ScreenEffectRendererMixin {
+	// Moves the first-person fire overlay down so it covers less of the screen.
+	@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
+	private static void stellar$lowFire(PoseStack poseStack, MultiBufferSource buffers, Operation<Void> original) {
+		float offset = Modules.PVP_OPTIMIZER.fireOffset();
+		if (offset <= 0) {
+			original.call(poseStack, buffers);
+			return;
+		}
+		poseStack.pushPose();
+		poseStack.translate(0, -offset, 0);
+		original.call(poseStack, buffers);
+		poseStack.popPose();
+	}
+
+	// Clear Water: no blue underwater tint over the screen.
+	@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
+	private static void stellar$clearWater(Minecraft minecraft, PoseStack poseStack, MultiBufferSource buffers, Operation<Void> original) {
+		if (!Modules.CLEAR_WATER.hidesTint()) original.call(minecraft, poseStack, buffers);
+	}
+}
+*///?}

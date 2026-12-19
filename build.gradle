@@ -201,6 +201,25 @@ if (family == '1.21.5') {
 			replace '\\b(rival|bot|owner)\\.level\\(\\)', '$1.serverLevel()', '(?!)', ''
 			// a boss bar has no caller-given id before 26.1
 			replace '\\bnew ServerBossEvent\\(UUID\\.randomUUID\\(\\),', 'new ServerBossEvent(', '(?!)', ''
+			replace '(?:\\bItems\\.)?\\bBED\\.pick\\(', 'com.stellarclient.compat.FutureItems.bed(', '(?!)', ''
+			// startRiding(vehicle, force, sendEvents) is startRiding(vehicle, force) before 1.21.9
+			replace '\\.startRiding\\((\\w+),\\s*(true|false),\\s*(?:true|false)\\)', '.startRiding($1, $2)', '(?!)', ''
+			// map: block models and tints (26.x BlockStateModelSet / BlockTintSource / quad material info)
+			replace 'net\\.minecraft\\.client\\.color\\.block\\.BlockTintSource', 'com.stellarclient.compat.BlockTintSource', '(?!)', ''
+			replace 'import net\\.minecraft\\.client\\.renderer\\.block\\.BlockStateModelSet;', 'import net.minecraft.client.renderer.block.BlockModelShaper;', '(?!)', ''
+			replace '\\bBlockStateModelSet\\b', 'BlockModelShaper', '(?!)', ''
+			replace '\\bgetBlockStateModelSet\\(\\)', 'getBlockModelShaper()', '(?!)', ''
+			replace '\\bmodels\\.get\\(state\\)', 'models.getBlockModel(state)', '(?!)', ''
+			replace 'net\\.minecraft\\.client\\.renderer\\.block\\.dispatch\\.BlockStateModelPart', 'net.minecraft.client.renderer.block.model.BlockModelPart', '(?!)', ''
+			replace '\\bBlockStateModelPart\\b', 'BlockModelPart', '(?!)', ''
+			replace 'net\\.minecraft\\.client\\.resources\\.model\\.geometry\\.BakedQuad', 'net.minecraft.client.renderer.block.model.BakedQuad', '(?!)', ''
+			replace '\\.materialInfo\\(\\)\\.', '.', '(?!)', ''
+			replace '\\bPlayerFaceExtractor\\.extractRenderState\\(', 'PlayerFaceRenderer.draw(', '(?!)', ''
+			replace '\\bPlayerFaceExtractor\\b', 'PlayerFaceRenderer', '(?!)', ''
+			// window icon from a pack: PackResources before 26.x's PackMetadataResources
+			replace '\\bPackMetadataResources\\b', 'PackResources', '(?!)', ''
+			// the add/edit server screen was EditServerScreen before 1.21.9
+			replace '\\bManageServerScreen\\b', 'EditServerScreen', '(?!)', ''
 			// word renames
 			replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
 			replace '\\bIdentifier\\b', 'ResourceLocation', '\\bResourceLocation\\b', 'Identifier'
