@@ -186,6 +186,9 @@ r1219('<1.21.11', 'KeyMapping.Category.DEBUG', '((KeyMapping.Category) null)')
 r1219('<1.21.11', '.identifier()', '.location()', [esc: 1])
 r1219('<1.21.11', 'ARGB.multiplyAlpha(', 'com.stellarclient.compat.Colors.multiplyAlpha(')
 r1219('<26.1', 'entityTags()', 'getTags()')
+// 1.21.11 turned the Graphics option (fast/fancy/fabulous) into a preset of the same names
+r1219('<1.21.11', 'GraphicsPreset', 'GraphicsStatus')
+r1219('<1.21.11', 'graphicsPreset()', 'graphicsMode()')
 r1219('<26.1', 'chunkPosition().x()', 'chunkPosition().x', [after: '(?!\\()'])
 r1219('<26.1', 'chunkPosition().z()', 'chunkPosition().z', [after: '(?!\\()'])
 r1219('<26.1', 'getOverworldClockTime()', 'getDayTime()')
@@ -195,7 +198,8 @@ r1219('<26.1', 'getOverworldClockTime()', 'getDayTime()')
 	textWithBackdrop: 'drawStringWithBackdrop', entity: 'submitEntityRenderState', horizontalLine: 'hLine',
 	verticalLine: 'vLine'].each { now, old -> r1219('<26.1', now, old, [before: '(?<=\\b(?:g|graphics)\\.)', after: '(?=\\()']) }
 // 1.21.9 and 1.21.10 only: outline was submitOutline (1.21.11: renderOutline, which the 1.21.11 block may have written already)
-renames1219 << ['>=1.21.9 <1.21.11', '(?<=\\b(?:g|graphics)\\.)(?:outline|renderOutline)(?=\\()', 'submitOutline', '(?<=\\b(?:g|graphics)\\.)submitOutline(?=\\()', 'outline']
+// (the match starts one character early so it wins over the 1.21.11 block's g.outline rule, which starts at g)
+renames1219 << ['>=1.21.9 <1.21.11', '([\\s(!&|])(g|graphics)\\.outline\\(', '$1$2.submitOutline(', '([\\s(!&|])(g|graphics)\\.submitOutline\\(', '$1$2.outline(', 'raw']
 // extract* (26.1+) -> render* overrides and mixin targets
 r1219('<26.1', 'extractRenderStateWithTooltipAndSubtitles', 'renderWithTooltipAndSubtitles')
 r1219('<26.1', 'extractRenderState', 'render', [esc: 0])
@@ -206,7 +210,8 @@ stonecutter {
 	replacements {
 		renames1219.each { rule ->
 			regex(rule[0].split(' ').every { sc.current.parsed.matches(it) }) {
-				replace(rule[1], java.util.regex.Matcher.quoteReplacement(rule[2]), rule[3], java.util.regex.Matcher.quoteReplacement(rule[4]))
+				def q = { String s -> rule.size() > 5 ? s : java.util.regex.Matcher.quoteReplacement(s) }
+				replace(rule[1], q(rule[2]), rule[3], q(rule[4]))
 			}
 		}
 	}

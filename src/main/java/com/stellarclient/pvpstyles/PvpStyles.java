@@ -240,7 +240,7 @@ public final class PvpStyles {
 			ITEMS.put("sword", new ItemStack(Items.NETHERITE_SWORD));
 			ITEMS.put("axe", new ItemStack(Items.NETHERITE_AXE));
 			ITEMS.put("mace", new ItemStack(Items.MACE));
-			ITEMS.put("spear", new ItemStack(Items.NETHERITE_SPEAR));
+			ITEMS.put("spear", new ItemStack(/*? if >=1.21.11 {*/Items.NETHERITE_SPEAR/*?} else {*//*Items.TRIDENT*//*?}*/)); // no spears before 1.21.11
 			ITEMS.put("pot", PotionContents.createItemStack(Items.SPLASH_POTION, Potions.STRONG_HEALING));
 			ITEMS.put("nethpot", new ItemStack(Items.NETHERITE_CHESTPLATE));
 			ITEMS.put("uhc", new ItemStack(Items.GOLDEN_APPLE));

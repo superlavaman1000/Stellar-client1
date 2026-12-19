@@ -1,5 +1,7 @@
 package com.stellarclient.mixin;
 
+// 1.21.11 and newer only (debug gizmos). Left out of older families (stellar.mixins.exclude).
+//? if >=1.21.11 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer;
@@ -17,3 +19,4 @@ public class EntityHitboxDebugRendererMixin {
 		if (Modules.HITBOXES.enabled) ci.cancel();
 	}
 }
+//?}
