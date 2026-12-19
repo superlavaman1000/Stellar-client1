@@ -9,8 +9,16 @@ const WD_TABS = [
   ['back', 'Back'],
   ['pet', 'Pets'],
   ['aura', 'Auras'],
+  ['shield', 'Shields'],
+  ['trim', 'Trims'],
 ];
-const WD_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back', pet: 'Pet', aura: 'Aura' };
+// Trim colours, as the game names them (cosmetics/trim/TrimColor.java). No colour picked = each trim's own.
+const WD_TRIM_COLORS = [
+  ['GOLD', 'Gold', '#f2c53d'], ['SILVER', 'Silver', '#d5dbe3'], ['COPPER', 'Copper', '#d9774a'], ['RUBY', 'Ruby', '#e0304a'],
+  ['EMBER', 'Ember', '#ff8a1f'], ['EMERALD', 'Emerald', '#2fd67a'], ['AQUA', 'Aqua', '#3fd9e6'], ['SAPPHIRE', 'Sapphire', '#3f7bf0'],
+  ['AMETHYST', 'Amethyst', '#a865f0'], ['ROSE', 'Rose', '#f58ab8'], ['ONYX', 'Onyx', '#3a3d4a'], ['PEARL', 'Pearl', '#f4f1ea'],
+];
+const WD_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back', pet: 'Pet', aura: 'Aura', shield: 'Shield', trim: 'Trim' };
 const wardrobe = { equipped: {}, slot: 'cape', loaded: false, preview: null, saving: false };
 
 // ---------- the 3D stage ----------
@@ -169,6 +177,14 @@ function viewWardrobe() {
     ? `<div class="wd-more"><h3>Try on, then get it in the Store</h3><span class="faint">${locked.length}</span></div>
        <div class="wd-grid">${locked.map((it, i) => wdCard(it, i + owned.length + 1, false)).join('')}</div>`
     : '';
+  // Shields and trims are drawn by the game, so here they are picked from their pictures.
+  const inGame = slot === 'shield' || slot === 'trim';
+  const colour = wardrobe.equipped.trim_color || '';
+  const colours = slot === 'trim'
+    ? `<div class="wd-colours" role="group" aria-label="Trim colour"><span class="wd-colours-label">Colour</span>
+        <button type="button" class="wd-colour is-auto" data-wd-colour="" aria-pressed="${!colour}" title="Each trim's own colour">A</button>
+        ${WD_TRIM_COLORS.map(([id, label, hex]) => `<button type="button" class="wd-colour" data-wd-colour="${id}" aria-pressed="${colour === id}" title="${label}" aria-label="${label}" style="--c:${hex}"></button>`).join('')}</div>`
+    : '';
   const wornList = WD_TABS.map(([id, label]) => {
     const it = wdItem(wardrobe.equipped[id]);
     return `<button class="wd-chip ${it ? '' : 'is-empty'}" data-wd-tab="${id}" title="${esc(label)}"><span class="wd-chip-slot">${esc(WD_SLOT[id])}</span><span class="wd-chip-name">${it ? esc(it.name) : 'None'}</span></button>`;
@@ -184,6 +200,8 @@ function viewWardrobe() {
       <section class="wd-pick">
         <div class="seg br-seg shop-tabs" data-seg="wd-tab" role="group" aria-label="Slot"><span class="br-seg-ind" aria-hidden="true"></span>${tabs}</div>
         ${online ? '' : '<div class="wd-note">Stellar Social is offline, so only free items show as yours. What you pick still saves to the game.</div>'}
+        ${inGame ? `<div class="wd-note">${slot === 'shield' ? 'Shield skins show on the shield you hold in game.' : 'Trims show on the armor you wear in game.'} The pictures here show how they look.</div>` : ''}
+        ${colours}
         ${ownedGrid}
         ${lockedGrid}
       </section>
@@ -194,8 +212,15 @@ function viewWardrobe() {
 // ---------- input ----------
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-wd-tab],[data-wd-item]');
+  const t = e.target.closest('[data-wd-tab],[data-wd-item],[data-wd-colour]');
   if (!t) return;
+  if (t.dataset.wdColour !== undefined) {
+    const id = t.dataset.wdColour || null;
+    if ((wardrobe.equipped.trim_color || null) === id) return;
+    Fx.play('click');
+    wearCosmetic('trim_color', id);
+    return;
+  }
   if (t.dataset.wdTab) {
     if (wardrobe.slot === t.dataset.wdTab) return;
     wardrobe.slot = t.dataset.wdTab;

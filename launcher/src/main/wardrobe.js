@@ -6,7 +6,9 @@ const path = require('path');
 const paths = require('./paths');
 const instances = require('./instances');
 
-const SLOTS = ['cape', 'hat', 'back', 'pet', 'aura'];
+const SLOTS = ['cape', 'hat', 'back', 'pet', 'aura', 'shield', 'trim'];
+// The colour of a cosmetic armor trim (the game's TrimColor names); a choice, not an item.
+const TRIM_COLORS = ['GOLD', 'SILVER', 'COPPER', 'RUBY', 'EMBER', 'EMERALD', 'AQUA', 'SAPPHIRE', 'AMETHYST', 'ROSE', 'ONYX', 'PEARL'];
 
 const ownFile = () => path.join(paths.root(), 'wardrobe.json');
 const fileOf = (id) => path.join(instances.dir(id), 'config', 'stellar', 'wardrobe.json');
@@ -20,6 +22,7 @@ function clean(equipped) {
     const id = equipped[slot];
     if (typeof id === 'string' && /^[A-Z0-9_]{1,40}$/.test(id)) out[slot] = id;
   }
+  if (TRIM_COLORS.includes(equipped.trim_color)) out.trim_color = equipped.trim_color;
   return out;
 }
 
