@@ -154,7 +154,10 @@ public final class OrbitHubBuild {
 	}
 
 	static BlockState pane(DyeColor c) {
+		//? if >=26.2 {
 		return Blocks.STAINED_GLASS_PANE.pick(c).defaultBlockState();
+		//?} else
+		/*return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(c.getName() + "_stained_glass_pane")).defaultBlockState();*/
 	}
 
 	/** A cheap repeatable noise in [0,1) for star and tree placement. */

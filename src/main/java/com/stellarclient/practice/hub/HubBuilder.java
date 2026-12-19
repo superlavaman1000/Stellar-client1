@@ -347,7 +347,10 @@ public final class HubBuilder {
 		for (JsonElement e : o.getAsJsonArray("lines")) lines.add(ComponentSerialization.CODEC.parse(ops, e).result().orElse(Component.empty()));
 		while (lines.size() < 4) lines.add(Component.empty());
 		DyeColor color = DyeColor.byName(o.get("color").getAsString(), DyeColor.BLACK);
+		//? if >=26.3 {
 		return new SignText(lines, lines, color, o.get("glow").getAsBoolean());
+		//?} else
+		/*return new SignText(lines.toArray(new Component[0]), lines.toArray(new Component[0]), color, o.get("glow").getAsBoolean());*/
 	}
 
 	/** Game rules (renamed for older versions), time of day, clear weather and the spawn point, by command. */

@@ -131,6 +131,9 @@ stonecutter {
 		// 26.3 renamed the keyboard key type and dropped the window argument of isKeyDown.
 		replace 'InputConstants.Type.KEYBOARD', 'InputConstants.Type.KEYSYM'
 		replace 'InputConstants.isKeyDown(', 'InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow(), '
+		// 26.3 made the sign side an enum; before it is a boolean (compat/SignTextSlot holds FRONT and BACK).
+		replace 'import net.minecraft.world.level.block.entity.SignTextSlot;', 'import com.stellarclient.compat.SignTextSlot;'
+		replace 'net.minecraft.world.level.block.entity.SignTextSlot.', 'com.stellarclient.compat.SignTextSlot.'
 	}
 	// 26.3 moved the entity type constants from EntityType to EntityTypes (the import keeps a marker so it can be undone).
 	replacements.regex(sc.current.parsed.matches('<26.3')) {
@@ -141,6 +144,9 @@ stonecutter {
 	replacements.string(sc.current.parsed.matches('<26.2')) {
 		// 26.2 renamed GameRenderer.getMainCamera().
 		replace '.gameRenderer.mainCamera()', '.gameRenderer.getMainCamera()'
+		replace 'mc.gameRenderer.mainRenderTarget()', 'mc.getMainRenderTarget()'
+		// The Fabric client game test API names the client level getClientLevel() there (game tests only).
+		replace 'world.getConnection().waitForChunksRender()', 'world.getClientLevel().waitForChunksRender()'
 		// 26.2 grouped coloured and copper blocks into collections (Items.BED.red()); before that each has its own field.
 		replace 'CUT_COPPER.waxed().unaffected()', 'WAXED_CUT_COPPER'
 		replace 'STAINED_GLASS_PANE.gray()', 'GRAY_STAINED_GLASS_PANE'
@@ -152,6 +158,10 @@ stonecutter {
 		replace 'BED.red()', 'RED_BED'
 		replace 'BED.blue()', 'BLUE_BED'
 		replace 'DYED_SHULKER_BOX.red()', 'RED_SHULKER_BOX'
+		replace 'Blocks.CONCRETE.pick(DyeColor.BLACK)', 'Blocks.BLACK_CONCRETE'
+		replace 'Blocks.CONCRETE.pick(DyeColor.LIGHT_BLUE)', 'Blocks.LIGHT_BLUE_CONCRETE'
+		replace 'Blocks.CONCRETE.pick(DyeColor.PURPLE)', 'Blocks.PURPLE_CONCRETE'
+		replace 'Blocks.STAINED_GLASS.pick(DyeColor.LIGHT_BLUE)', 'Blocks.LIGHT_BLUE_STAINED_GLASS'
 	}
 	// Minecraft 26.2 split the screen manager (Minecraft.gui: screen(), setScreen(), overlay()) from the in-game
 	// HUD (Minecraft.gui.hud). Before 26.2 the screen lives on Minecraft and Minecraft.gui is the HUD.
