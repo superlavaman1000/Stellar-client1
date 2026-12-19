@@ -49,10 +49,17 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * The full-screen world map (M): everywhere you've explored, in any dimension of this world.
  * Drag to pan, scroll to zoom, right-click to add a waypoint, click one to edit, share or delete it.
- * Tabs switch dimension; the side panel lists every waypoint; F follows you, G shows a grid, S slime chunks.
+ * Tabs switch dimension; F follows you, G shows a grid, S slime chunks, L opens the waypoint list (closed
+ * unless you open it; it stays how you left it).
+ *
+ * The map fills the screen and the controls stay out of its way: a slim see-through strip of buttons, what is
+ * under the cursor in one line that fades when the mouse rests, and waypoint names only where they fit.
+ * Zoom moves in whole steps of screen pixels per block (and of blocks per pixel when zoomed out), gliding
+ * between them, so the terrain is pixel-sharp at every step.
  */
 public class WorldMapScreen extends UiScreen {
-	private static final double MIN_SCALE = 1 / 16.0, MAX_SCALE = 16;
+	/** The zoom steps, in real screen pixels per block. Each one draws the map's pictures pixel for pixel. */
+	private static final double[] STEPS = {1 / 8.0, 1 / 4.0, 1 / 2.0, 1, 2, 3, 4, 6, 8, 12, 16};
 	private static final String OVERWORLD = "minecraft:overworld", NETHER = "minecraft:the_nether", END = "minecraft:the_end";
 	private static final float PANEL_W = 150;
 	private static final float BAR = 22;
@@ -61,13 +68,19 @@ public class WorldMapScreen extends UiScreen {
 	private double centerX, centerZ;
 	/** GUI pixels per block; it opens at one real screen pixel per block. */
 	private double scale = 1;
+	/** The zoom step being glided to, and the point (screen and world) that stays put while gliding. */
+	private int step = 3;
+	private double anchorSx, anchorSy, anchorWx, anchorWz;
+	private boolean zooming;
+	private long lastFrameNs, zoomShownAt, mouseMovedAt;
+	private float lastMx = -1, lastMy = -1;
 	private boolean dragging;
 	/** Shift+drag marks an area: the block where it started and where the pointer is now (null when not marking). */
 	private int[] markFrom, markTo;
 	private double dragStartX, dragStartY, dragCenterX, dragCenterZ;
 	/** The dimension shown (you can look at the Nether from the Overworld). */
 	private String dimension;
-	private boolean follow, grid, panel = true;
+	private boolean follow, grid, panel;
 
 	private Waypoints.Waypoint selected;
 	private WaypointPopup popup;
@@ -80,7 +93,7 @@ public class WorldMapScreen extends UiScreen {
 	private FilterTabs dimTabs;
 	private List<String> dimIds = List.of();
 	private final Map<String, String> dimByName = new LinkedHashMap<>();
-	private final Panel toolbar = root.tree.add(new Panel(Panel.Style.PANEL));
+	private final Strip toolbar = root.tree.add(new Strip());
 	private final IconButton followButton = root.tree.add(new IconButton("target", () -> follow = !follow).style(IconButton.Style.GHOST)
 		.selected(() -> follow).tooltip("Follow you (F)"));
 	private final IconButton gridButton = root.tree.add(new IconButton(Icons.GRID, () -> grid = !grid).style(IconButton.Style.GHOST)
@@ -88,8 +101,10 @@ public class WorldMapScreen extends UiScreen {
 	private final IconButton slimeButton = root.tree.add(new IconButton("drop", this::toggleSlime).style(IconButton.Style.GHOST)
 		.selected(() -> slime).tooltip("Slime chunks (S)"));
 	private final Button seedButton = root.tree.add(Button.ghost("Seed", this::openSeedPrompt));
-	private final IconButton listButton = root.tree.add(new IconButton("map-pin", () -> panel = !panel).style(IconButton.Style.GHOST)
-		.selected(() -> panel).tooltip("Waypoint list"));
+	private final IconButton listButton = root.tree.add(new IconButton("map-pin", this::togglePanel).style(IconButton.Style.GHOST)
+		.selected(() -> panel).tooltip("Waypoint list (L)"));
+	private final IconButton helpButton = root.tree.add(new IconButton(Icons.INFO, () -> { }).style(IconButton.Style.GHOST)
+		.tooltip("Drag: move  ·  Scroll: zoom  ·  Right-click: waypoint  ·  Shift+drag: area  ·  Space: you"));
 	private final IconButton close = root.tree.add(new IconButton(Icons.CLOSE, this::onClose).style(IconButton.Style.CLOSE).tooltip("Close (Esc)"));
 
 	private final Panel side = root.tree.add(new Panel(Panel.Style.GLASS));
@@ -97,7 +112,6 @@ public class WorldMapScreen extends UiScreen {
 	{
 		// The map under these isn't blurred, so it would show through the usual translucent panel.
 		side.opaque = true;
-		toolbar.opaque = true;
 	}
 	private final SideHeader sideHeader = root.tree.add(new SideHeader());
 	private final Button addHere = root.tree.add(Button.primary("Here", this::addHere).icon("map-pin-area"));
@@ -115,6 +129,15 @@ public class WorldMapScreen extends UiScreen {
 		addHere.tooltip("Add a waypoint where you stand");
 		sideList.bottomPad = 2;
 		scale = 1.0 / guiScale();
+		MinimapModule mm = MinimapModule.instance();
+		panel = mm != null && mm.worldMapPanel.get();
+	}
+
+	/** Opens or closes the waypoint list, and remembers it for next time. */
+	private void togglePanel() {
+		panel = !panel;
+		MinimapModule mm = MinimapModule.instance();
+		if (mm != null) mm.worldMapPanel.set(panel);
 	}
 
 	/** Real screen pixels per GUI pixel. */
@@ -185,6 +208,7 @@ public class WorldMapScreen extends UiScreen {
 		items.add(gridButton);
 		if (slimeButton.visible) items.add(slimeButton);
 		items.add(listButton);
+		items.add(helpButton);
 		float s = Tokens.H_CONTROL;
 		float right = width - M;
 		close.bounds(right - BAR, M, BAR, BAR);
@@ -205,6 +229,8 @@ public class WorldMapScreen extends UiScreen {
 
 	@Override
 	public void tick() {
+		MapStore shown = dimension == null || minecraft == null ? null : MapStore.viewing(minecraft, dimension);
+		if (shown != null) shown.tick();
 		syncDimensions();
 		syncRows();
 		if (minecraft != null) layoutToolbar();
@@ -276,23 +302,68 @@ public class WorldMapScreen extends UiScreen {
 			centerZ = minecraft.player.getZ();
 		}
 
+		long perfStart = System.nanoTime();
+		glide();
+		MapStore.newFrame();
+		double gs = guiScale(), ppb = scale * gs; // real screen pixels per block
+		int level = 0;
+		for (double p = ppb; p <= 0.5 && level < MapStore.LEVELS - 1; p *= 2) level++;
+		// Pixel for pixel when resting on a zoom step; smoothed while gliding between steps.
+		boolean exact = !zooming;
+		var sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(
+			exact ? com.mojang.renderpearl.api.textures.FilterMode.NEAREST : com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
+		int tint = MinimapModule.nightTint(minecraft);
 		int minRx = Math.floorDiv((int) Math.floor(worldX(0)), MapStore.REGION);
 		int maxRx = Math.floorDiv((int) Math.floor(worldX(width)), MapStore.REGION);
 		int minRz = Math.floorDiv((int) Math.floor(worldZ(0)), MapStore.REGION);
 		int maxRz = Math.floorDiv((int) Math.floor(worldZ(height)), MapStore.REGION);
+		// Drawn in real screen pixels, so region edges and blocks land on whole pixels at any GUI scale.
+		g.pose().pushMatrix();
+		g.pose().scale((float) (1 / gs), (float) (1 / gs));
+		long ox = Math.round(width * gs / 2.0 - centerX * ppb), oy = Math.round(height * gs / 2.0 - centerZ * ppb);
 		for (int rx = minRx; rx <= maxRx; rx++) {
 			for (int rz = minRz; rz <= maxRz; rz++) {
-				Identifier tex = store.texture(minecraft, rx, rz);
-				if (tex == null) continue;
-				int x0 = screenX(rx * (double) MapStore.REGION), x1 = screenX((rx + 1) * (double) MapStore.REGION);
-				int y0 = screenY(rz * (double) MapStore.REGION), y1 = screenY((rz + 1) * (double) MapStore.REGION);
-				g.blit(RenderPipelines.GUI_TEXTURED, tex, x0, y0, 0, 0, x1 - x0, y1 - y0, MapStore.REGION, MapStore.REGION,
-					MapStore.REGION, MapStore.REGION);
+				MapStore.Region r = store.want(rx, rz, level);
+				if (r == null) continue;
+				int have = MapStore.bestLevel(r, level);
+				var view = have < 0 ? null : store.view(r, have);
+				if (view == null) continue;
+				int x0 = (int) (ox + Math.round(rx * MapStore.REGION * ppb)), x1 = (int) (ox + Math.round((rx + 1) * MapStore.REGION * ppb));
+				int y0 = (int) (oy + Math.round(rz * MapStore.REGION * ppb)), y1 = (int) (oy + Math.round((rz + 1) * MapStore.REGION * ppb));
+				g.guiRenderState.addGuiElement(new net.minecraft.client.renderer.state.gui.BlitRenderState(RenderPipelines.GUI_TEXTURED,
+					net.minecraft.client.gui.render.TextureSetup.singleTexture(view, sampler), new org.joml.Matrix3x2f(g.pose()),
+					x0, y0, x1, y1, 0, 1, 0, 1, tint, g.scissorStack.peek()));
 			}
 		}
-		store.releaseTexturesExcept(minecraft, minRx, minRz, maxRx, maxRz);
+		g.pose().popMatrix();
+		store.pump();
+		MapPerf.WORLDMAP_FRAME.add(System.nanoTime() - perfStart);
 		if (slime) drawSlime(g);
 		if (grid) drawGrid(g);
+	}
+
+	/** Moves the zoom towards its step, keeping the anchored spot still. Frame time, so it is smooth at any frame rate. */
+	private void glide() {
+		long now = System.nanoTime();
+		double dt = lastFrameNs == 0 ? 0 : Math.min(0.1, (now - lastFrameNs) / 1e9);
+		lastFrameNs = now;
+		if (!zooming) return;
+		double target = STEPS[step] / guiScale();
+		double k = Tokens.motion() ? 1 - Math.exp(-dt * 22) : 1;
+		scale = Math.exp(Math.log(scale) + (Math.log(target) - Math.log(scale)) * k);
+		if (Math.abs(scale / target - 1) < 0.004) {
+			scale = target;
+			zooming = false;
+		}
+		if (follow && here()) return;
+		centerX = anchorWx - (anchorSx - width / 2.0) / scale;
+		centerZ = anchorWz - (anchorSy - height / 2.0) / scale;
+		if (!zooming) {
+			// Rest on a whole screen pixel.
+			double ppb = scale * guiScale();
+			centerX = Math.round(centerX * ppb) / ppb;
+			centerZ = Math.round(centerZ * ppb) / ppb;
+		}
 	}
 
 	/** Slime chunks in green, when the seed is known and the chunks are big enough to see. */
@@ -368,33 +439,14 @@ public class WorldMapScreen extends UiScreen {
 				if (Math.abs(mx - px) <= 6 && Math.abs(my - py) <= 6) hoverText = p.getName().getString();
 			}
 		}
-		for (Waypoints.Waypoint w : Waypoints.inDimension(minecraft, dimension)) {
-			if (w.hidden) continue;
-			int wx = screenX(Waypoints.centerX(w)), wy = screenY(Waypoints.centerZ(w));
-			if (scale >= 0.25) {
-				float nw = Text.width(TextRole.CAPTION, w.name);
-				float lx = wx - nw / 2f - 4, ly = wy - 19;
-				Paint.rect(g, lx, ly, nw + 8, 11, 2, 0xB00B0D10);
-				Paint.rect(g, lx + 2, ly + 10, nw + 4, 1, Theme.withAlpha(w.color, 0xD0));
-				Text.drawCentered(g, TextRole.CAPTION, w.name, wx, ly + 5.5f, Tokens.TEXT);
-			}
-			if (w == selected) Paint.ring(g, wx + 0.5f, wy + 0.5f, 8, 1.2f, Tokens.TEXT);
-			g.pose().pushMatrix();
-			g.pose().translate(wx, wy);
-			WaypointIcon.draw(g, font, w, 4, 0xFF);
-			g.pose().popMatrix();
-			if (Math.abs(mx - wx - 0.5f) <= 5.5f && Math.abs(my - wy - 0.5f) <= 5.5f) {
-				String dist = here() ? "  ·  " + Math.round(Waypoints.distance(minecraft, w)) + " m" : "";
-				hoverText = w.name + "  " + w.x + ", " + w.y + ", " + w.z + dist;
-			}
-		}
+		hoverText = drawWaypoints(g, mx, my, hoverText);
 		if (here()) {
 			int ppx = screenX(minecraft.player.getX()), ppy = screenY(minecraft.player.getZ());
 			g.pose().pushMatrix();
 			g.pose().translate(ppx, ppy);
 			g.pose().rotate((float) Math.toRadians(minecraft.player.getYRot() + 180));
-			for (int row = 0; row < 9; row++) g.fill(-row / 2 - 1, row - 5, row / 2 + 2, row - 4, 0xE0000000);
-			for (int row = 0; row < 8; row++) g.fill(-row / 2, row - 4, row / 2 + 1, row - 3, 0xFFFFFFFF);
+			g.pose().scale(1.25f, 1.25f);
+			MinimapModule.arrow(g, 0xFFFFFFFF, 0xF0101014);
 			g.pose().popMatrix();
 		}
 
@@ -409,12 +461,82 @@ public class WorldMapScreen extends UiScreen {
 		}
 	}
 
+	/**
+	 * Waypoint markers. Ones that would sit on top of each other become one marker with a count; names are drawn
+	 * only where they don't run into another name (nearest the middle of the screen first), unless the setting
+	 * says always or only on hover. Returns the hover text.
+	 */
+	private String drawWaypoints(GuiGraphicsExtractor g, int mx, int my, String hoverText) {
+		MinimapModule mm = MinimapModule.instance();
+		String mode = mm == null ? "Auto" : mm.worldMapNames.get();
+		List<Waypoints.Waypoint> list = new ArrayList<>();
+		for (Waypoints.Waypoint w : Waypoints.inDimension(minecraft, dimension)) if (!w.hidden) list.add(w);
+		double midX = worldX(width / 2.0), midZ = worldZ(height / 2.0);
+		list.sort(Comparator.comparingDouble(w -> w == selected ? -1 : Math.hypot(Waypoints.centerX(w) - midX, Waypoints.centerZ(w) - midZ)));
+		List<int[]> placed = new ArrayList<>();   // x, y, extra count
+		List<Waypoints.Waypoint> shown = new ArrayList<>();
+		for (Waypoints.Waypoint w : list) {
+			int wx = screenX(Waypoints.centerX(w)), wy = screenY(Waypoints.centerZ(w));
+			if (wx < -20 || wy < -20 || wx > width + 20 || wy > height + 20) continue;
+			int[] over = null;
+			for (int[] p : placed) if (Math.abs(p[0] - wx) <= 9 && Math.abs(p[1] - wy) <= 9) over = p;
+			if (Math.abs(mx - wx - 0.5f) <= 5.5f && Math.abs(my - wy - 0.5f) <= 5.5f) {
+				String dist = here() ? "  ·  " + Math.round(Waypoints.distance(minecraft, w)) + " m" : "";
+				String line = w.name + "  " + w.x + ", " + w.y + ", " + w.z + dist;
+				hoverText = hoverText == null || over == null ? line : hoverText + "   |   " + w.name;
+			}
+			if (over != null && w != selected) {
+				over[2]++;
+				continue;
+			}
+			placed.add(new int[] {wx, wy, 0});
+			shown.add(w);
+		}
+		// Names first (under the markers), each only if its box is free.
+		List<float[]> boxes = new ArrayList<>();
+		int names = 0;
+		for (int i = 0; i < shown.size() && !mode.equals("On hover"); i++) {
+			Waypoints.Waypoint w = shown.get(i);
+			int wx = placed.get(i)[0], wy = placed.get(i)[1];
+			float nw = Text.width(TextRole.CAPTION, w.name);
+			float lx = wx - nw / 2f - 4, ly = wy - 19;
+			if (mode.equals("Auto") && w != selected) {
+				if (names >= 12) continue;
+				boolean clash = false;
+				for (float[] b : boxes) if (lx < b[0] + b[2] + 2 && lx + nw + 8 + 2 > b[0] && ly < b[1] + 13 && ly + 13 > b[1]) clash = true;
+				for (int[] p : placed) if (p != placed.get(i) && p[0] > lx - 6 && p[0] < lx + nw + 14 && p[1] > ly - 6 && p[1] < ly + 17) clash = true;
+				if (clash) continue;
+			}
+			names++;
+			boxes.add(new float[] {lx, ly, nw + 8});
+			Paint.rect(g, lx, ly, nw + 8, 11, 2, 0xB00B0D10);
+			Paint.rect(g, lx + 2, ly + 10, nw + 4, 1, Theme.withAlpha(w.color, 0xD0));
+			Text.drawCentered(g, TextRole.CAPTION, w.name, wx, ly + 5.5f, Tokens.TEXT);
+		}
+		for (int i = shown.size() - 1; i >= 0; i--) {
+			Waypoints.Waypoint w = shown.get(i);
+			int wx = placed.get(i)[0], wy = placed.get(i)[1], more = placed.get(i)[2];
+			if (w == selected) Paint.ring(g, wx + 0.5f, wy + 0.5f, 8, 1.2f, Tokens.TEXT);
+			g.pose().pushMatrix();
+			g.pose().translate(wx, wy);
+			WaypointIcon.draw(g, font, w, 4, 0xFF);
+			g.pose().popMatrix();
+			if (more > 0) {
+				String count = "+" + more;
+				float cw = Text.width(TextRole.CAPTION, count) + 6;
+				Paint.pill(g, wx + 4, wy + 2, cw, 9, 0xF0111418);
+				Text.drawCentered(g, TextRole.CAPTION, count, wx + 4 + cw / 2f, wy + 6.5f, Tokens.TEXT);
+			}
+		}
+		return hoverText;
+	}
+
 	private static String trim(double v) {
 		return Math.abs(v - Math.round(v)) < 0.05 ? String.valueOf(Math.round(v)) : String.format(Locale.ROOT, "%.1f", v);
 	}
 
 	private String zoomText() {
-		double px = scale * guiScale(); // screen pixels per block: 1:1 is one pixel for each block
+		double px = STEPS[step]; // screen pixels per block: 1:1 is one pixel for each block
 		return px >= 1 ? trim(px) + ":1" : "1:" + trim(1 / px);
 	}
 
@@ -718,14 +840,19 @@ public class WorldMapScreen extends UiScreen {
 		if (scrollY == 0 || root.hasOverlay() && popup == null || overChrome(mouseX, mouseY)) return true;
 		closePopup();
 		// Zoom around the cursor, so the spot under it stays put (or around you while following).
-		double ax = follow ? width / 2.0 : mouseX, ay = follow ? height / 2.0 : mouseY;
-		double wx = worldX(ax), wz = worldZ(ay);
-		scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale * (scrollY > 0 ? 1.25 : 0.8)));
-		// Land on whole steps of real screen pixels per block (1:1, 2:1...).
-		double px = scale * guiScale();
-		if (Math.abs(px - Math.round(px)) < 0.06 && px >= 1) scale = Math.round(px) / guiScale();
-		centerX = wx - (ax - width / 2.0) / scale;
-		centerZ = wz - (ay - height / 2.0) / scale;
+		anchorSx = follow ? width / 2.0 : mouseX;
+		anchorSy = follow ? height / 2.0 : mouseY;
+		anchorWx = worldX(anchorSx);
+		anchorWz = worldZ(anchorSy);
+		if (!zooming) {
+			// Start from the step nearest to where the map is now.
+			double ppb = scale * guiScale();
+			step = 0;
+			for (int i = 1; i < STEPS.length; i++) if (Math.abs(Math.log(STEPS[i] / ppb)) < Math.abs(Math.log(STEPS[step] / ppb))) step = i;
+		}
+		step = Math.max(0, Math.min(STEPS.length - 1, step + (scrollY > 0 ? 1 : -1)));
+		zooming = true;
+		zoomShownAt = System.currentTimeMillis();
 		return true;
 	}
 
@@ -742,6 +869,11 @@ public class WorldMapScreen extends UiScreen {
 			if (event.key() == InputConstants.KEY_F && here()) {
 				follow = !follow;
 				Sfx.toggle(follow);
+				return true;
+			}
+			if (event.key() == InputConstants.KEY_L) {
+				togglePanel();
+				Sfx.toggle(panel);
 				return true;
 			}
 			if (event.key() == InputConstants.KEY_G) {
@@ -800,15 +932,24 @@ public class WorldMapScreen extends UiScreen {
 
 		@Override
 		public float prefWidth() {
-			return (float) Math.ceil(10 + Tokens.ICON_MD + 6 + Text.widthTracked(TextRole.STRONG, TEXT, 0.6f) + 10);
+			return 8 + Tokens.ICON_MD + 8;
 		}
 
 		@Override
 		protected void draw(Ctx c) {
-			Paint.shadow(c.g, x, y, w, h, Tokens.R_PANEL, 10, 2, Tokens.SHADOW);
-			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, Tokens.PANEL);
-			Icons.draw(c.g, "map-trifold", Icons.Weight.FILL, x + 10, y + (h - Tokens.ICON_MD) / 2f, Tokens.ICON_MD, Tokens.accent());
-			Text.drawTracked(c.g, TextRole.STRONG, TEXT, x + 10 + Tokens.ICON_MD + 6, y + h / 2f, 0.6f, Tokens.TEXT);
+			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, GLASS);
+			Icons.draw(c.g, "map-trifold", Icons.Weight.FILL, x + 8, y + (h - Tokens.ICON_MD) / 2f, Tokens.ICON_MD, Tokens.accent());
+		}
+	}
+
+	/** See-through dark, for the chrome that floats over the map. */
+	private static final int GLASS = 0xC40D0F13;
+
+	/** The slim strip behind the buttons, top-right. */
+	private static final class Strip extends Node {
+		@Override
+		protected void draw(Ctx c) {
+			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, GLASS);
 		}
 	}
 
@@ -909,9 +1050,10 @@ public class WorldMapScreen extends UiScreen {
 					.map(k -> Component.translatable(k.identifier().toLanguageKey("biome")).getString()).orElse(null);
 			}
 			StringBuilder rest = new StringBuilder();
-			if (biome != null) rest.append(biome).append("  ·  ");
-			if (dimension.equals(NETHER)) rest.append("Overworld ").append(bx * 8).append(", ").append(bz * 8).append("  ·  ");
-			rest.append("Chunk ").append(bx >> 4).append(", ").append(bz >> 4);
+			if (biome != null) rest.append(biome);
+			if (dimension.equals(NETHER)) rest.append(rest.length() > 0 ? "  ·  " : "").append("Overworld ").append(bx * 8).append(", ").append(bz * 8);
+			// The chunk is only worth a mention while the chunk grid is showing.
+			if (grid) rest.append(rest.length() > 0 ? "  ·  " : "").append("Chunk ").append(bx >> 4).append(", ").append(bz >> 4);
 			Long seed = slime && OVERWORLD.equals(dimension) ? SlimeChunks.seed(minecraft) : null;
 			boolean slimeHere = seed != null && SlimeChunks.isSlime(seed, bx >> 4, bz >> 4);
 			if (ServerRules.hidesCoordinates(minecraft)) {
@@ -922,6 +1064,15 @@ public class WorldMapScreen extends UiScreen {
 				slimeHere = false;
 			}
 
+			// What's under the cursor shows while the mouse moves over the map, and fades when it rests.
+			if (c.mx != lastMx || c.my != lastMy) {
+				lastMx = c.mx;
+				lastMy = c.my;
+				mouseMovedAt = System.currentTimeMillis();
+			}
+			long still = System.currentTimeMillis() - mouseMovedAt;
+			float show = overChrome(c.mx, c.my) && !over(c.mx, c.my) ? 0.35f : still < 2500 ? 1f : Math.max(0.3f, 1f - (still - 2500) / 500f);
+			Paint.pushAlpha(show);
 			String coords = line.toString();
 			float maxRight = panel ? side.x - 6 : x + w;
 			float cw = Text.width(TextRole.STRONG, coords);
@@ -929,7 +1080,7 @@ public class WorldMapScreen extends UiScreen {
 			float tagW = slimeHere ? Text.width(TextRole.CAPTION, "Slime chunk") + 10 : 0;
 			boxW = Math.min(maxRight - x, 10 + Tokens.ICON_SM + 5 + cw + 8 + restW + (slimeHere ? 6 + tagW : 0) + 10);
 			float mid = y + h / 2f;
-			Paint.rect(c.g, x, y, boxW, h, Tokens.R_PANEL, Tokens.PANEL);
+			Paint.rect(c.g, x, y, boxW, h, Tokens.R_PANEL, GLASS);
 			Icons.draw(c.g, "map-pin", Icons.Weight.FILL, x + 10, mid - Tokens.ICON_SM / 2f, Tokens.ICON_SM, Tokens.accent());
 			float tx = x + 10 + Tokens.ICON_SM + 5;
 			Text.drawMid(c.g, TextRole.STRONG, coords, tx, mid, Tokens.TEXT);
@@ -941,6 +1092,7 @@ public class WorldMapScreen extends UiScreen {
 				Paint.pill(c.g, px, mid - 5, tagW, 10, Theme.withAlpha(Tokens.SUCCESS, 0x40));
 				Text.drawCentered(c.g, TextRole.CAPTION, "Slime chunk", px + tagW / 2f, mid, Tokens.TEXT);
 			}
+			Paint.popAlpha();
 
 			// A note above when slime chunks can't show.
 			String note = null;
@@ -962,44 +1114,44 @@ public class WorldMapScreen extends UiScreen {
 		}
 	}
 
-	/** Mouse help and the zoom level, bottom-right (left of the list), when there's room. */
+	/** A scale bar bottom-right (left of the list when it is open), and the zoom for a moment after it changes. */
 	private final class HelpChip extends Node {
-		private float boxX = Float.MAX_VALUE, boxW;
-
 		boolean over(float mx, float my) {
-			return mx >= boxX && mx < boxX + boxW && my >= y && my < y + h;
+			return false;
 		}
 
 		@Override
 		protected void draw(Ctx c) {
-			boxX = Float.MAX_VALUE;
 			if (minecraft.player == null || dimension == null) return;
-			String text = "Right-click: waypoint  ·  Shift+drag: area  ·  Space: you";
-			String zoom = zoomText();
-			float tw = Text.width(TextRole.SMALL, text);
-			float zw = Text.width(TextRole.CAPTION, zoom) + 10;
-			float right = panel ? side.right() : x + w;
-			float bw = 10 + tw + 8 + zw + 4;
-			float left = right - bw;
-			if (left < info.x + info.boxW + 8) {
-				bw = zw + 8;
-				left = right - bw;
-				if (left < info.x + info.boxW + 8) return;
-				boxX = left;
-				boxW = bw;
-				Paint.rect(c.g, left, y, bw, h, Tokens.R_PANEL, Tokens.PANEL);
-				Paint.pill(c.g, left + 4, y + h / 2f - 6, zw, 12, Tokens.RAISED);
-				Text.drawCentered(c.g, TextRole.CAPTION, zoom, left + 4 + zw / 2f, y + h / 2f, Tokens.TEXT_BODY);
-				return;
-			}
-			boxX = left;
-			boxW = bw;
+			float right = (panel ? side.x - 6 : x + w) - 4;
 			float mid = y + h / 2f;
-			Paint.rect(c.g, left, y, bw, h, Tokens.R_PANEL, Tokens.PANEL);
-			Text.drawMid(c.g, TextRole.SMALL, text, left + 10, mid, Tokens.TEXT_MUTED);
-			float zx = left + 10 + tw + 8;
-			Paint.pill(c.g, zx, mid - 6, zw, 12, Tokens.RAISED);
-			Text.drawCentered(c.g, TextRole.CAPTION, zoom, zx + zw / 2f, mid, Tokens.TEXT_BODY);
+			// A round number of blocks that makes a bar of 40 to 100 pixels.
+			int[] nice = {5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000};
+			int blocks = nice[nice.length - 1];
+			for (int n : nice) {
+				if (n * scale >= 40) {
+					blocks = n;
+					break;
+				}
+			}
+			float bar = (float) (blocks * scale);
+			if (right - bar - 60 < info.x + info.boxW + 8) return;
+			String label = blocks >= 1000 ? blocks / 1000 + " km" : blocks + " m";
+			float bx = right - bar;
+			Paint.rect(c.g, bx - 1, mid + 2, bar + 2, 4, 0x90000000);
+			Paint.rect(c.g, bx, mid + 3, bar, 2, 0xE6FFFFFF);
+			Paint.rect(c.g, bx, mid, 1, 4, 0xE6FFFFFF);
+			Paint.rect(c.g, right - 1, mid, 1, 4, 0xE6FFFFFF);
+			Text.drawCentered(c.g, TextRole.CAPTION, label, bx + bar / 2f, mid - 4, 0xE6FFFFFF);
+			long since = System.currentTimeMillis() - zoomShownAt;
+			if (since < 1600) {
+				String zoom = zoomText();
+				float zw = Text.width(TextRole.CAPTION, zoom) + 10;
+				Paint.pushAlpha(since < 1200 ? 1f : 1f - (since - 1200) / 400f);
+				Paint.pill(c.g, bx - zw - 8, mid - 6, zw, 12, GLASS);
+				Text.drawCentered(c.g, TextRole.CAPTION, zoom, bx - 8 - zw / 2f, mid, Tokens.TEXT);
+				Paint.popAlpha();
+			}
 		}
 	}
 }

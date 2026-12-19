@@ -5,27 +5,31 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.material.MapColor;
 
 /**
  * Cave mode for the minimap: a live map of the floor around your own height, so underground (and in the
- * Nether) you see the caves you're in instead of the surface above. Kept in memory only and rebuilt when
- * you move up or down a few blocks.
+ * Nether) you see the caves you're in instead of the surface above. Kept in memory only; when you move up or
+ * down a few blocks the layer is read again, and the old one stays on screen until the new one replaces it.
  */
 public final class CaveMap {
 	private static final int PER_TICK = 4;
 	private static final int RADIUS = 6; // chunks
-	private static final int ROCK = 0xFF15151C;
-	private static final Map<Long, int[]> chunks = new HashMap<>();
+	private static final int ROCK = 0xFF17181F;
+	private static final MapStore STORE = MapStore.memory("caves", true);
 	private static final Map<Long, Long> scannedAt = new HashMap<>();
 	/** The Y the layer was scanned for, and the level it belongs to. */
 	private static int layerY = Integer.MIN_VALUE;
 	private static ClientLevel layerLevel;
 
 	private CaveMap() {
+	}
+
+	/** The cave layer's map (drawn like any other, by layer). */
+	static MapStore store() {
+		return STORE;
 	}
 
 	/** Whether the minimap should show caves now: in the Nether, or with a thick roof over your head. */
@@ -38,7 +42,7 @@ public final class CaveMap {
 	}
 
 	public static void clear() {
-		chunks.clear();
+		STORE.clear();
 		scannedAt.clear();
 		layerY = Integer.MIN_VALUE;
 		layerLevel = null;
@@ -49,12 +53,17 @@ public final class CaveMap {
 		ClientLevel level = mc.level;
 		if (level == null || mc.player == null) return;
 		int y = mc.player.getBlockY();
-		if (level != layerLevel || Math.abs(y - layerY) > 2) {
-			chunks.clear();
+		if (level != layerLevel) {
+			STORE.clear();
 			scannedAt.clear();
 			layerY = y;
 			layerLevel = level;
+		} else if (Math.abs(y - layerY) > 2) {
+			// A new layer: read everything again, over the top of what is showing.
+			scannedAt.clear();
+			layerY = y;
 		}
+		STORE.layerY = layerY;
 		int pcx = mc.player.chunkPosition().x(), pcz = mc.player.chunkPosition().z();
 		long now = System.currentTimeMillis();
 		int done = 0;
@@ -68,63 +77,76 @@ public final class CaveMap {
 					Long last = scannedAt.get(k);
 					if (last != null && now - last < (ring <= 1 ? 1000 : 4000)) continue;
 					scannedAt.put(k, now);
-					chunks.put(k, scan(mc, level, cx, cz, layerY));
+					scan(mc, level, cx, cz, layerY);
+					STORE.putChunk(cx, cz, MapScanner.colors(), MapScanner.heights(), MapScanner.depths(), MapScanner.kinds());
 					done++;
 				}
 			}
 		}
+		STORE.tick();
 	}
 
 	private static long key(int cx, int cz) {
 		return ((long) cx << 32) ^ (cz & 0xFFFFFFFFL);
 	}
 
-	/** Colour of the cave floor at a block, or 0 when that chunk hasn't been scanned yet. */
+	/** Scanned colour of the cave layer at a block, or 0 when that chunk hasn't been read yet. */
 	public static int color(int x, int z) {
-		int[] c = chunks.get(key(x >> 4, z >> 4));
-		return c == null ? 0 : c[(z & 15) * 16 + (x & 15)];
+		return STORE.color(x, z);
 	}
 
-	private static int[] scan(Minecraft mc, ClientLevel level, int cx, int cz, int playerY) {
-		int[] out = new int[256];
+	private static void scan(Minecraft mc, ClientLevel level, int cx, int cz, int playerY) {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		LevelChunk chunk = level.getChunk(cx, cz);
 		int top = playerY + 2;
 		int bx = cx << 4, bz = cz << 4;
+		int minY = level.getMinY();
+		int[] colors = MapScanner.colors();
+		short[] heights = MapScanner.heights();
+		byte[] depth = MapScanner.depths(), kinds = MapScanner.kinds();
 		for (int z = 0; z < 16; z++) {
 			for (int x = 0; x < 16; x++) {
-				out[z * 16 + x] = column(mc, level, pos, bx + x, bz + z, top);
+				int i = z * 16 + x;
+				depth[i] = 0;
+				int y = floor(level, chunk, pos, bx + x, bz + z, top, minY);
+				if (y == Integer.MIN_VALUE) {
+					colors[i] = ROCK;
+					heights[i] = (short) top;
+					kinds[i] = MapStore.ROCK;
+				} else if (y == Integer.MAX_VALUE) {
+					// A drop with no floor in reach.
+					colors[i] = 0xFF07070A;
+					heights[i] = (short) (top - 40);
+					kinds[i] = MapStore.LAND;
+				} else {
+					kinds[i] = MapStore.LAND;
+					MapScanner.column(mc, level, chunk, pos, bx + x, y, bz + z, i, minY);
+				}
 			}
 		}
-		return out;
 	}
 
-	/** Walks down from just above your head: rock stays dark, open space shows the floor, darker the deeper it is. */
-	private static int column(Minecraft mc, ClientLevel level, BlockPos.MutableBlockPos pos, int x, int z, int top) {
-		int min = Math.max(level.getMinY(), top - 40);
+	/** Walks down from just above your head to the floor of the open space; MIN_VALUE inside rock, MAX_VALUE over a deep drop. */
+	private static int floor(ClientLevel level, LevelChunk chunk, BlockPos.MutableBlockPos pos, int x, int z, int top, int minY) {
+		int min = Math.max(minY, top - 40);
 		int y = top;
 		// Inside rock at head height: look a little lower for an opening, else it's a wall.
 		int solid = 0;
-		while (y > min && solid(level, pos, x, y, z)) {
+		while (y > min && solid(chunk, pos, x, y, z)) {
 			y--;
-			if (++solid > 4) return ROCK;
+			if (++solid > 4) return Integer.MIN_VALUE;
 		}
-		// Through the open space to the floor.
-		while (y > min && !solid(level, pos, x, y, z)) {
-			BlockState s = level.getBlockState(pos.set(x, y, z));
-			if (s.getFluidState().is(FluidTags.LAVA)) return 0xFFFF7A1A;
-			if (s.getFluidState().is(FluidTags.WATER)) return MapScanner.darken(0xFF3F76E4, 0.85f);
+		// Through the open space to the floor (or the surface of a pool).
+		while (y > min) {
+			BlockState s = chunk.getBlockState(pos.set(x, y, z));
+			if (!s.isAir() && (!s.getFluidState().isEmpty() || s.isSolid())) return y;
 			y--;
 		}
-		if (y <= min) return 0xFF050508;
-		BlockState floor = level.getBlockState(pos.set(x, y, z));
-		MapColor mc0 = floor.getMapColor(level, pos);
-		int color = 0xFF000000 | (mc0 == MapColor.NONE ? 0x7F7F7F : mc0.col);
-		float depth = Math.min(1f, (top - y) / 24f);
-		return MapScanner.darken(color, 1.1f - depth * 0.55f);
+		return Integer.MAX_VALUE;
 	}
 
-	private static boolean solid(ClientLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z) {
-		BlockState s = level.getBlockState(pos.set(x, y, z));
+	private static boolean solid(LevelChunk chunk, BlockPos.MutableBlockPos pos, int x, int y, int z) {
+		BlockState s = chunk.getBlockState(pos.set(x, y, z));
 		return !s.isAir() && s.getFluidState().isEmpty() && s.isSolid();
 	}
 }

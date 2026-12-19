@@ -12,6 +12,7 @@
 		"AvatarRendererMixin",
 		"PlayerModelMixin",
 		"BossHealthOverlayAccessor",
+		"SpriteContentsAccessor",
 		"CapeLayerMixin",
 		"CameraMixin",
 		"ChatComponentMixin",
