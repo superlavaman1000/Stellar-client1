@@ -119,6 +119,18 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("pets".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The pets and companions: each worn close up, the following ones running, stopping and turning (PetsLab).
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				PetsLab.run(ctx, world);
+			}
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("cosmetics".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Quick run for cosmetics work: outfits on your player from several sides, standing, running and stopping.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

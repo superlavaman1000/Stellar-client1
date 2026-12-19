@@ -37,6 +37,7 @@
 		"KeyboardHandlerMixin",
 		"LightmapMixin",
 		"LivingEntityMixin",
+		"LivingEntityRendererMixin",
 		"MouseHandlerMixin",
 		"MultiPlayerGameModeMixin",
 		"OverlayTextureMixin",

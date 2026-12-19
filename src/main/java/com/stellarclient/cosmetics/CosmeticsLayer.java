@@ -31,9 +31,30 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	public static final Identifier WHITE = Identifier.fromNamespaceAndPath("stellar", "textures/cosmetics/white.png");
 	private static final Cosmetic.Slot[] MODEL_SLOTS = {Cosmetic.Slot.HAT, Cosmetic.Slot.BACK, Cosmetic.Slot.PET};
 	private final Matrix4f scratch = new Matrix4f();
+	/** Where the player now being drawn stands, before its model is turned and posed (see {@link #origin}). */
+	private static final PoseStack ORIGIN = new PoseStack();
+	private static AvatarRenderState originState;
 
 	public CosmeticsLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 		super(parent);
+	}
+
+	/** Called as a player starts to be drawn, with the pose at its feet: following pets are drawn from there. */
+	public static void origin(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state, PoseStack poseStack) {
+		originState = state instanceof AvatarRenderState a ? a : null;
+		ORIGIN.last().set(poseStack.last());
+	}
+
+	/**
+	 * True when the player is being drawn in the world, where the pose at its feet is only a move (the camera's
+	 * turn is applied later): menus that show a player tilt and scale it, and there a pet stays put beside it.
+	 */
+	private static boolean inWorld(AvatarRenderState state) {
+		if (originState != state) return false;
+		Matrix4f m = ORIGIN.last().pose();
+		float e = 1e-4f;
+		return Math.abs(m.m00() - 1) < e && Math.abs(m.m11() - 1) < e && Math.abs(m.m22() - 1) < e
+			&& Math.abs(m.m01()) < e && Math.abs(m.m02()) < e && Math.abs(m.m10()) < e && Math.abs(m.m12()) < e && Math.abs(m.m20()) < e && Math.abs(m.m21()) < e;
 	}
 
 	@Override
@@ -45,6 +66,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		Minecraft mc = Minecraft.getInstance();
 		Cosmetic[] worn = new Cosmetic[MODEL_SLOTS.length];
 		boolean any = false;
+		Entity wearer = null;
 		if (preview) {
 			for (int i = 0; i < MODEL_SLOTS.length; i++) worn[i] = PreviewAvatar.wearing(MODEL_SLOTS[i]);
 		} else {
@@ -53,6 +75,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			if (entity == null) return;
 			if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
 			for (int i = 0; i < MODEL_SLOTS.length; i++) worn[i] = RemoteCosmetics.equipped(entity, MODEL_SLOTS[i]);
+			wearer = entity;
 		}
 		for (Cosmetic c : worn) any |= c != null;
 		if (!any) return;
@@ -70,6 +93,10 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			if (c.slot == Cosmetic.Slot.PET && state.id != PreviewAvatar.ID && !Modules.COSMETICS.pets.get()) continue;
 			Model model = CosmeticModels.get(c);
 			if (model == null) continue;
+			if (model.follow != null && wearer != null && inWorld(state)) {
+				follower(poseStack, collector, lightCoords, state, wearer, c, model);
+				continue;
+			}
 			Vector3f perch = model.shoulder;
 			// a real parrot on the shoulder takes the spot: the pet moves to the other one, or hides if both are taken
 			if (perch != null && state.parrotOnLeftShoulder != null && state.parrotOnRightShoulder != null) continue;
@@ -91,6 +118,63 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				poseStack.mulPose(part.transform(t, move, ride, scratch));
 				submit(collector, poseStack, part.mesh, lightCoords);
 				poseStack.popPose();
+			}
+		}
+	}
+
+	/**
+	 * Draws a pet that follows on its own (a hovering companion, or one that walks behind you) at its own
+	 * place in the world, facing its own way, instead of fixed to the player's model.
+	 */
+	private void follower(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, Entity wearer, Cosmetic c, Model model) {
+		PetFollowers.Pet pet = PetFollowers.update(wearer, c, model, state);
+		poseStack.pushPose();
+		poseStack.last().set(ORIGIN.last());
+		// a sneaking player is drawn a little lower; the pet isn't
+		float sneak = state.isCrouching ? state.scale * 2 / 16f : 0;
+		float dx = (float) (pet.x - state.x), dy = (float) (pet.y - state.y) + sneak, dz = (float) (pet.z - state.z);
+		if (model.follow == Model.Follow.GROUND && pet.grounded && model.shadow > 0) {
+			poseStack.pushPose();
+			float lift = (float) (pet.y - pet.shadowY());
+			poseStack.translate(dx, dy - lift + 0.015f, dz);
+			float r = model.shadow * PetFollowers.PIXEL * state.scale * pet.pop;
+			int alpha = (int) (72 * Math.max(0, 1 - Math.abs(lift) / 1.2f));
+			if (alpha > 2) collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(WHITE), (pose, buf) -> shadow(pose, buf, r, alpha));
+			poseStack.popPose();
+		}
+		poseStack.translate(dx, dy, dz);
+		poseStack.mulPose(scratch.identity().rotateY(pet.heading).rotateX(pet.pitch).rotateZ(pet.roll));
+		float grow = 1 - (1 - pet.pop) * (1 - pet.pop) * (1 - pet.pop);
+		float k = PetFollowers.PIXEL * state.scale * Math.max(0.02f, grow);
+		poseStack.scale(k, k, k);
+		poseStack.translate(-model.home.x, -model.home.y, -model.home.z);
+		for (Model.Part part : model.parts) {
+			poseStack.pushPose();
+			poseStack.mulPose(part.transform(state.ageInTicks, pet.speed, 0, scratch));
+			submit(collector, poseStack, part.mesh, light);
+			poseStack.popPose();
+		}
+		poseStack.popPose();
+	}
+
+	/** A soft round shadow on the ground under a walking pet: two flat discs, the inner one darker. */
+	private static void shadow(PoseStack.Pose pose, VertexConsumer buf, float radius, int alpha) {
+		for (int ring = 0; ring < 2; ring++) {
+			float r = ring == 0 ? radius : radius * 0.68f;
+			float y = ring * 0.003f;
+			int color = (ring == 0 ? alpha / 2 : alpha) << 24;
+			for (int i = 0; i < 12; i += 2) {
+				// a slice of the disc as a quad: the centre and three points round the rim
+				float[][] q = new float[4][];
+				q[0] = new float[] {0, 0};
+				for (int j = 0; j < 3; j++) {
+					double a = Math.PI * 2 * (i + 2 - j) / 12;
+					q[j + 1] = new float[] {(float) Math.sin(a) * r, (float) Math.cos(a) * r};
+				}
+				for (float[] v : q) {
+					buf.addVertex(pose, v[0], y, v[1]).setColor(color).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY)
+						.setLight(LightCoordsUtil.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
+				}
 			}
 		}
 	}
