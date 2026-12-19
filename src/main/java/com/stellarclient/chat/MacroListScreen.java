@@ -24,7 +24,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * The editor shared by Auto Text, Auto GG and Kits: a glass panel with back, the title, an Enabled switch and an
+ * The editor shared by Auto Text and Kits: a glass panel with back, the title, an Enabled switch and an
  * Add button, optional fields above a scrolling list of editable rows, an empty state and a hint line.
  */
 public abstract class MacroListScreen extends UiScreen {

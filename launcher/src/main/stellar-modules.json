@@ -3,7 +3,6 @@
   "modules": {
     "armor_status": "Armor Status",
     "attack_cooldown": "Attack Cooldown",
-    "auto_gg": "Auto GG",
     "auto_reconnect": "Auto Reconnect",
     "background_fps": "Background FPS Limit",
     "bow_charge": "Bow Charge",

@@ -62,9 +62,7 @@
 		"dojo.ServerHook",
 		"dojo.TotemHook",
 		"WorldOpenFlowsMixin",
-		"MusicManagerMixin",
 		"SoundEngineAccessor",
-		"SoundEngineResumeMixin",
 		"SoundManagerAccessor",
 		"LocatorBarMixin"
 	],

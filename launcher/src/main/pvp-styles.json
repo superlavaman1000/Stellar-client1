@@ -10627,11 +10627,6 @@
      "why": "Shows the distance of your last hit."
     },
     {
-     "id": "auto_gg",
-     "tier": "recommended",
-     "why": "Sends gg once when a game ends."
-    },
-    {
      "id": "tab_list",
      "tier": "optional",
      "why": "Ping in milliseconds in the Tab list."
@@ -11424,30 +11419,6 @@
     }
    ],
    "builtin": [
-    {
-     "name": "hypixelautogg (Hypixel AutoGG)",
-     "modules": [
-      "auto_gg"
-     ]
-    },
-    {
-     "name": "Auto GG",
-     "modules": [
-      "auto_gg"
-     ]
-    },
-    {
-     "name": "GG Aura",
-     "modules": [
-      "auto_gg"
-     ]
-    },
-    {
-     "name": "AutoGG-Fabric",
-     "modules": [
-      "auto_gg"
-     ]
-    },
     {
      "name": "Chatting (Chat Animations + More)",
      "modules": [

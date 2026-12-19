@@ -78,7 +78,6 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.streamer.StreamerChat.register();
 		com.stellarclient.chat.StellarChat.register();
 		com.stellarclient.chat.ChatFilter.register();
-		com.stellarclient.chat.ChatMacros.register();
 		com.stellarclient.pvp.DamageIndicatorsModule.register();
 		com.stellarclient.waypoints.WaypointMarkersModule.register();
 		com.stellarclient.visual.BlockOutlineModule.register();
@@ -106,9 +105,6 @@ public class StellarClient implements ClientModInitializer {
 		KeyMappingHelper.registerKeyMapping(Modules.FREELOOK.key);
 		KeyMappingHelper.registerKeyMapping(Modules.EMOTES.key);
 		KeyMappingHelper.registerKeyMapping(com.stellarclient.pvp.NametagPopsModule.RESET);
-		KeyMappingHelper.registerKeyMapping(com.stellarclient.music.CustomMusicModule.PLAY_PAUSE);
-		KeyMappingHelper.registerKeyMapping(com.stellarclient.music.CustomMusicModule.NEXT);
-		KeyMappingHelper.registerKeyMapping(com.stellarclient.music.CustomMusicModule.PREVIOUS);
 		com.stellarclient.map.MapScanner.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {

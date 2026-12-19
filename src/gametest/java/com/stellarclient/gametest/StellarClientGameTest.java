@@ -95,14 +95,6 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
-		if ("music".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
-			// Custom Music and the Sounds page (MusicTests).
-			MusicTests.run(ctx);
-			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
-			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
-			ctx.waitTicks(2);
-			return;
-		}
 		if ("hudqa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// HUD and menu search checks (QaHudTests); STELLAR_QA=user,search,potions,modules picks parts.
 			QaHudTests.run(ctx);
@@ -155,6 +147,18 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				crosshairIndicators(ctx, world);
 				bowCharge(ctx, world);
 				othersShield(ctx, world);
+			}
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		if ("lava".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Clear Lava: standing in lava with the haze, with no fog, and with vanilla's fog. Also old configs.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				clearLava(ctx, world);
 			}
 			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
@@ -3093,7 +3097,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 
 	/**
 	 * Chat and connection quality of life (STELLAR_SCREENS=chatqol): an Auto Text key sends exactly one message
-	 * per press with a cooldown and never repeats while held; Auto GG answers a fake end-of-game line once; the
+	 * per press with a cooldown and never repeats while held; the
 	 * disconnected screen shows Reconnect and a cancellable countdown; Disconnect on a server asks first, in
 	 * Stellar's Esc menu and in Minecraft's. Screenshots: stellar-96-chatqol-*.
 	 */
@@ -3138,48 +3142,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		// A server whose rules forbid it switches it off.
 		boolean blocked = ctx.computeOnClient(mc -> {
 			com.stellarclient.data.ServerRules.read(com.google.gson.JsonParser.parseString(
-				"{\"servers\":[{\"name\":\"Strict\",\"match\":[\"strict.example\"],\"off\":[\"auto_text\",\"auto_gg\"]}]}").getAsJsonObject());
+				"{\"servers\":[{\"name\":\"Strict\",\"match\":[\"strict.example\"],\"off\":[\"auto_text\"]}]}").getAsJsonObject());
 			com.stellarclient.data.ServerRules.apply("strict.example", false);
-			boolean off = !Modules.AUTO_TEXT.enabled && !com.stellarclient.data.ServerRules.allows("auto_text") && !com.stellarclient.data.ServerRules.allows("auto_gg");
+			boolean off = !Modules.AUTO_TEXT.enabled && !com.stellarclient.data.ServerRules.allows("auto_text");
 			com.stellarclient.data.ServerRules.apply("", false);
 			com.stellarclient.data.ServerRules.load();
 			return off && Modules.AUTO_TEXT.enabled;
 		});
 		if (!blocked) throw new AssertionError("Server rules should switch Auto Text off and back on");
-
-		// ---- Auto GG
-		ctx.runOnClient(mc -> {
-			Modules.AUTO_GG.resetToDefaults();
-			Modules.AUTO_GG.setEnabled(true);
-			Modules.AUTO_GG.delay.set(0.0);
-			Modules.AUTO_GG.resetCooldown();
-		});
-		int gg0 = ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount());
-		ctx.runOnClient(mc -> {
-			mc.gui.chatListener().handleSystemMessage(Component.literal("Orion: you won that fight last time"), false);
-			mc.gui.chatListener().handleSystemMessage(Component.literal("You won 50 coins!"), false);
-		});
-		ctx.waitTicks(3);
-		if (ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount()) != gg0) throw new AssertionError("Auto GG fired on a line that isn't a game end");
-		ctx.runOnClient(mc -> mc.gui.chatListener().handleSystemMessage(Component.literal("                    1st Killer - [MVP+] Orion - 7"), false));
-		ctx.waitTicks(3);
-		ctx.runOnClient(mc -> mc.gui.chatListener().handleSystemMessage(Component.literal("                    WINNER! Nova_PvP"), false));
-		ctx.waitTicks(3);
-		int ggSent = ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount()) - gg0;
-		if (ggSent != 1 || !"gg".equals(ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.lastSent()))) throw new AssertionError("Auto GG should say gg exactly once per game, sent " + ggSent);
-		animate(ctx, 200);
-		ctx.takeScreenshot(p + "autogg-chat");
-		ctx.runOnClient(mc -> {
-			java.util.List<String> lines = new java.util.ArrayList<>(Modules.AUTO_GG.patterns.get());
-			lines.add("([unclosed");
-			Modules.AUTO_GG.patterns.set(lines);
-		});
-		ctx.setScreen(() -> new com.stellarclient.chat.AutoGgScreen(null));
-		animate(ctx, 400);
-		ctx.takeScreenshot(p + "autogg");
-		ctx.runOnClient(mc -> ((com.stellarclient.chat.AutoGgScreen) mc.gui.screen()).testScrollToEnd());
-		animate(ctx, 200);
-		ctx.takeScreenshot(p + "autogg-bad-line");
 
 		// ---- Auto Reconnect
 		ctx.runOnClient(mc -> {
@@ -3272,7 +3242,6 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			Modules.SETTINGS.pauseScreen.set(true);
 			com.stellarclient.connection.SmartDisconnectModule.testAsMultiplayer = false;
 			Modules.AUTO_TEXT.resetToDefaults();
-			Modules.AUTO_GG.resetToDefaults();
 			Modules.SMART_DISCONNECT.resetToDefaults();
 		});
 		ctx.setScreen(() -> null);
@@ -4536,6 +4505,45 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	 * Crosshair Indicators' reach square and coloured attack icon, the Hitboxes module, small flames on burning
 	 * arrows and the watermark at the bottom of container screens.
 	 */
+	/** Screenshots lava-1-haze, lava-2-no-fog, lava-3-vanilla; checks old configs and the arrow flame migration. */
+	private static void clearLava(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		if (!ctx.computeOnClient(mc -> Modules.CLEAR_LAVA.enabled)) throw new AssertionError("Clear Lava should be on by default");
+		world.getServer().runCommand("time set noon");
+		world.getServer().runCommand("fill -12 99 -30 12 106 6 minecraft:lava");
+		world.getServer().runCommand("fill -12 98 -30 12 98 6 minecraft:netherrack");
+		world.getServer().runCommand("fill -1 99 -6 1 103 -6 minecraft:gold_block");
+		world.getServer().runCommand("fill 4 99 -12 5 104 -12 minecraft:diamond_block");
+		world.getServer().runCommand("fill -6 99 -20 -5 105 -20 minecraft:emerald_block");
+		world.getServer().runCommand("fill -2 99 -28 2 105 -28 minecraft:obsidian");
+		world.getServer().runCommand("effect give @a minecraft:fire_resistance infinite 0 true");
+		world.getServer().runCommand("tp @a 0 100 0 180 0");
+		ctx.waitTicks(40);
+		if (!ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.LAVA))
+			throw new AssertionError("The camera isn't in lava");
+		ctx.takeScreenshot("lava-1-haze");
+		ctx.runOnClient(mc -> Modules.CLEAR_LAVA.view.set("No fog"));
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("lava-2-no-fog");
+		ctx.runOnClient(mc -> Modules.CLEAR_LAVA.setEnabled(false));
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("lava-3-vanilla");
+		ctx.runOnClient(mc -> Modules.CLEAR_LAVA.resetToDefaults());
+		// Old configs: removed modules are skipped; a saved old-default flame (25) becomes 50, another size stays.
+		String cfg = ctx.computeOnClient(mc -> {
+			com.stellarclient.config.StellarConfig.applyModules(com.google.gson.JsonParser.parseString(
+				"{\"auto_gg\":{\"enabled\":true,\"settings\":{\"delay\":1}},\"custom_music\":{\"enabled\":true},\"now_playing\":{\"enabled\":true,\"x\":4},"
+					+ "\"pvp_optimizer\":{\"settings\":{\"arrow_flame\":25}}}").getAsJsonObject());
+			double a = Modules.PVP_OPTIMIZER.arrowFlame.get();
+			com.stellarclient.config.StellarConfig.applyModules(com.google.gson.JsonParser.parseString(
+				"{\"pvp_optimizer\":{\"settings\":{\"arrow_flame\":40}}}").getAsJsonObject());
+			double b = Modules.PVP_OPTIMIZER.arrowFlame.get();
+			Modules.PVP_OPTIMIZER.resetToDefaults();
+			return a + " " + b + " " + Modules.PVP_OPTIMIZER.arrowFlame.get();
+		});
+		if (!cfg.equals("50.0 40.0 50.0")) throw new AssertionError("Old config flame sizes: " + cfg);
+		world.getServer().runCommand("fill -12 99 -30 12 106 6 minecraft:air");
+	}
+
 	private static void newPvp(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		world.getServer().runCommand("fill -6 100 -12 6 104 2 minecraft:air");
 		world.getServer().runCommand("tp @a 0 100 0 180 5");
@@ -4615,15 +4623,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			com.stellarclient.pvp.HitboxesModule.persistForTest = 0;
 		});
 		ctx.waitTicks(12);
-		// Burning arrow: quarter-size flame, then vanilla size
+		// Burning arrow: half-size flame, then vanilla size
 		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.setEnabled(true));
-		if (Math.abs(ctx.computeOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlameScale()) - 0.25f) > 0.001f) throw new AssertionError("Arrow flame isn't a quarter size by default");
+		if (Math.abs(ctx.computeOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlameScale()) - 0.5f) > 0.001f) throw new AssertionError("Arrow flame isn't half size by default");
 		ctx.waitTicks(3);
-		ctx.takeScreenshot("new-8-arrow-flame-quarter");
+		ctx.takeScreenshot("new-8-arrow-flame-half");
 		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlame.set(100.0));
 		ctx.waitTicks(3);
 		ctx.takeScreenshot("new-9-arrow-flame-vanilla");
-		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlame.set(25.0));
+		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlame.set(50.0));
 		world.getServer().runCommand("kill @e[tag=stellar_new]");
 		// Watermark at the bottom of the screen
 		ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(ctx.computeOnClient(mc -> mc.player)));

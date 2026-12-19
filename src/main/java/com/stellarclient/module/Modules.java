@@ -34,6 +34,7 @@ public final class Modules {
 	public static final com.stellarclient.visual.NoFogModule NO_FOG = new com.stellarclient.visual.NoFogModule();
 	public static final com.stellarclient.visual.LocatorHeadsModule LOCATOR_HEADS = new com.stellarclient.visual.LocatorHeadsModule();
 	public static final com.stellarclient.visual.ClearWaterModule CLEAR_WATER = new com.stellarclient.visual.ClearWaterModule();
+	public static final com.stellarclient.visual.ClearLavaModule CLEAR_LAVA = new com.stellarclient.visual.ClearLavaModule();
 	public static final OverlaysModule OVERLAYS = new OverlaysModule();
 	public static final ItemViewModule ITEM_VIEW = new ItemViewModule();
 	public static final ToggleKeyModule TOGGLE_SPRINT = new ToggleKeyModule("toggle_sprint", "Toggle Sprint",
@@ -54,7 +55,6 @@ public final class Modules {
 	public static final com.stellarclient.performance.BackgroundFpsModule BACKGROUND_FPS = new com.stellarclient.performance.BackgroundFpsModule();
 	public static final com.stellarclient.chat.ChatModule CHAT = new com.stellarclient.chat.ChatModule();
 	public static final com.stellarclient.chat.AutoTextModule AUTO_TEXT = new com.stellarclient.chat.AutoTextModule();
-	public static final com.stellarclient.chat.AutoGgModule AUTO_GG = new com.stellarclient.chat.AutoGgModule();
 	public static final com.stellarclient.connection.AutoReconnectModule AUTO_RECONNECT = new com.stellarclient.connection.AutoReconnectModule();
 	public static final com.stellarclient.connection.SmartDisconnectModule SMART_DISCONNECT = new com.stellarclient.connection.SmartDisconnectModule();
 	public static final com.stellarclient.pvp.PvpOptimizerModule PVP_OPTIMIZER = new com.stellarclient.pvp.PvpOptimizerModule();
@@ -79,7 +79,6 @@ public final class Modules {
 	public static final com.stellarclient.visual.TntTimerModule TNT_TIMER = new com.stellarclient.visual.TntTimerModule();
 
 	public static final com.stellarclient.sound.SoundsModule SOUNDS = new com.stellarclient.sound.SoundsModule();
-	public static final com.stellarclient.music.CustomMusicModule CUSTOM_MUSIC = new com.stellarclient.music.CustomMusicModule();
 
 	private static final List<Module> ALL = new ArrayList<>();
 
@@ -113,6 +112,7 @@ public final class Modules {
 		ALL.add(NO_FOG);
 		ALL.add(LOCATOR_HEADS);
 		ALL.add(CLEAR_WATER);
+		ALL.add(CLEAR_LAVA);
 		ALL.add(OVERLAYS);
 		ALL.add(ITEM_VIEW);
 		ALL.addAll(StellarHud.MODULES);
@@ -131,7 +131,6 @@ public final class Modules {
 		ALL.add(BADGES);
 		ALL.add(CHAT);
 		ALL.add(AUTO_TEXT);
-		ALL.add(AUTO_GG);
 		ALL.add(AUTO_RECONNECT);
 		ALL.add(SMART_DISCONNECT);
 		ALL.add(SOCIAL);
@@ -141,7 +140,6 @@ public final class Modules {
 		ALL.add(INSIGHTS);
 		ALL.add(WORKSHOP);
 		ALL.add(SYNC);
-		ALL.add(CUSTOM_MUSIC);
 		ALL.add(SOUNDS);
 		ALL.add(SETTINGS);
 		ALL.add(CUSTOMIZE);
