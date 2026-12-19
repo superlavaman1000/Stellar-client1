@@ -4,6 +4,12 @@ import com.stellarclient.practice.PracticeScreen;
 import com.stellarclient.practice.PracticeWorld;
 import com.stellarclient.practice.dojo.Arena;
 import com.stellarclient.practice.dojo.OrbitHub;
+import com.stellarclient.practice.dojo.OrbitHubFilter;
+import com.stellarclient.practice.hub.HubBuilder;
+import com.stellarclient.practice.hub.HubData;
+import com.stellarclient.practice.hub.HubExport;
+import com.stellarclient.practice.hub.HubItems;
+import com.stellarclient.practice.hub.HubVersions;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -69,8 +75,8 @@ final class OrbitTests {
 		boolean in = waitFor(ctx, () -> {
 			Minecraft mc = Minecraft.getInstance();
 			return mc.player != null && mc.level != null && mc.gui.screen() == null && PracticeWorld.inPracticeWorld(mc);
-		}, 1600);
-		check("Practice opens the hub", in, in);
+		}, 12000);
+		check("Practice opens the hub (built from the hub data the first time)", in, in);
 		if (!in) {
 			finish();
 			return;
@@ -78,6 +84,7 @@ final class OrbitTests {
 		ctx.waitTicks(40);
 		ctx.takeScreenshot(tag + "-01-arrival");
 		section("folders", () -> checkSaves(ctx, saves));
+		section("hub data", () -> hubData(ctx));
 		if (compat) {
 			section("compat", () -> compat(ctx));
 		} else {
@@ -90,6 +97,7 @@ final class OrbitTests {
 			section("parkour", () -> parkour(ctx));
 			section("screens", () -> screens(ctx));
 			section("export", () -> export(ctx));
+			section("older version", () -> olderVersion(ctx, saves));
 		}
 		section("add-on era map", () -> legacy(ctx, saves, compat));
 		act(ctx, p -> command(p, "hub"));
@@ -144,10 +152,14 @@ final class OrbitTests {
 
 	/** Runs f on the server thread with your server player, letting the game tick until it's done. */
 	private static <T> T server(ClientGameTestContext ctx, Function<ServerPlayer, T> f) {
+		return server(ctx, f, 400);
+	}
+
+	private static <T> T server(ClientGameTestContext ctx, Function<ServerPlayer, T> f, int ticks) {
 		MinecraftServer server = ctx.computeOnClient(mc -> mc.getSingleplayerServer());
 		UUID id = ctx.computeOnClient(mc -> mc.player.getUUID());
 		CompletableFuture<T> done = server.submit(() -> f.apply(server.getPlayerList().getPlayer(id)));
-		for (int i = 0; i < 400 && !done.isDone(); i++) ctx.waitTick();
+		for (int i = 0; i < ticks && !done.isDone(); i++) ctx.waitTick();
 		return done.join();
 	}
 
@@ -993,6 +1005,175 @@ final class OrbitTests {
 			return mc.player != null && mc.level != null && mc.gui.screen() == null && PracticeWorld.inPracticeWorld(mc);
 		}, 1600);
 		ctx.waitTicks(40);
+	}
+
+	// ------------------------------------------------------------------ the hub data and the builder
+
+	/** The hub Practice just built: every chunk (blocks, biomes, chests, signs) matches the bundled data. */
+	private static void hubData(ClientGameTestContext ctx) {
+		HubData data;
+		try {
+			data = HubData.bundled();
+		} catch (IOException e) {
+			fail("read the bundled hub data", e.toString());
+			return;
+		}
+		check("the mod ships the hub data", data != null, data == null ? "missing" : data.chunks.size() + " chunks, " + data.header.get("minecraft").getAsString());
+		if (data == null) return;
+		List<String> diff = server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000);
+		check("the built hub is identical to the data, chunk by chunk", diff.isEmpty(), diff.isEmpty() ? data.chunks.size() + " chunks" : diff);
+		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
+		// 1.21.11 and newer have everything the hub holds; older versions list what they left out, each with the version it needs.
+		boolean complete = HubVersions.compare(HubVersions.running(), "1.21.11") >= 0;
+		check(complete ? "built for this version with nothing left out" : "built for this version, leaving out only newer things",
+			!Files.exists(dir.resolve(HubBuilder.MARKER)) && !report.isEmpty() && report.get(0).contains(HubVersions.running())
+			&& (complete ? report.size() == 1 : report.stream().skip(1).allMatch(l -> l.contains("needs ") || l.startsWith("game rule"))), report.size() > 12 ? report.subList(0, 12) + " ..." : report);
+		String rules = server(ctx, p -> {
+			return p.gameMode.getGameModeForPlayer() + " " + p.level().getServer().getWorldData().getGameType() + " " + (p.level().getOverworldClockTime() % 24000 >= 5000);
+		});
+		check("the build world became the hub: adventure, noon", rules.startsWith("ADVENTURE ADVENTURE true"), rules);
+	}
+
+	private static List<String> readLines(Path f) {
+		try {
+			return Files.readAllLines(f);
+		} catch (IOException e) {
+			return List.of();
+		}
+	}
+
+	/**
+	 * Pretends to be Minecraft 1.21.10 (no spears yet) and builds a second hub: no spear or Lunge anywhere, Spear
+	 * Mace (kit 26) and the Spears supply chest say "Needs 1.21.11+", TNT PvP keeps everything but its spear,
+	 * copper (1.21.9) stays. Then checks the filter alone for 1.21: nothing newer than 1.21 is left in any chest.
+	 */
+	private static void olderVersion(ClientGameTestContext ctx, Path saves) {
+		Path dir = saves.resolve("Stellar Orbit Hub 1.21.10 check");
+		try {
+			if (Files.exists(dir)) delete(dir);
+		} catch (IOException e) {
+			fail("clear the 1.21.10 check", e.toString());
+			return;
+		}
+		act(ctx, p -> command(p, "hub"));
+		ctx.waitTicks(10);
+		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
+		waitFor(ctx, () -> Minecraft.getInstance().getSingleplayerServer() == null, 600);
+		ctx.waitTicks(20);
+		HubVersions.pretend = "1.21.10";
+		try {
+			boolean started = ctx.computeOnClient(mc -> PracticeWorld.build(mc, dir));
+			boolean in = started && waitFor(ctx, () -> {
+				Minecraft mc = Minecraft.getInstance();
+				return mc.player != null && mc.level != null && mc.gui.screen() == null && PracticeWorld.inPracticeWorld(mc);
+			}, 12000);
+			check("a hub builds for 1.21.10", in, dir.getFileName());
+			if (!in) return;
+			ctx.waitTicks(40);
+			HubData data = HubData.bundled();
+			String spears = server(ctx, p -> {
+				List<String> found = new ArrayList<>();
+				for (var e : data.blockEntities) {
+					var a = e.getAsJsonObject().getAsJsonArray("pos");
+					BlockPos pos = new BlockPos(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt());
+					if (!(p.level().getBlockEntity(pos) instanceof net.minecraft.world.Container c)) continue;
+					for (int i = 0; i < c.getContainerSize(); i++) newer(c.getItem(i), pos.toShortString() + " " + i, found);
+				}
+				return found.isEmpty() ? "none" : found.toString();
+			}, 4000);
+			check("1.21.10: no spear and no Lunge in any chest", spears.equals("none"), spears);
+			String kits = server(ctx, p -> {
+				List<BlockPos> k26 = OrbitHubFilter.station(true, 26), s18 = OrbitHubFilter.station(false, 18), s16 = OrbitHubFilter.station(false, 16);
+				boolean kitEmpty = empty(p, k26), supplyEmpty = empty(p, s18);
+				String sign = signLine(p, k26.get(0).above(), 2), supplySign = signLine(p, s18.get(0).above(), 3);
+				command(p, "kit 26");
+				boolean equipped26 = p.entityTags().contains("dojo.kit.26");
+				command(p, "kit 32");
+				boolean tnt = p.entityTags().contains("dojo.kit.32") && count(p, Items.TNT) > 0 && count(p, Items.NETHERITE_SPEAR) == 0;
+				boolean copper = false;
+				for (BlockPos pos : s16) {
+					if (p.level().getBlockEntity(pos) instanceof net.minecraft.world.Container c) {
+						for (int i = 0; i < c.getContainerSize(); i++) copper |= c.getItem(i).is(Items.COPPER_SWORD);
+					}
+				}
+				return kitEmpty + " " + sign + " | " + equipped26 + " " + tnt + " | " + supplyEmpty + " " + supplySign + " | " + copper;
+			}, 400);
+			check("1.21.10: Spear Mace and the Spears chest say Needs 1.21.11+, TNT PvP and copper stay",
+				kits.equals("true Needs 1.21.11+ | false true | true Needs 1.21.11+ | true"), kits);
+			List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
+			check("1.21.10: hub_version.txt names both", report.contains("kit 26 Spear Mace needs 1.21.11") && report.contains("supply 18 Spears needs 1.21.11"),
+				report.stream().filter(l -> !l.startsWith("left out")).toList());
+			act(ctx, p -> {
+				command(p, "hub");
+				BlockPos k = OrbitHubFilter.station(true, 26).get(0);
+				go(p, k.getX() - 3.5, 65, k.getZ() + 0.5);
+				p.setYRot(270);
+			});
+			look(ctx, 270, 10);
+			ctx.waitTicks(30);
+			clean(ctx);
+			ctx.takeScreenshot("orbit-22-older-version-kit26");
+			// The filter alone, for 1.21: nothing newer than 1.21 survives in any chest of the data.
+			HubVersions.pretend = "1.21";
+			String filtered = server(ctx, p -> {
+				List<HubItems.Removed> removed = new ArrayList<>();
+				List<String> found = new ArrayList<>();
+				for (var e : data.blockEntities) {
+					var o = e.getAsJsonObject();
+					if (!o.has("items")) continue;
+					for (var it : o.getAsJsonArray("items")) {
+						var stack = HubItems.read(it.getAsJsonObject().getAsJsonObject("item"), p.level().registryAccess(), "x", removed);
+						newer(stack, o.get("pos").toString(), found);
+					}
+				}
+				return found.isEmpty() ? "none, " + removed.size() + " removed" : found.toString();
+			}, 400);
+			check("1.21: the filter leaves nothing newer than 1.21", filtered.startsWith("none"), filtered);
+		} catch (IOException e) {
+			fail("older version", e.toString());
+		} finally {
+			HubVersions.pretend = null;
+		}
+		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
+		waitFor(ctx, () -> Minecraft.getInstance().getSingleplayerServer() == null, 600);
+		ctx.waitTicks(20);
+		ctx.runOnClient(PracticeWorld::open);
+		waitFor(ctx, () -> {
+			Minecraft mc = Minecraft.getInstance();
+			return mc.player != null && mc.level != null && mc.gui.screen() == null && PracticeWorld.inPracticeWorld(mc);
+		}, 1600);
+		ctx.waitTicks(40);
+	}
+
+	private static boolean empty(ServerPlayer p, List<BlockPos> chests) {
+		for (BlockPos pos : chests) {
+			if (!(p.level().getBlockEntity(pos) instanceof net.minecraft.world.Container c) || !c.isEmpty()) return false;
+		}
+		return true;
+	}
+
+	private static String signLine(ServerPlayer p, BlockPos pos, int line) {
+		return p.level().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.SignBlockEntity s
+			? s.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false).get(line).getString() : "no sign at " + pos.toShortString();
+	}
+
+	/** Adds the stack (and what a shulker box holds) to found when the table says it is newer than the target. */
+	private static void newer(ItemStack s, String where, List<String> found) {
+		if (s.isEmpty()) return;
+		String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+		if (!HubVersions.allowed("item", id)) found.add(where + " " + id);
+		for (var e : s.getEnchantments().keySet()) {
+			String en = e.unwrapKey().map(k -> k.identifier().toString()).orElse("?");
+			if (!HubVersions.allowed("enchantment", en)) found.add(where + " " + id + " " + en);
+		}
+		var stored = s.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS);
+		if (stored != null) for (var e : stored.keySet()) {
+			String en = e.unwrapKey().map(k -> k.identifier().toString()).orElse("?");
+			if (!HubVersions.allowed("enchantment", en)) found.add(where + " book " + en);
+		}
+		var box = s.get(net.minecraft.core.component.DataComponents.CONTAINER);
+		if (box != null) box.nonEmptyItemCopyStream().forEach(x -> newer(x, where + " box", found));
 	}
 
 	private static long count(Path dir) {

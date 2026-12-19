@@ -38,6 +38,8 @@ public final class OrbitHub {
  final OrbitTrial trial;
  boolean build;
  int custom,refill;
+ /** Kits this world's Minecraft is too old for (hub_version.txt): kit number to the version they need. */
+ final Map<Integer,String> needs;
  OrbitHub(Training t,Path dir,OrbitGallery g){
   this.t=t;this.dir=dir;this.g=g;
   t.shop.lookup.clear();
@@ -45,6 +47,7 @@ public final class OrbitHub {
    var b=g.kit(i);t.shop.lookup.put(b.first(),i);t.shop.lookup.put(b.second(),i);
   }
   supply=new OrbitSupplies(this);trial=new OrbitTrial(this);
+  needs=OrbitHubFilter.needs(dir);
  }
  /** Orbit for a world folder, or null: not an Orbit map, or the add-on jar runs this (add-on era) map. */
  static OrbitHub open(Training t,Path dir){
@@ -232,6 +235,7 @@ public final class OrbitHub {
  boolean equip(int i,boolean refresh){
   if(!valid(i))return false;
   var c=t.shop.contents(g.kit(i));var p=t.p;
+  if(c!=null&&c.isEmpty()&&needs.containsKey(i)){tell(kitName(i)+" needs Minecraft "+needs.get(i)+" or newer. Gear unchanged.");return false;}
   if(c==null||c.getContainerSize()!=54||c.isEmpty()){tell("Empty kit. Gear unchanged.");return false;}
   int selected=p.getInventory().getSelectedSlot();
   int left=Workshop.equip(p,c,i<0);
@@ -247,6 +251,7 @@ public final class OrbitHub {
  /** One line for the kit menu: the first items of the kit's hotbar, as its chest holds them now. */
  String summary(int i){
   var c=t.shop.contents(g.kit(i));
+  if(c!=null&&c.isEmpty()&&needs.containsKey(i))return "Needs Minecraft "+needs.get(i)+"+";
   if(c==null||c.isEmpty())return "Empty chest";
   var names=new ArrayList<String>();int more=0;
   for(int j=0;j<9;j++){
