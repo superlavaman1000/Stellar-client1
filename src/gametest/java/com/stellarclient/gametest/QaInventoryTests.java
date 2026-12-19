@@ -73,7 +73,7 @@ final class QaInventoryTests {
 		return b.append("]]").toString();
 	}
 
-	private static void setup(ClientGameTestContext ctx, TestSingleplayerContext world) {
+	static void setup(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		var server = world.getServer();
 		server.runCommand("gamemode survival @a");
 		server.runCommand("time set noon");
@@ -545,7 +545,7 @@ final class QaInventoryTests {
 	}
 
 	/** Puts the cursor over the slot showing the player's inventory slot {@code index}. */
-	private static void hoverPlayerSlot(ClientGameTestContext ctx, int index) {
+	static void hoverPlayerSlot(ClientGameTestContext ctx, int index) {
 		// Creative wraps player slots and renumbers them, so match the stack itself as well as the index.
 		hoverSlot(ctx, slot -> {
 			if (!(slot.container instanceof Inventory) || !slot.isActive()) return false;
@@ -590,7 +590,7 @@ final class QaInventoryTests {
 		ctx.getInput().typeChars(text);
 	}
 
-	private static void restCursor(ClientGameTestContext ctx) {
+	static void restCursor(ClientGameTestContext ctx) {
 		double[] at = ctx.computeOnClient(mc -> new double[] {mc.getWindow().getScreenWidth() * 0.04, mc.getWindow().getScreenHeight() * 0.5});
 		ctx.getInput().setCursorPos(at[0], at[1]);
 	}
