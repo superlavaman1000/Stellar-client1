@@ -149,7 +149,10 @@ final class EmotesLab {
 		if (!moving.equals("Stand still to emote")) throw new AssertionError("Emote while walking: " + moving);
 		stopAndStand(ctx, world);
 		play(ctx, Cosmetic.EMOTE_STAR_SHUFFLE, 10);
+		//? if >=26.3 {
 		ctx.runOnClient(mc -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false));
+		//?} else
+		/*ctx.runOnClient(mc -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, false));*/
 		ctx.waitTicks(2);
 		expect(ctx, "EMOTE_STAR_SHUFFLE stopping", "attacking stops a dance");
 		stopAndStand(ctx, world);

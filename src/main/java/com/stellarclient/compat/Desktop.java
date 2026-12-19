@@ -8,9 +8,9 @@ public final class Desktop {
 
 	public static void openPath(Path path) {
 		//? if >=26.3 {
-		/*com.mojang.blaze3d.Blaze3D.openPath(path);
-		*///?} else {
-		net.minecraft.util.Util.getPlatform().openPath(path);
-		//?}
+		com.mojang.blaze3d.Blaze3D.openPath(path);
+		//?} else {
+		/*net.minecraft.util.Util.getPlatform().openPath(path);
+		*///?}
 	}
 }

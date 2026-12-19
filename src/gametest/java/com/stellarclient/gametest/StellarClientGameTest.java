@@ -1584,7 +1584,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 					if (!bots.isEmpty()) {
 						mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, bots.getFirst().getEyePosition());
 						mc.gameMode.attack(mc.player, bots.getFirst());
+						//? if >=26.3 {
 						mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+						//?} else
+						/*mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, false);*/
 					}
 				});
 				ctx.waitTicks(13);
@@ -2282,7 +2285,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			if (ctx.computeOnClient(mc -> mc.options.fov().get()) != 70) throw new AssertionError("Applying the backup didn't undo the public config");
 			// Minecraft's own Options screen has the Stellar Configs button, and it opens the screen.
-			ctx.setScreen(() -> new net.minecraft.client.gui.screens.options.OptionsScreen(null, net.minecraft.client.Minecraft.getInstance().options));
+			ctx.setScreen(() -> com.stellarclient.compat.Screens.options(null));
 			animate(ctx, 300);
 			ctx.takeScreenshot("stellar-95-configs-options-button");
 			float[] cfgButton = ctx.computeOnClient(mc -> {
@@ -3739,7 +3742,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		restCursor(ctx);
 
 		// Vanilla menus keep the End backdrop (and fade in), and Back returns to the same Stellar screen.
-		ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(mc.gui.screen(), mc.options)));
+		ctx.runOnClient(mc -> mc.gui.setScreen(com.stellarclient.compat.Screens.options(mc.gui.screen())));
 		animate(ctx, 500);
 		ctx.takeScreenshot(sp + "title-options");
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
@@ -3801,7 +3804,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			pauseHover(ctx, "Stellar Settings", 400);
 			ctx.takeScreenshot(sp + "pause-hover");
 			restCursor(ctx);
-			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(mc.gui.screen(), mc.options)));
+			ctx.runOnClient(mc -> mc.gui.setScreen(com.stellarclient.compat.Screens.options(mc.gui.screen())));
 			animate(ctx, 400);
 			ctx.takeScreenshot(sp + "pause-options");
 			ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);

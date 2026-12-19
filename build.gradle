@@ -5,6 +5,28 @@ def family = sc.current.project
 def obfuscated = sc.current.parsed.matches('<26')
 apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
+// ---- 26.2 family renames (port log: docs/port/26.2.md) ----
+// RenderPipeline and VertexFormat are in com.mojang.renderpearl on 26.3 only (blaze3d again on 26.4 and on 26.2 and
+// older). A replacement runs backwards for families its condition doesn't match, so each of these strings must have
+// ONE condition in the whole file: if another family's block renames them too, merge it into this '!=26.3' one.
+stonecutter.replacements.string(sc.current.parsed.matches('!=26.3')) {
+	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline'
+	replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Lcom/mojang/blaze3d/pipeline/RenderPipeline;'
+	replace 'com.mojang.renderpearl.api.vertex.VertexFormat;', 'com.mojang.blaze3d.vertex.VertexFormat;'
+}
+// The rest of renderpearl (26.3 and 26.4) is blaze3d on 26.2; WorldOptionsScreen moved out of options/ in 26.3.
+stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
+	replace 'com.mojang.renderpearl.api.textures.GpuTextureView;', 'com.mojang.blaze3d.textures.GpuTextureView;'
+	replace 'com.mojang.renderpearl.api.textures.GpuSampler;', 'com.mojang.blaze3d.textures.GpuSampler;'
+	replace 'com.mojang.renderpearl.api.textures.FilterMode.', 'com.mojang.blaze3d.textures.FilterMode.'
+	replace 'com.mojang.renderpearl.api.pipeline.BlendFunction;', 'com.mojang.blaze3d.pipeline.BlendFunction;'
+	replace 'com.mojang.renderpearl.api.pipeline.ColorTargetState;', 'com.mojang.blaze3d.pipeline.ColorTargetState;'
+	replace 'com.mojang.renderpearl.api.pipeline.PrimitiveTopology;', 'com.mojang.blaze3d.PrimitiveTopology;'
+	replace 'com.mojang.renderpearl.api.GpuFormat;', 'com.mojang.blaze3d.GpuFormat;'
+	replace 'import net.minecraft.client.gui.screens.WorldOptionsScreen;', 'import net.minecraft.client.gui.screens.options.WorldOptionsScreen;'
+}
+// ---- end 26.2 family renames ----
+
 // The jar says which Minecraft it is for: stellar-client-0.10.5+mc26.3.jar. The mod's own version
 // (fabric.mod.json, what the game and Stellar Social see) stays the plain mod_version.
 version = "${project.mod_version}+mc${family}"

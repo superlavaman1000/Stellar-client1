@@ -39,7 +39,10 @@ final class HubRoom {
   var list=new ArrayList<Component>();
   for(int i=0;i<4;i++)list.add(Component.literal(i<lines.length?lines[i]:""));
   var sign=(SignBlockEntity)w.getBlockEntity(p);
+  //? if >=26.3 {
   sign.setText(new SignText(list,list,color,true),SignTextSlot.FRONT);
+  //?} else
+  /*sign.setText(new SignText(list.toArray(new Component[0]),list.toArray(new Component[0]),color,true),true);*/
   sign.setWaxed(true);sign.setChanged();
   w.sendBlockUpdated(p,w.getBlockState(p),w.getBlockState(p),3);
  }
