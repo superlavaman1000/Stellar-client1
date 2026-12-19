@@ -16,6 +16,16 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** The Stellar icon on the game window and taskbar instead of Minecraft's grass block. */
+//? if =1.21.2 {
+/*@Mixin(Window.class)
+public abstract class WindowIconMixin {
+	@org.spongepowered.asm.mixin.injection.Redirect(method = "setIcon", at = @At(value = "INVOKE",
+		target = "Lcom/mojang/blaze3d/platform/IconSet;getStandardIcons(Lnet/minecraft/server/packs/PackResources;)Ljava/util/List;"))
+	private List<IoSupplier<InputStream>> stellar$icon(IconSet icons, net.minecraft.server.packs.PackResources resources) throws IOException {
+		return StellarLoading.icons();
+	}
+}
+*///?} else {
 @Mixin(Window.class)
 public abstract class WindowIconMixin {
 	@Shadow
@@ -33,3 +43,4 @@ public abstract class WindowIconMixin {
 		}
 	}
 }
+//?}

@@ -14,5 +14,10 @@ public final class Pixels {
 	public static IntBuffer ints(NativeImage image) {
 		return MemoryUtil.memIntBuffer(((NativeImageCompatAccessor) (Object) image).stellar$pixels(), image.getWidth() * image.getHeight());
 	}
+
+	// NativeImage.getPointer() of newer versions.
+	public static long address(NativeImage image) {
+		return ((NativeImageCompatAccessor) (Object) image).stellar$pixels();
+	}
 }
 *///?}
