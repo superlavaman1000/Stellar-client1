@@ -171,6 +171,9 @@ const SCENARIOS = [
   { name: 'default-browse', run: "state.browse.type = 'mod'; go('browse')" },
   { name: 'default-wardrobe', run: "go('wardrobe')" },
   { name: 'default-shop', run: "go('shop')" },
+  // every store and Cosmetics tab, so each item's picture can be checked
+  ...['cape', 'hat', 'back', 'pet', 'aura', 'shield', 'trim', 'emote'].map((t) => ({ name: `shop-tab-${t}`, run: `shop.tab = '${t}'; go('shop')` })),
+  ...['cape', 'hat', 'back', 'pet', 'aura', 'shield', 'trim'].map((t) => ({ name: `wardrobe-tab-${t}`, run: `wardrobe.slot = '${t}'; go('wardrobe')` })),
   { name: 'default-friends', run: "go('friends')" },
   { name: 'default-settings', run: "go('settings')" },
   { name: 'default-settings-layout', run: "go('settings'); document.getElementById('look-layout')?.scrollIntoView({ block: 'start', behavior: 'instant' })" },

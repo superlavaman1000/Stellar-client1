@@ -80,42 +80,164 @@ public final class Pets {
 		return m.icon(-24, 10);
 	}
 
+	/**
+	 * A gingerbread friend, sculpted at twice the detail of the other companions and drawn at half the size:
+	 * a puffy cookie that's darker where it baked at the edges, piped icing at the wrists, ankles and round
+	 * the head, chocolate chip eyes that blink, rosy sugar cheeks, a red icing bow tie, three gumdrop buttons
+	 * and a bite out of its head. It waves now and then and tilts its head as it floats.
+	 */
 	public static Model gingerbread() {
-		Voxels v = new Voxels();
-		int dough = 0xFFB86A2E;
-		Voxels.Mask shape = (x, y) -> {
-			double hx = x + 0.5, hy = y;
-			boolean head = Math.hypot(hx, hy - 15) <= 4.2;
-			boolean body = Math.abs(hx) <= 4 && hy >= 4 && hy <= 12;
-			boolean arms = hy >= 8.5 && hy <= 11.5 && Math.abs(hx) <= 9 - (hy - 8.5) * 0.4;
-			boolean legs = hy >= -1 && hy <= 5 && Math.abs(hx) >= 0.8 && Math.abs(hx) <= 4.4 - (5 - hy) * 0.15;
-			return head || body || arms || legs;
+		final float k = PET_SCALE * 0.52f, phase = 1.1f;
+		int dough = 0xFFC9803F, baked = 0xFF8A4A1C, crumb = 0xFFE8B57A, icing = 0xFFFFFCF4, chip = 0xFF3A1E0E;
+		// The cookie's outline, in the x-y plane (x measured from the middle).
+		Voxels.Mask head = (x, y) -> Math.hypot(x + 0.5, y - 31) <= 8.6 && Math.hypot(x + 0.5 - 6.4, y - 37.6) > 4.0;
+		Voxels.Mask torso = (x, y) -> Voxels.squircle((x + 0.5) / 7.6, (y - 16) / 8.6, 4) <= 1;
+		Voxels.Mask legs = (x, y) -> {
+			for (int s = -1; s <= 1; s += 2) if (capsule(x + 0.5, y, s * 3.9, 9.5, s * 6.2, -1.5) <= 3.7) return true;
+			return false;
 		};
-		v.slab(-11, -2, 10, 20, -1, 1, shape, (x, y, z) -> shade(dough, 0.9f + hash(x, y, z, 1) * 0.12f));
-		// Rounded edges: darker baked rim.
-		v.recolor((x, y, z, c) -> !shape.test(x - 1, y) || !shape.test(x + 1, y) || !shape.test(x, y - 1) || !shape.test(x, y + 1),
-			(x, y, z) -> shade(0xFF8E4D1E, 0.95f + hash(x, y, z, 2) * 0.08f));
-		// White icing zigzags on arms and legs, face and gumdrop buttons.
-		for (int x = -9; x <= 8; x++) {
-			if (Math.abs(x + 0.5) < 5) continue;
-			int y = 10 + (Math.floorMod(x, 2) == 0 ? 0 : 1);
-			if (shape.test(x, y)) v.set(x, y, 2, 0xFFFFFFFF);
+		Voxels.Mask[] arms = new Voxels.Mask[2];
+		for (int i = 0; i < 2; i++) {
+			int s = i == 0 ? -1 : 1;
+			arms[i] = (x, y) -> capsule(x + 0.5, y, s * 6.5, 21.5, s * 15.2, 18.2) <= 3.5;
+		}
+		Voxels.Mask cookie = (x, y) -> head.test(x, y) || torso.test(x, y) || legs.test(x, y) || arms[0].test(x, y) || arms[1].test(x, y);
+		Voxels body = new Voxels();
+		Voxels[] arm = {new Voxels(), new Voxels()};
+		// Puffy: thickest in the middle, thinning to a rounded rim; lighter on the front, baked dark round the edge.
+		for (int x = -20; x <= 20; x++) {
+			for (int y = -8; y <= 42; y++) {
+				if (!cookie.test(x, y)) continue;
+				int d = edge(cookie, x, y, 4);
+				int half = d <= 1 ? 1 : d == 2 ? 2 : 3;
+				boolean isArm = !head.test(x, y) && !torso.test(x, y) && !legs.test(x, y);
+				Voxels into = !isArm ? body : arms[0].test(x, y) ? arm[0] : arm[1];
+				// near the bite the edge is pale crumb, not a baked rim
+				boolean bitten = Math.hypot(x + 0.5 - 6.4, y - 37.6) <= 5.6 && head.test(x, y);
+				for (int z = -half; z <= half; z++) {
+					float n = hash(x, y, z, 1);
+					int c;
+					if (bitten && d <= 2) c = shade(crumb, 0.92f + n * 0.12f);
+					else if (d <= 1) c = shade(baked, 0.92f + n * 0.12f);
+					else if (d == 2) c = shade(mix(baked, dough, 0.55f), 0.94f + n * 0.1f);
+					else c = shade(z == half ? mix(dough, 0xFFE2A060, 0.35f) : dough, 0.93f + n * 0.12f);
+					// toasted freckles here and there
+					if (d > 2 && hash(x, y, z, 7) > 0.93f) c = shade(c, 0.82f);
+					if (z < 0) c = shade(c, 0.9f);
+					into.set(x, y, z, c);
+				}
+			}
+		}
+		// Piped icing sits a voxel proud of the front.
+		Voxels.Paint sugar = (x, y, z) -> shade(icing, 0.96f + hash(x, y, z, 3) * 0.05f);
+		// a zigzag of icing round the top of the head, like a fringe
+		for (int x = -7; x <= 6; x++) {
+			double hx = x + 0.5;
+			int y = (int) Math.round(31 + Math.sqrt(Math.max(0, 6.4 * 6.4 - hx * hx)) * 0.9) - Math.floorMod(x, 2);
+			for (int yy = y; yy <= y + 1; yy++) if (head.test(x, yy) && edge(cookie, x, yy, 3) >= 2) pipe(body, x, yy, sugar.at(x, yy, 0));
+		}
+		// zigzags across the wrists and ankles
+		for (int i = 0; i < 2; i++) {
+			int s = i == 0 ? -1 : 1;
+			for (int j = -3; j <= 3; j++) {
+				int x = (int) Math.round(-0.5 + s * 12.2 + j * 0.35), y = (int) Math.round(19.5 + j * 1.0);
+				int zig = Math.floorMod(j, 2) == 0 ? 0 : s;
+				pipe(arm[i], x + zig, y, sugar.at(x, y, 1));
+				pipe(arm[i], x + zig - s * 2, y, sugar.at(x, y, 2));
+			}
+			for (int j = -3; j <= 3; j++) {
+				int x = (int) Math.round(-0.5 + s * 5.6 + j), y = 1 + (Math.floorMod(j, 2) == 0 ? 0 : 1);
+				if (legs.test(x, y) && edge(cookie, x, y, 2) >= 2) pipe(body, x, y, sugar.at(x, y, 4));
+			}
+		}
+		// The face: chocolate chip eyes with a glint, sugar cheeks, a piped smile and brows.
+		Voxels lids = new Voxels();
+		for (int s = -1; s <= 1; s += 2) {
+			int ex = s < 0 ? -4 : 3;
+			for (int dx = 0; dx <= 1; dx++) for (int dy = 0; dy <= 2; dy++) {
+				int x = ex + dx, y = 31 + dy;
+				pipe(body, x, y, dy == 2 && dx == (s < 0 ? 1 : 0) ? 0xFFFFFFFF : shade(chip, 0.95f + hash(x, y, 0, 5) * 0.1f));
+				Integer z = PetKit.frontZ(body, x, y);
+				lids.set(x, y, z + 1, shade(dough, 0.96f));
+			}
+			// brows
+			pipe(body, ex - s, 35, sugar.at(ex, 35, 6));
+			pipe(body, ex, 35 + (s < 0 ? 1 : 0), sugar.at(ex, 36, 6));
+			pipe(body, ex + 1, 35 + (s < 0 ? 0 : 1), sugar.at(ex, 36, 6));
+			// cheeks
+			for (int dx = 0; dx <= 1; dx++) for (int dy = 0; dy <= 1; dy++) PetKit.front(body, (s < 0 ? -7 : 6) + dx, 27 + dy, shade(0xFFF28E9A, 0.95f + hash(dx, dy, s, 8) * 0.08f));
 		}
 		for (int x = -4; x <= 3; x++) {
-			if (Math.abs(x + 0.5) < 1) continue;
-			v.set(x, 1 + Math.floorMod(x, 2), 2, 0xFFFFFFFF);
+			double hx = x + 0.5;
+			pipe(body, x, (int) Math.round(28.4 - Math.sqrt(Math.max(0, 16 - hx * hx)) * 0.5), sugar.at(x, 28, 9));
 		}
-		v.set(-2, 16, 2, 0xFF1A0E08);
-		v.set(1, 16, 2, 0xFF1A0E08);
-		for (int x = -2; x <= 1; x++) v.set(x, 13, 2, 0xFFFFFFFF);
-		v.set(-3, 14, 2, 0xFFFFFFFF);
-		v.set(2, 14, 2, 0xFFFFFFFF);
-		v.box(-1, 10, 2, 0, 10, 2, 0xFFE0283A);
-		v.box(-1, 7, 2, 0, 7, 2, 0xFF2A9444);
-		v.box(-1, 4, 2, 0, 4, 2, 0xFFE0283A);
+		// A red icing bow tie at the neck.
+		for (int x = -5; x <= 4; x++) {
+			double hx = Math.abs(x + 0.5);
+			int span = hx < 1 ? 1 : (int) Math.round(Math.min(2, 0.6 + hx * 0.4));
+			for (int y = 22 - span; y <= 22 + span; y++) {
+				int c = hx < 1 ? 0xFFB01C2A : shade(0xFFE23240, (y == 22 + span ? 1.08f : 0.94f) + hash(x, y, 0, 10) * 0.06f);
+				pipe(body, x, y, c);
+			}
+		}
+		// Three gumdrop buttons: little domes with a sugary glint.
+		int[] drops = {0xFFE0283A, 0xFF2FA552, 0xFFF2B630};
+		for (int b = 0; b < 3; b++) {
+			int by = 18 - b * 4;
+			int col = drops[b];
+			body.ellipsoid(-0.5, by, 3.4, 1.6, 1.5, 1.4, (x, y, z) -> shade(col, (y > by ? 1.1f : 0.92f) + hash(x, y, z, 11) * 0.06f));
+			PetKit.front(body, 0, by + 1, mix(col, 0xFFFFFFFF, 0.65f));
+		}
+		// Sugar sparkles on the arms and legs.
+		for (Voxels v : new Voxels[] {arm[0], arm[1]}) v.recolor((x, y, z, c) -> z == 3 && hash(x, y, z, 12) > 0.9f, (x, y, z) -> 0xFFFFF4E0);
+
 		Model m = new Model();
-		companion(m, v, 1.1f);
+		Model.Motion bob = companionMotion(phase);
+		// the whole cookie tilts from side to side as it floats
+		Model.Motion tilt = Model.both(bob, (mm, t, move) -> PetKit.pivot(mm, -0.5, 16, 0, 0, 0, PetKit.wave(t, 90, phase) * 3));
+		m.part(body, Anchor.ROOT).at(13, 3.5f, -3).scale(k).motion(tilt);
+		m.part(lids, Anchor.ROOT).at(13, 3.5f, -3).scale(k).motion((mm, t, move) -> {
+			tilt.apply(mm, t, move);
+			PetKit.lid(mm, PetKit.blink(t, 30, 140, 148), -0.5, 33, 2);
+		});
+		for (int i = 0; i < 2; i++) {
+			int s = i == 0 ? -1 : 1;
+			m.part(arm[i], Anchor.ROOT).at(13, 3.5f, -3).scale(k).motion((mm, t, move) -> {
+				tilt.apply(mm, t, move);
+				// the right hand waves hello now and then; the other sways
+				float wave = 0;
+				if (s > 0) {
+					float u = ShoulderPets.window(t, 60, 50);
+					if (u >= 0) wave = (float) (Math.sin(Math.PI * u) * (40 + 14 * Math.sin(u * Math.PI * 8)));
+				}
+				PetKit.pivot(mm, s * 6.5 - 0.5, 21.5, 0, 0, 0, s * (wave + PetKit.wave(t, 70, phase + s) * 4));
+			});
+		}
 		return m.icon(-18, 6);
+	}
+
+	/** Distance from (px, py) to the segment a-b. */
+	private static double capsule(double px, double py, double ax, double ay, double bx, double by) {
+		double dx = bx - ax, dy = by - ay;
+		double u = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+		return Math.hypot(px - ax - u * dx, py - ay - u * dy);
+	}
+
+	/** How many steps (up to max) in from the outline a point of the mask is: 1 on the rim. */
+	private static int edge(Voxels.Mask mask, int x, int y, int max) {
+		for (int r = 1; r < max; r++) {
+			for (int dx = -r; dx <= r; dx++) for (int dy = -r; dy <= r; dy++) {
+				if (Math.abs(dx) + Math.abs(dy) > r + r / 2) continue;
+				if (!mask.test(x + dx, y + dy)) return r;
+			}
+		}
+		return max;
+	}
+
+	/** Pipes a voxel of icing (or candy) one voxel proud of the cookie's front at x, y. */
+	private static void pipe(Voxels v, int x, int y, int argb) {
+		Integer z = PetKit.frontZ(v, x, y);
+		if (z != null) v.set(x, y, z + 1, argb);
 	}
 
 	public static Model penguin() {

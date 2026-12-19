@@ -26,6 +26,7 @@ final class PetsLab {
 		Cosmetic.AXOLOTL, Cosmetic.RED_PANDA, Cosmetic.FRUIT_BAT, Cosmetic.CROW,
 		Cosmetic.MALLARD, Cosmetic.MINI_GOLEM, Cosmetic.PUPPY, Cosmetic.TURTLE,
 		Cosmetic.POND_FROG, Cosmetic.NEST_CHICK, Cosmetic.GARDEN_SNAIL, Cosmetic.SLEEPY_CAT,
+		Cosmetic.GINGERBREAD,
 	};
 
 	private static void snap(ClientGameTestContext ctx, String name) {
@@ -76,6 +77,15 @@ final class PetsLab {
 			snap(ctx, "pet-" + id + "-front");
 			view(ctx, 200, 20);
 			snap(ctx, "pet-" + id + "-back");
+			if (c == Cosmetic.GINGERBREAD) {
+				// the sculpted one: more angles, and the wave (it waves at ticks 60 to 110 of its loop)
+				view(ctx, 345, 4);
+				snap(ctx, "pet-" + id + "-face");
+				view(ctx, 290, 8);
+				snap(ctx, "pet-" + id + "-side");
+				view(ctx, 20, 30);
+				snap(ctx, "pet-" + id + "-above");
+			}
 			if (model.follow == null) continue;
 			// Running away past the camera, over a slab and a full step, then stopping.
 			ctx.runOnClient(mc -> mc.options.fov().set(55));
@@ -114,7 +124,7 @@ final class PetsLab {
 		}
 		ctx.runOnClient(mc -> mc.options.fov().set(55));
 		if (pick == null || pick.contains("screens")) {
-			for (Cosmetic c : new Cosmetic[] {Cosmetic.SPELLBOOK, Cosmetic.PUPPY, Cosmetic.SLEEPY_CAT, Cosmetic.RED_PANDA}) {
+			for (Cosmetic c : new Cosmetic[] {Cosmetic.GINGERBREAD, Cosmetic.SPELLBOOK, Cosmetic.PUPPY, Cosmetic.SLEEPY_CAT, Cosmetic.RED_PANDA, Cosmetic.STELLAR_SHIELD, Cosmetic.TRIM_IVY, Cosmetic.EMOTE_WAVE}) {
 				ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(c));
 				ctx.waitTicks(10);
 				ctx.takeScreenshot("pet-shop-" + c.name().toLowerCase());
