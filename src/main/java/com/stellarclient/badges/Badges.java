@@ -120,11 +120,15 @@ public final class Badges {
 		return e;
 	}
 
-	/** Whether we know this player uses Stellar: you, anyone listed, or anyone Stellar Social told us about. */
+	/**
+	 * Whether this player is playing with Stellar right now: you, or anyone Stellar Social says is in game
+	 * with it. Being listed in badges.json only sets the rank and badges; a listed tester on another client
+	 * gets no star.
+	 */
 	public static boolean usesStellar(UUID uuid, String name) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player != null && uuid != null && uuid.equals(mc.player.getUUID())) return true;
-		return listed(uuid, name) != null || (uuid != null && RemoteCosmetics.isStellar(uuid));
+		return uuid != null && RemoteCosmetics.isStellar(uuid);
 	}
 
 	/** Rank and badges for a Stellar player (Member with no badges if they aren't listed). */
@@ -161,7 +165,7 @@ public final class Badges {
 		for (net.minecraft.client.multiplayer.PlayerInfo info : mc.getConnection().getOnlinePlayers()) {
 			UUID id = info.getProfile().id();
 			String n = info.getProfile().name();
-			if (n.length() < 3 || !(RemoteCosmetics.isStellar(id) || listed(id, n) != null)) continue;
+			if (n.length() < 3 || !RemoteCosmetics.isStellar(id)) continue;
 			if (containsWord(text, n)) return decorate(name, id, n);
 		}
 		return name;

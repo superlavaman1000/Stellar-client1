@@ -64,6 +64,19 @@ public final class RemoteCosmetics {
 		SocialClient.requestCosmetics(ask);
 	}
 
+	/** Players Stellar Social says aren't playing with Stellar right now: no badge, no cosmetics. */
+	public static void forget(com.google.gson.JsonArray gone) {
+		for (JsonElement e : gone) {
+			try {
+				UUID uuid = UUID.fromString(e.getAsString());
+				WORN.remove(uuid);
+				TRIM_COLORS.remove(uuid);
+			} catch (RuntimeException ignored) {
+				// not a uuid
+			}
+		}
+	}
+
 	public static void receive(JsonObject players) {
 		for (Map.Entry<String, JsonElement> e : players.entrySet()) {
 			Map<Cosmetic.Slot, Cosmetic> worn = new EnumMap<>(Cosmetic.Slot.class);

@@ -599,11 +599,18 @@ function createServer(options = {}) {
     },
 
     cosmetics_get(uuid, msg, ws) {
+      // Only players playing with Stellar right now count: someone on another client (even with the
+      // launcher open) gets no badge and no cosmetics. `gone` lists the asked players who aren't, so a game
+      // that saw them earlier can drop them (older games ignore it).
       const players = {};
+      const gone = [];
       const asked = (Array.isArray(msg.uuids) ? msg.uuids : []).slice(0, 200);
       for (const id of asked) {
-        const u = store.get(String(id).toLowerCase());
-        if (u && Object.keys(u.cosmetics).length) players[id] = u.cosmetics;
+        const key = String(id).toLowerCase();
+        const u = store.get(key);
+        const inGame = [...(sessions.get(key) || [])].some((s) => s.client === 'mod');
+        if (u && inGame) players[id] = u.cosmetics;
+        else gone.push(id);
       }
       // The game asks about the players in its world: remember them as near this player (for emotes).
       if (ws.client === 'mod') {
@@ -620,7 +627,7 @@ function createServer(options = {}) {
           near.delete(other);
         }
       }
-      send(ws, { t: 'cosmetics', players });
+      send(ws, { t: 'cosmetics', players, gone });
     },
 
     /**

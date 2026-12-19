@@ -103,7 +103,9 @@ test('friends, presence, messages, parties and cosmetics', async () => {
     await new Promise((r) => setTimeout(r, 50));
     c.send({ t: 'cosmetics_get', uuids: [A.uuid, B.uuid] });
     const cos = await c.wait((m) => m.t === 'cosmetics');
-    assert.deepEqual(cos.players, { [A.uuid]: { cape: 'SOLITUDE' } });
+    // Bob is in game with nothing on: still listed, so his game shows him as a Stellar player.
+    assert.deepEqual(cos.players, { [A.uuid]: { cape: 'SOLITUDE' }, [B.uuid]: {} });
+    assert.deepEqual(cos.gone, []);
 
     // The leader leaving hands the party to Bob; Alice going offline tells Bob.
     a.ws.close();
@@ -111,6 +113,16 @@ test('friends, presence, messages, parties and cosmetics', async () => {
     const sb = await b.state((s) => s.party && s.party.members.length === 1 && !s.friends[0].online);
     assert.equal(sb.party.leader, B.uuid);
     assert.equal(sb.friends[0].online, false);
+    // Once Alice has left Stellar, she shows no cosmetics or badge, even though she still owns her cape.
+    c.send({ t: 'cosmetics_get', uuids: [A.uuid] });
+    const after = await c.wait((m) => m.t === 'cosmetics');
+    assert.deepEqual(after.players, {});
+    assert.deepEqual(after.gone, [A.uuid]);
+    // Only the launcher open (not the game) doesn't count as playing with Stellar.
+    const launcher = await connect(port, A, 'launcher');
+    c.send({ t: 'cosmetics_get', uuids: [A.uuid] });
+    assert.deepEqual((await c.wait((m) => m.t === 'cosmetics')).gone, [A.uuid]);
+    launcher.ws.close();
     b.ws.close();
     c.ws.close();
   } finally {

@@ -398,7 +398,10 @@ public final class SocialClient {
 				push(PARTY_CHAT, line);
 				Notifications.onPartyChat(line);
 			}
-			case "cosmetics" -> RemoteCosmetics.receive(msg.getAsJsonObject("players"));
+			case "cosmetics" -> {
+				RemoteCosmetics.receive(msg.getAsJsonObject("players"));
+				if (msg.has("gone") && msg.get("gone").isJsonArray()) RemoteCosmetics.forget(msg.getAsJsonArray("gone"));
+			}
 			case "emote" -> com.stellarclient.emotes.Emotes.receive(msg);
 			case "sync_saved" -> com.stellarclient.sync.StellarSync.onSaved(msg.get("at").getAsLong());
 			case "sync_data" -> com.stellarclient.sync.StellarSync.onData(msg.get("data").isJsonNull() ? null : msg.get("data"), msg.get("at").getAsLong());
