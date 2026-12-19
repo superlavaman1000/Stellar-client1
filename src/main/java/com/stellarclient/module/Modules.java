@@ -33,6 +33,7 @@ public final class Modules {
 	public static final FullbrightModule FULLBRIGHT = new FullbrightModule();
 	public static final com.stellarclient.visual.NoFogModule NO_FOG = new com.stellarclient.visual.NoFogModule();
 	public static final com.stellarclient.visual.ClearWaterModule CLEAR_WATER = new com.stellarclient.visual.ClearWaterModule();
+	public static final com.stellarclient.visual.ClearLavaModule CLEAR_LAVA = new com.stellarclient.visual.ClearLavaModule();
 	public static final OverlaysModule OVERLAYS = new OverlaysModule();
 	public static final ItemViewModule ITEM_VIEW = new ItemViewModule();
 	public static final ToggleKeyModule TOGGLE_SPRINT = new ToggleKeyModule("toggle_sprint", "Toggle Sprint",
@@ -109,6 +110,7 @@ public final class Modules {
 		ALL.add(FULLBRIGHT);
 		ALL.add(NO_FOG);
 		ALL.add(CLEAR_WATER);
+		ALL.add(CLEAR_LAVA);
 		ALL.add(OVERLAYS);
 		ALL.add(ITEM_VIEW);
 		ALL.addAll(StellarHud.MODULES);

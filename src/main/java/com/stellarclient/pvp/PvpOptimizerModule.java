@@ -32,7 +32,7 @@ public class PvpOptimizerModule extends Module {
 		"Green and red", "Red when disabled", "Off"));
 	public final NumberSetting shieldLower = add(new NumberSetting("shield_lower", "Shield lowered by", 0.15, 0, 0.5, 0.01, ""));
 	public final NumberSetting fireLower = add(new NumberSetting("fire_lower", "Fire overlay lowered by", 30, 0, 60, 5, "%"));
-	public final NumberSetting arrowFlame = add(new NumberSetting("arrow_flame", "Flame size on burning arrows", 25, 10, 100, 5, "%"));
+	public final NumberSetting arrowFlame = add(new NumberSetting("flame_size", "Flame size on burning arrows", 50, 10, 100, 5, "%"));
 	public final BooleanSetting noExplosions = add(new BooleanSetting("no_explosions", "Hide explosion particles", true));
 	public final NumberSetting totemPop = add(new NumberSetting("totem_pop", "Totem pop animation size (0 hides it)", 45, 0, 100, 5, "%"));
 	public final NumberSetting heldTotem = add(new NumberSetting("held_totem", "Held totem size", 0.65, 0.3, 1, 0.05, "x"));
@@ -161,6 +161,17 @@ public class PvpOptimizerModule extends Module {
 	}
 
 	/** How large to draw the flame on a burning arrow: 1 is vanilla. */
+	/**
+	 * The arrow flame used to be saved as "arrow_flame" with a default of 25%. A saved 25 is that old default, so it
+	 * becomes the new 50% default; any other size the player picked carries over.
+	 */
+	@Override
+	public void migrate(com.google.gson.JsonObject saved) {
+		com.google.gson.JsonElement old = saved.get("arrow_flame");
+		if (old == null || !old.isJsonPrimitive() || saved.has(arrowFlame.id())) return;
+		if (Math.abs(old.getAsDouble() - 25) > 0.001) arrowFlame.fromJson(old);
+	}
+
 	public float arrowFlameScale() {
 		return enabled ? arrowFlame.get().floatValue() / 100f : 1;
 	}

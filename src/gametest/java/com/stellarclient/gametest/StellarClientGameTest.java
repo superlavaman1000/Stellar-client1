@@ -145,6 +145,18 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("lava".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Clear Lava: standing in lava with the haze, with no fog, and with vanilla's fog. Also old configs.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				clearLava(ctx, world);
+			}
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("pack".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The built-in Stellar PvP resource pack: low fire and the Stellar-style attack indicator.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
@@ -4473,6 +4485,45 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	 * Crosshair Indicators' reach square and coloured attack icon, the Hitboxes module, small flames on burning
 	 * arrows and the watermark at the bottom of container screens.
 	 */
+	/** Screenshots lava-1-haze, lava-2-no-fog, lava-3-vanilla; checks old configs and the arrow flame migration. */
+	private static void clearLava(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		if (!ctx.computeOnClient(mc -> Modules.CLEAR_LAVA.enabled)) throw new AssertionError("Clear Lava should be on by default");
+		world.getServer().runCommand("time set noon");
+		world.getServer().runCommand("fill -12 99 -30 12 106 6 minecraft:lava");
+		world.getServer().runCommand("fill -12 98 -30 12 98 6 minecraft:netherrack");
+		world.getServer().runCommand("fill -1 99 -6 1 103 -6 minecraft:gold_block");
+		world.getServer().runCommand("fill 4 99 -12 5 104 -12 minecraft:diamond_block");
+		world.getServer().runCommand("fill -6 99 -20 -5 105 -20 minecraft:emerald_block");
+		world.getServer().runCommand("fill -2 99 -28 2 105 -28 minecraft:obsidian");
+		world.getServer().runCommand("effect give @a minecraft:fire_resistance infinite 0 true");
+		world.getServer().runCommand("tp @a 0 100 0 180 0");
+		ctx.waitTicks(40);
+		if (!ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.LAVA))
+			throw new AssertionError("The camera isn't in lava");
+		ctx.takeScreenshot("lava-1-haze");
+		ctx.runOnClient(mc -> Modules.CLEAR_LAVA.view.set("No fog"));
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("lava-2-no-fog");
+		ctx.runOnClient(mc -> Modules.CLEAR_LAVA.setEnabled(false));
+		ctx.waitTicks(5);
+		ctx.takeScreenshot("lava-3-vanilla");
+		ctx.runOnClient(mc -> Modules.CLEAR_LAVA.resetToDefaults());
+		// Old configs: removed modules are skipped; a saved old-default flame (25) becomes 50, another size stays.
+		String cfg = ctx.computeOnClient(mc -> {
+			com.stellarclient.config.StellarConfig.applyModules(com.google.gson.JsonParser.parseString(
+				"{\"auto_gg\":{\"enabled\":true,\"settings\":{\"delay\":1}},\"custom_music\":{\"enabled\":true},\"now_playing\":{\"enabled\":true,\"x\":4},"
+					+ "\"pvp_optimizer\":{\"settings\":{\"arrow_flame\":25}}}").getAsJsonObject());
+			double a = Modules.PVP_OPTIMIZER.arrowFlame.get();
+			com.stellarclient.config.StellarConfig.applyModules(com.google.gson.JsonParser.parseString(
+				"{\"pvp_optimizer\":{\"settings\":{\"arrow_flame\":40}}}").getAsJsonObject());
+			double b = Modules.PVP_OPTIMIZER.arrowFlame.get();
+			Modules.PVP_OPTIMIZER.resetToDefaults();
+			return a + " " + b + " " + Modules.PVP_OPTIMIZER.arrowFlame.get();
+		});
+		if (!cfg.equals("50.0 40.0 50.0")) throw new AssertionError("Old config flame sizes: " + cfg);
+		world.getServer().runCommand("fill -12 99 -30 12 106 6 minecraft:air");
+	}
+
 	private static void newPvp(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		world.getServer().runCommand("fill -6 100 -12 6 104 2 minecraft:air");
 		world.getServer().runCommand("tp @a 0 100 0 180 5");
@@ -4552,15 +4603,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			com.stellarclient.pvp.HitboxesModule.persistForTest = 0;
 		});
 		ctx.waitTicks(12);
-		// Burning arrow: quarter-size flame, then vanilla size
+		// Burning arrow: half-size flame, then vanilla size
 		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.setEnabled(true));
-		if (Math.abs(ctx.computeOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlameScale()) - 0.25f) > 0.001f) throw new AssertionError("Arrow flame isn't a quarter size by default");
+		if (Math.abs(ctx.computeOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlameScale()) - 0.5f) > 0.001f) throw new AssertionError("Arrow flame isn't half size by default");
 		ctx.waitTicks(3);
-		ctx.takeScreenshot("new-8-arrow-flame-quarter");
+		ctx.takeScreenshot("new-8-arrow-flame-half");
 		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlame.set(100.0));
 		ctx.waitTicks(3);
 		ctx.takeScreenshot("new-9-arrow-flame-vanilla");
-		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlame.set(25.0));
+		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlame.set(50.0));
 		world.getServer().runCommand("kill @e[tag=stellar_new]");
 		// Watermark at the bottom of the screen
 		ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(ctx.computeOnClient(mc -> mc.player)));

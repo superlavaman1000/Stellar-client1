@@ -130,6 +130,7 @@ public final class Icons {
 		m.put("fullbright", "lightbulb");
 		m.put("no_fog", "cloud-slash");
 		m.put("clear_water", "drop");
+		m.put("clear_lava", "fire");
 		m.put("overlays", "eye-slash");
 		m.put("item_view", "hand-grabbing");
 		m.put("hunger_overlay", "fork-knife");

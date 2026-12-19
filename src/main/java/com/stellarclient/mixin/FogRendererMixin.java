@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** No Fog and Clear Water: push the environmental fog back after vanilla works it out. */
+/** No Fog, Clear Water and Clear Lava: push the environmental fog back after vanilla works it out. */
 @Mixin(FogRenderer.class)
 public abstract class FogRendererMixin {
 	/** Far enough that fog never shows; the render distance fade at the edge of the world stays. */
@@ -42,6 +42,18 @@ public abstract class FogRendererMixin {
 			fog.environmentalEnd = end * times;
 			fog.skyEnd = fog.environmentalEnd;
 			fog.cloudEnd = fog.environmentalEnd;
+			return;
+		}
+		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !(Modules.NO_FOG.enabled && Modules.NO_FOG.lava.get())) {
+			if (Modules.CLEAR_LAVA.noFog()) {
+				clear(fog, true);
+			} else {
+				// A thin haze in lava's own orange: clear up close, orange in the distance.
+				fog.environmentalStart = 0;
+				fog.environmentalEnd = com.stellarclient.visual.ClearLavaModule.HAZE_END;
+				fog.skyEnd = fog.environmentalEnd;
+				fog.cloudEnd = fog.environmentalEnd;
+			}
 			return;
 		}
 		if (!Modules.NO_FOG.enabled) return;
