@@ -53,16 +53,17 @@ public class FilterTabs extends Node {
 	@Override
 	protected void layout() {
 		float px = x;
-		// too many tabs for the width: close the gaps, then narrow every tab a little, down to three quarters
-		// (the wardrobe has eight slots); whatever still doesn't fit is hidden as before
-		float want = prefWidth(), gap = this.gap, squeeze = 1;
+		// too many tabs for the width (the wardrobe has eight slots): close the gaps, then trim each tab's
+		// side padding by up to 5 a side; whatever still doesn't fit is hidden as before
+		float want = prefWidth(), gap = this.gap, trim = 0;
 		if (w > 0 && want > w + 0.5f && !pills.isEmpty()) {
-			float tabs = want - this.gap * (pills.size() - 1);
-			gap = Math.max(1, Math.min(this.gap, (w - tabs) / Math.max(1, pills.size() - 1)));
-			squeeze = Math.max(0.75f, Math.min(1, (w - gap * (pills.size() - 1)) / tabs));
+			int n = pills.size();
+			float tabs = want - this.gap * (n - 1);
+			gap = Math.max(2, Math.min(this.gap, (w - tabs) / Math.max(1, n - 1)));
+			trim = Math.max(0, Math.min(10, (tabs + gap * (n - 1) - w) / n));
 		}
 		for (Pill p : pills) {
-			float pw = p.prefWidth() * squeeze;
+			float pw = p.prefWidth() - trim;
 			p.bounds(px, y, pw, h);
 			p.visible = w <= 0 || px + pw <= x + w + 0.5f;
 			px += pw + gap;
