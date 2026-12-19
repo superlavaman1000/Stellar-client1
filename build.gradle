@@ -144,6 +144,15 @@ processResources {
 	from(rootProject.file("data")) {
 		into "assets/stellar/data"
 	}
+	// Built-in resource packs say min_format/max_format (26.x). Families before 1.21.9 read pack_format instead:
+	// stellar.pack_format=N in versions/<family>/gradle.properties writes that (and supported_formats) in their place.
+	def packFormat = (project.findProperty('stellar.pack_format') ?: '').toString()
+	inputs.property "packFormat", packFormat
+	if (packFormat) {
+		filesMatching("resourcepacks/*/pack.mcmeta") {
+			filter { line -> line.replaceAll(/"min_format": *\[[^\]]*\]/, '"pack_format": ' + packFormat).replaceAll(/"max_format": *\[[^\]]*\]/, '"supported_formats": ' + packFormat) }
+		}
+	}
 	// Mixins a family can't have (their target doesn't exist there): stellar.mixins.exclude=A,B in
 	// versions/<family>/gradle.properties leaves them out of that family's stellar.mixins.json.
 	def mixinExcludes = (project.findProperty('stellar.mixins.exclude') ?: '').toString().split(',')*.trim().findAll { it }
