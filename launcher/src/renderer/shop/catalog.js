@@ -848,15 +848,6 @@ window.STELLAR_SHOP = {
       "price": 500
     },
     {
-      "id": "BOOMBOX_PACK",
-      "name": "Boombox Pack",
-      "slot": "back",
-      "rarity": "EPIC",
-      "description": "A boombox slung on your back by a chest strap, speakers pumping to the beat and notes floating up.",
-      "festive": false,
-      "price": 300
-    },
-    {
       "id": "CITY_SKYLINE",
       "name": "City Skyline",
       "slot": "cape",
@@ -985,56 +976,11 @@ window.STELLAR_SHOP = {
       "price": 0
     },
     {
-      "id": "DOOR_SHIELD",
-      "name": "Wooden Door",
-      "slot": "shield",
-      "rarity": "UNCOMMON",
-      "description": "Oak planks painted on a plain shield: four sunk panels, iron straps and a brass ring knocker.",
-      "festive": false,
-      "price": 0
-    },
-    {
-      "id": "VIKING_SHIELD",
-      "name": "Viking Round",
-      "slot": "shield",
-      "rarity": "RARE",
-      "description": "A red and cream swirl around an iron boss, inside a blue border of brass studs.",
-      "festive": false,
-      "price": 150
-    },
-    {
-      "id": "OBSIDIAN_SHIELD",
-      "name": "Obsidian Slab",
-      "slot": "shield",
-      "rarity": "RARE",
-      "description": "Black obsidian with a violet chevron and three crying tears that glow softly.",
-      "festive": false,
-      "price": 150
-    },
-    {
-      "id": "RIOT_SHIELD",
-      "name": "Riot Shield",
-      "slot": "shield",
-      "rarity": "EPIC",
-      "description": "Gunmetal with a white visor band, a yellow and black hazard stripe and corner bolts.",
-      "festive": false,
-      "price": 300
-    },
-    {
       "id": "CRYSTAL_SHIELD",
       "name": "Crystal Pane",
       "slot": "shield",
       "rarity": "EPIC",
       "description": "A field of pale crystal diamonds around a cut gem, with glints that twinkle.",
-      "festive": false,
-      "price": 300
-    },
-    {
-      "id": "FROZEN_SHIELD",
-      "name": "Frozen",
-      "slot": "shield",
-      "rarity": "EPIC",
-      "description": "Ice blue fading to white, icicles along the top, a snowflake and a frosted edge.",
       "festive": false,
       "price": 300
     },
@@ -1046,33 +992,6 @@ window.STELLAR_SHOP = {
       "description": "Midnight starfield in a cyan to purple border, an orbit ring and a glowing four-point star.",
       "festive": false,
       "price": 300
-    },
-    {
-      "id": "STAINED_GLASS_SHIELD",
-      "name": "Stained Glass",
-      "slot": "shield",
-      "rarity": "LEGENDARY",
-      "description": "Coloured panes in dark lead around a pointed lancet window, inside a gold border.",
-      "festive": false,
-      "price": 500
-    },
-    {
-      "id": "DRAGON_SCALE_SHIELD",
-      "name": "Dragon Scale",
-      "slot": "shield",
-      "rarity": "LEGENDARY",
-      "description": "Overlapping green scales split by a bone spine, with an amber eye that glows.",
-      "festive": false,
-      "price": 500
-    },
-    {
-      "id": "ROYAL_SHIELD",
-      "name": "Royal",
-      "slot": "shield",
-      "rarity": "LEGENDARY",
-      "description": "Blue damask with gold dots and border, a jewelled crown and a ruby on a gold lozenge.",
-      "festive": false,
-      "price": 500
     },
     {
       "id": "MOLTEN_SHIELD",

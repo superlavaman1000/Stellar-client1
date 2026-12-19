@@ -14,7 +14,7 @@ import com.stellarclient.cosmetics.voxel.Model.Anchor;
 import com.stellarclient.cosmetics.voxel.Voxels;
 
 /**
- * The music set: a retro boombox (as a hovering companion and worn on the back), a halo of sheet music and
+ * The music set: a retro boombox (a hovering companion), a halo of sheet music and
  * wings made of piano keys.
  */
 public final class MusicGear {
@@ -182,24 +182,6 @@ public final class MusicGear {
 		boombox((v, own) -> Floaters.part(m, v, scale).motion(own == null ? hover : Model.both(hover, own)));
 		m.floating(Floaters.HX, Floaters.HY, Floaters.HZ);
 		return m.icon(154, 16).iconTime(3);
-	}
-
-	/** The boombox worn on the back on a strap across the chest, speakers facing out behind you. */
-	public static Model boomboxBack() {
-		Model m = new Model();
-		Model.Motion bump = (mm, t, move) -> mm.translate(0, kick(t) * 0.12f, 0);
-		boombox((v, own) -> m.part(v, Anchor.BODY).at(0.25f, -7.4f, -4.6f).rotate(0, 180, 0).scale(0.62f).motion(own == null ? bump : Model.both(bump, own)));
-		// The strap: over the right shoulder, across the chest to the left hip, two-tone webbing with a buckle.
-		Voxels strap = new Voxels();
-		for (int y = -22; y <= 0; y++) {
-			int x = (int) Math.round(-7 + (0 - y) * 15.0 / 22);
-			for (int i = -1; i <= 1; i++) if (x + i >= -9 && x + i <= 8) strap.set(x + i, y, 5, i == 0 ? 0xFFFF4FA8 : shade(0xFF1E2028, 0.9f + hash(x + i, y, 5, 9) * 0.15f));
-		}
-		strap.box(-8, 0, -6, -6, 0, 5, (x, y, z) -> shade(0xFF1E2028, 0.9f + hash(x, y, z, 9) * 0.15f));
-		strap.box(7, -23, -6, 9, -22, 5, (x, y, z) -> shade(0xFF1E2028, 0.9f + hash(x, y, z, 9) * 0.15f));
-		strap.box(-2, -8, 6, 0, -6, 6, (x, y, z) -> (x == -1 && y == -7) ? 0xFF15161C : 0xFFD5DAE4);
-		m.part(strap, Anchor.BODY);
-		return m.icon(160, 10).iconTime(3);
 	}
 
 	// ---- the sheet music halo ----

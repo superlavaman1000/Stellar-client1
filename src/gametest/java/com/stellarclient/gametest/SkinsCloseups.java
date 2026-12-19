@@ -17,7 +17,7 @@ import net.minecraft.client.CameraType;
  * shot in first person (held and blocking) and in third person (front and back); then item slots, PvP
  * Optimizer's tint, another player's skin, each trim on netherite from the front and back, trims on other
  * armor and in other colours, and the wardrobe and store. STELLAR_SKINS=a,b picks parts: shields, trims,
- * extras, screens, or cosmetic ids in lower case (viking_shield, trim_ivy). Screenshots: skin-*.
+ * extras, screens, or cosmetic ids in lower case (galaxy_shield, trim_ivy). Screenshots: skin-*.
  */
 final class SkinsCloseups {
 	private SkinsCloseups() {
@@ -192,7 +192,7 @@ final class SkinsCloseups {
 			// PvP Optimizer's tint on a skin: ready (green), and with the tint off the skin's own colours.
 			ctx.runOnClient(mc -> {
 				Wardrobe.clear();
-				Wardrobe.toggle(Cosmetic.VIKING_SHIELD);
+				Wardrobe.toggle(Cosmetic.CRYSTAL_SHIELD);
 				Modules.PVP_OPTIMIZER.setEnabledQuietly(true);
 				Modules.PVP_OPTIMIZER.othersShields.set(true);
 			});
@@ -228,7 +228,7 @@ final class SkinsCloseups {
 			server.runCommand("gamemode creative @a");
 			server.runCommand("item replace entity @a hotbar.0 with minecraft:air");
 			server.runCommand("item replace entity @a hotbar.1 with minecraft:air");
-			// Another Stellar player: a mannequin told to be wearing Royal and a trim, then with its shield disabled.
+			// Another Stellar player: a mannequin told to be wearing Molten and a trim, then with its shield disabled.
 			server.runCommand("summon minecraft:mannequin 0 100 -3 {Tags:[\"stellar_skin\"],Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:shield\",count:1},"
 				+ "head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1},legs:{id:\"minecraft:diamond_leggings\",count:1},feet:{id:\"minecraft:diamond_boots\",count:1}}}");
 			ctx.waitTicks(20);
@@ -236,7 +236,7 @@ final class SkinsCloseups {
 				for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
 					if (e.getType() != net.minecraft.world.entity.EntityTypes.MANNEQUIN) continue;
 					com.google.gson.JsonObject worn = new com.google.gson.JsonObject();
-					worn.addProperty("shield", "ROYAL_SHIELD");
+					worn.addProperty("shield", "MOLTEN_SHIELD");
 					worn.addProperty("trim", "TRIM_REGAL");
 					worn.addProperty("trim_color", "GOLD");
 					com.google.gson.JsonObject players = new com.google.gson.JsonObject();
@@ -305,7 +305,7 @@ final class SkinsCloseups {
 
 		if (pick == null || pick.contains("screens")) {
 			ctx.runOnClient(mc -> Wardrobe.clear());
-			for (Cosmetic c : new Cosmetic[] {Cosmetic.VIKING_SHIELD, Cosmetic.GALAXY_SHIELD, Cosmetic.TRIM_CONSTELLATION, Cosmetic.TRIM_REGAL}) {
+			for (Cosmetic c : new Cosmetic[] {Cosmetic.CRYSTAL_SHIELD, Cosmetic.GALAXY_SHIELD, Cosmetic.TRIM_CONSTELLATION, Cosmetic.TRIM_REGAL}) {
 				ctx.setScreen(() -> new com.stellarclient.gui.WardrobeScreen(null).slot(c.slot));
 				ctx.waitTicks(4);
 				ctx.runOnClient(mc -> ((com.stellarclient.gui.WardrobeScreen) mc.gui.screen()).previewForTest(c));

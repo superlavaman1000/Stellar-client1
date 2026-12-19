@@ -8,8 +8,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 
 /**
- * STELLAR_GAMETEST_ONLY=musicset: the music set on your player. The boombox pet, the boombox pack, the halo
- * and the piano wings from several sides (the pack and wings also over a cape, a chestplate and an elytra);
+ * STELLAR_GAMETEST_ONLY=musicset: the music set on your player. The boombox pet, the halo
+ * and the piano wings from several sides (the wings also over a cape, a chestplate and an elytra);
  * the two day-cycle capes from behind at eight moments through their day; the store and wardrobe cards; then
  * the shop pictures and launcher models are exported. Pictures are music-*.png.
  */
@@ -30,7 +30,7 @@ final class MusicSetShots {
 			Modules.FREELOOK.setEnabled(true);
 		});
 		ctx.waitTicks(40);
-		Cosmetic[] worn = {Cosmetic.BOOMBOX, Cosmetic.BOOMBOX_PACK, Cosmetic.SHEET_MUSIC_HALO, Cosmetic.PIANO_WINGS};
+		Cosmetic[] worn = {Cosmetic.BOOMBOX, Cosmetic.SHEET_MUSIC_HALO, Cosmetic.PIANO_WINGS};
 		float[][] views = {{20, 12}, {75, 8}, {270, 10}, {160, 14}, {200, 30}, {335, 40}};
 		String[] names = {"front", "frontleft", "side", "back", "backhigh", "above"};
 		for (Cosmetic c : worn) {
@@ -44,7 +44,7 @@ final class MusicSetShots {
 			ctx.waitTicks(7);
 			snap(ctx, base + names[names.length - 1] + "-later");
 		}
-		for (Cosmetic c : new Cosmetic[] {Cosmetic.BOOMBOX_PACK, Cosmetic.PIANO_WINGS}) {
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.PIANO_WINGS}) {
 			String base = "music-" + c.name().toLowerCase() + "-";
 			stand(ctx, world, "", c, Cosmetic.KOI);
 			view(ctx, 160, 14);
@@ -71,7 +71,7 @@ final class MusicSetShots {
 			view(ctx, 215, 14);
 			snap(ctx, "music-" + c.name().toLowerCase() + "-side");
 		}
-		for (Cosmetic c : new Cosmetic[] {Cosmetic.BOOMBOX, Cosmetic.BOOMBOX_PACK, Cosmetic.CITY_SKYLINE, Cosmetic.SHEET_MUSIC_HALO, Cosmetic.PIANO_WINGS}) {
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.BOOMBOX, Cosmetic.CITY_SKYLINE, Cosmetic.SHEET_MUSIC_HALO, Cosmetic.PIANO_WINGS}) {
 			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(c));
 			ctx.waitTicks(12);
 			ctx.takeScreenshot("music-shop-" + c.name().toLowerCase());

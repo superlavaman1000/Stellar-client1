@@ -84,7 +84,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			return;
 		}
 		if ("musicset".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
-			// The music set: boombox pet and pack, day-cycle capes, sheet music halo, piano wings (MusicSetShots).
+			// The music set: boombox pet, day-cycle capes, sheet music halo, piano wings (MusicSetShots).
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 				ctx.runOnClient(StellarClientGameTest::resetAll);
 				ctx.waitTicks(40);
