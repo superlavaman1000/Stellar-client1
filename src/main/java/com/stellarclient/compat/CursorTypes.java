@@ -14,5 +14,9 @@ public final class CursorTypes {
 
 	private CursorTypes() {
 	}
+
+	// GuiGraphics.requestCursor: 1.21.2 has no cursor shapes, so this does nothing.
+	public static void request(Object graphics, CursorType type) {
+	}
 }
 *///?}

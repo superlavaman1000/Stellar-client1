@@ -80,7 +80,8 @@
 		"ManageServerScreenAccessor",
 		"ServerEntryVersionMixin",
 		"compat.HudCompatMixin",
-		"compat.BossBarCompatMixin"
+		"compat.BossBarCompatMixin",
+		"compat.EntityRenderDispatcherCompatAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

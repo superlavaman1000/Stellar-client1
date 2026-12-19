@@ -25,5 +25,19 @@ public final class Keys {
 	public static boolean isActiveAndMatches(KeyMapping mapping, InputConstants.Key key) {
 		return !mapping.isUnbound() && net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.getBoundKeyOf(mapping).equals(key);
 	}
+
+	// InputConstants.isKeyDown(int): 1.21.2 needs the window handle.
+	public static boolean isKeyDown(int key) {
+		return InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), key);
+	}
+
+	public static InputConstants.Key getKey(String name) {
+		return InputConstants.getKey(name);
+	}
+
+	// InputConstants.getKey(KeyEvent): 1.21.2 takes the key and scan code.
+	public static InputConstants.Key getKey(KeyEvent event) {
+		return InputConstants.getKey(event.key(), event.keycode());
+	}
 }
 *///?}
