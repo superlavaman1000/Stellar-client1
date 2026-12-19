@@ -91,8 +91,8 @@ final class SkinsCloseups {
 		String only = System.getenv("STELLAR_SKINS");
 		StringBuilder failed = new StringBuilder();
 		ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
-		ctx.runOnClient(mc -> mc.options.fov().set(30));
-		view(ctx, 20, 8);
+		ctx.runOnClient(mc -> mc.options.fov().set(40));
+		view(ctx, 20, 24);
 		for (Cosmetic c : Cosmetic.values()) {
 			if (c.slot != Cosmetic.Slot.SHIELD) continue;
 			String id = c.name().toLowerCase();
