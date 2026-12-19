@@ -41,7 +41,8 @@ import net.minecraft.world.phys.Vec3;
  * deepslate and the bot, the pearl reload, the ice lap through eight gates, parkour checkpoints and best.txt,
  * /exportmap) plus the save folder rules and a chest kept through an arena reset. Screenshots: orbit-*.
  *
- * STELLAR_GAMETEST_ONLY=orbitcompat runs with the four Orbit add-on jars in the run folder's mods: Stellar's own
+ * STELLAR_GAMETEST_ONLY=orbitcompat runs with the four Orbit add-on jars loaded (the run folder's mods isn't
+ * picked up: pass them with JAVA_TOOL_OPTIONS="-Dfabric.addMods=<folder of the jars>"): Stellar's own
  * Orbit must stand aside and the add-ons must still run the map. Every check prints "[ORBIT] PASS" or "FAIL".
  */
 final class OrbitTests {
