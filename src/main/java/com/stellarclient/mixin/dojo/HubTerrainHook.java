@@ -20,10 +20,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(ChunkStatusTasks.class)
 abstract class HubTerrainHook {
-	//? if =1.21.2 {
-	/*@Inject(method = "generateNoise", at = @At("HEAD"), cancellable = true)
-	*///?} else
+	//? if >=26.3 {
 	@Inject(method = "buildTerrain", at = @At("HEAD"), cancellable = true)
+	//?} else
+	/*@Inject(method = "generateNoise", at = @At("HEAD"), cancellable = true)*/
 	private static void stellar$hubTerrain(WorldGenContext context, ChunkStep step, StaticCache2D<GenerationChunkHolder> chunks, ChunkAccess chunk,
 		CallbackInfoReturnable<CompletableFuture<ChunkAccess>> cir) {
 		if (HubTerrain.fill(context.level(), chunk)) cir.setReturnValue(CompletableFuture.completedFuture(chunk));

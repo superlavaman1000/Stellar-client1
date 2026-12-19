@@ -71,7 +71,7 @@ public class StellarPauseScreen extends UiScreen {
 		row(MenuLinks.featherPrimary("Stellar Settings", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))).icon(Icons.GRID).large());
 		com.stellarclient.settings.CustomizeModule cm = com.stellarclient.module.Modules.CUSTOMIZE;
 		if (cm.pauseEditHud.get()) row(Button.ghost("Edit HUD", () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))).icon(Icons.EDIT_HUD).large());
-		row(Button.ghost("Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))).icon(Icons.SETTINGS).large());
+		row(Button.ghost("Options", () -> minecraft.gui.setScreen(com.stellarclient.compat.Screens.options(this))).icon(Icons.SETTINGS).large());
 		//? if =1.21.2 {
 		/*// 1.21.2 has no server dialogs; a server's links get their own page, as in its pause menu.
 		if (minecraft.player != null && !minecraft.player.connection.serverLinks().isEmpty()) {

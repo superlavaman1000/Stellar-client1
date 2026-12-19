@@ -76,8 +76,11 @@ public class BlockOutlineModule extends Module {
 		var type = net.minecraft.client.renderer.RenderType.lines();
 		*///?} else {
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
-		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
 		//?}
+		//? if >=26.3
+		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
+		//? if !=1.21.2 <26.3
+		/*var type = RenderTypes.linesTranslucent();*/
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
 		poseStack.popPose();
 		lastDrawn = pos.immutable();
