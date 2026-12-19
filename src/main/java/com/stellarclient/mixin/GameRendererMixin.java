@@ -75,10 +75,22 @@ public abstract class GameRendererMixin {
 		return radius;
 	}
 
-	// The world's field of view for CameraFov (Camera.getFov() from 1.21.5 on).
+	// 1.21.4 works out the field of view here (Camera.calculateFov/calculateHudFov from 1.21.5 on, see CameraMixin):
+	// custom FOV and zoom for the world, the zoom for the hand (useFovSetting false). CameraFov keeps the world's.
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getFov", at = @At("RETURN"))
 	private float stellar$fov(float fov, net.minecraft.client.Camera camera, float partialTick, boolean useFovSetting) {
-		if (useFovSetting) com.stellarclient.compat.CameraFov.last = fov;
+		if (!useFovSetting) {
+			double zoom = Modules.ZOOM.current();
+			return zoom <= 1.0001 || !Modules.ZOOM.zoomHand.get() ? fov : (float) (fov / zoom);
+		}
+		float custom = Modules.CAMERA.customFov();
+		if (custom > 0) {
+			int base = net.minecraft.client.Minecraft.getInstance().options.fov().get();
+			if (base > 0) fov = fov * custom / base;
+		}
+		double zoom = Modules.ZOOM.frameZoom();
+		if (zoom > 1.0001) fov = (float) (fov / zoom);
+		com.stellarclient.compat.CameraFov.last = fov;
 		return fov;
 	}
 

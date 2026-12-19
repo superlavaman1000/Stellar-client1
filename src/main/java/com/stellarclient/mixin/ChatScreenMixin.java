@@ -21,14 +21,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	//? if >=1.21.9 {
 	private void stellar$search(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+	//?} else {
+	/*private void stellar$search(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+		KeyEvent event = new KeyEvent(key, scancode, modifiers);
+	*///?}
 		if (Modules.CHAT.enabled && event.key() == InputConstants.KEY_F && Ui.ctrl(event)) {
 			Minecraft.getInstance().gui.setScreen(new ChatSearchScreen(null));
 			cir.setReturnValue(true);
 		}
 	}
 
+	//? if >=1.21.5 {
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	//?} else
+	/*@Inject(method = "render", at = @At("TAIL"))*/
 	//? if >=26.4 {
 	/*private void stellar$tabs(GuiGraphicsExtractor g, CallbackInfo ci) {
 		int mouseX = g.mouseX(), mouseY = g.mouseY();
@@ -38,7 +46,12 @@ public abstract class ChatScreenMixin {
 	}
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+	//? if >=1.21.9 {
 	private void stellar$clickTab(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+	//?} else {
+	/*private void stellar$clickTab(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
+		MouseButtonEvent event = new MouseButtonEvent(mouseX, mouseY, button);
+	*///?}
 		Screen self = (Screen) (Object) this;
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && ChatTabs.click(Minecraft.getInstance().font, self.height, event.x(), event.y())) {
 			cir.setReturnValue(true);

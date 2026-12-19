@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import net.minecraft.client.Options;
@@ -18,3 +19,21 @@ public abstract class GuiInitialScreensMixin {
 		return false;
 	}
 }
+//?} else {
+/*package com.stellarclient.mixin;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+// 1.21.4: Minecraft.addInitialScreens (on Gui in 26.x). Skips the first-run accessibility screen.
+@Mixin(Minecraft.class)
+public abstract class GuiInitialScreensMixin {
+	@Redirect(method = "addInitialScreens", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;onboardAccessibility:Z"))
+	private boolean stellar$skipOnboarding(Options options) {
+		return false;
+	}
+}
+*///?}

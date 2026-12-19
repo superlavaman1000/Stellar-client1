@@ -47,11 +47,16 @@ public abstract class AbstractContainerScreenMixin {
 		return (Screen) (Object) this;
 	}
 
-	@Inject(method = "extractSlots", at = @At("TAIL"))
 	//? if >=26.4 {
-	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?} else
+	/*@Inject(method = "extractSlots", at = @At("TAIL"))
+	private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else if >=1.21.5 {
+	@Inject(method = "extractSlots", at = @At("TAIL"))
 	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
+	//?} else {
+	/*@Inject(method = "renderSlots", at = @At("TAIL"))
+	private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?}
 		if (stellar$self() instanceof CreativeModeInventoryScreen || !InventorySearch.filtering(stellar$self())) return;
 		for (Slot slot : menu.slots) {
 			if (slot.isActive() && !InventorySearch.matches(slot.getItem())) {
@@ -60,18 +65,29 @@ public abstract class AbstractContainerScreenMixin {
 		}
 	}
 
-	@Inject(method = "extractContents", at = @At("TAIL"))
 	//? if >=26.4 {
-	/*private void stellar$searchBox(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?} else
+	/*@Inject(method = "extractContents", at = @At("TAIL"))
+	private void stellar$searchBox(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else if >=1.21.5 {
+	@Inject(method = "extractContents", at = @At("TAIL"))
 	private void stellar$searchBox(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	//?} else {
+	/*// 1.21.4: after the whole panel (render), outside its slot translation.
+	@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$searchBox(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	*///?}
 		ContainerWatermark.render((AbstractContainerScreen<?>) (Object) this, g, leftPos, topPos, imageWidth, imageHeight);
 		if (stellar$self() instanceof CreativeModeInventoryScreen) return;
 		InventorySearch.renderBox(stellar$self(), g, Minecraft.getInstance().font, leftPos, topPos, imageWidth);
 	}
 
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	//? if >=1.21.9 {
 	private void stellar$searchKeys(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+	//?} else {
+	/*private void stellar$searchKeys(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+		KeyEvent event = new KeyEvent(key, scancode, modifiers);
+	*///?}
 		if (stellar$self() instanceof CreativeModeInventoryScreen) return;
 		if (InventorySearch.keyPressed(stellar$self(), event)) cir.setReturnValue(true);
 	}
@@ -83,7 +99,12 @@ public abstract class AbstractContainerScreenMixin {
 
 	/** Drop protection also covers the drop key over a slot, the usual way gear gets thrown from a container. */
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	//? if >=1.21.9 {
 	private void stellar$confirmSlotDrop(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+	//?} else {
+	/*private void stellar$confirmSlotDrop(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+		KeyEvent event = new KeyEvent(key, scancode, modifiers);
+	*///?}
 		//? if >=26.4 {
 		/*Slot hoveredSlot = getHoveredSlot() == null ? null : getHoveredSlot().slot();
 		*///?}

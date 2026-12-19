@@ -21,11 +21,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** The Stellar death card: where you died, how long you lived and what you lost. */
 @Mixin(DeathScreen.class)
 public abstract class DeathScreenMixin {
+	//? if >=1.21.5 {
 	@Shadow
 	@Final
 	private LocalPlayer player;
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	//?} else
+	/*@Inject(method = "render", at = @At("TAIL"))*/
 	//? if >=26.4 {
 	/*private void stellar$card(GuiGraphicsExtractor g, CallbackInfo ci) {
 		int mouseX = g.mouseX(), mouseY = g.mouseY();
@@ -34,6 +37,11 @@ public abstract class DeathScreenMixin {
 		if (!Modules.DEATH_WAYPOINTS.enabled || !Modules.DEATH_WAYPOINTS.card.get()) return;
 		Screen self = (Screen) (Object) this;
 		Minecraft mc = Minecraft.getInstance();
+		//? if <1.21.5 {
+		/*// 1.21.4's death screen keeps no player: it is still the local player.
+		LocalPlayer player = mc.player;
+		if (player == null) return;
+		*///?}
 		List<String[]> rows = new ArrayList<>();
 		String where = com.stellarclient.data.ServerRules.hidesCoordinates(mc) ? "Hidden by server" : Modules.STREAMER.hidesCoords() ? "Hidden"
 			: player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ();

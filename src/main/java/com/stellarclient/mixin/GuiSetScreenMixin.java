@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import com.stellarclient.gui.title.MenuTransitions;
@@ -34,3 +35,31 @@ public abstract class GuiSetScreenMixin {
 		return replaced;
 	}
 }
+//?} else {
+/*package com.stellarclient.mixin;
+
+import com.stellarclient.gui.title.MenuTransitions;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+// 1.21.4: Minecraft.setScreen (Gui.setScreen on 26.x). Swaps the title screen and Esc menu for Stellar's.
+@Mixin(Minecraft.class)
+public abstract class GuiSetScreenMixin {
+	@Shadow
+	public Screen screen;
+
+	@Shadow
+	private boolean clientLevelTeardownInProgress;
+
+	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
+	private Screen stellar$replace(Screen next) {
+		Screen replaced = MenuTransitions.replace((Minecraft) (Object) this, next, clientLevelTeardownInProgress);
+		MenuTransitions.onScreenChange(screen, replaced);
+		return replaced;
+	}
+}
+*///?}

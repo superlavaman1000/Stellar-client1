@@ -39,6 +39,8 @@ public final class UiScale {
 
 	/** The scale Stellar's screens are shown at: the player's choice (lowered to fit the window), or Minecraft's. */
 	public static int target() {
+		//? if <1.21.5
+		/*if (true) return real(); // 1.21.4 scales the mouse inline in many places, so the menu size option can't apply.*/
 		int chosen = Modules.CUSTOMIZE.chosenScale();
 		if (chosen <= 0) return real();
 		return Math.max(1, Math.min(chosen, max()));
