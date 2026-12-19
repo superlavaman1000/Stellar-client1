@@ -206,7 +206,10 @@ public final class Text {
 		int color = Paint.fade(argb);
 		if (ARGB.alpha(color) == 0) return;
 		float y = baseline - MC_BASELINE;
+		//? if >=1.21.6
 		Matrix3x2f m = g.pose();
+		//? if <1.21.6
+		/*Matrix3x2f m = com.stellarclient.compat.GuiPose.of(g);*/
 		float sx = m.m00();
 		if (m.m01() == 0f && m.m10() == 0f && ((sx == 1f && m.m11() == 1f) || com.stellarclient.ui.UiScale.isFactor(sx, m.m11()))) {
 			// Snap to the physical pixel grid (in screen space) so the 1:1 glyph bitmaps stay sharp. The pose
@@ -229,12 +232,18 @@ public final class Text {
 			return true;
 		});
 		// Roughly the glyphs' box: from the top of the capitals to just below the baseline.
+		//? if >=1.21.6
 		Matrix3x2f m = g.pose();
+		//? if <1.21.6
+		/*Matrix3x2f m = com.stellarclient.compat.GuiPose.of(g);*/
 		float w = width(seq);
 		float top = y + 1f, bottom = y + MC_BASELINE + 1.5f;
 		float x0 = m.m00() * x + m.m10() * top + m.m20(), y0 = m.m01() * x + m.m11() * top + m.m21();
 		float x1 = m.m00() * (x + w) + m.m10() * bottom + m.m20(), y1 = m.m01() * (x + w) + m.m11() * bottom + m.m21();
+		//? if >=1.21.6
 		probe.drawn(sb.toString(), Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1), g.scissorStack.peek(), color);
+		//? if <1.21.6
+		/*probe.drawn(sb.toString(), Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1), g.stellar$scissor(), color);*/
 	}
 
 	// ------------------------------------------------------------------ cache

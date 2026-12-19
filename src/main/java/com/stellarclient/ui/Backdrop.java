@@ -166,7 +166,10 @@ public final class Backdrop {
 		if (!Tokens.menuBlur() || plain) {
 			Paint.rect(g, x, y, w, h, r, Tokens.PANEL);
 		} else {
+			//? if >=1.21.6
 			Matrix3x2f m = g.pose();
+			//? if <1.21.6
+			/*Matrix3x2f m = com.stellarclient.compat.GuiPose.of(g);*/
 			float sx = m.m20() + x;
 			float sy = m.m21() + y;
 			float u0 = (sx - imgX) / imgW;

@@ -46,5 +46,30 @@ public interface PoseStackCompat {
 		self().mulPose(axis.rotationDegrees(degrees));
 		return self();
 	}
+
+	// Matrix3x2f element reads on the 2D part of the current pose (m20/m21 are the x/y translation).
+	default float m00() {
+		return self().last().pose().m00();
+	}
+
+	default float m01() {
+		return self().last().pose().m01();
+	}
+
+	default float m10() {
+		return self().last().pose().m10();
+	}
+
+	default float m11() {
+		return self().last().pose().m11();
+	}
+
+	default float m20() {
+		return self().last().pose().m30();
+	}
+
+	default float m21() {
+		return self().last().pose().m31();
+	}
 }
 *///?}

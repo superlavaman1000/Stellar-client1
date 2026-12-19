@@ -30,6 +30,12 @@ public interface GuiGraphicsCompat {
 		return pipeline == RenderPipelines.GUI_TEXTURED_OVERLAY ? RenderType::guiTexturedOverlay : RenderType::guiTextured;
 	}
 
+	// The innermost scissor rectangle (26.3 reads GuiGraphicsExtractor.scissorStack.peek()); tracked by the mixin.
+	@Nullable
+	default net.minecraft.client.gui.navigation.ScreenRectangle stellar$scissor() {
+		return null;
+	}
+
 	// ---- text
 	default void text(Font font, @Nullable String str, int x, int y, int color) {
 		self().drawString(font, str, x, y, color);
@@ -135,6 +141,32 @@ public interface GuiGraphicsCompat {
 	}
 
 	// ---- items
+	// 26.3 draws an entity render state into a box (picture in picture); 1.21.5 draws it straight into the GUI,
+	// the way 1.21.5 InventoryScreen.renderEntityInInventory does, clipped to the box.
+	default void entity(net.minecraft.client.renderer.entity.state.EntityRenderState state, float scale, org.joml.Vector3f translation,
+			org.joml.Quaternionf rotation, @Nullable org.joml.Quaternionf overrideCamera, int x0, int y0, int x1, int y1) {
+		GuiGraphics g = self();
+		g.enableScissor(x0, y0, x1, y1);
+		g.pose().pushPose();
+		g.pose().translate((x0 + x1) / 2f, (y0 + y1) / 2f, 50.0f);
+		g.pose().scale(scale, scale, -scale);
+		g.pose().translate(translation.x, translation.y, translation.z);
+		g.pose().mulPose(rotation);
+		g.flush();
+		com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+		var dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+		if (overrideCamera != null) {
+			dispatcher.overrideCameraOrientation(overrideCamera.conjugate(new org.joml.Quaternionf()).rotateY((float) Math.PI));
+		}
+		dispatcher.setRenderShadow(false);
+		g.drawSpecial(buffers -> dispatcher.render(state, 0.0, 0.0, 0.0, g.pose(), buffers, 15728880));
+		g.flush();
+		dispatcher.setRenderShadow(true);
+		g.pose().popPose();
+		com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+		g.disableScissor();
+	}
+
 	default void item(ItemStack stack, int x, int y) {
 		self().renderItem(stack, x, y);
 	}

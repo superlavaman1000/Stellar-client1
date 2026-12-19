@@ -137,7 +137,8 @@ if (family == '1.21.5') {
 			replace 'net\\.minecraft\\.client\\.renderer\\.rendertype\\.', 'net.minecraft.client.renderer.', '(?!)', ''
 			replace 'import net\\.minecraft\\.world\\.entity\\.player\\.PlayerSkin;', 'import net.minecraft.client.resources.PlayerSkin;', 'import net\\.minecraft\\.client\\.resources\\.PlayerSkin;', 'import net.minecraft.world.entity.player.PlayerSkin;'
 			replace 'net\\.minecraft\\.client\\.model\\.player\\.PlayerModel', 'net.minecraft.client.model.PlayerModel', '(?!)', ''
-			replace 'net\\.minecraft\\.client\\.multiplayer\\.chat\\.GuiMessage', 'net.minecraft.client.GuiMessage', '(?!)', ''
+			replace 'net\\.minecraft\\.client\\.multiplayer\\.chat\\.GuiMessageSource\\b', 'com.stellarclient.compat.GuiMessageSource', '(?!)', ''
+			replace 'net([./])minecraft\\1client\\1multiplayer\\1chat\\1GuiMessage', 'net$1minecraft$1client$1GuiMessage', '(?!)', ''
 			replace 'import net\\.minecraft\\.world\\.entity\\.(?:Avatar|player\\.Player);', 'import net.minecraft.world.entity.player.Player;', '(?!)', ''
 			replace 'import net\\.minecraft\\.client\\.gui\\.(?:Hud|Gui);', 'import net.minecraft.client.gui.Gui;', '(?!)', ''
 			// 26.3 classes that 1.21.5 doesn't have: same-named stand-ins in com.stellarclient.compat
@@ -154,6 +155,24 @@ if (family == '1.21.5') {
 			replace '(?:com\\.mojang\\.blaze3d\\.platform\\.)?\\bInputConstants\\.isKeyDown\\(', 'com.stellarclient.compat.Input.isKeyDown(', '(?!)', ''
 			replace '\\bType\\.KEYBOARD\\b', 'Type.KEYSYM', '(?!)', ''
 			replace '(?:net\\.minecraft\\.util\\.)?\\bARGB\\.(multiplyAlpha|white|black)\\(', 'com.stellarclient.compat.Argb.$1(', '(?!)', ''
+			replace 'net\\.fabricmc\\.fabric\\.api\\.resource\\.v1\\.', 'com.stellarclient.compat.resource.', '(?!)', ''
+			// fonts are plain ResourceLocations before 1.21.9's FontDescription
+			replace 'import net\\.minecraft\\.network\\.chat\\.FontDescription;', 'import net.minecraft.resources.ResourceLocation;', '(?!)', ''
+			replace 'new FontDescription\\.Resource\\(', '(', '(?!)', ''
+			replace '\\bFontDescription\\b', 'ResourceLocation', '(?!)', ''
+			// authlib 6 (1.21.5) GameProfile and WorldVersion have getters, not record accessors
+			replace '\\bgetProfile\\(\\)\\.id\\(\\)', 'getProfile().getId()', '(?!)', ''
+			replace '\\bgetProfile\\(\\)\\.name\\(\\)', 'getProfile().getName()', '(?!)', ''
+			replace '\\b(getProfile\\(\\)|profile)\\.properties\\(\\)', '$1.getProperties()', '(?!)', ''
+			replace '\\bgetCurrentVersion\\(\\)\\.name\\(\\)', 'getCurrentVersion().getName()', '(?!)', ''
+			replace '\\bgetCurrentVersion\\(\\)\\.stable\\(\\)', 'getCurrentVersion().isStable()', '(?!)', ''
+			replace '\\bgetCurrentVersion\\(\\)\\.dataVersion\\(\\)', 'getCurrentVersion().getDataVersion()', '(?!)', ''
+			// PlayerSkin holds ResourceLocations before 1.21.9's ClientAsset textures
+			replace '\\.body\\(\\)\\.texturePath\\(\\)', '.texture()', '(?!)', ''
+			replace '\\.cape\\(\\)\\.texturePath\\(\\)', '.capeTexture()', '(?!)', ''
+			replace '\\b(skin|base)\\.cape\\(\\)', '$1.capeTexture()', '(?!)', ''
+			replace 'new PlayerSkin\\((\\w+)\\.body\\(\\), new ClientAsset\\.ResourceTexture\\((\\w+), \\2\\), new ClientAsset\\.ResourceTexture\\(\\2, \\2\\), \\1\\.model\\(\\), \\1\\.secure\\(\\)\\)', 'new PlayerSkin($1.texture(), $1.textureUrl(), $2, $2, $1.model(), $1.secure())', '(?!)', ''
+			replace 'import net\\.minecraft\\.core\\.ClientAsset;', '', '(?!)', ''
 			// word renames
 			replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
 			replace '\\bIdentifier\\b', 'ResourceLocation', '\\bResourceLocation\\b', 'Identifier'
