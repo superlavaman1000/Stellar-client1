@@ -639,6 +639,186 @@ window.STELLAR_SHOP = {
       "description": "Colourful music notes bounce up as you move.",
       "festive": false,
       "price": 0
+    },
+    {
+      "id": "DOOR_SHIELD",
+      "name": "Wooden Door",
+      "slot": "shield",
+      "rarity": "UNCOMMON",
+      "description": "An oak door off its hinges: a window you can see through, raised panels and a brass knob.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "VIKING_SHIELD",
+      "name": "Viking Round",
+      "slot": "shield",
+      "rarity": "RARE",
+      "description": "A round plank shield with an iron rim, a domed boss and a worn red and cream swirl.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "OBSIDIAN_SHIELD",
+      "name": "Obsidian Slab",
+      "slot": "shield",
+      "rarity": "RARE",
+      "description": "A rough-hewn slab of obsidian with chipped corners and glowing purple tears.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "RIOT_SHIELD",
+      "name": "Riot Shield",
+      "slot": "shield",
+      "rarity": "EPIC",
+      "description": "Dark polymer with a bolted window you can see through and a hazard stripe.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "CRYSTAL_SHIELD",
+      "name": "Crystal Pane",
+      "slot": "shield",
+      "rarity": "EPIC",
+      "description": "A cut crystal you can see through, with tinted facets and glints that twinkle.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "FROZEN_SHIELD",
+      "name": "Frozen",
+      "slot": "shield",
+      "rarity": "EPIC",
+      "description": "Blue ice with a frosted edge, icicles along the bottom and a snowflake in relief.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "STELLAR_SHIELD",
+      "name": "Stellar",
+      "slot": "shield",
+      "rarity": "EPIC",
+      "description": "Midnight plate with a cyan to purple rim and the Stellar S lit from within.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "STAINED_GLASS_SHIELD",
+      "name": "Stained Glass",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "A pointed church window: coloured panes in dark lead inside a gold frame.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "DRAGON_SCALE_SHIELD",
+      "name": "Dragon Scale",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "Overlapping green scales under a bone spine, with an amber eye that glows.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "ROYAL_SHIELD",
+      "name": "Royal",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "Blue enamel under gold scrollwork, a small crown and a ruby set in a gold lozenge.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "MOLTEN_SHIELD",
+      "name": "Molten",
+      "slot": "shield",
+      "rarity": "CELESTIAL",
+      "description": "Plates of dark basalt riding on lava; the cracks glow and the heat flows along them.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "GALAXY_SHIELD",
+      "name": "Galaxy",
+      "slot": "shield",
+      "rarity": "CELESTIAL",
+      "description": "A window onto deep space: a spiral galaxy and stars that slowly drift and twinkle.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "TRIM_EDGELINE",
+      "name": "Edgeline",
+      "slot": "trim",
+      "rarity": "UNCOMMON",
+      "description": "A clean line round the edge of every plate.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "TRIM_CHEVRON",
+      "name": "Chevron",
+      "slot": "trim",
+      "rarity": "UNCOMMON",
+      "description": "Stacked V stripes down every plate.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "TRIM_FANG",
+      "name": "Fang",
+      "slot": "trim",
+      "rarity": "RARE",
+      "description": "Rows of teeth biting in from the top and bottom of each plate.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "TRIM_IVY",
+      "name": "Ivy",
+      "slot": "trim",
+      "rarity": "RARE",
+      "description": "A vine winding up your armor, a leaf every few steps.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "TRIM_CIRCUIT",
+      "name": "Circuit",
+      "slot": "trim",
+      "rarity": "EPIC",
+      "description": "Circuit traces with right-angle turns and bright solder points.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "TRIM_RUNIC",
+      "name": "Runic",
+      "slot": "trim",
+      "rarity": "EPIC",
+      "description": "A band of runes between two lines across the chest, brow and boots.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "TRIM_CONSTELLATION",
+      "name": "Constellation",
+      "slot": "trim",
+      "rarity": "LEGENDARY",
+      "description": "Bright stars joined by faint lines, scattered over every plate.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "TRIM_REGAL",
+      "name": "Regal",
+      "slot": "trim",
+      "rarity": "LEGENDARY",
+      "description": "A fine border, a dotted inner line and a diamond on the chest and brow.",
+      "festive": false,
+      "price": 500
     }
   ]
 };
