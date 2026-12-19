@@ -93,6 +93,9 @@ public class StreamerModule extends Module {
 	/** Rebuilds a component piece by piece, keeping each piece's style (colors, click events). */
 	public static Component rewrite(Component message, UnaryOperator<String> fn) {
 		MutableComponent out = Component.empty();
+		//? if >=26.4 {
+		/*message.visitUnbounded((Style style, String piece) -> {
+		*///?} else
 		message.visit((Style style, String piece) -> {
 			out.append(Component.literal(fn.apply(piece)).withStyle(style));
 			return java.util.Optional.empty();

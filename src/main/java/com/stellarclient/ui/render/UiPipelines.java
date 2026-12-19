@@ -8,10 +8,24 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+// RenderPipeline and VertexFormat are in renderpearl on 26.3 only (blaze3d on 26.4 and on 26.2 and older).
+//? if >=26.4
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;*/
+//? if =26.3
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//? if <26.3
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;*/
+//? if >=26.4
+/*import com.mojang.blaze3d.vertex.VertexFormat;*/
+//? if =26.3
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+//? if <26.3
+/*import com.mojang.blaze3d.vertex.VertexFormat;*/
 import com.stellarclient.StellarClient;
 import net.minecraft.client.renderer.BindGroupLayouts;
+//? if >=26.4
+/*import net.minecraft.client.renderer.pipeline.RenderPipelines;*/
+//? if <26.4
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -37,6 +51,16 @@ public final class UiPipelines {
 		/*.addAttribute("UV3", GpuFormat.RG32_FLOAT)*/
 		.build();
 
+	//? if >=26.4 {
+	/*// 26.4 draws GUI elements with a GuiPipeline; the pipeline itself is built (and compiled) when first used.
+	public static final net.minecraft.client.gui.GuiPipeline FILL = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_fill").build());
+	public static final net.minecraft.client.gui.GuiPipeline OUTLINE = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_outline").withShaderDefine("UI_OUTLINE").build());
+	public static final net.minecraft.client.gui.GuiPipeline SHADOW = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_shadow").withShaderDefine("UI_SHADOW").build());
+	public static final net.minecraft.client.gui.GuiPipeline TEXTURED = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_textured")
+		.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withShaderDefine("UI_TEXTURED").build());
+
+	private static final net.minecraft.client.gui.GuiPipeline[] ALL = {FILL, OUTLINE, SHADOW, TEXTURED};
+	*///?} else {
 	public static final RenderPipeline FILL = optional(base("ui_fill").build());
 	public static final RenderPipeline OUTLINE = optional(base("ui_outline").withShaderDefine("UI_OUTLINE").build());
 	public static final RenderPipeline SHADOW = optional(base("ui_shadow").withShaderDefine("UI_SHADOW").build());
@@ -44,6 +68,7 @@ public final class UiPipelines {
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withShaderDefine("UI_TEXTURED").build());
 
 	private static final RenderPipeline[] ALL = {FILL, OUTLINE, SHADOW, TEXTURED};
+	//?}
 
 	//? if >=26.3 {
 	private static PipelineCache probed;
@@ -59,7 +84,9 @@ public final class UiPipelines {
 	 * registered one stops the resource reload), so there it stays unregistered and {@link #ready()} compiles it.
 	 */
 	private static RenderPipeline optional(RenderPipeline pipeline) {
-		//? if >=26.3 {
+		//? if >=26.4 {
+		/*return pipeline; // unused: 26.4 builds GuiPipelines above
+		*///?} else if >=26.3 {
 		return RenderPipelines.registerOptional(pipeline);
 		//?} else
 		/*return pipeline;*/
@@ -114,8 +141,11 @@ public final class UiPipelines {
 		if (cache != probed) {
 			probed = cache;
 			ok = true;
-			for (RenderPipeline p : ALL) {
+			for (var p : ALL) {
 				try {
+					//? if >=26.4 {
+					/*if (cache.get(p.pipeline(), net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY.subpass(0)) == null) ok = false;
+					*///?} else
 					if (cache.get(p) == null) ok = false;
 				} catch (RuntimeException e) {
 					ok = false;

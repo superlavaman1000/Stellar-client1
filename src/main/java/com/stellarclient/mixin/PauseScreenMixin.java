@@ -16,7 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin {
-	//? if >=26.3 {
+	//? if >=26.4 {
+	/*@Inject(method = "lambda$createPauseMenu$9", at = @At("HEAD"), cancellable = true, require = 0)
+	*///?} else if >=26.3 {
 	@Inject(method = "lambda$createPauseMenu$10", at = @At("HEAD"), cancellable = true, require = 0)
 	//?} else
 	/*@Inject(method = "lambda$createPauseMenu$11", at = @At("HEAD"), cancellable = true, require = 0)*/

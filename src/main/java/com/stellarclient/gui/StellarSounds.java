@@ -68,6 +68,9 @@ public final class StellarSounds {
 	public static void play(SoundEvent sound, float pitch, float volume) {
 		float v = volume * com.stellarclient.ui.Tokens.uiVolume();
 		if (v <= 0.001f) return;
+		//? if >=26.4 {
+		/*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(inPack(sound)), pitch, v));
+		*///?} else
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(inPack(sound), pitch, v));
 	}
 
@@ -78,6 +81,9 @@ public final class StellarSounds {
 	/** Button press: the Stellar click, or vanilla's when Stellar sounds are off. */
 	public static void click() {
 		if (enabled()) play(CLICK, 0.95f + (float) Math.random() * 0.1f, 0.8f);
+		//? if >=26.4 {
+		/*else Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, 0.25f));
+		*///?} else
 		else Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
 	}
 

@@ -82,12 +82,21 @@ public class StellarPauseScreen extends UiScreen {
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
 		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
 			link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
+				//? if >=26.4 {
+				/*() -> minecraft.gui.setScreen(new FriendsOverlayScreen(minecraft, this)), this));
+				*///?} else
 				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this));
 		}
+		//? if >=26.4 {
+		/*Button report = link("menu.other_players", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
+		*///?} else
 		Button report = link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
 		if (minecraft.getSingleplayerServer() != null && minecraft.player != null
 			&& minecraft.player.connection.getSeenPlayers().keySet().stream().allMatch(id -> id.equals(minecraft.player.getUUID()))) {
 			report.enabled = false;
+			//? if >=26.4 {
+			/*report.tooltip(Component.translatable("menu.other_players.no_players").getString());
+			*///?} else
 			report.tooltip(Component.translatable("menu.playerReporting.no_players").getString());
 		}
 		link("menu.sendFeedback", () -> ConfirmLinkScreen.confirmLinkNow(this,

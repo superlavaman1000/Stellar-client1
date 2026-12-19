@@ -236,6 +236,9 @@ public final class CosmeticTextures {
 				out.put(at + 12 * K, row, 0, W); // the inside at (12, 1): mirrored and darker
 			}
 			var encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
+			//? if >=26.4 {
+			/*faces.writeToGpuTexture(encoder, texture.getTexture(), 0, 0, 0, 0);
+			*///?} else
 			encoder.writeToTexture(texture.getTexture(), faces, 0, 0, 0, 0);
 			wingsStale = !withWings;
 			if (!withWings) return;
@@ -245,6 +248,9 @@ public final class CosmeticTextures {
 				if (a < 0) continue;
 				wing.put(i, (a & DARK) != 0 ? darker(art[a & ~DARK]) : art[a]);
 			}
+			//? if >=26.4 {
+			/*wings.writeToGpuTexture(encoder, texture.getTexture(), 0, 0, WINGS_X, 0);
+			*///?} else
 			encoder.writeToTexture(texture.getTexture(), wings, 0, 0, WINGS_X, 0);
 		}
 

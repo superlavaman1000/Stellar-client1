@@ -279,6 +279,9 @@ public class ShieldFixesModule extends Module {
 		float yaw = p.getYHeadRot() * Mth.DEG_TO_RAD;
 		Vec3 view = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
 		double angle = Math.acos(Mth.clamp(to.dot(view), -1.0, 1.0));
+		//? if >=26.4 {
+		/*return blocks.resolveBlockedDamage(source, 5.0f, angle).isPresent();
+		*///?} else
 		return blocks.resolveBlockedDamage(source, 5.0f, angle) > 0;
 	}
 

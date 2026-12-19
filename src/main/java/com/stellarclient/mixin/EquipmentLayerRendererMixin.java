@@ -32,9 +32,15 @@ public abstract class EquipmentLayerRendererMixin {
 	private EquipmentAssetManager equipmentAssets;
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
+	//? if >=26.4 {
+	/*@Inject(method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)I",
+	*///?} else
 	@Inject(method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V",
 		at = @At("TAIL"))
 	private void stellar$cosmeticTrim(EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> assetId, Model model, Object state, ItemStack stack,
+		//? if >=26.4 {
+		/*PoseStack poseStack, SubmitNodeCollector collector, int light, Identifier playerTexture, int outline, int order, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Integer> ci) {
+		*///?} else
 		PoseStack poseStack, SubmitNodeCollector collector, int light, Identifier playerTexture, int outline, int order, CallbackInfo ci) {
 		if (!(state instanceof AvatarRenderState avatar)) return;
 		if (layerType != EquipmentClientInfo.LayerType.HUMANOID && layerType != EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS) return;

@@ -58,6 +58,9 @@ public final class StellarAudio {
 	public static void play(Kind kind, SoundEvent sound, float pitch, float volume) {
 		float v = volume * gain(kind);
 		if (v <= 0.001f || sound == null) return;
+		//? if >=26.4 {
+		/*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(sound), pitch, Math.min(1f, v)));
+		*///?} else
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, Math.min(1f, v)));
 	}
 }
