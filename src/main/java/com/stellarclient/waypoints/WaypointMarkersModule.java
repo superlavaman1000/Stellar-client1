@@ -82,8 +82,13 @@ public class WaypointMarkersModule extends Module {
 			poseStack.pushPose();
 			poseStack.translate((Waypoints.centerX(wp) - 0.5 - cam.x) * k, (wp.y - cam.y) * k, (Waypoints.centerZ(wp) - 0.5 - cam.z) * k);
 			poseStack.scale((float) k, (float) k, (float) k);
+			//? if >=1.21.9 {
 			BeaconRenderer.submitBeaconBeam(poseStack, collector, BeaconRenderer.BEAM_LOCATION, 1.0F, time, 0, top - wp.y,
 				0xFF000000 | (wp.color & 0xFFFFFF), 0.2F * radius, 0.25F * radius);
+			//?} else {
+			/*BeaconRenderer.renderBeaconBeam(poseStack, collector.buffers(), BeaconRenderer.BEAM_LOCATION, partial, 1.0F, mc.level.getGameTime(), 0, top - wp.y,
+				0xFF000000 | (wp.color & 0xFFFFFF), 0.2F * radius, 0.25F * radius);
+			*///?}
 			poseStack.popPose();
 			beamsShown++;
 		}
@@ -95,7 +100,10 @@ public class WaypointMarkersModule extends Module {
 		Camera camera = mc.gameRenderer.mainCamera();
 		Vec3 eye = camera.position();
 		Vector3fc forward = camera.forwardVector(), up = camera.upVector(), left = camera.leftVector();
+		//? if >=1.21.9
 		double tanHalf = Math.tan(Math.toRadians(camera.getFov()) / 2);
+		//? else
+		//double tanHalf = Math.tan(Math.toRadians(mc.options.fov().get()) / 2);
 		int w = g.guiWidth(), h = g.guiHeight();
 		double aspect = (double) w / h;
 		double max = maxDistance.get();

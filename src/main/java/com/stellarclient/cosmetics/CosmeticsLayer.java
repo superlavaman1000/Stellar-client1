@@ -50,7 +50,10 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	/** Called as a player starts to be drawn, with the pose at its feet: following pets are drawn from there. */
 	public static void origin(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state, PoseStack poseStack) {
 		originState = state instanceof AvatarRenderState a ? a : null;
+		//? if >=1.21.9
 		ORIGIN.last().set(poseStack.last());
+		//? else
+		//ORIGIN.setIdentity(); ORIGIN.last().pose().set(poseStack.last().pose()); ORIGIN.last().normal().set(poseStack.last().normal());
 	}
 
 	/**
@@ -65,6 +68,14 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			&& Math.abs(m.m01()) < e && Math.abs(m.m02()) < e && Math.abs(m.m10()) < e && Math.abs(m.m12()) < e && Math.abs(m.m20()) < e && Math.abs(m.m21()) < e;
 	}
 
+	//? if <1.21.9 {
+	/*@Override
+	public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+		submit(poseStack, SubmitNodeCollector.of(buffers), lightCoords, state, yRot, xRot);
+	}
+
+	*///?}
+	//? if >=1.21.9
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 		boolean preview = state.id == PreviewAvatar.ID;
@@ -144,7 +155,10 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	private void follower(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, Entity wearer, Cosmetic c, Model model) {
 		PetFollowers.Pet pet = PetFollowers.update(wearer, c, model, state);
 		poseStack.pushPose();
+		//? if >=1.21.9
 		poseStack.last().set(ORIGIN.last());
+		//? else
+		//poseStack.last().pose().set(ORIGIN.last().pose()); poseStack.last().normal().set(ORIGIN.last().normal());
 		// a sneaking player is drawn a little lower; the pet isn't
 		float sneak = state.isCrouching ? state.scale * 2 / 16f : 0;
 		float dx = (float) (pet.x - state.x), dy = (float) (pet.y - state.y) + sneak, dz = (float) (pet.z - state.z);
@@ -279,7 +293,10 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		}
 		// wings hang close behind the cape: it stays near the back instead of swinging through them
 		float room = back != null && CosmeticModels.get(back) != null ? 12.0F : 100.0F;
+		//? if >=1.21.9
 		ClothCape.submit(poseStack, collector, light, state, getParentModel(), state.skin.cape().texturePath(), armor, room);
+		//? else
+		//ClothCape.submit(poseStack, collector, light, state, getParentModel(), state.skin.capeTexture(), armor, room);
 		return true;
 	}
 

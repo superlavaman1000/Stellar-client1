@@ -38,7 +38,10 @@ public final class ClothCape {
 	/** Whether the cloth cape draws this player's cape (so the vanilla one doesn't). */
 	public static boolean handles(AvatarRenderState state) {
 		if (state.id != PreviewAvatar.ID && (!Modules.COSMETICS.enabled || !Modules.COSMETICS.flowingCapes.get())) return false;
+		//? if >=1.21.9
 		return !state.isInvisible && state.showCape && state.skin.cape() != null;
+		//? else
+		//return !state.isInvisible && state.showCape && state.skin.capeTexture() != null;
 	}
 
 	/**

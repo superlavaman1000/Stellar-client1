@@ -5,9 +5,13 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+//? if >=1.21.9
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
+//? if >=26.2
 import net.minecraft.world.entity.EntityTypes;
+//? else
+//import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -94,7 +98,10 @@ public final class PreviewAvatar {
 		if (mc.player != null) return mc.player.getSkin();
 		if (skin == null) {
 			com.mojang.authlib.GameProfile profile = mc.getGameProfile();
+			//? if >=1.21.9
 			skin = mc.getSkinManager().createLookup(profile, false);
+			//? else
+			//skin = mc.getSkinManager().lookupInsecure(profile);
 			// Minecraft fetches your profile once at startup; if that came back without your skin (a slow or
 			// failed request), ask again so the title screen and wardrobe don't stay on the default skin.
 			if (!refetched && !profile.properties().containsKey("textures")) {
@@ -104,7 +111,10 @@ public final class PreviewAvatar {
 					.supplyAsync(() -> mc.services().sessionService().fetchProfile(id, false), net.minecraft.util.Util.nonCriticalIoPool())
 					.thenAccept(result -> {
 						if (result != null && result.profile().properties().containsKey("textures")) {
+							//? if >=1.21.9
 							mc.execute(() -> skin = mc.getSkinManager().createLookup(result.profile(), false));
+							//? else
+							//mc.execute(() -> skin = mc.getSkinManager().lookupInsecure(result.profile()));
 						}
 					})
 					.exceptionally(e -> null);
@@ -143,7 +153,10 @@ public final class PreviewAvatar {
 	 */
 	public static AvatarRenderState state(float spin, float ageTicks, Cosmetic tryOn, float spinSpeed) {
 		AvatarRenderState state = new AvatarRenderState();
+		//? if >=26.2
 		state.entityType = EntityTypes.PLAYER;
+		//? else
+		//state.entityType = EntityType.PLAYER;
 		state.id = ID;
 		state.ageInTicks = ageTicks;
 		state.boundingBoxWidth = 0.6F;
@@ -160,15 +173,23 @@ public final class PreviewAvatar {
 		swing(state, spinSpeed);
 		PlayerSkin base = skin();
 		state.skin = base;
+		//? if >=1.21.9
 		state.showCape = base.cape() != null;
+		//? else
+		//state.showCape = base.capeTexture() != null;
 		viewTryOn = tryOn;
 		wear(state, wearing(Cosmetic.Slot.CAPE));
 		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
 		if (show == Cosmetic.Slot.SHIELD && wearing(Cosmetic.Slot.SHIELD) != null && canHoldItems()) {
 			// a shield on the off arm, so the skin has something to be drawn on
+			//? if >=1.21.9 {
 			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
 			state.leftHandItemStack = shieldStack;
+			//?} else {
+			/*Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItem, shieldStack,
+				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
+			*///?}
 			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
 		}
 		if (show == Cosmetic.Slot.TRIM && wearing(Cosmetic.Slot.TRIM) != null && canHoldItems()) {
@@ -190,7 +211,10 @@ public final class PreviewAvatar {
 		if (id == null) return;
 		PlayerSkin base = state.skin;
 		// The cape's picture goes on elytra wings too.
+		//? if >=1.21.9
 		state.skin = new PlayerSkin(base.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), base.model(), base.secure());
+		//? else
+		//state.skin = new PlayerSkin(base.texture(), base.textureUrl(), id, id, base.model(), base.secure());
 		state.showCape = true;
 	}
 

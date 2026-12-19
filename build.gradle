@@ -168,6 +168,9 @@ def stellarWords1216 = [
 	['<1.21.9', 'ClientTooltipComponentCallback', 'TooltipComponentCallback'],
 	['<1.21.9', 'VanillaHudElements.MOB_EFFECTS', 'VanillaHudElements.STATUS_EFFECTS'],
 	['<26.1', 'extractImage', 'renderImage'],
+	// Fabric API world rendering before 1.21.9: WorldRenderEvents (AFTER_ENTITIES stands in for COLLECT_SUBMITS)
+	['<1.21.9', 'net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents', 'net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents'],
+	['<1.21.9', 'LevelRenderEvents', 'WorldRenderEvents'],
 	// GuiGraphics drawing methods (Stellar always calls the graphics parameter g)
 	['<26.1', 'g.text', 'g.drawString'],
 	['<26.1', 'g.centeredText', 'g.drawCenteredString'],
@@ -236,6 +239,18 @@ def stellarRaw1216 = [
 	['<26.3', '(?<![\\w$.])poseStack\\.rotateDegrees\\((Axis\\.[XYZ]P), ([^;]*)\\);', 'poseStack.mulPose($1.rotationDegrees($2));',
 		'(?<![\\w$.])poseStack\\.mulPose\\((Axis\\.[XYZ]P)\\.rotationDegrees\\(([^;]*)\\)\\);', 'poseStack.rotateDegrees($1, $2);'],
 	['<1.21.11', '(?<![\\w$.])camera\\.entity\\(\\)', 'camera.getEntity()', '(?<![\\w$.])camera\\.getEntity\\(\\)', 'camera.entity()'],
+	['<1.21.9', '(?<=WorldRenderEvents|LevelRenderEvents)\\.COLLECT_SUBMITS(?![\\w$])', '.AFTER_ENTITIES', '(?<=WorldRenderEvents|LevelRenderEvents)\\.AFTER_ENTITIES(?![\\w$])', '.COLLECT_SUBMITS'],
+	['<1.21.9', 'context\\.poseStack\\(\\), context\\.submitNodeCollector\\(\\)', 'context.matrixStack(), com.stellarclient.compat.render.SubmitNodeCollector.of(context.consumers())',
+		'context\\.matrixStack\\(\\), com\\.stellarclient\\.compat\\.render\\.SubmitNodeCollector\\.of\\(context\\.consumers\\(\\)\\)', 'context.poseStack(), context.submitNodeCollector()'],
+	// Player faces, entities in GUIs, pixel buffers, texture uploads and profiles before 1.21.9
+	['<26.1', '(?<=PlayerFace(?:Extractor|Renderer))\\.extractRenderState\\(', '.draw(', '(?<=PlayerFace(?:Extractor|Renderer))\\.draw\\(', '.extractRenderState('],
+	['<1.21.9', '(?<![\\w$])g\\.entity\\(', 'g.submitEntityRenderState(', '(?<![\\w$])g\\.submitEntityRenderState\\(', 'g.entity('],
+	['<1.21.9', '(?<![\\w$.])([\\w.]+(?:\\(\\))?)\\.getPixelBytes\\(\\)', 'com.stellarclient.compat.Images.pixelBytes($1)',
+		'com\\.stellarclient\\.compat\\.Images\\.pixelBytes\\(([\\w.]+(?:\\(\\))?)\\)', '$1.getPixelBytes()'],
+	['<1.21.9', 'encoder\\.writeToTexture\\(([^,;]+), ([\\w.]+), 0, 0, ([\\w.]+), ([\\w.]+)\\);', 'encoder.writeToTexture($1, $2, 0, 0, $3, $4, $2.getWidth(), $2.getHeight(), 0, 0);',
+		'encoder\\.writeToTexture\\(([^,;]+), ([\\w.]+), 0, 0, ([\\w.]+), ([\\w.]+), \\2\\.getWidth\\(\\), \\2\\.getHeight\\(\\), 0, 0\\);', 'encoder.writeToTexture($1, $2, 0, 0, $3, $4);'],
+	['<1.21.9', '(?<=profile|profile\\(\\))\\.properties\\(\\)', '.getProperties()', '(?<=profile|profile\\(\\))\\.getProperties\\(\\)', '.properties()'],
+	['<26.1', '(?<![\\w$.])(mc|minecraft)\\.services\\(\\)\\.sessionService\\(\\)', '$1.getMinecraftSessionService()', '(?<![\\w$.])(mc|minecraft)\\.getMinecraftSessionService\\(\\)', '$1.services().sessionService()'],
 	// GUI render state: submitGuiElement became addGuiElement in 26.1; samplers are separate objects from 1.21.11
 	['<26.1', 'guiRenderState\\.addGuiElement\\(', 'guiRenderState.submitGuiElement(', 'guiRenderState\\.submitGuiElement\\(', 'guiRenderState.addGuiElement('],
 	['<1.21.11', 'singleTexture\\(view, sampler\\)', 'singleTexture(view)', 'singleTexture\\(view\\)', 'singleTexture(view, sampler)'],

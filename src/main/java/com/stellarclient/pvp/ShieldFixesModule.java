@@ -277,7 +277,10 @@ public class ShieldFixesModule extends Module {
 
 	/** The server's own test: does this shield, facing where the player looks, stop damage coming from there? */
 	private static boolean blocksFrom(Player p, BlocksAttacks blocks, DamageSource source, Vec3 from) {
+		//? if >=1.21.9
 		if (blocks.bypassedBy().map(set -> set.contains(source.typeHolder())).orElse(false)) return false;
+		//? else
+		//if (blocks.bypassedBy().map(source::is).orElse(false)) return false;
 		Vec3 to = from.subtract(p.position());
 		to = new Vec3(to.x, 0, to.z).normalize();
 		float yaw = p.getYHeadRot() * Mth.DEG_TO_RAD;
