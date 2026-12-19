@@ -314,7 +314,7 @@ if (family == '1.21.5') {
 			replace '\\bextractProgressBar\\b', 'drawProgressBar', '(?!)', ''
 			// GUI blits take a Function<ResourceLocation, RenderType> before 1.21.6, not a RenderPipeline (mixin descriptors and handler
 			// parameters). Longer than the <26.3 block's RenderPipeline texts, which would win otherwise.
-			replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;(L[\\w/$]+;)', 'Ljava/util/function/Function;$1', '(?!)', ''
+			replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;', 'Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;', '(?!)', ''
 			replace '(?:com\\.mojang\\.renderpearl\\.api\\.pipeline\\.)?\\bRenderPipeline pipeline,', 'java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> pipeline,', '(?!)', ''
 			// 1.21.5: shield models are not generic; the shield foil is the entity glint
 			replace '\\bModel<Unit>', 'Model', '(?!)', ''
@@ -370,7 +370,7 @@ if (family == '1.21.5') {
 			replace 'com\\.mojang\\.blaze3d\\.platform\\.TextInputManager\\.class\\.getDeclaredField\\("textInputEnabled"\\)', 'com.stellarclient.compat.TextInputManager.class.getDeclaredField("enabled")', '(?!)', ''
 			// mixin descriptors of methods that kept their pre-1.21.9 names and types
 			replace 'getArmPose\\(Lnet/minecraft/world/entity/Avatar;', 'getArmPose(Lnet/minecraft/world/entity/player/Player;', '(?!)', ''
-			replace '\\bextractRenderState(\\(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F\\)V)', 'extractRenderState$1', '(?!)', ''
+			replace '\\bextractRenderState(\\(Lnet/minecraft/(?:world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState|client/player/AbstractClientPlayer;Lnet/minecraft/client/renderer/entity/state/PlayerRenderState);F\\)V)', 'extractRenderState$1', '(?!)', ''
 			// HUD text shadow: 1.21.5 draws text with drawString (a String and a FormattedCharSequence form, both returning the end x)
 			replace 'method = "text\\(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ\\)V"', 'method = {"drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I", "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I"}', '(?!)', ''
 			// word renames
