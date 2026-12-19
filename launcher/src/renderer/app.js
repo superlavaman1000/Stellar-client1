@@ -564,7 +564,7 @@ const BUNDLED_NEWS = [
   { tag: 'Store', title: 'The Winter Festival is here', text: `${SHOP_ITEMS.length} cosmetics in the new Stellar Store: 3D hats, wings, pets and auras, plus ${SHOP_ITEMS.filter((it) => it.festive).length} holiday items.`, art: 'shop/pictures/winter_aurora.png', action: 'news-store', cta: 'Open the Store' },
   { tag: 'Cosmetics', title: '21 new picture capes', text: 'Koi, Fuji, Abyss, Polar Sky, Holiday Kitten and more. Try them on in Cosmetics, here or in game.', art: 'news-capes.png', action: 'news-capes', cta: 'Try them on' },
   { tag: 'Launcher', title: 'Resource packs and shaders', text: 'Browse finds packs and shaders that fit your instance. Iris installs itself.', icon: 'browse', action: 'news-shaders', cta: 'Browse shaders' },
-  { tag: 'Practice', title: 'Combat Hub is built in', text: '32 kits, four arenas and a sparring bot. Press Practice to fight.', icon: 'swords', action: 'news-practice', cta: 'Fight a bot' },
+  { tag: 'Practice', title: 'Stellar Orbit is the new Combat Hub', text: '32 editable kits, four arenas, a sparring bot that wears your skin, an ice boat circuit and a parkour climb. Press Practice.', art: 'img/practice/orbit-hub.jpg', action: 'news-practice', cta: 'Open Stellar Orbit' },
 ];
 
 function recentCard(inst, i = 0) {
@@ -935,8 +935,8 @@ function viewHome() {
             ${button}
           </div>
           ${launchPicker(target)}
-          ${target && target.stellar && status === 'idle' ? `<button class="btn btn-square" data-practice="${esc(target.id)}" title="Practice: fight a bot in the Combat Hub" aria-label="Practice">${ICONS.swords}</button>` : ''}
-          ${target ? '' : `<button class="btn btn-square" data-action="practice-stellar" title="Practice: fight a bot in the Combat Hub" aria-label="Practice">${ICONS.swords}</button>`}
+          ${target && target.stellar && status === 'idle' ? `<button class="btn btn-square" data-practice="${esc(target.id)}" title="Practice: Stellar Orbit, the Combat Hub" aria-label="Practice">${ICONS.swords}</button>` : ''}
+          ${target ? '' : `<button class="btn btn-square" data-action="practice-stellar" title="Practice: Stellar Orbit, the Combat Hub" aria-label="Practice">${ICONS.swords}</button>`}
         </div>
         <div class="hero-status"><span class="state-dot ${ready[0]}"></span>${ready[1]}${memory ? `<i></i>${esc(memory)}` : ''}${friendsOnline ? `<i></i><button class="link" data-nav="friends">${friendsOnline} ${friendsOnline === 1 ? 'friend' : 'friends'} online</button>` : ''}${target ? `<i></i><button class="link" data-open="${esc(target.id)}">Instance details</button>` : ''}</div>
         ${error ? `<div class="error-box">${esc(error)}</div>` : ''}
@@ -1160,7 +1160,7 @@ function viewInstance() {
       </div>
       <div class="actions">
         ${mainButton}
-        ${(inst.stellar || (inst.addStellar && state.addon[inst.id]?.installed)) && status !== 'running' ? `<button class="btn btn-lg" data-practice="${esc(inst.id)}" title="Open Stellar Practice: fight a bot in your own arena world" ${status === 'installing' ? 'disabled' : ''}>${ICONS.swords} Practice</button>` : ''}
+        ${(inst.stellar || (inst.addStellar && state.addon[inst.id]?.installed)) && status !== 'running' ? `<button class="btn btn-lg" data-practice="${esc(inst.id)}" title="Open Stellar Orbit: 32 kits, four arenas, a sparring bot and two timed courses" ${status === 'installing' ? 'disabled' : ''}>${ICONS.swords} Practice</button>` : ''}
         <button class="btn btn-lg btn-icon" data-folder="${esc(inst.id)}" aria-label="Open folder" title="Open folder">${ICONS.folder}</button>
         ${status === 'idle' ? `<button class="btn btn-lg btn-icon" data-repair="${esc(inst.id)}" aria-label="Repair installation" title="Repair: check every game file and download damaged ones again">${ICONS.repair}</button>` : ''}
         <button class="btn btn-lg btn-icon btn-danger" data-delete="${esc(inst.id)}" aria-label="Delete instance" title="Delete instance">${ICONS.trash}</button>

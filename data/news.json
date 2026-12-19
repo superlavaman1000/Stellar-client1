@@ -26,11 +26,12 @@
     },
     {
       "tag": "Practice",
-      "title": "Combat Hub is built in",
-      "text": "31 kits, four arenas and a sparring bot. Press Practice to fight.",
+      "title": "Stellar Orbit is the new Combat Hub",
+      "text": "32 editable kits, four arenas, a sparring bot that wears your skin, an ice boat circuit and a parkour climb. Press Practice.",
+      "art": "https://raw.githubusercontent.com/superlavaman1000/Stellar-client1/main/launcher/src/renderer/img/practice/orbit-hub.jpg",
       "icon": "swords",
       "action": "news-practice",
-      "cta": "Fight a bot"
+      "cta": "Open Stellar Orbit"
     }
   ]
 }

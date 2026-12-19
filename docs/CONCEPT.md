@@ -549,7 +549,7 @@ Shown when a player disconnects:
 
 ## 14. Stellar Practice
 
-> ✅ Stellar Practice is the Combat Hub map with Turtle Dojo built in: 31 editable kits, a kit room and forge, a configurable sparring bot (FixzyTheBot), and Netherite, Mushroom, Sand and Forest arenas that restore after every fight. Stellar ships the map and unpacks it on first use; the launcher's Practice button opens it.
+> ✅ Stellar Practice is Stellar Orbit, the Combat Hub map with Turtle Dojo and the Orbit features built in (no add-on mods): 32 editable kits in a kit gallery, switchable restocking supply chests, a configurable sparring bot (FixzyTheBot, wearing your own skin, with health hearts over its head), Netherite, Mushroom, Sand and Forest arenas that restore after every fight (chests keep their contents, and the three biome arenas dig down to deepslate), the Nova Circuit ice boat lap and the Starfall parkour climb with best times, builder mode, and /exportmap. Stellar ships the map and unpacks it on first use into "Stellar Orbit Hub" (never over another save); the launcher's Practice button opens it. If the Orbit add-on jars are installed, they run the map instead.
 
 A single-player practice environment accessible directly from the launcher. Could integrate the earlier PvP practice world idea and eventually the full collection of 26 PvP kits.
 
