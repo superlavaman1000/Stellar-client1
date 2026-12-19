@@ -347,7 +347,8 @@ final class OrbitTests {
 			p.closeContainer();
 			return full + "";
 		});
-		check("/restock lists the hall's 24 supply chests (Stellar's)", stock.equals("24"), stock);
+		int chests = supplyChests(ctx);
+		check("/restock lists the hall's " + chests + " supply chests (Stellar's)", stock.equals(chests + ""), stock);
 		run(ctx, "hub", 6);
 		run(ctx, "arena mushroom", 20);
 		String deep = server(ctx, p -> {
@@ -399,7 +400,10 @@ final class OrbitTests {
 			});
 			if (!ok) missing.add(i);
 		}
-		check("kits 1-32", missing.isEmpty(), missing.isEmpty() ? "all 32" : missing);
+		// A kit this Minecraft version can't have (Spear Mace before 1.21.11) is in the builder's report instead.
+		List<String> newer = leftOut(ctx);
+		missing.removeIf(i -> newer.stream().anyMatch(l -> l.startsWith("kit " + i + " ") && l.contains("needs ")));
+		check("kits 1-32", missing.isEmpty(), missing.isEmpty() ? "all 32 (or left out as newer)" : missing);
 		int tnt = server(ctx, p -> count(p, Items.TNT));
 		check("kit 32 has 128 TNT", tnt == 128, tnt);
 		run(ctx, "kit 1", 2);
@@ -464,7 +468,8 @@ final class OrbitTests {
 			for (int i = 0; i < 45; i++) if (!p.containerMenu.getSlot(i).getItem().isEmpty()) full++;
 			return full + "";
 		});
-		check("/restock lists the hall's 24 supply chests", stock.equals("24"), stock);
+		int chests = supplyChests(ctx);
+		check("/restock lists the hall's " + chests + " supply chests", stock.equals(chests + ""), stock);
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("orbit-08-restock-menu");
 		boolean toggled = server(ctx, p -> {
@@ -1027,10 +1032,14 @@ final class OrbitTests {
 		}
 		check("the mod ships the hub data", data != null, data == null ? "missing" : data.chunks.size() + " chunks, " + data.header.get("minecraft").getAsString());
 		if (data == null) return;
-		List<String> diff = server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000);
-		check("the built hub is identical to the data, chunk by chunk", diff.isEmpty(), diff.isEmpty() ? data.chunks.size() + " chunks" : diff);
+		List<String> diff = new ArrayList<>(server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000));
 		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
 		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
+		// Before 1.21.11 a block the version doesn't have is built as its stand-in (the report says which): a chunk whose
+		// first difference is such a block counts as matching (only the first difference of a chunk is listed).
+		List<String> standIns = report.stream().filter(l -> l.startsWith("left out: block ")).map(l -> l.substring(16).split(" ")[0]).toList();
+		diff.removeIf(d -> standIns.stream().anyMatch(b -> d.contains("wanted " + b + "[") || d.contains("wanted " + b + ",") || d.contains("wanted " + b + ")")));
+		check("the built hub is identical to the data, chunk by chunk", diff.isEmpty(), diff.isEmpty() ? data.chunks.size() + " chunks" + (standIns.isEmpty() ? "" : ", stand-ins for " + standIns) : diff);
 		// 1.21.11 and newer have everything the hub holds; older versions list what they left out, each with the version it needs.
 		boolean complete = HubVersions.compare(HubVersions.running(), "1.21.11") >= 0;
 		check(complete ? "built for this version with nothing left out" : "built for this version, leaving out only newer things",
@@ -1040,6 +1049,18 @@ final class OrbitTests {
 			return p.gameMode.getGameModeForPlayer() + " " + p.level().getServer().getWorldData().getGameType() + " " + (p.level().getOverworldClockTime() % 24000 >= 5000);
 		});
 		check("the build world became the hub: adventure, noon", rules.startsWith("ADVENTURE ADVENTURE true"), rules);
+	}
+
+	/** What the hub builder left out on this Minecraft version (its report without the first line; empty from 1.21.11). */
+	private static List<String> leftOut(ClientGameTestContext ctx) {
+		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
+		return report.isEmpty() ? report : report.subList(1, report.size());
+	}
+
+	/** The hall's 24 supply chests, less those left out as newer than this version (Spears before 1.21.11). */
+	private static int supplyChests(ClientGameTestContext ctx) {
+		return 24 - (int) leftOut(ctx).stream().filter(l -> l.startsWith("supply ") && l.contains("needs ")).count();
 	}
 
 	private static List<String> readLines(Path f) {

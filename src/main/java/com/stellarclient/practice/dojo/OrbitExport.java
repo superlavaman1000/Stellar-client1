@@ -44,6 +44,7 @@ final class OrbitExport {
     z.putNextEntry(new ZipEntry(PREFIX+"level.dat"));z.write(b.toByteArray());z.closeEntry();
     for(var name:FILES)if(Files.isRegularFile(src.resolve(name)))entry(z,PREFIX+name,src.resolve(name));
     String region="dimensions/minecraft/overworld/region/";
+    if(!Files.isDirectory(src.resolve(region)))region="region/"; // older versions keep the overworld's regions at the world's top
     try(var stream=Files.newDirectoryStream(src.resolve(region),"r.*.*.mca")){
      for(Path r:stream)entry(z,PREFIX+region+r.getFileName(),r);
     }
