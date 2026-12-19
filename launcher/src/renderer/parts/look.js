@@ -17,10 +17,16 @@
     ['contrast', 'High Contrast', 'Black, white, strong lines', ['#000000', '#000000', '#ffffff', '#ffd60a']],
     ['ember', 'Ember', 'Warm charcoal', ['#0f0b09', '#231a15', '#f0e6de', '#f0783c']],
     ['aurora', 'Aurora', 'Deep teal', ['#071011', '#122224', '#dff1ec', '#2fcfa3']],
+    ['midnight-red', 'Midnight Red', 'Recommended: black, deep red', ['#111111', '#222222', '#e5e5e5', '#8b0000']],
+    ['arctic-blue', 'Arctic Blue', 'Slate and ice blue', ['#101820', '#243447', '#f2f7fa', '#56c8eb']],
+    ['phantom-purple', 'Phantom Purple', 'Charcoal and purple', ['#13111c', '#2b2538', '#e6e0ef', '#8a58cc']],
+    ['emerald', 'Emerald', 'Forest green', ['#101512', '#273a30', '#e5efe8', '#36a86e']],
+    ['monochrome', 'Monochrome', 'Black, grey, white', ['#0a0a0a', '#232323', '#f4f4f4', '#7a7a7a']],
   ];
   const ACCENTS = [
     ['#8b5cf6', 'Purple'], ['#6366f1', 'Indigo'], ['#3b82f6', 'Blue'], ['#06b6d4', 'Cyan'], ['#14b8a6', 'Teal'],
     ['#22c55e', 'Green'], ['#eab308', 'Gold'], ['#f97316', 'Orange'], ['#ef4444', 'Red'], ['#ec4899', 'Pink'],
+    ['#8b0000', 'Deep red'], ['#56c8eb', 'Ice blue'], ['#8a58cc', 'Phantom purple'], ['#36a86e', 'Emerald'], ['#7a7a7a', 'Grey'],
   ];
   const PAGES = { home: 'Home', library: 'Library', browse: 'Browse', wardrobe: 'Cosmetics', shop: 'Store', friends: 'Friends' };
   const PAGE_IDS = Object.keys(PAGES);

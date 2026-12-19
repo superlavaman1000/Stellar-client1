@@ -48,6 +48,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("looks".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The four-colour themes, developer-mode unlocks, Locator Heads and the PvP Styles item icons (LooksShots).
+			LooksShots.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("pvpicons".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The PvP Styles icons: the list and two open styles, at GUI scale 2 and 1 (stellar-97-pvpicons-*).
 			for (int scale : new int[] {2, 1}) {

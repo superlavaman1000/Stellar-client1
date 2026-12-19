@@ -56,8 +56,13 @@ function shopEarnedLine(it) {
   return `Earned: ${how}${note && shopOwns(it) ? ` (yours is ${note})` : ''}.`;
 }
 
+/** Developer mode (a launcher run from source): everything shows as yours, in this launcher and its games only. */
+const shopDevUnlocked = () => !!(state.system && state.system.devMode);
+const SHOP_DEV_NOTE = '<div class="wd-note shop-dev-note"><b>Developer: all unlocked.</b> Every cosmetic is yours in this launcher and in games it starts. Other players only see what you really own.</div>';
+
 /** Yours when it's free, or the server says you bought it (or, for an earned item, that you earned it). */
 function shopOwns(it) {
+  if (shopDevUnlocked()) return true;
   if (it.earned) {
     const w = shopWallet();
     return !!w && w.owned.includes(it.id);
@@ -165,6 +170,7 @@ function viewShop() {
     : `<div class="empty empty-sm"><h2>You own everything here</h2><p class="muted">Turn off “Hide owned” to see them again.</p></div>`;
   return `<div class="shop-page">
     <div class="page-head"><h1>Store</h1>${shopWalletPill()}</div>
+    ${shopDevUnlocked() ? SHOP_DEV_NOTE : ''}
     ${shopHero()}
     <div class="shop-bar-row">
       <div class="seg br-seg shop-tabs" data-seg="shop-tab" role="group" aria-label="Category"><span class="br-seg-ind" aria-hidden="true"></span>${tabs}</div>

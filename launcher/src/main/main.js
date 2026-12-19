@@ -249,6 +249,10 @@ handle('news:get', async () => {
 
 // Browse > PvP Styles (pvpstyles.js): GitHub's styles.json or the bundled copy, whichever is newer, checked.
 handle('pvp:styles', () => pvpStyles.get());
+// Their icons as the real items, read from the player's installed client jar (pvp-item-icons.js); {} until one is installed.
+handle('pvp:itemIcons', () =>
+  require('./pvp-item-icons').load({ versionsDir: paths.versions(), cacheDir: path.join(paths.root(), 'cache', 'pvp-icons'), nativeImage })
+);
 
 handle('skin:default', () => {
   const fs = require('fs');

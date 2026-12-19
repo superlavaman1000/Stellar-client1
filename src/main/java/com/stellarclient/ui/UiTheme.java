@@ -26,7 +26,16 @@ public final class UiTheme {
 		EMBER("Ember", 0xFF1C1210, 0xFFFFF1E4, false, 1f, 0.10f),
 		FOREST("Forest", 0xFF0B1712, 0xFFEFFFF6, false, 1f, 0.10f),
 		LIGHT("Light", 0xFFF3F4F7, 0xFF14171C, true, 1f, 0.55f),
-		HIGH_CONTRAST("High Contrast", 0xFF000000, 0xFFFFFFFF, false, 0.62f, 0f);
+		HIGH_CONTRAST("High Contrast", 0xFF000000, 0xFFFFFFFF, false, 0.62f, 0f),
+		// Four-colour schemes: background, surface (cards, controls), accent, text. Picking one also picks its accent.
+		MIDNIGHT_RED("Midnight Red", 0xFF111111, 0xFFE5E5E5, 0xFF222222, "Midnight Red"),
+		ARCTIC_BLUE("Arctic Blue", 0xFF101820, 0xFFF2F7FA, 0xFF243447, "Arctic Blue"),
+		PHANTOM_PURPLE("Phantom Purple", 0xFF13111C, 0xFFE6E0EF, 0xFF2B2538, "Phantom Purple"),
+		EMERALD("Emerald", 0xFF101512, 0xFFE5EFE8, 0xFF273A30, "Emerald"),
+		MONOCHROME("Monochrome", 0xFF0A0A0A, 0xFFF4F4F4, 0xFF232323, "Monochrome");
+
+		/** The scheme marked as recommended where schemes are listed. */
+		public static final Palette RECOMMENDED = MIDNIGHT_RED;
 
 		public final String label;
 		/** Surface colour (cards and, with some transparency, panels). */
@@ -44,7 +53,25 @@ public final class UiTheme {
 			this.light = light;
 			this.gamma = gamma;
 			this.boost = boost;
+			this.surface = 0;
+			this.accentTheme = null;
 		}
+
+		Palette(String label, int bg, int ink, int surface, String accentTheme) {
+			this.label = label;
+			this.bg = bg;
+			this.ink = ink;
+			this.light = false;
+			this.gamma = 1f;
+			this.boost = 0.08f;
+			this.surface = surface;
+			this.accentTheme = accentTheme;
+		}
+
+		/** Cards and controls of a four-colour scheme, or 0 when the greys are all derived from bg and ink. */
+		public final int surface;
+		/** The accent theme (StellarTheme display name) that goes with this scheme, or null. */
+		public final String accentTheme;
 
 		/** Where a grey sits between background (0) and ink (1), reshaped for this scheme's contrast. */
 		float shape(float t) {
@@ -157,8 +184,37 @@ public final class UiTheme {
 		Tokens.SLIDER_TRACK = map(0xFF2A2D31);
 		Tokens.KEYBIND_OUTLINE = map(0xFF3A3D40);
 		Tokens.TOOLTIP = map(0xF20B0D10);
+		if (p.surface != 0) surfaces(p, opacity);
 		Tokens.R_PANEL = 3f * round;
 		Tokens.R_CONTROL = 2f * round;
+	}
+
+	/** A four-colour scheme: cards, controls and their hover and outline shades come from its surface colour. */
+	private static void surfaces(Palette p, int opacity) {
+		int s = p.surface, bg = p.bg, ink = p.ink;
+		Tokens.RAISED = s;
+		Tokens.RAISED_HOVER = Theme.mix(s, ink, 0.08f);
+		Tokens.CARD_HOVER = Theme.mix(s, ink, 0.11f);
+		Tokens.CHIP = Theme.mix(bg, s, 0.40f);
+		Tokens.CARD_OUTLINE = Theme.mix(bg, s, 0.70f);
+		Tokens.CARD_OUTLINE_HOVER = Theme.mix(s, ink, 0.16f);
+		Tokens.SECTION_OUTLINE = Theme.mix(bg, s, 0.80f);
+		Tokens.HAIRLINE = alpha(Theme.mix(s, ink, 0.25f), 0x55);
+		Tokens.POPOVER = alpha(Theme.mix(bg, s, 0.55f), 0xFA);
+		Tokens.DIALOG = alpha(Theme.mix(bg, s, 0.35f), 0xFA);
+		Tokens.TEXT = ink;
+		Tokens.TEXT_BODY = Theme.mix(ink, s, 0.08f);
+		Tokens.TEXT_LABEL = Theme.mix(ink, s, 0.45f);
+		Tokens.TEXT_MUTED = Theme.mix(ink, s, 0.38f);
+		Tokens.TEXT_FAINT = Theme.mix(ink, s, 0.58f);
+		Tokens.DISABLED_FILL = Theme.mix(s, ink, 0.05f);
+		Tokens.DISABLED_TEXT = Theme.mix(ink, s, 0.50f);
+		Tokens.TOGGLE_OFF_TRACK = Theme.mix(s, ink, 0.14f);
+		Tokens.TOGGLE_OFF_KNOB = Theme.mix(ink, s, 0.45f);
+		Tokens.SCROLLBAR = Theme.mix(s, ink, 0.12f);
+		Tokens.SCROLLBAR_HOVER = Theme.mix(s, ink, 0.28f);
+		Tokens.SLIDER_TRACK = Theme.mix(s, ink, 0.10f);
+		Tokens.KEYBIND_OUTLINE = Theme.mix(s, ink, 0.22f);
 	}
 
 	/** "Enabled" on its dark green bar: brightened from the original #2E9A2E, which was under 3:1 on that fill. */

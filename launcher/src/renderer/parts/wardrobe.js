@@ -199,7 +199,8 @@ function viewWardrobe() {
       </section>
       <section class="wd-pick">
         <div class="seg br-seg shop-tabs" data-seg="wd-tab" role="group" aria-label="Slot"><span class="br-seg-ind" aria-hidden="true"></span>${tabs}</div>
-        ${online ? '' : '<div class="wd-note">Stellar Social is offline, so only free items show as yours. What you pick still saves to the game.</div>'}
+        ${shopDevUnlocked() ? SHOP_DEV_NOTE : ''}
+        ${online || shopDevUnlocked() ? '' : '<div class="wd-note">Stellar Social is offline, so only free items show as yours. What you pick still saves to the game.</div>'}
         ${inGame ? `<div class="wd-note">${slot === 'shield' ? 'Shield skins show on the shield you hold in game.' : 'Trims show on the armor you wear in game.'} The pictures here show how they look.</div>` : ''}
         ${colours}
         ${ownedGrid}
