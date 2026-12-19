@@ -9,6 +9,12 @@ public final class TextInput {
 	private TextInput() {
 	}
 
+	public void startTextInput() {
+	}
+
+	public void stopTextInput() {
+	}
+
 	public void startTextInput(Object owner) {
 	}
 

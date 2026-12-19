@@ -462,6 +462,12 @@ def stellar1212Texts = [
 	['import net\\.minecraft\\.client\\.renderer\\.RenderPipelines;(\\r?\\n)', 'import com.stellarclient.compat.RenderPipelines;$1'],
 	['net\\.minecraft\\.client\\.renderer\\.RenderPipelines\\.(\\w)', 'com.stellarclient.compat.RenderPipelines.$1'],
 	['import net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.hud\\.HudElementRegistry;(\\r?\\n)', 'import com.stellarclient.compat.HudElementRegistry;$1'],
+	// The 26.2 block (<26.3) also covers 1.21.2: where its text overlaps one of ours, ours is made longer so it wins.
+	['import com\\.mojang\\.renderpearl\\.api\\.textures\\.GpuTextureView;(\\r?\\n)', 'import com.stellarclient.compat.GpuTextureView;$1'],
+	['com\\.mojang\\.renderpearl\\.api\\.pipeline\\.RenderPipeline(\\W)', 'com.stellarclient.compat.RenderPipeline$1'],
+	// Shared compat code written for 26.2 (compat/Keys, compat/Poses).
+	['InputConstants\\.isKeyDown\\(mc\\.getWindow\\(\\), key\\)', 'InputConstants .isKeyDown(mc.getWindow().getWindow(), key)'],
+	['poseStack\\.mulPose\\(rotation\\)', 'poseStack.mulPose(new org.joml.Quaternionf(rotation))'],
 ]
 stellar1212Names.each { entry ->
 	def (String from, String to) = entry
