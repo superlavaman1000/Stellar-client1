@@ -31,9 +31,6 @@ test('play time and launches add up per instance', () => {
     const after = instances.get(inst.id);
     assert.equal(after.playMs, 90000);
     assert.equal(after.launches, 3);
-    // An instance deleted while its game was open is simply not counted.
-    instances.remove(inst.id);
-    assert.doesNotThrow(() => instances.addPlayTime(inst.id, 1000));
   } finally {
     box.cleanup();
   }

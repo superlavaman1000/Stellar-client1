@@ -91,7 +91,9 @@ function set(id, fields) {
 
 /** The one change the window may make to an instance directly. */
 function rename(id, name) {
-  return update(id, { name: String(name ?? '') });
+  const clean = String(name ?? '').trim();
+  // An empty name keeps the one it had.
+  return clean ? update(id, { name: clean }) : get(id);
 }
 
 /** After a game closes: one more launch and the time it ran, for the Home page's stats. */
