@@ -52,25 +52,19 @@ public abstract class AbstractContainerScreenMixin {
 		target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V"))
 	private void stellar$dim(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
-	*///?} else {
-	//? if =1.21.2 {
+	*///?} elif =1.21.2 {
 	/*@Inject(method = "renderSlots", at = @At("TAIL"))
 	private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?}
-	//? if !=1.21.4 {
-	//? if !=1.21.2
+	*///?} elif =1.21.4 {
+	/*@Inject(method = "renderSlots", at = @At("TAIL"))
+	private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} elif >=26.4 || <1.21.11 {
+	/*// 26.4, 1.21.9, 1.21.10 and 1.21.5: extractSlots has no mouse position.
 	@Inject(method = "extractSlots", at = @At("TAIL"))
-	//? if >=26.4 {
-	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?} else if >=1.21.11 {
-	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
-	//?} else if =1.21.5 {
-	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?}
-	//?} else {
-	/*@Inject(method = "renderSlots", at = @At("TAIL"))
 	private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?}
+	*///?} else {
+	@Inject(method = "extractSlots", at = @At("TAIL"))
+	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
 	//?}
 		if (stellar$self() instanceof CreativeModeInventoryScreen || !InventorySearch.filtering(stellar$self())) return;
 		for (Slot slot : menu.slots) {

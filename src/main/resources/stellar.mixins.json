@@ -8,6 +8,8 @@
 		"LoadingOverlayMixin",
 		"MinecraftTitleMixin",
 		"WindowIconMixin",
+		"LevelRenderHooksMixin",
+		"HitboxesLegacyMixin",
 		"AbstractContainerScreenMixin",
 		"AbstractContainerScreenAccessor",
 		"InventoryStyleContainerMixin",

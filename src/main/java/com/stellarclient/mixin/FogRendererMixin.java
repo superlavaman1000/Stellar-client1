@@ -167,11 +167,18 @@ public abstract class FogRendererMixin {
 		CallbackInfoReturnable<FogData> cir) {
 		stellar$apply(camera, cir.getReturnValue());
 	}
-	//?} else {
+	//?} else if >=1.21.11 {
 	/*// Before 26.1 (checked on 1.21.11): setupFog returns the fog colour and writes its local FogData straight into the fog buffer:
 	// change the FogData just before that (the buffer is mapped right after the only RenderSystem.getDevice() call).
 	@Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;"))
 	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
+		CallbackInfoReturnable<org.joml.Vector4f> cir, @com.llamalad7.mixinextras.sugar.Local FogData fog) {
+		stellar$apply(camera, fog);
+	}
+	*///?} else {
+	/*// 1.21.9-1.21.10: as 1.21.11, with a boolean foggy parameter.
+	@Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;"))
+	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, boolean foggy, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
 		CallbackInfoReturnable<org.joml.Vector4f> cir, @com.llamalad7.mixinextras.sugar.Local FogData fog) {
 		stellar$apply(camera, fog);
 	}

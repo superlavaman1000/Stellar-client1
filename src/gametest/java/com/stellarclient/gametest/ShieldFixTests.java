@@ -60,26 +60,24 @@ final class ShieldFixTests {
 				public void send(Packet<?> packet) {
 				}
 
-				//? if !=1.21.5 {
 				@Override
-				//? if !=1.21.4 {
+				//? if !=1.21.4 && !=1.21.5 {
 				public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener) {
 				}
+				//?} else {
+				/*public void send(Packet<?> packet, net.minecraft.network.PacketSendListener listener) {
+				}
+				*///?}
 
+				// 1.21.4, 1.21.9 and 1.21.10 keep "loaded" on the player instead (setClientLoaded below; 1.21.5: Bot.hasClientLoaded).
+				//? if !=1.21.4 && !=1.21.9 && !=1.21.5 {
 				@Override
 				public boolean hasClientLoaded() {
 					return true;
-				//?} else {
-				/*public void send(Packet<?> packet, net.minecraft.network.PacketSendListener listener) {
-				*///?}
 				}
-				//?} else {
-				/*@Override
-				public void send(Packet<?> packet, net.minecraft.network.PacketSendListener listener) {
-				}
-				*///?}
+				//?}
 			};
-			//? if =1.21.4 {
+			//? if =1.21.4 || =1.21.9 {
 			/*setClientLoaded(true);
 			*///?}
 			snapTo(pos, yaw, 0);

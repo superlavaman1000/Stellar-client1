@@ -1368,7 +1368,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			if (wideFov < 125) throw new AssertionError("Custom FOV not applied: " + wideFov);
 
 			// The Stellar card on the death screen.
-			//? if !=1.21.5 {
+			//? if >=1.21.11 {
 			ctx.setScreen(() -> new net.minecraft.client.gui.screens.DeathScreen(Component.literal("Player0 was slain by Stellar Bot"), false,
 				net.minecraft.client.Minecraft.getInstance().player));
 			//?} else

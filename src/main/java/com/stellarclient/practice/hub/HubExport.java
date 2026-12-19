@@ -330,11 +330,8 @@ public final class HubExport {
 		flat.add("layers", layers);
 		w.add("flat", flat);
 		JsonObject rules = new JsonObject();
-		//? if <1.21.2 {
-		/*// The data keeps 26.x game rule ids; 1.21 names them differently, so a 1.21 export has none.
-		*///?} else if =1.21.5 {
-		/*// 1.21.5 names its game rules differently (camelCase), so a 1.21.5 export carries none.
-		*///?} else {
+		// Not on 1.21, 1.21.2, 1.21.9 and 1.21.10 (export runs on the newest version only).
+		//? if >=1.21.11 || =1.21.4 {
 		var now = level.getGameRules();
 		//? if !=1.21.4 {
 		var fresh = new net.minecraft.world.level.gamerules.GameRules(level.enabledFeatures());
@@ -357,6 +354,7 @@ public final class HubExport {
 			}
 		});
 		//?}
+		// (export runs on the newest version only; older game rules are not exported)
 		w.add("gamerules", rules);
 		return w;
 		//?}

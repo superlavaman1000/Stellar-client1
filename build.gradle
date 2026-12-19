@@ -420,6 +420,129 @@ if (family == '1.21.5') {
 	}
 }
 
+// ---- Renames for the 1.21.9 family (1.21.9, 1.21.10), docs/port/1.21.9.md ---------------------------------------
+// Pure renames between the 26.3 names in src/ and older Mojang/Fabric names. Each condition is the version range
+// where the older name is right (checked against the Minecraft and Fabric API jars), so families agree.
+// r(condition, 26.3 text, older text, options): whole-token swap. Stonecutter turns the 26.3 text into the older
+// text on matching families and back on the others, so the older text must never appear in src/
+// (gradlew :1.21.9:checkRenames1219 -Pstellar.families=1.21.9 lists any that do).
+// Options: esc: n writes character n of the older text as a \uXXXX escape: javac reads it as the same name, but
+// the escaped spelling is unique, so it can be swapped back even when the plain older name is common in src/
+// (render, screen, Gui...). before/after: extra regex the 26.3 text must follow / be followed by.
+def renames1219 = []
+def r1219 = { String cond, String now, String old, Map o = [:] ->
+	def word = { String s, boolean first -> (first ? s[0] : s[-1]) ==~ /[A-Za-z0-9_$]/ }
+	def edge = { String s, String pre, String post ->
+		(word(s, true) ? '(?<![A-Za-z0-9_$])' : '') + (pre ?: '') + java.util.regex.Pattern.quote(s) + (post ?: '') + (word(s, false) ? '(?![A-Za-z0-9_])' : '')
+	}
+	def written = old
+	if (o.esc != null) written = old.substring(0, o.esc) + String.format('\\u%04x', (int) old.charAt(o.esc)) + old.substring(o.esc + 1)
+	renames1219 << [cond, edge(now, o.before, o.after), written, edge(written, o.before, o.after), now]
+}
+// lead1219: the same swap, but the match starts with one character before it (kept as is). The 26.4 block swaps
+// some RenderPipeline texts both ways and holds them on older families too; a match that starts earlier wins.
+def lead1219 = { String cond, String lead, String now, String old, int esc ->
+	def written = old.substring(0, esc) + String.format('\\u%04x', (int) old.charAt(esc)) + old.substring(esc + 1)
+	renames1219 << [cond, '(' + lead + ')' + java.util.regex.Pattern.quote(now), '$1' + java.util.regex.Matcher.quoteReplacement(written),
+		'(' + lead + ')' + java.util.regex.Pattern.quote(written), '$1' + java.util.regex.Matcher.quoteReplacement(now), 'raw']
+}
+lead1219('<26.3', '\\n', 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;', 'import com.mojang.blaze3d.pipeline.RenderPipeline;', 18)
+lead1219('<26.3', '[^\\w.]', 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline pipeline', 11)
+lead1219('<26.3', '[(;]', 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Lcom/mojang/blaze3d/pipeline/RenderPipeline;', 12)
+// Class and package moves
+r1219('<26.1', 'GuiGraphicsExtractor', 'GuiGraphics')
+r1219('<26.3', 'com.mojang.renderpearl.api.pipeline', 'com.mojang.blaze3d.pipeline', [esc: 11])
+r1219('<26.3', 'com/mojang/renderpearl/api/pipeline', 'com/mojang/blaze3d/pipeline')
+r1219('<26.3', 'com.mojang.renderpearl.api.textures', 'com.mojang.blaze3d.textures', [esc: 11])
+r1219('<26.3', 'com.mojang.renderpearl.api.vertex', 'com.mojang.blaze3d.vertex', [esc: 11])
+r1219('<1.21.11', 'Identifier', 'ResourceLocation')
+r1219('<1.21.11', 'net.minecraft.util.Util', 'net.minecraft.Util')
+r1219('<26.1', 'net.minecraft.client.multiplayer.chat.GuiMessage', 'net.minecraft.client.GuiMessage')
+r1219('<26.1', 'net.minecraft.client.multiplayer.chat.GuiMessageTag', 'net.minecraft.client.GuiMessageTag')
+r1219('<26.1', 'net/minecraft/client/multiplayer/chat/GuiMessage', 'net/minecraft/client/GuiMessage')
+r1219('<26.1', 'net/minecraft/client/multiplayer/chat/GuiMessageTag', 'net/minecraft/client/GuiMessageTag')
+r1219('<1.21.11', 'net.minecraft.client.model.player.PlayerModel', 'net.minecraft.client.model.PlayerModel')
+r1219('<1.21.11', 'net.minecraft.client.model.object.equipment.ShieldModel', 'net.minecraft.client.model.ShieldModel')
+r1219('<1.21.11', 'net.minecraft.client.renderer.rendertype', 'net.minecraft.client.renderer', [esc: 22])
+r1219('<1.21.11', 'Lnet/minecraft/client/renderer/rendertype/', 'Lnet/minecraft/client/renderer/', [esc: 23])
+r1219('<1.21.11', 'RenderTypes', 'RenderType', [esc: 0])
+r1219('<26.2', 'EntityTypes', 'EntityType', [esc: 0])
+r1219('<26.2', 'Hud', 'Gui', [esc: 0])
+r1219('<26.1', 'net.minecraft.client.gui.components.PlayerFaceExtractor', 'net.minecraft.client.gui.components.PlayerFaceRenderer')
+r1219('<26.1', 'PlayerFaceExtractor.extractRenderState', 'PlayerFaceRenderer.draw')
+r1219('<26.1', 'ClientCommands', 'ClientCommandManager')
+r1219('<26.1', 'net.fabricmc.fabric.api.client.keymapping.v1', 'net.fabricmc.fabric.api.client.keybinding.v1')
+r1219('<26.1', 'KeyMappingHelper', 'KeyBindingHelper')
+r1219('<26.1', 'registerKeyMapping', 'registerKeyBinding')
+r1219('<26.1', 'net.minecraft.client.renderer.state.level', 'net.minecraft.client.renderer.state', [esc: 30])
+r1219('<26.1', 'net.minecraft.client.renderer.state.gui', 'net.minecraft.client.gui.render.state')
+r1219('<1.21.11', 'net.minecraft.world.entity.vehicle.minecart', 'net.minecraft.world.entity.vehicle', [esc: 28])
+r1219('<26.1', 'LivingEntityRenderLayerRegistrationCallback', 'LivingEntityFeatureRendererRegistrationCallback')
+r1219('<26.1', 'ClientTooltipComponentCallback', 'TooltipComponentCallback')
+r1219('<26.1', 'Screens.getWidgets(', 'Screens.getButtons(')
+r1219('<26.1', 'ScreenEvents.afterExtract(', 'ScreenEvents.afterRender(')
+// Members
+r1219('<26.2', '.gui.screen()', '.screen', [esc: 1])
+r1219('<26.2', '.gui.setScreen(', '.setScreen(', [esc: 1])
+r1219('<26.2', '.gui.overlay()', '.getOverlay()')
+r1219('<26.2', 'mc.gui.hud.isHidden()', 'mc.options.hideGui', [esc: 3])
+r1219('<26.2', '.gui.hud.', '.gui.', [esc: 1])
+r1219('<26.1', 'getChat().addClientSystemMessage(', 'getChat().addMessage(')
+r1219('<26.1', 'nonEmptyItemCopyStream()', 'nonEmptyStream().map(net.minecraft.world.item.ItemStack::copy)')
+r1219('<26.1', 'getWindow().isFocused()', 'isWindowActive()', [before: '(?<=Minecraft\\.getInstance\\(\\)\\.)'])
+r1219('<26.1', 'VanillaHudElements.MOB_EFFECTS', 'VanillaHudElements.STATUS_EFFECTS')
+r1219('<26.2', 'mainCamera()', 'getMainCamera()')
+r1219('<1.21.11', 'camera.entity()', 'camera.getEntity()')
+r1219('<1.21.11', 'leftVector()', 'getLeftVector()')
+r1219('<1.21.11', 'upVector()', 'getUpVector()')
+r1219('<1.21.11', 'forwardVector()', 'getLookVector()')
+r1219('<1.21.11', 'isOverlayVisible()', 'isF3Visible()')
+r1219('<1.21.11', 'KeyMapping.Category.DEBUG', '((KeyMapping.Category) null)')
+r1219('<1.21.11', '.identifier()', '.location()', [esc: 1])
+r1219('<1.21.11', 'ARGB.multiplyAlpha(', 'com.stellarclient.compat.Colors.multiplyAlpha(')
+r1219('<26.1', 'entityTags()', 'getTags()')
+// 1.21.11 turned the Graphics option (fast/fancy/fabulous) into a preset of the same names
+r1219('<1.21.11', 'GraphicsPreset', 'GraphicsStatus')
+r1219('<1.21.11', 'graphicsPreset()', 'graphicsMode()')
+r1219('<1.21.11', 'net.minecraft.world.level.gamerules.GameRules', 'net.minecraft.world.level.GameRules')
+r1219('<1.21.11', 'net.minecraft.world.entity.vehicle.boat.Boat', 'net.minecraft.world.entity.vehicle.Boat')
+r1219('<1.21.11', 'net.minecraft.world.entity.animal.parrot.Parrot', 'net.minecraft.world.entity.animal.Parrot')
+r1219('<1.21.11', 'net.minecraft.world.entity.animal.pig.Pig', 'net.minecraft.world.entity.animal.Pig')
+r1219('<1.21.11', 'net.minecraft.world.entity.monster.zombie.Zombie', 'net.minecraft.world.entity.monster.Zombie')
+r1219('<1.21.11', 'debugEntries.setOverlayVisible(', 'debugEntries.setF3Visible(')
+r1219('<1.21.11', 'InputConstants.MOUSE_BUTTON_4', 'org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_4')
+// (starts at the whitespace before it so it wins over the 1.21.11 block's registerReloader rule, which leaves Identifier as is)
+renames1219 << ['<1.21.11', '(\\s)\\.registerReloadListener\\(Identifier\\b', '$1.registerReloader(ResourceLocation', '(\\s)\\.registerReloader\\(ResourceLocation\\b', '$1.registerReloadListener(Identifier', 'raw']
+r1219('<26.1', 'chunkPosition().x()', 'chunkPosition().x', [after: '(?!\\()'])
+r1219('<26.1', 'chunkPosition().z()', 'chunkPosition().z', [after: '(?!\\()'])
+r1219('<26.1', 'getOverworldClockTime()', 'getDayTime()')
+// GuiGraphics (GuiGraphicsExtractor in 26.1+) drawing calls, on the usual variable names g / graphics
+[text: 'drawString', centeredText: 'drawCenteredString', item: 'renderItem', fakeItem: 'renderFakeItem',
+	itemDecorations: 'renderItemDecorations', textWithWordWrap: 'drawWordWrap',
+	textWithBackdrop: 'drawStringWithBackdrop', entity: 'submitEntityRenderState', horizontalLine: 'hLine',
+	verticalLine: 'vLine'].each { now, old -> r1219('<26.1', now, old, [before: '(?<=\\b(?:g|graphics)\\.)', after: '(?=\\()']) }
+// 1.21.9 and 1.21.10 only: outline was submitOutline (1.21.11: renderOutline, which the 1.21.11 block may have written already)
+// (the match starts one character early so it wins over the 1.21.11 block's g.outline rule, which starts at g)
+renames1219 << ['>=1.21.9 <1.21.11', '([\\s(!&|])(g|graphics)\\.outline\\(', '$1$2.submitOutline(', '([\\s(!&|])(g|graphics)\\.submitOutline\\(', '$1$2.outline(', 'raw']
+// extract* (26.1+) -> render* overrides and mixin targets
+r1219('<26.1', 'extractRenderStateWithTooltipAndSubtitles', 'renderWithTooltipAndSubtitles')
+// (not entity renderers' extractRenderState(Entity, State, float), which kept its name)
+r1219('<26.1', 'extractRenderState', 'render', [esc: 0, after: '(?!\\(Lnet/minecraft/world/entity/)'])
+r1219('<26.1', 'extractProgressBar', 'drawProgressBar')
+['Background', 'TransparentBackground', 'Panorama', 'Slots', 'Contents', 'Content', 'SlotHighlightBack', 'SlotHighlightFront',
+	'PingIcon', 'DeferredElements', 'Image'].each { r1219('<26.1', 'extract' + it, 'render' + it) }
+// Not on 1.21, 1.21.2, 1.21.4 and 1.21.5: those families have their own one-way renames, and src/ holds literal
+// 1.21, 1.21.2, 1.21.4 and 1.21.5 text in their branches.
+if (!sc.current.parsed.matches('<=1.21.4') && !sc.current.parsed.matches('=1.21.5')) stonecutter {
+	replacements {
+		renames1219.each { rule ->
+			regex(rule[0].split(' ').every { sc.current.parsed.matches(it) }) {
+				def q = { String s -> rule.size() > 5 ? s : java.util.regex.Matcher.quoteReplacement(s) }
+				replace(rule[1], q(rule[2]), rule[3], q(rule[4]))
+			}
+		}
+	}
+}
 // ---- 1.21.4 family: renames (26.3 text -> 1.21.4 text), see docs/port/1.21.4.md ----
 // One-way: the way back ('(?!)') never matches, so these never touch another family's sources. src/ stays
 // 26.3; switching the active project to 1.21.4 is not supported (edit src/ in its 26.3 form).
@@ -816,10 +939,11 @@ rename1211('26.1', /\b((?:[a-z]\w*\.)*)ChunkPos\.containing\(/, 'new $1ChunkPos/
 }
 // Game tests.
 rename1211('26.1', /\bmc\.resizeGui\(\)/, 'mc.resizeDisplay()', /\bmc\.resizeDisplay\(\)/, 'mc.resizeGui()')
-rename1211('26.1', /\bmc\.gameRenderer\.mainRenderTarget\(\)/, 'mc.getMainRenderTarget()', /\bmc\.getMainRenderTarget\(\)/, 'mc.gameRenderer.mainRenderTarget()')
+// 26.2 moved the main render target to GameRenderer (26.1 has Minecraft.getMainRenderTarget() too).
+rename1211('26.2', /\bmc\.gameRenderer\.mainRenderTarget\(\)/, 'mc.getMainRenderTarget()', /\bmc\.getMainRenderTarget\(\)/, 'mc.gameRenderer.mainRenderTarget()')
 rename1211('26.1', /\bmc\.gameRenderer\.(?:mainCamera|getMainCamera)\(\)\.getFov\(\)/, 'com.stellarclient.compat.Cameras.fov(mc.gameRenderer.getMainCamera())', /\bcom\.stellarclient\.compat\.Cameras\.fov\(mc\.gameRenderer\.getMainCamera\(\)\)/, 'mc.gameRenderer.mainCamera().getFov()')
 rename1211('26.1', /\bworld\.getConnection\(\)\.waitForChunksRender\(\)/, 'world.getClientWorld().waitForChunksRender()', /\bworld\.getClientWorld\(\)\.waitForChunksRender\(\)/, 'world.getConnection().waitForChunksRender()')
-rename1211('26.1', /\bserver\.getWorldData\(\)\.setAllowCommands\(/, 'server.getPlayerList().setAllowCommandsForAllPlayers(', /\bserver\.getPlayerList\(\)\.setAllowCommandsForAllPlayers\(/, 'server.getWorldData().setAllowCommands(')
+rename1211('26.2', /\bserver\.getWorldData\(\)\.setAllowCommands\(/, 'server.getPlayerList().setAllowCommandsForAllPlayers(', /\bserver\.getPlayerList\(\)\.setAllowCommandsForAllPlayers\(/, 'server.getWorldData().setAllowCommands(')
 rename1211('26.1', /\.addPlayerMessage\(/, '.addMessage/*player*/(', /\.addMessage\/\*player\*\/\(/, '.addPlayerMessage(')
 rename1211('26.1', /\.addServerSystemMessage\(/, '.addMessage/*server*/(', /\.addMessage\/\*server\*\/\(/, '.addServerSystemMessage(')
 rename1211('26.1', /\.swing\(([\w.]+), net\.minecraft\.world\.item\.component\.SwingAnimation\.DEFAULT, (\w+)\)/, '.swing($1, $2)/*anim*/', /\.swing\(([\w.]+), (\w+)\)\/\*anim\*\//, '.swing($1, net.minecraft.world.item.component.SwingAnimation.DEFAULT, $2)')
@@ -835,6 +959,24 @@ rename1211('26.3', /\(Lcom\/mojang\/renderpearl\/api\/pipeline\/RenderPipeline;/
 rename1211('26.3', /, com\.mojang\.renderpearl\.api\.pipeline\.RenderPipeline pipeline\b/, ', com.mojang.blaze3d.pipeline.RenderPipeline/*rp*/ pipeline', /, com\.mojang\.blaze3d\.pipeline\.RenderPipeline\/\*rp\*\/ pipeline\b/, ', com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline')
 rename1211('26.1', /(\w)\(LevelRenderContext context\b/, '$1(WorldRenderContext context', /(\w)\(WorldRenderContext context\b/, '$1(LevelRenderContext context')
 // ==== end of the 1.21.11 renames ====================================================================
+// ---- 26.1 family (Minecraft 26.1, 26.1.1, 26.1.2): docs/port/26.1.md ----
+// The 1.21.11 renames above (rename1211, everything older than 26.2 or 26.3) cover what changed in 26.2 for 26.1
+// as well: the Gui/Hud split, mainCamera, EntityTypes, the coloured block collections, the GPU package. This one
+// is 26.1 only, one way, and registered only when building 26.1.
+def stellar261 = sc.current.parsed.matches('>=26.1') && sc.current.parsed.matches('<26.2')
+if (stellar261) {
+	[
+		// The Fabric client game test API (5.1.0) names the client level getClientLevel() there (game tests only).
+		['world.getConnection().waitForChunksRender()', 'world.getClientLevel().waitForChunksRender()'],
+	].each { entry ->
+		def (String from, String to) = entry
+		sc.replacements.regex(true) {
+			replace(java.util.regex.Pattern.quote(from), java.util.regex.Matcher.quoteReplacement(to), '(?!)', '')
+		}
+	}
+}
+// ---- end 26.1 family ----
+
 // ===== 1.21 family (Minecraft 1.21, 1.21.1) ===== renames and moves, see docs/port/1.21.md.
 // 26.3 text -> 1.21 text. Classes in com.stellarclient.compat.mc121 are 1.21 stand-ins that keep 26.3's names.
 if (sc.current.parsed.matches('<1.21.2')) {
@@ -1381,6 +1523,24 @@ if (stellar1212) {
 		}
 	}
 }
+if (family == '1.21.9') tasks.register('checkRenames1219') {
+	def srcDir = rootProject.file('src')
+	def rules = renames1219.collect { [it[3], it[2]] }
+	doLast {
+		def bad = []
+		srcDir.eachFileRecurse { f ->
+			if (!f.name.endsWith('.java') || f.path.contains('smoke1212') || f.path.contains('mc121')) return
+			// Only the code that is live in src/ (26.3): that is where a way-back rule would turn an older name into
+			// the 26.3 one. Branches for other versions are comments here; the 1.21, 1.21.2 and 1.21.4 ones hold literal
+			// older names on purpose (these rules don't run there), and the other families' compiles check theirs.
+			def text = f.getText('UTF-8').replaceAll(/\/\*[\s\S]*?\*\//, '').replaceAll(/\/\/[^\n]*/, '')
+			rules.each { rule -> if (java.util.regex.Pattern.compile(rule[0]).matcher(text).find()) bad << "${f.name}: ${rule[1]}" }
+		}
+		if (bad) throw new GradleException("Older names found in src/ (they would be renamed back):\n" + bad.unique().join('\n'))
+		println "renames1219: ${rules.size()} rules, src/ is clean"
+	}
+}
+
 // The built-in Stellar PvP pack: 1.21.2 reads pack_format (resource pack format 42 on 1.21.2 and 1.21.3).
 if (stellar1212) {
 	processResources {

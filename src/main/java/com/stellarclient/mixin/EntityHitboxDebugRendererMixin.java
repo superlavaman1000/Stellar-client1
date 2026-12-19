@@ -1,7 +1,8 @@
 package com.stellarclient.mixin;
 
-// Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md.
-//? if >1.21.2 <1.21.11 && !=1.21.4 {
+// Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md. Not on 1.21.9 and 1.21.10 either
+// (no debug gizmos there; HitboxesLegacyMixin does this). Both leave it out (stellar.mixins.exclude).
+//? if =1.21.5 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -21,7 +22,7 @@ public class EntityHitboxDebugRendererMixin {
 		if (Modules.HITBOXES.enabled) ci.cancel();
 	}
 }
-*///?} else if !=1.21.2 {
+*///?} else if !=1.21.2 && !=1.21.9 {
 import com.stellarclient.module.Modules;
 //? if !=1.21.4 {
 import net.minecraft.client.renderer.culling.Frustum;

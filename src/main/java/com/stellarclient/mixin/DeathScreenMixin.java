@@ -29,7 +29,8 @@ public abstract class DeathScreenMixin {
 		if (player == null) return;
 	*///?} else {
 	//? if !=1.21.4 {
-	//? if >=1.21.11 || =1.21.4 {
+	// The screen keeps the player from 1.21.11 on.
+	//? if >=1.21.11 {
 	@Shadow
 	@Final
 	private LocalPlayer player;
@@ -49,13 +50,9 @@ public abstract class DeathScreenMixin {
 	private void stellar$card(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 	//?}
 		if (!Modules.DEATH_WAYPOINTS.enabled || !Modules.DEATH_WAYPOINTS.card.get()) return;
-		//? if >1.21.2 <1.21.11 && !=1.21.4 {
-		/*LocalPlayer player = Minecraft.getInstance().player; // the screen keeps no player before 1.21.11
-		if (player == null) return;
-		*///?}
 		Screen self = (Screen) (Object) this;
 		Minecraft mc = Minecraft.getInstance();
-		//? if =1.21.4 {
+		//? if >=1.21.4 <1.21.11 {
 		/*LocalPlayer player = mc.player;
 		if (player == null) return;
 		*///?}

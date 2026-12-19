@@ -46,7 +46,8 @@ public class StellarClient implements ClientModInitializer {
 		StellarHud.register();
 		com.stellarclient.serverhud.ServerHud.register();
 		// Stellar PvP resource pack (low fire, ring hotbar attack indicator); off until picked in Resource Packs
-		//? if <=1.21.2 {
+		// The older Fabric API call on 1.21, 1.21.2, 1.21.9 and 1.21.10.
+		//? if <=1.21.2 || >1.21.4 <1.21.11 {
 		/*FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(mod -> net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(
 			net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "stellar_pvp"), mod,
 			net.minecraft.network.chat.Component.literal("Stellar PvP"),

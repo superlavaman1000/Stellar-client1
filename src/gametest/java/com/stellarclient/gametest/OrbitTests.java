@@ -400,10 +400,15 @@ final class OrbitTests {
 			});
 			if (!ok) missing.add(i);
 		}
-		// A kit this Minecraft version can't have (Spear Mace before 1.21.11) is in the builder's report instead.
-		List<String> newer = leftOut(ctx);
-		missing.removeIf(i -> newer.stream().anyMatch(l -> l.startsWith("kit " + i + " ") && l.contains("needs ")));
-		check("kits 1-32", missing.isEmpty(), missing.isEmpty() ? "all 32 (or left out as newer)" : missing);
+		// Older versions leave out kits that need a newer Minecraft (the build report names them): those may not load.
+		Path world = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		List<Integer> newer = new ArrayList<>();
+		for (String line : readLines(world.resolve(HubBuilder.REPORT))) {
+			var m = java.util.regex.Pattern.compile("^kit ([0-9]+) .*needs ").matcher(line);
+			if (m.find()) newer.add(Integer.parseInt(m.group(1)));
+		}
+		missing.removeAll(newer);
+		check("kits 1-32", missing.isEmpty(), missing.isEmpty() ? (newer.isEmpty() ? "all 32" : "all but " + newer + ", which need a newer Minecraft") : missing);
 		int tnt = server(ctx, p -> count(p, Items.TNT));
 		check("kit 32 has 128 TNT", tnt == 128, tnt);
 		run(ctx, "kit 1", 2);
@@ -1032,16 +1037,23 @@ final class OrbitTests {
 		}
 		check("the mod ships the hub data", data != null, data == null ? "missing" : data.chunks.size() + " chunks, " + data.header.get("minecraft").getAsString());
 		if (data == null) return;
-		List<String> diff = new ArrayList<>(server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000));
-		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
-		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
-		// Before 1.21.11 a block the version doesn't have is built as its stand-in (the report says which): a chunk whose
-		// first difference is such a block counts as matching (only the first difference of a chunk is listed).
-		List<String> standIns = report.stream().filter(l -> l.startsWith("left out: block ")).map(l -> l.substring(16).split(" ")[0]).toList();
-		diff.removeIf(d -> standIns.stream().anyMatch(b -> d.contains("wanted " + b + "[") || d.contains("wanted " + b + ",") || d.contains("wanted " + b + ")")));
-		check("the built hub is identical to the data, chunk by chunk", diff.isEmpty(), diff.isEmpty() ? data.chunks.size() + " chunks" + (standIns.isEmpty() ? "" : ", stand-ins for " + standIns) : diff);
+		List<String> diff = server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000);
 		// 1.21.11 and newer have everything the hub holds; older versions list what they left out, each with the version it needs.
 		boolean complete = HubVersions.compare(HubVersions.running(), "1.21.11") >= 0;
+		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
+		if (complete) {
+			check("the built hub is identical to the data, chunk by chunk", diff.isEmpty(), diff.isEmpty() ? data.chunks.size() + " chunks" : diff);
+		} else {
+			// Leaving newer things out changes chests and signs (block entities); the blocks and biomes must still match.
+			// A block the version doesn't have is built as its stand-in (the report says which): a chunk whose first
+			// difference is such a block counts as matching (only the first difference of a chunk is listed).
+			List<String> standIns = report.stream().filter(l -> l.startsWith("left out: block ")).map(l -> l.substring(16).split(" ")[0]).toList();
+			List<String> blocks = diff.stream().filter(d -> !d.contains("block entities differ"))
+				.filter(d -> standIns.stream().noneMatch(b -> d.contains("wanted " + b + "[") || d.contains("wanted " + b + ",") || d.contains("wanted " + b + ")"))).toList();
+			check("the built hub has the data's blocks and biomes, chunk by chunk", blocks.isEmpty(), blocks.isEmpty() ? data.chunks.size() + " chunks, " + diff.size() + " with changed chests or signs"
+				+ (standIns.isEmpty() ? "" : ", stand-ins for " + standIns) : blocks);
+		}
 		check(complete ? "built for this version with nothing left out" : "built for this version, leaving out only newer things",
 			!Files.exists(dir.resolve(HubBuilder.MARKER)) && !report.isEmpty() && report.get(0).contains(HubVersions.running())
 			&& (complete ? report.size() == 1 : report.stream().skip(1).allMatch(l -> l.contains("needs ") || l.startsWith("game rule"))), report.size() > 12 ? report.subList(0, 12) + " ..." : report);
@@ -1118,7 +1130,7 @@ final class OrbitTests {
 				command(p, "kit 26");
 				boolean equipped26 = p.entityTags().contains("dojo.kit.26");
 				command(p, "kit 32");
-				boolean tnt = p.entityTags().contains("dojo.kit.32") && count(p, Items.TNT) > 0 && count(p, Items.NETHERITE_SPEAR) == 0;
+				boolean tnt = p.entityTags().contains("dojo.kit.32") && count(p, Items.TNT) > 0 && /*? if >=1.21.11 {*/count(p, Items.NETHERITE_SPEAR) == 0/*?} else {*//*true*//*?}*/;
 				boolean copper = false;
 				for (BlockPos pos : s16) {
 					if (p.level().getBlockEntity(pos) instanceof net.minecraft.world.Container c) {

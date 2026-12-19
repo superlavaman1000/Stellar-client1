@@ -4,7 +4,7 @@ package com.stellarclient.mixin;
 *///?}
 
 // Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md.
-//? if >1.21.2 <1.21.11 && !=1.21.4 {
+//? if =1.21.5 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;

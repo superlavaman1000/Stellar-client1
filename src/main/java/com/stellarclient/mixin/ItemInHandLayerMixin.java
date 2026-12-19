@@ -60,17 +60,34 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"))
+	// 1.21.9 and 1.21.10 don't pass the held stack.
+	//? if !=1.21.9 {
 	private void stellar$beginHeld(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack itemStack, HumanoidArm arm,
 		PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
+	//?} else {
+	/*private void stellar$beginHeld(ArmedEntityRenderState state, ItemStackRenderState item, HumanoidArm arm,
+		PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
+		ItemStack itemStack = stellar$held(state, arm);
+	*///?}
 		PvpOptimizerModule.beginHeld(state instanceof AvatarRenderState avatar ? avatar.id : -1, itemStack);
 		if (state instanceof AvatarRenderState avatar) com.stellarclient.cosmetics.shield.ShieldSkins.beginHeld(avatar.id, itemStack);
 	}
 
 	@Inject(method = "submitArmWithItem", at = @At("RETURN"))
-	private void stellar$endHeld(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack itemStack, HumanoidArm arm,
+	private void stellar$endHeld(ArmedEntityRenderState state, ItemStackRenderState item, /*? if !=1.21.9 {*/ItemStack itemStack, /*?}*/HumanoidArm arm,
 		PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		PvpOptimizerModule.endHeld();
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHeld();
 	}
+	//? if =1.21.9 {
+
+	/*// 1.21.9 and 1.21.10 don't pass the held stack: look it up on the player being drawn.
+	private static ItemStack stellar$held(ArmedEntityRenderState state, HumanoidArm arm) {
+		if (!(state instanceof AvatarRenderState avatar)) return ItemStack.EMPTY;
+		net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+		net.minecraft.world.entity.Entity entity = level == null ? null : level.getEntity(avatar.id);
+		return entity instanceof net.minecraft.world.entity.LivingEntity living ? living.getItemHeldByArm(arm) : ItemStack.EMPTY;
+	}
+	*///?}
 }
 //?}

@@ -523,7 +523,10 @@ public final class MapStore {
 				Files.move(tmp, dat, StandardCopyOption.REPLACE_EXISTING);
 				if (picture != null) {
 					try (NativeImage img = new NativeImage(REGION, REGION, false)) {
+						//? if !=26.1 {
 						img.getPixelBytes().order(java.nio.ByteOrder.nativeOrder()).asIntBuffer().put(picture);
+						//?} else
+						/*org.lwjgl.system.MemoryUtil.memIntBuffer(img.getPointer(), REGION * REGION).put(picture);*/
 						img.writeToFile(png);
 					}
 				}
@@ -597,7 +600,10 @@ public final class MapStore {
 		if (r.uploaded[level] != version && uploadBudget > 0) {
 			if (size >= 256) uploadBudget--;
 			NativeImage img = r.textures[level].getPixels();
+			//? if !=26.1 {
 			img.getPixelBytes().order(java.nio.ByteOrder.nativeOrder()).asIntBuffer().put(pixels, 0, size * size);
+			//?} else
+			/*org.lwjgl.system.MemoryUtil.memIntBuffer(img.getPointer(), img.getWidth() * img.getHeight()).put(pixels, 0, size * size);*/
 			r.textures[level].upload();
 			r.uploaded[level] = version;
 		}

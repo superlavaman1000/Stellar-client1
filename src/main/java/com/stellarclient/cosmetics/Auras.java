@@ -7,6 +7,7 @@ import com.stellarclient.StellarClient;
 import com.stellarclient.module.Modules;
 import java.util.ArrayList;
 import java.util.List;
+//? if <1.21.9 || >=1.21.11
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -35,7 +36,10 @@ public final class Auras {
 	}
 
 	public static void register() {
+		//? if <1.21.9 || >=1.21.11 {
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> submit(context.poseStack(), context.submitNodeCollector()));
+		//?} else
+		/*com.stellarclient.compat.levelhooks.LevelHooks.onSubmit(Auras::submit);*/
 	}
 
 	/** Nothing to do per tick: auras are worked out when drawn. */

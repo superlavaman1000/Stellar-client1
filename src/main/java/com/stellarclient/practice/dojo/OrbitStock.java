@@ -20,7 +20,7 @@ import static net.minecraft.world.item.DyeColor.*;
 final class OrbitStock {
  private OrbitStock(){}
  static final String[] NAMES={"Swords + axes","Mace variants","Spears","Tridents","Arrows","Throwables","Explosives","Utility blocks","Shields + sets"};
- static final Item[] ICONS={NETHERITE_AXE,HEAVY_CORE,DIAMOND_SPEAR,TRIDENT,TIPPED_ARROW,WIND_CHARGE,TNT,COBWEB,SHIELD};
+ static final Item[] ICONS={NETHERITE_AXE,HEAVY_CORE,/*? if >=1.21.11 {*/DIAMOND_SPEAR/*?} else {*//*BARRIER*//*?}*/,TRIDENT,TIPPED_ARROW,WIND_CHARGE,TNT,COBWEB,SHIELD};
  /** The template of extra chest i (0-8): 54 slots, both halves. */
  static ItemStack[] chest(ServerLevel w,int i){
   var b=new Box(w);
@@ -99,6 +99,7 @@ final class OrbitStock {
   }
   /** Spears of every material, then lunge, sharpness and knockback combinations. */
   void spears(){
+   //? if >=1.21.11 {
    for(Item s:new Item[]{WOODEN_SPEAR,STONE_SPEAR,COPPER_SPEAR,GOLDEN_SPEAR,IRON_SPEAR,DIAMOND_SPEAR,NETHERITE_SPEAR})put(new ItemStack(s));
    row(1);
    for(Item s:new Item[]{DIAMOND_SPEAR,NETHERITE_SPEAR}){
@@ -114,6 +115,8 @@ final class OrbitStock {
    row(3);
    for(Item s:new Item[]{IRON_SPEAR,COPPER_SPEAR,GOLDEN_SPEAR,STONE_SPEAR})put(ench(s,LUNGE,3));
    for(Item s:new Item[]{IRON_SPEAR,COPPER_SPEAR,GOLDEN_SPEAR,STONE_SPEAR,WOODEN_SPEAR})put(ench(s,SHARPNESS,5));
+   //?}
+   // No spears before 1.21.11: the chest stays empty (OrbitHubFilter marks its sign).
   }
   /** Tridents: loyalty, riptide, channeling and impaling, alone and together. */
   void tridents(){
