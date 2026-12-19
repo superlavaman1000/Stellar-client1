@@ -24,7 +24,7 @@
   // One timer for the launcher's lifetime; it only moves the backdrop while Home is on screen and
   // motion is on (reduced motion keeps the first scene, still).
   setInterval(() => {
-    if (!Fx.motionOn() || document.hidden) return;
+    if (!Fx.motionOn() || document.hidden || document.documentElement.dataset.bgMode === 'still') return;
     const imgs = document.querySelectorAll('#hero-bg .hero-img');
     if (imgs.length < 2) return;
     const cur = [...imgs].findIndex((el) => el.classList.contains('on'));

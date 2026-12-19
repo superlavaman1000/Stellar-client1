@@ -1,5 +1,5 @@
 /* Cosmetics page (parts/wardrobe.js) and the 3D player (player3d.js) on Home. Same look as the Store:
-   flat near-black surfaces, hairline borders, rarity colour as --r. */
+   flat near-black surfaces, hairline borders, rarity colour as --rar. */
 
 /* ---------- the 3D player ---------- */
 
@@ -44,12 +44,12 @@
 
 .wd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .wd-card {
-  --r: #a1a1aa; position: relative; display: flex; flex-direction: column; padding: 6px 6px 9px; text-align: left; font: inherit; color: var(--text);
+  --rar: #a1a1aa; position: relative; display: flex; flex-direction: column; padding: 6px 6px 9px; text-align: left; font: inherit; color: var(--text);
   border-radius: var(--r-sm, 6px); border: 1px solid var(--line); background: var(--s1); cursor: pointer; overflow: hidden;
   transition: background var(--t-hover, 120ms), border-color var(--t-hover, 120ms), transform 120ms var(--ease, ease);
   animation: shop-in 0.2s var(--ease, ease) both; animation-delay: calc(var(--i) * 12ms);
 }
-.wd-card:hover { background: var(--s2-hover, rgba(var(--tint), 0.05)); border-color: color-mix(in srgb, var(--r) 45%, var(--line-2)); }
+.wd-card:hover { background: var(--s2-hover, rgba(var(--tint), 0.05)); border-color: color-mix(in srgb, var(--rar) 45%, var(--line-2)); }
 .wd-card:active { transform: scale(0.98); }
 .wd-card.is-worn { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: color-mix(in srgb, var(--accent) 9%, var(--s1)); }
 .wd-card.is-locked .shop-pic img { opacity: 0.55; filter: saturate(0.7); }

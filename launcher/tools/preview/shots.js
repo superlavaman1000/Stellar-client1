@@ -205,7 +205,7 @@ const SCENARIOS = [
   { name: 'round-0', look: { roundness: 0 }, run: "go('library')" },
   { name: 'round-18', look: { roundness: 18 }, run: "go('library')" },
   { name: 'zoom-80', look: { zoom: 80 } },
-  { name: 'zoom-125', look: { zoom: 125 } },
+  { name: 'zoom-120', look: { zoom: 120 } },
   { name: 'zoom-130-settings', look: { zoom: 130 }, run: "go('settings')", size: [960, 600] },
 
   { name: 'sidebar-expanded', look: { sidebar: 'expanded' } },
@@ -243,6 +243,8 @@ async function shoot(s) {
     const ready = await win.webContents.executeJavaScript("typeof state !== 'undefined' && !!state.settings && !document.getElementById('boot') && state.instances.length > 0").catch(() => false);
     if (ready) break;
   }
+  // As main.js does when the page has loaded: interface size and the title bar colours.
+  appearance.applyToWindow(win, settings.get().appearance);
   const run = typeof s.run === 'function' ? s.run() : s.run;
   if (run) await win.webContents.executeJavaScript(`(() => { ${run} })(); true`).catch((err) => console.error(`  ${s.name}: ${err.message}`));
   await sleep(s.wait || 900);

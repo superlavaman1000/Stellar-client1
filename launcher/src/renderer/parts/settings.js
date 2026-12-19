@@ -14,6 +14,12 @@
 
   // The rail's order, top to bottom (an instance page sits under Library).
   const ORDER = { home: 0, library: 1, instance: 1.5, browse: 2, wardrobe: 3, shop: 4, friends: 5, settings: 6 };
+  /** The rail's order after Settings > Appearance > Sidebar pages moved things around. */
+  function setOrder(ids) {
+    ids.forEach((id, i) => (ORDER[id] = i));
+    ORDER.instance = (ORDER.library ?? 1) + 0.5;
+    ORDER.settings = ids.length + 1;
+  }
   let enterTimer = 0;
 
   function enterView(el, from, to) {
@@ -218,6 +224,7 @@
     const v = Number(r.value);
     if (r.dataset.unit === 'gb') return `${(v / 1024).toFixed(1)} GB`;
     if (r.dataset.unit === 'pct') return `${Math.round(v * 100)}%`;
+    if (r.dataset.suffix) return `${v}${r.dataset.suffix}`;
     return String(v);
   }
 
@@ -348,7 +355,7 @@
   }
 
   // Search: hides rows that don't match, hides empty sections, highlights the matched words.
-  const HILITE_SEL = '.settings-title h2, .opt-title, .opt-hint, .field > label, .field .hint, .bg-label .name, .sound-btn .nm';
+  const HILITE_SEL = '.settings-title h2, .set-sub, .opt-title, .opt-hint, .field > label, .field .hint, .bg-label .name, .sound-btn .nm, .look-name';
 
   function applySearch() {
     const q = S.query.trim().toLowerCase();
@@ -362,6 +369,8 @@
         if (m) hits++;
       }
       sec.classList.toggle('set-hide', hits === 0);
+      // A group's heading goes when none of its rows match.
+      for (const g of $$('.set-group', sec)) g.classList.toggle('set-hide', !$('.set-item:not(.set-hide)', g));
       $(`.set-tab[data-set-jump="${sec.id.replace('set-', '')}"]`)?.toggleAttribute('disabled', hits === 0);
       if (hits) any = true;
     }
@@ -635,6 +644,7 @@
 
   window.StellarShell = {
     enterView,
+    setOrder,
     placeNav,
     modalOpened,
     modalClosed,

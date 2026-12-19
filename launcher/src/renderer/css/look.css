@@ -1,0 +1,238 @@
+/* Settings > Appearance: what the choices do to the page (background, panels, sidebar, Library rows),
+   the controls on the Appearance section itself, and the "Add Stellar" row on an instance page.
+   The values come from parts/look.js as attributes and variables on <html>. With nothing chosen,
+   nothing here changes the default look. Loaded last. */
+
+/* ---------- Background ---------- */
+
+#backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  background: center / cover no-repeat;
+  pointer-events: none;
+}
+/* Your own picture. */
+html.bg-custom #backdrop { display: block; }
+/* The End scene is a picture on <body>: to blur it, it is drawn here instead. */
+html.bg-blur[data-bg="end"]:not([data-bg-mode="image"], [data-bg-mode="solid"]) #backdrop {
+  display: block;
+  background-image: url("../img/end/end_storm_blur.jpg");
+}
+html.bg-blur #backdrop { filter: blur(var(--bg-blur, 0px)); transform: scale(1.06); }
+html.bg-blur #stars { filter: blur(var(--bg-blur, 0px)); }
+html[data-bg-mode="image"] body, html[data-bg-mode="solid"] body { background-image: none; }
+html[data-bg-mode="image"] #stars, html[data-bg-mode="solid"] #stars { visibility: hidden; }
+html[data-bg-mode="solid"] .vignette { display: none; }
+.vignette { opacity: var(--bg-dim, 1); }
+/* A picture always keeps a light veil, so text on the bare page stays readable. */
+html.bg-custom .vignette { background: rgba(var(--veil), 0.72); opacity: calc(0.25 + 0.75 * var(--bg-dim, 1)); }
+
+/* See-through panels soften what is behind them. */
+html.glass :is(.panel, .settings-panel, .recent-card, .news-card, .br-card, .lib-card, .result, .social-pane, .stat-tile) {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* The window buttons keep their size when the interface is zoomed. */
+.titlebar { padding-right: calc(148px / var(--zoom, 1)); }
+
+/* ---------- Sidebar styles ---------- */
+
+/* Expanded: names beside the icons. */
+html[data-sidebar="expanded"] .rail { width: 196px; }
+html[data-sidebar="expanded"] .rail .nav { align-items: stretch; padding: 0 10px; }
+html[data-sidebar="expanded"] .nav-item {
+  width: auto;
+  height: 40px;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+html[data-sidebar="expanded"] .nav-item svg { width: 19px; height: 19px; flex: none; }
+html[data-sidebar="expanded"] .nav-label { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-sidebar="expanded"] .nav-ind { left: 10px; width: calc(100% - 20px); height: 40px; }
+html[data-sidebar="expanded"] .nav-ind::before { left: -10px; top: 9px; height: 22px; }
+html[data-sidebar="expanded"] .nav-item :is(.nav-badge, .nav-count) { position: static; flex: none; box-shadow: none; }
+
+/* Icons only. */
+html[data-sidebar="icons"] .rail { width: 60px; }
+html[data-sidebar="icons"] .nav-item { width: 44px; height: 44px; }
+html[data-sidebar="icons"] .nav-label { display: none; }
+html[data-sidebar="icons"] .nav-ind { left: 8px; width: 44px; height: 44px; }
+html[data-sidebar="icons"] .nav-ind::before { top: 11px; height: 22px; }
+html[data-sidebar="icons"] .nav-item .nav-badge { top: 1px; right: 1px; }
+html[data-sidebar="icons"] .nav-item .nav-count { top: 4px; right: 5px; }
+
+/* ---------- Library as a list ---------- */
+
+.lib-view button { width: 30px; padding: 0; justify-content: center; }
+.lib-view svg { width: 15px; height: 15px; }
+
+html[data-lib="list"] .lib-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+html[data-lib="list"] .lib-card { display: flex; flex-direction: row; align-items: center; min-height: 60px; }
+html[data-lib="list"] .lib-card:hover, html[data-lib="list"] .lib-card:active:not(:has(button:active)) { transform: none; }
+html[data-lib="list"] .lib-art, html[data-lib="list"] .lib-bar { display: none; }
+html[data-lib="list"] .lib-id { flex: 1; min-width: 0; align-items: center; margin-top: 0; padding: 8px 14px; }
+html[data-lib="list"] .lib-text { min-width: 0; }
+html[data-lib="list"] .lib-tile { padding: 0; box-shadow: none; background: none; }
+html[data-lib="list"] .lib-card:hover .lib-tile { transform: none; }
+html[data-lib="list"] .lib-tile .tile { width: 40px; height: 40px; }
+html[data-lib="list"] .lib-card .card-foot { flex: none; gap: 16px; min-height: 0; padding: 0 14px; }
+html[data-lib="list"] .lib-card .play-fab { opacity: 1; transform: none; }
+html[data-lib="list"] .lib-new { flex-direction: row; gap: 10px; min-height: 52px; padding: 8px 14px; }
+html[data-lib="list"] .lib-new:hover { transform: none; }
+html[data-lib="list"] .lib-new-plus { width: 30px; height: 30px; margin: 0; }
+html[data-lib="list"] .lib-new .faint { display: none; }
+
+/* ---------- Home: friends online and your stats ---------- */
+
+.home-quiet { padding: 14px 16px; border: 1px dashed var(--line-2); border-radius: var(--r); }
+.home-friends { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.home-friend { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 8px; }
+.home-friend-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.home-friend-main .grow { min-width: 0; display: block; }
+.home-friend-main :is(.pf-name, .pf-where) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-friend-main:hover .pf-name { color: var(--text-hi); }
+
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.stat-tile { padding: 16px 18px; min-width: 0; }
+.stat-value { font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--text-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-label { margin-top: 2px; color: var(--text-2); font-size: 13px; }
+.stat-note { margin-top: 6px; }
+
+/* ---------- "Add Stellar" on an instance page ---------- */
+
+.addon-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 18px; }
+.addon-row.is-on { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.addon-logo { width: 36px; height: 36px; flex: none; object-fit: contain; }
+.addon-row.is-blocked .addon-logo { filter: grayscale(1); opacity: 0.6; }
+.addon-row .opt-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.addon-row .opt-hint { max-width: 78ch; }
+.addon-row .switch:disabled { opacity: 0.45; cursor: not-allowed; }
+.inst-chip.addon-needs { color: var(--warn, #fbbf24); border-color: color-mix(in srgb, var(--warn, #fbbf24) 40%, transparent); }
+/* Rows without a Remove button keep their switch in the same column as the rest. */
+.mod-noremove { width: 36px; flex: none; }
+
+/* New instance: "Add Stellar Client". */
+.ni-stellar { display: flex; align-items: center; gap: 14px; }
+.ni-stellar .hint { margin-top: 2px; }
+
+/* ---------- The Appearance section ---------- */
+
+.set-group { padding-top: 6px; }
+.set-group[hidden] { display: none; }
+.set-sub {
+  margin: 18px 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.set-group .set-sub + .opt-row, .set-group .set-sub + .look-themes { border-top: 0; }
+
+.look-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 8px 0 12px; }
+.look-theme {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--s2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-hover, 0.12s), background var(--t-hover, 0.12s);
+}
+.look-theme:hover { border-color: var(--line-3); }
+.look-theme[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+/* A small picture of the launcher in the theme's own colours. */
+.look-mock {
+  display: flex;
+  height: 74px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--tb);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tt) 22%, transparent);
+}
+.look-mock i, .look-mock b { display: block; }
+.lm-rail { width: 22px; padding: 8px 6px; display: flex !important; flex-direction: column; gap: 5px; border-right: 1px solid color-mix(in srgb, var(--tt) 14%, transparent); }
+.lm-rail b { height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--tt) 30%, transparent); }
+.lm-rail b:first-child { background: var(--ta); }
+.lm-main { flex: 1; padding: 8px; display: grid !important; grid-template-columns: 1fr 1fr; grid-template-rows: 8px 1fr 10px; gap: 6px; }
+.lm-head { grid-column: 1 / -1; width: 55%; border-radius: 2px; background: var(--tt); opacity: 0.85; }
+.lm-card { border-radius: 3px; background: var(--tp); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tt) 18%, transparent); }
+.lm-btn { width: 70%; border-radius: 2px; background: var(--ta); }
+.look-label { display: flex; flex-direction: column; padding: 0 2px 2px; }
+.look-name { font-weight: 650; color: var(--text-hi); }
+.look-hint { font-size: 12px; color: var(--text-3); }
+
+.look-accents { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.look-dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c, var(--s2-hover));
+  box-shadow: inset 0 0 0 1px rgba(var(--tint), 0.25);
+  cursor: pointer;
+}
+.look-dot:hover { box-shadow: inset 0 0 0 1px rgba(var(--tint), 0.25), 0 0 0 2px var(--line-3); }
+.look-dot[aria-pressed="true"], .look-dot.is-on { box-shadow: 0 0 0 2px var(--s1-solid), 0 0 0 4px var(--text-hi); }
+/* "The theme's own colour": half panel, half text. */
+.look-dot.is-auto { background: linear-gradient(135deg, var(--s2-hover) 50%, var(--text-2) 50%); }
+/* Any colour: a small colour wheel until one is picked. */
+.look-dot.is-custom { overflow: hidden; background: conic-gradient(#ef4444, #eab308, #22c55e, #06b6d4, #6366f1, #ec4899, #ef4444); }
+.look-dot.is-custom.is-on { background: var(--c); overflow: visible; }
+.look-dot.is-custom input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.look-dot.is-custom:focus-within { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+
+.look-seg { flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.set-sec .opt-row > .range-wrap { flex: none; width: 240px; }
+
+.look-pages-row { padding: 13px 0; border-top: 1px solid var(--line); }
+.look-pages { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; max-width: 460px; }
+.look-page { display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--s2); }
+.look-page.is-off .look-page-ic, .look-page.is-off .look-name { opacity: 0.45; }
+.look-page-ic { width: 18px; height: 18px; flex: none; display: grid; place-items: center; color: var(--text-2); }
+.look-page-ic svg { width: 18px; height: 18px; }
+.look-page .grow { flex: 1; }
+.look-move svg { width: 13px; height: 13px; }
+.look-move.up svg { transform: rotate(180deg); }
+.look-move:disabled { opacity: 0.3; cursor: default; }
+.look-page .switch { margin-left: 6px; }
+#look-start { flex: none; width: 170px; }
+.look-reset-row { margin-top: 8px; }
+
+/* High contrast: selected things are marked by more than a colour change. */
+html[data-theme="contrast"] .look-theme[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); }
+html[data-theme="contrast"] .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+html[data-lib="list"] .lib-tile { margin-top: 0; }
+.addon-row { margin-top: 12px; }
+.ni-stellar label { display: block; font-weight: 600; font-size: 12.5px; color: var(--text); }
+/* A small window at a big interface size: the sidebar scrolls instead of losing Settings. */
+.rail { overflow: hidden auto; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }

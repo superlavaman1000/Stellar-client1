@@ -6,7 +6,9 @@
   const canvas = document.getElementById('stars');
   const ctx = canvas.getContext('2d');
   const fx = () => window.StellarFx;
-  const motion = () => (fx() ? fx().motionOn() : true);
+  // Settings > Appearance > Background: "still" draws the scene once; a plain colour or your own picture needs no canvas.
+  const bgMode = () => document.documentElement.dataset.bgMode || 'scene';
+  const motion = () => (fx() ? fx().motionOn() : true) && bgMode() !== 'still';
   const MODES = ['end', 'nebula', 'horizon', 'eclipse', 'aurora', 'warp'];
   let mode = 'nebula';
   let stars = [];
@@ -400,7 +402,7 @@
   let last = 0;
   function frame(t) {
     raf = 0;
-    if (mode === 'end') {
+    if (mode === 'end' || bgMode() === 'solid' || bgMode() === 'image') {
       // The End background is a CSS image behind this canvas; nothing to draw or animate.
       ctx.clearRect(0, 0, w, h);
       last = 0;
