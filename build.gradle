@@ -149,5 +149,6 @@ rename1211('26.1', /\bClientCommands\b/, 'ClientCommandManager', /\bClientComman
 rename1211('26.1', /\bfabric\.api\.client\.keymapping\.v1\.KeyMappingHelper\b/, 'fabric.api.client.keybinding.v1.KeyBindingHelper', /\bfabric\.api\.client\.keybinding\.v1\.KeyBindingHelper\b/, 'fabric.api.client.keymapping.v1.KeyMappingHelper')
 rename1211('26.1', /\bKeyMappingHelper\.registerKeyMapping\(/, 'KeyBindingHelper.registerKeyBinding(', /\bKeyBindingHelper\.registerKeyBinding\(/, 'KeyMappingHelper.registerKeyMapping(')
 rename1211('26.1', /\bKeyMappingHelper\b/, 'KeyBindingHelper', /\bKeyBindingHelper\b/, 'KeyMappingHelper')
-rename1211('26.1', /\bInputConstants\.Type\.KEYBOARD\b/, 'InputConstants.Type.KEYSYM', /\bInputConstants\.Type\.KEYSYM\b/, 'InputConstants.Type.KEYBOARD')
+// Chat messages: GuiMessage and GuiMessageTag were in net.minecraft.client.
+rename1211('26.1', /\bnet([.\/])minecraft\1client\1multiplayer\1chat\1(GuiMessage(?:Tag)?)\b/, 'net$1minecraft$1client$1$2', /\bnet([.\/])minecraft\1client\1(GuiMessage(?:Tag)?)\b/, 'net$1minecraft$1client$1multiplayer$1chat$1$2')
 // ==== end of the 1.21.11 renames ====================================================================
