@@ -115,7 +115,20 @@ function register() {
     if (patch && 'appearance' in patch) appearance.applyToWindow(win, saved.appearance);
     return saved;
   });
-  handle('settings:system', () => ({ totalMemMb: 16384, discordAvailable: true, devMode: false }));
+  // STELLAR_PREVIEW_DEV=1: the window as a developer-mode launcher shows it (every cosmetic unlocked).
+  handle('settings:system', () => ({ totalMemMb: 16384, discordAvailable: true, devMode: process.env.STELLAR_PREVIEW_DEV === '1' }));
+  // PvP Styles item icons: from a client jar named by STELLAR_PREVIEW_CLIENT_JAR (copied into the temp
+  // versions folder), else none, and the window keeps its drawn icons.
+  handle('pvp:itemIcons', () => {
+    const jar = process.env.STELLAR_PREVIEW_CLIENT_JAR;
+    const versionsDir = path.join(userData, 'versions');
+    if (jar && fs.existsSync(jar)) {
+      fs.mkdirSync(path.join(versionsDir, '26.3'), { recursive: true });
+      fs.copyFileSync(jar, path.join(versionsDir, '26.3', '26.3.jar'));
+    }
+    const { nativeImage } = require('electron');
+    return require(path.join(MAIN, 'pvp-item-icons.js')).load({ versionsDir, cacheDir: path.join(userData, 'cache', 'pvp-icons'), nativeImage });
+  });
   handle('look:pickBackground', () => null);
   handle('look:background', () => backgrounds.dataUrl(settings.get().appearance.backgroundImage));
   handle('look:clearBackground', () => {

@@ -1557,6 +1557,8 @@ async function loadPvpStyles(force = false) {
   p.error = null;
   try {
     p.data = await api.stellar.pvpStyles();
+    // The real item pictures from the player's own game, when it is installed (else the drawn icons).
+    if (!p.items) p.items = await api.stellar.pvpItemIcons().catch(() => ({}));
     if (p.style && !p.data.styles.some((s) => s.id === p.style)) p.style = null;
   } catch (err) {
     p.error = cleanError(err);
@@ -1592,6 +1594,8 @@ function pvpText(value) {
 // Styles with their own pixel-art icon (img/pvp/<id>.png, drawn by tools/pvp-icons/make-pvp-icons.js).
 const PVP_ART = new Set(['crystal', 'sword', 'axe', 'mace', 'spear', 'pot', 'nethpot', 'uhc', 'smp', 'cart', 'hypixel', 'general']);
 function pvpIcon(style) {
+  const item = state.browse.pvp.items?.[style.id];
+  if (typeof item === 'string' && item.startsWith('data:image/png;base64,')) return `<img class="pvp-art pvp-item" src="${item}" alt="" draggable="false">`;
   if (PVP_ART.has(style.id)) return `<img class="pvp-art" src="img/pvp/${style.id}.png" alt="" draggable="false">`;
   return I[`pvp-${style.icon}`] || ICONS.swords;
 }
