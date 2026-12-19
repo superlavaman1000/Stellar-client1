@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.resources.Identifier;
 //?}
 //? if >=26.4
-/*import com.mojang.blaze3d.pipeline.RenderPipeline;*/
+/*import com.mojang.blaze3d.pipeline.*;*/
 //? if <26.4
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 //? if >=26.4

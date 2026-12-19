@@ -163,9 +163,6 @@ def stellarWords1216 = [
 	['<1.21.11', 'net.minecraft.world.entity.vehicle.minecart.MinecartTNT', 'net.minecraft.world.entity.vehicle.MinecartTNT'],
 	['<1.21.11', 'net.minecraft.world.entity.vehicle.boat.Boat', 'net.minecraft.world.entity.vehicle.Boat'],
 	['<1.21.11', 'net.minecraft.world.entity.animal.parrot.Parrot', 'net.minecraft.world.entity.animal.Parrot'],
-	['<1.21.11', 'net.minecraft.client.renderer.rendertype.RenderTypes', 'net.minecraft.client.renderer.RenderType'],
-	['<1.21.11', 'net.minecraft.client.renderer.rendertype.RenderType', 'net.minecraft.client.renderer.RenderType'],
-	['<1.21.11', 'RenderTypes', 'RenderType'],
 	['<1.21.11', 'net.minecraft.client.model.player.PlayerModel', 'net.minecraft.client.model.PlayerModel'],
 	['<1.21.9', 'net.minecraft.world.entity.player.PlayerSkin', 'net.minecraft.client.resources.PlayerSkin'],
 	['<26.1', 'PlayerFaceExtractor', 'PlayerFaceRenderer'],
@@ -248,6 +245,15 @@ def stellarRaw1216 = [
 	['<1.21.11', '(?<![\\w$])(k|key|dimension\\(\\))\\.identifier\\(\\)', '$1.location()', '(?<![\\w$])(k|key|dimension\\(\\))\\.location\\(\\)', '$1.identifier()'],
 	['<26.3', 'com\\.mojang\\.renderpearl\\.api\\.textures(?![\\w$])', 'com.mojang.blaze3d.textures', 'com\\.mojang\\.blaze3d\\.textures(?![\\w$])', 'com.mojang.renderpearl.api.textures'],
 	['<26.3', 'com\\.mojang\\.renderpearl\\.api\\.pipeline\\.(RenderPipeline|BlendFunction)(?![\\w$])', 'com.mojang.blaze3d.pipeline.$1', 'com\\.mojang\\.blaze3d\\.pipeline\\.(RenderPipeline|BlendFunction)(?![\\w$])', 'com.mojang.renderpearl.api.pipeline.$1'],
+	// The 26.4 block's string replacements also claim their text in other families, and Stonecutter keeps only
+	// one replacement per spot (the longer one when they start together). These start at the same place but are
+	// one character longer, so the RenderPipeline package still gets renamed here.
+	['<26.3', 'import com\\.mojang\\.renderpearl\\.api\\.pipeline\\.RenderPipeline;(\\r?\\n)', 'import com.mojang.blaze3d.pipeline.RenderPipeline;$1',
+		'import com\\.mojang\\.blaze3d\\.pipeline\\.RenderPipeline;(\\r?\\n)', 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;$1'],
+	['<26.3', 'com\\.mojang\\.renderpearl\\.api\\.pipeline\\.RenderPipeline pipeline(?=[,)])(.)', 'com.mojang.blaze3d.pipeline.RenderPipeline pipeline$1',
+		'com\\.mojang\\.blaze3d\\.pipeline\\.RenderPipeline pipeline(?=[,)])(.)', 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline$1'],
+	['<26.3', 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;(.)', 'Lcom/mojang/blaze3d/pipeline/RenderPipeline;$1',
+		'Lcom/mojang/blaze3d/pipeline/RenderPipeline;(.)', 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;$1'],
 	// Key categories were plain translation keys before 1.21.9 (com.stellarclient.compat.KeyCategory)
 	['<1.21.9', 'KeyMapping\\.Category\\.DEBUG(?![\\w$])', 'com.stellarclient.compat.KeyCategory.DEBUG', 'com\\.stellarclient\\.compat\\.KeyCategory\\.DEBUG(?![\\w$])', 'KeyMapping.Category.DEBUG'],
 	['<1.21.9', '(?<![\\w$.])(k|other|mapping)\\.getCategory\\(\\)\\.label\\(\\)', 'com.stellarclient.compat.KeyCategory.label($1.getCategory())',
@@ -285,6 +291,13 @@ def stellarRaw1216 = [
 		'encoder\\.writeToTexture\\(([^,;]+), ([\\w.]+), 0, 0, ([\\w.]+), ([\\w.]+), \\2\\.getWidth\\(\\), \\2\\.getHeight\\(\\), 0, 0\\);', 'encoder.writeToTexture($1, $2, 0, 0, $3, $4);'],
 	['<1.21.9', '(?<=profile|profile\\(\\))\\.properties\\(\\)', '.getProperties()', '(?<=profile|profile\\(\\))\\.getProperties\\(\\)', '.properties()'],
 	['<26.1', '(?<![\\w$.])(mc|minecraft)\\.services\\(\\)\\.sessionService\\(\\)', '$1.getMinecraftSessionService()', '(?<![\\w$.])(mc|minecraft)\\.getMinecraftSessionService\\(\\)', '$1.services().sessionService()'],
+	// RenderTypes (the factory) and rendertype.RenderType were one class, renderer.RenderType, before 1.21.11.
+	// The way back only turns RenderType.method( into RenderTypes.method(, as src/ uses the RenderType class too.
+	['<1.21.11', 'net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderTypes?(?![\\w$])', 'net.minecraft.client.renderer.RenderType',
+		'net\\.minecraft\\.client\\.renderer\\.RenderType(?![\\w$])', 'net.minecraft.client.renderer.rendertype.RenderType'],
+	['<1.21.11', 'net/minecraft/client/renderer/rendertype/RenderType;', 'net/minecraft/client/renderer/RenderType;',
+		'net/minecraft/client/renderer/RenderType;', 'net/minecraft/client/renderer/rendertype/RenderType;'],
+	['<1.21.11', '(?<![\\w$./])RenderTypes(?![\\w$])', 'RenderType', '(?<![\\w$./])RenderType(?=\\.[a-z])', 'RenderTypes'],
 	// Combat Hub before 1.21.9 (see also compat.LegacyItems and compat.SignSides)
 	['<26.3', 'import net\\.minecraft\\.world\\.level\\.block\\.entity\\.SignTextSlot;', 'import com.stellarclient.compat.SignSides;', 'import com\\.stellarclient\\.compat\\.SignSides;', 'import net.minecraft.world.level.block.entity.SignTextSlot;'],
 	['<26.3', '(?<![\\w$.])SignTextSlot(?=\\.)', 'com.stellarclient.compat.SignSides', '(?<!import )com\\.stellarclient\\.compat\\.SignSides(?=\\.(?:FRONT|BACK))', 'SignTextSlot'],
