@@ -347,8 +347,7 @@ final class OrbitTests {
 			p.closeContainer();
 			return full + "";
 		});
-		int chests = supplyChests(ctx);
-		check("/restock lists the hall's " + chests + " supply chests (Stellar's)", stock.equals(chests + ""), stock);
+		check("/restock lists the hall's 24 supply chests (Stellar's)", stock.equals("24"), stock);
 		run(ctx, "hub", 6);
 		run(ctx, "arena mushroom", 20);
 		String deep = server(ctx, p -> {
@@ -473,8 +472,7 @@ final class OrbitTests {
 			for (int i = 0; i < 45; i++) if (!p.containerMenu.getSlot(i).getItem().isEmpty()) full++;
 			return full + "";
 		});
-		int chests = supplyChests(ctx);
-		check("/restock lists the hall's " + chests + " supply chests", stock.equals(chests + ""), stock);
+		check("/restock lists the hall's 24 supply chests", stock.equals("24"), stock);
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("orbit-08-restock-menu");
 		boolean toggled = server(ctx, p -> {
@@ -1061,18 +1059,6 @@ final class OrbitTests {
 			return p.gameMode.getGameModeForPlayer() + " " + p.level().getServer().getWorldData().getGameType() + " " + (p.level().getOverworldClockTime() % 24000 >= 5000);
 		});
 		check("the build world became the hub: adventure, noon", rules.startsWith("ADVENTURE ADVENTURE true"), rules);
-	}
-
-	/** What the hub builder left out on this Minecraft version (its report without the first line; empty from 1.21.11). */
-	private static List<String> leftOut(ClientGameTestContext ctx) {
-		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
-		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
-		return report.isEmpty() ? report : report.subList(1, report.size());
-	}
-
-	/** The hall's 24 supply chests, less those left out as newer than this version (Spears before 1.21.11). */
-	private static int supplyChests(ClientGameTestContext ctx) {
-		return 24 - (int) leftOut(ctx).stream().filter(l -> l.startsWith("supply ") && l.contains("needs ")).count();
 	}
 
 	private static List<String> readLines(Path f) {
