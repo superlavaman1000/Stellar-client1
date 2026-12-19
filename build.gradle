@@ -318,5 +318,69 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	replace '\\.skin\\.cape\\(\\)\\.texturePath\\(\\)', '.skin.capeTexture()', '(?!)', ''
 	// PoseStack.Pose.set (1.21.5)
 	replace '(?<![.\\w])(\\w+)\\.last\\(\\)\\.set\\((\\w+)\\.last\\(\\)\\)', 'com.stellarclient.compat.Poses.copy($1.last(), $2.last())', '(?!)', ''
+	// MobEffects renamed in 1.21.5
+	replace 'MobEffects\\.SPEED\\b', 'MobEffects.MOVEMENT_SPEED', '(?!)', ''
+	replace 'MobEffects\\.SLOWNESS\\b', 'MobEffects.MOVEMENT_SLOWDOWN', '(?!)', ''
+	replace 'MobEffects\\.HASTE\\b', 'MobEffects.DIG_SPEED', '(?!)', ''
+	replace 'MobEffects\\.MINING_FATIGUE\\b', 'MobEffects.DIG_SLOWDOWN', '(?!)', ''
+	replace 'MobEffects\\.STRENGTH\\b', 'MobEffects.DAMAGE_BOOST', '(?!)', ''
+	replace 'MobEffects\\.INSTANT_HEALTH\\b', 'MobEffects.HEAL', '(?!)', ''
+	replace 'MobEffects\\.INSTANT_DAMAGE\\b', 'MobEffects.HARM', '(?!)', ''
+	replace 'MobEffects\\.JUMP_BOOST\\b', 'MobEffects.JUMP', '(?!)', ''
+	replace 'MobEffects\\.NAUSEA\\b', 'MobEffects.CONFUSION', '(?!)', ''
+	replace 'MobEffects\\.RESISTANCE\\b', 'MobEffects.DAMAGE_RESISTANCE', '(?!)', ''
+	// practice: entity tags, selected slot, NBT getters
+	replace '\\.entityTags\\(\\)', '.getTags()', '(?!)', ''
+	replace '\\.setSelectedSlot\\(([^()]*)\\)', '.selected = $1', '(?!)', ''
+	replace '\\.getCompoundOrEmpty\\(', '.getCompound(', '(?!)', ''
+	replace 'TagParser\\.parseCompoundFully\\(', 'TagParser.parseTag(', '(?!)', ''
+	// ContainerInput (26.x) was ClickType
+	replace '\\bnet\\.minecraft\\.world\\.inventory\\.ContainerInput\\b', 'net.minecraft.world.inventory.ClickType', '(?!)', ''
+	replace '(?<![.\\w])ContainerInput\\b', 'ClickType', '(?!)', ''
+	// signs: SignTextSlot was a boolean (front), SignText took arrays
+	replace '(\\r?\\n)import net\\.minecraft\\.world\\.level\\.block\\.entity\\.SignTextSlot;', '$1', '(?!)', ''
+	replace '\\bSignTextSlot\\.FRONT\\b', 'true', '(?!)', ''
+	replace '\\bSignTextSlot\\.BACK\\b', 'false', '(?!)', ''
+	replace '\\bnew SignText\\(', 'com.stellarclient.compat.Signs.text(', '(?!)', ''
+	replace 'new ArrayList<>\\((\\w+)\\.getMessages\\(false\\)\\)', 'new ArrayList<>(java.util.List.of($1.getMessages(false)))', '(?!)', ''
+	// boats moved to vehicle.boat in 1.21.5+
+	replace '\\bnet\\.minecraft\\.world\\.entity\\.vehicle\\.boat\\.', 'net.minecraft.world.entity.vehicle.', '(?!)', ''
+	// items newer than 1.21.4: looked up by id (air when missing)
+	replace '(?<![\\w.])(?:Items\\.)?((?:WOODEN|STONE|COPPER|GOLDEN|IRON|DIAMOND|NETHERITE)_SPEAR|COPPER_(?:SWORD|AXE|PICKAXE|SHOVEL|HOE|HELMET|CHESTPLATE|LEGGINGS|BOOTS|NUGGET)|BLUE_EGG|BROWN_EGG)\\b', 'com.stellarclient.compat.LateItems.item("$1")', '(?!)', ''
+	replace '(?<![\\w.])(?:Enchantments\\.)?LUNGE\\b', 'com.stellarclient.compat.LateItems.enchantment("LUNGE")', '(?!)', ''
+	// colour groups of items/blocks (26.x) were one constant per colour
+	replace '\\bBED\\.red\\(\\)', 'RED_BED', '(?!)', ''
+	replace '\\bDYED_SHULKER_BOX\\.red\\(\\)', 'RED_SHULKER_BOX', '(?!)', ''
+	replace '\\bSTAINED_GLASS_PANE\\.gray\\(\\)', 'GRAY_STAINED_GLASS_PANE', '(?!)', ''
+	replace '\\bSTAINED_GLASS_PANE\\.cyan\\(\\)', 'CYAN_STAINED_GLASS_PANE', '(?!)', ''
+	replace '\\bSTAINED_GLASS_PANE\\.orange\\(\\)', 'ORANGE_STAINED_GLASS_PANE', '(?!)', ''
+	replace '\\bSTAINED_GLASS_PANE\\.purple\\(\\)', 'PURPLE_STAINED_GLASS_PANE', '(?!)', ''
+	replace '\\bSTAINED_GLASS_PANE\\.lime\\(\\)', 'LIME_STAINED_GLASS_PANE', '(?!)', ''
+	replace '\\bSTAINED_GLASS_PANE\\.red\\(\\)', 'RED_STAINED_GLASS_PANE', '(?!)', ''
+	replace '\\bCUT_COPPER\\.waxed\\(\\)\\.unaffected\\(\\)', 'WAXED_CUT_COPPER', '(?!)', ''
+	replace '(?<![\\w.])(?:net\\.minecraft\\.world\\.level\\.)?ChunkPos\\.containing\\(', 'new net.minecraft.world.level.ChunkPos(', '(?!)', ''
+	replace '(?<![\\w.])(\\w+)\\.getNonEquipmentItems\\(\\)', '$1.items', '(?!)', ''
+	// Entity.snapTo was moveTo
+	replace '\\bsnapTo\\(', 'moveTo(', '(?!)', ''
+	replace 'isWithinAttackRange\\(getMainHandItem\\(\\),', 'canInteractWithEntity(', '(?!)', ''
+	replace '\\.connection\\.hasClientLoaded\\(\\)', '.hasClientLoaded()', '(?!)', ''
+	replace 'Block\\.UPDATE_SKIP_ALL_SIDEEFFECTS\\b', '(Block.UPDATE_KNOWN_SHAPE|Block.UPDATE_SUPPRESS_DROPS)', '(?!)', ''
+	replace 'DataComponents\\.UNBREAKABLE,\\s*Unit\\.INSTANCE', 'DataComponents.UNBREAKABLE,new net.minecraft.world.item.component.Unbreakable(true)', '(?!)', ''
+	replace '(\\r?\\n)import net\\.minecraft\\.world\\.level\\.storage\\.(TagValueInput|ValueOutput|ValueInput);', '$1', '(?!)', ''
+	replace 'boolean save\\(ValueOutput (\\w+)\\)', 'boolean save(net.minecraft.nbt.CompoundTag $1)', '(?!)', ''
+	// ValueInput (1.21.6) was CompoundTag + registries
+	replace '(\\w+)\\.loadWithComponents\\(TagValueInput\\.create\\(ProblemReporter\\.DISCARDING,\\s*([\\w.()]+?),\\s*(\\w+)\\)\\)', '$1.loadWithComponents($3, $2)', '(?!)', ''
+	replace '(\\w+)\\.loadCustomOnly\\(TagValueInput\\.create\\(ProblemReporter\\.DISCARDING,\\s*([\\w.()]+?),\\s*(\\w+)\\)\\)', '$1.loadCustomOnly($3, $2)', '(?!)', ''
+	replace '\\.load\\(TagValueInput\\.create\\(ProblemReporter\\.DISCARDING,\\s*[\\w.()]+?\\(\\),\\s*TagParser\\.parseCompoundFully\\((\\w+)\\)\\)\\)', '.load(TagParser.parseTag($1))', '(?!)', ''
+	replace 'new ServerBossEvent\\(UUID\\.randomUUID\\(\\),\\s*', 'new ServerBossEvent(', '(?!)', ''
+	// ServerPlayer.level() returned Level: serverLevel()
+	replace '(OrbitHub\\.building|(?<![\\w.])get)\\((\\w+)\\.level\\(\\)\\)', '$1($2.serverLevel())', '(?!)', ''
+	replace 'new Rival\\((\\w+)\\.level\\(\\),', 'new Rival($1.serverLevel(),', '(?!)', ''
+	replace '(\\w+)\\.level\\(\\)\\.(addNewPlayer|removePlayerImmediately)\\(', '$1.serverLevel().$2(', '(?!)', ''
+	// chunk tickets
+	replace '([\\w.]+)\\.getChunkSource\\(\\)\\.addTicketWithRadius\\(', 'com.stellarclient.compat.Tickets.radius($1.getChunkSource(), ', '(?!)', ''
+	replace '\\bBED\\.blue\\(\\)', 'BLUE_BED', '(?!)', ''
+	replace '\\bBED\\.pick\\(', 'com.stellarclient.compat.LateItems.bed(', '(?!)', ''
+	replace '\\.startRiding\\((\\w+),\\s*true,\\s*false\\)', '.startRiding($1, true)', '(?!)', ''
 }
 // ---- end 1.21.4 family ----

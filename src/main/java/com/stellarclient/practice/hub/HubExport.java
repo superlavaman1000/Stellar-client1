@@ -259,13 +259,20 @@ public final class HubExport {
 	/** Spawn, time, weather and the game rules that differ from a new world's. */
 	static JsonObject world(ServerLevel level) {
 		JsonObject w = new JsonObject();
+		//? if >=1.21.5 {
 		var spawn = level.getRespawnData();
+		var spawnPos = spawn.pos();
+		float spawnYaw = spawn.yaw();
+		//?} else {
+		/*var spawnPos = level.getSharedSpawnPos();
+		float spawnYaw = level.getSharedSpawnAngle();
+		*///?}
 		JsonArray pos = new JsonArray();
-		pos.add(spawn.pos().getX());
-		pos.add(spawn.pos().getY());
-		pos.add(spawn.pos().getZ());
+		pos.add(spawnPos.getX());
+		pos.add(spawnPos.getY());
+		pos.add(spawnPos.getZ());
 		w.add("spawn", pos);
-		w.addProperty("yaw", spawn.yaw());
+		w.addProperty("yaw", spawnYaw);
 		w.addProperty("time", level.getOverworldClockTime() % 24000);
 		w.addProperty("difficulty", level.getDifficulty().getSerializedName());
 		w.addProperty("gameType", "adventure");
@@ -294,6 +301,7 @@ public final class HubExport {
 		w.add("flat", flat);
 		JsonObject rules = new JsonObject();
 		var now = level.getGameRules();
+		//? if >=1.21.5 {
 		var fresh = new net.minecraft.world.level.gamerules.GameRules(level.enabledFeatures());
 		now.visitGameRuleTypes(new net.minecraft.world.level.gamerules.GameRuleTypeVisitor() {
 			@Override
@@ -302,6 +310,18 @@ public final class HubExport {
 				if (!v.equals(rule.serialize(fresh.get(rule)))) rules.addProperty(rule.id(), v);
 			}
 		});
+		//?} else {
+		/*// Game rules were keys with typed values before 26.1.
+		var fresh = new net.minecraft.world.level.GameRules(level.enabledFeatures());
+		now.visitGameRuleTypes(new net.minecraft.world.level.GameRules.GameRuleTypeVisitor() {
+			@Override
+			public <T extends net.minecraft.world.level.GameRules.Value<T>> void visit(net.minecraft.world.level.GameRules.Key<T> key,
+					net.minecraft.world.level.GameRules.Type<T> type) {
+				String v = now.getRule(key).serialize();
+				if (!v.equals(fresh.getRule(key).serialize())) rules.addProperty(key.getId(), v);
+			}
+		});
+		*///?}
 		w.add("gamerules", rules);
 		return w;
 	}

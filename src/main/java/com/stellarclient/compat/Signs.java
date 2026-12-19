@@ -12,7 +12,7 @@ public final class Signs {
 	}
 
 	public static SignText text(List<Component> messages, List<Component> filtered, DyeColor color, boolean glowing) {
-		return new SignText(lines(messages), lines(filtered), color, glowing);
+		return new net.minecraft.world.level.block.entity.SignText(lines(messages), lines(filtered), color, glowing);
 	}
 
 	private static Component[] lines(List<Component> list) {

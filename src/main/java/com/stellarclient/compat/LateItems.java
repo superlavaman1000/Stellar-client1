@@ -20,6 +20,11 @@ public final class LateItems {
 		return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(name.toLowerCase(Locale.ROOT)));
 	}
 
+	// BED.pick(color) (26.x colour sets) as the plain coloured bed item.
+	public static Item bed(net.minecraft.world.item.DyeColor color) {
+		return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getName() + "_bed"));
+	}
+
 	public static ResourceKey<Enchantment> enchantment(String name) {
 		return ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace(name.toLowerCase(Locale.ROOT)));
 	}
