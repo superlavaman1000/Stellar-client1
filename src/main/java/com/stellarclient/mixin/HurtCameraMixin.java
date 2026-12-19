@@ -23,12 +23,11 @@ public abstract class HurtCameraMixin {
 	}
 
 	/** The first rotation in bobHurt is the death roll. */
-	//? if >=26.3 {
 	@ModifyArg(method = "bobHurt", at = @At(value = "INVOKE",
+		//? if >=26.3 {
 		target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotateDegrees(Lcom/mojang/math/Axis;F)V", ordinal = 0), index = 1)
-	//?} else {
-	/*@ModifyArg(method = "bobHurt", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 0), index = 0)
-	*///?}
+		//?} else
+		/*target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 0), index = 0)*/
 	private float stellar$deathRoll(float degrees) {
 		return Modules.HURT_CAMERA.deathRoll(degrees);
 	}

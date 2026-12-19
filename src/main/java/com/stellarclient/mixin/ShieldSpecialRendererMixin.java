@@ -25,7 +25,10 @@ public abstract class ShieldSpecialRendererMixin {
 
 	// Plain and patterned shields.
 	@ModifyArg(method = "submit", at = @At(value = "INVOKE",
+		//? if >=26.3 {
 		target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;IIILnet/minecraft/client/resources/model/sprite/SpriteId;Lnet/minecraft/client/resources/model/sprite/SpriteGetter;I)V"),
+		//?} else
+		/*target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;IIILnet/minecraft/client/resources/model/sprite/SpriteId;Lnet/minecraft/client/resources/model/sprite/SpriteGetter;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"),*/
 		index = 5)
 	private int stellar$tint(int color) {
 		int tint = Modules.PVP_OPTIMIZER.shieldTint();
@@ -34,7 +37,10 @@ public abstract class ShieldSpecialRendererMixin {
 
 	// Enchanted shields without patterns.
 	@ModifyArg(method = "submit", at = @At(value = "INVOKE",
+		//? if >=26.3 {
 		target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V",
+		//?} else
+		/*target = "Lnet/minecraft/client/renderer/OrderedSubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V",*/
 		ordinal = 0),
 		index = 6)
 	private int stellar$tintGlint(int color) {

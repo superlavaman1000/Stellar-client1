@@ -483,7 +483,7 @@ final class QaTesterTests {
 		ctx.setScreen(() -> null);
 
 		// A key per kit: only while the module is on, and the key shown is the bound one.
-		ctx.runOnClient(mc -> Kits.byName("Kit 1 crystal").setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_G)));
+		ctx.runOnClient(mc -> Kits.byName("Kit 1 crystal").setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_G)));
 		ctx.getInput().pressKey(InputConstants.KEY_G);
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("testers-kits-4-key-denied-toast-off");

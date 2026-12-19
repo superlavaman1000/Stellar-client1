@@ -132,7 +132,7 @@ public class OrbitScreen extends UiScreen {
 		// In Hold mode, letting go of the Orbit key picks whatever the mouse points at.
 		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(StellarClient.OPEN_ORBIT);
 		if (!hold() || done || forcedHover >= 0 || StellarClient.OPEN_ORBIT.isUnbound()) return;
-		if (key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) choose(hoverIndex);
+		if (key.getType() == com.stellarclient.compat.Keys.KEYBOARD && !com.stellarclient.compat.Keys.isDown(key.getValue())) choose(hoverIndex);
 	}
 
 	private static boolean hold() {

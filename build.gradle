@@ -5,6 +5,31 @@ def family = sc.current.project
 def obfuscated = sc.current.parsed.matches('<26')
 apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
+// ---- 26.2 family renames (port log: docs/port/26.2.md) ----
+// RenderPipeline and VertexFormat are in com.mojang.renderpearl on 26.3 only (blaze3d again on 26.4, where GUI code
+// uses GuiPipeline instead: see the 26.4 block). UiPipelines has its own conditions for them: on 26.4 this block runs
+// backwards and would turn its blaze3d imports into renderpearl ones. Where a 26.4 text overlaps one of these, the
+// longer text wins even for families it doesn't apply to, so those texts are repeated here word for word.
+stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
+	exclude 'com/stellarclient/ui/render/UiPipelines.java'
+	replace 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;', 'import com.mojang.blaze3d.pipeline.RenderPipeline;'
+	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline pipeline'
+	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline'
+	replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Lcom/mojang/blaze3d/pipeline/RenderPipeline;'
+	replace 'com.mojang.renderpearl.api.vertex.VertexFormat;', 'com.mojang.blaze3d.vertex.VertexFormat;'
+}
+// The rest of renderpearl (26.3 and 26.4) is blaze3d on 26.2; WorldOptionsScreen moved out of options/ in 26.3.
+stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
+	replace 'com.mojang.renderpearl.api.textures.GpuTextureView;', 'com.mojang.blaze3d.textures.GpuTextureView;'
+	replace 'com.mojang.renderpearl.api.textures.GpuSampler;', 'com.mojang.blaze3d.textures.GpuSampler;'
+	replace 'com.mojang.renderpearl.api.textures.FilterMode.', 'com.mojang.blaze3d.textures.FilterMode.'
+	replace 'com.mojang.renderpearl.api.pipeline.BlendFunction;', 'com.mojang.blaze3d.pipeline.BlendFunction;'
+	replace 'com.mojang.renderpearl.api.pipeline.ColorTargetState;', 'com.mojang.blaze3d.pipeline.ColorTargetState;'
+	replace 'com.mojang.renderpearl.api.pipeline.PrimitiveTopology;', 'com.mojang.blaze3d.PrimitiveTopology;'
+	replace 'com.mojang.renderpearl.api.GpuFormat;', 'com.mojang.blaze3d.GpuFormat;'
+	replace 'import net.minecraft.client.gui.screens.WorldOptionsScreen;', 'import net.minecraft.client.gui.screens.options.WorldOptionsScreen;'
+}
+// ---- end 26.2 family renames ----
 // Renames between Minecraft versions, applied to the copy of src/ each family is built from (src/ itself stays
 // 26.3). Each pair turns the first text into the second for the matching families and back for the others, so
 // the second text must never appear in src/. One block per version range (docs/MULTIVERSION.md).
@@ -247,16 +272,6 @@ def stellarRaw1216 = [
 	['<26.3', 'InputConstants\\.Type\\.KEYBOARD(?![\\w$])', 'InputConstants.Type.KEYSYM', 'InputConstants\\.Type\\.KEYSYM(?![\\w$])', 'InputConstants.Type.KEYBOARD'],
 	['<1.21.11', '(?<![\\w$])(k|key|dimension\\(\\))\\.identifier\\(\\)', '$1.location()', '(?<![\\w$])(k|key|dimension\\(\\))\\.location\\(\\)', '$1.identifier()'],
 	['<26.3', 'com\\.mojang\\.renderpearl\\.api\\.textures(?![\\w$])', 'com.mojang.blaze3d.textures', 'com\\.mojang\\.blaze3d\\.textures(?![\\w$])', 'com.mojang.renderpearl.api.textures'],
-	['<26.3', 'com\\.mojang\\.renderpearl\\.api\\.pipeline\\.(RenderPipeline|BlendFunction)(?![\\w$])', 'com.mojang.blaze3d.pipeline.$1', 'com\\.mojang\\.blaze3d\\.pipeline\\.(RenderPipeline|BlendFunction)(?![\\w$])', 'com.mojang.renderpearl.api.pipeline.$1'],
-	// The 26.4 block's string replacements also claim their text in other families, and Stonecutter keeps only
-	// one replacement per spot (the longer one when they start together). These start at the same place but are
-	// one character longer, so the RenderPipeline package still gets renamed here.
-	['<26.3', 'import com\\.mojang\\.renderpearl\\.api\\.pipeline\\.RenderPipeline;(\\r?\\n)', 'import com.mojang.blaze3d.pipeline.RenderPipeline;$1',
-		'import com\\.mojang\\.blaze3d\\.pipeline\\.RenderPipeline;(\\r?\\n)', 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;$1'],
-	['<26.3', 'com\\.mojang\\.renderpearl\\.api\\.pipeline\\.RenderPipeline pipeline(?=[,)])(.)', 'com.mojang.blaze3d.pipeline.RenderPipeline pipeline$1',
-		'com\\.mojang\\.blaze3d\\.pipeline\\.RenderPipeline pipeline(?=[,)])(.)', 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline$1'],
-	['<26.3', 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;(.)', 'Lcom/mojang/blaze3d/pipeline/RenderPipeline;$1',
-		'Lcom/mojang/blaze3d/pipeline/RenderPipeline;(.)', 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;$1'],
 	// Key categories were plain translation keys before 1.21.9 (com.stellarclient.compat.KeyCategory)
 	['<1.21.9', 'KeyMapping\\.Category\\.DEBUG(?![\\w$])', 'com.stellarclient.compat.KeyCategory.DEBUG', 'com\\.stellarclient\\.compat\\.KeyCategory\\.DEBUG(?![\\w$])', 'KeyMapping.Category.DEBUG'],
 	['<1.21.9', '(?<![\\w$.])(k|other|mapping)\\.getCategory\\(\\)\\.label\\(\\)', 'com.stellarclient.compat.KeyCategory.label($1.getCategory())',
@@ -316,19 +331,12 @@ def stellarRaw1216 = [
 		'com\\.stellarclient\\.compat\\.input\\.KeyEvent\\.press\\(mc\\.screen, ', 'mc.gui.screen().keyPressed('],
 	['<1.21.9', '(?<![\\w$.])Items\\.(NETHERITE_SPEAR|COPPER_SWORD)(?![\\w$])', 'com.stellarclient.compat.LegacyItems.$1',
 		'com\\.stellarclient\\.compat\\.LegacyItems\\.(NETHERITE_SPEAR|COPPER_SWORD)(?![\\w$])', 'Items.$1'],
-	['<26.3', 'net\\.minecraft\\.world\\.level\\.block\\.entity\\.SignTextSlot\\.(FRONT|BACK)', 'com.stellarclient.compat.SignSides.$1',
-		'com\\.stellarclient\\.compat\\.SignSides\\.(FRONT|BACK)', 'net.minecraft.world.level.block.entity.SignTextSlot.$1'],
-	['<26.3', '\\.getMessages\\(false\\)\\.get\\((\\w+)\\)', '.getMessages(false)[$1]', '\\.getMessages\\(false\\)\\[(\\w+)\\]', '.getMessages(false).get($1)'],
 	// Test chat lines: one addMessage before 26.1 (server system lines carry the system tag)
 	['<26.1', '(?<![\\w$.])chat\\.addClientSystemMessage\\(', 'chat.addMessage(', '(?<![\\w$.])chat\\.addMessage\\((?!.*, null(, null|, net\\.minecraft\\.client\\.GuiMessageTag\\.system\\(\\))\\);)', 'chat.addClientSystemMessage('],
 	['<26.1', '(?<![\\w$.])chat\\.addPlayerMessage\\((?=.*, null, null\\);)', 'chat.addMessage(', '(?<![\\w$.])chat\\.addMessage\\((?=.*, null, null\\);)', 'chat.addPlayerMessage('],
 	['<26.1', '(?<![\\w$.])chat\\.addServerSystemMessage\\((.+)\\);', 'chat.addMessage($1, null, net.minecraft.client.GuiMessageTag.system());',
 		'(?<![\\w$.])chat\\.addMessage\\((.+), null, net\\.minecraft\\.client\\.GuiMessageTag\\.system\\(\\)\\);', 'chat.addServerSystemMessage($1);'],
-	// Combat Hub before 1.21.9 (see also compat.LegacyItems and compat.SignSides)
-	['<26.3', 'import net\\.minecraft\\.world\\.level\\.block\\.entity\\.SignTextSlot;', 'import com.stellarclient.compat.SignSides;', 'import com\\.stellarclient\\.compat\\.SignSides;', 'import net.minecraft.world.level.block.entity.SignTextSlot;'],
-	['<26.3', '(?<![\\w$.])SignTextSlot(?=\\.)', 'com.stellarclient.compat.SignSides', '(?<!import )com\\.stellarclient\\.compat\\.SignSides(?=\\.(?:FRONT|BACK))', 'SignTextSlot'],
-	['<26.3', 'new SignText\\((\\w+), ?(\\w+),', 'new SignText(com.stellarclient.compat.SignSides.lines($1), com.stellarclient.compat.SignSides.lines($2),',
-		'new SignText\\(com\\.stellarclient\\.compat\\.SignSides\\.lines\\((\\w+)\\), com\\.stellarclient\\.compat\\.SignSides\\.lines\\((\\w+)\\),', 'new SignText($1, $2,'],
+	// Combat Hub before 1.21.9 (see also compat.LegacyItems)
 	['<26.2', '(?<![\\w$.])EntityTypes\\.(?=[A-Z])', 'EntityType.', '(?<![\\w$.])EntityType\\.(?=[A-Z][A-Z_0-9]*(?![\\w$]))', 'EntityTypes.'],
 	['<26.2', 'import net\\.minecraft\\.world\\.entity\\.EntityTypes;', 'import net.minecraft.world.entity.EntityType;', 'import net\\.minecraft\\.world\\.entity\\.EntityType;(?=.*\\n.*EntityTypes)', 'import net.minecraft.world.entity.EntityTypes;'],
 	['<1.21.9', 'new ServerBossEvent\\(UUID\\.randomUUID\\(\\),', 'new ServerBossEvent(', 'new ServerBossEvent\\((?!UUID)', 'new ServerBossEvent(UUID.randomUUID(),'],
@@ -376,10 +384,14 @@ def stellarWord1216 = { String s -> '(?<![\\w$])' + java.util.regex.Pattern.quot
 stellarWords1216.each { entry ->
 	def (String range, String from, String to) = entry
 	sc.replacements.regex(sc.current.parsed.matches(range)) {
+		exclude 'com/stellarclient/ui/render/UiPipelines.java' // has its own conditions in each version's names
 		replace(stellarWord1216(from), java.util.regex.Matcher.quoteReplacement(to), stellarWord1216(to), java.util.regex.Matcher.quoteReplacement(from))
 	}
 }
 stellarRaw1216.each { entry ->
 	def (String range, String from, String to, String back, String backTo) = entry
-	sc.replacements.regex(sc.current.parsed.matches(range)) { replace(from, to, back, backTo) }
+	sc.replacements.regex(sc.current.parsed.matches(range)) {
+		exclude 'com/stellarclient/ui/render/UiPipelines.java'
+		replace(from, to, back, backTo)
+	}
 }

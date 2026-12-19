@@ -50,7 +50,7 @@ public final class UiDemoScreen extends UiScreen {
 	private boolean chroma;
 	private String align = "Center";
 	private String quality = "High";
-	private InputConstants.Key key = InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_R);
+	private InputConstants.Key key = com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_R);
 	private String filter = "All";
 	private final boolean[] cardOn = {true, false, true, true};
 	private final boolean[] cardFav = {false, false, true, false};

@@ -100,10 +100,13 @@ public class BlockOutlineModule extends Module {
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
 		//? else
 		//float width = thickness.get().floatValue();
-		//? if >=1.21.11
+		//? if >=26.3 {
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
-		//? else
-		//var type = RenderTypes.lines();
+		//?} else if >=1.21.11 {
+		/*var type = RenderTypes.linesTranslucent();
+		*///?} else {
+		/*var type = RenderTypes.lines();
+		*///?}
 		//? if >=1.21.9
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
 		//? else

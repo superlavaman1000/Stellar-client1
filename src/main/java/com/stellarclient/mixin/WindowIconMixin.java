@@ -35,17 +35,11 @@ public abstract class WindowIconMixin {
 		}
 	}
 	//?} else {
-	/*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setIcon", at = @At(value = "INVOKE",
+	/*// 26.2 (GLFW): vanilla reads the icon PNGs from the pack and sets them itself; hand it ours instead (not on macOS).
+	@com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "setIcon", at = @At(value = "INVOKE",
 		target = "Lcom/mojang/blaze3d/platform/IconSet;getStandardIcons(Lnet/minecraft/server/packs/PackResources;)Ljava/util/List;"))
-	private List<IoSupplier<InputStream>> stellar$icon(IconSet icons, net.minecraft.server.packs.PackResources resources,
-		com.llamalad7.mixinextras.injector.wrapoperation.Operation<List<IoSupplier<InputStream>>> original) throws IOException {
-		try {
-			return StellarLoading.icons();
-		} catch (RuntimeException e) {
-			// Keep Minecraft's own icon if ours can't be set.
-			StellarClient.LOGGER.warn("Couldn't set the Stellar window icon: {}", e.toString());
-			return original.call(icons, resources);
-		}
+	private List<IoSupplier<InputStream>> stellar$icon(List<IoSupplier<InputStream>> vanilla) {
+		return StellarLoading.icons();
 	}
 	*///?}
 }

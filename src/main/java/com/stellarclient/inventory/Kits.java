@@ -113,7 +113,7 @@ public final class Kits {
 		/** A Minecraft key mapping (so keyboard keys and mouse buttons both work), kept out of Controls. */
 		public KeyMapping mapping() {
 			if (mapping == null) {
-				mapping = new KeyMapping("stellar.kit." + ++ids, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), Keybinds.MODULES);
+				mapping = new KeyMapping("stellar.kit." + ++ids, com.stellarclient.compat.Keys.KEYBOARD, InputConstants.UNKNOWN.getValue(), Keybinds.MODULES);
 				mapping.setKey(key());
 				KeyMapping.resetMapping();
 			}

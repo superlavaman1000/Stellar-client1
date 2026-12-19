@@ -105,7 +105,7 @@ public class EmoteWheelScreen extends UiScreen {
 		// Hold mode: letting go of the key plays what the mouse points at.
 		if (!hold() || done || forcedHover >= 0 || key().isUnbound()) return;
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key());
-		if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) choose(hoverIndex);
+		if (bound.getType() == com.stellarclient.compat.Keys.KEYBOARD && !com.stellarclient.compat.Keys.isDown(bound.getValue())) choose(hoverIndex);
 	}
 
 	/** Closes the wheel and plays the emote in a slot (nothing for an empty slot or -1). */

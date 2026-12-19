@@ -83,10 +83,7 @@ public class TntTimerModule extends Module {
 			// A minecart's TNT block sits above its hitbox.
 			double top = e.getBbHeight() + (e instanceof MinecartTNT ? 0.6 : 0.3) + 0.1 * size.get();
 			poseStack.translate(at.x - cam.x, at.y - cam.y + top, at.z - cam.z);
-			//? if >=26.3
-			poseStack.rotate(camera.rotation());
-			//? else
-			//poseStack.mulPose(camera.rotation());
+			com.stellarclient.compat.Poses.rotate(poseStack, camera.rotation());
 			poseStack.scale(k, -k, k);
 			// Drawn like a name tag but hidden by walls, so it never shows TNT you can't see.
 			collector.submitText(poseStack, -font.width(text) / 2f, 0, Component.literal(text).getVisualOrderText(), false,

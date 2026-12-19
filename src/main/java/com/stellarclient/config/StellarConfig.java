@@ -79,7 +79,7 @@ public final class StellarConfig {
 			if (m.has("key")) {
 				bind.setKey(InputConstants.getKey(m.get("key").getAsString()));
 			} else if (m.has("keybind") && m.get("keybind").getAsInt() > 0) {
-				bind.setKey(InputConstants.Type.KEYBOARD.getOrCreate(m.get("keybind").getAsInt()));
+				bind.setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(m.get("keybind").getAsInt()));
 			}
 		}
 		String mode = m.has("key_mode") ? m.get("key_mode").getAsString()

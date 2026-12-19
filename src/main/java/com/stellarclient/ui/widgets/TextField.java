@@ -136,7 +136,7 @@ public class TextField extends Node {
 			selecting = false;
 		} else {
 			cursor = indexAt(lx);
-			if (!InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) && !InputConstants.isKeyDown(InputConstants.KEY_RSHIFT)) anchor = cursor;
+			if (!com.stellarclient.compat.Keys.isDown(InputConstants.KEY_LSHIFT) && !com.stellarclient.compat.Keys.isDown(InputConstants.KEY_RSHIFT)) anchor = cursor;
 			selecting = true;
 		}
 		lastClick = now;
@@ -169,10 +169,7 @@ public class TextField extends Node {
 	public static void textInput(Object owner, boolean on) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc == null || mc.getWindow() == null) return;
-		//? if >=26.1
-		if (on) mc.textInputManager().startTextInput(owner);
-		//? if >=26.1
-		else mc.textInputManager().stopTextInput(owner);
+		com.stellarclient.compat.Keys.textInput(mc, owner, on);
 	}
 
 	private boolean hasSelection() {
