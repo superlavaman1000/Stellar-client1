@@ -5,6 +5,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
+//? if >=26.1
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -225,9 +226,12 @@ public final class MapScanner {
 
 	/** The biome's water colour. */
 	private static int tint(Minecraft mc, ClientLevel level, BlockState state, BlockPos pos, int fallback) {
+		//? if >=26.1 {
 		BlockTintSource source = mc.getBlockColors().getTintSource(state, 0);
 		if (source == null) return fallback;
 		int c = source.colorInWorld(state, level, pos);
+		//?} else
+		/*int c = mc.getBlockColors().getColor(state, level, pos, 0);*/
 		if (c == -1 || c == 0) return fallback;
 		return darken(0xFF000000 | c, 0.9f);
 	}

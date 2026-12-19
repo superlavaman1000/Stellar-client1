@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.GameRenderer;
+//? if >=26.1
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,9 +20,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
 	@Inject(method = "bobHurt", at = @At("TAIL"))
+	//? if >=26.1 {
 	private void stellar$roll(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
 		float roll = Modules.CAMERA.rollDegrees();
 		if (roll != 0) poseStack.rotateDegrees(Axis.ZP, roll);
+	//?} else {
+	/*private void stellar$roll(PoseStack poseStack, float partialTick, CallbackInfo ci) {
+		float roll = Modules.CAMERA.rollDegrees();
+		if (roll != 0) poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
+	*///?}
 	}
 
 	@Inject(method = "render", at = @At("HEAD"))
@@ -30,7 +37,10 @@ public abstract class GameRendererMixin {
 	}
 
 	@ModifyArg(method = "render", at = @At(value = "INVOKE",
+		//? if >=26.1 {
 		target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
+		//?} else
+		/*target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/client/Camera;Z)V"),*/
 		index = 5, require = 0)
 	private int stellar$menuBlur(int radius) {
 		if (com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return com.stellarclient.ui.UiTheme.blurRadius(radius);
