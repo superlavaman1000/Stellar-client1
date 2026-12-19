@@ -176,9 +176,9 @@ java {
 }
 
 // ---- 1.21.2 family (Minecraft 1.21.2, 1.21.3): renames, 26.3 text -> 1.21.2 text (docs/port/1.21.2.md) ----
-// Only the 1.21.2 build changes. 'names' are whole Java names (word bounded) and reverse cleanly. 'texts' are
-// regexes whose 1.21.2 form can also be ordinary 26.3 code, so they never reverse: edit src/ in its 26.3 state
-// (don't "Set active project to 1.21.2").
+// Only the 1.21.2 build changes. 'names' are whole Java names (word bounded), 'texts' are regexes. Neither runs
+// backwards: other families' code in src/ (26.2, 26.4 branches) uses some of the 1.21.2 names, which must stay as
+// they are there. So edit src/ in its 26.3 state (don't "Set active project to 1.21.2").
 def stellar1212 = sc.current.parsed.matches('=1.21.2')
 def stellar1212Names = [
 	['Identifier', 'ResourceLocation'],
@@ -473,7 +473,7 @@ stellar1212Names.each { entry ->
 	def (String from, String to) = entry
 	def bounded = { String s -> '(?<![\\w$])' + java.util.regex.Pattern.quote(s) + '(?![\\w$])' }
 	sc.replacements.regex(stellar1212) {
-		replace(bounded(from), java.util.regex.Matcher.quoteReplacement(to), bounded(to), java.util.regex.Matcher.quoteReplacement(from))
+		replace(bounded(from), java.util.regex.Matcher.quoteReplacement(to), '(?!)', '')
 	}
 }
 stellar1212Texts.each { entry ->
