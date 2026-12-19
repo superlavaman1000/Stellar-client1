@@ -21,14 +21,26 @@ import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Stellar Practice: opens Combat Hub, and inside it offers shortcuts to its kits, arenas and bot. */
+/** Stellar Practice: opens Combat Hub (the Stellar Orbit map), and inside it offers shortcuts to its kits, arenas, bot and courses. */
 public class PracticeScreen extends UiScreen {
 	private static final String[][] FEATURES = {
-		{"backpack", "32 kits", "Crystal, Sword, Pot, Mace, TNT…"},
-		{"map-trifold", "4 arenas", "Reset after every fight"},
-		{"person-arms-spread", "Sparring bot", "Set it up on the hub wall"},
-		{"wrench", "Kit room", "Edit kits at the forge"},
+		{"backpack", "32 kits", "A gallery of chests you can edit"},
+		{"map-trifold", "4 arenas", "Dig to deepslate, all restored"},
+		{"person-arms-spread", "Sparring bot", "Wears your skin, shows its health"},
+		{"timer", "2 timed courses", "An ice boat lap and parkour"},
 	};
+	/** Inside Stellar Orbit. */
+	private static final String[][][] ORBIT_SHORTCUTS = {
+		{{"Kits"}, {"Kit menu", "kits", "backpack"}, {"Kit gallery", "kitroom", "storefront"}, {"Supplies", "supplies", "package"},
+			{"Back to hub", "hub", "arrow-counter-clockwise"}},
+		{{"Arenas"}, {"Netherite", "arena netherite", "fire"}, {"Mushroom", "arena mushroom", "drop"}, {"Sand", "arena sand", "sun-horizon"},
+			{"Forest", "arena forest", "tree-evergreen"}},
+		{{"Bot"}, {"Spawn bot", "spawnbot", "user-plus"}, {"Remove bot", "removebot", "x"}, {"Reset arena", "resetarena", "arrow-counter-clockwise"},
+			{"Session stats", "bot stats", "chart-bar"}},
+		{{"Courses"}, {"Ice circuit", "ice", "flag"}, {"Parkour", "parkour", "sneaker-move"}, {"Checkpoint", "checkpoint", "map-pin"},
+			{"All commands", "orbit", "info"}},
+	};
+	/** Inside an older Combat Hub map. */
 	private static final String[][][] SHORTCUTS = {
 		{{"Kits"}, {"Kit menu", "kits", "backpack"}, {"Kit room", "kitroom", "storefront"}, {"Top up held", "more", "stack"},
 			{"Back to hub", "hub", "arrow-counter-clockwise"}},
@@ -48,13 +60,13 @@ public class PracticeScreen extends UiScreen {
 	private final Panel panel = root.tree.add(new Panel(Panel.Style.GLASS));
 	private final IconButton back = root.tree.add(new IconButton(Icons.BACK, this::onClose).tooltip("Back"));
 	private final TextBlock title = root.tree.add(new TextBlock("PRACTICE", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
-	private final Chip chip = root.tree.add(new Chip("Combat Hub"));
+	private final Chip chip = root.tree.add(new Chip("Stellar Orbit"));
 	private final Node divider = root.tree.add(new Divider());
 
 	// Outside Combat Hub.
 	private final Hero hero = root.tree.add(new Hero());
-	private final TextBlock intro = root.tree.add(new TextBlock("A practice world of its own, so your survival inventory stays safe. "
-		+ "Arenas reset after every fight.", TextRole.BODY, Tokens.TEXT_LABEL).wrap());
+	private final TextBlock intro = root.tree.add(new TextBlock("Stellar Orbit, a practice world of its own: your survival inventory stays safe "
+		+ "and arenas reset after every fight.", TextRole.BODY, Tokens.TEXT_LABEL).wrap());
 	private final List<Feature> features = new ArrayList<>();
 	private final Button playButton = root.tree.add(Button.primary("Play Combat Hub", this::play).icon("sword"));
 	private final Button resetButton = root.tree.add(Button.secondary("Reset map", this::confirmReset).icon(Icons.RESET));
@@ -64,22 +76,32 @@ public class PracticeScreen extends UiScreen {
 	// Inside Combat Hub.
 	private final List<TextBlock> rowLabels = new ArrayList<>();
 	private final List<List<Button>> rowButtons = new ArrayList<>();
+	private final List<TextBlock> orbitLabels = new ArrayList<>();
+	private final List<List<Button>> orbitButtons = new ArrayList<>();
 	private final TextBlock hint = root.tree.add(new TextBlock("Bot settings are the buttons on the hub's east wall. Kits: /kit 1-32 or /kit uhc.",
 		TextRole.CAPTION, Tokens.TEXT_FAINT));
+	private final TextBlock orbitHint = root.tree.add(new TextBlock("Bot settings: the hub's east wall. /orbit lists every command. Kits: /kit 1-32.",
+		TextRole.CAPTION, Tokens.TEXT_FAINT));
+	private boolean orbit;
 
 	public PracticeScreen(Screen parent) {
 		super(Component.literal("Stellar Practice"));
 		this.parent = parent;
 		for (String[] f : FEATURES) features.add(root.tree.add(new Feature(f[0], f[1], f[2])));
-		for (String[][] row : SHORTCUTS) {
-			rowLabels.add(root.tree.add(new TextBlock(row[0][0].toUpperCase(java.util.Locale.ROOT), TextRole.CAPTION, Tokens.TEXT_MUTED).tracking(0.6f)));
+		addRows(SHORTCUTS, rowLabels, rowButtons);
+		addRows(ORBIT_SHORTCUTS, orbitLabels, orbitButtons);
+	}
+
+	private void addRows(String[][][] rows, List<TextBlock> labels, List<List<Button>> buttonRows) {
+		for (String[][] row : rows) {
+			labels.add(root.tree.add(new TextBlock(row[0][0].toUpperCase(java.util.Locale.ROOT), TextRole.CAPTION, Tokens.TEXT_MUTED).tracking(0.6f)));
 			List<Button> buttons = new ArrayList<>();
 			for (int i = 1; i < row.length; i++) {
 				String command = row[i][1];
 				Button b = root.tree.add(Button.secondary(row[i][0], () -> run(command)).icon(row[i][2]));
 				buttons.add(b);
 			}
-			rowButtons.add(buttons);
+			buttonRows.add(buttons);
 		}
 	}
 
@@ -124,12 +146,15 @@ public class PracticeScreen extends UiScreen {
 		for (int i = 0; i < features.size(); i++) features.get(i).enter(Math.min(i * Tokens.STAGGER_MS * 2, Tokens.STAGGER_MAX_MS));
 		int k = 0;
 		for (List<Button> row : rowButtons) for (Button b : row) b.enter(Math.min(k++ * Tokens.STAGGER_MS / 2f, Tokens.STAGGER_MAX_MS));
+		k = 0;
+		for (List<Button> row : orbitButtons) for (Button b : row) b.enter(Math.min(k++ * Tokens.STAGGER_MS / 2f, Tokens.STAGGER_MAX_MS));
 	}
 
 	@Override
 	protected void layout(int w, int h) {
 		here = previewShortcuts || minecraft != null && PracticeWorld.inPracticeWorld(minecraft);
 		boolean installed = minecraft != null && PracticeWorld.installed(minecraft);
+		orbit = previewShortcuts || minecraft != null && PracticeWorld.inOrbit(minecraft);
 		float pw = Math.min(w - 20, 460);
 		float ph = Math.min(h - 16, here ? 236 : 250);
 		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
@@ -147,9 +172,12 @@ public class PracticeScreen extends UiScreen {
 		for (Feature f : features) f.visible = out;
 		resetButton.visible = out && installed;
 		statusText.visible = out && !status.isEmpty();
-		hint.visible = here;
-		for (TextBlock t : rowLabels) t.visible = here;
-		for (List<Button> row : rowButtons) for (Button b : row) b.visible = here;
+		hint.visible = here && !orbit;
+		orbitHint.visible = here && orbit;
+		for (TextBlock t : rowLabels) t.visible = here && !orbit;
+		for (List<Button> row : rowButtons) for (Button b : row) b.visible = here && !orbit;
+		for (TextBlock t : orbitLabels) t.visible = here && orbit;
+		for (List<Button> row : orbitButtons) for (Button b : row) b.visible = here && orbit;
 
 		if (out) {
 			hero.bounds(px, top, 34, 34);
@@ -172,15 +200,18 @@ public class PracticeScreen extends UiScreen {
 			float gap = 6;
 			float bw = (cw - gap * 3) / 4f;
 			float y = top;
-			for (int r = 0; r < rowLabels.size(); r++) {
-				TextBlock label = rowLabels.get(r);
+			List<TextBlock> labels = orbit ? orbitLabels : rowLabels;
+			List<List<Button>> buttonRows = orbit ? orbitButtons : rowButtons;
+			for (int r = 0; r < labels.size(); r++) {
+				TextBlock label = labels.get(r);
 				label.bounds(px, y, cw, TextRole.CAPTION.lineHeight());
 				y = label.bottom() + 3;
-				List<Button> row = rowButtons.get(r);
+				List<Button> row = buttonRows.get(r);
 				for (int i = 0; i < row.size(); i++) row.get(i).bounds(px + i * (bw + gap), y, bw, Tokens.H_CONTROL);
 				y += Tokens.H_CONTROL + 9;
 			}
 			hint.bounds(px, panel.bottom() - 8 - TextRole.CAPTION.lineHeight(), cw, TextRole.CAPTION.lineHeight());
+			orbitHint.bounds(hint.x, hint.y, hint.w, hint.h);
 		}
 	}
 

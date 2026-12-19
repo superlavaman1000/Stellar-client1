@@ -61,6 +61,17 @@ public final class Rival extends ServerPlayer {
   getAbilities().invulnerable=false;
   getAbilities().flying=false;
   setOnGround(true);
+  if(!OrbitAddons.LOOK)wearOwnerLayers(w);
+ }
+ // The bot wears your skin on your screen (BotLook); match the skin layers (hat, jacket, sleeves) you show.
+ private void wearOwnerLayers(ServerLevel w){
+  for(var owner:w.getServer().getPlayerList().getPlayers()){
+   if(owner instanceof Rival)continue;
+   var base=ClientInformation.createDefault();
+   updateOptions(new ClientInformation(base.language(),base.viewDistance(),base.chatVisibility(),base.chatColors(),owner.clientInformation().modelCustomisation(),
+     base.mainHand(),base.textFilteringEnabled(),base.allowsListing(),base.particleStatus()));
+   return;
+  }
  }
  @Override public boolean isClientAuthoritative(){return false;}
  @Override public void die(DamageSource damage){getInventory().clearContent();super.die(damage);}

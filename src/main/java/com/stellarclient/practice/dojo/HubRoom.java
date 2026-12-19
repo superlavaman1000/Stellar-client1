@@ -50,6 +50,7 @@ final class HubRoom {
   for(int i=0;i<5;i++)if(w.getBlockEntity(Armory.kitPos(i)) instanceof ChestBlockEntity c)Protection.contents(c);
  }
  void indicators(){
+  if(OrbitHub.panel(this))return;
   for(int i=0;i<8;i++){
    int v=settings[i];BlockPos pos=setting(i);
    sign(pos.above(),WEST,v==0?LIGHT_GRAY:LIME,"",LABELS[i],"< "+VALUES[i][v]+" >","Click to cycle");

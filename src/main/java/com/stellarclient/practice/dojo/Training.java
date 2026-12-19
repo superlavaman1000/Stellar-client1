@@ -33,6 +33,10 @@ final class Training {
  boolean initialized,dead;
  ServerPlayer p;
  Rival bot;
+ /** Stellar Orbit (OrbitHub) when this world is that map, else null. */
+ OrbitHub orbit;
+ /** deepslate.txt: the biome arenas can be dug down to the bedrock floor at -64. */
+ final boolean deep;
  Training(MinecraftServer s,Path dir){
   w=s.overworld();server=s;file=dir.resolve("training.cfg");journal=new Changes(w,dir);
   if(Files.isRegularFile(file))try{
@@ -40,7 +44,11 @@ final class Training {
    for(int i=0;i<Math.min(data.length,9);i++)if(data[i]>=0&&data[i]<(i==8?2:VALUES[i].length))options[i]=data[i];
   }catch(IOException e){throw new UncheckedIOException(e);}
   room=new HubRoom(w,options);shop=new Workshop(this);
+  deep=!OrbitAddons.DEEP&&Files.isRegularFile(dir.resolve("deepslate.txt"));
+  orbit=OrbitHub.open(this,dir);
  }
+ /** Below this you are sent back from an arena (lower in deep biome arenas). */
+ double depth(double limit){return deep&&area>=1&&area<=3?-64:limit;}
  static void register(CommandDispatcher<CommandSourceStack> d){
   d.register(Commands.literal("bot").then(Commands.literal("pinned").executes(c->invoke(c.getSource(),"pinned"))));
   for(String name:"hub traininghub spawnbot removebot resetarena kitroom workshop".split(" "))
@@ -51,6 +59,7 @@ final class Training {
   var res=Commands.literal("resistance");
   for(String v:new String[]{"on","off"})res.then(Commands.literal(v).executes(c->invoke(c.getSource(),v)));
   d.register(res);
+  if(!OrbitAddons.SUMMIT)OrbitHub.register(d);
   d.register(Commands.literal("more").executes(c->invoke(c.getSource(),"more0"))
     .then(Commands.argument("amount",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,99))
       .executes(c->invoke(c.getSource(),"more"+com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"amount")))));
@@ -72,7 +81,7 @@ final class Training {
   }
   t.command(action);return 1;
  }
- void say(String s){p.sendSystemMessage(Component.literal("DOJO   ").withStyle(AQUA,BOLD).append(Component.literal(s).withStyle(WHITE).withStyle(st->st.withBold(false))));}
+ void say(String s){if(orbit!=null){orbit.tell(s);return;}p.sendSystemMessage(Component.literal("DOJO   ").withStyle(AQUA,BOLD).append(Component.literal(s).withStyle(WHITE).withStyle(st->st.withBold(false))));}
  void bar(String s){p.sendSystemMessage(Component.literal(s).withStyle(AQUA),true);}
  void links(String label,String... cmds){
   var text=Component.literal(label+"  ").withStyle(GRAY);
@@ -80,6 +89,7 @@ final class Training {
   p.sendSystemMessage(text);
  }
  void help(){
+  if(orbit!=null){orbit.guide();return;}
   say("Kits north  |  Supplies west  |  Bot east  |  Arenas south");
   links("Left click loads. Right click edits.","practicekits","kitroom");
   links("Travel","arena netherite","arena mushroom","arena sand","arena forest");
@@ -101,6 +111,7 @@ final class Training {
   say(Loadout.NAMES[id-1]+" equipped. /kits to change.");
  }
  void command(String action){
+  if(orbit!=null&&orbit.handle(action))return;
   if(action.startsWith("edit")){shop.edit(Integer.parseInt(action.substring(4)));return;}
   if(action.startsWith("more")){shop.more(Integer.parseInt(action.substring(4)));return;}
   if(action.equals("kitroom")||action.equals("workshop")){shop.visit();return;}
@@ -147,6 +158,7 @@ final class Training {
   p.getFoodData().setFoodLevel(20);p.getFoodData().setSaturation(5);resist();
  }
  void travel(int to){
+  if(orbit!=null&&orbit.travel(to))return;
   if(!p.isAlive())return;
   p.closeContainer();p.stopRiding();p.stopUsingItem();remove();journal.reset();
   area=to;cool=0;
@@ -160,8 +172,8 @@ final class Training {
    if(!initialized){room.headers();help();}
   }else{
    room.docks(area);
-   say(ARENAS[area].toUpperCase(Locale.ROOT)+"   /   Blue pad is yours. Red pad is "+Rival.NAME+"'s.");
-   bar(area==0?"Protected platform  /  Your builds can break":"Breakable terrain  /  /resetarena restores it");
+   if(orbit==null)say(ARENAS[area].toUpperCase(Locale.ROOT)+"   /   Blue pad is yours. Red pad is "+Rival.NAME+"'s.");
+   bar(area==0?"Protected platform  /  Your builds can break":deep?"Breakable terrain down to deepslate  /  /resetarena restores it":"Breakable terrain  /  /resetarena restores it");
    links("Practice","spawnbot","removebot","resetarena","hub");
   }
  }
@@ -224,6 +236,7 @@ final class Training {
   for(int i=0;i<4;i++)if(pressed(gate(i))){travel(i);return;}
  }
  void tick(ServerPlayer player){
+  if(orbit!=null&&orbit.tick(player))return;
   if(p!=null&&p!=player)dead=true;
   p=player;frames++;
   if(!initialized){
@@ -252,7 +265,7 @@ final class Training {
    if(frames%30==0&&area<0)bar("/kits   /kitroom   |   Stock W   Bot E   Arenas S   "+(options[8]==1?"Resistance V":""));
    return;
   }
-  if(p.level()!=w||Changes.area(p.blockPosition())!=area||p.getY()<40){travel(-1);return;}
+  if(p.level()!=w||Changes.area(p.blockPosition())!=area||p.getY()<depth(40.0)){travel(-1);return;}
   journal.entities(false);
   if(p.distanceToSqr(cx(area)+.5,66,Z+12.5)<144){
    if(pressed(dock(area,0))){travel(-1);return;}
@@ -264,7 +277,7 @@ final class Training {
   }
   if(bot==null){
    if(cool>0&&--cool==0)spawn();
-   if(frames%30==0)bar("/spawnbot    /resetarena    /hub");
+   if(frames%30==0&&orbit==null)bar("/spawnbot    /resetarena    /hub");
    return;
   }
   if(clock>0)clock--;

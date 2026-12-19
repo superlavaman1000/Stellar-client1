@@ -34,6 +34,8 @@ abstract class RoomHook {
  }
  @Inject(method="useItemOn",at=@At("HEAD"),cancellable=true)
  private void dojo$interact(ServerPlayer p,Level w,ItemStack item,InteractionHand hand,BlockHitResult hit,CallbackInfoReturnable<InteractionResult> ci){
+  // Stellar Orbit's restocking supply chests open as copies, wherever they are.
+  if(w.getBlockState(hit.getBlockPos()).is(Blocks.CHEST)&&com.stellarclient.practice.dojo.OrbitHub.take(p,hit.getBlockPos())){ci.setReturnValue(InteractionResult.SUCCESS_SERVER);return;}
   if(!Arena.inHub(p))return;
   if(Arena.openChest(p,hit.getBlockPos())){ci.setReturnValue(InteractionResult.SUCCESS_SERVER);return;}
   var b=w.getBlockState(hit.getBlockPos()).getBlock();

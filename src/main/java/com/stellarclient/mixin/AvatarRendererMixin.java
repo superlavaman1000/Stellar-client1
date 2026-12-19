@@ -38,6 +38,8 @@ public class AvatarRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void stellar$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
+		// Practice: the sparring bot's health on its name tag.
+		state.nameTag = com.stellarclient.practice.BotLook.health(entity, state.nameTag);
 		state.nameTag = Modules.NAMETAG_POPS.decorate(entity, state.nameTag);
 		// Tier Tagger: after Streamer Mode has cleaned the name; the tag is only the tier, never a name.
 		if (entity instanceof net.minecraft.world.entity.player.Player) state.nameTag = Modules.TIER_TAGGER.decorateNametag(state.nameTag, entity.getUUID());

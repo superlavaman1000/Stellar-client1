@@ -13,7 +13,9 @@ abstract class BlockHook {
  private void dojo$protectTerrain(BlockPos pos,BlockState next,int flags,CallbackInfoReturnable<BlockState> ci){
   if(pos.getZ()<512||pos.getZ()>1023)return;
   LevelChunk chunk=(LevelChunk)(Object)this;
-  if(chunk.getLevel() instanceof ServerLevel w&&Arena.permanent(w,pos,chunk.getBlockState(pos),next))ci.setReturnValue(null);
+  if(!(chunk.getLevel() instanceof ServerLevel w))return;
+  if(Arena.permanent(w,pos,chunk.getBlockState(pos),next)){ci.setReturnValue(null);return;}
+  Arena.capture(w,pos,next);
  }
  @Inject(method="setBlockState",at=@At("RETURN"))
  private void dojo$record(BlockPos p,BlockState state,int flags,CallbackInfoReturnable<BlockState> cir){

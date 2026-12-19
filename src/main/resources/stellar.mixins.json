@@ -65,6 +65,8 @@
 		"dojo.RoomHook",
 		"dojo.ServerHook",
 		"dojo.TotemHook",
+		"dojo.PearlHook",
+		"dojo.BotSkinHook",
 		"WorldOpenFlowsMixin",
 		"SoundEngineAccessor",
 		"SoundManagerAccessor",

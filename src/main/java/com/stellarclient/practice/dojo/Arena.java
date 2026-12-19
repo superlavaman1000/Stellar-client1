@@ -32,9 +32,17 @@ public final class Arena {
   var ref=sessions.get(s);Arena a=ref==null?null:ref.get();return a==null?null:a.training;
  }
  public static void record(ServerLevel w,BlockPos pos,net.minecraft.world.level.block.state.BlockState previous){
-  if(!w.getServer().isSameThread())return;
+  if(!w.getServer().isSameThread()||OrbitHub.building(w))return;
   Training t=training(w.getServer());
   if(t!=null&&t.w==w)t.journal.remember(pos,previous);
+ }
+ /** The lowest locked layer of an arena: the bedrock floor at -64 in deep biome arenas, else 48. */
+ private static int floor(Training t,int a,int y){return t.deep&&a>=1&&a<=3?-64:y;}
+ /** Before a block in an arena changes: remember its chest (or other block entity) contents for the restore. */
+ public static void capture(ServerLevel w,BlockPos pos,net.minecraft.world.level.block.state.BlockState next){
+  if(!w.getServer().isSameThread()||OrbitHub.building(w))return;
+  Training t=training(w.getServer());
+  if(t!=null&&t.w==w)t.journal.capture(pos,next);
  }
  public static boolean protectedLevel(ServerLevel w){
   var ref=sessions.get(w.getServer());Arena a=ref==null?null:ref.get();
@@ -46,13 +54,14 @@ public final class Arena {
  private static boolean locked(Training t,int a,BlockPos pos){
   int x=pos.getX()-HubRoom.cx(a),y=pos.getY(),z=pos.getZ()-HubRoom.Z;
   int r=a==0?125:250;
-  if(y<=48||x< -r||x>=r||z< -r||z>=r)return true;
+  if(y<=floor(t,a,48)||x< -r||x>=r||z< -r||z>=r)return true;
   if(Math.abs(x)==4 && y<=67 && ((z==12 && y>=66)||(z==13 && y>=65)))return true;
   if(a!=0)return false;
   var first=t.journal.before.get(pos.asLong());
   return first==null||!first.isAir();
  }
  public static boolean protectedBlock(ServerLevel w,BlockPos pos){
+  if(OrbitHub.building(w))return false;
   if(!protectedLevel(w))return false;
   var t=training(w.getServer());
   if(t==null||w!=t.w)return true;
@@ -60,6 +69,7 @@ public final class Arena {
   return a<0||locked(t,a,pos);
  }
  public static boolean permanent(ServerLevel w,BlockPos pos,net.minecraft.world.level.block.state.BlockState old,net.minecraft.world.level.block.state.BlockState next){
+  if(OrbitHub.building(w))return false;
   if(old.isAir()||old.is(next.getBlock())||!w.getServer().isSameThread())return false;
   Training t=training(w.getServer());
   if(t==null||w!=t.w||t.journal.restoring)return false;
@@ -67,6 +77,7 @@ public final class Arena {
   return a>=0&&locked(t,a,pos);
  }
  public static boolean openChest(ServerPlayer p,BlockPos pos){
+  if(OrbitHub.take(p,pos))return true;
   var t=training(p.level().getServer());
   if(t==null||t.p!=p||t.area>=0)return false;
   var id=t.shop.lookup.get(pos);
@@ -74,6 +85,7 @@ public final class Arena {
   t.shop.edit(id);return true;
  }
  public static boolean inHub(ServerPlayer p){
+  if(OrbitHub.building(p.level()))return false;
   var t=training(p.level().getServer());return t!=null&&t.p==p&&t.area<0;
  }
  private ServerPlayer owner;

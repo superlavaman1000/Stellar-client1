@@ -169,6 +169,7 @@ final class Workshop {
   built=true;
  }
  void visit(){
+  if(t.orbit!=null){t.orbit.visit();return;}
   if(t.area>=0)t.travel(-1);
   if(t.p.containerMenu!=t.p.inventoryMenu)t.p.closeContainer();
   t.p.teleportTo(w,.5,65,-35.5,Set.of(),180,0,true);
@@ -287,6 +288,7 @@ final class Workshop {
   t.p.inventoryMenu.broadcastFullState();
  }
  boolean equip(int id){
+  if(t.orbit!=null)return t.orbit.equip(id,false);
   var c=contents(station(kitStation(id)));
   if(c==null||c.getContainerSize()!=54||c.isEmpty()){t.say("Kit unavailable or empty. Your inventory is unchanged.");return false;}
   int left=equip(t.p,c,false);
@@ -294,6 +296,7 @@ final class Workshop {
   return true;
  }
  void edit(int id){
+  if(t.orbit!=null){t.orbit.edit(id);return;}
   if(!t.p.isAlive())return;
   var s=id<0?new Station(Armory.kitPos(-id-1),SOUTH):station(kitStation(id));var c=contents(s);
   if(c==null||c.getContainerSize()!=54){t.say("Chest unavailable. Try /kitroom.");return;}

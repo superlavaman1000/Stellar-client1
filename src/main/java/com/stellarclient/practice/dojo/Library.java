@@ -28,7 +28,7 @@ final class Library extends ChestMenu {
  final Training t;
  int selection;
  static void open(Training t){
-  t.p.openMenu(new SimpleMenuProvider((id,inv,viewer)->new Library(id,inv,t),Component.literal("PvP Kits   /   27 + 5 variants")));
+  t.p.openMenu(new SimpleMenuProvider((id,inv,viewer)->new Library(id,inv,t),Component.literal(t.orbit!=null?"Stellar Orbit   /   32 kits":"PvP Kits   /   27 + 5 variants")));
  }
  static ItemStack tile(Item item,String label,ChatFormatting color,String... lines){
   var s=new ItemStack(item);
@@ -50,7 +50,9 @@ final class Library extends ChestMenu {
   for(int i=0;i<SLOTS.length;i++){
    var color=i<8?AQUA:i<20?GOLD:i<26?LIGHT_PURPLE:i<31?GREEN:RED;
    String name=(i<26||i>=31?String.format(Locale.ROOT,"%02d  ",i+1):"+  ")+Loadout.NAMES[i];
-   var s=tile(Loadout.ICON[i],name,color,"Default: "+NOTES[i],"/kit "+Loadout.key(i+1),"Left click to equip","Right click to edit the double chest");
+   // Orbit kits are whatever is in their chest, so describe that rather than the old defaults.
+   String about=t.orbit!=null?t.orbit.summary(i+1):"Default: "+NOTES[i];
+   var s=tile(Loadout.ICON[i],name,color,about,"/kit "+(i+1)+"   /kit "+Loadout.key(i+1),"Left click to equip","Right click to edit the chest");
    if(t.p.entityTags().contains("dojo.kit."+(i+1)))s.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE,true);
    grid.setItem(SLOTS[i],s);
   }

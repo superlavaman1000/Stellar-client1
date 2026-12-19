@@ -1,0 +1,58 @@
+STELLAR ORBIT    /    COMBAT HUB
+Minecraft Java 26.3   |   Stellar Client   |   Private singleplayer
+
+INSTALL
+Close Minecraft. Extract the ZIP and place the Stellar Orbit folder in the
+saves folder of your Stellar Client instance (saves/Stellar Orbit/level.dat).
+Back up any previous Orbit world first. Everything the map needs is built into
+Stellar Client: no extra mods. Use Singleplayer > Stellar Orbit.
+The launcher's Practice button opens Stellar's own copy of the hub instead.
+
+LOBBY
+/orbit lists every command. Return from anywhere with /hub.
+North   /kits or /kitroom   Left-click to equip, right-click to edit.
+West    /supplies or /restock   Select your supplies.
+East    Bot options and resistance.
+South   Arena and course buttons.
+Use /arena netherite, /arena mushroom, /arena sand or /arena forest.
+Use /spawnbot, /removebot, /bot dummy, /bot pinned or /bot hard.
+The court stays protected. Dig down to deepslate in the three biome arenas.
+/resetarena and leaving a fight restore the terrain, chests included.
+Throwing an ender pearl in an arena reloads your selected kit, including the
+offhand.
+
+KITS
+/kit 1 through /kit 32 equip a kit. /kit tnt equips TNT PvP.
+/editkit 32 edits TNT. Use the same pattern for the other numbers.
+The first row sets the hotbar. Rows 2 to 4 set inventory slots.
+Row 5 starts with helmet, chestplate, leggings, boots and offhand.
+In a kit editor, hover and press the swap-hands key to double a stack.
+The five custom chests equip the first matching armor pieces automatically.
+
+SUPPLIES
+/restock opens all supply chests. Left-click to arrange
+a template. Close to save. Right-click its menu icon to toggle refilling.
+Enabled chests give a stack per click or a single item per right-click.
+Disabled chests work as ordinary storage. Buttons beside supplies edit them.
+/restock all and /restock none change all switches together.
+In builder mode, place a regular chest and aim at it. Use /restock add or
+/restock remove. Up to 30 extra chest locations can be linked.
+
+COURSES
+/ice starts Nova Circuit. Pass eight arches in order and cross the start again.
+/parkour starts Starfall. Reach the green checkpoints and the gold finish.
+Move to start timing. /checkpoint recovers. /retry starts a new run.
+/hub leaves the course. Personal best times stay in the local save.
+
+CREATOR
+Back up your world before major edits. /builder on puts you in Creative.
+Build changes are permanent. Enter an arena or course before enabling builder
+mode to edit there. /builder off returns to play. /hub exits builder mode.
+Keep the fixed button, chest, spawn and checkpoint positions intact. Custom
+supply chests can be added separately. Use blocks for decoration since loose
+entities, armor stands and item frames are excluded from exports.
+Return to /hub and run /exportmap to save a new local ZIP inside the instance's
+exports folder. It includes overworld blocks, signs, chest contents and refill
+switches. Check all text and items before sharing.
+Player files, Ender Chests, stats and records are excluded.
+No automatic upload or multiplayer server support.
