@@ -105,10 +105,11 @@ public abstract class UiScreen extends Screen {
 	private void beginFrame() {
 		UiTheme.use(themeAware());
 		if (minecraft != null && laidOutFor != UiScale.factorFor(this)) {
-			//? if <=1.21.2 || =1.21.6 {
-			/*resize(minecraft, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
-			*///?} else
+			// 1.21.4 has CompatScreen's resize(width, height).
+			//? if >=1.21.11 || =1.21.4 {
 			resize(minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
+			//?} else
+			/*resize(minecraft, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());*/
 		}
 	}
 

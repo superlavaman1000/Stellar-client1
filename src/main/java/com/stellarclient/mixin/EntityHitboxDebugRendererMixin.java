@@ -2,8 +2,9 @@ package com.stellarclient.mixin;
 // Left out of the 1.21.6 family (stellar.mixins.exclude there): its target is 1.21.9+ or works differently.
 //? if !=1.21.6 {
 
-// Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md.
-//? if !=1.21.2 {
+// Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md. Not on 1.21.9 and 1.21.10 either
+// (no debug gizmos there; HitboxesLegacyMixin does this). Both leave it out (stellar.mixins.exclude).
+//? if !=1.21.2 && !=1.21.9 {
 import com.stellarclient.module.Modules;
 //? if !=1.21.4 {
 import net.minecraft.client.renderer.culling.Frustum;

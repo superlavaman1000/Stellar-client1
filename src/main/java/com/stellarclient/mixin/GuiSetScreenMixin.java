@@ -82,7 +82,7 @@ public abstract class GuiSetScreenMixin {
 	}
 }
 *///?} else {
-// The screens moved from Minecraft to Gui in 26.2.
+// Before 26.2 setScreen is on Minecraft itself.
 //? if >=26.2 {
 @Mixin(Gui.class)
 //?} else
@@ -94,8 +94,9 @@ public abstract class GuiSetScreenMixin {
 	private Minecraft minecraft;
 	//?}
 
+	// Minecraft.screen is public on 1.21.4 and 26.1.
 	@Shadow
-	//? if !=1.21.4 {
+	//? if !=1.21.4 && !=26.1 {
 	private Screen screen;
 	//?} else {
 	/*public Screen screen;

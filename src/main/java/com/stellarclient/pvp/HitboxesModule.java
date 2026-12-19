@@ -8,11 +8,10 @@ import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
-//? if !=1.21.2 {
-//? if !=1.21.4 && !=1.21.6 {
+// Debug gizmos: 1.21.11 and newer (1.21 has stand-ins). 1.21.2, 1.21.4 and 1.21.9 draw lines themselves.
+//? if <1.21.2 || >=1.21.11 {
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
-//?}
 //?}
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
@@ -49,6 +48,8 @@ public class HitboxesModule extends Module {
 	public HitboxesModule() {
 		super("hitboxes", "Hitboxes", "Entity hitboxes without F3+B: pick who gets one, the color, line width, fill, eye line and look direction.",
 			Category.PVP, false);
+		//? if >=1.21.9 && <1.21.11
+		/*com.stellarclient.compat.levelhooks.LevelHooks.onSubmit(this::submitLegacy);*/
 		//? if =1.21.2
 		/*com.stellarclient.compat.LevelRenderEvents.COLLECT_SUBMITS.register(c -> draw(Minecraft.getInstance(), c.poseStack(), c.submitNodeCollector().buffers));*/
 	}
@@ -56,12 +57,10 @@ public class HitboxesModule extends Module {
 	/** Test hook: keeps each box alive this long, so a frame drawn twice for a screenshot still has them. */
 	public static int persistForTest;
 
-	//? if !=1.21.2 {
-	//? if !=1.21.4 && !=1.21.6 {
+	//? if <1.21.2 || >=1.21.11 {
 	private static void keep(net.minecraft.gizmos.GizmoProperties gizmo) {
 		if (persistForTest > 0) gizmo.persistForMillis(persistForTest);
 	}
-	//?}
 	//?}
 
 	/** Whether this entity gets a box under the current settings. */
@@ -112,6 +111,71 @@ public class HitboxesModule extends Module {
 				}
 			}
 		}
+	}
+	*///?} elif >1.21.4 && <1.21.11 && !=1.21.6 {
+	/*/^* 1.21.10 and older have no debug gizmos: the boxes are submitted as lines (and quads for the fill) with the world. ^/
+	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
+	}
+
+	private void submitLegacy(com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!enabled || mc.level == null || mc.player == null) return;
+		Vec3 cam = mc.gameRenderer.mainCamera().position();
+		double maxSq = range.get() * range.get();
+		java.util.List<AABB> boxes = new java.util.ArrayList<>(), fills = new java.util.ArrayList<>(), eyes = new java.util.ArrayList<>();
+		java.util.List<Integer> colors = new java.util.ArrayList<>(), fillColors = new java.util.ArrayList<>();
+		java.util.List<Vec3[]> looks = new java.util.ArrayList<>();
+		for (Entity entity : mc.level.entitiesForRendering()) {
+			if (entity.isInvisible() || !shows(entity)) continue;
+			if (entity == mc.getCameraEntity() && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
+			if (entity.distanceToSqr(cam) > maxSq) continue;
+			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
+			Vec3 now = entity.getPosition(partial);
+			AABB box = entity.getBoundingBox().move(now.subtract(entity.position())).move(cam.reverse());
+			int c = colorFor(mc, entity);
+			boxes.add(box);
+			colors.add(c);
+			if (fill.get()) {
+				int a = Math.round(fillOpacity.get().floatValue() / 100f * 255);
+				fills.add(box);
+				fillColors.add((a << 24) | (c & 0xFFFFFF));
+			}
+			if (entity instanceof LivingEntity) {
+				double eyeY = box.minY + entity.getEyeHeight();
+				if (eyeLine.get()) eyes.add(new AABB(box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ));
+				if (lookDirection.get()) {
+					Vec3 eye = now.subtract(cam).add(0, entity.getEyeHeight(), 0);
+					looks.add(new Vec3[] {eye, eye.add(entity.getViewVector(partial).scale(2))});
+				}
+			}
+		}
+		if (boxes.isEmpty()) return;
+		if (!fills.isEmpty()) collector.submitCustomGeometry(poseStack, net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads(), (pose, buffer) -> {
+			for (int i = 0; i < fills.size(); i++) quads(buffer, pose.pose(), fills.get(i), fillColors.get(i));
+		});
+		collector.submitCustomGeometry(poseStack, net.minecraft.client.renderer.rendertype.RenderTypes.lines(), (pose, buffer) -> {
+			for (int i = 0; i < boxes.size(); i++) lineBox(pose, buffer, boxes.get(i), colors.get(i));
+			for (AABB eye : eyes) lineBox(pose, buffer, eye, EYE);
+			for (Vec3[] look : looks) {
+				Vec3 d = look[1].subtract(look[0]).normalize();
+				buffer.addVertex(pose, (float) look[0].x, (float) look[0].y, (float) look[0].z).setColor(LOOK).setNormal(pose, (float) d.x, (float) d.y, (float) d.z);
+				buffer.addVertex(pose, (float) look[1].x, (float) look[1].y, (float) look[1].z).setColor(LOOK).setNormal(pose, (float) d.x, (float) d.y, (float) d.z);
+			}
+		});
+	}
+
+	private static void lineBox(com.mojang.blaze3d.vertex.PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, AABB box, int c) {
+		net.minecraft.client.renderer.ShapeRenderer.renderLineBox(pose, buffer, box,
+			(c >> 16 & 0xFF) / 255f, (c >> 8 & 0xFF) / 255f, (c & 0xFF) / 255f, (c >>> 24) / 255f);
+	}
+
+	private static void quads(com.mojang.blaze3d.vertex.VertexConsumer b, org.joml.Matrix4f m, AABB a, int c) {
+		float x0 = (float) a.minX, y0 = (float) a.minY, z0 = (float) a.minZ, x1 = (float) a.maxX, y1 = (float) a.maxY, z1 = (float) a.maxZ;
+		float[][] faces = {
+			{x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1}, {x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0},
+			{x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0}, {x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1},
+			{x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0}, {x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1}};
+		for (float[] f : faces) for (int i = 0; i < 12; i += 3) b.addVertex(m, f[i], f[i + 1], f[i + 2]).setColor(c);
 	}
 	*///?} else {
 	//? if !=1.21.4 && !=1.21.6 {

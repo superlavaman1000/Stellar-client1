@@ -146,11 +146,11 @@ public class PlayerTabOverlayMixin {
 	//? if >=26.4 {
 	/*@ModifyExpressionValue(method = "extractContents", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
-	*///?} else if >=26.1 {
+	*///?} else if >=26.2 {
 	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
 	//?} else if >=1.21.4 {
-	/*// Before 26.1 the test was isLocalServer() || connection.isEncrypted(): both pass through here.
+	/*// Before 26.2 the test was isLocalServer() || connection.isEncrypted(): both pass through here.
 	@ModifyExpressionValue(method = "extractRenderState", at = {@At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"),
 		@At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z")})
 	*///?} else {

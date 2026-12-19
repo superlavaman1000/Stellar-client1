@@ -242,7 +242,10 @@ final class Training {
   if(p!=null&&p!=player)dead=true;
   p=player;frames++;
   if(!initialized){
+   //? if >=1.21.11 || <=1.21.4
    if(!p.connection.hasClientLoaded()||frames<12)return;
+   //? if <1.21.11 >1.21.4
+   /*if(!p.hasClientLoaded()||frames<12)return; // 1.21.10 and older keep "loaded" on the player*/
    travel(-1);initialized=true;return;
   }
   if(!p.isAlive()){

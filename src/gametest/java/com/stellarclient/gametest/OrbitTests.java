@@ -399,9 +399,15 @@ final class OrbitTests {
 			});
 			if (!ok) missing.add(i);
 		}
-		// Older versions leave out the kits the build report names (kit 26 Spear Mace before 1.21.11).
-		List<Integer> leftOut = leftOut(ctx, "kit ");
-		check(leftOut.isEmpty() ? "kits 1-32" : "kits 1-32 except " + leftOut, missing.equals(leftOut), missing.isEmpty() ? "all 32" : missing);
+		// Older versions leave out kits that need a newer Minecraft (the build report names them): those may not load.
+		Path world = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		List<Integer> newer = new ArrayList<>();
+		for (String line : readLines(world.resolve(HubBuilder.REPORT))) {
+			var m = java.util.regex.Pattern.compile("^kit ([0-9]+) .*needs ").matcher(line);
+			if (m.find()) newer.add(Integer.parseInt(m.group(1)));
+		}
+		missing.removeAll(newer);
+		check("kits 1-32", missing.isEmpty(), missing.isEmpty() ? (newer.isEmpty() ? "all 32" : "all but " + newer + ", which need a newer Minecraft") : missing);
 		int tnt = server(ctx, p -> count(p, Items.TNT));
 		check("kit 32 has 128 TNT", tnt == 128, tnt);
 		run(ctx, "kit 1", 2);
@@ -1031,19 +1037,22 @@ final class OrbitTests {
 		check("the mod ships the hub data", data != null, data == null ? "missing" : data.chunks.size() + " chunks, " + data.header.get("minecraft").getAsString());
 		if (data == null) return;
 		List<String> diff = server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000);
-		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
-		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
 		// 1.21.11 and newer have everything the hub holds; older versions list what they left out, each with the version it needs.
 		boolean complete = HubVersions.compare(HubVersions.running(), "1.21.11") >= 0;
-		// Older versions build a stand-in for blocks they lack (iron_chain as chain before 1.21.9), so those chunks
-		// differ: accepted when the chunk's first difference is such a block (only the first one per chunk is known).
-		List<String> unexpected = diff.stream().filter(d -> {
-			java.util.regex.Matcher m = java.util.regex.Pattern.compile("wanted (minecraft:[a-z0-9_]+)").matcher(d);
-			return !(m.find() && !HubVersions.allowed("block", m.group(1)) && HubVersions.fallback(m.group(1)) != null);
-		}).toList();
-		check(unexpected.size() == diff.size() ? "the built hub is identical to the data, chunk by chunk"
-			: "the built hub matches the data, chunk by chunk, apart from blocks this version lacks", unexpected.isEmpty(),
-			diff.isEmpty() ? data.chunks.size() + " chunks" : unexpected.isEmpty() ? (diff.size() + " chunks with stand-in blocks") : unexpected);
+		if (complete) {
+			check("the built hub is identical to the data, chunk by chunk", diff.isEmpty(), diff.isEmpty() ? data.chunks.size() + " chunks" : diff);
+		} else {
+			// Leaving newer things out changes chests and signs (block entities); the blocks and biomes must still match,
+			// apart from stand-ins for blocks the version lacks (iron_chain as chain before 1.21.9): accepted when the
+			// chunk's first difference is such a block (only the first one per chunk is known).
+			List<String> blocks = diff.stream().filter(d -> !d.contains("block entities differ")).filter(d -> {
+				java.util.regex.Matcher m = java.util.regex.Pattern.compile("wanted (minecraft:[a-z0-9_]+)").matcher(d);
+				return !(m.find() && !HubVersions.allowed("block", m.group(1)) && HubVersions.fallback(m.group(1)) != null);
+			}).toList();
+			check("the built hub has the data's blocks and biomes, chunk by chunk", blocks.isEmpty(), blocks.isEmpty() ? data.chunks.size() + " chunks, " + diff.size() + " with changed chests, signs or stand-in blocks" : blocks);
+		}
+		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
 		check(complete ? "built for this version with nothing left out" : "built for this version, leaving out only newer things",
 			!Files.exists(dir.resolve(HubBuilder.MARKER)) && !report.isEmpty() && report.get(0).contains(HubVersions.running())
 			&& (complete ? report.size() == 1 : report.stream().skip(1).allMatch(l -> l.contains("needs ") || l.startsWith("game rule"))), report.size() > 12 ? report.subList(0, 12) + " ..." : report);
@@ -1121,7 +1130,7 @@ final class OrbitTests {
 				command(p, "kit 26");
 				boolean equipped26 = p.entityTags().contains("dojo.kit.26");
 				command(p, "kit 32");
-				boolean tnt = p.entityTags().contains("dojo.kit.32") && count(p, Items.TNT) > 0 && count(p, Items.NETHERITE_SPEAR) == 0;
+				boolean tnt = p.entityTags().contains("dojo.kit.32") && count(p, Items.TNT) > 0 && /*? if >=1.21.11 {*/count(p, Items.NETHERITE_SPEAR) == 0/*?} else {*//*true*//*?}*/;
 				boolean copper = false;
 				for (BlockPos pos : s16) {
 					if (p.level().getBlockEntity(pos) instanceof net.minecraft.world.Container c) {

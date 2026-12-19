@@ -10,10 +10,8 @@ import net.minecraft.server.level.*;
 import net.minecraft.server.network.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
-//? if !=1.21.4 {
-//? if >=1.21.2 && !=1.21.6
+//? if =1.21.2 || >=1.21.11
 import net.minecraft.world.item.component.SwingAnimation;
-//?}
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Mth;
@@ -78,13 +76,14 @@ public final class Rival extends ServerPlayer {
    /*@Override public void send(Packet<?> packet,PacketSendListener listener){send(packet);}
    *///?} else
    @Override public void send(Packet<?> packet,io.netty.channel.ChannelFutureListener listener){send(packet);}
-   //? if >=1.21.2 && !=1.21.6
+   // 1.21.9 and 1.21.10 keep "loaded" on the player instead (setClientLoaded below).
+   //? if =1.21.2 || >=1.21.11
    @Override public boolean hasClientLoaded(){return true;}
    //?} else {
    /*@Override public void send(Packet<?> packet,net.minecraft.network.PacketSendListener listener){send(packet);}
    *///?}
   };
-  //? if =1.21.4 || =1.21.6 {
+  //? if >=1.21.4 <1.21.11 {
   /*setClientLoaded(true);
   *///?}
   snapTo(pos,heading,0);
@@ -152,8 +151,10 @@ public final class Rival extends ServerPlayer {
   /*boolean close=canInteractWithEntity(target.getBoundingBox(),0.0);
   *///?} else if >=26.1 || =1.21.2 {
   boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
-  //?} else
-  /*boolean close=isWithinAttackRange(target.getBoundingBox(),0.0);*/
+  //?} else if >=1.21.11 {
+  /*boolean close=isWithinAttackRange(target.getBoundingBox(),0.0);
+  *///?} else
+  /*boolean close=canInteractWithEntity(target.getBoundingBox(),0.0);*/
   //?} else {
   /*boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
   *///?}

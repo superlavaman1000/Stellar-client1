@@ -5,9 +5,9 @@ package com.stellarclient.ui.render;
 import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Matrix3x2f;
 //?}
-//? if >1.21.2 {
-//? if !=1.21.6
+//? if >=1.21.11
 import com.mojang.renderpearl.api.textures.GpuSampler;
+//? if >1.21.2 {
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 //?}
@@ -250,7 +250,10 @@ public final class Paint {
 		image(g, tex.getTextureView(), x, y, w, h, r, u0, v0, u1, v1, tint); // no samplers before 1.21.9
 		*///?} elif >1.21.2 {
 		AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
+		//? if >=1.21.11 {
 		image(g, tex.getTextureView(), tex.getSampler(), x, y, w, h, r, u0, v0, u1, v1, tint);
+		//?} else
+		/*image(g, tex.getTextureView(), x, y, w, h, r, u0, v0, u1, v1, tint);*/
 		//?}
 	}
 
@@ -267,25 +270,20 @@ public final class Paint {
 	//? if >1.21.2 {
 
 	/** Same, from a texture view and sampler (e.g. a {@code DynamicTexture}). */
-	//? if !=1.21.6
+	// (1.21.10 and older have no samplers: the filter is part of the texture)
+	//? if >=1.21.11 {
 	public static void image(GuiGraphicsExtractor g, GpuTextureView view, GpuSampler sampler, float x, float y, float w, float h,
-	//? else
-	//public static void image(GuiGraphicsExtractor g, GpuTextureView view, float x, float y, float w, float h,
+	//?} else
+	/*public static void image(GuiGraphicsExtractor g, GpuTextureView view, float x, float y, float w, float h,*/
 			float r, float u0, float v0, float u1, float v1, int tint) {
 		tint = fade(tint);
 		if (ARGB.alpha(tint) == 0 || w <= 0 || h <= 0) return;
 		if (smooth()) {
-			//? if !=1.21.6
-			submit(g, ShapeState.of(g, UiPipelines.TEXTURED, TextureSetup.singleTexture(view, sampler), x, y, x + w, y + h, r, 0, 0,
-			//? else
-			//submit(g, ShapeState.of(g, UiPipelines.TEXTURED, TextureSetup.singleTexture(view), x, y, x + w, y + h, r, 0, 0,
+			submit(g, ShapeState.of(g, UiPipelines.TEXTURED, TextureSetup.singleTexture(/*? if >=1.21.11 {*/view, sampler/*?} else {*//*view*//*?}*/), x, y, x + w, y + h, r, 0, 0,
 				tint, tint, tint, tint, u0, v0, u1, v1));
 		} else {
 			// Vanilla's public blit has no tint, so submit the tinted blit it uses inside (keeps fades working).
-			//? if !=1.21.6
-			g.guiRenderState.addGuiElement(new BlitRenderState(RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(view, sampler),
-			//? else
-			//g.guiRenderState.addGuiElement(new BlitRenderState(RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(view),
+			g.guiRenderState.addGuiElement(new BlitRenderState(RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(/*? if >=1.21.11 {*/view, sampler/*?} else {*//*view*//*?}*/),
 				new Matrix3x2f(g.pose()), Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), u0, u1, v0, v1, tint,
 				g.scissorStack.peek()));
 		}

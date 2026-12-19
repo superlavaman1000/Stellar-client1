@@ -182,23 +182,23 @@ public final class PreviewAvatar {
 		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
 		if (show == Cosmetic.Slot.SHIELD && wearing(Cosmetic.Slot.SHIELD) != null && canHoldItems()) {
 			// a shield on the off arm, so the skin has something to be drawn on
-			//? if !=1.21.4 && !=1.21.6 {
+			//? if !=1.21.4 {
 			//? if =1.21.2 {
 			/*state.leftHandItem = shieldStack;
 			state.leftHandItemModel = Minecraft.getInstance().getItemRenderer().getModel(shieldStack, null, null, 0);
-			*///?} elif >1.21.2 {
+			*///?} elif >=1.21.11 {
 			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
-			//?}
-			//? if !=1.21.2 {
-			state.leftHandItemStack = shieldStack;
-			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
-			//?}
-			//?} elif =1.21.6 {
-			/*Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItem, shieldStack,
+			//?} elif >1.21.2 {
+			/*// 1.21.9 and 1.21.10: the item state is leftHandItem, and there is no leftHandItemStack.
+			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItem, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
+			*///?}
+			//? if <1.21.2 || >=1.21.11
+			state.leftHandItemStack = shieldStack;
+			//? if !=1.21.2
 			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
-			*///?} else {
+			//?} else {
 			/*Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItem, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, true, null, null, 0);
 			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;

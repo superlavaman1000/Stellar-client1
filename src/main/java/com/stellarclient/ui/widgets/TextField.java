@@ -215,7 +215,8 @@ public class TextField extends Node {
 	@Override
 	public boolean keyDown(KeyEvent e) {
 		boolean shift = e.hasShiftDown();
-		boolean ctrl = e.hasControlDownWithQuirk();
+		// 1.21.9 and 1.21.10 have no hasControlDownWithQuirk.
+		boolean ctrl = /*? if <=1.21.4 || >=1.21.11 {*/e.hasControlDownWithQuirk()/*?} else {*//*e.hasControlDown()*//*?}*/;
 		int k = e.key();
 		blinkFrom = System.currentTimeMillis();
 		if (e.isSelectAll()) {

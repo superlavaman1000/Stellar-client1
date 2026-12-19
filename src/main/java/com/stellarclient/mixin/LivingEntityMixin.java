@@ -4,10 +4,9 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
-//? if !=1.21.4 {
-//? if >=1.21.2 && !=1.21.6
+// SwingAnimation: 1.21.11 and newer (1.21.2 maps it to a stand-in).
+//? if =1.21.2 || >=1.21.11
 import net.minecraft.world.item.component.SwingAnimation;
-//?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 

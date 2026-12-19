@@ -104,7 +104,8 @@ public abstract class DeathScreenMixin {
 		if (player == null) return;
 	*///?} else {
 	//? if !=1.21.4 {
-	//? if !=1.21.2 {
+	// The screen keeps the player from 1.21.11 on.
+	//? if >=1.21.11 {
 	@Shadow
 	@Final
 	private LocalPlayer player;
@@ -126,7 +127,7 @@ public abstract class DeathScreenMixin {
 		if (!Modules.DEATH_WAYPOINTS.enabled || !Modules.DEATH_WAYPOINTS.card.get()) return;
 		Screen self = (Screen) (Object) this;
 		Minecraft mc = Minecraft.getInstance();
-		//? if =1.21.4 {
+		//? if >=1.21.4 <1.21.11 {
 		/*LocalPlayer player = mc.player;
 		if (player == null) return;
 		*///?}

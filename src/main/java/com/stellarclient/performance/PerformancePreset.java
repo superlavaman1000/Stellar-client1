@@ -72,8 +72,8 @@ public enum PerformancePreset {
 		o.ambientOcclusion().set(smoothLighting);
 		o.framerateLimit().set(fpsLimit);
 		o.enableVsync().set(vsync);
-		//? if >=1.21.11
-		o.chunkSectionFadeInTime().set(chunkFade);
+		//? if >=1.21.11 || <=1.21.4
+		o.chunkSectionFadeInTime().set(chunkFade); // 1.21.10 and older have no chunk fade-in
 		o.save();
 	}
 
