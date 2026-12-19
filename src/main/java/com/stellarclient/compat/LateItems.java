@@ -25,6 +25,11 @@ public final class LateItems {
 		return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(color.getName() + "_bed"));
 	}
 
+	// Blocks.CONCRETE.pick(color) and the other 26.x colour sets: the "<color>_<name>" block.
+	public static net.minecraft.world.level.block.Block dyed(String name, net.minecraft.world.item.DyeColor color) {
+		return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(color.getName() + "_" + name));
+	}
+
 	public static ResourceKey<Enchantment> enchantment(String name) {
 		return ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace(name.toLowerCase(Locale.ROOT)));
 	}

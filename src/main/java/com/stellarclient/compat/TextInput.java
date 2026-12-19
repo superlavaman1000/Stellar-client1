@@ -5,6 +5,8 @@
 // always arrive: nothing to switch on or off.
 public final class TextInput {
 	public static final TextInput INSTANCE = new TextInput();
+	// Read by the game tests (by reflection, as 26.x's TextInputManager.textInputEnabled): always on here.
+	private boolean textInputEnabled = true;
 
 	private TextInput() {
 	}

@@ -59,6 +59,7 @@ final class ShieldFixTests {
 				public void send(Packet<?> packet) {
 				}
 
+				//? if >=1.21.5 {
 				@Override
 				public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener) {
 				}
@@ -67,7 +68,14 @@ final class ShieldFixTests {
 				public boolean hasClientLoaded() {
 					return true;
 				}
+				//?} else {
+				/*@Override
+				public void send(Packet<?> packet, net.minecraft.network.PacketSendListener listener) {
+				}
+				*///?}
 			};
+			//? if <1.21.5
+			/*setClientLoaded(true);*/
 			snapTo(pos, yaw, 0);
 			setYHeadRot(yaw);
 			setYBodyRot(yaw);

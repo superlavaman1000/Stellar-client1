@@ -16,5 +16,10 @@ public final class Disconnect {
 		if (local) mc.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
 		else mc.disconnect();
 	}
+
+	// CommonComponents.disconnectButtonLabel(local) (1.21.5+): what 1.21.4's pause menu shows.
+	public static Component label(boolean local) {
+		return local ? Component.translatable("menu.returnToMenu") : net.minecraft.network.chat.CommonComponents.GUI_DISCONNECT;
+	}
 }
 *///?}
