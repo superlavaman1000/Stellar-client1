@@ -27,7 +27,7 @@ import net.minecraft.world.level.material.MapColor;
  */
 public final class MapScanner {
 	private static final int PER_TICK = 10;
-	private static final int WATER_COLOR = 0xFF3F76E4, LAVA_COLOR = 0xFFFF8A22;
+	private static final int WATER_COLOR = 0xFF3F76E4, LAVA_COLOR = 0xFFF07A1E;
 	private static final Map<Long, Long> scannedAt = new HashMap<>();
 	private static String storeKey;
 
@@ -84,9 +84,9 @@ public final class MapScanner {
 					Long last = scannedAt.get(k);
 					long maxAge = ring <= 1 ? 1000 : ring <= 4 ? 5000 : 30000;
 					if (last != null && now - last < maxAge) continue;
-					scan(mc, level, cx, cz);
-					// A region whose saved map is still loading takes this chunk on a later tick.
-					if (store.putChunk(cx, cz, COLORS, HEIGHTS, DEPTH, KINDS)) scannedAt.put(k, now);
+					// A chunk with nothing in it yet, or a region whose saved map is still loading, is read again soon.
+					if (scan(mc, level, cx, cz) && store.putChunk(cx, cz, COLORS, HEIGHTS, DEPTH, KINDS)) scannedAt.put(k, now);
+					else scannedAt.put(k, now - 29_000);
 					done++;
 				}
 			}
@@ -96,13 +96,18 @@ public final class MapScanner {
 		MapPerf.SCAN_TICK.add(System.nanoTime() - perfStart);
 	}
 
-	/** Reads a loaded chunk into the shared arrays (16 x 16, z-major). */
-	private static void scan(Minecraft mc, ClientLevel level, int cx, int cz) {
+	/** Reads a loaded chunk into the shared arrays (16 x 16, z-major). False when there was nothing to see in it. */
+	private static boolean scan(Minecraft mc, ClientLevel level, int cx, int cz) {
 		boolean ceiling = level.dimensionType().hasCeiling();
 		LevelChunk chunk = level.getChunk(cx, cz);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		int bx = cx << 4, bz = cz << 4;
 		int minY = level.getMinY();
+		boolean any = false;
+		if (chunk.isEmpty()) {
+			java.util.Arrays.fill(COLORS, 0);
+			return false;
+		}
 		for (int z = 0; z < 16; z++) {
 			for (int x = 0; x < 16; x++) {
 				int i = z * 16 + x;
@@ -113,6 +118,7 @@ public final class MapScanner {
 				int y;
 				if (ceiling) {
 					y = roofedFloor(chunk, pos, wx, wz, Math.min(110, level.getMaxY()), minY);
+					if (y == Integer.MAX_VALUE) continue; // open all the way down (or nothing loaded here yet)
 					if (y == Integer.MIN_VALUE) {
 						// Solid all the way down: rock.
 						COLORS[i] = 0xFF17181F;
@@ -130,8 +136,10 @@ public final class MapScanner {
 					}
 				}
 				column(mc, level, chunk, pos, wx, y, wz, i, minY);
+				any = true;
 			}
 		}
+		return any;
 	}
 
 	/** In dimensions with a roof (the Nether): the floor of the first open space below the roof. */
@@ -142,7 +150,7 @@ public final class MapScanner {
 			if (s.isAir()) air = true;
 			else if (air) return y;
 		}
-		return Integer.MIN_VALUE;
+		return air ? Integer.MAX_VALUE : Integer.MIN_VALUE;
 	}
 
 	/** Works out one column from its top block at y. */
