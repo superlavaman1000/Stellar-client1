@@ -75,7 +75,7 @@ public final class Backdrop {
 	/** Shows a given image (index into {@link #IMAGES}) with a crossfade. */
 	public void show(int index) {
 		index = Math.floorMod(index, IMAGES.size());
-		if (index == current && next < 0) return;
+		if (index == next || (index == current && next < 0)) return;
 		next = index;
 		fade.from(0, 1, FADE_MS, Ease.IN_OUT_SINE);
 		shown = 0;

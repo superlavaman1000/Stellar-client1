@@ -162,7 +162,7 @@ public class StellarMenuScreen extends UiScreen {
 		layoutKey = cm.menuWidth.get() + cm.menuHeader.get();
 		roomy = h >= 400 && w >= 640 && cm.menuHeader.get();
 		float pw = w < 600 ? w - 12 : Math.min(w - 12, Math.max(560, Math.min(880, Math.round(w * 0.68f))));
-		if (cm.menuWidth.is(com.stellarclient.settings.CustomizeModule.WIDTH_WIDE)) pw = Math.min(w - 12, Math.max(pw, Math.round(w * 0.84f)));
+		if (cm.menuWidth.is(com.stellarclient.settings.CustomizeModule.WIDTH_WIDE)) pw = Math.round((pw + Math.max(pw, w - 12)) / 2f);
 		else if (cm.menuWidth.is(com.stellarclient.settings.CustomizeModule.WIDTH_FULL)) pw = w - 12;
 		float px = Math.round((w - pw) / 2f);
 		float tabsY;

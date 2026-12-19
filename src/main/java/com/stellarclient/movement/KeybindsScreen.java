@@ -204,6 +204,11 @@ public class KeybindsScreen extends UiScreen {
 	// ------------------------------------------------------------------ layout
 
 	@Override
+	public boolean themeAware() {
+		return true;
+	}
+
+	@Override
 	protected void layout(int w, int h) {
 		if (!built) rebuild();
 		float pw = Math.min(w - 20, 480);

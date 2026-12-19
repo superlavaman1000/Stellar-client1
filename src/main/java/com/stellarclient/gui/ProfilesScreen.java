@@ -125,6 +125,11 @@ public class ProfilesScreen extends UiScreen {
 	}
 
 	@Override
+	public boolean themeAware() {
+		return true;
+	}
+
+	@Override
 	protected void layout(int w, int h) {
 		float pw = Math.min(w - 20, 500);
 		float ph = Math.min(h - 16, 320);

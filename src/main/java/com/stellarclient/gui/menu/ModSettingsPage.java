@@ -128,6 +128,9 @@ public final class ModSettingsPage extends Node {
 			if (blocked) r.tooltip(note);
 		}
 		Keybind bind = m.bind();
+		// A page of options only (Customize) has nothing for a key to do.
+		boolean keyed = m != com.stellarclient.module.Modules.CUSTOMIZE;
+		general.visible = keyed;
 		KeybindField key = new KeybindField(bind::key, k -> {
 			bind.setKey(k);
 			StellarConfig.save();

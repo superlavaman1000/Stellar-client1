@@ -248,15 +248,31 @@ public final class ModGridPage extends Node {
 	/** Cards of one section: groups fold their members, rarely used mods wait behind "Show more". */
 	private List<Node> sectionItems(String sectionId, Set<ModuleGroups.Group> seen) {
 		List<Node> items = new ArrayList<>();
+		// A to Z: a group sorts by its own name, not by the name of its first member.
+		boolean az = custom().menuSort.is(com.stellarclient.settings.CustomizeModule.SORT_AZ);
+		boolean favs = custom().favoritesFirst.get();
+		List<String> keys = new ArrayList<>();
 		for (Module m : ordered()) {
 			if (!inSection(m, sectionId)) continue;
 			ModuleGroups.Group g = ModuleGroups.groupOf(m);
 			if (g != null) {
-				if (seen.add(g)) items.add(groupItem(g));
+				if (seen.add(g)) {
+					items.add(groupItem(g));
+					keys.add("1" + g.name().toLowerCase(Locale.ROOT));
+				}
 				continue;
 			}
 			if (!StellarConfig.menuShowAll && ModuleGroups.advanced(m)) continue;
 			items.add(moduleItem(m, null));
+			keys.add((favs && m.favorite ? "0" : "1") + m.name().toLowerCase(Locale.ROOT));
+		}
+		if (az) {
+			List<Integer> idx = new ArrayList<>();
+			for (int i = 0; i < items.size(); i++) idx.add(i);
+			idx.sort(Comparator.comparing(keys::get));
+			List<Node> sorted = new ArrayList<>();
+			for (int i : idx) sorted.add(items.get(i));
+			return sorted;
 		}
 		return items;
 	}
