@@ -523,6 +523,177 @@ window.STELLAR_SHOP = {
       "price": 300
     },
     {
+      "id": "PIRATE_TRICORN",
+      "name": "Captain's Tricorn",
+      "slot": "hat",
+      "rarity": "LEGENDARY",
+      "description": "Black felt edged in gold braid, a skull on the front and a red plume.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "COWBOY_HAT",
+      "name": "Cowboy Hat",
+      "slot": "hat",
+      "rarity": "RARE",
+      "description": "Creased tan suede with a curled brim and a band of silver conchos.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "CHEF_HAT",
+      "name": "Chef's Toque",
+      "slot": "hat",
+      "rarity": "UNCOMMON",
+      "description": "A tall pleated white toque with a gold star pin.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "TRAFFIC_CONE",
+      "name": "Traffic Cone",
+      "slot": "hat",
+      "rarity": "UNCOMMON",
+      "description": "A scuffed road cone worn a little askew, reflective bands and all.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "PROPELLER_CAP",
+      "name": "Propeller Cap",
+      "slot": "hat",
+      "rarity": "RARE",
+      "description": "A panelled beanie with a propeller that spins faster as you run.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "MUSHROOM_CAP",
+      "name": "Mushroom Cap",
+      "slot": "hat",
+      "rarity": "EPIC",
+      "description": "A red toadstool cap with white warts, gills and two sprouting babies.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "ASTRONAUT_HELMET",
+      "name": "Astronaut Helmet",
+      "slot": "hat",
+      "rarity": "LEGENDARY",
+      "description": "A white space helmet with a tinted visor, lamps and a blinking antenna.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "FLOWER_CROWN",
+      "name": "Flower Crown",
+      "slot": "hat",
+      "rarity": "RARE",
+      "description": "Wild blossoms and leaves woven on a twisted vine.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "SUNGLASSES",
+      "name": "Aviators",
+      "slot": "face",
+      "rarity": "RARE",
+      "description": "Gold-rimmed aviators with smoked glass lenses.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "MONOCLE",
+      "name": "Monocle",
+      "slot": "face",
+      "rarity": "UNCOMMON",
+      "description": "A gold monocle on a fine chain that swings as you walk.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "ONI_MASK",
+      "name": "Oni Mask",
+      "slot": "face",
+      "rarity": "LEGENDARY",
+      "description": "Red lacquer, ivory horns and tusks, and eyes that glow.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "PLAGUE_MASK",
+      "name": "Plague Mask",
+      "slot": "face",
+      "rarity": "EPIC",
+      "description": "Stitched leather with a long beak and red glass goggles.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "EYE_PATCH",
+      "name": "Eye Patch",
+      "slot": "face",
+      "rarity": "UNCOMMON",
+      "description": "A stitched black leather patch on a knotted cord.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "GAS_MASK",
+      "name": "Gas Mask",
+      "slot": "face",
+      "rarity": "EPIC",
+      "description": "Black rubber, green lenses and twin filter canisters.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "STELLAR_VISOR",
+      "name": "Stellar Visor",
+      "slot": "face",
+      "rarity": "CELESTIAL",
+      "description": "A glowing visor in the Stellar colours with a sweeping scan line.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "WINTER_SCARF",
+      "name": "Candy Stripe Scarf",
+      "slot": "neck",
+      "rarity": "EPIC",
+      "description": "A chunky striped scarf with snowflake ends and fat pompoms.",
+      "festive": true,
+      "price": 300
+    },
+    {
+      "id": "WANDERER_SCARF",
+      "name": "Wanderer's Scarf",
+      "slot": "neck",
+      "rarity": "RARE",
+      "description": "A long red knitted scarf whose ends stream out behind you.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "BANDANA",
+      "name": "Bandana",
+      "slot": "neck",
+      "rarity": "UNCOMMON",
+      "description": "A red paisley bandana knotted at the nape.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "STELLAR_SCARF",
+      "name": "Stellar Scarf",
+      "slot": "neck",
+      "rarity": "LEGENDARY",
+      "description": "Purple and cyan stripes with glowing stars down a long trailing end.",
+      "festive": false,
+      "price": 500
+    },
+    {
       "id": "FROST_WINGS",
       "name": "Frost Wings",
       "slot": "back",
@@ -609,6 +780,87 @@ window.STELLAR_SHOP = {
       "slot": "back",
       "rarity": "RARE",
       "description": "A sheathed blade slung across your back.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EXPLORER_PACK",
+      "name": "Explorer's Pack",
+      "slot": "back",
+      "rarity": "RARE",
+      "description": "A leather pack with a bedroll, a rolled map, rope and a swinging tin cup.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "QUIVER",
+      "name": "Hunter's Quiver",
+      "slot": "back",
+      "rarity": "RARE",
+      "description": "A tooled leather quiver full of bright-fletched arrows.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "GREATSWORD",
+      "name": "Runed Greatsword",
+      "slot": "back",
+      "rarity": "LEGENDARY",
+      "description": "A broad blade with glowing runes and a jewelled pommel.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "GUITAR",
+      "name": "Acoustic Guitar",
+      "slot": "back",
+      "rarity": "EPIC",
+      "description": "A sunburst guitar slung on a woven strap.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "FAIRY_LANTERN",
+      "name": "Fairy Lantern",
+      "slot": "back",
+      "rarity": "CELESTIAL",
+      "description": "A vine-wound staff with a swinging lantern and a fairy light inside.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "FOX_TAIL",
+      "name": "Fox Tail",
+      "slot": "tail",
+      "rarity": "EPIC",
+      "description": "A big russet brush with a white tip.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "CAT_TAIL",
+      "name": "Cat Tail",
+      "slot": "tail",
+      "rarity": "RARE",
+      "description": "A striped tabby tail that curls and flicks.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "DRAGON_TAIL",
+      "name": "Dragon Tail",
+      "slot": "tail",
+      "rarity": "LEGENDARY",
+      "description": "Emerald scales, bone spines and a spade tip.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "DEVIL_TAIL",
+      "name": "Devil Tail",
+      "slot": "tail",
+      "rarity": "RARE",
+      "description": "A whipping crimson tail with a glowing barb.",
       "festive": false,
       "price": 150
     },

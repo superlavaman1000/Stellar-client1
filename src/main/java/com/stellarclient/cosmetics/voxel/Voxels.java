@@ -256,6 +256,16 @@ public final class Voxels {
 		return this;
 	}
 
+	/** Removes every voxel for which the predicate holds. */
+	public Voxels carve(Where where) {
+		cells.entrySet().removeIf(e -> {
+			long k = e.getKey();
+			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
+			return where.test(x, y, z, e.getValue());
+		});
+		return this;
+	}
+
 	@FunctionalInterface
 	public interface Where {
 		boolean test(int x, int y, int z, int color);

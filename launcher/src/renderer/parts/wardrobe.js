@@ -6,7 +6,10 @@
 const WD_TABS = [
   ['cape', 'Capes'],
   ['hat', 'Hats'],
+  ['face', 'Face'],
+  ['neck', 'Neck'],
   ['back', 'Back'],
+  ['tail', 'Tails'],
   ['pet', 'Pets'],
   ['aura', 'Auras'],
   ['shield', 'Shields'],
@@ -18,7 +21,7 @@ const WD_TRIM_COLORS = [
   ['EMBER', 'Ember', '#ff8a1f'], ['EMERALD', 'Emerald', '#2fd67a'], ['AQUA', 'Aqua', '#3fd9e6'], ['SAPPHIRE', 'Sapphire', '#3f7bf0'],
   ['AMETHYST', 'Amethyst', '#a865f0'], ['ROSE', 'Rose', '#f58ab8'], ['ONYX', 'Onyx', '#3a3d4a'], ['PEARL', 'Pearl', '#f4f1ea'],
 ];
-const WD_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back', pet: 'Pet', aura: 'Aura', shield: 'Shield', trim: 'Trim' };
+const WD_SLOT = { cape: 'Cape', hat: 'Hat', face: 'Face', neck: 'Neck', back: 'Back', tail: 'Tail', pet: 'Pet', aura: 'Aura', shield: 'Shield', trim: 'Trim' };
 const wardrobe = { equipped: {}, slot: 'cape', loaded: false, preview: null, saving: false };
 
 // ---------- the 3D stage ----------

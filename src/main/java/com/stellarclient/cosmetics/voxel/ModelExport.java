@@ -33,7 +33,7 @@ public final class ModelExport {
 				int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
 				vox.putShort((short) x).putShort((short) y).putShort((short) z).putShort((short) 0).putInt(e.getValue());
 			}
-			int count = part.motion == null ? 1 : FRAMES;
+			int count = part.animated() ? FRAMES : 1;
 			ByteBuffer frames = ByteBuffer.allocate(count * 16 * 4).order(ByteOrder.LITTLE_ENDIAN);
 			Matrix4f m = new Matrix4f();
 			float[] f = new float[16];

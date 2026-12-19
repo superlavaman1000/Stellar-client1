@@ -1,12 +1,17 @@
 package com.stellarclient.cosmetics;
 
 import com.stellarclient.cosmetics.models.Back;
+import com.stellarclient.cosmetics.models.BackGear;
+import com.stellarclient.cosmetics.models.Face;
 import com.stellarclient.cosmetics.models.Floaters;
 import com.stellarclient.cosmetics.models.HeadPets;
 import com.stellarclient.cosmetics.models.Hats;
+import com.stellarclient.cosmetics.models.Headwear;
+import com.stellarclient.cosmetics.models.Neck;
 import com.stellarclient.cosmetics.models.Pets;
 import com.stellarclient.cosmetics.models.ShoulderPals;
 import com.stellarclient.cosmetics.models.ShoulderPets;
+import com.stellarclient.cosmetics.models.Tails;
 import com.stellarclient.cosmetics.models.Walkers;
 import com.stellarclient.cosmetics.voxel.Model;
 import java.util.function.Supplier;
@@ -75,6 +80,29 @@ public enum Cosmetic {
 	VIKING_HELM("Viking Helm", Slot.HAT, Rarity.LEGENDARY, "An iron helm with bronze trim and curved horns.", Hats::vikingHelm, false),
 	STELLAR_HEADSET("Stellar Headset", Slot.HAT, Rarity.RARE, "A gaming headset with a glowing Stellar ring.", Hats::stellarHeadset, false),
 	LIZARD("Lizard", Slot.HAT, Rarity.EPIC, "A little lizard lounging on your head, tail curled down the back.", Hats::lizard, false),
+	PIRATE_TRICORN("Captain's Tricorn", Slot.HAT, Rarity.LEGENDARY, "Black felt edged in gold braid, a skull on the front and a red plume.", Headwear::pirateTricorn, false),
+	COWBOY_HAT("Cowboy Hat", Slot.HAT, Rarity.RARE, "Creased tan suede with a curled brim and a band of silver conchos.", Headwear::cowboyHat, false),
+	CHEF_HAT("Chef's Toque", Slot.HAT, Rarity.UNCOMMON, "A tall pleated white toque with a gold star pin.", Headwear::chefHat, false),
+	TRAFFIC_CONE("Traffic Cone", Slot.HAT, Rarity.UNCOMMON, "A scuffed road cone worn a little askew, reflective bands and all.", Headwear::trafficCone, false),
+	PROPELLER_CAP("Propeller Cap", Slot.HAT, Rarity.RARE, "A panelled beanie with a propeller that spins faster as you run.", Headwear::propellerCap, false),
+	MUSHROOM_CAP("Mushroom Cap", Slot.HAT, Rarity.EPIC, "A red toadstool cap with white warts, gills and two sprouting babies.", Headwear::mushroomCap, false),
+	ASTRONAUT_HELMET("Astronaut Helmet", Slot.HAT, Rarity.LEGENDARY, "A white space helmet with a tinted visor, lamps and a blinking antenna.", Headwear::astronautHelmet, false),
+	FLOWER_CROWN("Flower Crown", Slot.HAT, Rarity.RARE, "Wild blossoms and leaves woven on a twisted vine.", Headwear::flowerCrown, false),
+
+	// ---- Face ----
+	SUNGLASSES("Aviators", Slot.FACE, Rarity.RARE, "Gold-rimmed aviators with smoked glass lenses.", Face::sunglasses, false),
+	MONOCLE("Monocle", Slot.FACE, Rarity.UNCOMMON, "A gold monocle on a fine chain that swings as you walk.", Face::monocle, false),
+	ONI_MASK("Oni Mask", Slot.FACE, Rarity.LEGENDARY, "Red lacquer, ivory horns and tusks, and eyes that glow.", Face::oniMask, false),
+	PLAGUE_MASK("Plague Mask", Slot.FACE, Rarity.EPIC, "Stitched leather with a long beak and red glass goggles.", Face::plagueMask, false),
+	EYE_PATCH("Eye Patch", Slot.FACE, Rarity.UNCOMMON, "A stitched black leather patch on a knotted cord.", Face::eyePatch, false),
+	GAS_MASK("Gas Mask", Slot.FACE, Rarity.EPIC, "Black rubber, green lenses and twin filter canisters.", Face::gasMask, false),
+	STELLAR_VISOR("Stellar Visor", Slot.FACE, Rarity.CELESTIAL, "A glowing visor in the Stellar colours with a sweeping scan line.", Face::stellarVisor, false),
+
+	// ---- Neck: scarf ends fly out behind like the cloth capes ----
+	WINTER_SCARF("Candy Stripe Scarf", Slot.NECK, Rarity.EPIC, "A chunky striped scarf with snowflake ends and fat pompoms.", Neck::winterScarf, true),
+	WANDERER_SCARF("Wanderer's Scarf", Slot.NECK, Rarity.RARE, "A long red knitted scarf whose ends stream out behind you.", Neck::wandererScarf, false),
+	BANDANA("Bandana", Slot.NECK, Rarity.UNCOMMON, "A red paisley bandana knotted at the nape.", Neck::bandana, false),
+	STELLAR_SCARF("Stellar Scarf", Slot.NECK, Rarity.LEGENDARY, "Purple and cyan stripes with glowing stars down a long trailing end.", Neck::stellarScarf, false),
 
 	// ---- Back ----
 	FROST_WINGS("Frost Wings", Slot.BACK, Rarity.CELESTIAL, "Wings of clear ice that beat slowly.", Back::frostWings, true),
@@ -87,6 +115,17 @@ public enum Cosmetic {
 	BUTTERFLY_WINGS("Butterfly Wings", Slot.BACK, Rarity.RARE, "Monarch wings that flutter as you go.", Back::butterflyWings, false),
 	JETPACK("Jetpack", Slot.BACK, Rarity.EPIC, "Twin steel tanks with flickering flames.", Back::jetpack, false),
 	KATANA("Katana", Slot.BACK, Rarity.RARE, "A sheathed blade slung across your back.", Back::katana, false),
+	EXPLORER_PACK("Explorer's Pack", Slot.BACK, Rarity.RARE, "A leather pack with a bedroll, a rolled map, rope and a swinging tin cup.", BackGear::explorerPack, false),
+	QUIVER("Hunter's Quiver", Slot.BACK, Rarity.RARE, "A tooled leather quiver full of bright-fletched arrows.", BackGear::quiver, false),
+	GREATSWORD("Runed Greatsword", Slot.BACK, Rarity.LEGENDARY, "A broad blade with glowing runes and a jewelled pommel.", BackGear::greatsword, false),
+	GUITAR("Acoustic Guitar", Slot.BACK, Rarity.EPIC, "A sunburst guitar slung on a woven strap.", BackGear::guitar, false),
+	FAIRY_LANTERN("Fairy Lantern", Slot.BACK, Rarity.CELESTIAL, "A vine-wound staff with a swinging lantern and a fairy light inside.", BackGear::fairyLantern, false),
+
+	// ---- Tails: they sway, wag as you walk and stream out when you run ----
+	FOX_TAIL("Fox Tail", Slot.TAIL, Rarity.EPIC, "A big russet brush with a white tip.", Tails::foxTail, false),
+	CAT_TAIL("Cat Tail", Slot.TAIL, Rarity.RARE, "A striped tabby tail that curls and flicks.", Tails::catTail, false),
+	DRAGON_TAIL("Dragon Tail", Slot.TAIL, Rarity.LEGENDARY, "Emerald scales, bone spines and a spade tip.", Tails::dragonTail, false),
+	DEVIL_TAIL("Devil Tail", Slot.TAIL, Rarity.RARE, "A whipping crimson tail with a glowing barb.", Tails::devilTail, false),
 
 	// ---- Pets ----
 	SNOWMAN("Snowman", Slot.PET, Rarity.EPIC, "A little snowman with a scarf and top hat.", Pets::snowman, true),
@@ -165,7 +204,10 @@ public enum Cosmetic {
 	public enum Slot {
 		CAPE("Capes"),
 		HAT("Hats"),
+		FACE("Face"),
+		NECK("Neck"),
 		BACK("Back"),
+		TAIL("Tails"),
 		PET("Pets"),
 		AURA("Auras"),
 		SHIELD("Shields"),

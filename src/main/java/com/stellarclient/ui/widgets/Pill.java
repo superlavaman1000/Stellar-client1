@@ -89,13 +89,15 @@ public class Pill extends Node {
 			Paint.outline(c.g, x, y, w, h, r, 1, Theme.withAlpha(Tokens.accent(), Math.round(0xC0 * s)));
 		}
 		int text = Theme.mix(Theme.mix(Tokens.TEXT_MUTED, Tokens.TEXT_BODY, hv), Tokens.TEXT, s);
-		float cx = x + 8;
+		// squeezed narrower than it would like (a crowded tab row): give up side padding before the text
+		float pad = Math.max(3, Math.min(8, 8 - (prefWidth() - w) / 2f));
+		float cx = x + pad;
 		if (icon != null) {
 			Icons.draw(c.g, icon, s > 0.5f ? Icons.Weight.FILL : Icons.Weight.BOLD, cx, y + (h - Tokens.ICON_SM) / 2f, Tokens.ICON_SM,
 				Theme.mix(text, Tokens.accent(), s));
 			cx += Tokens.ICON_SM + 4;
 		}
-		label.drawEllipsized(c.g, cx, y + h / 2f, x + w - 8 - cx, text);
+		label.drawEllipsized(c.g, cx, y + h / 2f, x + w - pad - cx + 0.5f, text);
 		if (showFocusRing()) Paint.outline(c.g, x - 1.5f, y - 1.5f, w + 3, h + 3, r + 1.5f, 1, Tokens.accent());
 		if (!enabled) Paint.popAlpha();
 	}

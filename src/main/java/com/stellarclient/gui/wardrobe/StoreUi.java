@@ -43,6 +43,9 @@ public final class StoreUi {
 			case CAPE -> "Cape";
 			case HAT -> "Hat";
 			case BACK -> "Back item";
+			case FACE -> "Face item";
+			case NECK -> "Scarf";
+			case TAIL -> "Tail";
 			case PET -> "Pet";
 			case AURA -> "Aura";
 			case SHIELD -> "Shield skin";

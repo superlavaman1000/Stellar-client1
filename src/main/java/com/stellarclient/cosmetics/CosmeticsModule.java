@@ -6,7 +6,7 @@ import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 
-/** Shows the cosmetics you wear in the Wardrobe (capes, hats, back items, pets, auras, shield skins, armor trims), and other Stellar players' too. */
+/** Shows the cosmetics you wear in the Wardrobe (capes, hats, face and neck wear, back items, tails, pets, auras, shield skins, armor trims), and other Stellar players' too. */
 public class CosmeticsModule extends Module {
 	public final BooleanSetting showOthers = add(new BooleanSetting("show_others", "Show other players' cosmetics", true));
 	public final BooleanSetting flowingCapes = add(new BooleanSetting("flowing_capes", "Flowing capes", true));
@@ -15,13 +15,13 @@ public class CosmeticsModule extends Module {
 	public final BooleanSetting auras = add(new BooleanSetting("auras", "Show auras", true));
 	public final NumberSetting auraAmount = add(new NumberSetting("aura_amount", "Aura particles", 100, 25, 200, 25, "%"));
 	public final BooleanSetting firstPersonAuras = add(new BooleanSetting("first_person_auras", "Your aura in first person", false));
-	public final BooleanSetting hideHatsUnderHelmets = add(new BooleanSetting("hide_hats_helmet", "Hide hats while wearing a helmet", true));
+	public final BooleanSetting hideHatsUnderHelmets = add(new BooleanSetting("hide_hats_helmet", "Hide hats and face wear while wearing a helmet", true));
 
 	public final BooleanSetting shieldSkins = add(new BooleanSetting("shield_skins", "Show shield skins", true));
 	public final BooleanSetting armorTrims = add(new BooleanSetting("armor_trims", "Show cosmetic armor trims", true));
 
 	public CosmeticsModule() {
-		super("cosmetics", "Cosmetics", "Show your Stellar capes, hats, wings, pets, auras, shield skins and armor trims. Open the Wardrobe or the Shop to choose them.",
+		super("cosmetics", "Cosmetics", "Show your Stellar capes, hats, face wear, scarves, wings, tails, pets, auras, shield skins and armor trims. Open the Wardrobe or the Shop to choose them.",
 			Category.COSMETICS, true);
 	}
 

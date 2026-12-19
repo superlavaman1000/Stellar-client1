@@ -84,8 +84,17 @@ public class FilterTabs extends Node {
 			}
 			return;
 		}
+		// too many tabs for the width (the wardrobe has eight slots): close the gaps, then trim each tab's
+		// side padding by up to 5 a side; whatever still doesn't fit is hidden as before
+		float want = prefWidth(), gap = this.gap, trim = 0;
+		if (w > 0 && want > w + 0.5f && !pills.isEmpty()) {
+			int n = pills.size();
+			float tabs = want - this.gap * (n - 1);
+			gap = Math.max(2, Math.min(this.gap, (w - tabs) / Math.max(1, n - 1)));
+			trim = Math.max(0, Math.min(10, (tabs + gap * (n - 1) - w) / n));
+		}
 		for (Pill p : pills) {
-			float pw = p.prefWidth();
+			float pw = p.prefWidth() - trim;
 			p.bounds(px, y, pw, h);
 			p.visible = w <= 0 || px + pw <= x + w + 0.5f;
 			px += pw + gap;
