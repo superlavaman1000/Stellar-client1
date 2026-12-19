@@ -58,9 +58,11 @@ public abstract class ItemInHandLayerMixin {
 		int id = state instanceof PlayerRenderState player ? player.id : -1;
 		ItemStack itemStack = ItemStack.EMPTY;
 		Minecraft mc = Minecraft.getInstance();
-		if (id >= 0 && mc.level != null && mc.level.getEntity(id) instanceof LivingEntity living) itemStack = living.getItemHeldByArm(arm);
+		if (id != -1 && mc.level != null && mc.level.getEntity(id) instanceof LivingEntity living) itemStack = living.getItemHeldByArm(arm);
+		// the wardrobe preview (no entity) holds a shield on its off arm only while showing shield skins
+		else if (id == com.stellarclient.cosmetics.PreviewAvatar.ID && arm == HumanoidArm.LEFT && !item.isEmpty()) itemStack = new ItemStack(net.minecraft.world.item.Items.SHIELD);
 		PvpOptimizerModule.beginHeld(id, itemStack);
-		if (id >= 0) com.stellarclient.cosmetics.shield.ShieldSkins.beginHeld(id, itemStack);
+		if (id != -1) com.stellarclient.cosmetics.shield.ShieldSkins.beginHeld(id, itemStack);
 	}
 
 	@Inject(method = "renderArmWithItem", at = @At("RETURN"))
