@@ -148,6 +148,8 @@ async function launchInstance(id, events, options = {}) {
 
     // Does this game start with the Stellar mod? The Stellar Client profile always does; your own
     // instances do with "Add Stellar" on, when the mod fits their Minecraft version (stellar-addon.js).
+    // Stellar goes into every instance whose Minecraft version it supports, not only ones switched on by hand.
+    if (!instance.stellar && !options.repair) instance = stellarAddon.ensureOn(id) || instance;
     let withStellar = Boolean(instance.stellar);
     if (instance.stellar) {
       for (const note of await stellar.prepare(id, events.onProgress)) events.onLog(`[Stellar] ${note}`);

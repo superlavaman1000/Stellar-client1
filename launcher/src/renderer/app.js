@@ -2794,7 +2794,7 @@ async function openNewInstance() {
   };
   const stellarSwitch = document.getElementById('ni-stellar');
   const needs = state.stellarVersion;
-  let addStellar = false;
+  let addStellar = true;
   stellarSwitch.addEventListener('click', () => {
     if (stellarSwitch.disabled) return;
     addStellar = !addStellar;

@@ -371,3 +371,17 @@ test('small readers: the oldest Fabric Loader a mod runs on, and comparing versi
   assert.equal(addon.compareVersions('0.20', '0.20.0'), 0);
   box.cleanup();
 });
+
+test('every instance that can run Stellar gets it at launch, even with the switch never turned on', () => {
+  const fabric = setup({ mcVersion: '26.3', loader: 'fabric' });
+  assert.equal(fabric.addon.ensureOn(fabric.id).addStellar, true);
+  fabric.box.cleanup();
+  const vanilla = setup({ mcVersion: '26.3', loader: 'vanilla' });
+  const v = vanilla.addon.ensureOn(vanilla.id);
+  assert.equal(v.addStellar, true);
+  assert.equal(v.loader, 'fabric');
+  vanilla.box.cleanup();
+  const old = setup({ mcVersion: '1.21.4', loader: 'fabric' });
+  assert.ok(!old.addon.ensureOn(old.id).addStellar);
+  old.box.cleanup();
+});

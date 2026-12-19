@@ -118,7 +118,7 @@ function decide(instance, needs) {
       ok: true,
       needs: want,
       switchesLoader: true,
-      message: 'Stellar Client is a Fabric mod. Turning this on also switches this instance from vanilla to Fabric; your worlds and settings stay as they are.',
+      message: 'Stellar is added to every instance on this Minecraft version. It is a Fabric mod, so Play switches this instance from vanilla to Fabric; your worlds and settings stay as they are.',
     };
   }
   return {
@@ -126,7 +126,7 @@ function decide(instance, needs) {
     ok: true,
     needs: want,
     switchesLoader: false,
-    message: 'Installs the Stellar Client mod and Fabric API when you press Play, and keeps them up to date. Your other mods are left alone.',
+    message: 'Stellar is added to every instance on this Minecraft version: Play installs the Stellar Client mod and Fabric API and keeps them up to date. Your other mods are left alone.',
   };
 }
 
@@ -188,6 +188,17 @@ function setEnabled(instanceId, on) {
  *
  * deps (for tests): { findModJar(progress), installMod(instanceId, project), latestFabricLoader(mcVersion) }.
  */
+/**
+ * Every instance gets Stellar when its Minecraft version can run it: turns "Add Stellar" on (switching a
+ * vanilla instance to Fabric) and returns the instance. Instances on other versions are left as they are.
+ */
+function ensureOn(instanceId) {
+  const instance = instances.get(instanceId);
+  if (!instance || instance.stellar || instance.addStellar) return instance;
+  if (!decide(instance, supported()).ok) return instance;
+  return setEnabled(instanceId, true);
+}
+
 async function prepare(instanceId, progress = () => {}, deps = {}) {
   const findModJar = deps.findModJar || stellar.findModJar;
   const installMod = deps.installMod || modrinth.installMod;
@@ -304,4 +315,4 @@ async function prepare(instanceId, progress = () => {}, deps = {}) {
   return { active: true, notes, notice: null };
 }
 
-module.exports = { supported, decide, info, setEnabled, prepare, scanMods, modMeta, minLoaderVersion, compareVersions, versionFits, MOD_ID };
+module.exports = { ensureOn, supported, decide, info, setEnabled, prepare, scanMods, modMeta, minLoaderVersion, compareVersions, versionFits, MOD_ID };
