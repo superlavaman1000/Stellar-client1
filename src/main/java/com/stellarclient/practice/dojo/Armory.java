@@ -30,7 +30,8 @@ final class Armory {
   s.setCount(count);return s;
  }
  ItemStack ench(ItemStack s,ResourceKey<Enchantment> key,int n){
-  s.enchant(world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key),n);return s;
+  // An enchantment this Minecraft version doesn't have (Lunge before 1.21.11) is left off.
+  world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key).ifPresent(h->s.enchant(h,n));return s;
  }
  ItemStack ench(Item item,ResourceKey<Enchantment> key,int n){return ench(new ItemStack(item),key,n);}
  static ItemStack rocket(int duration,int stars){
