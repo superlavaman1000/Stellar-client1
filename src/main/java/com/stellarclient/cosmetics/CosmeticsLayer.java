@@ -83,6 +83,8 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			if (perch != null && state.parrotOnLeftShoulder != null && state.parrotOnRightShoulder != null) continue;
 			float ride = perch == null ? 0 : state.isFallFlying ? 1 : Math.min(1, state.swimAmount);
 			for (Model.Part part : model.parts) {
+				// a scarf's loose ends would hang through folded elytra wings: only the wrap shows
+				if (elytra && c.slot == Cosmetic.Slot.NECK && part.fit == Model.Fit.BACK) continue;
 				poseStack.pushPose();
 				switch (part.anchor) {
 					case HEAD -> getParentModel().head.translateAndRotate(poseStack);

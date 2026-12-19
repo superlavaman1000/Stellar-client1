@@ -39,6 +39,7 @@ public final class Neck {
 					double edge = Math.abs(y + 3.5) / 2.5;
 					if (d > 1 - 0.16 * edge * edge) continue;
 					if (Math.abs(x - C) < 8.6 && Math.abs(z - C) < 4.6) continue; // the body and its jacket layer
+					if (Math.abs(x - C) > 8.2) continue; // the arms start here
 					int around = (int) Math.round(Math.atan2(z - C, x - C) * 7);
 					v.set(x, y, z, weave.at(around, y + 6, x, y, z));
 				}
@@ -113,7 +114,7 @@ public final class Neck {
 			for (int z = -6; z <= 5; z++)
 				for (int y = -4; y <= -1; y++) {
 					double d = Voxels.squircle((x - C) / 9.7, (z - C) / 5.7, 3.4);
-					if (d > 1 || Math.abs(x - C) < 8.6 && Math.abs(z - C) < 4.6) continue;
+					if (d > 1 || Math.abs(x - C) < 8.6 && Math.abs(z - C) < 4.6 || Math.abs(x - C) > 8.2) continue;
 					v.set(x, y, z, paisley.at(0, 0, x, y, z));
 				}
 		// the triangle down the chest, with a white border and a fold line

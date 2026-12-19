@@ -180,7 +180,7 @@ public final class BackGear {
 				// the guard: wide, wings curving towards the blade
 				double droop = aw * aw * 0.035;
 				if (aw > 8.5) return 0;
-				if (u - 1.2 + droop > 1.3 || u - 1.2 + droop < -1.3 - (aw > 6.5 ? 1 : 0)) return 0;
+				if (Math.abs(u - 1.2 + droop) > 1.3) return 0;
 				return aw < 1.2 && l == 2 ? glow(0xFF22D3EE) : shade(0xFFE3B341, 0.86f + hash(x, y, l, 2) * 0.2f);
 			}
 			if (u > 2.4 && u <= 10.5) {

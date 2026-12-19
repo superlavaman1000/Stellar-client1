@@ -35,7 +35,7 @@ public final class Tails {
 			float lift = pose.drag * stream / joints * (1 - pose.prone) + pose.lift * 0.22f / joints;
 			if (pose.sneak) lift -= 14f / joints;
 			// gliding or swimming, it trails straight out behind
-			lift += (i == 0 ? pose.prone * -18f : 0);
+			lift += (i == 0 ? pose.prone * -62f : 0);
 			out[0] = lift + (float) Math.sin(pose.phase * 0.31f - u * 1.9f) * curl * (0.3f + u) * live;
 		};
 	}

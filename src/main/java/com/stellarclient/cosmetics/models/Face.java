@@ -55,7 +55,7 @@ public final class Face {
 					}
 					// smoked glass, darker at the top, with a pale glint across the upper corner
 					float f = (float) ((py + 3) / 6.0);
-					boolean glint = Math.abs((px + 1.0) - (py - 0.6) * 0.8) < 0.55 && py > -1.2;
+					boolean glint = Math.abs((px + 1.4) - (py - 0.6) * 0.8) < 0.3 && py > 0.2 && py < 2.4;
 					v.set(x, y, 9, glint ? glass(0xFFDDE9F2, 0xC8) : glass(mix(0xFF4A3A22, 0xFF14181E, f), 0xDC));
 				}
 			// arm: from the hinge back along the side of the head, hooking down behind the ear
