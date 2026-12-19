@@ -17,21 +17,20 @@ final class OrbitSigns {
   @Override public boolean shouldBeSaved(){return false;}
   @Override public boolean save(ValueOutput out){return false;}
  }
- static final String[] TITLES={"K I T   G A L L E R Y","B O T   L A B","P L A Y","S U P P L I E S","ORBIT    /    32 KITS","S U P P L I E S"};
- static void show(ServerLevel level){
+ static void show(ServerLevel level,OrbitGallery g){
   Set<String> seen=new HashSet<>();
   for(Entity item:level.getAllEntities())if(item instanceof Display.TextDisplay)seen.addAll(item.entityTags());
-  double[] x={.5,12.85,.5,-11.85,.5,-31.8},z={-8.5,.5,10.85,.5,-29.8,.5};
-  int[] yaw={0,90,180,270,0,270};
-  for(int i=0;i<TITLES.length;i++){
-   String tag="orbit.title"+i;
+  String[] titles=g.titles;
+  for(int i=0;i<titles.length;i++){
+   String tag=(g.legacy?"orbit.title":"orbit.hall")+i;
    if(seen.contains(tag))continue;
    Title t=new Title(level);
    String color=i%2==0?"#87E7FF":"#CEA7FF";
-   String data="{text:{text:'"+TITLES[i]+"',bold:true,color:'"+color+"'},background:0,shadow:0b,brightness:{block:15,sky:15},line_width:300,transformation:{translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}";
+   String data="{text:{text:'"+titles[i]+"',bold:true,color:'"+color+"'},background:0,shadow:0b,brightness:{block:15,sky:15},line_width:300,transformation:{translation:[0f,0f,0f],scale:["+(g.legacy?"2.5f,2.5f,2.5f":"1.6f,1.6f,1.6f")+"],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}";
    try{t.load(TagValueInput.create(ProblemReporter.DISCARDING,level.registryAccess(),TagParser.parseCompoundFully(data)));}
    catch(com.mojang.brigadier.exceptions.CommandSyntaxException ex){throw new IllegalStateException(ex);}
-   t.snapTo(x[i],69.12,z[i],yaw[i],0);t.addTag(tag);level.addFreshEntity(t);
+   var at=g.titleAt[i];
+   t.snapTo(at[0],at[1],at[2],(float)at[3],0);t.addTag(tag);level.addFreshEntity(t);
   }
  }
 }

@@ -59,7 +59,6 @@ final class Training {
   var res=Commands.literal("resistance");
   for(String v:new String[]{"on","off"})res.then(Commands.literal(v).executes(c->invoke(c.getSource(),v)));
   d.register(res);
-  if(!OrbitAddons.SUMMIT)OrbitHub.register(d);
   d.register(Commands.literal("more").executes(c->invoke(c.getSource(),"more0"))
     .then(Commands.argument("amount",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,99))
       .executes(c->invoke(c.getSource(),"more"+com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"amount")))));

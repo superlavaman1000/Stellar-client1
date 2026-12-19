@@ -106,7 +106,7 @@ public final class Arena {
   var node=Commands.literal("bot").executes(c->run(c.getSource(),"help"));
   for(String action:"spawn stop reset easy normal hard dummy sword shield heavy auto stats help".split(" "))
    node.then(Commands.literal(action).executes(c->run(c.getSource(),action)));
-  dispatcher.register(node);Training.register(dispatcher);
+  dispatcher.register(node);Training.register(dispatcher);OrbitHub.register(dispatcher);
  }
  private static int run(CommandSourceStack src,String action){
   var ref=sessions.get(src.getServer()); Arena a=ref==null?null:ref.get();

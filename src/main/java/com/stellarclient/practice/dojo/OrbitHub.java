@@ -14,36 +14,42 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
 import static net.minecraft.ChatFormatting.*;
-import static com.stellarclient.practice.dojo.OrbitGallery.*;
+import static com.stellarclient.practice.dojo.OrbitGallery.key;
+import static com.stellarclient.practice.dojo.OrbitGallery.kitName;
 
 /**
- * Stellar Orbit, the Combat Hub map: a compact hub with a gallery of 32 kit chests and 5 custom chests,
- * a stockroom of restocking supply chests, bot controls on the east wall, the four arenas and two timed
- * courses (Nova Circuit on ice, Starfall parkour) to the south, plus a builder mode and /exportmap.
+ * Stellar Orbit, the Combat Hub map: a compact hub with 32 kit chests and 5 custom chests, 15 restocking
+ * supply chests, the bot lab, the four arenas and two timed courses (Nova Circuit on ice, Starfall parkour),
+ * plus a builder mode and /exportmap.
  *
- * It runs in any world with combat_hub.txt and summit.txt, on top of Training: arenas, the bot and duels
- * stay Training's; the hub, kits, supplies, courses and building are handled here. It started as the
- * Stellar-Orbit add-on jar; when that jar is still installed it does this job instead (OrbitAddons).
+ * It runs on top of Training (arenas, the bot and duels stay Training's; the hub, kits, supplies, courses and
+ * building are handled here) in two kinds of world, each with its own layout (OrbitGallery):
+ *  - orbit_hub.txt: the Orbit Hall, the compact hub Stellar ships. Always Stellar's own, add-on jars or not.
+ *  - summit.txt: the add-on era's map (a hand-installed "Stellar Orbit"). The Stellar-Orbit add-on jar runs
+ *    those when it is installed (OrbitAddons); without it, Stellar does, with the old coordinates.
  */
 public final class OrbitHub {
- static final String MARKER="summit.txt";
+ /** The add-on era's marker, and the Orbit Hall's. */
+ static final String MARKER="summit.txt",HALL="orbit_hub.txt";
  final Training t;
  final Path dir;
+ final OrbitGallery g;
  final OrbitSupplies supply;
  final OrbitTrial trial;
  boolean build;
  int custom,refill;
- OrbitHub(Training t,Path dir){
-  this.t=t;this.dir=dir;
+ OrbitHub(Training t,Path dir,OrbitGallery g){
+  this.t=t;this.dir=dir;this.g=g;
   t.shop.lookup.clear();
   for(int i=-5;i<=32;i++)if(i!=0){
-   var b=kit(i);t.shop.lookup.put(b.first(),i);t.shop.lookup.put(b.second(),i);
+   var b=g.kit(i);t.shop.lookup.put(b.first(),i);t.shop.lookup.put(b.second(),i);
   }
   supply=new OrbitSupplies(this);trial=new OrbitTrial(this);
  }
- /** Orbit for a world folder, or null: not an Orbit map, or the add-on jar runs it. */
+ /** Orbit for a world folder, or null: not an Orbit map, or the add-on jar runs this (add-on era) map. */
  static OrbitHub open(Training t,Path dir){
-  return !OrbitAddons.SUMMIT&&Files.isRegularFile(dir.resolve(MARKER))?new OrbitHub(t,dir):null;
+  if(Files.isRegularFile(dir.resolve(HALL)))return new OrbitHub(t,dir,OrbitGallery.HALL);
+  return !OrbitAddons.SUMMIT&&Files.isRegularFile(dir.resolve(MARKER))?new OrbitHub(t,dir,OrbitGallery.LEGACY):null;
  }
  static OrbitHub get(MinecraftServer server){var t=Arena.training(server);return t==null?null:t.orbit;}
  static OrbitHub get(ServerLevel w){return get(w.getServer());}
@@ -58,7 +64,7 @@ public final class OrbitHub {
  /** The east wall's signs instead of the old hub's indicator lamps. */
  static boolean panel(HubRoom room){
   var s=get(room.w);if(s==null||s.t.room!=room)return false;
-  settings(s.t);return true;
+  s.g.settings(s.t);return true;
  }
  /** A successful ender pearl in an arena reloads the selected kit on the next tick. */
  public static void pearl(ServerPlayer p){
@@ -81,22 +87,44 @@ public final class OrbitHub {
 
  // ------------------------------------------------------------------ commands
 
+ /**
+  * Registered after Training's commands (Arena.register), so after the Stellar-Orbit add-on's own /ice,
+  * /restock and so on when that jar is installed: Stellar's version runs in a world Stellar's Orbit runs,
+  * and the add-on's (kept from the node it replaces) everywhere else.
+  */
  static void register(CommandDispatcher<CommandSourceStack> d){
   for(String name:"ice iceboat parkour retry checkpoint orbit supplies restock builder exportmap".split(" ")){
-   var cmd=Commands.literal(name).executes(c->run(c.getSource(),name,""));
+   var old=d.getRoot().getChild(name);
+   // Taken now: registering merges into this same node and replaces its command with ours.
+   var addon=addon(old);
+   var cmd=Commands.literal(name).executes(new Ours(name,"",addon));
    String opts=switch(name){
     case "restock"->"all none add remove";
     case "builder"->"on off";
     case "orbit"->"help";
     default->"";
    };
-   if(!opts.isEmpty())for(String v:opts.split(" "))cmd.then(Commands.literal(v).executes(c->run(c.getSource(),name,v)));
+   if(!opts.isEmpty())for(String v:opts.split(" ")){
+    var before=addon(old==null?null:old.getChild(v));
+    cmd.then(Commands.literal(v).executes(new Ours(name,v,before)));
+   }
    d.register(cmd);
   }
   for(String n:new String[]{"kit","editkit"})d.register(Commands.literal(n).then(Commands.literal("tnt").executes(c->Training.invoke(c.getSource(),n.equals("kit")?"preset32":"edit32"))));
  }
- static int run(CommandSourceStack src,String cmd,String arg){
+ /** Stellar's version of an Orbit command, falling back to the add-on's outside Stellar's Orbit. */
+ record Ours(String cmd,String arg,com.mojang.brigadier.Command<CommandSourceStack> addon) implements com.mojang.brigadier.Command<CommandSourceStack>{
+  @Override public int run(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c)throws com.mojang.brigadier.exceptions.CommandSyntaxException{return OrbitHub.run(c,cmd,arg,addon);}
+ }
+ /** The add-on's command on a node, never one of ours (registering twice would call itself). */
+ static com.mojang.brigadier.Command<CommandSourceStack> addon(com.mojang.brigadier.tree.CommandNode<CommandSourceStack> node){
+  var c=node==null?null:node.getCommand();
+  return c instanceof Ours o?o.addon():c;
+ }
+ static int run(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c,String cmd,String arg,com.mojang.brigadier.Command<CommandSourceStack> addon)throws com.mojang.brigadier.exceptions.CommandSyntaxException{
+  var src=c.getSource();
   var t=Arena.training(src.getServer());var s=t==null?null:t.orbit;
+  if(s==null&&addon!=null)return addon.run(c);
   if(s==null||src.getPlayer()==null||src.getPlayer()!=t.p||!t.initialized||t.server.isPublished()){
    src.sendFailure(Component.literal("Open Stellar Orbit (Practice in the launcher) in private singleplayer first."));return 0;
   }
@@ -120,7 +148,7 @@ public final class OrbitHub {
   t.p.sendSystemMessage(prefix().append(Component.literal("Stellar Orbit   ").withStyle(WHITE).withStyle(v->v.withBold(true)))
     .append(Component.literal("Click a command. Hover to see what it does.").withStyle(GRAY).withStyle(v->v.withBold(false))));
   links("Practice",new String[][]{{"kits","Pick a kit. Left click equips, right click edits."},{"kitroom","Walk the gallery of kit chests."},
-    {"supplies","Visit the west stockroom."},{"restock","Edit and switch the restocking chests."},{"hub","Back to spawn from anywhere."}});
+    {"supplies","Visit the supply chests."},{"restock","Edit and switch the restocking chests."},{"hub","Back to spawn from anywhere."}});
   links("Courses",new String[][]{{"ice","Nova Circuit: a timed boat lap on ice."},{"parkour","Starfall: 36 timed jumps."},
     {"checkpoint","Back to your last checkpoint."},{"retry","Start the course again."}});
   links("Arenas",new String[][]{{"arena netherite","Protected platform."},{"arena mushroom","Mushroom fields. Dig to deepslate."},
@@ -138,10 +166,11 @@ public final class OrbitHub {
    case "retry"->trial.retry(true);
    case "restock"->supply.manage(arg);
    case "builder"->builder(arg.equals("on")||arg.isEmpty()&&!build);
-   case "supplies"->{t.travel(-1);warp(-23,65,0,90);t.bar("Restocking chests   /   Left takes a stack, right takes one   /   /restock");}
+   case "supplies"->{t.travel(-1);warp(g.supplies);t.bar("Restocking chests   /   Left takes a stack, right takes one   /   /restock");}
    case "exportmap"->OrbitExport.save(this);
   }
  }
+ void warp(int[] at){warp(at[0],at[1],at[2],at[3]);}
  void warp(int x,int y,int z,float yaw){
   var p=t.p;
   p.stopRiding();p.teleportTo(t.w,x+.5,y,z+.5,Set.of(),yaw,0,true);
@@ -172,19 +201,19 @@ public final class OrbitHub {
   t.area=-1;p.setGameMode(GameType.ADVENTURE);warp(0,65,0,180);t.clean();
   if(!t.initialized){
    if(Files.isRegularFile(dir.resolve("setup.flag"))){
-    OrbitGallery.build(t);
+    g.build(t);
     try{Files.delete(dir.resolve("setup.flag"));}catch(IOException e){throw new UncheckedIOException(e);}
    }
-   settings(t);trial.cleanBoats();
+   g.settings(t);trial.cleanBoats();
    p.connection.send(new ClientboundSetTitlesAnimationPacket(10,50,15));
    p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("Combat Hub   /   /orbit for every command").withStyle(GRAY)));
    p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("STELLAR ORBIT").withStyle(LIGHT_PURPLE,BOLD)));
    guide();
   }
-  OrbitSigns.show(t.w);
+  OrbitSigns.show(t.w,g);
   return true;
  }
- void visit(){t.travel(-1);warp(0,65,-18,180);t.bar("Open a chest to edit   /   Button beside it equips   /   /hub");}
+ void visit(){t.travel(-1);warp(g.gallery);t.bar("Open a chest to edit   /   Button beside it equips   /   /hub");}
  /** Training.command: true when Orbit handled it. */
  boolean handle(String a){
   if(a.equals("help")){guide();return true;}
@@ -193,7 +222,7 @@ public final class OrbitHub {
  }
  void edit(int i){
   if(!valid(i))return;
-  var b=kit(i);var c=t.shop.contents(b);
+  var b=g.kit(i);var c=t.shop.contents(b);
   if(c==null||c.getContainerSize()!=54){tell("Restore both halves of this kit chest.");return;}
   var title=Component.literal((i<0?"Custom ":String.format(Locale.ROOT,"%02d ",i))+kitName(i)+"   /   ")
     .append(Component.keybind("key.swapOffhand").withStyle(DARK_AQUA)).append(" doubles");
@@ -202,7 +231,7 @@ public final class OrbitHub {
  static boolean valid(int i){return i!=0&&i>=-5&&i<=32;}
  boolean equip(int i,boolean refresh){
   if(!valid(i))return false;
-  var c=t.shop.contents(kit(i));var p=t.p;
+  var c=t.shop.contents(g.kit(i));var p=t.p;
   if(c==null||c.getContainerSize()!=54||c.isEmpty()){tell("Empty kit. Gear unchanged.");return false;}
   int selected=p.getInventory().getSelectedSlot();
   int left=Workshop.equip(p,c,i<0);
@@ -217,7 +246,7 @@ public final class OrbitHub {
  }
  /** One line for the kit menu: the first items of the kit's hotbar, as its chest holds them now. */
  String summary(int i){
-  var c=t.shop.contents(kit(i));
+  var c=t.shop.contents(g.kit(i));
   if(c==null||c.isEmpty())return "Empty chest";
   var names=new ArrayList<String>();int more=0;
   for(int j=0;j<9;j++){
@@ -257,32 +286,32 @@ public final class OrbitHub {
   t.resist();
   if(t.frames%10==0){
    if(p.experienceLevel<100)p.setExperienceLevels(100);
-   for(int x:new int[]{-7,-4,4,7})for(int z:new int[]{-23,-21}){
-    var q=new BlockPos(x,65,z);var b=t.w.getBlockState(q);
-    if(b.is(Blocks.CHIPPED_ANVIL)||b.is(Blocks.DAMAGED_ANVIL))t.w.setBlock(q,Blocks.ANVIL.defaultBlockState(),18);
+   for(var q:g.anvils){
+    var b=t.w.getBlockState(q);
+    if(b.is(Blocks.CHIPPED_ANVIL)||b.is(Blocks.DAMAGED_ANVIL)||!g.legacy&&b.isAir())t.w.setBlock(q,Blocks.ANVIL.defaultBlockState(),18);
    }
   }
   if(p.containerMenu!=p.inventoryMenu)return true;
   if(t.frames%50==0)hint(p);
-  if(p.getZ()<-10){
-   for(int i=-5;i<=32;i++)if(i!=0&&t.pressed(key(kit(i)))){
+  if(!g.legacy||p.getZ()<-10){
+   for(int i=-5;i<=32;i++)if(i!=0&&t.pressed(key(g.kit(i)))){
     if(i>0)t.loadPreset(i);else if(equip(i,false))tell("Custom "+Armory.KITS[-i-1]+" equipped");return true;
    }
   }
-  if(p.getX()<-13){
-   for(int i=0;i<OrbitSupplies.BUILT_IN;i++)if(t.pressed(key(stock(i)))){supply.edit(i);return true;}
+  if(!g.legacy||p.getX()<-13){
+   for(int i=0;i<supply.builtIn;i++)if(t.pressed(key(g.stock(i)))){supply.edit(i);return true;}
   }
-  if(t.pressed(MENU))Library.open(t);
-  else if(t.pressed(KITS))visit();
-  else if(t.pressed(RESTOCK))supply.manage("");
-  else if(t.pressed(STORES))doCmd("supplies","");
-  else if(t.pressed(CLEAR)){
+  if(t.pressed(g.menu))Library.open(t);
+  else if(t.pressed(g.kits))visit();
+  else if(t.pressed(g.restock))supply.manage("");
+  else if(t.pressed(g.stores))doCmd("supplies","");
+  else if(t.pressed(g.clear)){
    t.select(0);for(int j=1;j<=5;j++)p.removeTag("orbit.custom."+j);
    p.getInventory().clearContent();t.clean();p.inventoryMenu.broadcastFullState();tell("Gear and effects cleared.");
   }
   else{
-   for(int i=0;i<6;i++)if(t.pressed(gate(i))){if(i<4)t.travel(i);else trial.start(i-3);return true;}
-   for(int i=0;i<9;i++)if(t.pressed(control(i))){t.options[i]=(t.options[i]+1)%(i==8?2:HubRoom.VALUES[i].length);t.apply(i);return true;}
+   for(int i=0;i<6;i++)if(t.pressed(g.gate(i))){if(i<4)t.travel(i);else trial.start(i-3);return true;}
+   for(int i=0;i<9;i++)if(t.pressed(g.control(i))){t.options[i]=(t.options[i]+1)%(i==8?2:HubRoom.VALUES[i].length);t.apply(i);return true;}
   }
   return true;
  }
@@ -290,7 +319,7 @@ public final class OrbitHub {
  void hint(ServerPlayer p){
   int k=selected();
   var text=Component.literal("ORBIT").withStyle(LIGHT_PURPLE,BOLD)
-    .append(Component.literal("    Kits N    Supplies W    Bot E    Play S    /orbit").withStyle(AQUA).withStyle(v->v.withBold(false)));
+    .append(Component.literal(g.legacy?"    Kits N    Supplies W    Bot E    Play S    /orbit":"    Kits N + E    Supplies W    Play + Bot S    /orbit").withStyle(AQUA).withStyle(v->v.withBold(false)));
   if(k!=0)text.append(Component.literal("    "+(k<0?"Custom "+Armory.KITS[-k-1]:Loadout.NAMES[k-1])).withStyle(GREEN).withStyle(v->v.withBold(false)));
   p.sendSystemMessage(text,true);
  }
