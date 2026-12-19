@@ -1,5 +1,5 @@
 package com.stellarclient.gametest;
-
+//? if >=1.21.9 {
 import com.stellarclient.practice.PracticeWorld;
 import com.stellarclient.practice.dojo.OrbitHub;
 import com.stellarclient.practice.dojo.OrbitHubBuild;
@@ -26,13 +26,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
 
-/**
- * Dev tool for STELLAR_GAMETEST_ONLY=orbitbuild (not a test): rebuilds the Orbit hub as the compact Orbit Hall.
- * STELLAR_ORBIT_PHASE=survey only maps the old hub (build/orbit/terrain.txt, before.txt, screenshots);
- * build (the default) unpacks the bundled map, runs OrbitHubBuild, checks every kit and supply chest came across
- * slot for slot, reopens it as an Orbit Hall, takes screenshots and packs build/orbit/orbit-hub.zip.
- * STELLAR_ORBIT_PHASE=shots only opens the bundled map and takes the screenshots.
- */
+// Dev tool for STELLAR_GAMETEST_ONLY=orbitbuild (not a test): rebuilds the Orbit hub as the compact Orbit Hall.
+// STELLAR_ORBIT_PHASE=survey only maps the old hub (build/orbit/terrain.txt, before.txt, screenshots);
+// build (the default) unpacks the bundled map, runs OrbitHubBuild, checks every kit and supply chest came across
+// slot for slot, reopens it as an Orbit Hall, takes screenshots and packs build/orbit/orbit-hub.zip.
+// STELLAR_ORBIT_PHASE=shots only opens the bundled map and takes the screenshots.
 final class OrbitBuildTool {
 	private OrbitBuildTool() {
 	}
@@ -116,7 +114,7 @@ final class OrbitBuildTool {
 		}
 	}
 
-	/** Opens the practice hub (name null) or a save by folder name; returns its folder. */
+	// Opens the practice hub (name null) or a save by folder name; returns its folder.
 	private static Path open(ClientGameTestContext ctx, String name) {
 		if (name == null) ctx.runOnClient(PracticeWorld::open);
 		else ctx.runOnClient(mc -> mc.createWorldOpenFlows().openWorld(name, () -> mc.gui.setScreen(new net.minecraft.client.gui.screens.TitleScreen())));
@@ -151,7 +149,7 @@ final class OrbitBuildTool {
 		ctx.waitTicks(4);
 	}
 
-	/** Stands (or floats, in builder mode) at x,y,z looking yaw/pitch and takes a screenshot. */
+	// Stands (or floats, in builder mode) at x,y,z looking yaw/pitch and takes a screenshot.
 	private static void shot(ClientGameTestContext ctx, String name, double x, double y, double z, float yaw, float pitch, int wait) {
 		server(ctx, p -> {
 			ServerLevel w = (ServerLevel) p.level();
@@ -199,11 +197,9 @@ final class OrbitBuildTool {
 		command(ctx, "hub");
 	}
 
-	/**
-	 * The bundled map: level.dat without player data, the markers, settings and the overworld regions. The client
-	 * generates extra chunks around the hub while it builds: before shipping, keep only the chunks the previous
-	 * orbit-hub.zip had in each region (r.-1.-1, r.-1.0, r.0.-1 and r.0.0 grow from ~0.7 MB to ~4 MB otherwise).
-	 */
+	// The bundled map: level.dat without player data, the markers, settings and the overworld regions. The client
+	// generates extra chunks around the hub while it builds: before shipping, keep only the chunks the previous
+	// orbit-hub.zip had in each region (r.-1.-1, r.-1.0, r.0.-1 and r.0.0 grow from ~0.7 MB to ~4 MB otherwise).
 	static void pack(Path dir, Path zip) throws IOException {
 		Files.deleteIfExists(zip);
 		try (var z = new ZipOutputStream(Files.newOutputStream(zip))) {
@@ -237,3 +233,4 @@ final class OrbitBuildTool {
 		}
 	}
 }
+//?}

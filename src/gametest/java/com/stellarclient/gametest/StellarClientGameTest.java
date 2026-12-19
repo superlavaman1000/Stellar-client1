@@ -162,6 +162,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("orbitbuild".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Dev tool, not a test: rebuilds the Orbit hub as the compact Orbit Hall and packs the map (OrbitBuildTool).
 			ctx.runOnClient(StellarClientGameTest::resetAll);
+			//? if >=1.21.9
 			OrbitBuildTool.run(ctx);
 			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
@@ -1359,7 +1360,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				Modules.CAMERA.fov.set(140.0);
 			});
 			ctx.waitTicks(3);
-			float wideFov = ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFov());
+			float wideFov = ctx.computeOnClient(mc -> GameTestCompat.fov(mc));
 			ctx.runOnClient(mc -> {
 				Modules.CAMERA.fov.set(0.0);
 				Modules.CAMERA.setEnabled(false);
@@ -1367,8 +1368,12 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			if (wideFov < 125) throw new AssertionError("Custom FOV not applied: " + wideFov);
 
 			// The Stellar card on the death screen.
+			//? if >=1.21.11 {
 			ctx.setScreen(() -> new net.minecraft.client.gui.screens.DeathScreen(Component.literal("Player0 was slain by Stellar Bot"), false,
 				net.minecraft.client.Minecraft.getInstance().player));
+			//?} else {
+			/*ctx.setScreen(() -> new net.minecraft.client.gui.screens.DeathScreen(Component.literal("Player0 was slain by Stellar Bot"), false));
+			*///?}
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-43-death-screen");
 			ctx.setScreen(() -> null);
@@ -1559,7 +1564,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				var pig = mc.level.getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class, mc.player.getBoundingBox().inflate(8)).getFirst();
 				boolean near = t.hides(pig, pig.getX() + 3, pig.getY(), pig.getZ());
 				boolean far = t.hides(pig, pig.getX() + 40, pig.getY(), pig.getZ());
-				mc.particleEngine.clearParticles();
+				GameTestCompat.clearParticles(mc);
 				for (int i = 0; i < 2000; i++) mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, pig.getX(), pig.getY() + 2, pig.getZ(), 0, 0.01, 0);
 				return near + " " + far;
 			});
@@ -1593,7 +1598,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 					if (!bots.isEmpty()) {
 						mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, bots.getFirst().getEyePosition());
 						mc.gameMode.attack(mc.player, bots.getFirst());
+						//? if >=26.3
 						mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+						//? else
+						//mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, false);
 					}
 				});
 				ctx.waitTicks(13);
@@ -4707,7 +4715,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(5);
 		int soundPops = ctx.computeOnClient(mc -> {
 			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-				if (e.getType() == net.minecraft.world.entity.EntityTypes.MANNEQUIN) return com.stellarclient.pvp.CombatTracker.totemPops(e);
+				if (GameTestCompat.isMannequin(e)) return com.stellarclient.pvp.CombatTracker.totemPops(e);
 			}
 			return -1;
 		});
@@ -4770,7 +4778,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(20);
 		int id = ctx.computeOnClient(mc -> {
 			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-				if (e.getType() == net.minecraft.world.entity.EntityTypes.MANNEQUIN) return e.getId();
+				if (GameTestCompat.isMannequin(e)) return e.getId();
 			}
 			return -1;
 		});

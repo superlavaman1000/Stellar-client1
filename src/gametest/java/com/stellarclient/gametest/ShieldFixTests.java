@@ -63,6 +63,7 @@ final class ShieldFixTests {
 				public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener) {
 				}
 
+				//? if >=1.21.9
 				@Override
 				public boolean hasClientLoaded() {
 					return true;
@@ -272,7 +273,7 @@ final class ShieldFixTests {
 
 	/** The arm pose of the shield arm (the off hand: the left arm for a right-handed player), as it will be drawn. */
 	private static HumanoidModel.ArmPose pose(Minecraft mc, Player p) {
-		AvatarRenderState state = (AvatarRenderState) mc.getEntityRenderDispatcher().extractEntity(p, 1.0f);
+		AvatarRenderState state = (AvatarRenderState) GameTestCompat.renderState(mc, p);
 		return state.leftArmPose;
 	}
 

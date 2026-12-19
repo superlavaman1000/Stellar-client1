@@ -1,5 +1,5 @@
 package com.stellarclient.practice.dojo;
-
+//? if >=1.21.9 {
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,21 +34,19 @@ import static net.minecraft.core.Direction.NORTH;
 import static net.minecraft.core.Direction.SOUTH;
 import static net.minecraft.core.Direction.WEST;
 
-/**
- * Dev tooling (game test source set, not shipped): turns the add-on era's spread-out Orbit hub into the compact
- * Orbit Hall (OrbitGallery.HALL). It reads every kit and supply chest of the old layout, clears the old hub and
- * its plaza, reshapes the snowy valley around a terrace, builds the hall, then puts each chest's exact contents
- * (both halves, every slot, components included) in its new place and fills the nine new supply chests.
- */
+// Dev tooling (game test source set, not shipped): turns the add-on era's spread-out Orbit hub into the compact
+// Orbit Hall (OrbitGallery.HALL). It reads every kit and supply chest of the old layout, clears the old hub and
+// its plaza, reshapes the snowy valley around a terrace, builds the hall, then puts each chest's exact contents
+// (both halves, every slot, components included) in its new place and fills the nine new supply chests.
 public final class OrbitHubBuild {
 	private OrbitHubBuild() {
 	}
 
 	// The hall: wall cores at x=+-16, z=-16 and z=14; inside x -15..15, z -15..13; floor y64.
 	static final int WX = 16, NZ = -16, SZ = 14, FLOOR = 64, CEIL = 79, ROOF = 82;
-	/** The old plaza and the land blended around the new terrace. */
+	// The old plaza and the land blended around the new terrace.
 	static final int BX0 = -44, BX1 = 30, BZ0 = -40, BZ1 = 24;
-	/** The terrace around the hall, at floor level. */
+	// The terrace around the hall, at floor level.
 	static final int TX = 21, TZ0 = -21, TZ1 = 19;
 	static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
 
@@ -157,7 +155,7 @@ public final class OrbitHubBuild {
 		return Blocks.STAINED_GLASS_PANE.pick(c).defaultBlockState();
 	}
 
-	/** A cheap repeatable noise in [0,1) for star and tree placement. */
+	// A cheap repeatable noise in [0,1) for star and tree placement.
 	static double hash(int x, int z, int salt) {
 		long h = x * 73856093L ^ z * 19349663L ^ salt * 83492791L;
 		h ^= h >>> 13;
@@ -166,10 +164,8 @@ public final class OrbitHubBuild {
 		return (h & 0xFFFFFF) / (double) 0x1000000;
 	}
 
-	/**
-	 * A spot on one of the four walls: u runs along the wall (x on north and south, z on east and west), d is the
-	 * depth from the wall core (0) into the hall (1 is the plane the chests stand in).
-	 */
+	// A spot on one of the four walls: u runs along the wall (x on north and south, z on east and west), d is the
+	// depth from the wall core (0) into the hall (1 is the plane the chests stand in).
 	static BlockPos wall(char side, int u, int y, int d) {
 		return switch (side) {
 			case 'N' -> new BlockPos(u, y, NZ + d);
@@ -179,7 +175,7 @@ public final class OrbitHubBuild {
 		};
 	}
 
-	/** The way a wall faces into the hall. */
+	// The way a wall faces into the hall.
 	static Direction in(char side) {
 		return switch (side) {
 			case 'N' -> SOUTH;
@@ -191,7 +187,7 @@ public final class OrbitHubBuild {
 
 	// ------------------------------------------------------------------ the land
 
-	/** The height of the natural ground just outside the blended area, for every column inside it. */
+	// The height of the natural ground just outside the blended area, for every column inside it.
 	static void heights() {
 		HEIGHT.clear();
 		for (int x = BX0 - 2; x <= BX1 + 2; x++) {
@@ -226,7 +222,7 @@ public final class OrbitHubBuild {
 		return h == null ? FLOOR : h;
 	}
 
-	/** Blends the ground from the terrace (y64) out to the natural land at the edge of the old plaza. */
+	// Blends the ground from the terrace (y64) out to the natural land at the edge of the old plaza.
 	static int height(int x, int z) {
 		if (Math.abs(x) <= TX && z >= TZ0 && z <= TZ1) return FLOOR;
 		double dt = Math.hypot(Math.max(0, Math.abs(x) - TX), Math.max(0, Math.max(TZ0 - z, z - TZ1)));
@@ -289,7 +285,7 @@ public final class OrbitHubBuild {
 	static final Block CORE = Blocks.DEEPSLATE_TILES, PANEL = Blocks.POLISHED_DEEPSLATE, PILLAR = Blocks.POLISHED_BLACKSTONE_BRICKS,
 		TRIM = Blocks.POLISHED_BLACKSTONE, CAP = Blocks.CHISELED_POLISHED_BLACKSTONE;
 
-	/** Kit and supply stacks along each wall: where pillars stand, and how high the chests go. */
+	// Kit and supply stacks along each wall: where pillars stand, and how high the chests go.
 	static final int[] N_PILLARS = {-7, 0, 7}, S_PILLARS = {-4, 4}, EW_PILLARS = {-8, -1, 6};
 
 	static void hall() {
@@ -330,7 +326,7 @@ public final class OrbitHubBuild {
 		set(x, FLOOR + 4, z, Blocks.SOUL_LANTERN);
 	}
 
-	/** Outer walls, buttresses, corner towers. */
+	// Outer walls, buttresses, corner towers.
 	static void shell() {
 		fill(-WX, FLOOR, NZ, WX, ROOF, SZ, Blocks.AIR);
 		fill(-WX, FLOOR - 1, NZ, WX, FLOOR - 1, SZ, Blocks.DEEPSLATE);
@@ -413,9 +409,9 @@ public final class OrbitHubBuild {
 
 	// ------------------------------------------------------------------ floor
 
-	/** The S logo, 8 x 8, top row first (north). */
+	// The S logo, 8 x 8, top row first (north).
 	static final String[] S8 = {".######.", "##....##", "##......", ".#####..", "..#####.", "......##", "##....##", ".######."};
-	/** The tall S for the north wall emblem, 7 x 9, top row first. */
+	// The tall S for the north wall emblem, 7 x 9, top row first.
 	static final String[] S9 = {".#####.", "##...##", "##.....", "##.....", ".#####.", ".....##", ".....##", "##...##", ".#####."};
 
 	static void floor() {
@@ -531,7 +527,7 @@ public final class OrbitHubBuild {
 		}
 	}
 
-	/** The big S over the gallery: sea lanterns on black, an amethyst frame, a dark backing outside. */
+	// The big S over the gallery: sea lanterns on black, an amethyst frame, a dark backing outside.
 	static void emblem() {
 		int y0 = 70;
 		for (int u = -5; u <= 5; u++) {
@@ -546,7 +542,7 @@ public final class OrbitHubBuild {
 		for (int u = -5; u <= 5; u++) set(u, CEIL, NZ - 1, s(TRIM));
 	}
 
-	/** The round window over the arena buttons. */
+	// The round window over the arena buttons.
 	static void rose() {
 		int cy = 74;
 		for (int u = -4; u <= 4; u++) {
@@ -620,7 +616,7 @@ public final class OrbitHubBuild {
 		}
 	}
 
-	/** A planet with a ring, hanging under the glowing centre of the ceiling. */
+	// A planet with a ring, hanging under the glowing centre of the ceiling.
 	static void orrery() {
 		int cx = 0, cy = 74, cz = -1;
 		for (int dx = -2; dx <= 2; dx++)
@@ -643,7 +639,7 @@ public final class OrbitHubBuild {
 		for (int y = cy - 3; y >= cy - 4; y--) set(cx, y, cz, s(Blocks.END_ROD));
 	}
 
-	/** The two forge benches north of spawn: anvils, smithing table, crafting table. */
+	// The two forge benches north of spawn: anvils, smithing table, crafting table.
 	static void forge() {
 		int z = -9;
 		var anvil = s(Blocks.ANVIL);
@@ -665,7 +661,7 @@ public final class OrbitHubBuild {
 		OrbitGallery.HALL.sign(t.room, new BlockPos(6, FLOOR + 1, z + 1), SOUTH, DyeColor.LIGHT_BLUE, "FORGE", "crafting", "anvils", "");
 	}
 
-	/** The free cells in each corner: light columns. */
+	// The free cells in each corner: light columns.
 	static void corners() {
 		int[][] cells = {{-15, -15}, {-14, -15}, {14, -15}, {15, -15}, {-15, 13}, {-14, 13}, {14, 13}, {15, 13}};
 		for (int[] c : cells) {
@@ -682,7 +678,7 @@ public final class OrbitHubBuild {
 		for (int y = FLOOR + 1; y <= 68; y++) set(0, y, SZ - 1, y == 66 ? Blocks.SEA_LANTERN : Blocks.CRYING_OBSIDIAN);
 	}
 
-	/** Panes, walls and stairs join up with what is around them. */
+	// Panes, walls and stairs join up with what is around them.
 	static void shapes() {
 		for (int x = -WX - 3; x <= WX + 3; x++) {
 			for (int z = NZ - 3; z <= SZ + 3; z++) {
@@ -713,3 +709,4 @@ public final class OrbitHubBuild {
 		return Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, a);
 	}
 }
+//?}

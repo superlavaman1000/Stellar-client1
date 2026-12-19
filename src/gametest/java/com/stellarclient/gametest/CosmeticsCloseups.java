@@ -105,8 +105,8 @@ final class CosmeticsCloseups {
 		ctx.runOnClient(mc -> {
 			Wardrobe.clear();
 			for (Cosmetic c : s.wear) Wardrobe.toggle(c);
-			mc.player.setShoulderParrotLeft(Optional.empty());
-			mc.player.setShoulderParrotRight(Optional.empty());
+			GameTestCompat.shoulderParrot(mc.player, true, Optional.empty());
+			GameTestCompat.shoulderParrot(mc.player, false, Optional.empty());
 		});
 		if (s.gear.contains("helmet")) {
 			ctx.runOnClient(mc -> Modules.COSMETICS.hideHatsUnderHelmets.set(false));
@@ -121,8 +121,8 @@ final class CosmeticsCloseups {
 			mc.player.setYHeadRot(180);
 			mc.player.setYBodyRot(180);
 			mc.player.yBodyRotO = 180;
-			if (s.gear.contains("vparrot")) mc.player.setShoulderParrotLeft(Optional.of(Parrot.Variant.RED_BLUE));
-			if (s.gear.contains("vparrot2")) mc.player.setShoulderParrotRight(Optional.of(Parrot.Variant.BLUE));
+			if (s.gear.contains("vparrot")) GameTestCompat.shoulderParrot(mc.player, true, Optional.of(Parrot.Variant.RED_BLUE));
+			if (s.gear.contains("vparrot2")) GameTestCompat.shoulderParrot(mc.player, false, Optional.of(Parrot.Variant.BLUE));
 		});
 		ctx.waitTicks(4);
 		String base = "cu-" + name + "-";

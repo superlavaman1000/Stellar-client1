@@ -149,7 +149,10 @@ final class EmotesLab {
 		if (!moving.equals("Stand still to emote")) throw new AssertionError("Emote while walking: " + moving);
 		stopAndStand(ctx, world);
 		play(ctx, Cosmetic.EMOTE_STAR_SHUFFLE, 10);
+		//? if >=26.3
 		ctx.runOnClient(mc -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false));
+		//? else
+		//ctx.runOnClient(mc -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, false));
 		ctx.waitTicks(2);
 		expect(ctx, "EMOTE_STAR_SHUFFLE stopping", "attacking stops a dance");
 		stopAndStand(ctx, world);
@@ -205,7 +208,7 @@ final class EmotesLab {
 		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_CLAP, Cosmetic.EMOTE_SIT, Cosmetic.EMOTE_ORBIT}) {
 			boolean shown = ctx.computeOnClient(mc -> {
 				for (var e : mc.level.entitiesForRendering()) {
-					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) return Emotes.showOn((LivingEntity) m, c);
+					if (GameTestCompat.isMannequin(e)) return Emotes.showOn((LivingEntity) e, c);
 				}
 				return false;
 			});
@@ -219,7 +222,7 @@ final class EmotesLab {
 		boolean hidden = ctx.computeOnClient(mc -> {
 			Modules.EMOTES.showOthers.set(false);
 			for (var e : mc.level.entitiesForRendering()) {
-				if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) return Emotes.showOn((LivingEntity) m, Cosmetic.EMOTE_CLAP);
+				if (GameTestCompat.isMannequin(e)) return Emotes.showOn((LivingEntity) e, Cosmetic.EMOTE_CLAP);
 			}
 			return true;
 		});

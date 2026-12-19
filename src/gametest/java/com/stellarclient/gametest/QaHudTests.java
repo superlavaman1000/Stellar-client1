@@ -87,20 +87,18 @@ public final class QaHudTests {
 		world.getServer().runCommand("item replace entity @a armor.head with iron_helmet");
 		world.getServer().runCommand("give @a golden_apple 5");
 		world.getServer().runCommand("give @a ender_pearl 16");
-		ctx.runOnClient(mc -> mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES,
-			net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.ALWAYS_ON));
+		ctx.runOnClient(mc -> GameTestCompat.hitboxes(mc, true));
 		guiScale(ctx, 2);
 		ctx.getInput().resizeWindow(1920, 1080);
 		ctx.waitTicks(40);
 		note(ctx.computeOnClient(QaHudTests::hudState));
 		ctx.takeScreenshot("qa-user-hud-hitboxes");
-		ctx.runOnClient(mc -> mc.debugEntries.setOverlayVisible(true));
+		ctx.runOnClient(mc -> GameTestCompat.debugScreen(mc, true));
 		ctx.waitTicks(3);
 		ctx.takeScreenshot("qa-user-hud-f3");
 		ctx.runOnClient(mc -> {
-			mc.debugEntries.setOverlayVisible(false);
-			mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES,
-				net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.NEVER);
+			GameTestCompat.debugScreen(mc, false);
+			GameTestCompat.hitboxes(mc, false);
 		});
 		ctx.getInput().resizeWindow(854, 480);
 		ctx.waitTicks(5);
@@ -245,10 +243,10 @@ public final class QaHudTests {
 		ctx.takeScreenshot("qa-potions-on-keep-vanilla");
 		ctx.runOnClient(mc -> ((com.stellarclient.hud.modules.PotionEffectsModule) pe).hideVanilla.reset());
 		advancementStyle(ctx, world, (com.stellarclient.hud.modules.PotionEffectsModule) pe);
-		ctx.runOnClient(mc -> mc.debugEntries.setOverlayVisible(true));
+		ctx.runOnClient(mc -> GameTestCompat.debugScreen(mc, true));
 		ctx.waitTicks(3);
 		ctx.takeScreenshot("qa-potions-f3");
-		ctx.runOnClient(mc -> mc.debugEntries.setOverlayVisible(false));
+		ctx.runOnClient(mc -> GameTestCompat.debugScreen(mc, false));
 		ctx.runOnClient(mc -> pe.resetToDefaults());
 		// Open screens draw over the HUD: the survival inventory (its effect list beside the minimap) and a chest.
 		ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
@@ -475,7 +473,7 @@ public final class QaHudTests {
 		for (String state : new String[] {"shown", "f1", "f3"}) {
 			ctx.runOnClient(mc -> {
 				if (state.equals("f1")) mc.gui.hud.toggle();
-				if (state.equals("f3")) mc.debugEntries.setOverlayVisible(true);
+				if (state.equals("f3")) GameTestCompat.debugScreen(mc, true);
 			});
 			ctx.waitTicks(2);
 			long before = ctx.computeOnClient(mc -> StellarHud.LEFT_CLICKS.total());
@@ -491,7 +489,7 @@ public final class QaHudTests {
 			note("clicks " + state + ": counted=" + counted + " cps=" + cps);
 			ctx.runOnClient(mc -> {
 				if (state.equals("f1")) mc.gui.hud.toggle();
-				if (state.equals("f3")) mc.debugEntries.setOverlayVisible(false);
+				if (state.equals("f3")) GameTestCompat.debugScreen(mc, false);
 			});
 			expect(counted == 3, "3 attack clicks with the HUD " + state + " should count 3, counted " + counted);
 		}
@@ -514,15 +512,7 @@ public final class QaHudTests {
 	 */
 	static void typeReal(ClientGameTestContext ctx, String text) {
 		ctx.waitTicks(1);
-		boolean on = ctx.computeOnClient(mc -> {
-			try {
-				java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
-				f.setAccessible(true);
-				return f.getBoolean(mc.textInputManager());
-			} catch (ReflectiveOperationException e) {
-				throw new AssertionError(e);
-			}
-		});
+		boolean on = ctx.computeOnClient(GameTestCompat::textInputOn);
 		note("text input on before typing '" + text + "': " + on);
 		expect(on, "the window's text input is off, so typing '" + text + "' would do nothing in a real game");
 		ctx.getInput().typeChars(text);

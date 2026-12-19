@@ -130,8 +130,13 @@ final class VersionsTests {
 				JoinMultiplayerScreen parent = new JoinMultiplayerScreen(new TitleScreen());
 				ServerData copy = new ServerData("Forced test server", forcedIp, ServerData.Type.OTHER);
 				ServerVersions.setChoice(copy, "1.21.5");
+				//? if >=1.21.9 {
 				return new ManageServerScreen(parent, Component.translatable("manageServer.edit.title"), b -> {
 				}, copy);
+				//?} else {
+				/*return new ManageServerScreen(parent, b -> {
+				}, copy);
+				*///?}
 			});
 			ctx.waitTicks(5);
 			List<String> buttons = ctx.computeOnClient(mc -> buttonTexts(mc.gui.screen()));

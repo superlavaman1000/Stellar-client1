@@ -12,5 +12,10 @@ package com.stellarclient.compat.input;
 	public int keycode() {
 		return scancode;
 	}
+
+	// Sends the press to a screen (26.3: screen.keyPressed(event))
+	public static boolean press(net.minecraft.client.gui.screens.Screen screen, KeyEvent e) {
+		return screen.keyPressed(e.key, e.scancode, e.modifiers);
+	}
 }
 *///?}

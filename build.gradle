@@ -221,6 +221,9 @@ def stellarWords1216 = [
 	['<26.1', 'extractMenuBackground', 'renderMenuBackground'],
 	['<26.1', 'extractTransparentBackground', 'renderTransparentBackground'],
 	['<26.1', 'extractPanorama', 'renderPanorama'],
+	// Game tests: entity packages before 1.21.11
+	['<1.21.11', 'net.minecraft.world.entity.animal.pig.Pig', 'net.minecraft.world.entity.animal.Pig'],
+	['<1.21.11', 'net.minecraft.world.entity.monster.zombie.Zombie', 'net.minecraft.world.entity.monster.Zombie'],
 ]
 def stellarRaw1216 = [
 	// Entity rendering before 1.21.9: players have PlayerRenderState/PlayerRenderer (the Avatar names came with
@@ -298,6 +301,29 @@ def stellarRaw1216 = [
 	['<1.21.11', 'net/minecraft/client/renderer/rendertype/RenderType;', 'net/minecraft/client/renderer/RenderType;',
 		'net/minecraft/client/renderer/RenderType;', 'net/minecraft/client/renderer/rendertype/RenderType;'],
 	['<1.21.11', '(?<![\\w$./])RenderTypes(?![\\w$])', 'RenderType', '(?<![\\w$./])RenderType(?=\\.[a-z])', 'RenderTypes'],
+	// Game tests (src/gametest): Minecraft and Fabric test API names before 26.x
+	['<26.1', '(?<![\\w$.])(mc|client|minecraft)\\.resizeGui\\(\\)', '$1.resizeDisplay()', '(?<![\\w$.])(mc|client|minecraft)\\.resizeDisplay\\(\\)', '$1.resizeGui()'],
+	['<26.2', 'net\\.minecraft\\.world\\.entity\\.EntityTypes(?=\\.[A-Z])', 'net.minecraft.world.entity.EntityType', 'net\\.minecraft\\.world\\.entity\\.EntityType(?=\\.[A-Z])', 'net.minecraft.world.entity.EntityTypes'],
+	['<26.2', '(?<![\\w$.])mc\\.gameRenderer\\.mainRenderTarget\\(\\)', 'mc.getMainRenderTarget()', '(?<![\\w$.])mc\\.getMainRenderTarget\\(\\)', 'mc.gameRenderer.mainRenderTarget()'],
+	['<26.2', '(?<![\\w$.])mc\\.gui\\.isPausing\\(\\)', '(mc.screen != null && mc.screen.isPauseScreen())', '\\(mc\\.screen != null && mc\\.screen\\.isPauseScreen\\(\\)\\)', 'mc.gui.isPausing()'],
+	['<26.1', '(?<![\\w$.])world\\.getConnection\\(\\)', 'world.getClientWorld()', '(?<![\\w$.])world\\.getClientWorld\\(\\)', 'world.getConnection()'],
+	['<1.21.11', '(?<![\\w$.])InputConstants\\.MOUSE_BUTTON_4(?![\\w$])', 'org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_4', 'org\\.lwjgl\\.glfw\\.GLFW\\.GLFW_MOUSE_BUTTON_4(?![\\w$])', 'InputConstants.MOUSE_BUTTON_4'],
+	['<1.21.9', '(?<=getGameProfile\\(\\))\\.name\\(\\)', '.getName()', '(?<=getGameProfile\\(\\))\\.getName\\(\\)', '.name()'],
+	['<1.21.9', 'getSkin\\(\\)\\.body\\(\\)\\.texturePath\\(\\)', 'getSkin().texture()', 'getSkin\\(\\)\\.texture\\(\\)', 'getSkin().body().texturePath()'],
+	['<1.21.9', 'new net\\.minecraft\\.client\\.gui\\.screens\\.ChatScreen\\("", false\\)', 'new net.minecraft.client.gui.screens.ChatScreen("")',
+		'new net\\.minecraft\\.client\\.gui\\.screens\\.ChatScreen\\(""\\)', 'new net.minecraft.client.gui.screens.ChatScreen("", false)'],
+	['<1.21.9', '(?<![\\w$.])mc\\.gui\\.screen\\(\\)\\.keyPressed\\(', 'com.stellarclient.compat.input.KeyEvent.press(mc.screen, ',
+		'com\\.stellarclient\\.compat\\.input\\.KeyEvent\\.press\\(mc\\.screen, ', 'mc.gui.screen().keyPressed('],
+	['<1.21.9', '(?<![\\w$.])Items\\.(NETHERITE_SPEAR|COPPER_SWORD)(?![\\w$])', 'com.stellarclient.compat.LegacyItems.$1',
+		'com\\.stellarclient\\.compat\\.LegacyItems\\.(NETHERITE_SPEAR|COPPER_SWORD)(?![\\w$])', 'Items.$1'],
+	['<26.3', 'net\\.minecraft\\.world\\.level\\.block\\.entity\\.SignTextSlot\\.(FRONT|BACK)', 'com.stellarclient.compat.SignSides.$1',
+		'com\\.stellarclient\\.compat\\.SignSides\\.(FRONT|BACK)', 'net.minecraft.world.level.block.entity.SignTextSlot.$1'],
+	['<26.3', '\\.getMessages\\(false\\)\\.get\\((\\w+)\\)', '.getMessages(false)[$1]', '\\.getMessages\\(false\\)\\[(\\w+)\\]', '.getMessages(false).get($1)'],
+	// Test chat lines: one addMessage before 26.1 (server system lines carry the system tag)
+	['<26.1', '(?<![\\w$.])chat\\.addClientSystemMessage\\(', 'chat.addMessage(', '(?<![\\w$.])chat\\.addMessage\\((?!.*, null(, null|, net\\.minecraft\\.client\\.GuiMessageTag\\.system\\(\\))\\);)', 'chat.addClientSystemMessage('],
+	['<26.1', '(?<![\\w$.])chat\\.addPlayerMessage\\((?=.*, null, null\\);)', 'chat.addMessage(', '(?<![\\w$.])chat\\.addMessage\\((?=.*, null, null\\);)', 'chat.addPlayerMessage('],
+	['<26.1', '(?<![\\w$.])chat\\.addServerSystemMessage\\((.+)\\);', 'chat.addMessage($1, null, net.minecraft.client.GuiMessageTag.system());',
+		'(?<![\\w$.])chat\\.addMessage\\((.+), null, net\\.minecraft\\.client\\.GuiMessageTag\\.system\\(\\)\\);', 'chat.addServerSystemMessage($1);'],
 	// Combat Hub before 1.21.9 (see also compat.LegacyItems and compat.SignSides)
 	['<26.3', 'import net\\.minecraft\\.world\\.level\\.block\\.entity\\.SignTextSlot;', 'import com.stellarclient.compat.SignSides;', 'import com\\.stellarclient\\.compat\\.SignSides;', 'import net.minecraft.world.level.block.entity.SignTextSlot;'],
 	['<26.3', '(?<![\\w$.])SignTextSlot(?=\\.)', 'com.stellarclient.compat.SignSides', '(?<!import )com\\.stellarclient\\.compat\\.SignSides(?=\\.(?:FRONT|BACK))', 'SignTextSlot'],

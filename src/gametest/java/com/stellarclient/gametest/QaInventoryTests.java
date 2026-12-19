@@ -571,13 +571,7 @@ final class QaInventoryTests {
 
 	/** Whether the window's (SDL) text input is on; in 26.x typed letters only arrive while it is. */
 	private static boolean textInputOn(Minecraft mc) {
-		try {
-			java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
-			f.setAccessible(true);
-			return f.getBoolean(mc.textInputManager());
-		} catch (ReflectiveOperationException e) {
-			throw new AssertionError(e);
-		}
+		return GameTestCompat.textInputOn(mc);
 	}
 
 	/**
@@ -600,7 +594,10 @@ final class QaInventoryTests {
 			Screen s = mc.gui.screen();
 			for (var child : s.children()) {
 				if (child instanceof net.minecraft.client.gui.components.ImageButton b) {
+					//? if >=1.21.9
 					b.onPress(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+					//? else
+					//b.onPress();
 					return;
 				}
 			}

@@ -234,7 +234,7 @@ final class SkinsCloseups {
 			ctx.waitTicks(20);
 			ctx.runOnClient(mc -> {
 				for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-					if (e.getType() != net.minecraft.world.entity.EntityTypes.MANNEQUIN) continue;
+					if (!GameTestCompat.isMannequin(e)) continue;
 					com.google.gson.JsonObject worn = new com.google.gson.JsonObject();
 					worn.addProperty("shield", "MOLTEN_SHIELD");
 					worn.addProperty("trim", "TRIM_REGAL");
@@ -551,7 +551,7 @@ final class SkinsCloseups {
 	private static void wearTrim(ClientGameTestContext ctx, String trim, String color) {
 		ctx.runOnClient(mc -> {
 			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-				if (e.getType() != net.minecraft.world.entity.EntityTypes.MANNEQUIN) continue;
+				if (!GameTestCompat.isMannequin(e)) continue;
 				com.google.gson.JsonObject worn = new com.google.gson.JsonObject();
 				worn.addProperty("trim", trim);
 				if (color != null) worn.addProperty("trim_color", color);
