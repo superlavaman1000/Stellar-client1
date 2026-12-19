@@ -8,7 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Camera.class)
 public abstract class CameraMixin {
-	/** Custom FOV, then zoom divides the field of view. Runs once per frame. */
+	/** Custom FOV, then zoom divides the field of view. Runs once per frame. (1.21.2: GameRendererMixin, on getFov.) */
+	//? if !=1.21.2 {
 	@ModifyReturnValue(method = "calculateFov", at = @At("RETURN"))
 	private float stellar$zoom(float fov, float partialTicks) {
 		float custom = Modules.CAMERA.customFov();
@@ -19,8 +20,12 @@ public abstract class CameraMixin {
 		double zoom = Modules.ZOOM.frameZoom();
 		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
 	}
+	//?}
 
 	/** Freelook: the camera takes its own direction instead of the player's. */
+	//? if =1.21.2
+	/*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setup", at = @At(value = "INVOKE",*/
+	//? if !=1.21.2
 	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "alignWithEntity", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"))
 	private float stellar$freelookYaw(net.minecraft.world.entity.Entity entity, float a,
@@ -28,6 +33,9 @@ public abstract class CameraMixin {
 		return Modules.FREELOOK.active() ? Modules.FREELOOK.yaw() : original.call(entity, a);
 	}
 
+	//? if =1.21.2
+	/*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setup", at = @At(value = "INVOKE",*/
+	//? if !=1.21.2
 	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "alignWithEntity", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"))
 	private float stellar$freelookPitch(net.minecraft.world.entity.Entity entity, float a,
@@ -36,10 +44,12 @@ public abstract class CameraMixin {
 	}
 
 	/** The hand's field of view follows the zoom too, like Zoomify. */
+	//? if !=1.21.2 {
 	@ModifyReturnValue(method = "calculateHudFov", at = @At("RETURN"))
 	private float stellar$zoomHand(float fov, float partialTicks) {
 		double zoom = Modules.ZOOM.current();
 		if (zoom <= 1.0001 || !Modules.ZOOM.zoomHand.get()) return fov;
 		return (float) (fov / zoom);
 	}
+	//?}
 }

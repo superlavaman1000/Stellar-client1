@@ -513,7 +513,7 @@ public final class MapStore {
 				Files.move(tmp, dat, StandardCopyOption.REPLACE_EXISTING);
 				if (picture != null) {
 					try (NativeImage img = new NativeImage(REGION, REGION, false)) {
-						//? if >=26.2 {
+						//? if !=26.1 {
 						img.getPixelBytes().order(java.nio.ByteOrder.nativeOrder()).asIntBuffer().put(picture);
 						//?} else
 						/*org.lwjgl.system.MemoryUtil.memIntBuffer(img.getPointer(), REGION * REGION).put(picture);*/
@@ -574,7 +574,7 @@ public final class MapStore {
 		if (r.uploaded[level] != version && uploadBudget > 0) {
 			if (size >= 256) uploadBudget--;
 			NativeImage img = r.textures[level].getPixels();
-			//? if >=26.2 {
+			//? if !=26.1 {
 			img.getPixelBytes().order(java.nio.ByteOrder.nativeOrder()).asIntBuffer().put(pixels, 0, size * size);
 			//?} else
 			/*org.lwjgl.system.MemoryUtil.memIntBuffer(img.getPointer(), img.getWidth() * img.getHeight()).put(pixels, 0, size * size);*/
@@ -585,6 +585,8 @@ public final class MapStore {
 	}
 
 	private static void releaseTexture(Region r, int level) {
+		//? if =1.21.2
+		/*if (r.views[level] != null) r.views[level].release();*/
 		if (r.textures[level] != null) r.textures[level].close();
 		r.textures[level] = null;
 		r.views[level] = null;

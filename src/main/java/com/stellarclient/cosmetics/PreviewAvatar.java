@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
+//? if !=1.21.2
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.joml.Quaternionf;
@@ -143,6 +144,7 @@ public final class PreviewAvatar {
 	 */
 	public static AvatarRenderState state(float spin, float ageTicks, Cosmetic tryOn, float spinSpeed) {
 		AvatarRenderState state = new AvatarRenderState();
+		//? if !=1.21.2
 		state.entityType = EntityTypes.PLAYER;
 		state.id = ID;
 		state.ageInTicks = ageTicks;
@@ -166,10 +168,15 @@ public final class PreviewAvatar {
 		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
 		if (show == Cosmetic.Slot.SHIELD && wearing(Cosmetic.Slot.SHIELD) != null && canHoldItems()) {
 			// a shield on the off arm, so the skin has something to be drawn on
+			//? if =1.21.2 {
+			/*state.leftHandItem = shieldStack;
+			state.leftHandItemModel = Minecraft.getInstance().getItemRenderer().getModel(shieldStack, null, null, 0);
+			*///?} else {
 			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
 			state.leftHandItemStack = shieldStack;
 			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
+			//?}
 		}
 		if (show == Cosmetic.Slot.TRIM && wearing(Cosmetic.Slot.TRIM) != null && canHoldItems()) {
 			state.headEquipment = armorStacks[0];

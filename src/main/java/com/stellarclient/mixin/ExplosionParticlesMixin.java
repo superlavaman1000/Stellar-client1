@@ -1,5 +1,7 @@
 package com.stellarclient.mixin;
 
+// Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md.
+//? if !=1.21.2 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.random.WeightedList;
@@ -18,3 +20,4 @@ public abstract class ExplosionParticlesMixin {
 		if (Modules.PVP_OPTIMIZER.hidesExplosions()) ci.cancel();
 	}
 }
+//?}

@@ -21,4 +21,12 @@ public final class Poses {
 		//?} else
 		/*poseStack.mulPose(rotation);*/
 	}
+
+	//? if =1.21.2 {
+	/*// PoseStack.Pose.set(other): copy both matrices (1.21.2 has no Pose.set).
+	public static void set(PoseStack.Pose to, PoseStack.Pose from) {
+		to.pose().set(from.pose());
+		to.normal().set(from.normal());
+	}
+	*///?}
 }

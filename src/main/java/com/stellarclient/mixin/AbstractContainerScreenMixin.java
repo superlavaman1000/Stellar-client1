@@ -47,10 +47,16 @@ public abstract class AbstractContainerScreenMixin {
 		return (Screen) (Object) this;
 	}
 
+	//? if =1.21.2 {
+	/*@Inject(method = "renderSlots", at = @At("TAIL"))
+	private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?}
+	//? if !=1.21.2
 	@Inject(method = "extractSlots", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?} else
+	*///?}
+	//? if !=1.21.2 <26.4
 	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
 		if (stellar$self() instanceof CreativeModeInventoryScreen || !InventorySearch.filtering(stellar$self())) return;
 		for (Slot slot : menu.slots) {
@@ -60,6 +66,9 @@ public abstract class AbstractContainerScreenMixin {
 		}
 	}
 
+	//? if =1.21.2
+	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
 	@Inject(method = "extractContents", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$searchBox(GuiGraphicsExtractor g, CallbackInfo ci) {

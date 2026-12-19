@@ -1,5 +1,7 @@
 package com.stellarclient.mixin;
 
+// Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md.
+//? if !=1.21.2 {
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.shield.ShieldSkins;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -39,3 +41,4 @@ public abstract class SpecialModelWrapperMixin {
 		if (ShieldSkins.animated(skin)) output.setAnimated();
 	}
 }
+//?}

@@ -187,6 +187,8 @@ public final class ShieldSkins {
 	 * Draws the vanilla shield model with the skin for the shield being drawn. Returns false (and draws
 	 * nothing) when no skin applies, so vanilla carries on; a shield with a banner on it is always vanilla.
 	 */
+	// Called by ShieldSpecialRendererMixin, which 1.21.2 doesn't have (shield skins are off there).
+	//? if !=1.21.2 {
 	public static boolean submit(Model<Unit> model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
 		int overlay, boolean foil, int outline) {
 		if (components != null && (components.get(DataComponents.BASE_COLOR) != null
@@ -217,6 +219,7 @@ public final class ShieldSkins {
 		*///?}
 		return true;
 	}
+	//?}
 
 	/** Uploads the skin's textures the first time it is drawn; after that a moving skin gets its next frame here. */
 	private static void textures(Cosmetic c, Skin s) {
@@ -269,7 +272,7 @@ public final class ShieldSkins {
 		send(s.art, s.artImage);
 		//? if >=26.4 {
 		/*s.artImage.writeToGpuTexture(encoder, s.base.getTexture(), 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
-		*///?} elif >=26.2 {
+		*///?} elif !=26.1 {
 		encoder.writeToTexture(s.base.getTexture(), s.artImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
 		//?} else
 		/*encoder.writeToTexture(s.base.getTexture(), s.artImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y, w, h, 0, 0);*/
@@ -278,7 +281,7 @@ public final class ShieldSkins {
 			send(s.glowArt, s.glowImage);
 			//? if >=26.4 {
 			/*s.glowImage.writeToGpuTexture(encoder, s.glow.getTexture(), 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
-			*///?} elif >=26.2 {
+			*///?} elif !=26.1 {
 			encoder.writeToTexture(s.glow.getTexture(), s.glowImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
 			//?} else
 			/*encoder.writeToTexture(s.glow.getTexture(), s.glowImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y, w, h, 0, 0);*/

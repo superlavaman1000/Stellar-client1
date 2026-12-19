@@ -1,5 +1,7 @@
 package com.stellarclient.mixin;
 
+// Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md.
+//? if !=1.21.2 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.shield.ShieldSkins;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -30,3 +32,4 @@ public abstract class ItemStackRenderStateMixin {
 		ShieldSkins.display(stellar$before == null ? ItemDisplayContext.NONE : stellar$before);
 	}
 }
+//?}

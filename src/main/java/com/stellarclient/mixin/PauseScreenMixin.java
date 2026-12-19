@@ -22,6 +22,9 @@ public abstract class PauseScreenMixin {
 	@Inject(method = "lambda$createPauseMenu$10", at = @At("HEAD"), cancellable = true, require = 0)
 	//?} else if >=26.2 {
 	/*@Inject(method = "lambda$createPauseMenu$11", at = @At("HEAD"), cancellable = true, require = 0)
+	*///?} else if =1.21.2 {
+	/*// 1.21.2 (dev and release jars): the Disconnect lambda goes by its intermediary name.
+	@Inject(method = "method_19836", at = @At("HEAD"), cancellable = true, require = 0)
 	*///?} else
 	/*@Inject(method = "lambda$createPauseMenu$6", at = @At("HEAD"), cancellable = true, require = 0)*/
 	private void stellar$askFirst(Button button, CallbackInfo ci) {

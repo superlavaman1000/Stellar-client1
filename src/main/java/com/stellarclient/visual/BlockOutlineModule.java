@@ -51,7 +51,7 @@ public class BlockOutlineModule extends Module {
 		Vec3 cam = mc.gameRenderer.mainCamera().position();
 		BlockPos pos = outline.pos();
 		PoseStack poseStack = context.poseStack();
-		//? if >=26.2 {
+		//? if !=26.1 {
 		SubmitNodeCollector collector = context.submitNodeCollector();
 		//?} else
 		/*Direct collector = new Direct(context.bufferSource());*/
@@ -73,12 +73,18 @@ public class BlockOutlineModule extends Module {
 		poseStack.scale(1.006f, 1.006f, 1.006f);
 		poseStack.translate(-cx, -cy, -cz);
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
+		//? if =1.21.2 {
+		/*// 1.21.2 lines have the game's width (thickness is not applied).
+		float width = 1f;
+		var type = net.minecraft.client.renderer.RenderType.lines();
+		*///?} else {
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
-		//? if >=26.3 {
+		//?}
+		//? if >=26.3
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
-		//?} else
+		//? if !=1.21.2 <26.3
 		/*var type = RenderTypes.linesTranslucent();*/
-		//? if >=26.2 {
+		//? if !=26.1 {
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
 		//?} else {
 		/*// No shape outline submit before 26.2: the edges as lines, the way vanilla's ShapeRenderer draws them.
@@ -112,7 +118,7 @@ public class BlockOutlineModule extends Module {
 		b.addVertex(m, x4, y4, z4).setColor(c);
 	}
 
-	//? if <26.2 {
+	//? if =26.1 {
 	/*// Before 26.2 the block outline is drawn after the frame's submitted geometry has been rendered, so anything
 	// submitted here would be lost: draw straight into the level's buffers instead, as vanilla's outline does.
 	private record Direct(net.minecraft.client.renderer.MultiBufferSource.BufferSource source) {

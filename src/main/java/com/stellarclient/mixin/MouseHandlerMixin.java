@@ -19,6 +19,9 @@ public abstract class MouseHandlerMixin {
 	/** While zooming, the scroll wheel zooms further instead of changing the hotbar slot. */
 	@Inject(method = "onScroll", cancellable = true, at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/ScrollWheelHandler;getNextScrollWheelSelection(DII)I"))
+	//? if =1.21.2
+	/*private void stellar$zoomScroll(long handle, double xoffset, double yoffset, CallbackInfo ci, @Local(ordinal = 0) int wheel) {*/
+	//? if !=1.21.2
 	private void stellar$zoomScroll(long handle, double xoffset, double yoffset, CallbackInfo ci, @Local(name = "wheel") int wheel) {
 		if (Modules.ZOOM.onScroll(wheel)) ci.cancel();
 	}
@@ -38,6 +41,8 @@ public abstract class MouseHandlerMixin {
 	 * "Stellar menu size": a toolkit screen at its own scale gets the mouse (positions and drag distances) in
 	 * its own space, so every screen keeps working in plain GUI pixels. See {@code UiScale}.
 	 */
+	// 1.21.2 has no getScaledX/YPos (each caller scales inline), so menu size stays at Minecraft's scale there (UiScale).
+	//? if !=1.21.2 {
 	@Inject(method = "getScaledXPos(Lcom/mojang/blaze3d/platform/Window;D)D", at = @At("RETURN"), cancellable = true)
 	private static void stellar$uiScaleX(Window window, double x, CallbackInfoReturnable<Double> cir) {
 		float f = com.stellarclient.ui.UiScale.factor();
@@ -49,6 +54,7 @@ public abstract class MouseHandlerMixin {
 		float f = com.stellarclient.ui.UiScale.factor();
 		if (f != 1f) cir.setReturnValue(cir.getReturnValue() / f);
 	}
+	//?}
 
 	/** Optional cinematic (smoothed) camera while zoomed. */
 	@ModifyExpressionValue(method = "turnPlayer", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;smoothCamera:Z"))
