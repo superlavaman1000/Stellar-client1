@@ -16,6 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
 	@Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
+	//? if <1.21.2 {
+	/*private void stellar$inventorySearch(long handle, int codepoint, int modifiers, CallbackInfo ci) {
+		CharacterEvent event = new CharacterEvent(codepoint);
+	*///?} else
 	private void stellar$inventorySearch(long handle, CharacterEvent event, CallbackInfo ci) {
 		Screen screen = Minecraft.getInstance().gui.screen();
 		if (screen instanceof AbstractContainerScreen<?> && !(screen instanceof CreativeModeInventoryScreen)

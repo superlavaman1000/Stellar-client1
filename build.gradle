@@ -371,5 +371,12 @@ if (sc.current.parsed.matches('<1.21.2')) {
 			replace 'new PlayerSkin\\((\\w+)\\.body\\(\\), new ClientAsset\\.ResourceTexture\\((\\w+), \\2\\), new ClientAsset\\.ResourceTexture\\(\\2, \\2\\), ', 'new PlayerSkin($1.texture(), $1.textureUrl(), $2, $2, ', '(?!x)x', ''
 		}
 	}
+	// Resource pack metadata: 1.21 reads pack_format (34), not 26.x's min_format/max_format; an unreadable pack.mcmeta
+	// makes Fabric's resource loader crash at startup.
+	processResources {
+		filesMatching('resourcepacks/*/pack.mcmeta') {
+			filter { String line -> line.replaceAll(/"min_format": \[[^\]]*\]/, '"pack_format": 34').replaceAll(/"max_format": \[[^\]]*\]/, '"supported_formats": [34, 34]') }
+		}
+	}
 }
 // ===== end of the 1.21 family =====
