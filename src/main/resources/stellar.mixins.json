@@ -54,7 +54,11 @@
 		"dojo.RoomHook",
 		"dojo.ServerHook",
 		"dojo.TotemHook",
-		"WorldOpenFlowsMixin"
+		"WorldOpenFlowsMixin",
+		"MusicManagerMixin",
+		"SoundEngineAccessor",
+		"SoundEngineResumeMixin",
+		"SoundManagerAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1
