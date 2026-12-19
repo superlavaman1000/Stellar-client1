@@ -272,10 +272,17 @@ final class OrbitTests {
 			// Stellar's own copy of the first, spread-out hub (marker without a layout line): it gets replaced.
 			Path old = saves.resolve("Stellar Orbit Hub 2");
 			Files.createDirectories(old);
-			Files.writeString(old.resolve("stellar_practice.txt"), "Stellar Orbit, unpacked by Stellar Client. Practice opens this world.\n");
+			Files.writeString(old.resolve("stellar_practice.txt"), "Stellar Orbit, built by Stellar Client for Minecraft " + com.stellarclient.practice.hub.HubVersions.target()
+				+ ". Practice opens this world.\n");
 			Files.writeString(old.resolve("combat_hub.txt"), "combat hub\n");
 			Files.writeString(old.resolve("summit.txt"), "summit\n");
 			Files.writeString(old.resolve("old-layout.txt"), "the first hub\n");
+			// Stellar's own hub for another Minecraft version: opening it here could be a downgrade, so it stays put.
+			Path other = saves.resolve("Stellar Orbit Hub 3");
+			Files.createDirectories(other);
+			Files.writeString(other.resolve("stellar_practice.txt"), "Stellar Orbit, built by Stellar Client for Minecraft 99.1. Practice opens this world.\nlayout 2\n");
+			Files.writeString(other.resolve("combat_hub.txt"), "combat hub\n");
+			Files.writeString(other.resolve("other-version.txt"), "a hub for another version\n");
 		} catch (IOException e) {
 			throw new java.io.UncheckedIOException(e);
 		}
@@ -312,6 +319,9 @@ final class OrbitTests {
 			fail("list saves", e.toString());
 		}
 		check("the old-layout copy was kept as a dated backup", backups.size() == 1 && Files.isRegularFile(saves.resolve(backups.get(0)).resolve("old-layout.txt")), backups);
+		Path other = saves.resolve("Stellar Orbit Hub 3");
+		check("another version's hub is untouched", Files.isRegularFile(other.resolve("other-version.txt")) && !Files.exists(other.resolve("level.dat"))
+			&& read(other.resolve("stellar_practice.txt")).contains("99.1"), other);
 		boolean orbit = ctx.computeOnClient(PracticeWorld::inOrbit);
 		check("the bundled map is Stellar Orbit", orbit, orbit);
 	}

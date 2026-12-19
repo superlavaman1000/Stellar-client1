@@ -22,7 +22,8 @@ import net.minecraft.world.level.storage.LevelResource;
  * version you are running (HubBuilder, a minute or so behind a progress screen), then reopened every time
  * after, so kit edits, supply switches, bot settings and best times stay.
  *
- * The folder is "Stellar Orbit Hub". It never reuses a save Stellar didn't unpack itself: older practice
+ * Each Minecraft version has its own copy (its marker says which), so switching versions never opens a hub
+ * saved by a newer game. The folder is "Stellar Orbit Hub". It never reuses a save Stellar didn't unpack itself: older practice
  * maps ("Stellar Combat Hub") and a "Stellar Orbit" you installed by hand stay as they are, and if some
  * other world already has the name, the hub goes in "Stellar Orbit Hub 2" (and so on) instead. Stellar
  * marks its own copy with stellar_practice.txt, which also says which layout of the hub it has ("layout 2":
@@ -62,13 +63,45 @@ public final class PracticeWorld {
 			|| toast instanceof net.minecraft.client.gui.components.toasts.RecipeToast) && inPracticeWorld(Minecraft.getInstance());
 	}
 
-	/** Stellar's own copy of the hub, or the free folder it will go in. */
+	/**
+	 * Stellar's own copy of the hub for the Minecraft version you are running, or the free folder it will go in.
+	 * Each version gets its own copy: a world can't be opened in an older version than it was saved in, and the
+	 * hub is built for the version's own blocks and items. So a 26.3 hub stays as it is when you play 1.21.11,
+	 * and 1.21.11 builds its own (in "Stellar Orbit Hub 2" if the 26.3 one has the plain name).
+	 */
 	static Path folder(Path saves) {
+		return folder(saves, HubVersions.target());
+	}
+
+	static Path folder(Path saves, String version) {
 		for (int i = 1; i < 100; i++) {
-			Path dir = saves.resolve(i == 1 ? LEVEL_ID : LEVEL_ID + " " + i);
-			if (Files.isRegularFile(dir.resolve(OURS)) || !Files.exists(dir)) return dir;
+			Path dir = saves.resolve(name(i));
+			if (Files.isRegularFile(dir.resolve(OURS)) && version.equals(builtFor(dir))) return dir;
+		}
+		for (int i = 1; i < 100; i++) {
+			Path dir = saves.resolve(name(i));
+			if (!Files.exists(dir)) return dir;
 		}
 		return saves.resolve(LEVEL_ID + " " + System.currentTimeMillis());
+	}
+
+	private static String name(int i) {
+		return i == 1 ? LEVEL_ID : LEVEL_ID + " " + i;
+	}
+
+	private static final java.util.regex.Pattern BUILT_FOR = java.util.regex.Pattern.compile("for Minecraft (\\S+?)\\.(?:\\s|$)");
+
+	/**
+	 * The Minecraft version Stellar's copy in dir was made for, from its marker. Copies from before there were
+	 * versions ("unpacked by Stellar Client") were always 26.3.
+	 */
+	static String builtFor(Path dir) {
+		try {
+			java.util.regex.Matcher m = BUILT_FOR.matcher(Files.readString(dir.resolve(OURS)));
+			return m.find() ? m.group(1) : "26.3";
+		} catch (IOException e) {
+			return "26.3";
+		}
 	}
 
 	private static Path folder(Minecraft mc) {
