@@ -28,7 +28,7 @@ public final class UiScale {
 
 	/** Minecraft's GUI scale right now (1, 2, 3...). */
 	public static int real() {
-		return Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+		return Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
 	}
 
 	/** The largest scale that still leaves a 320x240 screen, like Minecraft's own limit. */

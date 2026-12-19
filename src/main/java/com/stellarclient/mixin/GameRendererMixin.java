@@ -72,6 +72,13 @@ public abstract class GameRendererMixin {
 		return radius;
 	}
 
+	// The world's field of view for CameraFov (Camera.getFov() from 1.21.5 on).
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getFov", at = @At("RETURN"))
+	private float stellar$fov(float fov, net.minecraft.client.Camera camera, float partialTick, boolean useFovSetting) {
+		if (useFovSetting) com.stellarclient.compat.CameraFov.last = fov;
+		return fov;
+	}
+
 	// Totem pop size (ScreenEffectRenderer draws it from 1.21.5 on).
 	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/GuiGraphics;drawSpecial(Ljava/util/function/Consumer;)V"))
