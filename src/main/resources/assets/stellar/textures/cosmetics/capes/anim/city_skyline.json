@@ -1,0 +1,27 @@
+{
+  "fps": 20,
+  "layers": [
+    {"image": "city_skyline_sky_night"},
+    {"image": "city_skyline_stars", "blend": "add", "period": 48, "keys": [0.55, 0, 0.66, 1, 0.86, 1, 0.95, 0]},
+    {"image": "city_skyline_twinkle", "blend": "add", "frames": 8, "frameTime": 0.4, "crossfade": true, "period": 48, "keys": [0.55, 0, 0.66, 1, 0.86, 1, 0.95, 0]},
+    {"image": "city_skyline_sky_dawn", "period": 48, "keys": [0, 1, 0.15, 1, 0.16, 0, 0.84, 0, 0.93, 1]},
+    {"image": "city_skyline_sky_noon", "period": 48, "keys": [0.06, 0, 0.15, 1, 0.47, 1, 0.48, 0]},
+    {"image": "city_skyline_sky_dusk", "period": 48, "keys": [0.38, 0, 0.47, 1, 0.56, 1, 0.66, 0]},
+    {"image": "city_skyline_sun_glow", "blend": "add", "opacity": 0.9, "scroll": [10, 0], "polar": [80, 214, 108, 1, 0]},
+    {"image": "city_skyline_sun_low", "scroll": [10, 0], "period": 48, "keys": [0, 1, 0.1, 0, 0.4, 0, 0.5, 1], "polar": [80, 214, 108, 1, 0]},
+    {"image": "city_skyline_sun_high", "scroll": [10, 0], "period": 48, "keys": [0, 0, 0.1, 1, 0.4, 1, 0.5, 0], "polar": [80, 214, 108, 1, 0]},
+    {"image": "city_skyline_clouds_day", "scroll": [2.2, 0], "period": 48, "keys": [0.08, 0, 0.18, 1, 0.38, 1, 0.48, 0]},
+    {"image": "city_skyline_clouds_dusk", "scroll": [2.2, 0], "period": 48, "keys": [0, 0.9, 0.1, 0, 0.38, 0, 0.48, 1, 0.58, 0, 0.88, 0]},
+    {"image": "city_skyline_clouds_night", "opacity": 0.7, "scroll": [2.2, 0], "period": 48, "keys": [0.55, 0, 0.66, 1, 0.86, 1, 0.95, 0]},
+    {"image": "city_skyline_city_night"},
+    {"image": "city_skyline_city_dawn", "period": 48, "keys": [0, 1, 0.15, 1, 0.16, 0, 0.84, 0, 0.93, 1]},
+    {"image": "city_skyline_city_noon", "period": 48, "keys": [0.06, 0, 0.15, 1, 0.47, 1, 0.48, 0]},
+    {"image": "city_skyline_city_dusk", "period": 48, "keys": [0.38, 0, 0.47, 1, 0.56, 1, 0.66, 0]},
+    {"image": "city_skyline_lights_early", "period": 48, "keys": [0, 0.6, 0.06, 0, 0.42, 0, 0.5, 1, 0.9, 1]},
+    {"image": "city_skyline_lights_mid", "period": 48, "keys": [0, 0.3, 0.04, 0, 0.5, 0, 0.58, 1, 0.88, 1, 0.96, 0.5]},
+    {"image": "city_skyline_lights_late", "period": 48, "keys": [0.56, 0, 0.64, 1, 0.8, 1, 0.9, 0]},
+    {"image": "city_skyline_lights_flicker", "frames": 6, "frameTime": 1.7, "crossfade": false, "period": 48, "keys": [0.55, 0, 0.66, 1, 0.86, 1, 0.95, 0]},
+    {"image": "city_skyline_street", "blend": "add", "period": 48, "keys": [0.04, 0, 0.46, 0, 0.56, 1, 0.94, 1]},
+    {"image": "city_skyline_beacon", "blend": "add", "frames": 4, "frameTime": 0.5, "crossfade": false}
+  ]
+}
