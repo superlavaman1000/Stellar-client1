@@ -24,7 +24,7 @@ public record MouseButtonEvent(double x, double y, int button, int modifiers) im
 	}
 
 	private static boolean down(long window, int key) {
-		return com.mojang.blaze3d.platform.InputConstants.isKeyDown(window, key);
+		return com.mojang.blaze3d.platform.InputConstants .isKeyDown(window, key);
 	}
 }
 *///?}

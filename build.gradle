@@ -155,6 +155,8 @@ def stellar1212Names = [
 	['net.minecraft.world.item.component.Weapon', 'com.stellarclient.compat.Weapon'],
 	['net.minecraft.client.input.InputWithModifiers', 'com.stellarclient.compat.InputWithModifiers'],
 	['net.minecraft.world.inventory.ContainerInput', 'net.minecraft.world.inventory.ClickType'],
+	['net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents', 'com.stellarclient.compat.LevelRenderEvents'],
+	['net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback', 'net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback'],
 ]
 def stellar1212Texts = [
 	// Whole names whose 1.21.2 name is also a 26.3 class.
@@ -222,9 +224,9 @@ def stellar1212Texts = [
 	['\\.properties\\(\\)\\.containsKey\\(', '.getProperties().containsKey('],
 	['\\.services\\(\\)\\.sessionService\\(\\)', '.getMinecraftSessionService()'],
 	// Shield blocking and axes (compat.BlocksAttacks, compat.Weapon); sound events are plain SoundEvents.
-	['(\\w+(?:\\(\\))?(?:\\.\\w+(?:\\(\\))?)*)\\.has\\(DataComponents\\.BLOCKS_ATTACKS\\)', 'com.stellarclient.compat.BlocksAttacks.has($1)'],
-	['(\\w+(?:\\(\\))?(?:\\.\\w+(?:\\(\\))?)*)\\.get\\(DataComponents\\.BLOCKS_ATTACKS\\)', 'com.stellarclient.compat.BlocksAttacks.of($1)'],
-	['(\\w+(?:\\(\\))?(?:\\.\\w+(?:\\(\\))?)*)\\.get\\(DataComponents\\.WEAPON\\)', 'com.stellarclient.compat.Weapon.of($1)'],
+	['(\\w+(?:\\(\\w*\\))?(?:\\.\\w+(?:\\(\\w*\\))?)*)\\.has\\(DataComponents\\.BLOCKS_ATTACKS\\)', 'com.stellarclient.compat.BlocksAttacks.has($1)'],
+	['(\\w+(?:\\(\\w*\\))?(?:\\.\\w+(?:\\(\\w*\\))?)*)\\.get\\(DataComponents\\.BLOCKS_ATTACKS\\)', 'com.stellarclient.compat.BlocksAttacks.of($1)'],
+	['(\\w+(?:\\(\\w*\\))?(?:\\.\\w+(?:\\(\\w*\\))?)*)\\.get\\(DataComponents\\.WEAPON\\)', 'com.stellarclient.compat.Weapon.of($1)'],
 	['SoundEvents\\.(SHIELD_BLOCK|SHIELD_BREAK)\\.value\\(\\)', 'SoundEvents.$1'],
 	['sound\\((\\w+)\\.(blockSound|disableSound)\\(\\), SoundEvents\\.(SHIELD_BLOCK|SHIELD_BREAK)\\)', 'sound($1.$2(), net.minecraft.core.Holder.direct(SoundEvents.$3))'],
 	// GUI strata, cursors, IME, raw keys (compat.CursorTypes, compat.TextInput, compat.Keys, compat.Mat).
@@ -291,6 +293,29 @@ def stellar1212Texts = [
 	['Items\\.(\\w+_SPEAR|COPPER_(?:SWORD|AXE|HELMET|CHESTPLATE|LEGGINGS|BOOTS)|BLUE_EGG|BROWN_EGG|RESIN_BRICK)\\b', 'com.stellarclient.compat.NewItems.$1'],
 	['Enchantments\\.LUNGE\\b', 'com.stellarclient.compat.NewItems.LUNGE'],
 	['\\.upVector\\(\\)', '.getUpVector()'],
+	// Assorted 1.21.2 method names.
+	['(?<![\\w$.])ClientTooltipComponentCallback(?![\\w$])', 'TooltipComponentCallback'],
+	['Options::invertMouseY', 'Options::invertYMouse'],
+	['"minecraft"\\.equals\\((\\w+)\\.getCategory\\(\\)\\.id\\(\\)\\.getNamespace\\(\\)\\)', '$1.getCategory().startsWith("key.categories.")'],
+	['Screens\\.getWidgets\\(', 'Screens.getButtons('],
+	['com\\.mojang\\.blaze3d\\.Blaze3D\\.openPath\\(', 'net.minecraft.Util.getPlatform().openPath('],
+	['new DynamicTexture\\(\\(\\) -> (?:"[^"]*"|\\w+)(?: \\+ (?:"[^"]*"|[\\w.]+(?:\\(\\))?))*, ', 'new DynamicTexture('],
+	['\\.isSwinging\\(\\)', '.swinging'],
+	['\\.gui\\.overlay\\(\\)', '.getOverlay()'],
+	['(?:Minecraft\\.getInstance\\(\\)|mc|minecraft)\\.has(Shift|Control|Alt)Down\\(\\)', 'net.minecraft.client.gui.screens.Screen.has$1Down()'],
+	['\\.nameAndId\\(\\)', '.getGameProfile()'],
+	['(key\\w+)\\.matches\\((\\w+)\\)', '$1.matches($2.key(), $2.keycode())'],
+	['addTicketWithRadius\\(([\\w.]*TicketType\\.UNKNOWN), ?(new [\\w.]*ChunkPos\\(\\w+\\)), ?(\\d+)\\)', 'addRegionTicket($1,$2,$3,$2)'],
+	['getWindow\\(\\)\\.isFocused\\(\\)', 'isWindowActive()'],
+	['getInventory\\(\\)\\.getSelectedItem\\(\\)', 'getInventory().getSelected()'],
+	['\\.getCompoundOrEmpty\\(', '.getCompound('],
+	['new ArrayList<>\\((\\w+)\\.getMessages\\((\\w+)\\)\\)', 'new ArrayList<>(java.util.Arrays.asList($1.getMessages($2)))'],
+	['DataComponents\\.UNBREAKABLE, ?Unit\\.INSTANCE', 'DataComponents.UNBREAKABLE,new net.minecraft.world.item.component.Unbreakable(true)'],
+	['\\.addClientSystemMessage\\(', '.addMessage('],
+	['getLastDamageSource\\(\\d+\\)', 'getLastDamageSource()'],
+	['overlay\\.extractRenderState\\(g\\);', 'overlay.render(g);'],
+	['poseStack\\.rotate\\(', 'poseStack.mulPose('],
+	['\\.rotateDegrees\\((Axis\\.\\w+), ?([^;]*)\\);', '.mulPose($1.rotationDegrees($2));'],
 ]
 stellar1212Names.each { entry ->
 	def (String from, String to) = entry
