@@ -56,6 +56,11 @@ public abstract class UiScreen extends Screen {
 	protected UiScreen(Component title) {
 		super(title);
 		root.deferTooltip = true;
+		//? if <1.21.5 {
+		/*// 1.21.4's Screen gets minecraft and font only in init(); Stellar screens use them in their constructors.
+		this.minecraft = Minecraft.getInstance();
+		this.font = this.minecraft.font;
+		*///?}
 	}
 
 	/** True while a modal dialog is open on this screen; Stellar's in-game toasts wait until it closes. */
