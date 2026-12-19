@@ -103,10 +103,10 @@ final class InventoryStyleTests {
 		ctx.takeScreenshot("style-gui2-dark-creative");
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		ctx.waitTicks(2);
-		ctx.runOnClient(mc -> mc.setScreen(new com.stellarclient.gui.StellarMenuScreen(Modules.INVENTORY_STYLE)));
+		ctx.setScreen(() -> new com.stellarclient.gui.StellarMenuScreen(Modules.INVENTORY_STYLE));
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("style-settings-page");
-		ctx.runOnClient(mc -> mc.setScreen(null));
+		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);
 		ctx.runOnClient(mc -> Modules.INVENTORY_STYLE.setEnabled(false));
 	}

@@ -34,7 +34,7 @@ public class InventoryStyleModule extends Module {
 	public final ColorSetting hoverColor = add(CUSTOM, new ColorSetting("hover_color", "Hovered slot highlight", 0xFFFFFFFF));
 	public final ColorSetting titleColor = add(CUSTOM, new ColorSetting("title_color", "Title text colour", 0xFFE6E8EB));
 	public final BooleanSetting titleShadow = add(CUSTOM, new BooleanSetting("title_shadow", "Title text shadow", false));
-	public final NumberSetting dim = add(CUSTOM, new NumberSetting("dim", "Background dim", 45, 0, 100, 5, "%"));
+	public final NumberSetting dim = add(CUSTOM, new NumberSetting("dim", "Background dim", 60, 0, 100, 5, "%"));
 	public final BooleanSetting blur = add(CUSTOM, new BooleanSetting("blur", "Blur the world behind", false));
 
 	public InventoryStyleModule() {
@@ -51,15 +51,15 @@ public class InventoryStyleModule extends Module {
 	public InventoryStyle.Look styleFor(String p) {
 		int accent = Tokens.accent();
 		return switch (p) {
-			case DARK -> new InventoryStyle.Look(0xF2181B21, 0xFF0D0F13, 0xFF2B3038, 6, 0.35f, 0, 0xFF3A404A, 0x55FFFFFF, 0xFFE6E8EB, false, 0.45f, false);
+			case DARK -> new InventoryStyle.Look(0xF2181B21, 0xFF0D0F13, 0xFF2B3038, 6, 0.35f, 0, 0xFF3A404A, 0x55FFFFFF, 0xFFE6E8EB, false, 0.65f, false);
 			case MIDNIGHT -> new InventoryStyle.Look(
 				InventoryStyle.alpha(InventoryStyle.mix(0xFF0A0D16, accent, 0.10f), 0xF4),
 				InventoryStyle.mix(0xFF05070C, accent, 0.06f),
 				InventoryStyle.mix(0xFF1A1E2A, accent, 0.30f), 7, 0.55f, accent,
 				InventoryStyle.alpha(InventoryStyle.mix(0xFF2A2F3C, accent, 0.5f), 0xFF),
-				InventoryStyle.alpha(accent, 0x70), InventoryStyle.mix(0xFFFFFFFF, accent, 0.25f), false, 0.55f, false);
-			case GLASS -> new InventoryStyle.Look(0x7A161A22, 0x66050608, 0x38FFFFFF, 8, 0.25f, 0, 0x30FFFFFF, 0x50FFFFFF, 0xFFFFFFFF, true, 0.15f, true);
-			case CLEAR -> new InventoryStyle.Look(0x14000000, 0x99000000, 0x50FFFFFF, 4, 0f, 0, 0, 0x60FFFFFF, 0xFFFFFFFF, true, 0.30f, false);
+				InventoryStyle.alpha(accent, 0x70), InventoryStyle.mix(0xFFFFFFFF, accent, 0.25f), false, 0.70f, false);
+			case GLASS -> new InventoryStyle.Look(0x7A161A22, 0x66050608, 0x38FFFFFF, 8, 0.25f, 0, 0x30FFFFFF, 0x50FFFFFF, 0xFFFFFFFF, true, 0.25f, true);
+			case CLEAR -> new InventoryStyle.Look(0x14000000, 0x99000000, 0x50FFFFFF, 4, 0f, 0, 0, 0x60FFFFFF, 0xFFFFFFFF, true, 0.35f, false);
 			case CUSTOM -> new InventoryStyle.Look(
 				InventoryStyle.alpha(panelColor.get(), Math.round(panelOpacity.get().floatValue() * 2.55f)),
 				InventoryStyle.alpha(slotColor.get(), Math.round(slotOpacity.get().floatValue() * 2.55f)),

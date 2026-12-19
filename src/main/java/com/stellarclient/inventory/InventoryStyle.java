@@ -86,7 +86,7 @@ public final class InventoryStyle {
 		if (look == null) return false;
 		if (look.blur()) g.blurBeforeThisStratum();
 		int a = Math.round(look.dim() * 0xE0);
-		if (a > 0) g.fillGradient(0, 0, s.width, s.height, alpha(0xFF0C0D12, a * 9 / 10), alpha(0xFF0C0D12, a));
+		if (a > 0) Paint.rect(g, 0, 0, s.width, s.height, 0, alpha(0xFF0A0B10, a));
 		return true;
 	}
 

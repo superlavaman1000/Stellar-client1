@@ -258,6 +258,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				ctx.waitTicks(40);
 				InventoryStyleTests.run(ctx, world);
 			}
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
 			return;
 		}
 		if ("inventory".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
