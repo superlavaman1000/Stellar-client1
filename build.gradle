@@ -115,3 +115,103 @@ java {
 	sourceCompatibility = JavaVersion.toVersion(javaRelease)
 	targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
+
+// ---- 1.21.2 family (Minecraft 1.21.2, 1.21.3): renames, 26.3 text -> 1.21.2 text (docs/port/1.21.2.md) ----
+// Only the 1.21.2 build changes. 'names' are whole Java names (word bounded) and reverse cleanly. 'texts' are
+// regexes whose 1.21.2 form can also be ordinary 26.3 code, so they never reverse: edit src/ in its 26.3 state
+// (don't "Set active project to 1.21.2").
+def stellar1212 = sc.current.parsed.matches('=1.21.2')
+def stellar1212Names = [
+	['Identifier', 'ResourceLocation'],
+	['GuiGraphicsExtractor', 'GuiGraphics'],
+	['AvatarRenderer', 'PlayerRenderer'],
+	['net.minecraft.util.Util', 'net.minecraft.Util'],
+	['net.minecraft.client.model.player.PlayerModel', 'net.minecraft.client.model.PlayerModel'],
+	['net.minecraft.world.entity.player.PlayerSkin', 'net.minecraft.client.resources.PlayerSkin'],
+	['net.minecraft.client.multiplayer.chat.GuiMessage', 'net.minecraft.client.GuiMessage'],
+	['net.minecraft.client.multiplayer.chat.GuiMessageTag', 'net.minecraft.client.GuiMessageTag'],
+	['net.minecraft.world.entity.vehicle.boat.Boat', 'net.minecraft.world.entity.vehicle.Boat'],
+	['net.minecraft.world.entity.vehicle.minecart.MinecartTNT', 'net.minecraft.world.entity.vehicle.MinecartTNT'],
+	['net.minecraft.client.renderer.rendertype.RenderType', 'net.minecraft.client.renderer.RenderType'],
+	['ClientCommands', 'ClientCommandManager'],
+	['net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper', 'net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper'],
+	['KeyMappingHelper', 'KeyBindingHelper'],
+	// Stellar's stand-ins for classes 1.21.2 doesn't have (com.stellarclient.compat, compiled only here).
+	['net.minecraft.client.input.KeyEvent', 'com.stellarclient.compat.KeyEvent'],
+	['net.minecraft.client.input.MouseButtonEvent', 'com.stellarclient.compat.MouseButtonEvent'],
+	['net.minecraft.client.input.CharacterEvent', 'com.stellarclient.compat.CharacterEvent'],
+	['net.minecraft.client.renderer.RenderPipelines', 'com.stellarclient.compat.RenderPipelines'],
+	['com.mojang.renderpearl.api.pipeline.RenderPipeline', 'com.stellarclient.compat.RenderPipeline'],
+	['com.mojang.blaze3d.platform.cursor.CursorTypes', 'com.stellarclient.compat.CursorTypes'],
+	['com.mojang.blaze3d.platform.cursor.CursorType', 'com.stellarclient.compat.CursorType'],
+	['net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry', 'com.stellarclient.compat.HudElementRegistry'],
+	['net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements', 'com.stellarclient.compat.VanillaHudElements'],
+	['net.minecraft.util.LightCoordsUtil', 'net.minecraft.client.renderer.LightTexture'],
+	['LightCoordsUtil', 'LightTexture'],
+	['net.minecraft.client.gui.render.TextureSetup', 'com.stellarclient.compat.TextureSetup'],
+	['net.minecraft.client.renderer.SubmitNodeCollector', 'com.stellarclient.compat.SubmitNodeCollector'],
+	['net.minecraft.client.renderer.OrderedSubmitNodeCollector', 'com.stellarclient.compat.SubmitNodeCollector'],
+]
+def stellar1212Texts = [
+	// Whole names whose 1.21.2 name is also a 26.3 class.
+	['(?<![\\w$])AvatarRenderState(?![\\w$])', 'PlayerRenderState'],
+	['(?<![\\w$])net\\.minecraft\\.client\\.gui\\.Hud(?![\\w$])', 'net.minecraft.client.gui.Gui'],
+	// Minecraft.gui.screen()/setScreen() are on Minecraft itself; Hud's parts are on Gui.
+	['\\.gui\\.setScreen\\(', '.setScreen('],
+	['\\.gui\\.screen\\(\\)', '.screen'],
+	['\\.gui\\.hud\\.', '.gui.'],
+	['(?<![\\w$])Hud\\.getMobEffectSprite\\(', 'Gui.getMobEffectSprite('],
+	// GuiGraphicsExtractor's drawing methods under their 1.21.2 GuiGraphics names.
+	['\\.text\\((?=[\\w.]*font\\b)', '.drawString('],
+	['\\.centeredText\\(', '.drawCenteredString('],
+	['\\.textWithWordWrap\\(', '.drawWordWrap('],
+	['(?<![\\w$])g\\.item\\(', 'g.renderItem('],
+	['(?<![\\w$])g\\.fakeItem\\(', 'g.renderFakeItem('],
+	['(?<![\\w$])g\\.itemDecorations\\(', 'g.renderItemDecorations('],
+	['(?<![\\w$])g\\.outline\\(', 'g.renderOutline('],
+	['\\.horizontalLine\\(', '.hLine('],
+	['\\.verticalLine\\(', '.vLine('],
+	['\\.setTooltipForNextFrame\\(', '.renderTooltip('],
+	['\\.setComponentTooltipForNextFrame\\(', '.renderComponentTooltip('],
+	// Helpers 1.21.2 lacks, in com.stellarclient.compat.
+	['(?<![\\w$])ARGB\\.multiplyAlpha\\(', 'com.stellarclient.compat.Argb.multiplyAlpha('],
+	// The GUI pose is a PoseStack: 3D translate/scale, rotation about Z.
+	['\\.pose\\(\\)\\.pushMatrix\\(\\)', '.pose().pushPose()'],
+	['\\.pose\\(\\)\\.popMatrix\\(\\)', '.pose().popPose()'],
+	['\\.pose\\(\\)\\.translate\\((.*)\\);', '.pose().translate($1, 0);'],
+	['\\.pose\\(\\)\\.scale\\((.*)\\);', '.pose().scale($1, 1);'],
+	['\\.pose\\(\\)\\.rotate\\((.*)\\);', '.pose().mulPose(com.mojang.math.Axis.ZP.rotation($1));'],
+	// Fabric key mappings: 1.21.2 KeyBindingHelper, plus Stellar helpers (compat.Keys).
+	['(?<![\\w$])KeyMappingHelper\\.registerKeyMapping\\(', 'KeyBindingHelper.registerKeyBinding('],
+	['(?:net\\.fabricmc\\.fabric\\.api\\.client\\.keymapping\\.v1\\.)?KeyMappingHelper\\.isActiveAndMatches\\(', 'com.stellarclient.compat.Keys.isActiveAndMatches('],
+	['KeyMapping\\.Category\\.register\\(', 'com.stellarclient.compat.Keys.category('],
+	['KeyMapping\\.Category\\.DEBUG(?![\\w$])', 'com.stellarclient.compat.Keys.DEBUG'],
+	['KeyMapping\\.Category(?![\\w$.])', 'String'],
+	// Leaving a world (compat.Worlds).
+	['(\\w+)\\.disconnectFromWorld\\(ClientLevel\\.DEFAULT_QUIT_MESSAGE\\)', 'com.stellarclient.compat.Worlds.disconnect($1)'],
+	// Entity render states: 1.21.2 field and skin names.
+	['\\.headEquipment(?![\\w$])', '.headItem'],
+	['\\.chestEquipment(?![\\w$])', '.chestItem'],
+	['\\.legsEquipment(?![\\w$])', '.legsItem'],
+	['\\.feetEquipment(?![\\w$])', '.feetItem'],
+	['\\.cape\\(\\)\\.texturePath\\(\\)', '.capeTexture()'],
+	['\\.body\\(\\)\\.texturePath\\(\\)', '.texture()'],
+	['(\\w+)\\.last\\(\\)\\.set\\((\\w+)\\.last\\(\\)\\);', 'com.stellarclient.compat.Poses.set($1.last(), $2.last());'],
+	// RenderTypes' factories are on RenderType in 1.21.2.
+	['(?<![\\w$])net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderTypes(?![\\w$])', 'net.minecraft.client.renderer.RenderType'],
+	['(?<![\\w$.])RenderTypes(?![\\w$])', 'RenderType'],
+]
+stellar1212Names.each { entry ->
+	def (String from, String to) = entry
+	def bounded = { String s -> '(?<![\\w$])' + java.util.regex.Pattern.quote(s) + '(?![\\w$])' }
+	sc.replacements.regex(stellar1212) {
+		replace(bounded(from), java.util.regex.Matcher.quoteReplacement(to), bounded(to), java.util.regex.Matcher.quoteReplacement(from))
+	}
+}
+stellar1212Texts.each { entry ->
+	def (String from, String to) = entry
+	sc.replacements.regex(stellar1212) {
+		replace(from, to, '(?!)', '')
+	}
+}
+// ---- end 1.21.2 family ----

@@ -77,7 +77,9 @@
 		"ShieldFixAttackMixin",
 		"ShieldFixPacketMixin",
 		"ManageServerScreenAccessor",
-		"ServerEntryVersionMixin"
+		"ServerEntryVersionMixin",
+		"compat.HudCompatMixin",
+		"compat.BossBarCompatMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

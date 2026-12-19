@@ -1,5 +1,6 @@
 package com.stellarclient.ui.render;
 
+//? if !=1.21.2 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -60,3 +61,26 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 		return Math.max(0, Math.min(32767, Math.round(px * 16f)));
 	}
 }
+//?} else {
+/*import com.stellarclient.compat.RenderPipeline;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.render.TextureSetup;
+import org.joml.Matrix4f;
+
+// 1.21.2: one SDF shape, drawn straight away with the GUI pose it was made with (see UiPipelines).
+public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Matrix4f pose,
+		float x0, float y0, float x1, float y1, float radius, float param, float spread,
+		int cTL, int cBL, int cBR, int cTR, float u0, float v0, float u1, float v1) {
+
+	public static ShapeState of(GuiGraphicsExtractor g, RenderPipeline p, TextureSetup tex,
+			float x0, float y0, float x1, float y1, float radius, float param, float spread,
+			int cTL, int cBL, int cBR, int cTR, float u0, float v0, float u1, float v1) {
+		return new ShapeState(p, tex, new Matrix4f(g.pose().last().pose()), x0, y0, x1, y1, radius, param, spread,
+			cTL, cBL, cBR, cTR, u0, v0, u1, v1);
+	}
+
+	public void draw(GuiGraphicsExtractor g) {
+		UiPipelines.draw(g, this);
+	}
+}
+*///?}
