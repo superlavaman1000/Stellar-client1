@@ -2,7 +2,7 @@ package com.stellarclient.compat;
 
 import java.nio.file.Path;
 
-/** Opening files and folders in the system file manager. 26.3: Blaze3D.openPath. 26.2: Util.getPlatform().openPath. */
+/** Opening files and folders in the system file manager. 26.3: Blaze3D.openPath. Older: Util.getPlatform().openPath. */
 public final class Desktop {
 	private Desktop() {}
 

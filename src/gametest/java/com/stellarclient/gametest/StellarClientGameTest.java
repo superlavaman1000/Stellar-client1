@@ -3809,10 +3809,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			boolean pause = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.gui.StellarPauseScreen);
 			if (!pause) throw new AssertionError("PauseScreen(true) did not open the Stellar pause menu");
 			ctx.waitTicks(2);
-			//? if >=26.2 {
 			boolean paused = ctx.computeOnClient(mc -> mc.gui.isPausing() && mc.isPaused());
-			//?} else
-			/*boolean paused = ctx.computeOnClient(mc -> mc.isPaused());*/
 			if (!paused) throw new AssertionError("The Stellar pause menu did not pause singleplayer");
 			restCursor(ctx);
 			animate(ctx, 500);

@@ -50,16 +50,17 @@ public class PlayerTabOverlayMixin {
 	//? if >=26.4 {
 	/*@ModifyExpressionValue(method = "extractContents", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
-	*///?} elif <=1.21.2 {
-	/*@ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
-	*///?} else {
+	*///?} else if >=26.2 {
 	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
-		//? if !=26.1 {
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
-		//?} else {
-		/*target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
-		*///?}
-	//?}
+	//?} else if >=1.21.4 {
+	/*// Before 26.2 the test was isLocalServer() || connection.isEncrypted(): both pass through here.
+	@ModifyExpressionValue(method = "extractRenderState", at = {@At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"),
+		@At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z")})
+	*///?} else {
+	/*// 1.21.2 shows heads on encrypted connections (and always in singleplayer, before this check).
+	@ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
+	*///?}
 	private boolean stellar$heads(boolean online) {
 		return ServerHud.TAB_LIST.showHeads(online);
 	}

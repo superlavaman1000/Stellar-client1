@@ -56,6 +56,7 @@ public abstract class FirstPersonHandsMixin {
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
 	*///?} else {
+	// 26.1 and older (1.21.11 too) call it renderArmWithItem.
 	//? if >=26.2 {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"))
 	//?} else
@@ -80,6 +81,7 @@ public abstract class FirstPersonHandsMixin {
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
 	*///?} else {
+	// 26.1 and older (1.21.11 too) call it renderArmWithItem.
 	//? if >=26.2 {
 	@Inject(method = "submitArmWithItem", at = @At("TAIL"))
 	//?} else

@@ -123,9 +123,15 @@ public abstract class InventoryStyleGraphicsMixin {
 	}
 
 	@Shadow
+	//? if >=26.1 {
 	public abstract void text(Font font, FormattedCharSequence str, int x, int y, int color, boolean dropShadow);
+	//?} else
+	/*public abstract void drawString(Font font, FormattedCharSequence str, int x, int y, int color, boolean dropShadow);*/
 
+	//? if >=26.1 {
 	@Inject(method = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V", at = @At("HEAD"), cancellable = true)
+	//?} else
+	/*@Inject(method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V", at = @At("HEAD"), cancellable = true)*/
 	private void stellar$label(Font font, FormattedCharSequence str, int x, int y, int color, boolean dropShadow, CallbackInfo ci) {
 		if (stellar$reblit || !InventoryStyle.active()) return;
 		int c = InventoryStyle.labelColor(color);
@@ -133,7 +139,10 @@ public abstract class InventoryStyleGraphicsMixin {
 		ci.cancel();
 		stellar$reblit = true;
 		try {
+			//? if >=26.1 {
 			text(font, str, x, y, c, InventoryStyle.labelShadow(color, dropShadow));
+			//?} else
+			/*drawString(font, str, x, y, c, InventoryStyle.labelShadow(color, dropShadow));*/
 		} finally {
 			stellar$reblit = false;
 		}

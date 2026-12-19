@@ -19,6 +19,8 @@ import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+//? if >=26.1
+import net.minecraft.client.gui.screens.WorldOptionsScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 //? if >=26.2
@@ -31,7 +33,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
 //? if >1.21.2 {
-import net.minecraft.client.gui.screens.WorldOptionsScreen;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -103,16 +104,14 @@ public class StellarPauseScreen extends UiScreen {
 			SharedConstants.getCurrentVersion().isStable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
 		if (!SharedConstants.getCurrentVersion().getDataVersion().isSideSeries()) {
 		*///?} else {
+		//? if >=26.1
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
-		// The friends list arrived in Minecraft 26.2.
-		//? if >=26.4 {
-		/*if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
-			link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
-				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(minecraft, this)), this));
-		}
-		*///?} elif >=26.2 {
+		//? if >=26.2 {
 		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
 			link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
+				//? if >=26.4 {
+				/*() -> minecraft.gui.setScreen(new FriendsOverlayScreen(minecraft, this)), this));
+				*///?} else
 				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this));
 		}
 		//?}

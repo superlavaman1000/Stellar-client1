@@ -124,12 +124,10 @@ public class HitboxesModule extends Module {
 			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
 			//? if >=26.3 {
 			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
-			//?} elif >=26.2 {
+			//?} else if >=26.2 {
 			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
-			*///?} elif =26.1 {
+			*///?} else if >=1.21.2 {
 			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;
-			*///?} elif >=1.21.2 {
-			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
 			*///?} else {
 			/*if (frustum != null && !frustum.isVisible(entity.getBoundingBoxForCulling())) continue;
 			*///?}

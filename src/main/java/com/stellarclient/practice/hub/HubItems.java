@@ -33,7 +33,22 @@ public final class HubItems {
 	}
 
 	public static JsonElement write(ItemStack stack, HolderLookup.Provider registries) {
-		return ItemStack.CODEC.encodeStart(registries.createSerializationContext(JsonOps.INSTANCE), stack).getOrThrow();
+		JsonElement json = ItemStack.CODEC.encodeStart(registries.createSerializationContext(JsonOps.INSTANCE), stack).getOrThrow();
+		if (json.isJsonObject() && json.getAsJsonObject().get("components") instanceof JsonObject comps) dropSingleCounts(comps);
+		return json;
+	}
+
+	/**
+	 * Items inside a container component (shulker box contents) as 26.2 and newer write them: a count of 1 is left
+	 * out. 1.21.11 writes it, which would make an identical chest digest differently. Nothing changes on 26.2+.
+	 */
+	private static void dropSingleCounts(JsonObject comps) {
+		if (!(comps.get("minecraft:container") instanceof JsonArray slots)) return;
+		for (JsonElement slot : slots) {
+			if (!slot.isJsonObject() || !(slot.getAsJsonObject().get("item") instanceof JsonObject item)) continue;
+			if (item.get("count") instanceof JsonPrimitive n && n.isNumber() && n.getAsInt() == 1) item.remove("count");
+			if (item.get("components") instanceof JsonObject inner) dropSingleCounts(inner);
+		}
 	}
 
 	static Identifier id(String s) {

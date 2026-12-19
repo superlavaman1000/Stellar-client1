@@ -28,19 +28,18 @@ public abstract class PauseScreenMixin {
 	}
 	*///?}
 
+	// Before 26.1 (1.21.11, 1.21.2) lambdas keep their intermediary names: method_19836 is the Disconnect button.
 	//? if >=26.4 {
 	/*@Inject(method = "lambda$createPauseMenu$9", at = @At("HEAD"), cancellable = true, require = 0)
 	*///?} else if >=26.3 {
 	@Inject(method = "lambda$createPauseMenu$10", at = @At("HEAD"), cancellable = true, require = 0)
 	//?} else if >=26.2 {
 	/*@Inject(method = "lambda$createPauseMenu$11", at = @At("HEAD"), cancellable = true, require = 0)
-	*///?} else if =1.21.2 {
-	/*// 1.21.2 (dev and release jars): the Disconnect lambda goes by its intermediary name.
-	@Inject(method = "method_19836", at = @At("HEAD"), cancellable = true, require = 0)
 	*///?} else if =26.1 {
-	/*@Inject(method = "lambda$createPauseMenu$6", at = @At("HEAD"), cancellable = true, require = 0)
-	*///?} elif >1.21.2 {
-	/*@Inject(method = "lambda$createPauseMenu$11", at = @At("HEAD"), cancellable = true, require = 0)
+	/*// 26.1 is unobfuscated: the Disconnect lambda keeps its compiled name.
+	@Inject(method = "lambda$createPauseMenu$6", at = @At("HEAD"), cancellable = true, require = 0)
+	*///?} else if >=1.21.2 {
+	/*@Inject(method = "method_19836", at = @At("HEAD"), cancellable = true, require = 0)
 	*///?}
 	private void stellar$askFirst(Button button, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();

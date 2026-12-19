@@ -51,19 +51,29 @@ public class BlockOutlineModule extends Module {
 		Vec3 cam = mc.gameRenderer.mainCamera().position();
 		BlockPos pos = outline.pos();
 		PoseStack poseStack = context.poseStack();
-		//? if !=26.1 {
+		// 1.21.4 to 26.1 draw outlines straight to the buffers (on 26.1 the frame's submitted geometry is already drawn
+		// when the outline event runs, so a submit would be lost); 1.21.2 has Stellar's stand-in collector.
+		//? if =26.1 {
+		/*net.minecraft.client.renderer.MultiBufferSource buffers = context.bufferSource();
+		*///?} else if >=1.21.4 <26.1 {
+		/*net.minecraft.client.renderer.MultiBufferSource buffers = context.consumers();
+		*///?} else
 		SubmitNodeCollector collector = context.submitNodeCollector();
-		//?} else
-		/*Direct collector = new Direct(context.bufferSource());*/
 		poseStack.pushPose();
 		poseStack.translate(pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z);
 
 		if (fill.get()) {
 			int fillArgb = ((int) Math.round(fillOpacity.get() * 2.55) << 24) | (fillColor.get() & 0xFFFFFF);
+			//? if >=1.21.4 <26.2 {
+			/*VertexConsumer buffer = buffers.getBuffer(RenderTypes.debugQuads());
+			Matrix4f m = poseStack.last().pose();
+			for (AABB box : shape.toAabbs()) cube(buffer, m, box.inflate(0.002), fillArgb);
+			*///?} else {
 			collector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
 				Matrix4f m = pose.pose();
 				for (AABB box : shape.toAabbs()) cube(buffer, m, box.inflate(0.002), fillArgb);
 			});
+			//?}
 		}
 
 		// Pushed out a hair past the fill so the fill never covers the lines.
@@ -75,25 +85,19 @@ public class BlockOutlineModule extends Module {
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
 		//? if =1.21.2 {
 		/*// 1.21.2 lines have the game's width (thickness is not applied).
-		float width = 1f;
-		var type = net.minecraft.client.renderer.RenderType.lines();
+		collector.submitShapeOutline(poseStack, shape, net.minecraft.client.renderer.RenderType.lines(), lineArgb, 1f, outline.isTranslucent());
 		*///?} else {
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
-		//?}
-		//? if >=26.3
+		//? if >=26.3 {
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
-		//? if !=1.21.2 <26.3
-		/*var type = RenderTypes.linesTranslucent();*/
-		//? if !=26.1 {
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
-		//?} else {
-		/*// No shape outline submit before 26.2: the edges as lines, the way vanilla's ShapeRenderer draws them.
-		collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
-			org.joml.Vector3f n = new org.joml.Vector3f((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1)).normalize();
-			buffer.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(lineArgb).setNormal(pose, n).setLineWidth(width);
-			buffer.addVertex(pose, (float) x2, (float) y2, (float) z2).setColor(lineArgb).setNormal(pose, n).setLineWidth(width);
-		}));
-		*///?}
+		//?} else if >=26.2 || <1.21.2 {
+		/*collector.submitShapeOutline(poseStack, shape, RenderTypes.linesTranslucent(), lineArgb, width, outline.isTranslucent());
+		*///?} else if =26.1 {
+		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.linesTranslucent()), shape, 0, 0, 0, lineArgb, width);
+		*///?} else
+		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb, width);*/
+		//?}
 		poseStack.popPose();
 		lastDrawn = pos.immutable();
 		return false;
@@ -117,14 +121,4 @@ public class BlockOutlineModule extends Module {
 		b.addVertex(m, x3, y3, z3).setColor(c);
 		b.addVertex(m, x4, y4, z4).setColor(c);
 	}
-
-	//? if =26.1 {
-	/*// Before 26.2 the block outline is drawn after the frame's submitted geometry has been rendered, so anything
-	// submitted here would be lost: draw straight into the level's buffers instead, as vanilla's outline does.
-	private record Direct(net.minecraft.client.renderer.MultiBufferSource.BufferSource source) {
-		void submitCustomGeometry(PoseStack poseStack, net.minecraft.client.renderer.rendertype.RenderType type, SubmitNodeCollector.CustomGeometryRenderer geometry) {
-			geometry.render(poseStack.last(), source.getBuffer(type));
-		}
-	}
-	*///?}
 }

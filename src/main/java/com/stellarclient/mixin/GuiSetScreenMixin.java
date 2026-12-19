@@ -46,9 +46,12 @@ public abstract class GuiSetScreenMixin {
 
 	@Shadow
 	private Screen screen;
-	//?} else {
+	//?} else if =26.1 {
 	/*@Shadow
 	public Screen screen;
+	*///?} else {
+	/*@Shadow
+	private Screen screen;
 	*///?}
 
 	@Shadow

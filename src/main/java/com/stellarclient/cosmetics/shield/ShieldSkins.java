@@ -37,7 +37,10 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
  */
 public final class ShieldSkins {
 	private static final Map<Cosmetic, Skin> SKINS = new EnumMap<>(Cosmetic.class);
+	//? if >=26.1 {
 	private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield/shield_base_nopattern.png");
+	//?} else
+	/*private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield_base_nopattern.png");*/
 	private static int[] vanilla;
 	/** How often a moving face is repainted (about 15 a second). */
 	private static final long FRAME_MS = 66;
@@ -212,7 +215,7 @@ public final class ShieldSkins {
 		}
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.patternedShieldGlint(), light, overlay, -1, null, 0);
 		//?} else {
-		/*// 26.2: submitModel also takes the block-breaking overlay; shields use the plain entity glint.
+		/*// 26.2 and older: submitModel also takes the block-breaking overlay; shields use the plain entity glint.
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline, null);
 		if (s.glowTexture != null) {
 			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),

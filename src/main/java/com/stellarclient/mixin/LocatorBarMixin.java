@@ -31,7 +31,10 @@ import org.spongepowered.asm.mixin.injection.At;
 /*@Mixin(LocatorBarRenderer.class)*/
 public class LocatorBarMixin {
 	/** The dot: the only coloured sprite the bar draws per waypoint (the arrows and background have no colour). */
+	//? if >=26.1 {
 	@WrapOperation(method = "lambda$extractRenderState$1", at = @At(value = "INVOKE",
+	//?} else
+	/*@WrapOperation(method = "method_70870", at = @At(value = "INVOKE", // the per-waypoint lambda in render*/
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V"))
 	private void stellar$head(GuiGraphicsExtractor g, RenderPipeline pipeline, Identifier sprite, int x, int y, int w, int h, int color,
 		Operation<Void> original, @Local(argsOnly = true) TrackedWaypoint waypoint) {

@@ -1,7 +1,6 @@
 package com.stellarclient.compat;
 
-// Not on 1.21 or 1.21.2, where the UI shapes draw without these shaders, nor on 26.1 (signed UV2 there).
-//? if >1.21.2 !=26.1 <26.3 {
+//? if <26.3 && >=26.2 {
 /*import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stellarclient.ui.render.UiPipelines;

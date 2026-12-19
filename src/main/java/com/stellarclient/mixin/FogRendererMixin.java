@@ -83,7 +83,7 @@ public abstract class FogRendererMixin {
 		return new net.minecraft.client.renderer.FogParameters(sky ? params.start() : fog.environmentalStart, sky ? fog.skyEnd : fog.environmentalEnd,
 			params.shape(), params.red(), params.green(), params.blue(), params.alpha());
 	}
-	*///?} else {
+	*///?} else if >=26.1 {
 	@Inject(method = "setupFog", at = @At("RETURN"))
 	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
 		//? if >=26.4
@@ -91,7 +91,15 @@ public abstract class FogRendererMixin {
 		CallbackInfoReturnable<FogData> cir) {
 		stellar$apply(camera, cir.getReturnValue());
 	}
-	//?}
+	//?} else {
+	/*// Before 26.1 (checked on 1.21.11): setupFog returns the fog colour and writes its local FogData straight into the fog buffer:
+	// change the FogData just before that (the buffer is mapped right after the only RenderSystem.getDevice() call).
+	@Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;"))
+	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
+		CallbackInfoReturnable<org.joml.Vector4f> cir, @com.llamalad7.mixinextras.sugar.Local FogData fog) {
+		stellar$apply(camera, fog);
+	}
+	*///?}
 
 	private static void stellar$apply(Camera camera, FogData fog) {
 		// Blindness and Darkness keep their fog: seeing through them would be an unfair advantage.

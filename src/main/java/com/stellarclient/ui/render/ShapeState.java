@@ -56,11 +56,11 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 			int r16, int p16, int hw16, int hh16) {
 		//? if >=26.3 {
 		v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16).setUv3(lx, ly);
-		//?} elif >=26.2 {
+		//?} else if >=26.2 {
 		/*v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16);
 		com.stellarclient.compat.VertexUv3.put(v, lx, ly);
 		*///?} else {
-		/*// 26.1: no UV3 either; UV2 carries the half size + 1, signed by the corner (see ui_shape.vsh, STELLAR_SIGNED_UV2).
+		/*// No UV3 before 26.2: UV2 carries the half size + 1, signed by the corner (see ui_shape.vsh, STELLAR_SIGNED_UV2).
 		v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16)
 			.setUv2((lx < 0 ? -1 : 1) * (Math.min(hw16, 32766) + 1), (ly < 0 ? -1 : 1) * (Math.min(hh16, 32766) + 1));
 		*///?}
