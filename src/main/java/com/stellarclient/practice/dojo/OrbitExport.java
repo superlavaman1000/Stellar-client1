@@ -43,7 +43,11 @@ final class OrbitExport {
     var b=new ByteArrayOutputStream();NbtIo.writeCompressed(tag,b);
     z.putNextEntry(new ZipEntry(PREFIX+"level.dat"));z.write(b.toByteArray());z.closeEntry();
     for(var name:FILES)if(Files.isRegularFile(src.resolve(name)))entry(z,PREFIX+name,src.resolve(name));
+    //? if !=1.21.4 {
     String region="dimensions/minecraft/overworld/region/";
+    //?} else {
+    /*String region="region/"; // 1.21.4 keeps the overworld region files at the save root
+    *///?}
     try(var stream=Files.newDirectoryStream(src.resolve(region),"r.*.*.mca")){
      for(Path r:stream)entry(z,PREFIX+region+r.getFileName(),r);
     }
