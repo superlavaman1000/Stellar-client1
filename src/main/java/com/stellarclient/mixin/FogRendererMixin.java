@@ -27,7 +27,7 @@ public abstract class FogRendererMixin {
 	@Inject(method = "setupFog", at = @At("RETURN"))
 	//?} else
 	/*@Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;"))*/
-	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
+	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, /*? if <1.21.11 {*//*boolean foggy, *//*?}*/DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
 		//? if >=26.4
 		/*boolean bossFog,*/
 		//? if >=26.1 {

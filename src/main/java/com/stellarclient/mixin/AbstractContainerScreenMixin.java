@@ -48,7 +48,7 @@ public abstract class AbstractContainerScreenMixin {
 	}
 
 	@Inject(method = "extractSlots", at = @At("TAIL"))
-	//? if >=26.4 {
+	//? if >=26.4 || <1.21.11 {
 	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
 	*///?} else
 	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
