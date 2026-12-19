@@ -197,7 +197,7 @@ public class ShopScreen extends UiScreen {
 			case CAPE, BACK -> 160;
 			case PET -> 330;
 			case HAT, AURA, TRIM -> 20;
-			case SHIELD -> 340;
+			case SHIELD -> 35;
 		};
 		SpinController s = avatar.spinner();
 		if (instant) s.set(want);

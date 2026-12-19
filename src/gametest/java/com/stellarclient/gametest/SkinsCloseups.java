@@ -29,6 +29,7 @@ final class SkinsCloseups {
 
 	private static void view(ClientGameTestContext ctx, float yaw, float pitch) {
 		ctx.runOnClient(mc -> {
+			if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
 			mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 			Modules.FREELOOK.viewForTest(true, yaw, pitch);
 		});
@@ -36,8 +37,12 @@ final class SkinsCloseups {
 	}
 
 	private static void firstPerson(ClientGameTestContext ctx) {
+		// Free look puts the old camera back when it ends, so let it end first.
+		ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(false, 0, 0));
+		ctx.waitTicks(3);
 		ctx.runOnClient(mc -> {
-			Modules.FREELOOK.viewForTest(false, 0, 0);
+			// the hand is only drawn while the HUD shows
+			if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
 			mc.options.setCameraType(CameraType.FIRST_PERSON);
 			mc.player.setYRot(180);
 			mc.player.setXRot(4);
@@ -98,7 +103,7 @@ final class SkinsCloseups {
 			ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
 			ctx.waitTicks(12);
 			snap(ctx, id + "-2-first-block");
-			ctx.runOnClient(mc -> mc.options.fov().set(30));
+			ctx.runOnClient(mc -> mc.options.fov().set(38));
 			view(ctx, 20, 8);
 			snap(ctx, id + "-3-third-block");
 			ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);

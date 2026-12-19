@@ -246,7 +246,7 @@ public class WardrobeScreen extends UiScreen {
 			case CAPE, BACK -> 165;
 			case PET -> 330;
 			case HAT, AURA, TRIM -> 20;
-			case SHIELD -> 340;
+			case SHIELD -> 35;
 		};
 	}
 
@@ -369,15 +369,19 @@ public class WardrobeScreen extends UiScreen {
 		// then the grid.
 		float gw = rx - 12 - px;
 		float tabsW = Math.min(slots.prefWidth(), gw);
-		slots.bounds(px, top, tabsW, Tokens.H_CONTROL);
+		// more slots than fit on one row go on to a second
+		int tabRows = slots.rows(gw);
+		slots.wrapRowHeight = Tokens.H_CONTROL;
+		float tabsH = tabRows * Tokens.H_CONTROL + (tabRows - 1) * slots.gap;
+		slots.bounds(px, top, tabsW, tabsH);
 		float ddW = rarityFilter.prefWidth() + 4;
 		float searchW = Math.min(120, Math.max(80, gw * 0.3f));
 		float filtersY;
-		if (tabsW + 8 + ddW + 6 + searchW <= gw) {
+		if (tabRows == 1 && tabsW + 8 + ddW + 6 + searchW <= gw) {
 			filtersY = top;
 			searchW = Math.min(120, gw - tabsW - 8 - ddW - 6);
 		} else {
-			filtersY = top + Tokens.H_CONTROL + 6;
+			filtersY = top + tabsH + 6;
 			searchW = Math.min(140, gw - ddW - 6);
 		}
 		search.bounds(px + gw - searchW, filtersY, searchW, Tokens.H_CONTROL);

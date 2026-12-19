@@ -60,12 +60,16 @@ public final class TrimPatterns {
 					int i = (f[1] + y) * W + f[0] + x;
 					if (!mask[i]) continue;
 					// on the rim: next to a pixel with no armor, or at the plate's border
-					boolean rim = false;
+					// and on a hem: the armor's top or bottom edge there (a thinner line than the whole rim)
+					boolean rim = false, hem = false;
 					for (int k = 0; k < 4; k++) {
 						int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
-						if (nx < 0 || ny < 0 || nx >= f[2] || ny >= f[3] || !mask[(f[1] + ny) * W + f[0] + nx]) rim = true;
+						if (nx < 0 || ny < 0 || nx >= f[2] || ny >= f[3] || !mask[(f[1] + ny) * W + f[0] + nx]) {
+							rim = true;
+							if (k >= 2) hem = true;
+						}
 					}
-					int s = shade(pattern, f[4], f[5], x - x0, y - y0, w, h, rim);
+					int s = shade(pattern, f[4], f[5], x - x0, y - y0, w, h, rim, hem);
 					if (s <= 0) continue;
 					// lit from above: a touch lighter at the top of a plate, darker at its foot and on the back
 					if (y - y0 < h / 3) s++;
@@ -79,17 +83,17 @@ public final class TrimPatterns {
 	}
 
 	/** The shade (1 to 8, 0 for none) of a pattern at a pixel of a plate w x h; the pixel is on the armor. */
-	private static int shade(int pattern, int part, int face, int x, int y, int w, int h, boolean rim) {
+	private static int shade(int pattern, int part, int face, int x, int y, int w, int h, boolean rim, boolean hem) {
 		boolean side = face == OUTER || face == FRONT || face == INNER || face == BACK;
 		int cx2 = 2 * x - (w - 1); // twice the distance from the plate's centre line
 		int ax = Math.abs(cx2) / 2;
 		switch (pattern) {
-			case 0: // Edgeline: every plate outlined
-				return rim ? 6 : 0;
+			case 0: // Edgeline: a line along the top and bottom edge of every plate, a ring on the crown
+				return side ? (hem ? 6 : 0) : part == HEAD && face == TOP && rim ? 5 : 0;
 			case 1: { // Chevron: stacked V stripes pointing down
-				if (!side) return rim ? 4 : 0;
-				int v = y - ax + 64;
-				return v % 4 == 0 ? 6 : v % 4 == 1 ? 3 : 0;
+				if (!side) return 0;
+				int v = y - ax + 60;
+				return v % 5 == 0 ? 7 : v % 5 == 1 ? 4 : 0;
 			}
 			case 2: { // Fang: teeth biting in from the top and bottom of each plate
 				if (!side) return (x + y) % 2 == 0 && rim ? 5 : 0;
@@ -130,22 +134,22 @@ public final class TrimPatterns {
 				int gx = x / 3, gy = y / 3;
 				int cell = hash(gx, gy + part * 11, 21 + face);
 				int sx = gx * 3 + cell % 3, sy = gy * 3 + (cell / 3) % 3;
-				boolean star = (cell & 0x300) != 0;
+				boolean star = (cell & 0x300) != 0 && (cell & 0x3000) != 0;
 				if (star && x == sx && y == sy) return 8;
 				if (star && Math.abs(x - sx) + Math.abs(y - sy) == 1 && (cell & 0x400) != 0) return 4;
 				return (x + y) % 5 == 0 && (cell & 0x800) != 0 ? 3 : 0;
 			}
 			default: { // Regal: a fine border, a dotted inner line, and a diamond on the chest and brow
-				if (rim) return 6;
-				if (!side) return 0;
+				if (!side) return part == HEAD && face == TOP && rim ? 6 : 0;
+				if (hem) return 6;
 				if (w >= 8 && (part == BODY || part == HEAD) && (face == FRONT || face == BACK)) {
 					int cy = part == HEAD ? h / 2 - 1 : h / 2 - 1;
 					int d = ax + Math.abs(y - cy);
 					if (d == 0) return 8;
 					if (d == 2) return 7;
 				}
-				boolean inner = x == 1 || x == w - 2 || y == 1 || y == h - 2;
-				return inner && (x + y) % 2 == 0 && w > 4 ? 4 : 0;
+				boolean inner = y == 1 || y == h - 2;
+				return inner && x % 2 == 0 ? 4 : 0;
 			}
 		}
 	}

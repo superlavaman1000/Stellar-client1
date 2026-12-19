@@ -105,7 +105,7 @@ public enum Cosmetic {
 	GALAXY_SHIELD("Galaxy", Slot.SHIELD, Rarity.CELESTIAL, "A window onto deep space: a spiral galaxy and stars that slowly drift and twinkle.", false),
 
 	// ---- Armor trims: a pattern over the armor you wear, in the colour you pick (see trim/TrimPatterns and trim/ArmorTrims) ----
-	TRIM_EDGELINE("Edgeline", Slot.TRIM, Rarity.UNCOMMON, "A clean line round the edge of every plate.", false),
+	TRIM_EDGELINE("Edgeline", Slot.TRIM, Rarity.UNCOMMON, "A clean line along the top and bottom edge of every plate.", false),
 	TRIM_CHEVRON("Chevron", Slot.TRIM, Rarity.UNCOMMON, "Stacked V stripes down every plate.", false),
 	TRIM_FANG("Fang", Slot.TRIM, Rarity.RARE, "Rows of teeth biting in from the top and bottom of each plate.", false),
 	TRIM_IVY("Ivy", Slot.TRIM, Rarity.RARE, "A vine winding up your armor, a leaf every few steps.", false),

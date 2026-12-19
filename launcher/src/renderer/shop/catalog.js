@@ -753,7 +753,7 @@ window.STELLAR_SHOP = {
       "name": "Edgeline",
       "slot": "trim",
       "rarity": "UNCOMMON",
-      "description": "A clean line round the edge of every plate.",
+      "description": "A clean line along the top and bottom edge of every plate.",
       "festive": false,
       "price": 0
     },
