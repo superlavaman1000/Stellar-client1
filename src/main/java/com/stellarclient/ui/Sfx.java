@@ -68,6 +68,9 @@ public final class Sfx {
 		if (now - e.last < e.minIntervalMs) return;
 		e.last = now;
 		float p = pitch + (e.jitter == 0 ? 0 : (float) (Math.random() * 2 - 1) * e.jitter);
+		//? if >=26.4 {
+		/*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(StellarSounds.inPack(e.sound)), p, BASE * volume));
+		*///?} else
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(StellarSounds.inPack(e.sound), p, BASE * volume));
 	}
 
@@ -75,6 +78,9 @@ public final class Sfx {
 	public static void preview(Event e, String pack) {
 		float volume = Tokens.uiVolume();
 		if (volume <= 0.001f) return;
+		//? if >=26.4 {
+		/*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(StellarSounds.inPack(e.sound, pack)), 1f, BASE * volume));
+		*///?} else
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(StellarSounds.inPack(e.sound, pack), 1f, BASE * volume));
 	}
 

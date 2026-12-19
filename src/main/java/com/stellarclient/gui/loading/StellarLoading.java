@@ -5,11 +5,14 @@ import com.stellarclient.StellarClient;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
-//? if !=1.21.2 {
+//? if !=1.21.2
 import net.minecraft.client.renderer.texture.MipmapStrategy;
+//? if >=26.4
+/*import net.minecraft.client.renderer.texture.TextureProvider2d;*/
+//? if !=1.21.2 <26.4
 import net.minecraft.client.renderer.texture.ReloadableTexture;
+//? if !=1.21.2
 import net.minecraft.client.renderer.texture.TextureContents;
-//?}
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -74,7 +77,13 @@ public final class StellarLoading {
 			}
 		}
 	}
-	*///?} else {
+	*///?}
+	//? if >=26.4 {
+	/*public static final class WordmarkTexture extends TextureProvider2d {
+		@Override
+		public TextureContents prepareState(ResourceManager resources, Identifier id) throws IOException {
+	*///?}
+	//? if !=1.21.2 <26.4 {
 	public static final class WordmarkTexture extends ReloadableTexture {
 		public WordmarkTexture() {
 			super(WORDMARK);
@@ -82,6 +91,8 @@ public final class StellarLoading {
 
 		@Override
 		public TextureContents loadContents(ResourceManager resources) throws IOException {
+	//?}
+	//? if !=1.21.2 {
 			try (InputStream in = open(WORDMARK_FILE)) {
 				return new TextureContents(NativeImage.read(in), new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0f));
 			}

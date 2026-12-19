@@ -44,6 +44,10 @@ public abstract class ServerEntryVersionMixin {
 		int contentRight = left + width, contentY = top, contentX = left; // what 26.x's getContent* give
 	*///?} else {
 	@Inject(method = "extractContent", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$versionTag(GuiGraphicsExtractor g, boolean hovered, CallbackInfo ci) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
+	*///?} else
 	private void stellar$versionTag(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
 	//?}
 		String label = ServerVersions.rowLabel(serverData);
