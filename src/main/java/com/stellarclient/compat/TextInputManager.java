@@ -5,6 +5,8 @@ package com.stellarclient.compat;
 // typed characters and has no IME area to place, so these do nothing.
 public final class TextInputManager {
 	static final TextInputManager INSTANCE = new TextInputManager();
+	// always on (the game tests read this the way they read 26.3's textInputEnabled)
+	private boolean enabled = true;
 
 	private TextInputManager() {
 	}

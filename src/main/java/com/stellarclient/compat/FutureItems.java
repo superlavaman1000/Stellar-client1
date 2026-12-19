@@ -44,6 +44,27 @@ public final class FutureItems {
 		return item(color.getName() + "_bed");
 	}
 
+	// 26.x colour collections picked by colour (Blocks.CONCRETE.pick(DyeColor.BLACK)): one block or item per colour before
+	public static net.minecraft.world.level.block.Block pickBlocks(String group, net.minecraft.world.item.DyeColor color) {
+		return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.withDefaultNamespace(color.getName() + "_" + suffix(group)))
+			.orElse(net.minecraft.world.level.block.Blocks.AIR);
+	}
+
+	public static Item pickItems(String group, net.minecraft.world.item.DyeColor color) {
+		return item(color.getName() + "_" + suffix(group));
+	}
+
+	private static String suffix(String group) {
+		return switch (group) {
+			case "DYED_SHULKER_BOX" -> "shulker_box";
+			case "TERRACOTTA_DYED" -> "terracotta";
+			default -> group.toLowerCase(java.util.Locale.ROOT);
+		};
+	}
+
+	// the mannequin entity (1.21.9) does not exist: nothing is ever of this type
+	public static final net.minecraft.world.entity.EntityType<?> MANNEQUIN = null;
+
 	private static Item item(String id) {
 		return BuiltInRegistries.ITEM.getOptional(ResourceLocation.withDefaultNamespace(id)).orElse(Items.AIR);
 	}

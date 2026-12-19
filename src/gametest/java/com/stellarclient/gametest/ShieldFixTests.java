@@ -59,6 +59,7 @@ final class ShieldFixTests {
 				public void send(Packet<?> packet) {
 				}
 
+				//? if >=1.21.6 {
 				@Override
 				public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener) {
 				}
@@ -67,12 +68,25 @@ final class ShieldFixTests {
 				public boolean hasClientLoaded() {
 					return true;
 				}
+				//?} else {
+				/*@Override
+				public void send(Packet<?> packet, net.minecraft.network.PacketSendListener listener) {
+				}
+				*///?}
 			};
 			snapTo(pos, yaw, 0);
 			setYHeadRot(yaw);
 			setYBodyRot(yaw);
 			setGameMode(GameType.SURVIVAL);
 		}
+
+		//? if <1.21.6 {
+		/*// before 1.21.6 the player, not its connection, says whether the client has loaded
+		@Override
+		public boolean hasClientLoaded() {
+			return true;
+		}
+		*///?}
 
 		/** A real player's connection runs the player's own tick (item use, regeneration); this one has none. */
 		@Override
@@ -272,7 +286,10 @@ final class ShieldFixTests {
 
 	/** The arm pose of the shield arm (the off hand: the left arm for a right-handed player), as it will be drawn. */
 	private static HumanoidModel.ArmPose pose(Minecraft mc, Player p) {
+		//? if >=1.21.6 {
 		AvatarRenderState state = (AvatarRenderState) mc.getEntityRenderDispatcher().extractEntity(p, 1.0f);
+		//?} else
+		/*AvatarRenderState state = (AvatarRenderState) mc.getEntityRenderDispatcher().getRenderer(p).createRenderState(p, 1.0f);*/
 		return state.leftArmPose;
 	}
 
