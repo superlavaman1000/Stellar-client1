@@ -18,7 +18,7 @@ public class EntityHitboxDebugRendererMixin {
 		if (Modules.HITBOXES.enabled) ci.cancel();
 	}
 }
-//?} else {
+//?} else if !=1.21.2 {
 /*package com.stellarclient.mixin;
 
 import com.stellarclient.module.Modules;

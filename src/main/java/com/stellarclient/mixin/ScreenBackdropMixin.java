@@ -78,7 +78,7 @@ public abstract class ScreenBackdropMixin {
 	private void stellar$uiScale(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		UiScale.push(g, (Screen) (Object) this);
 		// Older Minecraft draws a screen's background inside render(); Stellar's screens draw it first (CompatScreen).
-		//? if <1.21.5
+		//? if <1.21.5 && !=1.21.2
 		/*if ((Object) this instanceof com.stellarclient.compat.CompatScreen s) s.extractBackground(g, mouseX, mouseY, partialTick);*/
 	}
 }

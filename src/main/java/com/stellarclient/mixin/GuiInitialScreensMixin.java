@@ -1,4 +1,4 @@
-//? if >=1.21.5 {
+//? if >=1.21.5 || =1.21.2 {
 package com.stellarclient.mixin;
 
 import net.minecraft.client.Options;
@@ -12,6 +12,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * skipped (its options stay under Options > Accessibility, and Ctrl+B still toggles the narrator). Ban notices
  * and forced name changes still show, since those matter.
  */
+//? if =1.21.2
+/*@Mixin(net.minecraft.client.Minecraft.class)*/
+//? if !=1.21.2
 @Mixin(Gui.class)
 public abstract class GuiInitialScreensMixin {
 	@Redirect(method = "addInitialScreens", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;onboardAccessibility:Z"))

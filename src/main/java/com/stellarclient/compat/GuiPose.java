@@ -1,4 +1,4 @@
-//? if <1.21.6 {
+//? if <1.21.6 && !=1.21.2 {
 /*package com.stellarclient.compat;
 
 import com.mojang.blaze3d.vertex.PoseStack;

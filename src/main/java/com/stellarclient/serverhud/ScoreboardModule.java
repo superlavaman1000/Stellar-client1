@@ -49,17 +49,19 @@ public class ScoreboardModule extends VanillaHudElement {
 		Scoreboard scoreboard = mc.level.getScoreboard();
 		PlayerTeam team = scoreboard.getPlayersTeam(mc.player.getScoreboardName());
 		if (team != null) {
-			//? if >=1.21.5 {
+			//? if <1.21.5 {
+			/*DisplaySlot slot = DisplaySlot.teamColorToSlot(team.getColor());
+			if (slot != null) {
+				Objective teamObjective = scoreboard.getDisplayObjective(slot);
+				if (teamObjective != null) return teamObjective;
+			}
+			*///?} else {
 			java.util.Optional<TeamColor> color = team.getColor();
 			if (color.isPresent()) {
 				Objective teamObjective = scoreboard.getDisplayObjective(color.get().displaySlot());
-			//?} else {
-			/*net.minecraft.ChatFormatting color = team.getColor();
-			if (color.isColor()) {
-				Objective teamObjective = scoreboard.getDisplayObjective(DisplaySlot.teamColorToSlot(color));
-			*///?}
 				if (teamObjective != null) return teamObjective;
 			}
+			//?}
 		}
 		return scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
 	}

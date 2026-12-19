@@ -11,8 +11,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-//? if >=1.21.5
+//? if >=1.21.5 || =1.21.2 {
 import net.minecraft.network.chat.FontDescription;
+//?}
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 
@@ -40,7 +41,7 @@ public class TierTaggerModule extends Module {
 	public static final int RETIRED_COLOR = 0xA2D6FF;
 	public static final int UNRANKED_COLOR = 0xAAAAAA;
 	/** The tier icons: a crest with the tier's number, drawn by tools/tiers/TierFont.java (U+E100 onwards). */
-	//? if >=1.21.5 {
+	//? if >=1.21.5 || =1.21.2 {
 	public static final FontDescription ICONS = new FontDescription.Resource(Identifier.fromNamespaceAndPath("stellar", "tiers"));
 	//?} else
 	/*public static final Identifier ICONS = Identifier.fromNamespaceAndPath("stellar", "tiers");*/

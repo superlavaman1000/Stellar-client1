@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-// 1.21.4: the lightmap is drawn by LightTexture; the fourth float uniform is NightVisionFactor.
+// 1.21.2 and 1.21.4: the lightmap is drawn by LightTexture; the fourth float uniform is NightVisionFactor.
 @Mixin(LightTexture.class)
 public abstract class LightmapMixin {
 	@ModifyArg(method = "updateLightTexture", at = @At(value = "INVOKE",

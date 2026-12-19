@@ -1,4 +1,4 @@
-//? if >=1.21.5 {
+//? if >=1.21.5 || =1.21.2 {
 package com.stellarclient.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -16,6 +16,22 @@ import org.spongepowered.asm.mixin.injection.At;
 /** PvP Optimizer: the flame on a burning arrow is drawn at a fraction of its size, so you can see the arrow. */
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
+	//? if =1.21.2 {
+	/*@WrapOperation(method = "render(Lnet/minecraft/world/entity/Entity;DDDFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/renderer/entity/EntityRenderer;)V",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;renderFlame(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lorg/joml/Quaternionf;)V"))
+	private void stellar$smallArrowFlame(EntityRenderDispatcher self, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, EntityRenderState state,
+		Quaternionf rotation, Operation<Void> original) {
+		float s = state instanceof ArrowRenderState ? Modules.PVP_OPTIMIZER.arrowFlameScale() : 1;
+		if (s >= 0.999f) {
+			original.call(self, poseStack, buffers, state, rotation);
+			return;
+		}
+		poseStack.pushPose();
+		poseStack.scale(s, s, s);
+		original.call(self, poseStack, buffers, state, rotation);
+		poseStack.popPose();
+	}
+	*///?} else {
 	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitFlame(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lorg/joml/Quaternionf;)V"))
 	private void stellar$smallArrowFlame(SubmitNodeCollector collector, PoseStack poseStack, EntityRenderState state, Quaternionf rotation, Operation<Void> original) {
@@ -29,6 +45,7 @@ public class EntityRenderDispatcherMixin {
 		original.call(collector, poseStack, state, rotation);
 		poseStack.popPose();
 	}
+	//?}
 }
 //?} else {
 /*package com.stellarclient.mixin;

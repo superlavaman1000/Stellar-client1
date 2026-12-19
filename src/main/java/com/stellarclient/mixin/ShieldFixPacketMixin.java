@@ -42,10 +42,13 @@ public abstract class ShieldFixPacketMixin {
 
 	@Inject(method = "handleExplosion", at = @At("TAIL"))
 	private void stellar$explosionShields(ClientboundExplodePacket packet, CallbackInfo ci) {
-		//? if >=1.21.5 {
+		//? if =1.21.2 {
+		/*ShieldFixesModule.onExplosion(packet.center(), 4.0f); // 1.21.2's packet has no radius: TNT's
+		*///?} else if <1.21.5 {
+		/*ShieldFixesModule.onExplosion(packet.center(), 6f); // 1.21.4: the packet has no radius; 6 covers TNT and end crystals
+		*///?} else {
 		ShieldFixesModule.onExplosion(packet.center(), packet.radius());
-		//?} else
-		/*ShieldFixesModule.onExplosion(packet.center(), 6f); // 1.21.4: the packet has no radius; 6 covers TNT and end crystals*/
+		//?}
 	}
 
 	@Inject(method = "handleEntityEvent", at = @At("TAIL"))

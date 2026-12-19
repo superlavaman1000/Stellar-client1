@@ -187,6 +187,7 @@ public final class ShieldSkins {
 	 * Draws the vanilla shield model with the skin for the shield being drawn. Returns false (and draws
 	 * nothing) when no skin applies, so vanilla carries on; a shield with a banner on it is always vanilla.
 	 */
+	// Called by ShieldSpecialRendererMixin, which 1.21.2 and 1.21.4 don't have (shield skins are off there).
 	//? if >=1.21.5 {
 	public static boolean submit(Model<Unit> model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
 		int overlay, boolean foil, int outline) {
@@ -266,7 +267,7 @@ public final class ShieldSkins {
 				s.glowImage = new NativeImage(w, h, true);
 			}
 		}
-		//? if >=1.21.5 {
+		//? if >=1.21.5 || =1.21.2 {
 		var encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
 		ShieldTexture.art(s.face, s.still, s.shade, t, s.art);
 		send(s.art, s.artImage);

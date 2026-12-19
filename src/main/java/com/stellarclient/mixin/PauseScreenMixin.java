@@ -27,7 +27,7 @@ public abstract class PauseScreenMixin {
 	private void onDisconnect() {
 	}
 
-	// 1.21.4: the Disconnect button's lambda (javap) and the private onDisconnect it reports through.
+	// 1.21.2 and 1.21.4: the Disconnect button's lambda (intermediary name, also in dev) and the private onDisconnect it reports through.
 	@Inject(method = "method_19836", at = @At("HEAD"), cancellable = true, require = 0)
 	*///?}
 	private void stellar$askFirst(Button button, CallbackInfo ci) {

@@ -240,7 +240,7 @@ public final class PvpStyles {
 			ITEMS.put("sword", new ItemStack(Items.NETHERITE_SWORD));
 			ITEMS.put("axe", new ItemStack(Items.NETHERITE_AXE));
 			ITEMS.put("mace", new ItemStack(Items.MACE));
-			//? if >=1.21.11 {
+			//? if >=1.21.11 || =1.21.2 {
 			ITEMS.put("spear", new ItemStack(Items.NETHERITE_SPEAR));
 			//?} else
 			/*ITEMS.put("spear", new ItemStack(Items.TRIDENT)); // no spears before 1.21.11*/

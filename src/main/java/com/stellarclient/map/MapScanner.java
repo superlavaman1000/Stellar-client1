@@ -226,12 +226,13 @@ public final class MapScanner {
 
 	/** The biome's water colour. */
 	private static int tint(Minecraft mc, ClientLevel level, BlockState state, BlockPos pos, int fallback) {
-		//? if >=1.21.5 {
+		//? if <1.21.5 {
+		/*int c = mc.getBlockColors().getColor(state, level, pos, 0);
+		*///?} else {
 		BlockTintSource source = mc.getBlockColors().getTintSource(state, 0);
 		if (source == null) return fallback;
 		int c = source.colorInWorld(state, level, pos);
-		//?} else
-		/*int c = mc.getBlockColors().getColor(state, level, pos, 0);*/
+		//?}
 		if (c == -1 || c == 0) return fallback;
 		return darken(0xFF000000 | c, 0.9f);
 	}

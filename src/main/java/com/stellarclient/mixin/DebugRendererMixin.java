@@ -18,7 +18,7 @@ public class DebugRendererMixin {
 		if (Modules.HITBOXES.enabled) Modules.HITBOXES.emit(Minecraft.getInstance(), frustum, camX, camY, camZ);
 	}
 }
-//?} else {
+//?} else if !=1.21.2 {
 /*package com.stellarclient.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;

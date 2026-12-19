@@ -1,7 +1,7 @@
 package com.stellarclient.compat;
 
-//? if >=1.21.5 && <26.3 {
-/*// Not on 1.21.4: its UI shapes use vanilla fills (ShapeState is 1.21.5+ only).
+//? if >=1.21.5 <26.3 {
+/*// Not on 1.21.2 and 1.21.4: their UI shapes use vanilla fills (ShapeState is 1.21.5+ only).
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stellarclient.ui.render.UiPipelines;

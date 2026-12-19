@@ -19,7 +19,7 @@ public abstract class ShieldFixPoseMixin {
 		return ShieldFixesModule.armPose(avatar, itemInHand, hand, pose);
 	}
 }
-//?} else {
+//?} else if !=1.21.2 {
 /*package com.stellarclient.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;

@@ -227,7 +227,7 @@ public final class CosmeticTextures {
 		}
 
 		/** Puts this picture of the art on the cape's faces (and the wings), and sends those pieces to the texture. */
-		//? if >=1.21.5 {
+		//? if >=1.21.5 || =1.21.2 {
 		private void paint(int[] art, boolean withWings) {
 			java.nio.IntBuffer out = org.lwjgl.system.MemoryUtil.memIntBuffer(faces.getPointer(), FACES_W * FACES_H);
 			for (int y = 0; y < H; y++) {

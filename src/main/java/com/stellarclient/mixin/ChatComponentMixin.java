@@ -43,10 +43,15 @@ public abstract class ChatComponentMixin {
 	//?} else {
 	/*public abstract void addMessage(Component contents, MessageSignature signature, GuiMessageTag tag);
 
-	// Before 26.1 a message has no source; a signed message is a player's chat.
+	// Before 26.1 a message has no source: a signed message, or one tagged as unsigned player chat, is a
+	// player's; the rest is from the server (or, untagged, the game).
 	@Unique
-	private static GuiMessageSource stellar$source(MessageSignature signature) {
-		return signature != null ? GuiMessageSource.PLAYER : GuiMessageSource.SYSTEM_SERVER;
+	private static GuiMessageSource stellar$source(MessageSignature signature, GuiMessageTag tag) {
+		if (signature != null) return GuiMessageSource.PLAYER;
+		if (tag == null) return GuiMessageSource.SYSTEM_CLIENT;
+		String log = tag.logTag();
+		if ("Not Secure".equals(log) || "Modified".equals(log) || "Chat Error".equals(log)) return GuiMessageSource.PLAYER;
+		return GuiMessageSource.SYSTEM_SERVER;
 	}
 	*///?}
 
@@ -85,7 +90,9 @@ public abstract class ChatComponentMixin {
 	/*@Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0, shift = At.Shift.AFTER))
 	private void stellar$slide(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
 		float offset = StellarChat.slideOffset();
-		if (offset > 0) graphics.pose().translate(0, offset * (float) net.minecraft.client.Minecraft.getInstance().options.chatScale().get().doubleValue(), 0);
+		// (a local, so the 1.21.2 GUI translate rename, which adds a z, leaves this 3D one alone)
+		com.mojang.blaze3d.vertex.PoseStack pose = graphics.pose();
+		if (offset > 0) pose.translate(0, offset * (float) net.minecraft.client.Minecraft.getInstance().options.chatScale().get().doubleValue(), 0);
 	}
 	*///?}
 
@@ -109,7 +116,7 @@ public abstract class ChatComponentMixin {
 	//?} else {
 	/*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
 	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
-		GuiMessageSource source = stellar$source(signature);
+		GuiMessageSource source = stellar$source(signature, tag);
 	*///?}
 		if (stellar$adding) return;
 		if (StellarChat.hide(contents, source == GuiMessageSource.PLAYER)) {

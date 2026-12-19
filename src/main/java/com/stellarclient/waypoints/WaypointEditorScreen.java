@@ -281,7 +281,7 @@ public class WaypointEditorScreen extends UiScreen {
 			clock.tick();
 			//? if >=26.4 {
 			/*parent.extractBackground(g);
-			*///?} elif >=1.21.5 {
+			*///?} elif >=1.21.5 || =1.21.2 {
 			parent.extractBackground(g, -1, -1, partialTick);
 			//?} else {
 			/*if (parent instanceof com.stellarclient.compat.CompatScreen stellar) stellar.extractBackground(g, -1, -1, partialTick);

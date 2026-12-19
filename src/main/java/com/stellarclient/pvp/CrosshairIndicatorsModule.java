@@ -163,7 +163,7 @@ public class CrosshairIndicatorsModule extends Module {
 		}
 		int progress = (int) (strength * 17);
 		g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICON_BACKGROUND, x, y, 16, 4, 0xB0FFFFFF);
-		//? if >=1.21.5 {
+		//? if >=1.21.5 || =1.21.2 {
 		g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICON_PROGRESS, 16, 4, 0, 0, x, y, progress, 4, chargeColor(strength));
 		//?} else {
 		/*// 1.21.4 has no tinted part-sprite blit: clip the whole sprite instead.

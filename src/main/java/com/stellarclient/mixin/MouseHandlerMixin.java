@@ -41,7 +41,7 @@ public abstract class MouseHandlerMixin {
 	 * "Stellar menu size": a toolkit screen at its own scale gets the mouse (positions and drag distances) in
 	 * its own space, so every screen keeps working in plain GUI pixels. See {@code UiScale}.
 	 */
-	// 1.21.4 has no getScaledXPos/YPos (the mouse is scaled inline): Stellar's screens use Minecraft's scale there (UiScale.target).
+	// 1.21.2 and 1.21.4 have no getScaledX/YPos (each caller scales inline), so menu size stays at Minecraft's scale there (UiScale.target).
 	//? if >=1.21.5 {
 	@Inject(method = "getScaledXPos(Lcom/mojang/blaze3d/platform/Window;D)D", at = @At("RETURN"), cancellable = true)
 	private static void stellar$uiScaleX(Window window, double x, CallbackInfoReturnable<Double> cir) {

@@ -1,4 +1,4 @@
-//? if >=1.21.5 {
+//? if >=1.21.5 || =1.21.2 {
 package com.stellarclient.mixin;
 
 import com.stellarclient.hud.HudStyle;
@@ -13,6 +13,9 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  */
 @Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsExtractorMixin {
+	//? if =1.21.2
+	/*@ModifyVariable(method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I",*/
+	//? if !=1.21.2
 	@ModifyVariable(method = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V",
 		at = @At("HEAD"), argsOnly = true)
 	private boolean stellar$hudTextShadow(boolean dropShadow) {

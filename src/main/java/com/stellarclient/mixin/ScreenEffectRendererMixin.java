@@ -52,7 +52,43 @@ public abstract class ScreenEffectRendererMixin {
 		original.call(item, poseStack, collector, light, overlay, outline);
 	}
 }
-//?} else {
+//?} else if =1.21.2 {
+/*package com.stellarclient.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.renderer.ScreenEffectRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(ScreenEffectRenderer.class)
+public abstract class ScreenEffectRendererMixin {
+	@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;)V"))
+	private static void stellar$lowFire(net.minecraft.client.Minecraft mc, PoseStack poseStack, Operation<Void> original) {
+		float offset = Modules.PVP_OPTIMIZER.fireOffset();
+		if (offset <= 0) {
+			original.call(mc, poseStack);
+			return;
+		}
+		poseStack.pushPose();
+		poseStack.translate(0, -offset, 0);
+		original.call(mc, poseStack);
+		poseStack.popPose();
+	}
+
+	@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;)V"))
+	private static void stellar$clearWater(net.minecraft.client.Minecraft mc, PoseStack poseStack, Operation<Void> original) {
+		if (!Modules.CLEAR_WATER.hidesTint()) original.call(mc, poseStack);
+	}
+	// The totem pop animation is in GameRenderer on 1.21.2 (GameRendererMixin).
+}
+*///?} else {
 /*package com.stellarclient.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;

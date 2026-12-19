@@ -52,7 +52,8 @@ final class OrbitStock {
    var lookup=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
    for(int j=0;j<pairs.length;j+=2){
     @SuppressWarnings("unchecked") var key=(ResourceKey<Enchantment>)pairs[j];
-    s.enchant(lookup.getOrThrow(key),(Integer)pairs[j+1]);
+    int level=(Integer)pairs[j+1];
+    lookup.get(key).ifPresent(h->s.enchant(h,level)); // missing in older versions (Lunge): left off
    }
    return s;
   }

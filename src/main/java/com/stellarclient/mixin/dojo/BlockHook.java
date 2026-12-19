@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LevelChunk.class)
 abstract class BlockHook {
  @Inject(method="setBlockState",at=@At("HEAD"),cancellable=true)
- //? if >=1.21.5 {
+ //? if >=1.21.5 || =1.21.2 {
  private void dojo$protectTerrain(BlockPos pos,BlockState next,int flags,CallbackInfoReturnable<BlockState> ci){
  //?} else
  /*private void dojo$protectTerrain(BlockPos pos,BlockState next,boolean moved,CallbackInfoReturnable<BlockState> ci){*/
@@ -21,7 +21,7 @@ abstract class BlockHook {
   Arena.capture(w,pos,next);
  }
  @Inject(method="setBlockState",at=@At("RETURN"))
- //? if >=1.21.5 {
+ //? if >=1.21.5 || =1.21.2 {
  private void dojo$record(BlockPos p,BlockState state,int flags,CallbackInfoReturnable<BlockState> cir){
  //?} else
  /*private void dojo$record(BlockPos p,BlockState state,boolean moved,CallbackInfoReturnable<BlockState> cir){*/

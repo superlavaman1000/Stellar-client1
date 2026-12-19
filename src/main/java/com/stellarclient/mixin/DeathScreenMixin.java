@@ -25,7 +25,9 @@ public abstract class DeathScreenMixin {
 	@Shadow
 	@Final
 	private LocalPlayer player;
+	//?}
 
+	//? if >=1.21.5 {
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	//?} else
 	/*@Inject(method = "render", at = @At("TAIL"))*/
@@ -38,7 +40,7 @@ public abstract class DeathScreenMixin {
 		Screen self = (Screen) (Object) this;
 		Minecraft mc = Minecraft.getInstance();
 		//? if <1.21.5 {
-		/*// 1.21.4's death screen keeps no player: it is still the local player.
+		/*// 1.21.2 and 1.21.4: the death screen keeps no player: it is still the local player.
 		LocalPlayer player = mc.player;
 		if (player == null) return;
 		*///?}

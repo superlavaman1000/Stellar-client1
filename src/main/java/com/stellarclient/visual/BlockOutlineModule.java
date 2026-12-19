@@ -76,6 +76,10 @@ public class BlockOutlineModule extends Module {
 		//?} else if >=1.21.5 {
 		/*float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
 		var type = RenderTypes.linesTranslucent();
+		*///?} else if =1.21.2 {
+		/*// 1.21.2 lines have the game's width (thickness is not applied).
+		float width = 1f;
+		var type = net.minecraft.client.renderer.RenderType.lines();
 		*///?} else {
 		/*// 1.21.4: line width is GL state (RenderSystem.lineWidth); the lines type takes it from there.
 		float width = Math.max(2.5F, mc.getWindow().getWidth() / 1920.0F * 2.5F) * thickness.get().floatValue();

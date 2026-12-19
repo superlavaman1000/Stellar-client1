@@ -1,4 +1,4 @@
-//? if >=1.21.5 {
+//? if >=1.21.5 || =1.21.2 {
 package com.stellarclient.mixin;
 
 import com.stellarclient.module.Modules;

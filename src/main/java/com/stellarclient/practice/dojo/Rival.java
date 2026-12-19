@@ -10,7 +10,7 @@ import net.minecraft.server.level.*;
 import net.minecraft.server.network.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
-//? if >=1.21.5
+//? if >=1.21.5 || =1.21.2
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -48,7 +48,7 @@ public final class Rival extends ServerPlayer {
   connection=new ServerGamePacketListenerImpl(w.getServer(),new net.minecraft.network.Connection(PacketFlow.SERVERBOUND),this,
       CommonListenerCookie.createInitial(getGameProfile(),false)){
    // A local opponent has no socket. Reapply melee velocity the same way a client would.
-   //? if >=1.21.5 {
+   //? if >=1.21.5 || =1.21.2 {
    @Override public void send(Packet<?> packet){
     if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.id()==Rival.this.getId())
      impulse=motion.movement();
@@ -63,7 +63,7 @@ public final class Rival extends ServerPlayer {
    @Override public void send(Packet<?> packet,net.minecraft.network.PacketSendListener listener){send(packet);}
    *///?}
   };
-  //? if <1.21.5
+  //? if <1.21.5 && !=1.21.2
   /*setClientLoaded(true);*/
   snapTo(pos,heading,0);
   setYHeadRot(heading);
@@ -84,7 +84,7 @@ public final class Rival extends ServerPlayer {
    return;
   }
  }
- //? if >=1.21.5
+ //? if >=1.21.5 || =1.21.2
  @Override public boolean isClientAuthoritative(){return false;}
  @Override public void die(DamageSource damage){getInventory().clearContent();super.die(damage);}
  @Override public void tick(){

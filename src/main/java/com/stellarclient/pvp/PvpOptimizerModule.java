@@ -19,7 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-//? if >=1.21.5 {
+//? if >=1.21.5 || =1.21.2 {
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.Weapon;
 //?}
@@ -121,7 +121,7 @@ public class PvpOptimizerModule extends Module {
 			double d = e.distanceToSqr(x, y, z);
 			if (d >= bestDistance) continue;
 			for (InteractionHand hand : InteractionHand.values()) {
-				//? if >=1.21.5 {
+				//? if >=1.21.5 || =1.21.2 {
 				BlocksAttacks blocks = e.getItemInHand(hand).get(DataComponents.BLOCKS_ATTACKS);
 				if (blocks == null || !blocks.disableSound().map(h -> h.value().location().equals(played)).orElse(false)) continue;
 				best = e;

@@ -1,6 +1,7 @@
-//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
+// Not on 1.21.2 or 1.21.4 (their Minecraft classes are newer): see docs/port/1.21.2.md and 1.21.4.md.
+//? if >=1.21.5 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.trim.ArmorTrims;
 import java.util.ArrayList;

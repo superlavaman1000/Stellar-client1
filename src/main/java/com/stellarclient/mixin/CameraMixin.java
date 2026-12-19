@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Camera.class)
 public abstract class CameraMixin {
-	// 1.21.4 has no Camera.calculateFov/calculateHudFov: GameRendererMixin.getFov does both there.
+	// 1.21.2 and 1.21.4 have no Camera.calculateFov/calculateHudFov: GameRendererMixin.getFov does both there.
 	//? if >=1.21.5 {
 	/** Custom FOV, then zoom divides the field of view. Runs once per frame. */
 	@ModifyReturnValue(method = "calculateFov", at = @At("RETURN"))
@@ -44,8 +44,8 @@ public abstract class CameraMixin {
 		return Modules.FREELOOK.active() ? Modules.FREELOOK.pitch() : original.call(entity, a);
 	}
 
-	//? if >=1.21.5 {
 	/** The hand's field of view follows the zoom too, like Zoomify. */
+	//? if >=1.21.5 {
 	@ModifyReturnValue(method = "calculateHudFov", at = @At("RETURN"))
 	private float stellar$zoomHand(float fov, float partialTicks) {
 		double zoom = Modules.ZOOM.current();

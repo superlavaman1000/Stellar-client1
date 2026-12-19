@@ -53,7 +53,10 @@ public class PlayerTabOverlayMixin {
 	*///?} else if >=1.21.5 {
 	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
-	//?} else {
+	//?} else if =1.21.2 {
+	/*// 1.21.2 shows heads on encrypted connections (and always in singleplayer, before this check).
+	@ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
+	*///?} else {
 	/*// 1.21.4: heads show on a local or encrypted connection, kept in the first boolean local.
 	@ModifyVariable(method = "render", at = @At("STORE"), ordinal = 0)
 	*///?}

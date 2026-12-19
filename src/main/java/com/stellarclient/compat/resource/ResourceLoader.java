@@ -1,4 +1,4 @@
-//? if <1.21.9 {
+//? if <1.21.9 && !=1.21.2 {
 /*package com.stellarclient.compat.resource;
 
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;

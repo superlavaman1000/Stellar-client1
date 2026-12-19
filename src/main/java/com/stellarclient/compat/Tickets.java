@@ -1,4 +1,4 @@
-//? if <1.21.5 {
+//? if <1.21.5 && !=1.21.2 {
 /*package com.stellarclient.compat;
 
 import net.minecraft.server.level.ServerChunkCache;
