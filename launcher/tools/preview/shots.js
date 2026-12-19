@@ -1,0 +1,309 @@
+// Screenshots of the launcher window without starting the launcher.
+//
+// Loads the real window (src/renderer/index.html through the real src/preload.js) in a hidden Electron
+// window and saves PNGs of its pages under different themes and layouts, so a change to the UI can be
+// looked at. The back end is a stand-in: settings, instances and "Add Stellar" are the real modules, but
+// they live in a throw-away folder under the system temp directory; accounts, friends, Modrinth, news
+// and launching are canned data. Nothing here reads or writes %APPDATA%\Stellar Launcher, signs in,
+// or goes online.
+//
+// Usage (from launcher/):
+//   npx electron tools/preview/shots.js --out <folder> [--only name,name] [--list]
+// Scenarios are listed in SCENARIOS below; each one becomes <folder>/<name>.png.
+const { app, BrowserWindow, ipcMain } = require('electron');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const arg = (name) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i === -1 ? null : process.argv[i + 1] || '';
+};
+const OUT = path.resolve(arg('out') || path.join(os.tmpdir(), 'stellar-preview-shots'));
+const ONLY = (arg('only') || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+// A data folder of its own, set before anything can ask for one.
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stellar-preview-'));
+app.setName('Stellar Launcher Preview');
+app.setPath('userData', userData);
+// Offscreen windows paint without a GPU; this keeps the pictures the same on every PC.
+app.disableHardwareAcceleration();
+
+const MAIN = path.join(__dirname, '..', '..', 'src', 'main');
+const RENDERER = path.join(__dirname, '..', '..', 'src', 'renderer');
+const settings = require(path.join(MAIN, 'settings.js'));
+const instances = require(path.join(MAIN, 'instances.js'));
+const stellarAddon = require(path.join(MAIN, 'stellar-addon.js'));
+const appearance = require(path.join(MAIN, 'appearance.js'));
+const backgrounds = require(path.join(MAIN, 'backgrounds.js'));
+const AdmZip = require('adm-zip');
+
+// ---------- canned data ----------
+
+const HOUR = 3600 * 1000;
+const ids = {};
+
+function jar(file, meta) {
+  const zip = new AdmZip();
+  zip.addFile('fabric.mod.json', Buffer.from(JSON.stringify(meta)));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  zip.writeZip(file);
+}
+
+function seed() {
+  const now = Date.now();
+  const make = (key, name, mcVersion, loader, extra = {}) => {
+    const inst = instances.create({ name, mcVersion, loader });
+    instances.set(inst.id, { loaderVersion: loader === 'fabric' ? '0.20.1' : null, ...extra });
+    ids[key] = inst.id;
+    return inst.id;
+  };
+  make('stellar', 'Stellar Client', '26.3', 'fabric', { stellar: true, lastPlayed: now - 2 * HOUR, playMs: 41 * HOUR, launches: 96 });
+  const pvp = make('pvp', 'Crystal PvP', '26.3', 'fabric', { lastPlayed: now - 26 * HOUR, playMs: 12.5 * HOUR, launches: 31 });
+  make('old', 'Old School 1.8', '1.8.9', 'vanilla', { lastPlayed: now - 9 * 24 * HOUR, playMs: 3 * HOUR, launches: 7 });
+  make('pack', 'Skyblock Adventures', '1.21.4', 'fabric', { modpack: { projectId: 'demo', versionId: 'demo', title: 'Skyblock Adventures', icon: null }, lastPlayed: now - 3 * 24 * HOUR, playMs: 8 * HOUR, launches: 12 });
+  make('vanilla', 'Survival World', '26.3', 'vanilla', { lastPlayed: now - 5 * HOUR, playMs: 20 * HOUR, launches: 40 });
+  make('fresh', 'Build Server', '26.3', 'fabric', {});
+  // Crystal PvP has mods of its own, so the mods list and "your other mods are left alone" can be seen.
+  const mods = path.join(instances.dir(pvp), 'mods');
+  jar(path.join(mods, 'sodium-0.7.0.jar'), { id: 'sodium', version: '0.7.0' });
+  jar(path.join(mods, 'fabric-api-0.169.0+26.3.jar'), { id: 'fabric-api', version: '0.169.0+26.3' });
+  jar(path.join(mods, 'my-hud-tweaks.jar'), { id: 'hudtweaks', version: '1.2' });
+  instances.set(pvp, {
+    mods: {
+      AANobbMI: { projectId: 'AANobbMI', slug: 'sodium', filename: 'sodium-0.7.0.jar', title: 'Sodium', versionNumber: 'mc26.3-0.7.0', icon: null },
+      P7dR8mSH: { projectId: 'P7dR8mSH', slug: 'fabric-api', filename: 'fabric-api-0.169.0+26.3.jar', title: 'Fabric API', versionNumber: '0.169.0+26.3', icon: null },
+    },
+  });
+}
+
+const person = (name, n) => ({ name, uuid: `0000000000004000800000000000000${n}` });
+const social = {
+  status: 'online',
+  label: 'Online',
+  url: '',
+  self: person('Player', 0),
+  friends: [
+    { ...person('NovaStrike', 1), online: true, server: 'pvp.example.net', status: 'online', favorite: true },
+    { ...person('Lumen', 2), online: true, server: '', status: 'online' },
+    { ...person('Quasar_', 3), online: true, server: '', status: 'away' },
+    { ...person('Orbitalis', 4), online: false },
+    { ...person('TinyComet', 5), online: false },
+  ],
+  incoming: [person('Pulsar', 6)],
+  outgoing: [],
+  party: null,
+  partyInvites: [],
+  dms: {},
+  partyChat: [],
+  reply: null,
+  wallet: { stardust: 12500, owned: [], earnedToday: 120, dailyCap: 600, perMinute: 2, streak: 3 },
+};
+
+const versions = ['26.3', '26.2', '26.1', '1.21.4', '1.20.1', '1.8.9'].map((id, i) => ({ id, type: 'release', releaseTime: new Date(Date.now() - i * 90 * 24 * HOUR).toISOString() }));
+
+const hits = ['Sodium', 'Lithium', 'Iris Shaders', 'Mod Menu', 'Zoomify', 'Entity Culling', 'Fabric API', 'Cloth Config'].map((title, i) => ({
+  id: `demo${i}`, slug: title.toLowerCase().replace(/\W+/g, '-'), title, author: 'someone', icon: null, downloads: 9_000_000 - i * 870_000,
+  description: 'A made-up search result so the Browse page has cards to lay out in the preview.', categories: ['optimization', 'utility'], versions: ['26.3'],
+}));
+
+function register() {
+  const handle = (channel, fn) => ipcMain.handle(channel, (_e, ...args) => fn(...args));
+  handle('settings:get', () => settings.get());
+  handle('settings:save', (patch) => {
+    const saved = settings.save(patch);
+    if (patch && 'appearance' in patch) appearance.applyToWindow(win, saved.appearance);
+    return saved;
+  });
+  handle('settings:system', () => ({ totalMemMb: 16384, discordAvailable: true, devMode: false }));
+  handle('look:pickBackground', () => null);
+  handle('look:background', () => backgrounds.dataUrl(settings.get().appearance.backgroundImage));
+  handle('look:clearBackground', () => {
+    backgrounds.removeAll();
+    return settings.save({ appearance: { backgroundImage: '', backgroundMode: 'scene' } });
+  });
+  handle('versions:list', () => versions);
+  handle('versions:fabricGames', () => versions.map((v) => v.id).filter((id) => id !== '1.8.9'));
+  handle('instances:list', () => instances.list());
+  handle('instances:create', (data) => instances.create(data));
+  handle('instances:update', (id, patch) => instances.rename(id, patch?.name));
+  handle('instances:remove', (id) => instances.remove(id));
+  handle('auth:status', () => ({ configured: true, dev: false, offline: true, account: null, accounts: [] }));
+  handle('badges:get', () => ({ players: {} }));
+  handle('links:get', () => ({ discord: '' }));
+  handle('news:get', () => null);
+  handle('pvp:styles', () => {
+    throw new Error('PvP Styles are not part of the preview');
+  });
+  handle('wardrobe:get', () => ({}));
+  handle('wardrobe:set', (equipped) => equipped || {});
+  handle('updater:status', () => ({ status: 'current' }));
+  handle('app:version', () => require('../../package.json').version);
+  handle('social:get', () => social);
+  handle('social:send', () => true);
+  handle('stellar:instance', () => instances.list().find((i) => i.stellar));
+  handle('stellar:supported', () => stellarAddon.supported().mcVersion);
+  handle('stellar:addon', (id) => stellarAddon.info(id));
+  handle('stellar:setAddon', (id, on) => {
+    stellarAddon.setEnabled(id, Boolean(on));
+    return stellarAddon.info(id);
+  });
+  handle('modrinth:search', () => ({ total: hits.length, hits }));
+  handle('mods:list', (id) => require(path.join(MAIN, 'modrinth.js')).listMods(id));
+  handle('game:active', () => ({ running: [], installing: [] }));
+  // Everything else (launching, installing, signing in) does nothing here.
+  for (const channel of ['settings:openRoot', 'instances:openFolder', 'skin:default', 'auth:login', 'auth:logout', 'auth:switch', 'updater:check', 'updater:install', 'modpack:install', 'mods:install', 'packs:install', 'mods:remove', 'mods:setEnabled', 'mods:checkUpdates', 'mods:applyUpdates', 'diagnostics:fix', 'diagnostics:openReport', 'diagnostics:shareLog', 'game:launch', 'game:kill']) {
+    handle(channel, () => null);
+  }
+}
+
+// ---------- scenarios ----------
+// look: Settings > Appearance values laid over the defaults. prefs: the older switches kept by the window
+// (fx.js). run: JavaScript in the page after it has started, e.g. go('library'). size: [width, height].
+
+const SCENARIOS = [
+  { name: 'default-home' },
+  { name: 'default-library', run: "go('library')" },
+  { name: 'default-instance-custom', run: () => `go('instance', ${JSON.stringify(ids.pvp)})` },
+  { name: 'default-instance-oldversion', run: () => `go('instance', ${JSON.stringify(ids.pack)})` },
+  { name: 'default-instance-vanilla', run: () => `go('instance', ${JSON.stringify(ids.vanilla)})` },
+  { name: 'default-instance-stellar', run: () => `go('instance', ${JSON.stringify(ids.stellar)})` },
+  { name: 'default-browse', run: "state.browse.type = 'mod'; go('browse')" },
+  { name: 'default-wardrobe', run: "go('wardrobe')" },
+  { name: 'default-shop', run: "go('shop')" },
+  { name: 'default-friends', run: "go('friends')" },
+  { name: 'default-settings', run: "go('settings')" },
+  { name: 'default-settings-layout', run: "go('settings'); document.getElementById('look-layout')?.scrollIntoView({ block: 'start', behavior: 'instant' })" },
+  { name: 'default-settings-search', run: "go('settings'); const s = document.getElementById('settings-search'); s.value = 'sidebar'; s.dispatchEvent(new Event('input', { bubbles: true }))" },
+  { name: 'default-new-instance', run: "go('library'); openNewInstance()" },
+
+  { name: 'midnight-home', look: { theme: 'midnight' } },
+  { name: 'midnight-library', look: { theme: 'midnight' }, run: "go('library')" },
+  { name: 'daylight-home', look: { theme: 'daylight' } },
+  { name: 'daylight-library', look: { theme: 'daylight' }, run: "go('library')" },
+  { name: 'daylight-instance', look: { theme: 'daylight' }, run: () => `go('instance', ${JSON.stringify(ids.pvp)})` },
+  { name: 'daylight-browse', look: { theme: 'daylight' }, run: "state.browse.type = 'mod'; go('browse')" },
+  { name: 'daylight-wardrobe', look: { theme: 'daylight' }, run: "go('wardrobe')" },
+  { name: 'daylight-shop', look: { theme: 'daylight' }, run: "go('shop')" },
+  { name: 'daylight-friends', look: { theme: 'daylight' }, run: "go('friends')" },
+  { name: 'daylight-settings', look: { theme: 'daylight' }, run: "go('settings')" },
+  { name: 'daylight-modal', look: { theme: 'daylight' }, run: "go('library'); openNewInstance()" },
+  { name: 'contrast-home', look: { theme: 'contrast' } },
+  { name: 'contrast-library', look: { theme: 'contrast' }, run: "go('library')" },
+  { name: 'contrast-settings', look: { theme: 'contrast' }, run: "go('settings')" },
+  { name: 'ember-home', look: { theme: 'ember' } },
+  { name: 'ember-settings', look: { theme: 'ember' }, run: "go('settings')" },
+  { name: 'aurora-home', look: { theme: 'aurora' } },
+  { name: 'aurora-library', look: { theme: 'aurora' }, run: "go('library')" },
+
+  { name: 'accent-custom', look: { accent: '#22c55e' } },
+  { name: 'accent-settings', look: { accent: '#ec4899', roundness: 14 }, run: "go('settings')" },
+  { name: 'bg-nebula-still', look: { backgroundMode: 'still' }, prefs: { background: 'nebula' } },
+  { name: 'bg-solid', look: { backgroundMode: 'solid' }, run: "go('library')" },
+  { name: 'bg-image', look: { panelOpacity: 60, backgroundDim: 45, backgroundBlur: 6 }, image: true, run: "go('library')" },
+  { name: 'bg-image-sharp', look: { panelOpacity: 100, backgroundDim: 20 }, image: true },
+  { name: 'round-0', look: { roundness: 0 }, run: "go('library')" },
+  { name: 'round-18', look: { roundness: 18 }, run: "go('library')" },
+  { name: 'zoom-80', look: { zoom: 80 } },
+  { name: 'zoom-120', look: { zoom: 120 } },
+  { name: 'zoom-130-settings', look: { zoom: 130 }, run: "go('settings')", size: [960, 600] },
+
+  { name: 'sidebar-expanded', look: { sidebar: 'expanded' } },
+  { name: 'sidebar-expanded-daylight', look: { sidebar: 'expanded', theme: 'daylight' }, run: "go('library')" },
+  { name: 'sidebar-icons', look: { sidebar: 'icons' } },
+  { name: 'sidebar-reordered', look: { sidebar: 'expanded', navOrder: ['library', 'home', 'friends', 'browse', 'wardrobe', 'shop'], navHidden: ['shop', 'wardrobe'], startPage: 'library' } },
+  { name: 'home-all-sections', look: { home: { quickPlay: true, news: true, friends: true, stats: true } }, run: "document.getElementById('view').scrollTo({ top: 330, behavior: 'instant' })" },
+  { name: 'home-bare', look: { home: { quickPlay: false, news: false, friends: false, stats: false } } },
+  { name: 'home-stats-daylight', look: { theme: 'daylight', home: { quickPlay: true, news: false, friends: true, stats: true } }, run: "document.getElementById('view').scrollTo({ top: 330, behavior: 'instant' })" },
+  { name: 'library-list', look: { libraryView: 'list' }, run: "go('library')" },
+  { name: 'library-list-daylight', look: { libraryView: 'list', theme: 'daylight', sidebar: 'icons' }, run: "go('library')" },
+  { name: 'small-window', size: [960, 600], look: { sidebar: 'expanded' }, run: "go('settings')" },
+];
+
+// ---------- running them ----------
+
+let win = null;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function shoot(s) {
+  const [width, height] = s.size || [1280, 780];
+  win.setContentSize(width, height);
+  const look = { ...(s.look || {}) };
+  if (s.image) {
+    look.backgroundImage = backgrounds.importImage(path.join(RENDERER, 'img', 'end', 'end_pillars.jpg'));
+    look.backgroundMode = 'image';
+  }
+  settings.save({ appearance: { ...appearance.defaults(), ...look } });
+  const prefs = { v: 3, bootSplash: false, animations: false, sound: false, ...(s.prefs || {}) };
+  // The window's own switches, and no leftover look from the scenario before.
+  await win.webContents.executeJavaScript(`localStorage.clear(); localStorage.setItem('stellar.ui', ${JSON.stringify(JSON.stringify(prefs))}); true`);
+  win.webContents.reload();
+  for (let i = 0; i < 100; i++) {
+    await sleep(100);
+    const ready = await win.webContents.executeJavaScript("typeof state !== 'undefined' && !!state.settings && !document.getElementById('boot') && state.instances.length > 0").catch(() => false);
+    if (ready) break;
+  }
+  // As main.js does when the page has loaded: interface size and the title bar colours.
+  appearance.applyToWindow(win, settings.get().appearance);
+  const run = typeof s.run === 'function' ? s.run() : s.run;
+  if (run) await win.webContents.executeJavaScript(`(() => { ${run} })(); true`).catch((err) => console.error(`  ${s.name}: ${err.message}`));
+  await sleep(s.wait || 900);
+  const image = await win.webContents.capturePage();
+  fs.writeFileSync(path.join(OUT, `${s.name}.png`), image.toPNG());
+  console.log(`  ${s.name}.png`);
+}
+
+app.whenReady().then(async () => {
+  if (process.argv.includes('--list')) {
+    console.log(SCENARIOS.map((s) => s.name).join('\n'));
+    app.exit(0);
+    return;
+  }
+  fs.mkdirSync(OUT, { recursive: true });
+  seed();
+  register();
+  win = new BrowserWindow({
+    width: 1280,
+    height: 780,
+    show: false,
+    useContentSize: true,
+    webPreferences: {
+      preload: path.join(__dirname, '..', '..', 'src', 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      offscreen: true,
+    },
+  });
+  const problems = [];
+  win.webContents.on('console-message', (event) => {
+    const level = event.level;
+    if (level === 'error' || level === 'warning') problems.push(`[${level}] ${event.message}`);
+  });
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  await win.loadFile(path.join(RENDERER, 'index.html'));
+  const list = ONLY.length ? SCENARIOS.filter((s) => ONLY.some((o) => s.name === o || (o.endsWith('*') && s.name.startsWith(o.slice(0, -1))))) : SCENARIOS;
+  console.log(`Saving ${list.length} screenshots to ${OUT}`);
+  let failed = 0;
+  for (const s of list) {
+    try {
+      await shoot(s);
+    } catch (err) {
+      failed++;
+      console.error(`  ${s.name}: ${err.stack || err}`);
+    }
+  }
+  const unique = [...new Set(problems)];
+  if (unique.length) console.log(`Console problems (${unique.length}):\n${unique.slice(0, 40).join('\n')}`);
+  win.destroy();
+  app.exit(failed ? 1 : 0);
+});
+
+// The throw-away data folder goes once Electron has let go of it (best effort: it is in the temp folder anyway).
+process.on('exit', () => {
+  try {
+    fs.rmSync(userData, { recursive: true, force: true, maxRetries: 3 });
+  } catch {
+    // still in use: Windows clears the temp folder in its own time
+  }
+});

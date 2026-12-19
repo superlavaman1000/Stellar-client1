@@ -29,6 +29,9 @@ const state = {
   signingIn: false,
   signInError: null,
   mods: {}, // id -> [mods] for the open instance page
+  addon: {}, // id -> "Add Stellar" for that instance: { on, ok, needs, message, installed, switchesLoader }
+  addonBusy: null, // instance id whose Add Stellar switch is being changed
+  stellarVersion: '', // the Minecraft version Stellar Client is built for
   updates: {}, // id -> [available updates] after "Check for updates"
   checking: new Set(), // instance ids checking or applying updates
   diagnoses: {}, // id -> Stellar Diagnostics result for the last crash
@@ -348,14 +351,8 @@ async function reloadInstances() {
 
 // ---------- navigation ----------
 
-const NAV = [
-  ['home', 'Home'],
-  ['library', 'Library'],
-  ['browse', 'Browse'],
-  ['wardrobe', 'Cosmetics'],
-  ['shop', 'Store'],
-  ['friends', 'Friends'],
-];
+// The sidebar's pages, their order and which are shown come from Settings > Appearance (parts/look.js).
+const Look = window.StellarLook;
 
 function go(view, instanceId = null) {
   const changed = state.view !== view || state.instanceId !== instanceId;
@@ -367,9 +364,17 @@ function go(view, instanceId = null) {
   // A new page starts at the top straight away (the page scrolls smoothly otherwise, which would
   // show the new page scrolled down to where the last one was, gliding up).
   document.getElementById('view').scrollTo({ top: 0, behavior: 'instant' });
-  if (view === 'instance') loadMods(instanceId);
+  if (view === 'instance') {
+    loadMods(instanceId);
+    loadAddon(instanceId);
+  }
   if (view === 'browse' && !state.browse.results) runSearch();
 }
+
+// Settings > Appearance: a change redraws the page it affects; what was saved is the settings from now on.
+Look.onChange(() => render());
+Look.onSaved((saved) => (state.settings = saved));
+Look.onError((err) => toast(cleanError(err), 'error'));
 
 // The title-bar update pill. Rebuilt only when its state changes, so its entrance doesn't replay on every render.
 function renderUpdate() {
@@ -396,13 +401,18 @@ function renderUpdate() {
 }
 
 function navButton(id, label, current) {
-  return `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''} aria-label="${label}">${current === id ? I[`${id}-on`] || ICONS[id] : ICONS[id]}<span>${label}</span>${id === 'friends' ? socialBadge() : ''}</button>`;
+  // Icons only (Settings > Appearance > Sidebar style): the name shows when you point at it.
+  const tip = Look.get().sidebar === 'icons' ? ` title="${label}"` : '';
+  return `<button class="nav-item" data-nav="${id}" ${current === id ? 'aria-current="page"' : ''} aria-label="${label}"${tip}>${current === id ? I[`${id}-on`] || ICONS[id] : ICONS[id]}<span class="nav-label">${label}</span>${id === 'friends' ? socialBadge() : ''}</button>`;
 }
 
 function renderNav() {
   renderUpdate();
   const current = state.view === 'instance' ? 'library' : state.view;
-  document.getElementById('nav').innerHTML = NAV.map(([id, label]) => navButton(id, label, current)).join('');
+  // Your order, without the pages you hid (Settings > Appearance > Sidebar pages).
+  const pages = Look.navPages();
+  Shell.setOrder(pages.map(([id]) => id));
+  document.getElementById('nav').innerHTML = pages.map(([id, label]) => navButton(id, label, current)).join('');
   document.getElementById('nav-foot').innerHTML = navButton('settings', 'Settings', current);
   // One highlight for the whole rail: it glides (and stretches a little) from the last page's button
   // to this one, down to Settings too. A dot on Settings means unsaved settings.
@@ -841,7 +851,7 @@ function instanceCard(inst) {
         <div class="lib-tile">${tileHtml(inst)}</div>
         <div class="lib-text">
           <div class="card-name">${esc(inst.name)}</div>
-          <div class="card-meta">${esc(loaderLabel(inst))}${inst.modpack ? ' · Modpack' : ''}</div>
+          <div class="card-meta">${esc(loaderLabel(inst))}${inst.modpack ? ' · Modpack' : ''}${inst.addStellar ? ' · Stellar' : ''}</div>
         </div>
       </div>
       <div class="card-foot">${badge}${fab}</div>
@@ -863,9 +873,14 @@ function launchTarget() {
   return state.instances.find((i) => i.stellar) || null;
 }
 
+/** The Minecraft version Stellar Client runs on: its profile's, else what the launcher knows the mod needs. */
+function stellarVersion() {
+  return state.instances.find((i) => i.stellar)?.mcVersion || state.stellarVersion || '26.3';
+}
+
 /** What Launch starts: always Stellar Client (a label, not a picker). */
 function launchPicker(target) {
-  const meta = target ? loaderLabel(target) : 'Fabric · 26.3';
+  const meta = target ? loaderLabel(target) : `Fabric · ${stellarVersion()}`;
   return `<div class="picker-wrap">
       <div class="version-pick" aria-label="Launch starts Stellar Client">
         <span class="vp-text"><span class="vp-name">Stellar Client</span><span class="vp-meta">${esc(meta)}</span></span>
@@ -902,13 +917,16 @@ function viewHome() {
   const key = `${url ? url.slice(-48) : ''}|${who.slim}|${texH}`;
   const ready = status === 'running' ? ['live', 'In game'] : status === 'installing' ? ['busy', 'Getting things ready'] : error ? ['bad', 'Last launch failed'] : ['ok', 'Ready to launch'];
   const memory = state.settings ? `${(state.settings.memoryMb / 1024).toFixed(state.settings.memoryMb % 1024 ? 1 : 0)} GB memory` : '';
+  const sections = Look.get().home;
+  // The Minecraft version shown is the one that will start: the picked instance's, else Stellar Client's.
+  const heroVersion = target ? target.mcVersion : stellarVersion();
   queueMicrotask(StellarHome.mount);
   return `
     <section class="hero">
       ${StellarHome.heroBackdrop()}
       <div class="hero-copy">
         <h1 class="sr-only">Stellar Client</h1>
-        <div class="hero-kicker"><span class="hero-greet">${esc(StellarHome.greeting(who.name))}</span><i></i>Minecraft 26.3</div>
+        <div class="hero-kicker"><span class="hero-greet">${esc(StellarHome.greeting(who.name))}</span><i></i>Minecraft ${esc(heroVersion)}</div>
         <img src="wordmark.png" alt="" class="hero-wordmark">
         <p class="hero-tagline">Light Years Ahead.</p>
         <div class="hero-actions">
@@ -933,7 +951,7 @@ function viewHome() {
       </div>
     </section>
     ${state.links?.discord ? discordBanner() : ''}
-    <section class="home-section">
+    ${sections.quickPlay ? `<section class="home-section">
       <div class="section-head"><h2>Jump back in</h2>${state.instances.length ? '<button class="link" data-nav="library">View library</button>' : ''}</div>
       ${
         recent.length
@@ -941,10 +959,62 @@ function viewHome() {
           : `<div class="empty"><div class="muted">No instances yet. Create one to start playing.</div>
              <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button></div>`
       }
-    </section>
-    <section class="home-section">
+    </section>` : ''}
+    ${sections.friends ? homeFriends() : ''}
+    ${sections.stats ? homeStats() : ''}
+    ${sections.news ? `<section class="home-section">
       <div class="section-head"><h2>What's new</h2></div>
       <div class="news-grid">${(state.news || BUNDLED_NEWS).map(newsCard).join('')}</div>
+    </section>` : ''}`;
+}
+
+/** Home > Friends online (Settings > Appearance > Home page): who is on, and where. */
+function homeFriends() {
+  const S = window.StellarSocial;
+  const so = state.social;
+  const online = so.status === 'online' ? sortFriends(so.friends).filter((f) => f.online) : [];
+  let body;
+  if (so.status !== 'online') body = `<div class="home-quiet muted">${so.status === 'disabled' ? 'Stellar Social is off. Turn it on in Settings to see your friends here.' : 'Your friends show here when Stellar Social is connected.'}</div>`;
+  else if (!online.length) body = `<div class="home-quiet muted">${so.friends.length ? 'Nobody is online right now.' : 'No friends yet. Add someone on the Friends page.'}</div>`;
+  else
+    body = `<div class="home-friends">${online
+      .slice(0, 8)
+      .map((f) => {
+        const p = presenceOf(f, true);
+        const server = joinableServer(f);
+        return `<div class="home-friend panel"><button class="home-friend-main" data-pane-friend="${esc(f.uuid)}" title="Message ${esc(f.name)}">${personTile(f.name, p.cls)}<span class="grow"><span class="pf-name">${friendBadge(f)}${esc(f.name)}</span><span class="pf-where ${p.cls === 'ingame' ? 'playing' : ''}">${p.cls === 'ingame' ? S.ICON.game : ''}${esc(p.text)}</span></span></button>${
+          server ? `<button class="btn btn-sm btn-primary" data-join-friend="${esc(f.uuid)}" data-sound="on" title="Join ${esc(f.name)} on ${esc(server)}">Join</button>` : ''
+        }</div>`;
+      })
+      .join('')}</div>`;
+  return `<section class="home-section">
+      <div class="section-head"><h2>Friends online${online.length ? ` <span class="faint">${online.length}</span>` : ''}</h2><button class="link" data-nav="friends">All friends</button></div>
+      ${body}
+    </section>`;
+}
+
+/** "41h 12m" from milliseconds. */
+function playTimeText(ms) {
+  const mins = Math.floor((Number(ms) || 0) / 60000);
+  if (mins < 60) return `${mins}m`;
+  return `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
+}
+
+/** Home > Your stats: counted by the launcher from now on (time played starts with this version). */
+function homeStats() {
+  const list = state.instances;
+  const playMs = list.reduce((n, i) => n + (Number(i.playMs) || 0), 0);
+  const launches = list.reduce((n, i) => n + (Number(i.launches) || 0), 0);
+  const mods = list.reduce((n, i) => n + Object.keys(i.mods || {}).length, 0);
+  const top = list.slice().sort((a, b) => (Number(b.playMs) || 0) - (Number(a.playMs) || 0))[0];
+  const tile = (value, label, note = '') => `<div class="stat-tile panel"><div class="stat-value">${esc(value)}</div><div class="stat-label">${esc(label)}</div>${note ? `<div class="stat-note faint">${esc(note)}</div>` : ''}</div>`;
+  return `<section class="home-section">
+      <div class="section-head"><h2>Your stats</h2></div>
+      <div class="stat-grid">
+        ${tile(playTimeText(playMs), 'Time played', launches ? `${launches} ${launches === 1 ? 'launch' : 'launches'}` : 'Counts from your next game')}
+        ${tile(top && top.playMs ? top.name : 'Nothing yet', 'Most played', top && top.playMs ? playTimeText(top.playMs) : '')}
+        ${tile(String(list.length), list.length === 1 ? 'Instance' : 'Instances', mods ? `${mods} ${mods === 1 ? 'mod' : 'mods'} from Modrinth` : '')}
+      </div>
     </section>`;
 }
 
@@ -964,6 +1034,9 @@ function discordBanner() {
     </section>`;
 }
 
+// Three rows: the Library's list view (drawn here; the icon set has no plain "rows").
+const ROWS_ICON = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" class="ph"><rect x="36" y="52" width="184" height="18" rx="9"/><rect x="36" y="119" width="184" height="18" rx="9"/><rect x="36" y="186" width="184" height="18" rx="9"/></svg>';
+
 const LIB_SORTS = [
   ['recent', 'Recent'],
   ['name', 'Name'],
@@ -975,6 +1048,7 @@ function viewLibrary() {
   const list = Br ? Br.sortInstances(state.instances) : state.instances;
   const sort = Br ? Br.libSort() : 'recent';
   const n = state.instances.length;
+  const view = Look.get().libraryView;
   const tools =
     n > 1
       ? `<div class="lib-tools">
@@ -986,6 +1060,9 @@ function viewLibrary() {
           <div class="seg seg-sm br-seg" data-seg="lib-sort" role="group" aria-label="Sort instances">
             <span class="br-seg-ind" aria-hidden="true"></span>
             ${LIB_SORTS.map(([id, label]) => `<button type="button" data-lib-sort="${id}" aria-pressed="${sort === id}">${label}</button>`).join('')}
+          </div>
+          <div class="seg seg-sm lib-view" role="group" aria-label="Show instances as">
+            ${[['grid', 'Grid', I.library], ['list', 'List', ROWS_ICON]].map(([id, label, icon]) => `<button type="button" data-look="libraryView" data-value="${id}" aria-pressed="${view === id}" aria-label="${label}" title="${label}">${icon || label}</button>`).join('')}
           </div>
         </div>`
       : '';
@@ -1083,7 +1160,7 @@ function viewInstance() {
       </div>
       <div class="actions">
         ${mainButton}
-        ${inst.stellar && status !== 'running' ? `<button class="btn btn-lg" data-practice="${esc(inst.id)}" title="Open Stellar Practice: fight a bot in your own arena world" ${status === 'installing' ? 'disabled' : ''}>${ICONS.swords} Practice</button>` : ''}
+        ${(inst.stellar || (inst.addStellar && state.addon[inst.id]?.installed)) && status !== 'running' ? `<button class="btn btn-lg" data-practice="${esc(inst.id)}" title="Open Stellar Practice: fight a bot in your own arena world" ${status === 'installing' ? 'disabled' : ''}>${ICONS.swords} Practice</button>` : ''}
         <button class="btn btn-lg btn-icon" data-folder="${esc(inst.id)}" aria-label="Open folder" title="Open folder">${ICONS.folder}</button>
         ${status === 'idle' ? `<button class="btn btn-lg btn-icon" data-repair="${esc(inst.id)}" aria-label="Repair installation" title="Repair: check every game file and download damaged ones again">${ICONS.repair}</button>` : ''}
         <button class="btn btn-lg btn-icon btn-danger" data-delete="${esc(inst.id)}" aria-label="Delete instance" title="Delete instance">${ICONS.trash}</button>
@@ -1091,6 +1168,7 @@ function viewInstance() {
     </section>
     ${progressHtml(inst.id)}
     ${state.errors[inst.id] ? `<div class="error-box row"><div class="grow">${esc(state.errors[inst.id])}</div>${state.diagnoses[inst.id] ? `<button class="btn btn-sm" data-action="diagnose">Stellar Diagnostics</button>` : ''}</div>` : ''}
+    ${addonHtml(inst)}
     ${inst.loader === 'fabric' ? modsSectionHtml(inst) : ''}
     <div class="section-head log-head">
       <h2>Game output ${status === 'running' ? '<span class="log-live">Live</span>' : ''}</h2>
@@ -1111,6 +1189,60 @@ function viewInstance() {
     </div>`;
 }
 
+/**
+ * "Add Stellar" on your own instances and modpacks (main/stellar-addon.js decides and installs).
+ * On a Minecraft version Stellar isn't built for, the switch is off and says which version it needs.
+ */
+function addonHtml(inst) {
+  if (inst.stellar) return '';
+  const a = state.addon[inst.id];
+  if (!a) return '';
+  const status = statusOf(inst.id);
+  const busy = status !== 'idle' || state.addonBusy === inst.id;
+  const text = !a.ok
+    ? a.message
+    : a.on
+      ? `${a.installed ? 'Stellar Client is in this instance and is' : 'Stellar Client installs when you press Play and is then'} kept up to date by the launcher, with Fabric API. Your other mods are left alone.`
+      : a.message;
+  const chip = !a.ok ? `<span class="inst-chip addon-needs">Needs Minecraft ${esc(a.needs)}</span>` : a.on ? `<span class="inst-chip is-live">${a.installed ? 'On' : 'Installs on Play'}</span>` : '';
+  const why = !a.ok ? `Stellar Client needs Minecraft ${a.needs}` : busy ? 'Close the game to change this' : '';
+  return `
+    <section class="panel addon-row${a.on ? ' is-on' : ''}${a.ok ? '' : ' is-blocked'}" aria-label="Stellar Client">
+      <img class="addon-logo" src="logo.png" alt="">
+      <div class="grow"><div class="opt-title">Add Stellar ${chip}</div><div class="opt-hint">${esc(text)}</div></div>
+      <button class="switch ${a.on ? 'on' : ''}" role="switch" aria-checked="${a.on}" aria-label="Add Stellar Client to ${esc(inst.name)}" data-addon="${esc(inst.id)}" ${why ? `title="${esc(why)}"` : ''} ${a.ok && !busy ? '' : 'disabled'}></button>
+    </section>`;
+}
+
+async function loadAddon(id) {
+  try {
+    state.addon[id] = await api.stellar.addon(id);
+  } catch {
+    delete state.addon[id];
+  }
+  if (state.view === 'instance' && state.instanceId === id) render();
+}
+
+async function toggleAddon(id) {
+  const a = state.addon[id];
+  if (!a || state.addonBusy) return;
+  state.addonBusy = id;
+  try {
+    state.addon[id] = await api.stellar.setAddon(id, !a.on);
+    Fx.play(a.on ? 'off' : 'on');
+    await reloadInstances();
+    const inst = state.instances.find((i) => i.id === id);
+    if (!a.on) toast(`Stellar Client will be added to ${inst ? inst.name : 'this instance'} the next time you press Play${a.switchesLoader ? '. The instance now uses Fabric' : ''}.`);
+    else toast(`Stellar Client was removed from ${inst ? inst.name : 'this instance'}.`);
+    await loadMods(id);
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  } finally {
+    state.addonBusy = null;
+    if (state.view === 'instance' && state.instanceId === id) render();
+  }
+}
+
 function modsSectionHtml(inst) {
   const Br = window.StellarBrowse;
   const mods = state.mods[inst.id];
@@ -1122,7 +1254,7 @@ function modsSectionHtml(inst) {
   else
     body = mods
       .map((m, i) => {
-        const isStellar = inst.stellar && m.filename === 'stellar-client.jar';
+        const isStellar = (inst.stellar || inst.addStellar) && m.filename === 'stellar-client.jar';
         let icon = `<div class="mod-icon mod-icon-blank">${initials(m.title || m.filename)}</div>`;
         if (isStellar) icon = '<img class="mod-icon tile-logo" src="logo.png" alt="">';
         else if (m.icon && /^https:\/\//.test(m.icon)) icon = `<img class="mod-icon" src="${esc(m.icon)}" alt="">`;
@@ -1137,9 +1269,9 @@ function modsSectionHtml(inst) {
           ${update ? `<button class="btn btn-sm btn-update" data-update-mod="${esc(m.filename)}" title="${esc(update.from)} → ${esc(update.to)}">Update to ${esc(update.to)}</button>` : ''}
           ${isStellar ? '' : `<button class="switch ${m.enabled === false ? '' : 'on'}" role="switch" aria-checked="${m.enabled !== false}" aria-label="${esc(m.title)} on or off" data-toggle-mod="${esc(m.filename)}"></button>`}
           ${
-            m.projectId && !(inst.stellar && m.filename === 'stellar-client.jar')
+            m.projectId && !isStellar
               ? `<button class="btn btn-icon btn-ghost" data-remove-mod="${esc(m.projectId)}" aria-label="Remove ${esc(m.title)}" title="Remove">${ICONS.x}</button>`
-              : ''
+              : '<span class="mod-noremove" aria-hidden="true"></span>'
           }
         </div>`;
       })
@@ -1789,16 +1921,10 @@ function appearanceHtml() {
   const opt = (key, title, hint, k = '') => `
     <div class="opt-row set-item" data-k="${k}"><div class="grow"><div class="opt-title">${title}</div><div class="opt-hint">${hint}</div></div>
     <button class="switch ${p[key] ? 'on' : ''}" role="switch" aria-checked="${p[key]}" aria-label="${title}" data-pref="${key}"></button></div>`;
+  // Theme, accent, background, shape, sidebar, Home and Library: parts/look.js builds the section.
+  const bgGrid = `<div class="bg-grid">${BACKGROUNDS.map(([id, name, hint]) => `<button class="bg-pick" id="look-bg-${id}" data-bg="${id}" aria-pressed="${bg === id}"><span class="art art-${id}"></span><span class="bg-label"><span class="name">${name}</span><span class="hint">${hint}</span></span></button>`).join('')}</div>`;
   return `
-    <section class="settings-panel set-sec" id="set-appearance" data-k="look theme">
-      ${settingsHead('appearance', 'Appearance', 'Changes apply right away.')}
-      <div class="bg-grid set-item" data-k="background wallpaper theme">${BACKGROUNDS.map(([id, name, hint]) => `<button class="bg-pick" data-bg="${id}" aria-pressed="${bg === id}"><span class="art art-${id}"></span><span class="bg-label"><span class="name">${name}</span><span class="hint">${hint}</span></span></button>`).join('')}</div>
-      ${opt('animations', 'Animations', 'Page transitions, the sliding menu highlight and moving backgrounds.', 'motion reduce effects')}
-      ${opt('clickFx', 'Click effects', 'A soft ripple on buttons and a burst of stars when you launch.', 'ripple sparkle particles')}
-      ${opt('trail', 'Cursor stardust', 'A faint trail of stars follows your mouse.', 'mouse pointer trail')}
-      ${opt('bootSplash', 'Startup animation', 'The 3D logo builds itself when the launcher opens.', 'splash intro boot')}
-      ${opt('socialPane', 'Friends sidebar', 'Your friends list on the right of every page.', 'social panel')}
-    </section>
+    ${Look.html({ head: settingsHead('appearance', 'Appearance', 'Changes apply right away and are saved for you.'), bgGrid, prefRow: opt })}
     <section class="settings-panel set-sec" id="set-sound" data-k="audio">
       ${settingsHead('sound', 'Sound', 'Short, quiet recorded sounds (all CC0).')}
       ${opt('sound', 'Interface sounds', 'Clicks, toggles, launches and notifications.', 'audio mute sfx')}
@@ -2629,6 +2755,10 @@ async function openNewInstance() {
       </div>
       <div class="hint" id="ni-loader-hint"></div>
     </div>
+    <div class="field ni-stellar">
+      <div class="grow"><label for="ni-stellar">Add Stellar Client</label><div class="hint" id="ni-stellar-hint"></div></div>
+      <button type="button" class="switch" role="switch" aria-checked="false" id="ni-stellar" aria-label="Add Stellar Client to this instance"></button>
+    </div>
     <div class="modal-actions">
       <button class="btn" data-action="close-modal">Cancel</button>
       <button class="btn btn-primary" id="ni-create">Create</button>
@@ -2650,7 +2780,27 @@ async function openNewInstance() {
         ? 'Fabric lets this instance run mods, including Stellar Client.'
         : 'Plain Minecraft with no mods.'
       : `Fabric doesn't support ${versionSel.value}, so this will be vanilla.`;
+    // "Add Stellar Client": off unless you turn it on, and only on the Minecraft version Stellar is built for.
+    const fits = !needs || versionSel.value === needs;
+    if (!fits || loader !== 'fabric') addStellar = false;
+    stellarSwitch.disabled = !fits || loader !== 'fabric';
+    stellarSwitch.classList.toggle('on', addStellar);
+    stellarSwitch.setAttribute('aria-checked', String(addStellar));
+    document.getElementById('ni-stellar-hint').textContent = !fits
+      ? `Stellar Client needs Minecraft ${needs}.`
+      : loader !== 'fabric'
+        ? 'Stellar Client needs Fabric.'
+        : 'Installs Stellar Client and Fabric API when you press Play, and keeps them up to date.';
   };
+  const stellarSwitch = document.getElementById('ni-stellar');
+  const needs = state.stellarVersion;
+  let addStellar = false;
+  stellarSwitch.addEventListener('click', () => {
+    if (stellarSwitch.disabled) return;
+    addStellar = !addStellar;
+    Fx.play(addStellar ? 'on' : 'off');
+    syncLoader();
+  });
   syncLoader();
 
   versionSel.addEventListener('change', () => {
@@ -2674,6 +2824,10 @@ async function openNewInstance() {
     const name = nameInput.value.trim() || `${loader === 'fabric' ? 'Fabric' : 'Minecraft'} ${versionSel.value}`;
     try {
       const inst = await api.instances.create({ name, mcVersion: versionSel.value, loader });
+      if (addStellar) {
+        // The instance exists either way; if Stellar can't be added, say so and carry on.
+        await api.stellar.setAddon(inst.id, true).catch((err) => toast(cleanError(err), 'error'));
+      }
       closeModal();
       await reloadInstances();
       go('instance', inst.id);
@@ -3071,7 +3225,7 @@ document.addEventListener('click', (e) => {
   if (state.accountMenu && (!e.target.closest('#account-chip') || e.target.closest('.account-menu'))) {
     queueMicrotask(() => setAccountMenu(false));
   }
-  const t = e.target.closest('#bell,[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
+  const t = e.target.closest('#bell,[data-addon],[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -3093,6 +3247,10 @@ document.addEventListener('click', (e) => {
   if (t.dataset.bg) {
     Fx.setPref('background', t.dataset.bg);
     for (const b of document.querySelectorAll('[data-bg]')) b.setAttribute('aria-pressed', String(b === t));
+    return;
+  }
+  if (t.dataset.addon) {
+    toggleAddon(t.dataset.addon);
     return;
   }
   if (t.dataset.testSound) {
@@ -3235,7 +3393,11 @@ document.addEventListener('keydown', (e) => {
     render();
   }
   if (e.key === 'Escape') closeModal();
-  if (e.key === 'Enter' && e.target.matches('.card[data-open], .recent-card[data-open]')) go('instance', e.target.dataset.open);
+  // Instance cards are buttons: Enter and Space both open them.
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card[data-open], .recent-card[data-open]')) {
+    e.preventDefault();
+    go('instance', e.target.dataset.open);
+  }
 });
 
 document.addEventListener('submit', (e) => {
@@ -3461,6 +3623,13 @@ async function boot() {
   state.version = await api.version();
   state.social = social;
   state.settings = settings;
+  // The saved look, and the page the launcher opens on (Settings > Appearance > Start page).
+  Look.hydrate(settings.appearance);
+  const start = Look.get().startPage;
+  if (state.view === 'home' && start !== 'home') state.view = start;
+  api.stellar.supported().then((v) => {
+    state.stellarVersion = v || '';
+  }).catch(() => {});
   state.auth = auth;
   state.defaultSkin = await api.auth.defaultSkin().catch(() => null);
   api.stellar.links().then((l) => {
@@ -3501,5 +3670,6 @@ boot()
   })
   .finally(() => {
     render();
+    if (state.view === 'browse' && !state.browse.results) runSearch();
     bootDone();
   });

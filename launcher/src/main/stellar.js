@@ -118,6 +118,16 @@ async function findModJar(progress) {
 }
 
 /**
+ * The Stellar mod jar this PC already has, without asking GitHub: the developer override or local build
+ * (developer mode only), else the last release downloaded. null before the first download.
+ */
+function knownModJar() {
+  const override = devmode.devEnv('STELLAR_MOD_JAR');
+  if (override && fs.existsSync(override)) return override;
+  return (devmode.devMode() ? localBuildJar() : null) || newestCachedJar();
+}
+
+/**
  * The one Minecraft version a fabric.mod.json "minecraft" dependency asks for: "26.3", "=26.3", "~26.3",
  * "26.3.x", ">=26.3 <26.4" (or a one-item list of those) all give "26.3". Anything wider gives null.
  */
@@ -130,6 +140,56 @@ function exactMinecraftVersion(dep) {
   m = /^>=\s*(\d+)\.(\d+)(\.\d+)?\s+<\s*(\d+)\.(\d+)(?:\.0)?-?$/.exec(v);
   if (m && m[1] === m[4] && Number(m[5]) === Number(m[2]) + 1) return `${m[1]}.${m[2]}${m[3] || ''}`;
   return null;
+}
+
+function versionTuple(v) {
+  const m = /^(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v).trim());
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3] || 0)] : null;
+}
+
+function compareTuples(a, b) {
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
+  return 0;
+}
+
+/**
+ * Does a Minecraft version satisfy a fabric.mod.json "minecraft" dependency? Unlike exactMinecraftVersion
+ * this follows the range: "~26.3" also takes 26.3.1. A list means any of its items. Returns null when the
+ * dependency (or the version, e.g. a snapshot name) is written in a way this doesn't read.
+ */
+function minecraftMatches(dep, mcVersion) {
+  if (Array.isArray(dep)) {
+    const results = dep.map((d) => minecraftMatches(d, mcVersion));
+    if (results.includes(true)) return true;
+    return results.includes(null) ? null : false;
+  }
+  if (typeof dep !== 'string') return null;
+  const have = versionTuple(mcVersion);
+  const text = dep.trim();
+  if (text === '*') return true;
+  if (!have) return null;
+  let m = /^~\s*(\d+\.\d+(?:\.\d+)?)$/.exec(text);
+  if (m) {
+    const want = versionTuple(m[1]);
+    return have[0] === want[0] && have[1] === want[1] && have[2] >= want[2];
+  }
+  m = /^(\d+)\.(\d+)\.x$/i.exec(text);
+  if (m) return have[0] === Number(m[1]) && have[1] === Number(m[2]);
+  // One or more comparisons that must all hold: "26.3", "=26.3", ">=26.3 <26.4".
+  const parts = text.split(/\s+/).filter(Boolean);
+  // ">= 26.3" written with a space: glue the operator back onto its version.
+  for (let i = parts.length - 2; i >= 0; i--) {
+    if (/^(>=|<=|>|<|=)$/.test(parts[i])) parts.splice(i, 2, parts[i] + parts[i + 1]);
+  }
+  if (!parts.length) return null;
+  for (const part of parts) {
+    m = /^(>=|<=|>|<|=)?(\d+\.\d+(?:\.\d+)?)-?$/.exec(part);
+    if (!m) return null;
+    const c = compareTuples(have, versionTuple(m[2]));
+    const ok = { '>=': c >= 0, '<=': c <= 0, '>': c > 0, '<': c < 0, '=': c === 0 }[m[1] || '='];
+    if (!ok) return false;
+  }
+  return true;
 }
 
 /** The Minecraft version a Stellar mod jar is built for (from its fabric.mod.json), or null. */
@@ -255,4 +315,13 @@ async function prepare(instanceId, progress) {
   return notes;
 }
 
-module.exports = { getOrCreate, prepare, STELLAR_MC_VERSION, exactMinecraftVersion };
+module.exports = {
+  getOrCreate,
+  prepare,
+  STELLAR_MC_VERSION,
+  MOD_FILE,
+  exactMinecraftVersion,
+  minecraftMatches,
+  findModJar,
+  knownModJar,
+};

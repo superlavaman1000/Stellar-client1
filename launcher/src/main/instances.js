@@ -78,4 +78,31 @@ function setVersion(id, mcVersion, loaderVersion, extra = {}) {
   return instance;
 }
 
-module.exports = { dir, get, list, create, update, remove, setVersion };
+/**
+ * Sets any fields of instance.json. For the launcher's own bookkeeping ("Add Stellar", play time):
+ * not reachable from the window, which may only rename an instance (rename below).
+ */
+function set(id, fields) {
+  const instance = get(id);
+  Object.assign(instance, fields);
+  write(instance);
+  return instance;
+}
+
+/** The one change the window may make to an instance directly. */
+function rename(id, name) {
+  const clean = String(name ?? '').trim();
+  // An empty name keeps the one it had.
+  return clean ? update(id, { name: clean }) : get(id);
+}
+
+/** After a game closes: one more launch and the time it ran, for the Home page's stats. */
+function addPlayTime(id, ms) {
+  const instance = get(id);
+  instance.launches = (Number(instance.launches) || 0) + 1;
+  instance.playMs = (Number(instance.playMs) || 0) + Math.max(0, Math.round(Number(ms) || 0));
+  write(instance);
+  return instance;
+}
+
+module.exports = { dir, get, list, create, update, remove, setVersion, set, rename, addPlayTime };

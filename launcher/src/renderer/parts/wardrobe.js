@@ -149,7 +149,7 @@ const wdItem = (id) => SHOP_ITEMS.find((it) => it.id === id);
 function wdCard(it, i, worn) {
   const [rarity, color] = SHOP_RARITY[it.rarity] || SHOP_RARITY.COMMON;
   const owned = shopOwns(it);
-  return `<button class="wd-card ${worn ? 'is-worn' : ''} ${owned ? '' : 'is-locked'}" data-wd-item="${esc(it.id)}" style="--r:${color};--i:${Math.min(i, 18)}"
+  return `<button class="wd-card ${worn ? 'is-worn' : ''} ${owned ? '' : 'is-locked'}" data-wd-item="${esc(it.id)}" style="--rar:${color};--i:${Math.min(i, 18)}"
       aria-pressed="${worn}" aria-label="${esc(it.name)}, ${rarity}${owned ? '' : ', not owned'}">
     <div class="shop-pic ${it.slot === 'cape' ? 'is-cape' : ''}"><img class="shop-img" src="shop/pictures/${it.id.toLowerCase()}.png" alt="" draggable="false"></div>
     ${worn ? `<span class="wd-badge">${window.StellarIcons.check}</span>` : ''}

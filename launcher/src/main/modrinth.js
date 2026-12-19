@@ -186,7 +186,7 @@ async function checkUpdates(instanceId) {
   const dir = modsDirOf(instanceId);
   const byHash = {};
   for (const m of listMods(instanceId)) {
-    if (instance.stellar && m.filename === 'stellar-client.jar') continue; // the launcher keeps this one current
+    if ((instance.stellar || instance.addStellar) && m.filename === 'stellar-client.jar') continue; // the launcher keeps this one current
     try {
       byHash[sha1File(path.join(dir, m.enabled ? m.filename : m.filename + '.disabled'))] = m;
     } catch {

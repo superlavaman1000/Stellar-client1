@@ -15,16 +15,16 @@ html[data-bg="end"] body {
   background: var(--bg) url("../img/end/end_storm_blur.jpg") center / cover no-repeat;
 }
 html[data-bg="end"] .vignette {
-  background: linear-gradient(180deg, rgba(10, 12, 15, 0.82), rgba(10, 12, 15, 0.9) 60%, rgba(10, 12, 15, 0.94));
+  background: linear-gradient(180deg, rgba(var(--veil), 0.82), rgba(var(--veil), 0.9) 60%, rgba(var(--veil), 0.94));
 }
 
 /* ---------- Title bar ---------- */
 
-.titlebar { background: #0b0d10; border-bottom: 1px solid var(--line); box-shadow: none; }
+.titlebar { background: var(--chrome); border-bottom: 1px solid var(--line); box-shadow: none; }
 .titlebar::before, .titlebar::after { display: none; }
 .hdr-btn { border-radius: var(--r-sm); transition: background var(--t-hover), color var(--t-hover); }
-.hdr-btn:hover, .hdr-btn[aria-expanded="true"] { background: var(--s2); color: #fff; }
-.bell-dot { background: var(--accent); box-shadow: 0 0 0 2px #0b0d10; }
+.hdr-btn:hover, .hdr-btn[aria-expanded="true"] { background: var(--s2); color: var(--text-hi); }
+.bell-dot { background: var(--accent); box-shadow: 0 0 0 2px var(--chrome); }
 .account-chip { border-radius: var(--r-sm); background: var(--s2); border: 1px solid var(--line); box-shadow: none; transition: background var(--t-hover), border-color var(--t-hover); }
 .account-chip:hover, .account-chip[aria-expanded="true"] { background: #20242a; border-color: var(--line-2); }
 .update-pill { border-radius: var(--r-sm); }
@@ -96,7 +96,7 @@ html[data-bg="end"] .vignette {
   transition: background var(--t-hover), border-color var(--t-hover), color var(--t-hover);
 }
 .btn:active:not(:disabled) { transform: none; }
-.btn-primary { border-color: transparent; background: var(--accent); color: #fff; box-shadow: none; }
+.btn-primary { border-color: transparent; background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: transparent; box-shadow: none; transform: none; }
 .btn-primary:active:not(:disabled) { background: var(--accent-press); }
 
@@ -126,7 +126,7 @@ html[data-bg="end"] .vignette {
 
 .seg, .br-seg { border-radius: var(--r-sm); background: var(--s1-solid); border: 1px solid var(--line); box-shadow: none; }
 .seg button, .br-seg > button { border-radius: 3px; transition: background var(--t-hover), color var(--t-hover); }
-.seg button[aria-pressed="true"] { background: var(--s2-hover); color: #fff; box-shadow: none; }
+.seg button[aria-pressed="true"] { background: var(--s2-hover); color: var(--text-hi); box-shadow: none; }
 .seg-ind, .br-seg-ind, .set-tab-ind {
   border-radius: 3px;
   background: var(--s2-hover);
@@ -138,14 +138,14 @@ html[data-bg="end"] .vignette {
 
 input[type="text"], input[type="search"], input[type="number"], select, textarea {
   border-radius: var(--r-sm);
-  background-color: #111417;
+  background-color: var(--field);
   transition: border-color var(--t-hover), box-shadow var(--t-hover);
 }
 input[type="text"]:focus, input[type="search"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
   border-color: var(--accent);
   box-shadow: none;
 }
-select option { background: #15181c; }
+select option { background: var(--s3); }
 input[type="range"]::-webkit-slider-thumb { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
 .range-bubble { border-radius: var(--r-sm); background: var(--accent); box-shadow: none; }
 
@@ -157,7 +157,7 @@ input[type="range"]::-webkit-slider-thumb { background: #fff; box-shadow: 0 1px 
   border-radius: var(--r);
   overflow: hidden;
   border: 1px solid var(--line);
-  background: #0b0d10;
+  background: var(--chrome);
   padding-left: 28px;
 }
 .hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
@@ -167,8 +167,8 @@ input[type="range"]::-webkit-slider-thumb { background: #fff; box-shadow: 0 1px 
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(10, 12, 15, 0.92) 0%, rgba(10, 12, 15, 0.74) 38%, rgba(10, 12, 15, 0.3) 70%, rgba(10, 12, 15, 0.22) 100%),
-    linear-gradient(180deg, rgba(10, 12, 15, 0) 55%, rgba(10, 12, 15, 0.7) 100%);
+    linear-gradient(90deg, rgba(var(--veil), 0.92) 0%, rgba(var(--veil), 0.74) 38%, rgba(var(--veil), 0.3) 70%, rgba(var(--veil), 0.22) 100%),
+    linear-gradient(180deg, rgba(var(--veil), 0) 55%, rgba(var(--veil), 0.7) 100%);
 }
 .no-motion .hero-img { transition: none; }
 
@@ -195,7 +195,7 @@ input[type="range"]::-webkit-slider-thumb { background: #fff; box-shadow: 0 1px 
 .overlay { background: rgba(5, 6, 8, 0.62); }
 .modal {
   border-radius: var(--r);
-  background: #0e1114;
+  background: var(--s1-solid);
   border: 1px solid var(--line-2);
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.9);
 }
@@ -273,7 +273,7 @@ input[type="range"]::-webkit-slider-thumb { background: #fff; box-shadow: 0 1px 
 
 /* ---------- Small fixes ---------- */
 
-.art-end { background: #0b0d10 url("../img/end/end_forest_blur.jpg") center / cover no-repeat; }
+.art-end { background: var(--chrome) url("../img/end/end_forest_blur.jpg") center / cover no-repeat; }
 .bg-pick:hover .art { transform: none; }
 .bg-pick[aria-pressed="true"] { border-color: var(--accent); box-shadow: none; }
 
@@ -299,7 +299,7 @@ input[type="range"]::-webkit-slider-thumb { background: #fff; box-shadow: 0 1px 
 .launch-ok .launch-logo { animation: none; }
 .launch-steps i { background: #1d2126; box-shadow: 0 0 0 1px var(--line-2); }
 .launch-steps li.done i { background: var(--accent); box-shadow: none; }
-.launch-steps li.active { color: #fff; }
+.launch-steps li.active { color: var(--text-hi); }
 .launch-steps li.active i { background: #fff; transform: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); animation: none; }
 .launch-steps li.failed i { background: var(--bad); box-shadow: none; }
 .launch-ok .launch-steps li i { background: var(--good); box-shadow: none; }
@@ -309,14 +309,14 @@ input[type="range"]::-webkit-slider-thumb { background: #fff; box-shadow: 0 1px 
 .vx-ring2 { display: none; }
 
 /* Sliders: flat accent fill. */
-input[type="range"] { background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat, rgba(255, 255, 255, 0.1); }
+input[type="range"] { background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat, rgba(var(--tint), 0.1); }
 .range-wrap input[type="range"] { height: 4px; border-radius: 999px; }
-.mem-range.warn input[type="range"] { background: linear-gradient(var(--warn), var(--warn)) 0 / var(--fill, 50%) 100% no-repeat, rgba(255, 255, 255, 0.1); }
+.mem-range.warn input[type="range"] { background: linear-gradient(var(--warn), var(--warn)) 0 / var(--fill, 50%) 100% no-repeat, rgba(var(--tint), 0.1); }
 
 /* ---------- Boot splash: End scene behind a dark veil ---------- */
 
-#boot { background: #0a0c0f url("../img/end/end_storm_blur.jpg") center / cover no-repeat; }
-#boot::before { background: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 12%, rgba(10, 12, 15, 0.7)), rgba(10, 12, 15, 0.86) 45%); animation: none; }
+#boot { background: var(--bg) url("../img/end/end_storm_blur.jpg") center / cover no-repeat; }
+#boot::before { background: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 12%, rgba(var(--veil), 0.7)), rgba(var(--veil), 0.86) 45%); animation: none; }
 .boot-stars { display: none; }
 .boot-status::after { background: var(--accent); animation: none; opacity: 0.7; }
 .vx-glow { opacity: 0.3; animation: none; }

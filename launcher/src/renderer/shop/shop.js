@@ -97,7 +97,7 @@ function shopCard(it, i) {
   const [rarity, color] = SHOP_RARITY[it.rarity] || SHOP_RARITY.COMMON;
   const owned = shopOwns(it);
   const fresh = shop.justBought === it.id;
-  return `<button class="shop-card ${owned ? 'is-owned' : ''} ${fresh ? 'just-bought' : ''}" data-shop-item="${esc(it.id)}" style="--r:${color};--i:${Math.min(i, 18)}" aria-label="${esc(it.name)}, ${rarity} ${SHOP_SLOT[it.slot]}">
+  return `<button class="shop-card ${owned ? 'is-owned' : ''} ${fresh ? 'just-bought' : ''}" data-shop-item="${esc(it.id)}" style="--rar:${color};--i:${Math.min(i, 18)}" aria-label="${esc(it.name)}, ${rarity} ${SHOP_SLOT[it.slot]}">
     ${shopPicture(it)}
     ${it.festive ? `<span class="shop-tag" title="Winter Festival">${SI.festive}</span>` : ''}
     ${owned && (it.price || it.earned) ? `<span class="shop-check" title="${it.earned ? 'Earned' : 'Owned'}">${SI.check}</span>` : ''}
@@ -205,7 +205,7 @@ function openShopItem(id) {
     action = `<div class="shop-ledger"><span>Your Stardust</span><b>${SD}${fmt(w.stardust)}</b><span>Price</span><b>− ${fmt(it.price)}</b><span>After</span><b class="after">${SD}${fmt(w.stardust - it.price)}</b></div>
       <div class="modal-actions"><button class="btn" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-shop-buy="${esc(it.id)}">${SD}Buy for ${fmt(it.price)}</button></div>`;
   }
-  openModal(`<div class="shop-detail" style="--r:${color}">
+  openModal(`<div class="shop-detail" style="--rar:${color}">
     <div class="shop-detail-art">${shopPicture(it, 'big')}${it.festive ? `<span class="shop-tag wide">${SI.festive}Winter</span>` : ''}</div>
     <div class="shop-detail-body">
       <div class="shop-rarity-chip">${rarity} · ${SHOP_SLOT[it.slot]}${it.animated ? ' · Animated' : ''}${it.earned ? ' · Earned' : ''}</div>

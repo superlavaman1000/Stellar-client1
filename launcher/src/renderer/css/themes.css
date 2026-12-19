@@ -1,0 +1,199 @@
+/* Themes (Settings > Appearance). Each is a set of values for the variables in styles.css :root, switched
+   by data-theme on <html>. "stellar" is the default and changes nothing. A picked accent colour is set
+   inline by parts/look.js and wins over the theme's own. The names and title bar colours are in
+   main/appearance.js. */
+
+/* ---------- Midnight: blue-black, cool blue accent ---------- */
+html[data-theme="midnight"] {
+  --bg: #05070d;
+  --s1: rgba(9, 12, 20, var(--panel-alpha));
+  --s1-solid: #090c14;
+  --s2: #121724;
+  --s2-hover: #1c2437;
+  --s3: #0e121c;
+  --line: rgba(150, 178, 255, 0.1);
+  --line-2: rgba(150, 178, 255, 0.15);
+  --line-3: rgba(150, 178, 255, 0.24);
+  --text: #dfe6f5;
+  --text-2: #9aa6bf;
+  --text-3: #6f7b96;
+  --tint: 190, 210, 255;
+  --accent: #4f8cff;
+  --accent-2: #7dd3fc;
+  --chrome: #04060b;
+  --field: #0a0e17;
+  --veil: 4, 6, 12;
+  --off-fill: #1a2030;
+}
+
+/* ---------- Ember: warm charcoal, orange accent ---------- */
+html[data-theme="ember"] {
+  --bg: #0f0b09;
+  --s1: rgba(22, 16, 13, var(--panel-alpha));
+  --s1-solid: #16100d;
+  --s2: #231a15;
+  --s2-hover: #35281f;
+  --s3: #1b1410;
+  --line: rgba(255, 214, 186, 0.1);
+  --line-2: rgba(255, 214, 186, 0.15);
+  --line-3: rgba(255, 214, 186, 0.24);
+  --text: #f0e6de;
+  --text-2: #b9a89b;
+  --text-3: #8a7a6d;
+  --tint: 255, 226, 204;
+  --accent: #f0783c;
+  --accent-2: #fbbf24;
+  --chrome: #120d0b;
+  --field: #17110e;
+  --veil: 15, 10, 8;
+  --off-fill: #2c221b;
+}
+
+/* ---------- Aurora: deep teal, green accent ---------- */
+html[data-theme="aurora"] {
+  --bg: #071011;
+  --s1: rgba(10, 20, 21, var(--panel-alpha));
+  --s1-solid: #0a1415;
+  --s2: #122224;
+  --s2-hover: #1b3336;
+  --s3: #0e1b1d;
+  --line: rgba(170, 255, 235, 0.1);
+  --line-2: rgba(170, 255, 235, 0.15);
+  --line-3: rgba(170, 255, 235, 0.24);
+  --text: #dff1ec;
+  --text-2: #9bb5ae;
+  --text-3: #6d8780;
+  --tint: 200, 255, 240;
+  --accent: #2fcfa3;
+  --on-accent: #04231b;
+  --accent-2: #7dd3fc;
+  --chrome: #070f10;
+  --field: #0b1718;
+  --veil: 6, 14, 15;
+  --off-fill: #17292b;
+}
+
+/* ---------- High Contrast: black, white text, strong lines, yellow accent ---------- */
+html[data-theme="contrast"] {
+  --bg: #000;
+  --s1: rgba(0, 0, 0, var(--panel-alpha));
+  --s1-solid: #000;
+  --s2: #101010;
+  --s2-hover: #2a2a2a;
+  --s3: #000;
+  --line: rgba(255, 255, 255, 0.5);
+  --line-2: rgba(255, 255, 255, 0.7);
+  --line-3: #fff;
+  --text: #fff;
+  --text-2: #ececec;
+  --text-3: #cfcfcf;
+  --accent: #ffd60a;
+  --on-accent: #000;
+  --accent-text: var(--accent);
+  --accent-hi: var(--accent);
+  --accent-2: #5ce1ff;
+  --good-text: #7dff7d;
+  --chrome: #000;
+  --field: #000;
+  --veil: 0, 0, 0;
+  --off-fill: #000;
+}
+html[data-theme="contrast"] .vignette { background: rgba(0, 0, 0, 0.9); }
+html[data-theme="contrast"] :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+html[data-theme="contrast"] .faint, html[data-theme="contrast"] .hint { color: var(--text-2); }
+html[data-theme="contrast"] .dim { opacity: 0.85; }
+html[data-theme="contrast"] .nav-item { color: var(--text-2); }
+html[data-theme="contrast"] .switch, html[data-theme="contrast"] .settings-stack .switch { box-shadow: inset 0 0 0 2px #fff; }
+html[data-theme="contrast"] .switch.on::after, html[data-theme="contrast"] .settings-stack .switch.on::after { background: #000; }
+html[data-theme="contrast"] .btn { border-color: var(--line-2); }
+
+/* ---------- Daylight: light ---------- */
+html[data-theme="daylight"] {
+  color-scheme: light;
+  --bg: #eef0f4;
+  --s1: rgba(255, 255, 255, var(--panel-alpha));
+  --s1-solid: #fff;
+  --s2: #f0f2f6;
+  --s2-hover: #e4e7ee;
+  --s3: #fff;
+  --line: rgba(20, 24, 40, 0.11);
+  --line-2: rgba(20, 24, 40, 0.17);
+  --line-3: rgba(20, 24, 40, 0.3);
+  --text: #262a33;
+  --text-2: #555c6b;
+  --text-3: #767d8c;
+  --text-hi: #12151b;
+  --tint: 20, 24, 40;
+  --accent: #6d42e8;
+  --accent-hi: var(--accent);
+  --accent-text: color-mix(in srgb, var(--accent) 82%, black);
+  --accent-pale: color-mix(in srgb, var(--accent) 70%, black);
+  --accent-2: #0284c7;
+  --good-text: #1f8a2c;
+  --good-fill: #d9f2dc;
+  --warn: #b7791f;
+  --off-fill: #cfd3dc;
+  --chrome: #eceef3;
+  --field: #fff;
+  --veil: 238, 240, 244;
+  --shadow-pop: 0 16px 40px -14px rgba(20, 24, 40, 0.3), 0 0 0 1px var(--line-2);
+}
+/* The background scenes are night skies: under a light veil they become a soft wash. */
+html[data-theme="daylight"] .vignette { background: rgba(var(--veil), 0.88); }
+html[data-theme="daylight"] ::selection { color: #fff; }
+html[data-theme="daylight"] :is(.bell-menu, .account-menu, .picker-menu, .modal, .toast, .toast.sx) { box-shadow: var(--shadow-pop); }
+html[data-theme="daylight"] .modal { background: #fff; }
+html[data-theme="daylight"] :is(.toast, .toast.sx) { background: #fff; }
+html[data-theme="daylight"] .overlay { background: rgba(30, 34, 48, 0.4); }
+html[data-theme="daylight"] select option { background: #fff; color: var(--text); }
+html[data-theme="daylight"] .switch::after, html[data-theme="daylight"] .settings-stack .switch::after { background: #fff; box-shadow: 0 1px 2px rgba(20, 24, 40, 0.35); }
+html[data-theme="daylight"] .avatar-skin { background-color: #c9cdd6; }
+html[data-theme="daylight"] .account-chip:hover, html[data-theme="daylight"] .account-chip[aria-expanded="true"] { background: var(--s2-hover); }
+html[data-theme="daylight"] input[type="range"] { background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat, rgba(20, 24, 40, 0.14); }
+html[data-theme="daylight"] input[type="range"]::-webkit-slider-thumb { background: #fff; box-shadow: 0 0 0 1px rgba(20, 24, 40, 0.25), 0 1px 3px rgba(20, 24, 40, 0.35); }
+/* Pastel status colours were picked for dark panels. */
+html[data-theme="daylight"] :is(.pf-where.playing, .log-live) { color: #0e7490; }
+html[data-theme="daylight"] .error-box { color: #b42318; }
+html[data-theme="daylight"] .update-pill { color: #0f7a4d; }
+html[data-theme="daylight"] :is(.badge.running, .inst-chip.is-live) { color: #0f7a4d; }
+html[data-theme="daylight"] .btn-danger { color: #c0352b; }
+html[data-theme="daylight"] .mem-warn { color: #9a5b00; }
+
+/* Parts that stay dark in a light theme (pictures, the launch and start screens, the game's output):
+   inside them the dark values are back, so their text stays light. */
+html[data-theme="daylight"] :is(.hero, #boot, #launch, .console, .shop-hero, .news-art, .lib-art, .wd-stage, .shop-art) {
+  --s1: rgba(14, 17, 20, 0.92);
+  --s1-solid: #0e1114;
+  --s2: #191c1f;
+  --s2-hover: #272d35;
+  --s3: #15181c;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.11);
+  --line-3: rgba(255, 255, 255, 0.18);
+  --text: #e6e8eb;
+  --text-2: #a4a8ae;
+  --text-3: #8a8f98;
+  --text-hi: #fff;
+  --tint: 255, 255, 255;
+  --accent-hi: color-mix(in srgb, var(--accent) 70%, white);
+  --accent-text: color-mix(in srgb, var(--accent) 48%, white);
+  --accent-pale: color-mix(in srgb, var(--accent) 25%, white);
+  --chrome: #0b0d10;
+  --field: #111417;
+  --veil: 10, 12, 15;
+  --shadow-pop: 0 16px 40px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--line-2);
+  color: var(--text);
+}
+html[data-theme="daylight"] .console { background: #14171c; }
+/* Parts written for dark panels. */
+html[data-theme="daylight"] .set-bar { background: rgba(255, 255, 255, 0.88); box-shadow: 0 10px 26px -16px rgba(20, 24, 40, 0.4); }
+html[data-theme="daylight"] .pane-alert { color: #b42318; }
+html[data-theme="daylight"] .inst-chip:not(.is-quiet, .is-live, .addon-needs) { color: var(--text); }
+html[data-theme="daylight"] .recent-card.is-latest { background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 14%, transparent), var(--s1) 55%); }
+html[data-theme="daylight"] .br-icon-blank { color: #fff; }
+/* Rarity colours are bright for dark cards: deepen them on white. */
+html[data-theme="daylight"] :is(.wd-sub, .shop-rarity) { filter: brightness(0.62) saturate(1.5); }
+/* Library cards: the name sits under the picture instead of half on it. */
+html[data-theme="daylight"] .lib-id { margin-top: 0; padding-top: 10px; }
+html[data-theme="daylight"] .lib-tile { margin-top: -26px; }
+html[data-theme="daylight"] .set-search { background: var(--s2); }
