@@ -3,7 +3,7 @@ package com.stellarclient.mixin.compat;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 //? if =1.21.2 {
-/*import com.stellarclient.compat.HudElementRegistry;
+/*import com.stellarclient.compat.*; // (a wildcard: the 26.4 build texts turn the single import back into Fabric's)
 import com.stellarclient.compat.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

@@ -421,10 +421,22 @@ def stellar1212Texts = [
 	['for \\(ParticleGroup<\\?> group : particles\\.values\\(\\)\\)', 'for (Queue<Particle> group : particles.values())'],
 	['(?<![\\w$.])camera\\.getFov\\(\\)', 'com.stellarclient.compat.Misc.fov(camera)'],
 	['BeaconRenderer\\.submitBeaconBeam\\((\\w+), (\\w+), (BeaconRenderer\\.BEAM_LOCATION), ([\\d.F]+), (\\w+), ', 'BeaconRenderer.renderBeaconBeam($1, $2.buffers, $3, 0f, $4, (long) $5, '],
-	['g\\.blitSprite\\(([\\w.]+), (ICON_PROGRESS), ', 'g.blitSprite($1, net.minecraft.client.Minecraft.getInstance().getGuiSprites().getSprite($2), '],
+	['g\\.blitSprite\\([\\w.]+, ICON_PROGRESS, ', 'com.stellarclient.compat.Misc.blitSprite(g, com.stellarclient.compat.RenderPipelines.GUI_TEXTURED, ICON_PROGRESS, '],
 	['(g\\.blitSprite\\(RenderPipelines\\.GUI_TEXTURED, sprite, xo, yLineBase, 9, 9, )flash\\);', '$1net.minecraft.util.ARGB.white(flash));'],
 	['mc\\.getWindow\\(\\)\\.getAppropriateLineWidth\\(\\)', 'Math.max(2.5f, mc.getWindow().getWidth() / 1920f * 2.5f)'],
 	['Weapon\\.AXE_DISABLES_BLOCKING_FOR_SECONDS', '5f'],
+	// Texture uploads, server list (1.21.2 shapes).
+	['(\\w+)\\.getPointer\\(\\)', 'com.stellarclient.compat.Pixels.address($1)'],
+	['com\\.mojang\\.blaze3d\\.systems\\.RenderSystem\\.getDevice\\(\\)\\.createCommandEncoder\\(\\)', 'com.stellarclient.compat.TextureWriter.INSTANCE'],
+	['writeToTexture\\(([\\w.]+)\\.getTexture\\(\\), ', 'writeToTexture($1, '],
+	['self\\.getContent(Right|Y|X)\\(\\)', 'content$1'],
+	// The 26.4 block above keeps these texts as they are for other versions; a replacement that starts at the same
+	// place and is longer wins, so these include what follows (the line break, or the next character).
+	['import com\\.mojang\\.renderpearl\\.api\\.pipeline\\.RenderPipeline;(\\r?\\n)', 'import com.stellarclient.compat.RenderPipeline;$1'],
+	['com\\.mojang\\.renderpearl\\.api\\.pipeline\\.RenderPipeline pipeline(\\W)', 'com.stellarclient.compat.RenderPipeline pipeline$1'],
+	['import net\\.minecraft\\.client\\.renderer\\.RenderPipelines;(\\r?\\n)', 'import com.stellarclient.compat.RenderPipelines;$1'],
+	['net\\.minecraft\\.client\\.renderer\\.RenderPipelines\\.(\\w)', 'com.stellarclient.compat.RenderPipelines.$1'],
+	['import net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.hud\\.HudElementRegistry;(\\r?\\n)', 'import com.stellarclient.compat.HudElementRegistry;$1'],
 ]
 stellar1212Names.each { entry ->
 	def (String from, String to) = entry

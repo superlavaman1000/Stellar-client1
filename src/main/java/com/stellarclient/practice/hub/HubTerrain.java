@@ -59,9 +59,11 @@ public final class HubTerrain {
 		/*// 26.4 keeps a biome per block and asks by block position; the hub data has one per 4x4x4 cell.
 		chunk.fillBiomes((bx, by, bz) -> {
 			int qx = bx >> 2, qy = by >> 2, qz = bz >> 2;
-		*///?} else {
+		*///?}
+		//? if =1.21.2
+		/*chunk.fillBiomesFromNoise((qx, qy, qz, sampler) -> {*/
+		//? if !=1.21.2 <26.4
 		chunk.fillBiomesFromNoise((qx, qy, qz) -> {
-		//?}
 			int index = (qy >> 2) - minSection;
 			Holder<Biome>[] cell = index >= 0 && index < sections ? cells[index] : null;
 			return cell == null ? biomes[0] : cell[(qy & 3) << 4 | (qz & 3) << 2 | qx & 3];
