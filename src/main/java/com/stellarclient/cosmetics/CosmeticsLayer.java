@@ -32,6 +32,8 @@ import org.joml.Vector3f;
  */
 public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public static final Identifier WHITE = Identifier.fromNamespaceAndPath("stellar", "textures/cosmetics/white.png");
+	/** Blocks from the camera beyond which models are drawn from their coarser copies (see Model.Part.far). */
+	private static final double FAR = 12;
 	private static final Cosmetic.Slot[] MODEL_SLOTS = {Cosmetic.Slot.HAT, Cosmetic.Slot.BACK, Cosmetic.Slot.PET};
 	/** Per player: the springy copies of the pulls on swinging parts, {drag, its speed, sideways drag, its speed, age, phase}. */
 	private static final Map<Integer, float[]> SPRINGS = new HashMap<>();
@@ -88,6 +90,8 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		float t = state.ageInTicks;
 		float move = Math.min(1, state.walkAnimationSpeed);
 		boolean helmet = !state.headEquipment.isEmpty();
+		// Far away, the finest models are drawn from their coarser copies: the detail is smaller than a pixel there.
+		boolean far = !preview && state.distanceToCameraSq > FAR * FAR;
 		boolean elytra = state.chestEquipment.is(Items.ELYTRA) || state.isFallFlying;
 		boolean chestplate = !state.chestEquipment.isEmpty() && !elytra;
 		pose(state, cape, pose);
@@ -127,7 +131,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				}
 				if (part.anchor == Model.Anchor.HEAD && helmet) poseStack.scale(1.12f, 1.12f, 1.12f);
 				poseStack.mulPose(part.transform(pose, ride, scratch));
-				submit(collector, poseStack, part.mesh, lightCoords);
+				submit(collector, poseStack, far && part.far != null ? part.far : part.mesh, lightCoords);
 				poseStack.popPose();
 			}
 		}

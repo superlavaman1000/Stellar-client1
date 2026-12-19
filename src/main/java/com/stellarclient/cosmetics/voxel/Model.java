@@ -84,6 +84,11 @@ public final class Model {
 
 	public static final class Part {
 		public final Mesh mesh;
+		/**
+		 * For parts finer than half-pixel voxels, the same part in voxels twice the size, drawn instead when the
+		 * wearer is far away (the fine detail is smaller than a screen pixel there); otherwise null.
+		 */
+		public final Mesh far;
 		/** The voxels the mesh was baked from (for exporting the model). */
 		public final Voxels voxels;
 		public final Anchor anchor;
@@ -99,6 +104,7 @@ public final class Model {
 		Part(Voxels voxels, Anchor anchor) {
 			this.voxels = voxels;
 			this.mesh = voxels.bake();
+			this.far = voxels.res < 0.5f ? voxels.coarse().bake() : null;
 			this.anchor = anchor;
 		}
 

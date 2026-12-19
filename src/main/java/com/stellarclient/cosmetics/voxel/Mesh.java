@@ -58,6 +58,8 @@ public final class Mesh {
 				Integer other = v.cells.get(Voxels.key(x + n[0], y + n[1], z + n[2]));
 				// Hidden behind a neighbour, unless that neighbour is glass and this voxel isn't.
 				if (other != null && (group(other) != GLASS || g == GLASS)) continue;
+				// Turned into a sealed hollow or the head: never seen.
+				if (other == null && v.hidden != null && v.hidden.at(x + n[0], y + n[1], z + n[2])) continue;
 				int[][] corners = corners(d);
 				for (int[] q : corners) {
 					pos[g].add((x + q[0]) * r);

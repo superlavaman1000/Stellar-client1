@@ -339,6 +339,223 @@ public final class Voxels {
 		return this;
 	}
 
+	/** Space inside the shape's closed hollows, and the head under a hat (see seal): faces turned to it are never drawn. */
+	Solid hidden;
+
+	/**
+	 * Marks the hollows: empty space the outside can't reach without passing through the shape or through
+	 * around (the head under a hat). Faces turned into a hollow or into around are left out of the mesh, so a
+	 * hat built as a thin shell draws no more than its outside does. Call it when the shape is finished.
+	 */
+	public Voxels seal(Solid around) {
+		if (cells.isEmpty()) return this;
+		int x0 = minX - 1, y0 = minY - 1, z0 = minZ - 1;
+		int nx = maxX - minX + 3, ny = maxY - minY + 3, nz = maxZ - minZ + 3;
+		boolean[] wall = new boolean[nx * ny * nz];
+		for (long k : cells.keySet()) {
+			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
+			wall[((x - x0) * ny + (y - y0)) * nz + (z - z0)] = true;
+		}
+		if (around != null) {
+			for (int x = 0; x < nx; x++)
+				for (int y = 0; y < ny; y++)
+					for (int z = 0; z < nz; z++) if (around.at(x + x0, y + y0, z + z0)) wall[(x * ny + y) * nz + z] = true;
+		}
+		// flood the empty space in from the edges of the box; whatever it can't reach is a hollow
+		boolean[] outside = new boolean[wall.length];
+		int[] queue = new int[wall.length];
+		int head = 0, tail = 0;
+		for (int x = 0; x < nx; x++)
+			for (int y = 0; y < ny; y++)
+				for (int z = 0; z < nz; z++) {
+					if (x != 0 && y != 0 && z != 0 && x != nx - 1 && y != ny - 1 && z != nz - 1) continue;
+					int i = (x * ny + y) * nz + z;
+					if (wall[i] || outside[i]) continue;
+					outside[i] = true;
+					queue[tail++] = i;
+				}
+		int[] step = {ny * nz, -ny * nz, nz, -nz, 1, -1};
+		while (head < tail) {
+			int i = queue[head++];
+			int x = i / (ny * nz), y = (i / nz) % ny, z = i % nz;
+			for (int d = 0; d < 6; d++) {
+				if (d == 0 && x == nx - 1 || d == 1 && x == 0 || d == 2 && y == ny - 1 || d == 3 && y == 0 || d == 4 && z == nz - 1 || d == 5 && z == 0) continue;
+				int j = i + step[d];
+				if (wall[j] || outside[j]) continue;
+				outside[j] = true;
+				queue[tail++] = j;
+			}
+		}
+		Solid prev = hidden;
+		hidden = (x, y, z) -> {
+			if (around != null && around.at(x, y, z)) return true;
+			if (prev != null && prev.at(x, y, z)) return true;
+			int gx = x - x0, gy = y - y0, gz = z - z0;
+			if (gx < 0 || gy < 0 || gz < 0 || gx >= nx || gy >= ny || gz >= nz) return false;
+			int i = (gx * ny + gy) * nz + gz;
+			return !wall[i] && !outside[i];
+		};
+		return this;
+	}
+
+	/**
+	 * Hollows the shape out, keeping a skin depth voxels thick (counted in steps to the empty space outside
+	 * it; around counts as filled, so the skin against the head goes too). Use with {@link #seal} so the
+	 * hollow costs nothing to draw: a big hat stays light to store and send.
+	 */
+	public Voxels hollow(int depth, Solid around) {
+		if (cells.isEmpty()) return this;
+		int x0 = minX - 1, y0 = minY - 1, z0 = minZ - 1;
+		int nx = maxX - minX + 3, ny = maxY - minY + 3, nz = maxZ - minZ + 3;
+		int[] dist = new int[nx * ny * nz];
+		java.util.Arrays.fill(dist, Integer.MAX_VALUE);
+		boolean[] full = new boolean[dist.length];
+		for (long k : cells.keySet()) {
+			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
+			full[((x - x0) * ny + (y - y0)) * nz + (z - z0)] = true;
+		}
+		int[] queue = new int[dist.length];
+		int head = 0, tail = 0;
+		for (int x = 0; x < nx; x++)
+			for (int y = 0; y < ny; y++)
+				for (int z = 0; z < nz; z++) {
+					int i = (x * ny + y) * nz + z;
+					if (full[i] || around != null && around.at(x + x0, y + y0, z + z0)) continue;
+					dist[i] = 0;
+					queue[tail++] = i;
+				}
+		int[] step = {ny * nz, -ny * nz, nz, -nz, 1, -1};
+		while (head < tail) {
+			int i = queue[head++];
+			int x = i / (ny * nz), y = (i / nz) % ny, z = i % nz;
+			for (int d = 0; d < 6; d++) {
+				if (d == 0 && x == nx - 1 || d == 1 && x == 0 || d == 2 && y == ny - 1 || d == 3 && y == 0 || d == 4 && z == nz - 1 || d == 5 && z == 0) continue;
+				int j = i + step[d];
+				if (!full[j] || dist[j] != Integer.MAX_VALUE) continue;
+				dist[j] = dist[i] + 1;
+				queue[tail++] = j;
+			}
+		}
+		cells.keySet().removeIf(k -> {
+			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
+			return dist[((x - x0) * ny + (y - y0)) * nz + (z - z0)] > depth;
+		});
+		return this;
+	}
+
+	/** Space that isn't part of a shape but counts as filled when lighting it (the head under a hat). */
+	@FunctionalInterface
+	public interface Solid {
+		boolean at(int x, int y, int z);
+	}
+
+	/**
+	 * Bakes soft light into the colours, so a shape reads as rounded even before the game lights it: each
+	 * voxel's surface direction is worked out from the empty space within radius voxels of it, then the voxel
+	 * is brightened where it faces up towards the light (above and a little in front), darkened where it
+	 * faces down, and darkened in creases and folds where the shape crowds round it (edges catch a little
+	 * extra light). Glowing voxels are left alone and glass gets half. around marks extra space that counts as
+	 * filled (the head, so a hat is shaded where it meets it), as do the hollows marked by seal; around may be null. strength 1 is the usual amount.
+	 */
+	public Voxels light(int radius, float strength, Solid around) {
+		if (cells.isEmpty()) return this;
+		int pad = radius + 1;
+		int x0 = minX - pad, y0 = minY - pad, z0 = minZ - pad;
+		int nx = maxX - minX + 1 + 2 * pad, ny = maxY - minY + 1 + 2 * pad, nz = maxZ - minZ + 1 + 2 * pad;
+		boolean[] full = new boolean[nx * ny * nz];
+		for (long k : cells.keySet()) {
+			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
+			full[((x - x0) * ny + (y - y0)) * nz + (z - z0)] = true;
+		}
+		if (around != null || hidden != null) {
+			for (int x = 0; x < nx; x++)
+				for (int y = 0; y < ny; y++)
+					for (int z = 0; z < nz; z++) {
+						int wx = x + x0, wy = y + y0, wz = z + z0;
+						if (around != null && around.at(wx, wy, wz) || hidden != null && hidden.at(wx, wy, wz)) full[(x * ny + y) * nz + z] = true;
+					}
+		}
+		java.util.List<int[]> offsets = new java.util.ArrayList<>();
+		// how open a voxel on a flat surface is: the half of its neighbourhood above it
+		int above = 0;
+		for (int dx = -radius; dx <= radius; dx++)
+			for (int dy = -radius; dy <= radius; dy++)
+				for (int dz = -radius; dz <= radius; dz++) {
+					int d2 = dx * dx + dy * dy + dz * dz;
+					if (d2 > 0 && d2 <= radius * radius) offsets.add(new int[] {dx, dy, dz});
+					if (d2 > 0 && d2 <= radius * radius && dy > 0) above++;
+				}
+		float flat = above / (float) offsets.size();
+		float lx = 0.28f, ly = 1f, lz = 0.42f;
+		float ll = (float) Math.sqrt(lx * lx + ly * ly + lz * lz);
+		lx /= ll;
+		ly /= ll;
+		lz /= ll;
+		Map<Long, Integer> lit = new HashMap<>();
+		for (Map.Entry<Long, Integer> e : cells.entrySet()) {
+			int c = e.getValue();
+			int a = c >>> 24;
+			if (a == GLOW) continue;
+			long k = e.getKey();
+			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
+			int gx = x - x0, gy = y - y0, gz = z - z0;
+			float sx = 0, sy = 0, sz = 0;
+			int empty = 0;
+			for (int[] o : offsets) {
+				if (full[((gx + o[0]) * ny + (gy + o[1])) * nz + (gz + o[2])]) continue;
+				sx += o[0];
+				sy += o[1];
+				sz += o[2];
+				empty++;
+			}
+			if (empty == 0) continue; // inside: never seen
+			float len = (float) Math.sqrt(sx * sx + sy * sy + sz * sz);
+			// a thin sheet has empty space on both sides: its direction is unclear, so it gets no slope light
+			float sure = Math.min(1, len / (empty * 0.35f + 1e-3f));
+			float facing = len < 1e-3f ? 0 : (sx * lx + sy * ly + sz * lz) / len * sure;
+			float open = empty / (float) offsets.size();
+			float crease = Math.max(-0.32f, Math.min(0.08f, (open - flat) * 0.7f));
+			float f = 1 + strength * (0.22f * facing - 0.04f + crease);
+			if (a != 0xFF) f = 1 + (f - 1) * 0.5f;
+			lit.put(k, shade(c, f));
+		}
+		cells.putAll(lit);
+		return this;
+	}
+
+	/**
+	 * The same shape with voxels twice the size, for drawing it far away where the fine detail can't be seen
+	 * anyway: a big voxel is filled where at least two of its eight small ones are, in their average colour.
+	 */
+	public Voxels coarse() {
+		Voxels c = new Voxels(res * 2);
+		Map<Long, int[]> sum = new HashMap<>();
+		for (Map.Entry<Long, Integer> e : cells.entrySet()) {
+			long k = e.getKey();
+			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
+			int col = e.getValue();
+			int[] a = sum.computeIfAbsent(key(Math.floorDiv(x, 2), Math.floorDiv(y, 2), Math.floorDiv(z, 2)), q -> new int[8]);
+			a[0]++;
+			a[1] += (col >> 16) & 255;
+			a[2] += (col >> 8) & 255;
+			a[3] += col & 255;
+			a[4 + Mesh.group(col)]++;
+			a[7] = Math.max(a[7], col >>> 24 == 0xFF || col >>> 24 == GLOW ? 0 : col >>> 24);
+		}
+		for (Map.Entry<Long, int[]> e : sum.entrySet()) {
+			int[] a = e.getValue();
+			if (a[0] < 2) continue;
+			long k = e.getKey();
+			int x = (int) ((k >>> 42) & 0x1FFFFF) - 4096, y = (int) ((k >>> 21) & 0x1FFFFF) - 4096, z = (int) (k & 0x1FFFFF) - 4096;
+			int g = a[4] >= a[5] && a[4] >= a[6] ? Mesh.SOLID : a[5] >= a[6] ? Mesh.GLOW : Mesh.GLASS;
+			int alpha = g == Mesh.SOLID ? 0xFF : g == Mesh.GLOW ? GLOW : Math.max(0x40, a[7]);
+			c.set(x, y, z, alpha << 24 | (a[1] / a[0]) << 16 | (a[2] / a[0]) << 8 | a[3] / a[0]);
+		}
+		Solid fine = hidden;
+		if (fine != null) c.hidden = (x, y, z) -> fine.at(2 * x, 2 * y, 2 * z) && fine.at(2 * x + 1, 2 * y + 1, 2 * z + 1);
+		return c;
+	}
+
 	public Mesh bake() {
 		return Mesh.bake(this);
 	}
