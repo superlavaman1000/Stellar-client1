@@ -76,8 +76,9 @@ base {
 }
 
 // Automated in-game tests (gradlew runClientGameTest): starts Minecraft, creates a world,
-// drives the Stellar menu and HUD editor, and saves screenshots.
-fabricApi {
+// drives the Stellar menu and HUD editor, and saves screenshots. A family whose Fabric API has no client game test
+// module (1.21.2) sets stellar.client_gametests=false and has a smaller smoke test instead (see its block below).
+if (project.findProperty('stellar.client_gametests') != 'false') fabricApi {
 	configureTests {
 		createSourceSet = true
 		modId = "stellar-gametest"
@@ -480,6 +481,37 @@ stellar1212Texts.each { entry ->
 	def (String from, String to) = entry
 	sc.replacements.regex(stellar1212) {
 		replace(from, to, '(?!)', '')
+	}
+}
+// The smoke test (src/smoke1212/, plain 1.21.2 code): 1.21.2 has no Fabric client game test module, so
+// "gradlew :1.21.2:runClientSmoke -Pstellar.families=1.21.2" starts the game with a small test mod that opens the
+// title screen, menus, a flat world, HUD, cosmetics and the map, saves screenshots to
+// build/run/clientGameTest-1.21.2/screenshots/ and quits.
+if (stellar1212) {
+	sourceSets {
+		smoke {
+			java.srcDirs = [rootProject.file('src/smoke1212/java')]
+			resources.srcDirs = [rootProject.file('src/smoke1212/resources')]
+			compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+			runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+		}
+	}
+	loom {
+		mods {
+			stellar { sourceSet sourceSets.main }
+			stellarSmoke { sourceSet sourceSets.smoke }
+		}
+		runs {
+			clientSmoke {
+				client()
+				name = "Client Smoke Test"
+				source sourceSets.smoke
+				runDir = project.relativePath(gameTestDir)
+				vmArg "-Dstellar.social.url=ws://127.0.0.1:1"
+				vmArg "-Dstellar.smoke=true"
+				ideConfigGenerated false
+			}
+		}
 	}
 }
 // ---- end 1.21.2 family ----
