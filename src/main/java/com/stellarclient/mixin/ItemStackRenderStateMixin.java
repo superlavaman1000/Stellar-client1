@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.9 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.shield.ShieldSkins;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -30,3 +31,36 @@ public abstract class ItemStackRenderStateMixin {
 		ShieldSkins.display(stellar$before == null ? ItemDisplayContext.NONE : stellar$before);
 	}
 }
+//?} else {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+import com.stellarclient.cosmetics.shield.ShieldSkins;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.world.item.ItemDisplayContext;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// Before 1.21.9 the item state draws straight into the buffers (render instead of submit).
+@Mixin(ItemStackRenderState.class)
+public abstract class ItemStackRenderStateMixin {
+	@Shadow
+	ItemDisplayContext displayContext;
+
+	@Unique
+	private ItemDisplayContext stellar$before;
+
+	@Inject(method = "render", at = @At("HEAD"))
+	private void stellar$beginItem(PoseStack poseStack, MultiBufferSource buffers, int light, int overlay, CallbackInfo ci) {
+		stellar$before = ShieldSkins.display(displayContext);
+	}
+
+	@Inject(method = "render", at = @At("RETURN"))
+	private void stellar$endItem(PoseStack poseStack, MultiBufferSource buffers, int light, int overlay, CallbackInfo ci) {
+		ShieldSkins.display(stellar$before == null ? ItemDisplayContext.NONE : stellar$before);
+	}
+}
+*///?}

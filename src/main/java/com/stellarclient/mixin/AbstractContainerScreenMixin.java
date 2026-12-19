@@ -50,8 +50,11 @@ public abstract class AbstractContainerScreenMixin {
 	@Inject(method = "extractSlots", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?} else
+	*///?} else if >=1.21.11 {
 	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
+	//?} else {
+	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?}
 		if (stellar$self() instanceof CreativeModeInventoryScreen || !InventorySearch.filtering(stellar$self())) return;
 		for (Slot slot : menu.slots) {
 			if (slot.isActive() && !InventorySearch.matches(slot.getItem())) {
@@ -60,7 +63,10 @@ public abstract class AbstractContainerScreenMixin {
 		}
 	}
 
+	//? if >=1.21.6 {
 	@Inject(method = "extractContents", at = @At("TAIL"))
+	//?} else
+	/*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("TAIL"))*/
 	//? if >=26.4 {
 	/*private void stellar$searchBox(GuiGraphicsExtractor g, CallbackInfo ci) {
 	*///?} else
@@ -71,7 +77,12 @@ public abstract class AbstractContainerScreenMixin {
 	}
 
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	//? if >=1.21.9 {
 	private void stellar$searchKeys(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+	//?} else {
+	/*private void stellar$searchKeys(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+		KeyEvent event = new KeyEvent(key, scancode, modifiers);
+	*///?}
 		if (stellar$self() instanceof CreativeModeInventoryScreen) return;
 		if (InventorySearch.keyPressed(stellar$self(), event)) cir.setReturnValue(true);
 	}
@@ -83,7 +94,12 @@ public abstract class AbstractContainerScreenMixin {
 
 	/** Drop protection also covers the drop key over a slot, the usual way gear gets thrown from a container. */
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	//? if >=1.21.9 {
 	private void stellar$confirmSlotDrop(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+	//?} else {
+	/*private void stellar$confirmSlotDrop(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+		KeyEvent event = new KeyEvent(key, scancode, modifiers);
+	*///?}
 		//? if >=26.4 {
 		/*Slot hoveredSlot = getHoveredSlot() == null ? null : getHoveredSlot().slot();
 		*///?}

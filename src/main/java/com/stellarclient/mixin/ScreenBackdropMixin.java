@@ -33,8 +33,12 @@ public abstract class ScreenBackdropMixin {
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
 		//? if >=26.4 {
 		/*target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements()V"))
-		*///?} else
+		*///?} else if >=1.21.6 {
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements(IIF)V"))
+		//?} else {
+		/*// before 1.21.6: right after the screen has drawn, before its deferred tooltip
+		shift = At.Shift.AFTER, target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
+		*///?}
 	//? if >=26.4 {
 	/*private void stellar$toastsUnderTooltips(GuiGraphicsExtractor g, CallbackInfo ci) {
 		int mouseX = g.mouseX(), mouseY = g.mouseY();

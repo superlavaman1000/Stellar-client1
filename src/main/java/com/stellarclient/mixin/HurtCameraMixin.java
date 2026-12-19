@@ -10,8 +10,13 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 /** Hurt Camera: the damage tilt strength, and the roll when you die. Purely visual. */
 @Mixin(GameRenderer.class)
 public abstract class HurtCameraMixin {
+	//? if >=26.1 {
 	@ModifyExpressionValue(method = "bobHurt", at = @At(value = "FIELD",
 		target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;damageTiltStrength:D"))
+	//?} else {
+	/*// before 26.1 the strength is the option itself, unboxed (the only doubleValue() in bobHurt)
+	@ModifyExpressionValue(method = "bobHurt", at = @At(value = "INVOKE", target = "Ljava/lang/Double;doubleValue()D"))
+	*///?}
 	private double stellar$hurtTilt(double vanilla) {
 		return Modules.HURT_CAMERA.tilt(vanilla);
 	}

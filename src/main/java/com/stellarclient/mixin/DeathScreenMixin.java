@@ -21,9 +21,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** The Stellar death card: where you died, how long you lived and what you lost. */
 @Mixin(DeathScreen.class)
 public abstract class DeathScreenMixin {
+	//? if >=1.21.11 {
 	@Shadow
 	@Final
 	private LocalPlayer player;
+	//?}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	//? if >=26.4 {
@@ -32,6 +34,10 @@ public abstract class DeathScreenMixin {
 	*///?} else
 	private void stellar$card(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		if (!Modules.DEATH_WAYPOINTS.enabled || !Modules.DEATH_WAYPOINTS.card.get()) return;
+		//? if <1.21.11 {
+		/*LocalPlayer player = Minecraft.getInstance().player; // the screen keeps no player before 1.21.11
+		if (player == null) return;
+		*///?}
 		Screen self = (Screen) (Object) this;
 		Minecraft mc = Minecraft.getInstance();
 		List<String[]> rows = new ArrayList<>();

@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=26.1 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Camera;
@@ -43,3 +44,29 @@ public abstract class CameraMixin {
 		return (float) (fov / zoom);
 	}
 }
+//?} else {
+/*import com.stellarclient.module.Modules;
+import net.minecraft.client.Camera;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+// Before 26.1 the camera turns to the entity in setup and the field of view is GameRenderer.getFov
+// (mixin.compat.GameRendererZoomMixin has the custom FOV and zoom there).
+@Mixin(Camera.class)
+public abstract class CameraMixin {
+	// Freelook: the camera takes its own direction instead of the player's.
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setup", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"))
+	private float stellar$freelookYaw(net.minecraft.world.entity.Entity entity, float a,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original) {
+		return Modules.FREELOOK.active() ? Modules.FREELOOK.yaw() : original.call(entity, a);
+	}
+
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setup", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"))
+	private float stellar$freelookPitch(net.minecraft.world.entity.Entity entity, float a,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original) {
+		return Modules.FREELOOK.active() ? Modules.FREELOOK.pitch() : original.call(entity, a);
+	}
+}
+*///?}

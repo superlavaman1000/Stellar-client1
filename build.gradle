@@ -368,6 +368,11 @@ if (family == '1.21.5') {
 			replace '\\.getGameRules\\(\\)\\.set\\(GameRules\\.ADVANCE_WEATHER, (true|false), null\\)', '.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set($1, null)', '(?!)', ''
 			replace '\\.getGameRules\\(\\)\\.set\\(GameRules\\.SPAWN_MOBS, (true|false), null\\)', '.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set($1, null)', '(?!)', ''
 			replace 'com\\.mojang\\.blaze3d\\.platform\\.TextInputManager\\.class\\.getDeclaredField\\("textInputEnabled"\\)', 'com.stellarclient.compat.TextInputManager.class.getDeclaredField("enabled")', '(?!)', ''
+			// mixin descriptors of methods that kept their pre-1.21.9 names and types
+			replace 'getArmPose\\(Lnet/minecraft/world/entity/Avatar;', 'getArmPose(Lnet/minecraft/world/entity/player/Player;', '(?!)', ''
+			replace '\\bextractRenderState(\\(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F\\)V)', 'extractRenderState$1', '(?!)', ''
+			// HUD text shadow: 1.21.5 draws text with drawString (a String and a FormattedCharSequence form, both returning the end x)
+			replace 'method = "text\\(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ\\)V"', 'method = {"drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I", "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I"}', '(?!)', ''
 			// word renames
 			replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
 			replace '\\bIdentifier\\b', 'ResourceLocation', '\\bResourceLocation\\b', 'Identifier'

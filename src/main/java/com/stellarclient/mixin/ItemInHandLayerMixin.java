@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.9 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.pvp.PvpOptimizerModule;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -31,3 +32,42 @@ public abstract class ItemInHandLayerMixin {
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHeld();
 	}
 }
+//?} else {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+import com.stellarclient.pvp.PvpOptimizerModule;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// Before 1.21.9: renderArmWithItem, and the render state has no item stacks, so the stack comes from the entity.
+@Mixin(ItemInHandLayer.class)
+public abstract class ItemInHandLayerMixin {
+	@Inject(method = "renderArmWithItem", at = @At("HEAD"))
+	private void stellar$beginHeld(ArmedEntityRenderState state, ItemStackRenderState item, HumanoidArm arm, PoseStack poseStack,
+		MultiBufferSource buffers, int light, CallbackInfo ci) {
+		int id = state instanceof PlayerRenderState player ? player.id : -1;
+		ItemStack itemStack = ItemStack.EMPTY;
+		Minecraft mc = Minecraft.getInstance();
+		if (id >= 0 && mc.level != null && mc.level.getEntity(id) instanceof LivingEntity living) itemStack = living.getItemHeldByArm(arm);
+		PvpOptimizerModule.beginHeld(id, itemStack);
+		if (id >= 0) com.stellarclient.cosmetics.shield.ShieldSkins.beginHeld(id, itemStack);
+	}
+
+	@Inject(method = "renderArmWithItem", at = @At("RETURN"))
+	private void stellar$endHeld(ArmedEntityRenderState state, ItemStackRenderState item, HumanoidArm arm, PoseStack poseStack,
+		MultiBufferSource buffers, int light, CallbackInfo ci) {
+		PvpOptimizerModule.endHeld();
+		com.stellarclient.cosmetics.shield.ShieldSkins.endHeld();
+	}
+}
+*///?}

@@ -19,7 +19,13 @@ public abstract class InventoryStyleContainerMixin {
 	protected Slot hoveredSlot;
 	//?}
 
+	//? if >=1.21.6 {
 	@Inject(method = "extractContents", at = @At("HEAD"))
+	//?} else {
+	/*// before 1.21.6 the contents follow the background and widgets inside render
+	@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+		target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
+	*///?}
 	//? if >=26.4 {
 	/*private void stellar$styleBegin(GuiGraphicsExtractor g, CallbackInfo ci) {
 	*///?} else
@@ -27,7 +33,10 @@ public abstract class InventoryStyleContainerMixin {
 		InventoryStyle.beginContents((Screen) (Object) this);
 	}
 
+	//? if >=1.21.6 {
 	@Inject(method = "extractContents", at = @At("TAIL"))
+	//?} else
+	/*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("TAIL"))*/
 	//? if >=26.4 {
 	/*private void stellar$styleEnd(GuiGraphicsExtractor g, CallbackInfo ci) {
 	*///?} else

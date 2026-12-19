@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=26.2 {
 import com.stellarclient.gui.title.MenuTransitions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -34,3 +35,29 @@ public abstract class GuiSetScreenMixin {
 		return replaced;
 	}
 }
+//?} else {
+/*import com.stellarclient.gui.title.MenuTransitions;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+// Before 26.x the screens belong to Minecraft itself (Minecraft.setScreen, Minecraft.screen).
+@Mixin(Minecraft.class)
+public abstract class GuiSetScreenMixin {
+	@Shadow
+	public Screen screen;
+
+	@Shadow
+	private boolean clientLevelTeardownInProgress;
+
+	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
+	private Screen stellar$replace(Screen next) {
+		Screen replaced = MenuTransitions.replace((Minecraft) (Object) this, next, clientLevelTeardownInProgress);
+		MenuTransitions.onScreenChange(screen, replaced);
+		return replaced;
+	}
+}
+*///?}
