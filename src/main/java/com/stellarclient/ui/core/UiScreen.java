@@ -204,9 +204,7 @@ public abstract class UiScreen extends Screen {
 		GuiGraphicsExtractor.requestedCursor = null;
 		extractBackground(g, mouseX, mouseY, partialTick);
 		extractRenderState(g, mouseX, mouseY, partialTick);
-		g.nextStratum();
-		extractTopLayer(g);
-		GuiGraphicsExtractor.flushDeferred(raw);
+		g.nextStratum(); // the top layer and tooltips follow in ScreenBackdropMixin (renderWithTooltip)
 		com.stellarclient.compat.mc121.cursor.CursorType.apply(GuiGraphicsExtractor.requestedCursor);
 	}
 

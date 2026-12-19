@@ -17,6 +17,7 @@ public abstract class MultiPlayerGameModeMixin {
 		com.stellarclient.module.Modules.PVP_ENGINE.afterAttack(player, entity);
 	}
 
+	//? if >=1.21.2
 	@Inject(method = "dropItem", at = @At("HEAD"), cancellable = true)
 	private void stellar$confirmDrop(LocalPlayer player, boolean all, CallbackInfo ci) {
 		if (!InventoryTools.allowDrop(player.getInventory().getSelectedItem())) ci.cancel();

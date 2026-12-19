@@ -32,6 +32,7 @@ public class AvatarRendererMixin {
 	private void stellar$state(net.minecraft.client.player.AbstractClientPlayer entity, float yaw, float partialTicks, com.mojang.blaze3d.vertex.PoseStack poseStack,
 		net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
 		AvatarRenderState state = AvatarRenderState.begin(entity, partialTicks);
+		if (state.nameTag != null && Modules.STREAMER.rewrites()) state.nameTag = Modules.STREAMER.clean(state.nameTag); // as EntityRendererMixin
 		stellar$emote(entity, state, partialTicks, ci);
 		stellar$cape(entity, state, partialTicks, ci);
 	}

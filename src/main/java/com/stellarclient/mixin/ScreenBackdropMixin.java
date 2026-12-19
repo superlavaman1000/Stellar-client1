@@ -18,6 +18,28 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Screen.class)
 public abstract class ScreenBackdropMixin {
+	//? if <1.21.2 {
+	/*@Inject(method = "renderPanorama", at = @At("HEAD"), cancellable = true)
+	private void stellar$backdrop121(net.minecraft.client.gui.GuiGraphics raw, float partialTick, CallbackInfo ci) {
+		stellar$backdrop(GuiGraphicsExtractor.of(raw), partialTick, ci);
+	}
+
+	// After the screen has drawn and before vanilla's deferred tooltip: toasts, a toolkit screen's top layer, then
+	// the tooltips Stellar asked for this frame.
+	@Inject(method = "renderWithTooltip", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", shift = At.Shift.AFTER))
+	private void stellar$toastsUnderTooltips121(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+		stellar$toastsUnderTooltips(GuiGraphicsExtractor.of(raw), mouseX, mouseY, partialTick, ci);
+		GuiGraphicsExtractor.flushDeferred(raw);
+	}
+
+	@Inject(method = "renderWithTooltip", at = @At("HEAD"))
+	private void stellar$uiScale121(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+		stellar$uiScale(GuiGraphicsExtractor.of(raw), mouseX, mouseY, partialTick, ci);
+	}
+	*///?}
+
+	//? if >=1.21.2
 	@Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
 	private void stellar$backdrop(GuiGraphicsExtractor g, float partialTick, CallbackInfo ci) {
 		if (MenuTransitions.drawVanillaBackdrop((Screen) (Object) this, g)) ci.cancel();
@@ -27,6 +49,7 @@ public abstract class ScreenBackdropMixin {
 	 * Stellar's in-game toasts go above the open screen but under tooltips: first the toasts, then a toolkit
 	 * screen's own tooltip, then vanilla's deferred item tooltips.
 	 */
+	//? if >=1.21.2
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements(IIF)V"))
 	private void stellar$toastsUnderTooltips(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
@@ -52,6 +75,7 @@ public abstract class ScreenBackdropMixin {
 	}
 
 	/** "Stellar menu size": a toolkit screen draws (and is laid out) at its own scale, see {@link UiScale}. */
+	//? if >=1.21.2
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"))
 	private void stellar$uiScale(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		UiScale.push(g, (Screen) (Object) this);

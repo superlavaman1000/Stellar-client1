@@ -16,6 +16,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin {
+	//? if <1.21.2 {
+	/*// 1.21: after the disconnect button's draft-report check, so the confirm only has to leave the world.
+	@Inject(method = "onDisconnect", at = @At("HEAD"), cancellable = true)
+	private void stellar$askFirst(CallbackInfo ci) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!Modules.SMART_DISCONNECT.shouldAsk(mc)) return;
+		ci.cancel();
+		PauseScreen self = (PauseScreen) (Object) this;
+		Modules.SMART_DISCONNECT.confirmVanilla(mc, self, () -> mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE));
+	}
+	*///?}
+
+	//? if >=1.21.2
 	@Inject(method = "lambda$createPauseMenu$10", at = @At("HEAD"), cancellable = true, require = 0)
 	private void stellar$askFirst(Button button, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
