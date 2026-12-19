@@ -16,6 +16,12 @@ const THEMES = {
   contrast: { name: 'High Contrast', accent: '#ffd60a', titlebar: '#000000', symbol: '#ffffff' },
   ember: { name: 'Ember', accent: '#f0783c', titlebar: '#120d0b', symbol: '#f2e8e1' },
   aurora: { name: 'Aurora', accent: '#2fcfa3', titlebar: '#070f10', symbol: '#dff1ec' },
+  // Four-colour themes (background, panel, accent, text). Midnight Red is the recommended one.
+  'midnight-red': { name: 'Midnight Red', accent: '#8b0000', titlebar: '#0d0d0d', symbol: '#e5e5e5', recommended: true },
+  'arctic-blue': { name: 'Arctic Blue', accent: '#56c8eb', titlebar: '#0d131a', symbol: '#f2f7fa' },
+  'phantom-purple': { name: 'Phantom Purple', accent: '#8a58cc', titlebar: '#0f0e16', symbol: '#e6e0ef' },
+  emerald: { name: 'Emerald', accent: '#36a86e', titlebar: '#0d110e', symbol: '#e5efe8' },
+  monochrome: { name: 'Monochrome', accent: '#7a7a7a', titlebar: '#080808', symbol: '#f4f4f4' },
 };
 
 /** The pages of the sidebar that can be reordered or hidden. Settings is always there, at the bottom. */

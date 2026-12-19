@@ -204,6 +204,10 @@ const SCENARIOS = [
   { name: 'ember-settings', look: { theme: 'ember' }, run: "go('settings')" },
   { name: 'aurora-home', look: { theme: 'aurora' } },
   { name: 'aurora-library', look: { theme: 'aurora' }, run: "go('library')" },
+  ...['midnight-red', 'arctic-blue', 'phantom-purple', 'emerald', 'monochrome'].flatMap((theme) => [
+    { name: `${theme}-home`, look: { theme } },
+    { name: `${theme}-settings`, look: { theme }, run: "go('settings')" },
+  ]),
 
   { name: 'accent-custom', look: { accent: '#22c55e' } },
   { name: 'accent-settings', look: { accent: '#ec4899', roundness: 14 }, run: "go('settings')" },

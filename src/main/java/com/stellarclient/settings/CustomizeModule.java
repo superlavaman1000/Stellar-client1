@@ -45,7 +45,7 @@ public class CustomizeModule extends Module {
 	// ---------------------------------------------------------------- theme
 
 	public final ModeSetting scheme = add(THEME, new ModeSetting("scheme", "Colour scheme", "Stellar Dark", UiTheme.Palette.names()),
-		"The greys of every Stellar menu. Light applies to the mod menu and its pages; screens drawn over the game stay dark.");
+		"The greys of every Stellar menu. Light applies to the mod menu and its pages; screens drawn over the game stay dark. Midnight Red (recommended), Arctic Blue, Phantom Purple, Emerald and Monochrome also set their own accent theme.");
 	public final BooleanSetting customAccent = add(THEME, new BooleanSetting("custom_accent", "Custom accent colour", false),
 		"Use your own two colours instead of an accent theme.");
 	public final ColorSetting accent = add(THEME, new ColorSetting("accent", "Accent colour", 0xFF8B5CF6));
@@ -86,6 +86,8 @@ public class CustomizeModule extends Module {
 	// ---------------------------------------------------------------- HUD style
 
 	private boolean syncingPreset;
+	/** The scheme seen last tick: picking a four-colour scheme also picks its accent theme. */
+	private String lastScheme;
 	public final ModeSetting hudPreset = add(HUD, new ModeSetting("hud_preset", "Preset", "Stellar", HudStyle.PRESETS) {
 		@Override
 		public void set(String value) {
@@ -194,6 +196,12 @@ public class CustomizeModule extends Module {
 				syncingPreset = false;
 			}
 		}
+		String nowScheme = scheme.get();
+		if (lastScheme != null && !lastScheme.equals(nowScheme)) {
+			UiTheme.Palette p = UiTheme.Palette.byName(nowScheme);
+			if (p.accentTheme != null && !customAccent.get()) Modules.SETTINGS.theme.set(p.accentTheme);
+		}
+		lastScheme = nowScheme;
 		UiTheme.use(false);
 	}
 

@@ -92,6 +92,12 @@ test('the window follows the look: zoom factor and title bar colours', () => {
   assert.notEqual(light.overlay.color, dark.overlay.color);
   assert.equal(appearance.accentOf({ theme: 'ember', accent: '' }), appearance.THEMES.ember.accent);
   assert.equal(appearance.accentOf({ theme: 'ember', accent: '#112233' }), '#112233');
+  // The four-colour themes keep their ids through a save, and Midnight Red is the recommended one.
+  for (const id of ['midnight-red', 'arctic-blue', 'phantom-purple', 'emerald', 'monochrome']) {
+    assert.equal(appearance.sanitize({ theme: id }).theme, id);
+  }
+  assert.equal(appearance.accentOf({ theme: 'midnight-red', accent: '' }), '#8b0000');
+  assert.equal(appearance.THEMES['midnight-red'].recommended, true);
 });
 
 test('settings.json keeps the appearance, and other settings are untouched by it', () => {
@@ -130,7 +136,7 @@ test('the window, the stylesheet and the back end know the same themes and pages
   const css = fs.readFileSync(path.join(RENDERER, 'css', 'themes.css'), 'utf8');
   const block = /const THEMES = \[([\s\S]*?)\n {2}\];/.exec(look);
   assert.ok(block, 'look.js has a THEMES list');
-  const ids = [...block[1].matchAll(/^\s*\['([a-z]+)'/gm)].map((m) => m[1]);
+  const ids = [...block[1].matchAll(/^\s*\['([a-z-]+)'/gm)].map((m) => m[1]);
   assert.deepEqual(ids.slice().sort(), Object.keys(appearance.THEMES).sort());
   for (const id of ids) {
     if (id === 'stellar') continue; // the default is styles.css itself
