@@ -21,6 +21,9 @@ public final class Wardrobe {
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("stellar").resolve("wardrobe.json");
 	private static final Map<Cosmetic.Slot, Cosmetic> EQUIPPED = new EnumMap<>(Cosmetic.Slot.class);
 
+	/** The colour cosmetic armor trims are worn in, or null for each trim's own colour. */
+	private static com.stellarclient.cosmetics.trim.TrimColor trimColor;
+
 	private Wardrobe() {
 	}
 
@@ -39,8 +42,18 @@ public final class Wardrobe {
 		save();
 	}
 
+	public static com.stellarclient.cosmetics.trim.TrimColor trimColor() {
+		return trimColor;
+	}
+
+	public static void setTrimColor(com.stellarclient.cosmetics.trim.TrimColor color) {
+		trimColor = color;
+		save();
+	}
+
 	public static void clear() {
 		EQUIPPED.clear();
+		trimColor = null;
 		save();
 	}
 
@@ -56,6 +69,7 @@ public final class Wardrobe {
 					// a cosmetic that no longer exists
 				}
 			}
+			if (root.has("trim_color")) trimColor = com.stellarclient.cosmetics.trim.TrimColor.byName(root.get("trim_color").getAsString());
 		} catch (Exception e) {
 			StellarClient.LOGGER.error("Could not read {}", FILE, e);
 		}
@@ -64,6 +78,7 @@ public final class Wardrobe {
 	public static void save() {
 		JsonObject root = new JsonObject();
 		EQUIPPED.forEach((slot, c) -> root.addProperty(slot.name().toLowerCase(), c.name()));
+		if (trimColor != null) root.addProperty("trim_color", trimColor.name());
 		try {
 			Files.createDirectories(FILE.getParent());
 			try (Writer writer = Files.newBufferedWriter(FILE)) {

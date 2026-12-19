@@ -21,11 +21,13 @@ public abstract class ItemInHandLayerMixin {
 	private void stellar$beginHeld(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack itemStack, HumanoidArm arm,
 		PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		PvpOptimizerModule.beginHeld(state instanceof AvatarRenderState avatar ? avatar.id : -1, itemStack);
+		if (state instanceof AvatarRenderState avatar) com.stellarclient.cosmetics.shield.ShieldSkins.beginHeld(avatar.id, itemStack);
 	}
 
 	@Inject(method = "submitArmWithItem", at = @At("RETURN"))
 	private void stellar$endHeld(ArmedEntityRenderState state, ItemStackRenderState item, ItemStack itemStack, HumanoidArm arm,
 		PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		PvpOptimizerModule.endHeld();
+		com.stellarclient.cosmetics.shield.ShieldSkins.endHeld();
 	}
 }

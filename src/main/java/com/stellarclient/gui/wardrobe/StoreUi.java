@@ -45,6 +45,8 @@ public final class StoreUi {
 			case BACK -> "Back item";
 			case PET -> "Pet";
 			case AURA -> "Aura";
+			case SHIELD -> "Shield skin";
+			case TRIM -> "Armor trim";
 		};
 	}
 

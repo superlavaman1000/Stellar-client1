@@ -22,6 +22,8 @@ import java.util.function.Supplier;
  */
 public class FilterTabs extends Node {
 	public float gap = 4;
+	/** When set, tabs that run past the box go on to further rows of this height (see {@link #rows}). */
+	public float wrapRowHeight;
 	private final List<Pill> pills = new ArrayList<>();
 
 	public FilterTabs(List<String> names, Supplier<String> get, Consumer<String> set) {
@@ -50,9 +52,38 @@ public class FilterTabs extends Node {
 		return Math.max(0, sum - gap);
 	}
 
+	/** How many rows the tabs take in a box this wide when they wrap. */
+	public int rows(float width) {
+		int rows = 1;
+		float px = 0;
+		for (Pill p : pills) {
+			float pw = p.prefWidth();
+			if (px > 0 && px + pw > width + 0.5f) {
+				rows++;
+				px = 0;
+			}
+			px += pw + gap;
+		}
+		return rows;
+	}
+
 	@Override
 	protected void layout() {
 		float px = x;
+		if (wrapRowHeight > 0) {
+			float py = y;
+			for (Pill p : pills) {
+				float pw = p.prefWidth();
+				if (px > x && px + pw > x + w + 0.5f) {
+					px = x;
+					py += wrapRowHeight + gap;
+				}
+				p.bounds(px, py, pw, wrapRowHeight);
+				p.visible = true;
+				px += pw + gap;
+			}
+			return;
+		}
 		for (Pill p : pills) {
 			float pw = p.prefWidth();
 			p.bounds(px, y, pw, h);

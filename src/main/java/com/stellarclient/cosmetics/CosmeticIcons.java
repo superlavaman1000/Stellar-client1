@@ -14,8 +14,9 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /**
- * Pictures of cosmetics for shop and wardrobe cards: capes show their art, hats, back items and pets a
- * rendered three-quarter view of their model, auras a little scene of their particles. The same pictures are
+ * Pictures of cosmetics for shop and wardrobe cards: capes show their art, hats, back items, pets and
+ * shield skins a rendered three-quarter view of their model, auras a little scene of their particles, armor
+ * trims a suit of armor wearing them. The same pictures are
  * exported for the launcher's shop.
  */
 public final class CosmeticIcons {
@@ -50,6 +51,12 @@ public final class CosmeticIcons {
 		int[] px;
 		if (c.slot == Cosmetic.Slot.AURA) {
 			px = AuraIcons.draw(c, size);
+		} else if (c.slot == Cosmetic.Slot.SHIELD) {
+			px = com.stellarclient.cosmetics.shield.ShieldSkins.icon(c, size);
+			if (px == null) return null;
+		} else if (c.slot == Cosmetic.Slot.TRIM) {
+			px = com.stellarclient.cosmetics.trim.ArmorTrims.icon(c, com.stellarclient.cosmetics.trim.ArmorTrims.signature(c), size);
+			if (px == null) return null;
 		} else {
 			Model m = CosmeticModels.get(c);
 			if (m == null) return null;

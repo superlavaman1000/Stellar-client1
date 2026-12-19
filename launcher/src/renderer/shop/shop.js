@@ -16,8 +16,10 @@ const SHOP_TABS = [
   ['back', 'Back'],
   ['pet', 'Pets'],
   ['aura', 'Auras'],
+  ['shield', 'Shields'],
+  ['trim', 'Trims'],
 ];
-const SHOP_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back item', pet: 'Pet', aura: 'Aura' };
+const SHOP_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back item', pet: 'Pet', aura: 'Aura', shield: 'Shield skin', trim: 'Armor trim' };
 const SHOP_RARITY = {
   COMMON: ['Common', '#a1a1aa'],
   UNCOMMON: ['Uncommon', '#4ade80'],

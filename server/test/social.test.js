@@ -399,6 +399,16 @@ test('Stardust: daily bonus, playtime, buying and owned capes', async () => {
     a.send({ t: 'cosmetics_set', equipped: { cape: 'CAPYBARA', hat: 'CAT_EARS', pet: 'SNOWMAN', aura: 'MELODY' } });
     await new Promise((r) => setTimeout(r, 30));
     assert.deepEqual(server.store.get(A.uuid).cosmetics, { cape: 'CAPYBARA', hat: 'CAT_EARS', aura: 'MELODY' });
+    // Shield skins and armor trims: free ones show, the trim colour comes from a fixed list and needs a trim.
+    a.send({ t: 'cosmetics_set', equipped: { shield: 'DOOR_SHIELD', trim: 'TRIM_EDGELINE', trim_color: 'RUBY' } });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(server.store.get(A.uuid).cosmetics, { shield: 'DOOR_SHIELD', trim: 'TRIM_EDGELINE', trim_color: 'RUBY' });
+    a.send({ t: 'cosmetics_set', equipped: { shield: 'GALAXY_SHIELD', trim: 'TRIM_EDGELINE', trim_color: '<b>red</b>' } });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(server.store.get(A.uuid).cosmetics, { trim: 'TRIM_EDGELINE' });
+    a.send({ t: 'cosmetics_set', equipped: { trim: 'TRIM_REGAL', trim_color: 'GOLD' } });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.deepEqual(server.store.get(A.uuid).cosmetics, {});
     // A second sign-in the same day gets no second bonus.
     a.ws.close();
     const again = await connect(port, A);

@@ -24,6 +24,26 @@ public final class PreviewAvatar {
 	private static final java.util.Map<Cosmetic.Slot, Cosmetic> TRY_ON = new java.util.EnumMap<>(Cosmetic.Slot.class);
 	/** The item the last drawn preview is trying on (AvatarView's hover/selection), for the 3D layer. */
 	private static Cosmetic viewTryOn;
+	/** The slot the screen showing the preview is about: the preview holds a shield for shield skins and wears armor for trims. */
+	private static Cosmetic.Slot focus;
+	// Item stacks can only be made once a world has loaded the item data, so they are made on first use.
+	private static net.minecraft.world.item.ItemStack shieldStack;
+	private static net.minecraft.world.item.ItemStack[] armorStacks;
+
+	/** True when the preview can hold items (false on the title screen before any world was joined). */
+	public static boolean canHoldItems() {
+		if (shieldStack != null) return true;
+		try {
+			net.minecraft.world.item.ItemStack shield = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD);
+			armorStacks = new net.minecraft.world.item.ItemStack[] {new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_HELMET),
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_CHESTPLATE), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_LEGGINGS),
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_BOOTS)};
+			shieldStack = shield;
+			return true;
+		} catch (RuntimeException | LinkageError notLoadedYet) {
+			return false;
+		}
+	}
 	private static Supplier<PlayerSkin> skin;
 	/** Whether we've already asked Mojang again for a profile that came without its skin. */
 	private static boolean refetched;
@@ -37,8 +57,24 @@ public final class PreviewAvatar {
 		else TRY_ON.put(c.slot, c);
 	}
 
+	/** Says which slot the screen is showing (null for none), so the preview can show it off. */
+	public static void focus(Cosmetic.Slot slot) {
+		focus = slot;
+	}
+
 	public static void clearTryOn(Cosmetic.Slot slot) {
 		TRY_ON.remove(slot);
+	}
+
+	/**
+	 * A shield skin or trim that has to be shown as its picture, because the preview can't hold a shield or
+	 * wear armor yet (no world has been loaded since the game started); null when the model can show it.
+	 */
+	public static Cosmetic pictureInstead(Cosmetic tryOn) {
+		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
+		if (show != Cosmetic.Slot.SHIELD && show != Cosmetic.Slot.TRIM) return null;
+		Cosmetic c = tryOn != null ? tryOn : Wardrobe.equipped(show);
+		return c == null || canHoldItems() ? null : c;
 	}
 
 	/**
@@ -127,6 +163,20 @@ public final class PreviewAvatar {
 		state.showCape = base.cape() != null;
 		viewTryOn = tryOn;
 		wear(state, wearing(Cosmetic.Slot.CAPE));
+		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
+		if (show == Cosmetic.Slot.SHIELD && wearing(Cosmetic.Slot.SHIELD) != null && canHoldItems()) {
+			// a shield on the off arm, so the skin has something to be drawn on
+			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, shieldStack,
+				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
+			state.leftHandItemStack = shieldStack;
+			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
+		}
+		if (show == Cosmetic.Slot.TRIM && wearing(Cosmetic.Slot.TRIM) != null && canHoldItems()) {
+			state.headEquipment = armorStacks[0];
+			state.chestEquipment = armorStacks[1];
+			state.legsEquipment = armorStacks[2];
+			state.feetEquipment = armorStacks[3];
+		}
 		return state;
 	}
 

@@ -101,6 +101,13 @@ public class AvatarView extends Node {
 
 	@Override
 	protected void draw(Ctx c) {
+		Cosmetic picture = PreviewAvatar.pictureInstead(tryOn.get());
+		net.minecraft.resources.Identifier icon = picture == null ? null : com.stellarclient.cosmetics.CosmeticIcons.icon(picture);
+		if (icon != null) {
+			float s = Math.min(w, h) * 0.8f;
+			Paint.image(c.g, icon, x + (w - s) / 2f, y + (h - s) / 2f, s, s, 0, 0, 0, 1, 1, 0xFFFFFFFF);
+			return;
+		}
 		float time = c.time;
 		float body = angle;
 		float speed = 0;

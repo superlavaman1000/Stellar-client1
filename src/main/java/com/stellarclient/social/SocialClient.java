@@ -304,6 +304,7 @@ public final class SocialClient {
 			Cosmetic c = Wardrobe.equipped(slot);
 			if (c != null) equipped.addProperty(slot.name().toLowerCase(), c.name());
 		}
+		if (Wardrobe.trimColor() != null) equipped.addProperty("trim_color", Wardrobe.trimColor().name());
 		send("cosmetics_set", "equipped", equipped);
 	}
 

@@ -168,6 +168,8 @@ function createServer(options = {}) {
     party.invites.forEach(pushState);
   };
 
+  const TRIM_COLORS = ['GOLD', 'SILVER', 'COPPER', 'RUBY', 'EMBER', 'EMERALD', 'AQUA', 'SAPPHIRE', 'AMETHYST', 'ROSE', 'ONYX', 'PEARL'];
+
   function cleanCosmetics(uuid, equipped) {
     const out = {};
     if (!equipped || typeof equipped !== 'object') return out;
@@ -179,6 +181,8 @@ function createServer(options = {}) {
       if ((id in stardust.PRICES || stardust.isEarned(id)) && !stardust.owns(store.get(uuid), id, founders.has(uuid))) continue;
       out[slot] = id;
     }
+    // The colour of a cosmetic armor trim: a free choice from a fixed list, kept only with a trim.
+    if (out.trim && TRIM_COLORS.includes(equipped.trim_color)) out.trim_color = equipped.trim_color;
     return out;
   }
 
