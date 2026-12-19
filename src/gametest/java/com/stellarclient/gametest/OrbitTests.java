@@ -398,7 +398,15 @@ final class OrbitTests {
 			});
 			if (!ok) missing.add(i);
 		}
-		check("kits 1-32", missing.isEmpty(), missing.isEmpty() ? "all 32" : missing);
+		// Older versions leave out kits that need a newer Minecraft (the build report names them): those may not load.
+		Path world = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		List<Integer> newer = new ArrayList<>();
+		for (String line : readLines(world.resolve(HubBuilder.REPORT))) {
+			var m = java.util.regex.Pattern.compile("^kit ([0-9]+) .*needs ").matcher(line);
+			if (m.find()) newer.add(Integer.parseInt(m.group(1)));
+		}
+		missing.removeAll(newer);
+		check("kits 1-32", missing.isEmpty(), missing.isEmpty() ? (newer.isEmpty() ? "all 32" : "all but " + newer + ", which need a newer Minecraft") : missing);
 		int tnt = server(ctx, p -> count(p, Items.TNT));
 		check("kit 32 has 128 TNT", tnt == 128, tnt);
 		run(ctx, "kit 1", 2);
@@ -1027,11 +1035,17 @@ final class OrbitTests {
 		check("the mod ships the hub data", data != null, data == null ? "missing" : data.chunks.size() + " chunks, " + data.header.get("minecraft").getAsString());
 		if (data == null) return;
 		List<String> diff = server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000);
-		check("the built hub is identical to the data, chunk by chunk", diff.isEmpty(), diff.isEmpty() ? data.chunks.size() + " chunks" : diff);
-		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
-		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
 		// 1.21.11 and newer have everything the hub holds; older versions list what they left out, each with the version it needs.
 		boolean complete = HubVersions.compare(HubVersions.running(), "1.21.11") >= 0;
+		if (complete) {
+			check("the built hub is identical to the data, chunk by chunk", diff.isEmpty(), diff.isEmpty() ? data.chunks.size() + " chunks" : diff);
+		} else {
+			// Leaving newer things out changes chests and signs (block entities); the blocks and biomes must still match.
+			List<String> blocks = diff.stream().filter(d -> !d.contains("block entities differ")).toList();
+			check("the built hub has the data's blocks and biomes, chunk by chunk", blocks.isEmpty(), blocks.isEmpty() ? data.chunks.size() + " chunks, " + diff.size() + " with changed chests or signs" : blocks);
+		}
+		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
 		check(complete ? "built for this version with nothing left out" : "built for this version, leaving out only newer things",
 			!Files.exists(dir.resolve(HubBuilder.MARKER)) && !report.isEmpty() && report.get(0).contains(HubVersions.running())
 			&& (complete ? report.size() == 1 : report.stream().skip(1).allMatch(l -> l.contains("needs ") || l.startsWith("game rule"))), report.size() > 12 ? report.subList(0, 12) + " ..." : report);

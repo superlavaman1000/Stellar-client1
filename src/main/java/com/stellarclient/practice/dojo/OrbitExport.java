@@ -43,7 +43,8 @@ final class OrbitExport {
     var b=new ByteArrayOutputStream();NbtIo.writeCompressed(tag,b);
     z.putNextEntry(new ZipEntry(PREFIX+"level.dat"));z.write(b.toByteArray());z.closeEntry();
     for(var name:FILES)if(Files.isRegularFile(src.resolve(name)))entry(z,PREFIX+name,src.resolve(name));
-    String region="dimensions/minecraft/overworld/region/";
+    // 26.x keeps the overworld under dimensions/; 1.21.x worlds keep it in region/ at the top.
+    String region=Files.isDirectory(src.resolve("dimensions/minecraft/overworld/region"))?"dimensions/minecraft/overworld/region/":"region/";
     try(var stream=Files.newDirectoryStream(src.resolve(region),"r.*.*.mca")){
      for(Path r:stream)entry(z,PREFIX+region+r.getFileName(),r);
     }
