@@ -4,17 +4,31 @@ package com.stellarclient.ui.render;
 import com.mojang.blaze3d.pipeline.PipelineCache;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-//? if >=26.3
+//? if >=26.2
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-//? if >=26.3
+//? if >=26.2
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+// RenderPipeline and VertexFormat are in renderpearl on 26.3 only (blaze3d on 26.4 and on 26.2 and older).
+//? if >=26.4
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;*/
+//? if =26.3
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//? if <26.3
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;*/
+//? if >=26.4
+/*import com.mojang.blaze3d.vertex.VertexFormat;*/
+//? if =26.3
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+//? if <26.3
+/*import com.mojang.blaze3d.vertex.VertexFormat;*/
 import com.stellarclient.StellarClient;
-//? if >=26.3
+//? if >=26.2
 import net.minecraft.client.renderer.BindGroupLayouts;
+//? if >=26.4
+/*import net.minecraft.client.renderer.pipeline.RenderPipelines;*/
+//? if <26.4
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -37,33 +51,70 @@ public final class UiPipelines {
 		.addAttribute(DefaultVertexFormat.UV2_SEMANTIC_NAME, GpuFormat.RG16_SINT)
 		.addAttribute(DefaultVertexFormat.UV3_SEMANTIC_NAME, GpuFormat.RG32_FLOAT)
 		.build();
+	//?} elif >=26.2 {
+	/*public static final VertexFormat FORMAT = VertexFormat.builder(0)
+		.addAttribute(DefaultVertexFormat.POSITION_SEMANTIC_NAME, GpuFormat.RGB32_FLOAT)
+		.addAttribute(DefaultVertexFormat.COLOR_SEMANTIC_NAME, GpuFormat.RGBA8_UNORM)
+		.addAttribute(DefaultVertexFormat.UV0_SEMANTIC_NAME, GpuFormat.RG32_FLOAT)
+		.addAttribute(DefaultVertexFormat.UV1_SEMANTIC_NAME, GpuFormat.RG16_SINT)
+		.addAttribute(DefaultVertexFormat.UV2_SEMANTIC_NAME, GpuFormat.RG16_SINT)
+		.addAttribute("UV3", GpuFormat.RG32_FLOAT)
+		.build();
+	*///?} else
+	/*public static final VertexFormat FORMAT = com.stellarclient.compat.UiShapePipelines.FORMAT;*/
 
-	public static final RenderPipeline FILL = RenderPipelines.registerOptional(base("ui_fill").build());
-	public static final RenderPipeline OUTLINE = RenderPipelines.registerOptional(base("ui_outline").withShaderDefine("UI_OUTLINE").build());
-	public static final RenderPipeline SHADOW = RenderPipelines.registerOptional(base("ui_shadow").withShaderDefine("UI_SHADOW").build());
-	public static final RenderPipeline TEXTURED = RenderPipelines.registerOptional(base("ui_textured")
+	//? if >=26.4 {
+	/*// 26.4 draws GUI elements with a GuiPipeline; the pipeline itself is built (and compiled) when first used.
+	public static final net.minecraft.client.gui.GuiPipeline FILL = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_fill").build());
+	public static final net.minecraft.client.gui.GuiPipeline OUTLINE = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_outline").withShaderDefine("UI_OUTLINE").build());
+	public static final net.minecraft.client.gui.GuiPipeline SHADOW = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_shadow").withShaderDefine("UI_SHADOW").build());
+	public static final net.minecraft.client.gui.GuiPipeline TEXTURED = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_textured")
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withShaderDefine("UI_TEXTURED").build());
+
+	private static final net.minecraft.client.gui.GuiPipeline[] ALL = {FILL, OUTLINE, SHADOW, TEXTURED};
+	*///?} elif >=26.2 {
+	public static final RenderPipeline FILL = optional(base("ui_fill").build());
+	public static final RenderPipeline OUTLINE = optional(base("ui_outline").withShaderDefine("UI_OUTLINE").build());
+	public static final RenderPipeline SHADOW = optional(base("ui_shadow").withShaderDefine("UI_SHADOW").build());
+	public static final RenderPipeline TEXTURED = optional(base("ui_textured")
+		.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withShaderDefine("UI_TEXTURED").build());
+
+	private static final RenderPipeline[] ALL = {FILL, OUTLINE, SHADOW, TEXTURED};
 	//?} else {
-	/*public static final VertexFormat FORMAT = com.stellarclient.compat.UiShapePipelines.FORMAT;
+	/*// 26.1: the pipelines are built the older way (compat/UiShapePipelines), with the shape's size in signed UV2.
 	public static final RenderPipeline FILL = com.stellarclient.compat.UiShapePipelines.pipeline("ui_fill", null, false);
 	public static final RenderPipeline OUTLINE = com.stellarclient.compat.UiShapePipelines.pipeline("ui_outline", "UI_OUTLINE", false);
 	public static final RenderPipeline SHADOW = com.stellarclient.compat.UiShapePipelines.pipeline("ui_shadow", "UI_SHADOW", false);
 	public static final RenderPipeline TEXTURED = com.stellarclient.compat.UiShapePipelines.pipeline("ui_textured", "UI_TEXTURED", true);
-	*///?}
 
 	private static final RenderPipeline[] ALL = {FILL, OUTLINE, SHADOW, TEXTURED};
+	*///?}
 
 	//? if >=26.3 {
 	private static PipelineCache probed;
+	//?} else
+	/*private static boolean warned;*/
 	private static boolean ok;
-	//?}
 
 	private UiPipelines() {
 	}
 
+	/**
+	 * 26.3: an optional pipeline only logs when it fails to compile. 26.2 has no optional pipelines (a failing
+	 * registered one stops the resource reload), so there it stays unregistered and {@link #ready()} compiles it.
+	 */
+	private static RenderPipeline optional(RenderPipeline pipeline) {
+		//? if >=26.4 {
+		/*return pipeline; // unused: 26.4 builds GuiPipelines above
+		*///?} else if >=26.3 {
+		return RenderPipelines.registerOptional(pipeline);
+		//?} else
+		/*return pipeline;*/
+	}
+
+	// Mirrors vanilla's GUI_SNIPPET with our own vertex format and shaders (26.1: compat/UiShapePipelines).
 	//? if >=26.3 {
 	private static RenderPipeline.Builder base(String name) {
-		// Mirrors vanilla's GUI_SNIPPET with our own vertex format and shaders.
 		return RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
 			.withLocation(id("pipeline/" + name))
 			.withBindGroupLayout(BindGroupLayouts.PROJECTION)
@@ -74,7 +125,18 @@ public final class UiPipelines {
 			.withVertexBinding(0, FORMAT)
 			.withPrimitiveTopology(PrimitiveTopology.QUADS);
 	}
-	//?}
+	//?} elif >=26.2 {
+	/*private static RenderPipeline.Builder base(String name) {
+		return RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+			.withLocation(id("pipeline/" + name))
+			.withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+			.withVertexShader(id("core/ui_shape_legacy"))
+			.withFragmentShader(id("core/ui_shape_legacy"))
+			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			.withVertexBinding(0, FORMAT)
+			.withPrimitiveTopology(PrimitiveTopology.QUADS);
+	}
+	*///?}
 
 	/** Loads this class so the pipelines are registered before the first resource reload. */
 	public static void init() {
@@ -86,7 +148,18 @@ public final class UiPipelines {
 	 */
 	public static boolean ready() {
 		//? if <26.3 {
-		/*return com.stellarclient.compat.UiShapePipelines.ready(ALL);
+		/*// The device caches each compiled pipeline (cleared on every resource reload), so this is a map lookup.
+		boolean now = true;
+		for (RenderPipeline p : ALL) {
+			try {
+				if (!RenderSystem.getDevice().precompilePipeline(p).isValid()) now = false;
+			} catch (RuntimeException e) {
+				now = false;
+			}
+		}
+		if (!now && !warned) StellarClient.LOGGER.warn("Stellar UI shape shaders are unavailable; menus use simple shapes.");
+		warned |= !now;
+		return now;
 		*///?} else {
 		// RenderSystem has no getter for the current cache; swapping it out and straight back is a pure read.
 		PipelineCache cache = RenderSystem.setCurrentPipelineCache(null);
@@ -95,8 +168,11 @@ public final class UiPipelines {
 		if (cache != probed) {
 			probed = cache;
 			ok = true;
-			for (RenderPipeline p : ALL) {
+			for (var p : ALL) {
 				try {
+					//? if >=26.4 {
+					/*if (cache.get(p.pipeline(), net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY.subpass(0)) == null) ok = false;
+					*///?} else
 					if (cache.get(p) == null) ok = false;
 				} catch (RuntimeException e) {
 					ok = false;

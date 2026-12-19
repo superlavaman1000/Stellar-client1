@@ -1203,7 +1203,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 
 			// Descriptions name the key actually bound in Controls, never a guessed default.
 			String keyDesc = ctx.computeOnClient(mc -> {
-				Modules.ZOOM.key.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_V));
+				Modules.ZOOM.key.setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_V));
 				net.minecraft.client.KeyMapping.resetMapping();
 				String rebound = Modules.ZOOM.description();
 				Modules.ZOOM.key.setKey(InputConstants.UNKNOWN);
@@ -1240,7 +1240,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 
 			// Keybinds: one system for every key. Rebinding Zoom in Stellar changes its real key, the module
 			// stays on while you use it, and Hold / Toggle both work.
-			ctx.runOnClient(mc -> Modules.ZOOM.bind().setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_V)));
+			ctx.runOnClient(mc -> Modules.ZOOM.bind().setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_V)));
 			ctx.getInput().holdKey(InputConstants.KEY_V);
 			ctx.waitTicks(20);
 			String zoomHeld = ctx.computeOnClient(mc -> Modules.ZOOM.current() + " " + Modules.ZOOM.enabled
@@ -1281,7 +1281,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			// configs keep their key (except Zoom/Freelook, whose old module key clashed with the real one).
 			ctx.runOnClient(mc -> {
 				Modules.byId("fullbright").setEnabled(false);
-				Modules.byId("fullbright").bind().setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_J));
+				Modules.byId("fullbright").bind().setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_J));
 			});
 			ctx.getInput().pressKey(InputConstants.KEY_J);
 			ctx.waitTicks(2);
@@ -2011,7 +2011,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		});
 		animate(ctx, 150);
 		ctx.takeScreenshot("stellar-95-serverhud-hidden");
-		ctx.runOnClient(mc -> sb.bind().setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_NUMPAD7)));
+		ctx.runOnClient(mc -> sb.bind().setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_NUMPAD7)));
 		ctx.getInput().pressKey(InputConstants.KEY_NUMPAD7);
 		ctx.waitTicks(3);
 		if (!ctx.computeOnClient(mc -> sb.enabled)) throw new AssertionError("The scoreboard key didn't show it again");
@@ -2294,10 +2294,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(10);
 			if (ctx.computeOnClient(mc -> mc.options.fov().get()) != 70) throw new AssertionError("Applying the backup didn't undo the public config");
 			// Minecraft's own Options screen has the Stellar Configs button, and it opens the screen.
-			//? if >=26.3 {
-			ctx.setScreen(() -> new net.minecraft.client.gui.screens.options.OptionsScreen(null, net.minecraft.client.Minecraft.getInstance().options));
-			//?} else
-			/*ctx.setScreen(() -> new net.minecraft.client.gui.screens.options.OptionsScreen(null, net.minecraft.client.Minecraft.getInstance().options, false));*/
+			ctx.setScreen(() -> com.stellarclient.compat.Screens.options(null));
 			animate(ctx, 300);
 			ctx.takeScreenshot("stellar-95-configs-options-button");
 			float[] cfgButton = ctx.computeOnClient(mc -> {
@@ -3275,6 +3272,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.takeScreenshot(p + "reconnect");
 		String label = ctx.computeOnClient(mc -> {
 			var b = Modules.AUTO_RECONNECT.reconnectButton();
+			//? if >=26.4 {
+			/*return b == null || !b.isVisible() ? null : b.getMessage().getString();
+			*///?} else
 			return b == null || !b.visible ? null : b.getMessage().getString();
 		});
 		if (!"Reconnect".equals(label)) throw new AssertionError("The disconnected screen should show Reconnect, got " + label);
@@ -3754,10 +3754,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		restCursor(ctx);
 
 		// Vanilla menus keep the End backdrop (and fade in), and Back returns to the same Stellar screen.
-		//? if >=26.3 {
-		ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(mc.gui.screen(), mc.options)));
-		//?} else
-		/*ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(mc.gui.screen(), mc.options, true)));*/
+		ctx.runOnClient(mc -> mc.gui.setScreen(com.stellarclient.compat.Screens.options(mc.gui.screen())));
 		animate(ctx, 500);
 		ctx.takeScreenshot(sp + "title-options");
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
@@ -3811,7 +3808,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			boolean pause = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.gui.StellarPauseScreen);
 			if (!pause) throw new AssertionError("PauseScreen(true) did not open the Stellar pause menu");
 			ctx.waitTicks(2);
-			//? if >=26.3 {
+			//? if >=26.2 {
 			boolean paused = ctx.computeOnClient(mc -> mc.gui.isPausing() && mc.isPaused());
 			//?} else
 			/*boolean paused = ctx.computeOnClient(mc -> mc.isPaused());*/
@@ -3822,10 +3819,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			pauseHover(ctx, "Stellar Settings", 400);
 			ctx.takeScreenshot(sp + "pause-hover");
 			restCursor(ctx);
-			//? if >=26.3 {
-			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(mc.gui.screen(), mc.options)));
-			//?} else
-			/*ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(mc.gui.screen(), mc.options, true)));*/
+			ctx.runOnClient(mc -> mc.gui.setScreen(com.stellarclient.compat.Screens.options(mc.gui.screen())));
 			animate(ctx, 400);
 			ctx.takeScreenshot(sp + "pause-options");
 			ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
@@ -4638,6 +4632,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		world.getServer().runCommand("effect give @a minecraft:fire_resistance infinite 0 true");
 		world.getServer().runCommand("tp @a 0 100 0 180 0");
 		ctx.waitTicks(40);
+		//? if >=26.4 {
+		/*if (!ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFogType() == net.minecraft.world.level.material.FogType.LAVA))
+		*///?} else
 		if (!ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.LAVA))
 			throw new AssertionError("The camera isn't in lava");
 		ctx.takeScreenshot("lava-1-haze");

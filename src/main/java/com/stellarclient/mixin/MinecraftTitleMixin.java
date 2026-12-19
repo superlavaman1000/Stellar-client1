@@ -14,10 +14,13 @@ public abstract class MinecraftTitleMixin {
 		return StellarLoading.title(vanilla);
 	}
 
-	// Drop protection before 26.3, where the drop key calls LocalPlayer.drop directly (26.3+: MultiPlayerGameModeMixin).
 	//? if <26.3 {
-	/*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;drop(Z)Z"))
-	private boolean stellar$confirmDrop(net.minecraft.client.player.LocalPlayer player, boolean all, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
+	/*// Not about the title: 26.2 has no MultiPlayerGameMode.dropItem, so the drop check (MultiPlayerGameModeMixin on 26.3)
+	// wraps the drop key here instead.
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/player/LocalPlayer;drop(Z)Z"))
+	private boolean stellar$confirmDrop(net.minecraft.client.player.LocalPlayer player, boolean all,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
 		if (!com.stellarclient.inventory.InventoryTools.allowDrop(player.getInventory().getSelectedItem())) return false;
 		return original.call(player, all);
 	}

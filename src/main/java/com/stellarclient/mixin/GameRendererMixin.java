@@ -21,10 +21,7 @@ public abstract class GameRendererMixin {
 	@Inject(method = "bobHurt", at = @At("TAIL"))
 	private void stellar$roll(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
 		float roll = Modules.CAMERA.rollDegrees();
-		//? if >=26.3 {
-		if (roll != 0) poseStack.rotateDegrees(Axis.ZP, roll);
-		//?} else
-		/*if (roll != 0) poseStack.mulPose(Axis.ZP.rotationDegrees(roll));*/
+		if (roll != 0) com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.ZP, roll);
 	}
 
 	@Inject(method = "render", at = @At("HEAD"))

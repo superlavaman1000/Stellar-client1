@@ -44,7 +44,6 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -336,8 +335,8 @@ public final class HubBuilder {
 		}
 		if (be instanceof SignBlockEntity sign) {
 			var ops = registries.createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
-			if (o.has("front")) sign.setText(text(o.getAsJsonObject("front"), ops), SignTextSlot.FRONT);
-			if (o.has("back")) sign.setText(text(o.getAsJsonObject("back"), ops), SignTextSlot.BACK);
+			if (o.has("front")) com.stellarclient.compat.Signs.set(sign, text(o.getAsJsonObject("front"), ops), true);
+			if (o.has("back")) com.stellarclient.compat.Signs.set(sign, text(o.getAsJsonObject("back"), ops), false);
 			sign.setWaxed(o.has("waxed") && o.get("waxed").getAsBoolean());
 		}
 	}
@@ -347,16 +346,26 @@ public final class HubBuilder {
 		for (JsonElement e : o.getAsJsonArray("lines")) lines.add(ComponentSerialization.CODEC.parse(ops, e).result().orElse(Component.empty()));
 		while (lines.size() < 4) lines.add(Component.empty());
 		DyeColor color = DyeColor.byName(o.get("color").getAsString(), DyeColor.BLACK);
-		//? if >=26.3 {
-		return new SignText(lines, lines, color, o.get("glow").getAsBoolean());
-		//?} else
-		/*return new SignText(lines.toArray(new Component[0]), lines.toArray(new Component[0]), color, o.get("glow").getAsBoolean());*/
+		return com.stellarclient.compat.Signs.of(lines, color, o.get("glow").getAsBoolean());
 	}
 
 	/** Game rules (renamed for older versions), time of day, clear weather and the spawn point, by command. */
 	private static void settings(MinecraftServer server, Session s) {
 		JsonObject w = s.data.header.getAsJsonObject("world");
 		var src = server.createCommandSourceStack().withSuppressedOutput();
+		//? if >=26.4 {
+		/*// 26.4 has no public dispatcher: run the command and listen for its result.
+		var commands = server.getCommands();
+		java.util.function.Predicate<String> run = cmd -> {
+			boolean[] ok = {false};
+			try {
+				commands.performPrefixedCommand(src.withCallback((success, result) -> ok[0] = success), cmd);
+			} catch (Exception e) {
+				return false;
+			}
+			return ok[0];
+		};
+		*///?} else {
 		var dispatcher = server.getCommands().getDispatcher();
 		java.util.function.Predicate<String> run = cmd -> {
 			try {
@@ -366,6 +375,7 @@ public final class HubBuilder {
 				return false;
 			}
 		};
+		//?}
 		for (var e : w.getAsJsonObject("gamerules").entrySet()) {
 			String name = HubVersions.ruleName(e.getKey()), value = e.getValue().getAsString();
 			if (name.startsWith("!")) {

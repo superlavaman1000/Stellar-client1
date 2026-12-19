@@ -46,12 +46,12 @@ public final class Keybinds {
 
 	/** A key listed in Controls under Stellar Client (register it with KeyMappingHelper). */
 	public static KeyMapping controls(String name, int defaultKey) {
-		return new KeyMapping(name, InputConstants.Type.KEYBOARD, defaultKey, CATEGORY);
+		return new KeyMapping(name, com.stellarclient.compat.Keys.KEYBOARD, defaultKey, CATEGORY);
 	}
 
 	/** A module's own key: unbound by default and kept out of Controls. */
 	public static KeyMapping moduleMapping(String moduleId) {
-		return new KeyMapping("stellar.module." + moduleId, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), MODULES);
+		return new KeyMapping("stellar.module." + moduleId, com.stellarclient.compat.Keys.KEYBOARD, InputConstants.UNKNOWN.getValue(), MODULES);
 	}
 
 	/** Gives a Controls action a choice of modes (Orbit: hold or toggle). */

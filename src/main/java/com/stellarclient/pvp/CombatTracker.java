@@ -161,7 +161,7 @@ public final class CombatTracker {
 		//? if >=26.3 {
 		var source = player.getLastDamageSource(5);
 		//?} else
-		/*var source = player.hurtTime >= player.hurtDuration - 5 ? player.getLastDamageSource() : null;*/
+		/*var source = player.hurtTime > 0 && player.hurtDuration - player.hurtTime <= 5 ? player.getLastDamageSource() : null; // no 5-tick lookup on 26.2*/
 		if (source == null) return null;
 		if (source.getEntity() instanceof LivingEntity cause && cause != player) return cause;
 		return source.getDirectEntity() instanceof LivingEntity direct && direct != player ? direct : null;

@@ -84,7 +84,9 @@ public class HitboxesModule extends Module {
 			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
 			//? if >=26.3 {
 			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
-			//?} else
+			//?} elif >=26.2 {
+			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
+			*///?} else
 			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;*/
 			Vec3 now = entity.getPosition(partial);
 			AABB box = entity.getBoundingBox().move(now.subtract(entity.position()));

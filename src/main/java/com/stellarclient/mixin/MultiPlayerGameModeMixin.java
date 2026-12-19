@@ -23,5 +23,5 @@ public abstract class MultiPlayerGameModeMixin {
 		if (!InventoryTools.allowDrop(player.getInventory().getSelectedItem())) ci.cancel();
 	}
 	//?}
-	// Before 26.3 there is no dropItem here: MinecraftTitleMixin wraps LocalPlayer.drop in handleKeybinds instead.
+	// 26.2 drops through LocalPlayer.drop: its check is in MinecraftTitleMixin (a Minecraft mixin).
 }

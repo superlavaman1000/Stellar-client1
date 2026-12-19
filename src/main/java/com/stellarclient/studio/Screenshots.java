@@ -40,10 +40,7 @@ public final class Screenshots {
 	}
 
 	public static void open(File file) {
-		//? if >=26.3 {
-		Blaze3D.openPath(file.toPath());
-		//?} else
-		/*net.minecraft.util.Util.getPlatform().openPath(file.toPath());*/
+		com.stellarclient.compat.Desktop.openPath(file.toPath());
 	}
 
 	public static void openFolder() {
@@ -51,10 +48,7 @@ public final class Screenshots {
 			Files.createDirectories(folder());
 		} catch (IOException ignored) {
 		}
-		//? if >=26.3 {
-		Blaze3D.openPath(folder());
-		//?} else
-		/*net.minecraft.util.Util.getPlatform().openPath(folder());*/
+		com.stellarclient.compat.Desktop.openPath(folder());
 	}
 
 	public static boolean delete(File file) {

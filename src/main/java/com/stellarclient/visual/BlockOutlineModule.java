@@ -51,7 +51,10 @@ public class BlockOutlineModule extends Module {
 		Vec3 cam = mc.gameRenderer.mainCamera().position();
 		BlockPos pos = outline.pos();
 		PoseStack poseStack = context.poseStack();
+		//? if >=26.2 {
 		SubmitNodeCollector collector = context.submitNodeCollector();
+		//?} else
+		/*Direct collector = new Direct(context.bufferSource());*/
 		poseStack.pushPose();
 		poseStack.translate(pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z);
 
@@ -78,7 +81,7 @@ public class BlockOutlineModule extends Module {
 		//? if >=26.2 {
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
 		//?} else {
-		/*// No shape outline submit before 26.3: the edges as lines, the way vanilla's ShapeRenderer draws them.
+		/*// No shape outline submit before 26.2: the edges as lines, the way vanilla's ShapeRenderer draws them.
 		collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
 			org.joml.Vector3f n = new org.joml.Vector3f((float) (x2 - x1), (float) (y2 - y1), (float) (z2 - z1)).normalize();
 			buffer.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(lineArgb).setNormal(pose, n).setLineWidth(width);
@@ -108,4 +111,14 @@ public class BlockOutlineModule extends Module {
 		b.addVertex(m, x3, y3, z3).setColor(c);
 		b.addVertex(m, x4, y4, z4).setColor(c);
 	}
+
+	//? if <26.2 {
+	/*// Before 26.2 the block outline is drawn after the frame's submitted geometry has been rendered, so anything
+	// submitted here would be lost: draw straight into the level's buffers instead, as vanilla's outline does.
+	private record Direct(net.minecraft.client.renderer.MultiBufferSource.BufferSource source) {
+		void submitCustomGeometry(PoseStack poseStack, net.minecraft.client.renderer.rendertype.RenderType type, SubmitNodeCollector.CustomGeometryRenderer geometry) {
+			geometry.render(poseStack.last(), source.getBuffer(type));
+		}
+	}
+	*///?}
 }

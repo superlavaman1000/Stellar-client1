@@ -14,19 +14,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Inventory Style: label colours while the panel's contents draw, and its own hovered-slot highlight. */
 @Mixin(AbstractContainerScreen.class)
 public abstract class InventoryStyleContainerMixin {
+	//? if <26.4 {
 	@Shadow
 	protected Slot hoveredSlot;
+	//?}
 
 	@Inject(method = "extractContents", at = @At("HEAD"))
+	//? if >=26.4 {
+	/*private void stellar$styleBegin(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
 	private void stellar$styleBegin(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		InventoryStyle.beginContents((Screen) (Object) this);
 	}
 
 	@Inject(method = "extractContents", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$styleEnd(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
 	private void stellar$styleEnd(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		InventoryStyle.endContents();
 	}
 
+	// 26.4 draws slots as widgets and has no highlight methods; its vanilla highlight stays.
+	//? if <26.4 {
 	@Inject(method = "extractSlotHighlightBack", at = @At("HEAD"), cancellable = true)
 	private void stellar$highlightBack(GuiGraphicsExtractor g, CallbackInfo ci) {
 		if (!InventoryStyle.active()) return;
@@ -40,4 +50,5 @@ public abstract class InventoryStyleContainerMixin {
 		ci.cancel();
 		if (hoveredSlot != null && hoveredSlot.isHighlightable()) InventoryStyle.highlightFront(g, hoveredSlot);
 	}
+	//?}
 }

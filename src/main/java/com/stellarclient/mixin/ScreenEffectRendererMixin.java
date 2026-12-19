@@ -39,7 +39,12 @@ public abstract class ScreenEffectRendererMixin {
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitWater(Lnet/minecraft/client/renderer/state/level/PlayerRenderState$WaterOverlay;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
 	private void stellar$clearWater(net.minecraft.client.renderer.state.level.PlayerRenderState.WaterOverlay overlay, PoseStack poseStack,
 		SubmitNodeCollector collector, Operation<Void> original) {
-	//?} else {
+	//?} elif >=26.2 {
+	/*@WrapOperation(method = "submit", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
+	private void stellar$clearWater(net.minecraft.client.Minecraft overlay, PoseStack poseStack,
+		SubmitNodeCollector collector, Operation<Void> original) {
+	*///?} else {
 	/*@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
 	private void stellar$clearWater(net.minecraft.client.Minecraft overlay, PoseStack poseStack,

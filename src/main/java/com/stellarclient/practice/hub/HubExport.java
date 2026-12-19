@@ -27,7 +27,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -108,7 +107,12 @@ public final class HubExport {
 			LevelChunkSection s = chunk.getSection(i);
 			for (int j = 0; j < 4096; j++) blocks[j] = p.block(s.getBlockState(j & 15, j >> 8, j >> 4 & 15));
 			var bio = s.getBiomes();
+			//? if >=26.4 {
+			/*// A biome per block on 26.4: read one block from each 4x4x4 cell.
+			for (int j = 0; j < 64; j++) biomes[j] = p.biome(bio.get((j & 3) << 2, (j >> 4) << 2, (j >> 2 & 3) << 2));
+			*///?} else {
 			for (int j = 0; j < 64; j++) biomes[j] = p.biome(bio.get(j & 3, j >> 4, j >> 2 & 3));
+			//?}
 			w.section(chunk.getMinSectionY() + i, blocks, biomes);
 		}
 		return w.bytes();
@@ -136,8 +140,8 @@ public final class HubExport {
 		var nbt = be.saveCustomOnly(registries);
 		if (be instanceof SignBlockEntity sign) {
 			o.addProperty("waxed", sign.isWaxed());
-			o.add("front", text(sign.getText(SignTextSlot.FRONT), ops));
-			o.add("back", text(sign.getText(SignTextSlot.BACK), ops));
+			o.add("front", text(com.stellarclient.compat.Signs.get(sign, true), ops));
+			o.add("back", text(com.stellarclient.compat.Signs.get(sign, false), ops));
 			for (String k : List.of("front_text", "back_text", "is_waxed")) nbt.remove(k);
 		} else if (be instanceof Container c) {
 			JsonArray items = new JsonArray();
@@ -162,7 +166,7 @@ public final class HubExport {
 		o.addProperty("color", t.getColor().getSerializedName());
 		o.addProperty("glow", t.hasGlowingText());
 		JsonArray lines = new JsonArray();
-		for (Component c : t.getMessages(false)) lines.add(ComponentSerialization.CODEC.encodeStart(ops, c).getOrThrow());
+		for (Component c : com.stellarclient.compat.Signs.lines(t, false)) lines.add(ComponentSerialization.CODEC.encodeStart(ops, c).getOrThrow());
 		o.add("lines", lines);
 		return o;
 	}

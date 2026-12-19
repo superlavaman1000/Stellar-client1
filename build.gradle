@@ -5,6 +5,65 @@ def family = sc.current.project
 def obfuscated = sc.current.parsed.matches('<26')
 apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
+// ---- 26.2 family renames (port log: docs/port/26.2.md) ----
+// RenderPipeline and VertexFormat are in com.mojang.renderpearl on 26.3 only (blaze3d again on 26.4, where GUI code
+// uses GuiPipeline instead: see the 26.4 block). UiPipelines has its own conditions for them: on 26.4 this block runs
+// backwards and would turn its blaze3d imports into renderpearl ones. Where a 26.4 text overlaps one of these, the
+// longer text wins even for families it doesn't apply to, so those texts are repeated here word for word.
+stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
+	exclude 'com/stellarclient/ui/render/UiPipelines.java'
+	replace 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;', 'import com.mojang.blaze3d.pipeline.RenderPipeline;'
+	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline pipeline'
+	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline'
+	replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Lcom/mojang/blaze3d/pipeline/RenderPipeline;'
+	replace 'com.mojang.renderpearl.api.vertex.VertexFormat;', 'com.mojang.blaze3d.vertex.VertexFormat;'
+}
+// The rest of renderpearl (26.3 and 26.4) is blaze3d on 26.2; WorldOptionsScreen moved out of options/ in 26.3.
+stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
+	replace 'com.mojang.renderpearl.api.textures.GpuTextureView;', 'com.mojang.blaze3d.textures.GpuTextureView;'
+	replace 'com.mojang.renderpearl.api.textures.GpuSampler;', 'com.mojang.blaze3d.textures.GpuSampler;'
+	replace 'com.mojang.renderpearl.api.textures.FilterMode.', 'com.mojang.blaze3d.textures.FilterMode.'
+	replace 'com.mojang.renderpearl.api.pipeline.BlendFunction;', 'com.mojang.blaze3d.pipeline.BlendFunction;'
+	replace 'com.mojang.renderpearl.api.pipeline.ColorTargetState;', 'com.mojang.blaze3d.pipeline.ColorTargetState;'
+	replace 'com.mojang.renderpearl.api.pipeline.PrimitiveTopology;', 'com.mojang.blaze3d.PrimitiveTopology;'
+	replace 'com.mojang.renderpearl.api.GpuFormat;', 'com.mojang.blaze3d.GpuFormat;'
+	replace 'import net.minecraft.client.gui.screens.WorldOptionsScreen;', 'import net.minecraft.client.gui.screens.options.WorldOptionsScreen;'
+}
+// ---- end 26.2 family renames ----
+// Renames between Minecraft versions, applied to the copy of src/ each family is built from (src/ itself stays
+// 26.3). Each pair turns the first text into the second for the matching families and back for the others, so
+// the second text must never appear in src/. One block per version range (docs/MULTIVERSION.md).
+// 26.4: GUI drawing takes a GuiPipeline instead of a RenderPipeline (Stellar's compat RenderPipelines keeps
+// GUI_TEXTURED), the texture classes were rewritten (compat DynamicTexture), Mth.clamp is gone, Fabric HUD layers
+// lost their frame-time argument (compat HudElementRegistry) and Fabric's block outline context was renamed.
+// UiPipelines builds real pipelines and has its own conditions instead.
+stonecutter.replacements.string(sc.current.parsed.matches('>=26.4')) {
+	exclude 'com/stellarclient/ui/render/UiPipelines.java'
+	replace 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;', 'import net.minecraft.client.gui.GuiPipeline;'
+	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline', 'net.minecraft.client.gui.GuiPipeline pipeline'
+	replace 'RenderPipeline pipeline', 'GuiPipeline pipeline'
+	replace 'RenderPipeline p,', 'GuiPipeline p,'
+	replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Lnet/minecraft/client/gui/GuiPipeline;'
+	replace 'import net.minecraft.client.renderer.RenderPipelines;', 'import com.stellarclient.compat.RenderPipelines;'
+	replace 'net.minecraft.client.renderer.RenderPipelines.', 'com.stellarclient.compat.RenderPipelines.'
+	replace 'import net.minecraft.client.renderer.texture.DynamicTexture;', 'import com.stellarclient.compat.DynamicTexture;'
+	replace 'getTextureManager().register(', 'getTextureManager().registerProvider('
+	replace 'Mth.clamp(', 'com.stellarclient.compat.Compat.clamp('
+	replace 'import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;', 'import com.stellarclient.compat.HudElementRegistry;'
+	replace 'rendering.v1.level.LevelRenderContext;', 'rendering.v1.level.LevelSubmitContext;'
+	replace '(LevelRenderContext context', '(LevelSubmitContext context'
+	// Command arguments must be Minecraft's own (serializable) argument types.
+	replace 'com.mojang.brigadier.arguments.IntegerArgumentType', 'net.minecraft.commands.arguments.IntegerArgument'
+	replace 'com.mojang.brigadier.arguments.StringArgumentType', 'net.minecraft.commands.arguments.StringArgument'
+	replace 'IntegerArgumentType.', 'IntegerArgument.'
+	replace 'StringArgumentType.', 'StringArgument.'
+	// KeyEvent gained a 'repeat' flag.
+	replace 'KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)', 'KeyEvent(InputConstants.KEY_ESCAPE, 0, 0, false)'
+	replace 'KeyEvent(InputConstants.KEY_RETURN, 0, 0)', 'KeyEvent(InputConstants.KEY_RETURN, 0, 0, false)'
+	replace 'KeyEvent(InputConstants.KEY_F, 0, 64)', 'KeyEvent(InputConstants.KEY_F, 0, 64, false)'
+	replace 'KeyEvent(InputConstants.KEY_S, 0, 64)', 'KeyEvent(InputConstants.KEY_S, 0, 64, false)'
+}
+
 // The jar says which Minecraft it is for: stellar-client-0.10.5+mc26.3.jar. The mod's own version
 // (fabric.mod.json, what the game and Stellar Social see) stays the plain mod_version.
 version = "${project.mod_version}+mc${family}"
@@ -116,30 +175,14 @@ java {
 	targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
 
-// ---- Renames for the families below 26.3 / 26.2 (added by the 26.1 port, docs/port/26.1.md) ----
-// Minecraft 26.3 moved the GPU API to com.mojang.renderpearl.api; 26.2 and older have it in com.mojang.blaze3d.
+// ---- 26.1 family renames (port log: docs/port/26.1.md): what changed in 26.2 ----
+// The renderpearl/blaze3d and other 26.3 renames are in the 26.2 block at the top and apply to 26.1 too.
 stonecutter {
-	replacements.string(sc.current.parsed.matches('<26.3')) {
-		replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline'
-		replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Lcom/mojang/blaze3d/pipeline/RenderPipeline;'
-		replace 'com.mojang.renderpearl.api.pipeline.BlendFunction', 'com.mojang.blaze3d.pipeline.BlendFunction'
-		replace 'com.mojang.renderpearl.api.pipeline.ColorTargetState', 'com.mojang.blaze3d.pipeline.ColorTargetState'
-		replace 'com.mojang.renderpearl.api.textures.GpuSampler', 'com.mojang.blaze3d.textures.GpuSampler'
-		replace 'com.mojang.renderpearl.api.textures.GpuTextureView', 'com.mojang.blaze3d.textures.GpuTextureView'
-		replace 'com.mojang.renderpearl.api.textures.FilterMode', 'com.mojang.blaze3d.textures.FilterMode'
-		replace 'com.mojang.renderpearl.api.vertex.VertexFormat;', 'com.mojang.blaze3d.vertex.VertexFormat;'
-		// 26.3 renamed the keyboard key type and dropped the window argument of isKeyDown.
-		replace 'InputConstants.Type.KEYBOARD', 'InputConstants.Type.KEYSYM'
-		replace 'InputConstants.isKeyDown(', 'InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow(), '
-		// 26.3 made the sign side an enum; before it is a boolean (compat/SignTextSlot holds FRONT and BACK).
-		replace 'import net.minecraft.world.level.block.entity.SignTextSlot;', 'import com.stellarclient.compat.SignTextSlot;'
-		replace 'net.minecraft.world.level.block.entity.SignTextSlot.', 'com.stellarclient.compat.SignTextSlot.'
-	}
-	// 26.3 moved the entity type constants from EntityType to EntityTypes (the import keeps a marker so it can be undone).
-	replacements.regex(sc.current.parsed.matches('<26.3')) {
+	// 26.2 moved the entity type constants from EntityType to EntityTypes (the import keeps a marker so it can be undone).
+	replacements.regex(sc.current.parsed.matches('<26.2')) {
 		replace '\\bEntityTypes\\.([A-Z][A-Z_0-9]*)\\b', 'EntityType.$1', '\\bEntityType\\.([A-Z][A-Z_0-9]*)\\b', 'EntityTypes.$1'
-		replace 'import net\\.minecraft\\.world\\.entity\\.EntityTypes;', 'import net.minecraft.world.entity.EntityType; // EntityTypes before 26.3',
-			'import net\\.minecraft\\.world\\.entity\\.EntityType; // EntityTypes before 26\\.3', 'import net.minecraft.world.entity.EntityTypes;'
+		replace 'import net\\.minecraft\\.world\\.entity\\.EntityTypes;', 'import net.minecraft.world.entity.EntityType; // EntityTypes before 26.2',
+			'import net\\.minecraft\\.world\\.entity\\.EntityType; // EntityTypes before 26\\.2', 'import net.minecraft.world.entity.EntityTypes;'
 	}
 	replacements.string(sc.current.parsed.matches('<26.2')) {
 		// 26.2 renamed GameRenderer.getMainCamera().

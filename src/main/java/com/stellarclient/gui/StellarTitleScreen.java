@@ -152,10 +152,7 @@ public class StellarTitleScreen extends UiScreen {
 		tool(icon(Icons.PROFILES, "Profiles", () -> minecraft.gui.setScreen(new ProfilesScreen(this))));
 		tool(icon(Icons.FRIENDS, "Friends", () -> minecraft.gui.setScreen(new SocialScreen(this))));
 		tool(icon("rocket-launch", "Stellar Boost", () -> minecraft.gui.setScreen(new BoostScreen(this))));
-		//? if >=26.3 {
-		optionsIcon = tool(icon(Icons.SETTINGS, "Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))));
-		//?} else
-		/*optionsIcon = tool(icon(Icons.SETTINGS, "Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options, false))));*/
+		optionsIcon = tool(icon(Icons.SETTINGS, "Options", () -> minecraft.gui.setScreen(com.stellarclient.compat.Screens.options(this))));
 		discord = tool(icon(Icons.DISCORD, "Join our Discord", () -> Links.openDiscord(this)));
 
 		// Bottom-left cards, top to bottom: Boost result, quick join, what's new.
