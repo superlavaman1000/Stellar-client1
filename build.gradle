@@ -115,3 +115,35 @@ java {
 	sourceCompatibility = JavaVersion.toVersion(javaRelease)
 	targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
+
+// ===== 1.21 family (Minecraft 1.21, 1.21.1) ===== renames and moves, see docs/port/1.21.md.
+// 26.3 text -> 1.21 text. Classes in com.stellarclient.compat.mc121 are 1.21 stand-ins that keep 26.3's names.
+if (sc.current.parsed.matches('<1.21.2')) {
+	def RECV = '\\b(mc|minecraft|client|getInstance\\(\\)|Minecraft\\(\\))'
+	stonecutter {
+		replacements.string(true) {
+			replace 'Identifier', 'ResourceLocation'
+			replace 'net.minecraft.client.gui.GuiGraphicsExtractor', 'com.stellarclient.compat.mc121.GuiGraphicsExtractor'
+			replace 'net.minecraft.client.input.KeyEvent', 'com.stellarclient.compat.mc121.KeyEvent'
+			replace 'net.minecraft.client.input.MouseButtonEvent', 'com.stellarclient.compat.mc121.MouseButtonEvent'
+			replace 'net.minecraft.client.input.CharacterEvent', 'com.stellarclient.compat.mc121.CharacterEvent'
+			replace 'net.minecraft.client.input.InputWithModifiers', 'com.stellarclient.compat.mc121.InputWithModifiers'
+			replace 'net.minecraft.util.ARGB', 'com.stellarclient.compat.mc121.ARGB'
+			replace 'net.minecraft.util.Util', 'net.minecraft.Util'
+			replace 'com.mojang.blaze3d.platform.cursor.', 'com.stellarclient.compat.mc121.cursor.'
+			replace 'net.minecraft.client.renderer.RenderPipelines', 'com.stellarclient.compat.mc121.RenderPipelines'
+			replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline', 'com.stellarclient.compat.mc121.RenderPipeline'
+			replace 'net.fabricmc.fabric.api.client.rendering.v1.hud.', 'com.stellarclient.compat.mc121.hud.'
+			replace 'net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper', 'com.stellarclient.compat.mc121.KeyMappingHelper'
+			replace 'net.fabricmc.fabric.api.client.command.v2.ClientCommands', 'net.fabricmc.fabric.api.client.command.v2.ClientCommandManager'
+		}
+		replacements.regex(true) {
+			replace RECV + '\\.gui\\.screen\\(\\)', '$1.screen', '(?<!api\\.)' + RECV + '\\.screen\\b(?!\\()', '$1.gui.screen()'
+			replace RECV + '\\.gui\\.setScreen\\(', '$1.setScreen(', RECV + '\\.setScreen\\(', '$1.gui.setScreen('
+			replace '\\.gui\\.hud\\.(getChat|getTabList|getBossOverlay)\\(', '.gui.$1(', '\\.gui\\.(getChat|getTabList|getBossOverlay)\\(', '.gui.hud.$1('
+			replace RECV + '\\.gui\\.hud\\.isHidden\\(\\)', '$1.options.hideGui', RECV + '\\.options\\.hideGui\\b(?! =)', '$1.gui.hud.isHidden()'
+			replace RECV + '\\.gui\\.hud\\.toggle\\(\\)', '$1.options.hideGui = !$1.options.hideGui', RECV + '\\.options\\.hideGui = !\\1\\.options\\.hideGui', '$1.gui.hud.toggle()'
+		}
+	}
+}
+// ===== end of the 1.21 family =====
