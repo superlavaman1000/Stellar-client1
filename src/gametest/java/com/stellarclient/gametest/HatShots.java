@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.CosmeticModels;
 import com.stellarclient.cosmetics.Wardrobe;
@@ -147,3 +148,4 @@ final class HatShots {
 		ctx.waitTicks(4);
 	}
 }
+//?}

@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.mojang.authlib.GameProfile;
 import com.stellarclient.module.ModuleGroups;
 import com.stellarclient.module.Modules;
@@ -295,3 +296,4 @@ final class ShieldFixTests {
 		bot = null;
 	}
 }
+//?}
