@@ -258,7 +258,7 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	replace '\\.gui\\.overlay\\(\\)', '.getOverlay()', '(?!)', ''
 	// PlayerSkin: body()/cape() ClientAssets were texture()/capeTexture() locations
 	replace '\\.body\\(\\)\\.texturePath\\(\\)', '.texture()', '(?!)', ''
-	replace '\\.skin\\.cape\\(\\)', '.skin.capeTexture()', '(?!)', ''
+	replace '\\.skin\\.cape\\(\\)(?!\\.texturePath\\(\\))', '.skin.capeTexture()', '(?!)', ''
 	replace '\\.isSwinging\\(\\)', '.swinging', '(?!)', ''
 	replace '\\.isOp\\((\\w+)\\.nameAndId\\(\\)\\)', '.isOp($1.getGameProfile())', '(?!)', ''
 	replace '\\.services\\(\\)\\.sessionService\\(\\)', '.getMinecraftSessionService()', '(?!)', ''
@@ -304,5 +304,19 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	// imports start before the 26.4 string replacement of the HudElementRegistry import
 	replace '(\\r?\\n)import net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.hud\\.', '$1import com.stellarclient.compat.hud.', '(?!)', ''
 	replace '(\\r?\\n)import net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.level\\.', '$1import com.stellarclient.compat.level.', '(?!)', ''
+	// GraphicsPreset (graphicsPreset()) was GraphicsStatus (graphicsMode())
+	replace '\\bnet\\.minecraft\\.client\\.GraphicsPreset\\b', 'net.minecraft.client.GraphicsStatus', '(?!)', ''
+	replace '(?<![.\\w])GraphicsPreset\\b', 'GraphicsStatus', '(?!)', ''
+	replace '\\.graphicsPreset\\(\\)', '.graphicsMode()', '(?!)', ''
+	// no chunk fade-in option before 1.21.9
+	replace '(?<![.\\w])(\\w+)\\.chunkSectionFadeInTime\\(\\)', 'com.stellarclient.compat.ChunkFade.option($1)', '(?!)', ''
+	// BakedQuad.materialInfo() (1.21.11) was getSprite()/getTintIndex()
+	replace '\\.materialInfo\\(\\)\\.sprite\\(\\)', '.getSprite()', '(?!)', ''
+	replace '\\.materialInfo\\(\\)\\.tintIndex\\(\\)', '.getTintIndex()', '(?!)', ''
+	// NativeImage.getPixelBytes (1.21.5): compat/Textures.putAbgr
+	replace '(?<![.\\w])([\\w.()\\[\\]]+?)\\.getPixelBytes\\(\\)\\.order\\((?:java\\.nio\\.)?ByteOrder\\.nativeOrder\\(\\)\\)\\.asIntBuffer\\(\\)\\.put\\(', 'com.stellarclient.compat.Textures.putAbgr($1, ', '(?!)', ''
+	replace '\\.skin\\.cape\\(\\)\\.texturePath\\(\\)', '.skin.capeTexture()', '(?!)', ''
+	// PoseStack.Pose.set (1.21.5)
+	replace '(?<![.\\w])(\\w+)\\.last\\(\\)\\.set\\((\\w+)\\.last\\(\\)\\)', 'com.stellarclient.compat.Poses.copy($1.last(), $2.last())', '(?!)', ''
 }
 // ---- end 1.21.4 family ----

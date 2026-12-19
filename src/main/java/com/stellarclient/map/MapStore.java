@@ -1,6 +1,7 @@
 package com.stellarclient.map;
 
 import com.mojang.blaze3d.platform.NativeImage;
+//? if >=1.21.5
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.stellarclient.StellarClient;
 import java.io.BufferedInputStream;
@@ -100,7 +101,10 @@ public final class MapStore {
 		long wantAt;
 
 		final DynamicTexture[] textures = new DynamicTexture[LEVELS];
+		//? if >=1.21.5 {
 		final GpuTextureView[] views = new GpuTextureView[LEVELS];
+		//?} else
+		/*final net.minecraft.resources.Identifier[] views = new net.minecraft.resources.Identifier[LEVELS]; // 1.21.4: drawn by texture id*/
 		final int[] uploaded = new int[LEVELS];
 		final long[] drawnAt = new long[LEVELS];
 
@@ -555,7 +559,10 @@ public final class MapStore {
 	}
 
 	/** The GPU copy of a region's picture at a level, refreshed when the picture changed. Game thread. */
+	//? if >=1.21.5 {
 	GpuTextureView view(Region r, int level) {
+	//?} else
+	/*net.minecraft.resources.Identifier view(Region r, int level) {*/
 		int[] pixels = r.shaded[level];
 		if (pixels == null) return null;
 		int size = REGION >> level;
@@ -564,7 +571,12 @@ public final class MapStore {
 		if (r.textures[level] == null) {
 			if (uploadBudget <= 0) return null;
 			r.textures[level] = new DynamicTexture(() -> "Stellar map " + r.rx + "," + r.rz, size, size, false);
+			//? if >=1.21.5 {
 			r.views[level] = r.textures[level].getTextureView();
+			//?} else {
+			/*r.views[level] = net.minecraft.resources.Identifier.fromNamespaceAndPath("stellar", "map/" + r.rx + "_" + r.rz + "_" + level);
+			Minecraft.getInstance().getTextureManager().register(r.views[level], r.textures[level]);
+			*///?}
 			r.uploaded[level] = -1;
 		}
 		int version = r.shadedVersion;
@@ -579,7 +591,10 @@ public final class MapStore {
 	}
 
 	private static void releaseTexture(Region r, int level) {
+		//? if >=1.21.5 {
 		if (r.textures[level] != null) r.textures[level].close();
+		//?} else
+		/*if (r.views[level] != null) Minecraft.getInstance().getTextureManager().release(r.views[level]);*/
 		r.textures[level] = null;
 		r.views[level] = null;
 	}

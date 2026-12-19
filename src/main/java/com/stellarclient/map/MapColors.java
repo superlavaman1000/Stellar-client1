@@ -8,13 +8,19 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+//? if >=1.21.5
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if >=1.21.5 {
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+//?}
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+//? if >=1.21.5 {
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+//?} else
+/*import net.minecraft.client.renderer.block.model.BakedQuad;*/
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -31,7 +37,10 @@ final class MapColors {
 	/** Per block state: 0xTTRRGGBB, where TT is 0 for no tint, else the tint layer + 1. */
 	private static final Map<BlockState, Integer> CACHE = new IdentityHashMap<>();
 	private static final Map<TextureAtlasSprite, Integer> SPRITES = new IdentityHashMap<>();
+	//? if >=1.21.5 {
 	private static BlockStateModelSet models;
+	//?} else
+	/*private static Object models; // 1.21.4: the missing model, a new one after each resource reload*/
 	private static boolean broken;
 
 	private MapColors() {
@@ -39,7 +48,10 @@ final class MapColors {
 
 	/** The colour of a block at a place (opaque ARGB). */
 	static int of(Minecraft mc, ClientLevel level, BlockState state, BlockPos pos) {
+		//? if >=1.21.5 {
 		BlockStateModelSet now = mc.getModelManager().getBlockStateModelSet();
+		//?} else
+		/*Object now = mc.getModelManager().getMissingModel();*/
 		if (now != models) {
 			// Resources were reloaded: textures may have changed.
 			models = now;
@@ -54,11 +66,16 @@ final class MapColors {
 		int rgb = packed & 0xFFFFFF;
 		int layer = (packed >>> 24) - 1;
 		if (layer >= 0) {
+			//? if >=1.21.5 {
 			BlockTintSource source = mc.getBlockColors().getTintSource(state, layer);
 			if (source != null) {
 				int t = source.colorInWorld(state, level, pos);
 				if (t != -1) rgb = multiply(rgb, t);
 			}
+			//?} else {
+			/*int t = mc.getBlockColors().getColor(state, level, pos, layer);
+			if (t != -1) rgb = multiply(rgb, t);
+			*///?}
 		}
 		return 0xFF000000 | rgb;
 	}
@@ -80,6 +97,7 @@ final class MapColors {
 
 	/** Average of the top face's texture (or of all faces for flat cross shapes like flowers); -1 when there is none. */
 	private static int fromTexture(BlockState state) {
+		//? if >=1.21.5 {
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		models.get(state).collectParts(RandomSource.create(42L), parts);
 		List<BakedQuad> top = new ArrayList<>(), any = new ArrayList<>();
@@ -90,6 +108,16 @@ final class MapColors {
 				else any.add(q);
 			}
 		}
+		//?} else {
+		/*List<BakedQuad> top = new ArrayList<>(), any = new ArrayList<>();
+		net.minecraft.client.resources.model.BakedModel model = Minecraft.getInstance().getModelManager().getBlockModelShaper().getBlockModel(state);
+		RandomSource random = RandomSource.create(42L);
+		top.addAll(model.getQuads(state, Direction.UP, random));
+		for (BakedQuad q : model.getQuads(state, null, random)) {
+			if (q.getDirection() == Direction.UP) top.add(q);
+			else any.add(q);
+		}
+		*///?}
 		List<BakedQuad> use = top.isEmpty() ? any : top;
 		if (use.isEmpty()) return -1;
 		long r = 0, g = 0, b = 0, n = 0;
