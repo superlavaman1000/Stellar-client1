@@ -42,8 +42,13 @@ public class PlayerTabOverlayMixin {
 	}
 
 	/** Heads show only on online-mode servers; Tab List can switch them off. */
+	//? if <26.2 {
+	/*@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
+	*///?} else {
 	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
+	//?}
 	private boolean stellar$heads(boolean online) {
 		return ServerHud.TAB_LIST.showHeads(online);
 	}

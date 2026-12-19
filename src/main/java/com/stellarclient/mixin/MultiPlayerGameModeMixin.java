@@ -17,8 +17,11 @@ public abstract class MultiPlayerGameModeMixin {
 		com.stellarclient.module.Modules.PVP_ENGINE.afterAttack(player, entity);
 	}
 
+	//? if >=26.3 {
 	@Inject(method = "dropItem", at = @At("HEAD"), cancellable = true)
 	private void stellar$confirmDrop(LocalPlayer player, boolean all, CallbackInfo ci) {
 		if (!InventoryTools.allowDrop(player.getInventory().getSelectedItem())) ci.cancel();
 	}
+	//?}
+	// Before 26.3 there is no dropItem here: MinecraftTitleMixin wraps LocalPlayer.drop in handleKeybinds instead.
 }

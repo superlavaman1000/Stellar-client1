@@ -16,7 +16,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin {
+	//? if <26.2 {
+	/*@Inject(method = "lambda$createPauseMenu$6", at = @At("HEAD"), cancellable = true, require = 0)
+	*///?} else {
 	@Inject(method = "lambda$createPauseMenu$10", at = @At("HEAD"), cancellable = true, require = 0)
+	//?}
 	private void stellar$askFirst(Button button, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
 		if (!Modules.SMART_DISCONNECT.shouldAsk(mc)) return;

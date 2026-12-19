@@ -26,8 +26,13 @@ public abstract class ShieldSpecialRendererMixin {
 	}
 
 	// Plain and patterned shields.
+	//? if <26.2 {
+	/*@ModifyArg(method = "submit", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;IIILnet/minecraft/client/resources/model/sprite/SpriteId;Lnet/minecraft/client/resources/model/sprite/SpriteGetter;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"),
+	*///?} else {
 	@ModifyArg(method = "submit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;IIILnet/minecraft/client/resources/model/sprite/SpriteId;Lnet/minecraft/client/resources/model/sprite/SpriteGetter;I)V"),
+	//?}
 		index = 5)
 	private int stellar$tint(int color) {
 		int tint = Modules.PVP_OPTIMIZER.shieldTint();
@@ -35,8 +40,13 @@ public abstract class ShieldSpecialRendererMixin {
 	}
 
 	// Enchanted shields without patterns.
+	//? if <26.2 {
+	/*@ModifyArg(method = "submit", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V",
+	*///?} else {
 	@ModifyArg(method = "submit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V",
+	//?}
 		ordinal = 0),
 		index = 6)
 	private int stellar$tintGlint(int color) {
