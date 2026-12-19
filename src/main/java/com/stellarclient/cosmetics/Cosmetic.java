@@ -6,6 +6,7 @@ import com.stellarclient.cosmetics.models.Floaters;
 import com.stellarclient.cosmetics.models.HeadPets;
 import com.stellarclient.cosmetics.models.Hats;
 import com.stellarclient.cosmetics.models.Headwear;
+import com.stellarclient.cosmetics.models.MusicGear;
 import com.stellarclient.cosmetics.models.Pets;
 import com.stellarclient.cosmetics.models.ShoulderPals;
 import com.stellarclient.cosmetics.models.ShoulderPets;
@@ -121,6 +122,14 @@ public enum Cosmetic {
 	NEST_CHICK("Nest Chick", Slot.HAT, Rarity.UNCOMMON, "A fluffy chick in a nest of twigs on your head.", HeadPets::chick, false),
 	GARDEN_SNAIL("Garden Snail", Slot.HAT, Rarity.RARE, "A snail with a spiral shell, eye stalks swaying, in no hurry at all.", HeadPets::snail, false),
 	SLEEPY_CAT("Sleepy Cat", Slot.HAT, Rarity.LEGENDARY, "A ginger cat asleep on your head, its tail hanging down past your ear.", HeadPets::cat, false),
+
+	// ---- The music set: a boombox, two day-cycle capes, a sheet music halo and piano key wings (models in models/MusicGear, capes painted by tools/capes/CapeDayCycle.java) ----
+	BOOMBOX("Boombox", Slot.PET, Rarity.LEGENDARY, "A retro boombox that floats along beside you, speakers thumping, tape turning and notes drifting up.", MusicGear::boomboxPet, false),
+	BOOMBOX_PACK("Boombox Pack", Slot.BACK, Rarity.EPIC, "A boombox slung on your back by a chest strap, speakers pumping to the beat and notes floating up.", MusicGear::boomboxBack, false),
+	CITY_SKYLINE("City Skyline", Slot.CAPE, Rarity.CELESTIAL, "A whole day over the city: sunrise, bright noon, a golden sunset, then a night of lit windows.", "city_skyline", false),
+	OCEAN_HORIZON("Ocean Horizon", Slot.CAPE, Rarity.CELESTIAL, "A whole day at sea: the sun rises, glitters on the water and sets, then the moon and a lighthouse take over.", "ocean_horizon", false),
+	SHEET_MUSIC_HALO("Sheet Music Halo", Slot.HAT, Rarity.LEGENDARY, "A gilt-edged ring of sheet music, clef and notes and all, turning slowly over your head.", MusicGear::sheetMusicHalo, false),
+	PIANO_WINGS("Piano Wings", Slot.BACK, Rarity.CELESTIAL, "Wings made of piano keys: ivory and ebony fanned out from a black lacquered arm.", MusicGear::pianoWings, false),
 
 	// ---- Auras: particles around you (see Auras) ----
 	SNOWFALL("Snowfall", Slot.AURA, Rarity.RARE, "Snow drifts down around you wherever you go.", true),

@@ -839,6 +839,62 @@ window.STELLAR_SHOP = {
       "price": 500
     },
     {
+      "id": "BOOMBOX",
+      "name": "Boombox",
+      "slot": "pet",
+      "rarity": "LEGENDARY",
+      "description": "A retro boombox that floats along beside you, speakers thumping, tape turning and notes drifting up.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "BOOMBOX_PACK",
+      "name": "Boombox Pack",
+      "slot": "back",
+      "rarity": "EPIC",
+      "description": "A boombox slung on your back by a chest strap, speakers pumping to the beat and notes floating up.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "CITY_SKYLINE",
+      "name": "City Skyline",
+      "slot": "cape",
+      "rarity": "CELESTIAL",
+      "description": "A whole day over the city: sunrise, bright noon, a golden sunset, then a night of lit windows.",
+      "festive": false,
+      "animated": true,
+      "price": 800
+    },
+    {
+      "id": "OCEAN_HORIZON",
+      "name": "Ocean Horizon",
+      "slot": "cape",
+      "rarity": "CELESTIAL",
+      "description": "A whole day at sea: the sun rises, glitters on the water and sets, then the moon and a lighthouse take over.",
+      "festive": false,
+      "animated": true,
+      "price": 800
+    },
+    {
+      "id": "SHEET_MUSIC_HALO",
+      "name": "Sheet Music Halo",
+      "slot": "hat",
+      "rarity": "LEGENDARY",
+      "description": "A gilt-edged ring of sheet music, clef and notes and all, turning slowly over your head.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "PIANO_WINGS",
+      "name": "Piano Wings",
+      "slot": "back",
+      "rarity": "CELESTIAL",
+      "description": "Wings made of piano keys: ivory and ebony fanned out from a black lacquered arm.",
+      "festive": false,
+      "price": 800
+    },
+    {
       "id": "SNOWFALL",
       "name": "Snowfall",
       "slot": "aura",
