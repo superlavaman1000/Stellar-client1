@@ -265,4 +265,11 @@ rename1211('26.2', /\bmc\.gui\.isPausing\(\)/, 'mc.isPaused()/*isPausing*/', /\b
 [['CONCRETE', 'concrete'], ['STAINED_GLASS', 'stained_glass'], ['STAINED_GLASS_PANE', 'stained_glass_pane']].each { k ->
 	rename1211('26.2', '\\bBlocks\\.' + k[0] + '\\.pick\\(', 'com.stellarclient.compat.Colored.block("' + k[1] + '", ', '\\bcom\\.stellarclient\\.compat\\.Colored\\.block\\("' + k[1] + '", ', 'Blocks.' + k[0] + '.pick(')
 }
+// Where a text is also a key of the 26.4 block above, that block claims it even on families it doesn't apply to
+// (it only maps it to itself there), so the general rules above never see it. A match that starts earlier wins,
+// so these take one more character in front.
+rename1211('26.3', /(\r?\n)import com\.mojang\.renderpearl\.api\.pipeline\.RenderPipeline;/, '$1import com.mojang.blaze3d.pipeline.RenderPipeline;', /(\r?\n)import com\.mojang\.blaze3d\.pipeline\.RenderPipeline;/, '$1import com.mojang.renderpearl.api.pipeline.RenderPipeline;')
+rename1211('26.3', /\(Lcom\/mojang\/renderpearl\/api\/pipeline\/RenderPipeline;/, '(Lcom/mojang/blaze3d/pipeline/RenderPipeline;', /\(Lcom\/mojang\/blaze3d\/pipeline\/RenderPipeline;/, '(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;')
+rename1211('26.3', /, com\.mojang\.renderpearl\.api\.pipeline\.RenderPipeline pipeline\b/, ', com.mojang.blaze3d.pipeline.RenderPipeline pipeline', /, com\.mojang\.blaze3d\.pipeline\.RenderPipeline pipeline\b/, ', com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline')
+rename1211('26.1', /(\w)\(LevelRenderContext context\b/, '$1(WorldRenderContext context', /(\w)\(WorldRenderContext context\b/, '$1(LevelRenderContext context')
 // ==== end of the 1.21.11 renames ====================================================================
