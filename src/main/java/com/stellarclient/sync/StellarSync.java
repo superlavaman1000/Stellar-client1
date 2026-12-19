@@ -26,7 +26,7 @@ import net.minecraft.client.Minecraft;
 public final class StellarSync {
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir().resolve("stellar");
 	/** Files Stellar Sync carries, relative to config/stellar. Profiles are added by name. */
-	private static final List<String> FILES = List.of("wardrobe.json", "waypoints.json", "statistics.json");
+	private static final List<String> FILES = List.of("wardrobe.json", "waypoints.json", "statistics.json", "emotes.json");
 	private static final Pattern PROFILE = Pattern.compile("profiles/[A-Za-z0-9 _.-]{1,40}\\.json");
 	private static final int AUTO_EVERY_TICKS = 20 * 60 * 5;
 
@@ -143,6 +143,7 @@ public final class StellarSync {
 			StellarConfig.save();
 		}
 		Wardrobe.load();
+		com.stellarclient.emotes.EmoteWheel.reload();
 		Waypoints.reload();
 		StellarStats.reload();
 		SocialClient.syncCosmetics();

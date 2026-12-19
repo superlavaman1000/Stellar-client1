@@ -56,6 +56,8 @@ public final class CosmeticIcons {
 			if (px == null) return null;
 		} else if (c.slot == Cosmetic.Slot.TRIM) {
 			px = com.stellarclient.cosmetics.trim.ArmorTrims.icon(c, com.stellarclient.cosmetics.trim.ArmorTrims.signature(c), size);
+		} else if (c.slot == Cosmetic.Slot.EMOTE) {
+			px = com.stellarclient.emotes.EmoteIcons.draw(c, size);
 			if (px == null) return null;
 		} else {
 			Model m = CosmeticModels.get(c);

@@ -116,6 +116,12 @@ public final class Model {
 			return this;
 		}
 
+		/** Applies a whole placement after what is already set (emote pictures place a posed figure this way). */
+		public Part place(Matrix4f m) {
+			base.mul(m);
+			return this;
+		}
+
 		public Part scale(float k) {
 			base.scale(k);
 			return this;

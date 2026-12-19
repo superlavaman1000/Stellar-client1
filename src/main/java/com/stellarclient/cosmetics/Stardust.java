@@ -148,7 +148,13 @@ public final class Stardust {
 					continue;
 				}
 				if (before < 0) continue;
-				if (price(c) > 0 && !Wardrobe.isEquipped(c)) {
+				if (c.slot == Cosmetic.Slot.EMOTE) {
+					// A new emote goes on the wheel if there's room.
+					if (price(c) > 0 && !Wardrobe.isEquipped(c)) {
+						boolean added = com.stellarclient.emotes.EmoteWheel.add(c);
+						Notifications.toast("Unlocked " + c.displayName, added ? "It's yours, and on your emote wheel." : "It's yours. Your wheel is full: swap it in from the Wardrobe.", c.rarity.color());
+					}
+				} else if (price(c) > 0 && !Wardrobe.isEquipped(c)) {
 					Wardrobe.toggle(c);
 					SocialClient.syncCosmetics();
 					Notifications.toast("Unlocked " + c.displayName, "It's yours, and you're wearing it.", c.rarity.color());
@@ -161,6 +167,7 @@ public final class Stardust {
 			Cosmetic worn = Wardrobe.equipped(slot);
 			if (worn != null && !owns(worn)) Wardrobe.toggle(worn);
 		}
+		com.stellarclient.emotes.EmoteWheel.dropUnowned();
 		save();
 	}
 

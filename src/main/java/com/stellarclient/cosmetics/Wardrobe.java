@@ -31,12 +31,19 @@ public final class Wardrobe {
 		return EQUIPPED.get(slot);
 	}
 
+	/** Worn, or for an emote, on the emote wheel. */
 	public static boolean isEquipped(Cosmetic c) {
+		if (c.slot == Cosmetic.Slot.EMOTE) return com.stellarclient.emotes.EmoteWheel.contains(c);
 		return EQUIPPED.get(c.slot) == c;
 	}
 
 	/** Wears the cosmetic, or takes it off if it's already on. */
 	public static void toggle(Cosmetic c) {
+		if (c.slot == Cosmetic.Slot.EMOTE) {
+			// Emotes aren't worn: they go on (or come off) the emote wheel, which has its own file.
+			if (!com.stellarclient.emotes.EmoteWheel.remove(c)) com.stellarclient.emotes.EmoteWheel.add(c);
+			return;
+		}
 		if (isEquipped(c)) EQUIPPED.remove(c.slot);
 		else EQUIPPED.put(c.slot, c);
 		save();
@@ -62,7 +69,7 @@ public final class Wardrobe {
 		try (Reader reader = Files.newBufferedReader(FILE)) {
 			JsonObject root = GSON.fromJson(reader, JsonObject.class);
 			for (Cosmetic.Slot slot : Cosmetic.Slot.values()) {
-				if (!root.has(slot.name().toLowerCase())) continue;
+				if (slot == Cosmetic.Slot.EMOTE || !root.has(slot.name().toLowerCase())) continue;
 				try {
 					EQUIPPED.put(slot, Cosmetic.valueOf(root.get(slot.name().toLowerCase()).getAsString()));
 				} catch (IllegalArgumentException ignored) {

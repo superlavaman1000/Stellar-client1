@@ -1,5 +1,5 @@
 'use strict';
-// Stellar Social: friends, parties, messages, presence and cosmetics sync over one WebSocket per client.
+// Stellar Social: friends, parties, messages, presence, cosmetics sync and emotes over one WebSocket per client.
 //
 // Every message is JSON with a "t" (type) field. A client says hello, gets a challenge, joins it through
 // Mojang's session server and sends auth. After that it can use everything below. In --dev mode the
@@ -24,6 +24,14 @@ const LIMITS = {
   workshopPerUser: 30,
   workshopName: 32,
   workshopDescription: 120,
+  /** Emotes: the shortest time between two emotes from one player, in ms. */
+  emoteIntervalMs: 1000,
+  /** Emotes: the most nearby players one emote is shown to. */
+  emoteRecipients: 32,
+  /** Emotes: how long "this player is near me" lasts after a client last asked about them, in ms. */
+  nearbyMs: 180000,
+  /** Emotes: the most players one client is remembered as being near. */
+  nearbyPlayers: 400,
 };
 
 /** What can be shared in the Workshop. */
@@ -40,7 +48,9 @@ function cleanText(value, max) {
  */
 const CATALOG = require('./catalog.json').items;
 const COSMETICS = {};
-for (const item of CATALOG) (COSMETICS[item.slot] = COSMETICS[item.slot] || []).push(item.id);
+/** Emotes aren't worn: they're played (the "emote" message) and shown to players nearby. */
+const EMOTES = new Set(CATALOG.filter((item) => item.slot === 'emote').map((item) => item.id));
+for (const item of CATALOG) if (item.slot !== 'emote') (COSMETICS[item.slot] = COSMETICS[item.slot] || []).push(item.id);
 const EXCLUSIVE = new Set();
 
 function createServer(options = {}) {
@@ -62,6 +72,16 @@ function createServer(options = {}) {
   const parties = new Map();
   /** uuid -> party id */
   const partyOf = new Map();
+  /**
+   * uuid -> Map(uuid of a player their game has in its world -> when it last asked about them). A game asks
+   * about the cosmetics of every player around it, so this is who can plausibly see whom: emotes only go to
+   * players who have the sender near them.
+   */
+  const nearby = new Map();
+  /** uuid -> {at, playing} for the emote rate limit: when they last started one, and whether it may still be playing. */
+  const emoting = new Map();
+  const now = options.now || Date.now;
+  const emoteIntervalMs = options.emoteIntervalMs === undefined ? LIMITS.emoteIntervalMs : options.emoteIntervalMs;
 
   const httpServer = http.createServer((req, res) => {
     if (req.url === '/health') {
@@ -580,11 +600,63 @@ function createServer(options = {}) {
 
     cosmetics_get(uuid, msg, ws) {
       const players = {};
-      for (const id of (Array.isArray(msg.uuids) ? msg.uuids : []).slice(0, 200)) {
+      const asked = (Array.isArray(msg.uuids) ? msg.uuids : []).slice(0, 200);
+      for (const id of asked) {
         const u = store.get(String(id).toLowerCase());
         if (u && Object.keys(u.cosmetics).length) players[id] = u.cosmetics;
       }
+      // The game asks about the players in its world: remember them as near this player (for emotes).
+      if (ws.client === 'mod') {
+        let near = nearby.get(uuid);
+        if (!near) nearby.set(uuid, (near = new Map()));
+        const at = now();
+        for (const id of asked) {
+          const other = String(id).toLowerCase();
+          near.delete(other); // moves it to the end: the map stays in order of last asked
+          near.set(other, at);
+        }
+        for (const [other, last] of near) {
+          if (near.size <= LIMITS.nearbyPlayers && at - last <= LIMITS.nearbyMs) break;
+          near.delete(other);
+        }
+      }
       send(ws, { t: 'cosmetics', players });
+    },
+
+    /**
+     * Plays an emote (or, with no id, stops the one playing) for the players around you. `to` lists the
+     * players your game has near you; each one only gets it if their game has you near them too, they're on
+     * the same server as far as we know, and they haven't blocked you. One emote a second at most, and only
+     * emotes you own. Nothing is stored, and nothing goes to the Minecraft server.
+     */
+    emote(uuid, msg, ws) {
+      if (ws.client !== 'mod') return;
+      const id = msg.id === null || msg.id === undefined || msg.id === '' ? null : String(msg.id);
+      const last = emoting.get(uuid);
+      const at = now();
+      if (id === null) {
+        // One stop for each emote started; anything else is dropped.
+        if (!last || !last.playing) return;
+        last.playing = false;
+      } else {
+        if (!EMOTES.has(id) || !stardust.owns(store.get(uuid), id, founders.has(uuid))) return;
+        if (last && at - last.at < emoteIntervalMs) return;
+        emoting.set(uuid, { at, playing: true });
+      }
+      const mine = presence.get(uuid) || {};
+      const targets = new Set();
+      for (const raw of (Array.isArray(msg.to) ? msg.to : []).slice(0, LIMITS.emoteRecipients)) {
+        const to = String(raw).toLowerCase();
+        if (to === uuid || targets.has(to) || !isOnline(to)) continue;
+        const seen = (nearby.get(to) || new Map()).get(uuid);
+        if (seen === undefined || at - seen > LIMITS.nearbyMs) continue;
+        const theirs = presence.get(to) || {};
+        if (mine.server && theirs.server && mine.server.toLowerCase() !== theirs.server.toLowerCase()) continue;
+        if (((store.get(to) || {}).blocked || []).includes(uuid)) continue;
+        targets.add(to);
+      }
+      const out = { t: 'emote', from: uuid, id };
+      for (const to of targets) for (const sock of sessions.get(to) || []) if (sock.client === 'mod') send(sock, out);
     },
   };
 
@@ -674,6 +746,8 @@ function createServer(options = {}) {
       const wasVisible = appearsOnline(uuid);
       sessions.delete(uuid);
       presence.delete(uuid);
+      nearby.delete(uuid);
+      emoting.delete(uuid);
       leaveParty(uuid);
       const u = store.get(uuid);
       if (u) {
@@ -726,7 +800,7 @@ function createServer(options = {}) {
   };
 }
 
-module.exports = { createServer, COSMETICS };
+module.exports = { createServer, COSMETICS, EMOTES, LIMITS };
 
 if (require.main === module) {
   const args = process.argv.slice(2);

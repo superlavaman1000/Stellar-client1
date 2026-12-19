@@ -50,6 +50,7 @@ public final class StoreUi {
 			case AURA -> "Aura";
 			case SHIELD -> "Shield skin";
 			case TRIM -> "Armor trim";
+			case EMOTE -> "Emote";
 		};
 	}
 

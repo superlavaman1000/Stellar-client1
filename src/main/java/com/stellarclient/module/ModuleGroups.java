@@ -59,7 +59,7 @@ public final class ModuleGroups {
 	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators", "bow_charge", "tier_tagger",
 		"auto_text", "auto_gg", "auto_reconnect", "smart_disconnect", "scoreboard", "boss_bar", "titles", "tab_list", "toasts",
 		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset",
-		"kits");
+		"kits", "emotes");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -126,6 +126,7 @@ public final class ModuleGroups {
 		Map.entry("auto_reconnect", "reconnect rejoin disconnected kicked timed out"),
 		Map.entry("smart_disconnect", "confirm disconnect quit leave server"),
 		Map.entry("camera", "fov bobbing shake"),
+		Map.entry("emotes", "emote wheel dance wave sit clap gg salute bow animation"),
 		Map.entry("tier_tagger", "mctiers tiers tier list tiertagger ranks ht1 lt3 nametag tab"),
 		Map.entry("kits", "kit loadout creative inventory save load hotbar preset gear"));
 

@@ -10,6 +10,7 @@
 		"WindowIconMixin",
 		"AbstractContainerScreenMixin",
 		"AvatarRendererMixin",
+		"PlayerModelMixin",
 		"BossHealthOverlayAccessor",
 		"CapeLayerMixin",
 		"CameraMixin",

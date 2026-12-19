@@ -170,6 +170,7 @@ public final class Icons {
 		m.put("keybinds", KEYBINDS);
 		m.put("inventory_tools", "package");
 		m.put("cosmetics", "coat-hanger");
+		m.put("emotes", "person-arms-spread");
 		m.put("badges", "seal-check");
 		m.put("chat", "chat-centered-text");
 		m.put("social", "users-three");

@@ -177,6 +177,10 @@ public final class PreviewAvatar {
 			state.legsEquipment = armorStacks[2];
 			state.feetEquipment = armorStacks[3];
 		}
+		// An emote being tried on plays on the preview (emotes aren't worn, so nothing plays otherwise).
+		Cosmetic emote = tryOn != null && tryOn.slot == Cosmetic.Slot.EMOTE ? tryOn : TRY_ON.get(Cosmetic.Slot.EMOTE);
+		com.stellarclient.emotes.Emotes.preview(emote, ageTicks);
+		com.stellarclient.emotes.Emotes.extract(state);
 		return state;
 	}
 

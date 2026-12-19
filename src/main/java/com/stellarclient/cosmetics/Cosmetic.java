@@ -16,7 +16,7 @@ import com.stellarclient.cosmetics.models.Walkers;
 import com.stellarclient.cosmetics.voxel.Model;
 import java.util.function.Supplier;
 
-/** Every Stellar cosmetic. One per slot can be worn at a time. */
+/** Every Stellar cosmetic. One per slot can be worn at a time (emotes aren't worn: up to eight go on the emote wheel). */
 public enum Cosmetic {
 	// ---- Capes: art in assets/stellar/textures/cosmetics/capes (CapeFace.java for photos, CapeScenes.java for painted scenes) ----
 	SILENT_NIGHT("Silent Night", Slot.CAPE, Rarity.LEGENDARY, "A snowy village asleep under a starry Christmas sky.", "silent_night", true),
@@ -198,7 +198,23 @@ public enum Cosmetic {
 	TRIM_CIRCUIT("Circuit", Slot.TRIM, Rarity.EPIC, "Circuit traces with right-angle turns and bright solder points.", false),
 	TRIM_RUNIC("Runic", Slot.TRIM, Rarity.EPIC, "A band of runes between two lines across the chest, brow and boots.", false),
 	TRIM_CONSTELLATION("Constellation", Slot.TRIM, Rarity.LEGENDARY, "Bright stars joined by faint lines, scattered over every plate.", false),
-	TRIM_REGAL("Regal", Slot.TRIM, Rarity.LEGENDARY, "A fine border, a dotted inner line and a diamond on the chest and brow.", false);
+	TRIM_REGAL("Regal", Slot.TRIM, Rarity.LEGENDARY, "A fine border, a dotted inner line and a diamond on the chest and brow.", false),
+
+	// ---- Emotes: animations played from the emote wheel (see com.stellarclient.emotes.EmoteClips) ----
+	EMOTE_WAVE("Wave", Slot.EMOTE, Rarity.UNCOMMON, "A big friendly wave hello.", false),
+	EMOTE_CLAP("Clap", Slot.EMOTE, Rarity.UNCOMMON, "A round of applause.", false),
+	EMOTE_GG("GG", Slot.EMOTE, Rarity.UNCOMMON, "A thumbs up for a good game.", false),
+	EMOTE_POINT("Point", Slot.EMOTE, Rarity.UNCOMMON, "Point the way ahead.", false),
+	EMOTE_SALUTE("Salute", Slot.EMOTE, Rarity.RARE, "A crisp salute.", false),
+	EMOTE_BOW("Bow", Slot.EMOTE, Rarity.RARE, "A deep, respectful bow.", false),
+	EMOTE_SHRUG("Shrug", Slot.EMOTE, Rarity.RARE, "Who knows?", false),
+	EMOTE_SIT("Sit", Slot.EMOTE, Rarity.RARE, "Take a seat until you move again.", false),
+	EMOTE_FACEPALM("Facepalm", Slot.EMOTE, Rarity.EPIC, "For when words aren't enough.", false),
+	EMOTE_VICTORY("Victory", Slot.EMOTE, Rarity.EPIC, "Jump and punch the sky.", false),
+	EMOTE_STAR_JUMPS("Star Jumps", Slot.EMOTE, Rarity.EPIC, "Jumping jacks that keep going until you move.", false),
+	EMOTE_STAR_SHUFFLE("Star Shuffle", Slot.EMOTE, Rarity.LEGENDARY, "A side-to-side dance that loops until you move.", false),
+	EMOTE_ORBIT("Orbit", Slot.EMOTE, Rarity.LEGENDARY, "A spinning dance with your arms flung wide.", false),
+	EMOTE_SUPERNOVA("Supernova", Slot.EMOTE, Rarity.CELESTIAL, "Charge up, then burst into the air.", false);
 
 	/** Where a cosmetic is worn; one cosmetic per slot. */
 	public enum Slot {
@@ -211,7 +227,9 @@ public enum Cosmetic {
 		PET("Pets"),
 		AURA("Auras"),
 		SHIELD("Shields"),
-		TRIM("Trims");
+		TRIM("Trims"),
+		/** Not worn: emotes you own go on the emote wheel (com.stellarclient.emotes.EmoteWheel). */
+		EMOTE("Emotes");
 
 		public final String displayName;
 
