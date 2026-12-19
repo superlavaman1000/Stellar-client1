@@ -30,7 +30,7 @@ public class EntityRenderDispatcherMixin {
 		poseStack.popPose();
 	}
 //?} else {
-/*	@WrapOperation(method = "render", at = @At(value = "INVOKE",
+/*	@WrapOperation(method = "render(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/renderer/entity/EntityRenderer;)V", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;renderFlame(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lorg/joml/Quaternionf;)V"))
 	private void stellar$smallArrowFlame(EntityRenderDispatcher self, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, EntityRenderState state,
 		Quaternionf rotation, Operation<Void> original) {
