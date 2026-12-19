@@ -73,7 +73,7 @@ public class HitboxesModule extends Module {
 	/** Draws the boxes. Called from the debug renderer, where gizmos are being collected. */
 	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
 		if (mc.level == null || mc.player == null) return;
-		//? if >=1.21.2
+		//? if >=26.3
 		long fade = Util.toMillis(mc.options.chunkSectionFadeInTime().get());
 		double maxSq = range.get() * range.get();
 		float w = width.get().floatValue();
@@ -82,10 +82,13 @@ public class HitboxesModule extends Module {
 			if (entity == mc.getCameraEntity() && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
 			if (entity.distanceToSqr(camX, camY, camZ) > maxSq) continue;
 			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
-			//? if <1.21.2 {
-			/*if (frustum != null && !frustum.isVisible(entity.getBoundingBoxForCulling())) continue;
-			*///?} else
+			//? if >=26.3 {
 			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
+			//?} elif >=1.21.2 {
+			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
+			*///?} else {
+			/*if (frustum != null && !frustum.isVisible(entity.getBoundingBoxForCulling())) continue;
+			*///?}
 			Vec3 now = entity.getPosition(partial);
 			AABB box = entity.getBoundingBox().move(now.subtract(entity.position()));
 			int c = colorFor(mc, entity);

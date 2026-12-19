@@ -30,9 +30,11 @@ public abstract class PauseScreenMixin {
 
 	//? if >=26.4 {
 	/*@Inject(method = "lambda$createPauseMenu$9", at = @At("HEAD"), cancellable = true, require = 0)
-	*///?} elif >=1.21.2 {
+	*///?} else if >=26.3 {
 	@Inject(method = "lambda$createPauseMenu$10", at = @At("HEAD"), cancellable = true, require = 0)
-	//?}
+	//?} elif >=1.21.2 {
+	/*@Inject(method = "lambda$createPauseMenu$11", at = @At("HEAD"), cancellable = true, require = 0)
+	*///?}
 	private void stellar$askFirst(Button button, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
 		if (!Modules.SMART_DISCONNECT.shouldAsk(mc)) return;

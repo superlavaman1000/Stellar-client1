@@ -29,7 +29,7 @@ public abstract class GameRendererMixin {
 	@Inject(method = "bobHurt", at = @At("TAIL"))
 	private void stellar$roll(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
 		float roll = Modules.CAMERA.rollDegrees();
-		if (roll != 0) poseStack.rotateDegrees(Axis.ZP, roll);
+		if (roll != 0) com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.ZP, roll);
 	}
 	//?}
 
@@ -40,7 +40,10 @@ public abstract class GameRendererMixin {
 
 	//? if >=1.21.2 {
 	@ModifyArg(method = "render", at = @At(value = "INVOKE",
+		//? if >=26.3 {
 		target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
+		//?} else
+		/*target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"),*/
 		index = 5, require = 0)
 	//?}
 	private int stellar$menuBlur(int radius) {

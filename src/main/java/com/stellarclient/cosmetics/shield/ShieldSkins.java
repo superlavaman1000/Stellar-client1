@@ -202,12 +202,22 @@ public final class ShieldSkins {
 		if (s == null) return false;
 		textures(c, s);
 		int tint = Modules.PVP_OPTIMIZER.shieldTint();
+		//? if >=26.3 || <1.21.2 {
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline);
 		if (s.glowTexture != null) {
 			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
 				LightCoordsUtil.FULL_BRIGHT, overlay, tint, null, 0);
 		}
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.patternedShieldGlint(), light, overlay, -1, null, 0);
+		//?} else {
+		/*// 26.2: submitModel also takes the block-breaking overlay; shields use the plain entity glint.
+		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline, null);
+		if (s.glowTexture != null) {
+			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
+				LightCoordsUtil.FULL_BRIGHT, overlay, tint, null, 0, null);
+		}
+		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), light, overlay, -1, null, 0, null);
+		*///?}
 		return true;
 	}
 

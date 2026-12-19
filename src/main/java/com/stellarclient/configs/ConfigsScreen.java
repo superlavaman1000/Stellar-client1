@@ -211,7 +211,7 @@ public class ConfigsScreen extends UiScreen {
 		Modal m = new Modal("Pack not installed", "You don't have " + names + " yet. Get it from its official page, put the zip in your"
 			+ " resourcepacks folder, then apply the config again.").width(250);
 		m.button(Button.secondary("Close", m::close).back());
-		m.button(Button.ghost("Open folder", () -> com.mojang.blaze3d.Blaze3D.openPath(minecraft.getResourcePackDirectory())));
+		m.button(Button.ghost("Open folder", () -> com.stellarclient.compat.Desktop.openPath(minecraft.getResourcePackDirectory())));
 		PublicConfigs.PackLink first = missing.stream().filter(p -> p.url() != null).findFirst().orElse(null);
 		if (first != null) m.button(Button.primary("Get " + first.name(), () -> {
 			m.close();

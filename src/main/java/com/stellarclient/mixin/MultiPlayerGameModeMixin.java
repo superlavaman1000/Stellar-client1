@@ -17,9 +17,11 @@ public abstract class MultiPlayerGameModeMixin {
 		com.stellarclient.module.Modules.PVP_ENGINE.afterAttack(player, entity);
 	}
 
-	//? if >=1.21.2
+	//? if >=26.3 {
 	@Inject(method = "dropItem", at = @At("HEAD"), cancellable = true)
 	private void stellar$confirmDrop(LocalPlayer player, boolean all, CallbackInfo ci) {
 		if (!InventoryTools.allowDrop(player.getInventory().getSelectedItem())) ci.cancel();
 	}
+	//?}
+	// 26.2 drops through LocalPlayer.drop: its check is in MinecraftTitleMixin (a Minecraft mixin).
 }
