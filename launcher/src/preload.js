@@ -37,6 +37,7 @@ contextBridge.exposeInMainWorld('stellar', {
     logout: (id) => ipcRenderer.invoke('auth:logout', id),
     switch: (id) => ipcRenderer.invoke('auth:switch', id),
     defaultSkin: () => ipcRenderer.invoke('skin:default'),
+    lookupSkin: (name) => ipcRenderer.invoke('skin:lookup', name),
     badges: () => ipcRenderer.invoke('badges:get'),
   },
   wardrobe: {

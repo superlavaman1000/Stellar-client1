@@ -254,6 +254,35 @@ handle('pvp:itemIcons', () =>
   require('./pvp-item-icons').load({ versionsDir: paths.versions(), cacheDir: path.join(paths.root(), 'cache', 'pvp-icons'), nativeImage })
 );
 
+// The skin and cape of a Minecraft name, from Mojang's public profile lookup: for the offline name in developer
+// mode, which has no signed-in account to read them from. null when the name has no Java account.
+const skinLookups = new Map();
+handle('skin:lookup', (_e, name) => {
+  if (typeof name !== 'string' || !/^\w{3,16}$/.test(name)) return null;
+  const key = name.toLowerCase();
+  if (!skinLookups.has(key)) {
+    const lookup = (async () => {
+      const get = async (url) => {
+        const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+        return res.ok ? res.json() : null;
+      };
+      const id = (await get(`https://api.mojang.com/users/profiles/minecraft/${name}`))?.id;
+      if (!/^[0-9a-f]{32}$/i.test(id || '')) return null;
+      const profile = await get(`https://sessionserver.mojang.com/session/minecraft/profile/${id}`);
+      const raw = (profile?.properties || []).find((p) => p.name === 'textures')?.value;
+      if (!raw) return null;
+      const textures = JSON.parse(Buffer.from(raw, 'base64').toString('utf8')).textures || {};
+      const secure = (url) => (typeof url === 'string' && /^https?:\/\/textures\.minecraft\.net\//.test(url) ? url.replace(/^http:/, 'https:') : null);
+      return { skin: secure(textures.SKIN?.url), slim: textures.SKIN?.metadata?.model === 'slim', cape: secure(textures.CAPE?.url) };
+    })().catch(() => {
+      skinLookups.delete(key); // offline or Mojang busy: try again next time
+      return null;
+    });
+    skinLookups.set(key, lookup);
+  }
+  return skinLookups.get(key);
+});
+
 handle('skin:default', () => {
   const fs = require('fs');
   const AdmZip = require('adm-zip');

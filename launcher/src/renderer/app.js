@@ -427,12 +427,32 @@ function renderNav() {
 function player() {
   const a = state.auth.account;
   if (a) return { name: a.name, skin: a.skin, slim: a.slim, cape: a.cape, sub: 'Microsoft account' };
-  return { name: state.settings?.username || 'Player', skin: null, slim: false, sub: canPlayOffline() ? 'Offline · developer' : 'Not signed in' };
+  const name = state.settings?.username || 'Player';
+  // An offline name that belongs to a Java account wears that account's skin (looked up once, see offlineLook).
+  const look = offlineLook(name) || {};
+  return { name, skin: look.skin || null, slim: Boolean(look.slim), cape: look.cape || null, sub: canPlayOffline() ? 'Offline · developer' : 'Not signed in' };
+}
+
+/** The skin of an offline name from Mojang, or null; asks once per name and redraws when the answer comes. */
+const offlineLooks = {};
+function offlineLook(name) {
+  const key = String(name).toLowerCase();
+  if (!(key in offlineLooks)) {
+    offlineLooks[key] = null;
+    api.auth.lookupSkin(name).then((look) => {
+      if (!look?.skin) return;
+      offlineLooks[key] = look;
+      checkSkinHeight();
+      render();
+    }).catch(() => {});
+  }
+  return offlineLooks[key];
 }
 
 /** The skin texture to draw for someone: their own from Minecraft's skin server, else the default Steve. */
 function skinUrl(who) {
-  if (who.skin && /^https:\/\/textures\.minecraft\.net\//.test(who.skin)) return who.skin.replace(/[()'"\\]/g, '');
+  // Mojang gives http:// addresses; the texture server serves the same file over https, which the page allows.
+  if (who.skin && /^https?:\/\/textures\.minecraft\.net\//.test(who.skin)) return who.skin.replace(/^http:/, 'https:').replace(/[()'"\\]/g, '');
   return state.defaultSkin;
 }
 
@@ -462,7 +482,7 @@ function renderAccountChip() {
   // Offline play (developer mode, or no Microsoft sign-in set up) goes by the name from Settings;
   // everyone else has no account to show until they sign in, and no offline name to change.
   const offlineName = !active && (canPlayOffline() || !state.auth.configured);
-  const offlineRow = offlineName ? row(`<div class="menu-row is-static acct-row is-on">${avatar({ name: p.name }, 26)}<span class="grow">${esc(p.name)} <span class="faint">offline</span></span><span class="acct-active">${ICONS.check}</span></div>`) : '';
+  const offlineRow = offlineName ? row(`<div class="menu-row is-static acct-row is-on">${avatar({ name: p.name, skin: p.skin }, 26)}<span class="grow">${esc(p.name)} <span class="faint">offline</span></span><span class="acct-active">${ICONS.check}</span></div>`) : '';
   const open = state.accountMenu;
   const enter = S.moment('acct-open', 600, 'menu-enter');
   const menu = open

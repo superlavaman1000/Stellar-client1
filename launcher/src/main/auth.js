@@ -111,8 +111,16 @@ function saveAccount(account, makeActive) {
   require('./settings').markVerified();
 }
 
+/**
+ * Mojang hands out skin and cape addresses as http://textures.minecraft.net/...; the launcher page only loads
+ * https images, so they're upgraded (the texture server serves the same file over https).
+ */
+function secureTexture(url) {
+  return typeof url === 'string' && /^https?:\/\/textures\.minecraft\.net\//.test(url) ? url.replace(/^http:/, 'https:') : null;
+}
+
 function publicAccount(account) {
-  return account ? { id: account.id, name: account.name, skin: account.skin || null, slim: Boolean(account.slim), cape: account.cape || null } : null;
+  return account ? { id: account.id, name: account.name, skin: secureTexture(account.skin), slim: Boolean(account.slim), cape: secureTexture(account.cape) } : null;
 }
 
 // ---------- HTTP ----------
@@ -259,9 +267,9 @@ async function minecraftLogin(msAccessToken) {
     xuid: claims.xid || '',
     mcToken: mc.body.access_token,
     mcExpires: Date.now() + (mc.body.expires_in || 86400) * 1000,
-    skin: ((profile.skins || []).find((k) => k.state === 'ACTIVE') || {}).url || null,
+    skin: secureTexture(((profile.skins || []).find((k) => k.state === 'ACTIVE') || {}).url),
     slim: ((profile.skins || []).find((k) => k.state === 'ACTIVE') || {}).variant === 'SLIM',
-    cape: ((profile.capes || []).find((k) => k.state === 'ACTIVE') || {}).url || null,
+    cape: secureTexture(((profile.capes || []).find((k) => k.state === 'ACTIVE') || {}).url),
   };
 }
 
