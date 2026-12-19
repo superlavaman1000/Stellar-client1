@@ -85,9 +85,9 @@ public final class Arena {
   t.shop.edit(id);return true;
  }
  public static boolean inHub(ServerPlayer p){
-  //? if >=1.21.6 || <=1.21.2
+  //? if !=1.21.5
   if(OrbitHub.building(p.level()))return false;
-  //? if >1.21.2 <1.21.6
+  //? if =1.21.5
   /*if(OrbitHub.building(p.serverLevel()))return false;*/
   var t=training(p.level().getServer());return t!=null&&t.p==p&&t.area<0;
  }

@@ -37,10 +37,14 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
  */
 public final class ShieldSkins {
 	private static final Map<Cosmetic, Skin> SKINS = new EnumMap<>(Cosmetic.class);
+	//? if !=1.21.4 {
 	//? if >=26.1 {
 	private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield/shield_base_nopattern.png");
 	//?} else
 	/*private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield_base_nopattern.png");*/
+	//?} else {
+	/*private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield/shield_base_nopattern.png");
+	*///?}
 	private static int[] vanilla;
 	/** How often a moving face is repainted (about 15 a second). */
 	private static final long FRAME_MS = 66;
@@ -192,6 +196,7 @@ public final class ShieldSkins {
 	 */
 	// Called by ShieldSpecialRendererMixin, which 1.21.2 doesn't have (shield skins are off there).
 	//? if !=1.21.2 {
+	//? if !=1.21.4 {
 	//? if <1.21.2 {
 	/*public static boolean submit(net.minecraft.client.model.Model model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
 	*///?} else
@@ -215,7 +220,7 @@ public final class ShieldSkins {
 		}
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.patternedShieldGlint(), light, overlay, -1, null, 0);
 		//?} else {
-		/*// 26.2: submitModel also takes the block-breaking overlay; shields use the plain entity glint.
+		/*// 26.2 and older: submitModel also takes the block-breaking overlay; shields use the plain entity glint.
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline, null);
 		if (s.glowTexture != null) {
 			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
@@ -225,6 +230,7 @@ public final class ShieldSkins {
 		*///?}
 		return true;
 	}
+	//?}
 	//?}
 
 	/** Uploads the skin's textures the first time it is drawn; after that a moving skin gets its next frame here. */
@@ -273,20 +279,30 @@ public final class ShieldSkins {
 				s.glowImage = new NativeImage(w, h, true);
 			}
 		}
+		//? if !=1.21.4 {
 		var encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
+		//?}
 		ShieldTexture.art(s.face, s.still, s.shade, t, s.art);
 		send(s.art, s.artImage);
+		//? if !=1.21.4 {
 		//? if >=26.4 {
 		/*s.artImage.writeToGpuTexture(encoder, s.base.getTexture(), 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
 		*///?} else
 		encoder.writeToTexture(s.base.getTexture(), s.artImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
+		//?} else {
+		/*com.stellarclient.compat.Textures.write(s.base, s.artImage, ShieldTexture.ART_X, ShieldTexture.ART_Y);
+		*///?}
 		if (s.glow != null) {
 			ShieldTexture.glowArt(s.face, t, s.glowArt);
 			send(s.glowArt, s.glowImage);
+			//? if !=1.21.4 {
 			//? if >=26.4 {
 			/*s.glowImage.writeToGpuTexture(encoder, s.glow.getTexture(), 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
 			*///?} else
 			encoder.writeToTexture(s.glow.getTexture(), s.glowImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
+			//?} else {
+			/*com.stellarclient.compat.Textures.write(s.glow, s.glowImage, ShieldTexture.ART_X, ShieldTexture.ART_Y);
+			*///?}
 		}
 		s.frames++;
 	}

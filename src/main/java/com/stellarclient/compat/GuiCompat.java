@@ -31,7 +31,7 @@ public interface GuiCompat {
 		return Minecraft.getInstance().isPaused();
 	}
 
-	// 26.3's Hud.isHidden()/toggle() are 1.21.5's options.hideGui (F1)
+	// 26.3's HUD isHidden()/toggle() are 1.21.5's options.hideGui (F1)
 	default boolean isHidden() {
 		return Minecraft.getInstance().options.hideGui;
 	}

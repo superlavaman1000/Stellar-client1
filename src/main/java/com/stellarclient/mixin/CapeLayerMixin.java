@@ -1,6 +1,6 @@
 package com.stellarclient.mixin;
 
-//? if >=1.21.9 || <=1.21.2 {
+//? if >=1.21.9 || <=1.21.2 || =1.21.4 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.ClothCape;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -38,10 +38,19 @@ public class CapeLayerMixin {
 	private void stellar$clothCape(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, AvatarRenderState state,
 		float yRot, float xRot, CallbackInfo ci) {
 	*///?} else {
+	//? if !=1.21.4 {
 	@Inject(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V",
+	//?} else {
+	/*@Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/renderer/entity/state/PlayerRenderState;FF)V",
+	*///?}
 		at = @At("HEAD"), cancellable = true)
+	//? if !=1.21.4 {
 	private void stellar$clothCape(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot,
 		CallbackInfo ci) {
+	//?} else {
+	/*private void stellar$clothCape(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, AvatarRenderState state, float yRot,
+		float xRot, CallbackInfo ci) {
+	*///?}
 	//?}
 		if (ClothCape.handles(state)) ci.cancel();
 	}

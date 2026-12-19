@@ -2,6 +2,7 @@ package com.stellarclient.ui.render;
 
 // The GUI render-state system this needs exists from 1.21.6 on; 1.21.2 draws each shape straight away and 1.21.5 draws Paint's fallback shapes.
 //? if >=1.21.6 {
+//? if !=1.21.4 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -57,9 +58,13 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 			int r16, int p16, int hw16, int hh16) {
 		//? if >=26.3 {
 		v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16).setUv3(lx, ly);
-		//?} else {
+		//?} else if >=26.2 {
 		/*v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16);
 		com.stellarclient.compat.VertexUv3.put(v, lx, ly);
+		*///?} else {
+		/*// No UV3 before 26.2: UV2 carries the half size + 1, signed by the corner (see ui_shape.vsh, STELLAR_SIGNED_UV2).
+		v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16)
+			.setUv2((lx < 0 ? -1 : 1) * (Math.min(hw16, 32766) + 1), (ly < 0 ? -1 : 1) * (Math.min(hh16, 32766) + 1));
 		*///?}
 	}
 
@@ -67,6 +72,7 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 		return Math.max(0, Math.min(32767, Math.round(px * 16f)));
 	}
 }
+//?}
 //?} elif =1.21.2 {
 /*import com.stellarclient.compat.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

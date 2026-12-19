@@ -3,7 +3,7 @@ package com.stellarclient.compat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-//? if >=1.21.9 || <=1.21.2 {
+//? if >=1.21.9 || <=1.21.2 || =1.21.4 {
 import net.minecraft.client.input.KeyEvent;
 //?} else
 /*import com.stellarclient.compat.input.KeyEvent;*/
@@ -11,7 +11,8 @@ import net.minecraft.client.input.KeyEvent;
 /**
  * Keyboard and text input calls that changed between Minecraft versions.
  * 26.3: InputConstants.Type.KEYBOARD, isKeyDown(key), owner-tracked text input, Fabric isActiveAndMatches.
- * 26.2: InputConstants.Type.KEYSYM, isKeyDown(window, key), plain start/stopTextInput, KeyMapping.matches.
+ * 26.2 and older: InputConstants.Type.KEYSYM, isKeyDown(window, key), KeyMapping.matches.
+ * 26.1 and 26.2: plain start/stopTextInput. 1.21.11 and older: no text input manager (nothing to do).
  */
 public final class Keys {
 	private Keys() {}
@@ -25,16 +26,21 @@ public final class Keys {
 
 	/** Whether a keyboard key is held right now. */
 	public static boolean isDown(int key) {
+		//? if !=1.21.4 {
 		//? if >=26.3 {
 		return InputConstants.isKeyDown(key);
 		//?} elif <1.21.2 {
 		/*return InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), key);
-		*///?} else if >=1.21.9 || =1.21.2 {
+		*///?} else if >=1.21.9 || =1.21.2 || =1.21.4 {
 		/*Minecraft mc = Minecraft.getInstance();
 		return mc != null && mc.getWindow() != null && InputConstants.isKeyDown(mc.getWindow(), key);
 		*///?} else {
 		/*Minecraft mc = Minecraft.getInstance();
 		return mc != null && mc.getWindow() != null && InputConstants.isKeyDown(mc.getWindow().getWindow(), key);
+		*///?}
+		//?} else {
+		/*Minecraft mc = Minecraft.getInstance();
+		return mc != null && mc.getWindow() != null && com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().getWindow(), key);
 		*///?}
 	}
 
@@ -48,17 +54,29 @@ public final class Keys {
 		/*return mapping.matches(event);
 		*///?}
 	}
+	//? if =1.21.4 {
+	/*private static Object textOwner;
+	*///?}
 
-	//? if <26.3 {
+	//? if >=26.1 <26.3 || =1.21.2 || =1.21.5 {
 	/*private static Object textOwner;
 	*///?}
 
 	/** Turns the window's text input on for {@code owner}, or off if {@code owner} turned it on. */
 	public static void textInput(Minecraft mc, Object owner, boolean on) {
+		//? if =1.21.4 {
+		/*if (on) {
+			textOwner = owner;
+			mc.textInputManager().startTextInput();
+		} else if (textOwner == owner) {
+			textOwner = null;
+			mc.textInputManager().stopTextInput();
+		}
+		*///?}
 		//? if >=26.3 {
 		if (on) mc.textInputManager().startTextInput(owner);
 		else mc.textInputManager().stopTextInput(owner);
-		//?} elif >=1.21.2 {
+		//?} elif >=26.1 || =1.21.2 || =1.21.5 {
 		/*if (on) {
 			textOwner = owner;
 			mc.textInputManager().startTextInput();

@@ -58,6 +58,10 @@ public abstract class UiScreen extends Screen {
 		//? if <=1.21.2
 		/*minecraft = net.minecraft.client.Minecraft.getInstance(); font = minecraft.font; // 26.x screens get these in the constructor, 1.21 to 1.21.2 ones in init()*/
 		root.deferTooltip = true;
+		//? if =1.21.4 {
+		/*this.minecraft = Minecraft.getInstance();
+		this.font = this.minecraft.font;
+		*///?}
 	}
 
 	/** True while a modal dialog is open on this screen; Stellar's in-game toasts wait until it closes. */
@@ -101,9 +105,9 @@ public abstract class UiScreen extends Screen {
 	private void beginFrame() {
 		UiTheme.use(themeAware());
 		if (minecraft != null && laidOutFor != UiScale.factorFor(this)) {
-			//? if >=1.21.11
+			//? if >=1.21.11 || =1.21.4
 			resize(minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
-			//? if <1.21.11
+			//? if <1.21.11 && !=1.21.4
 			/*resize(minecraft, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());*/
 		}
 	}
@@ -164,10 +168,14 @@ public abstract class UiScreen extends Screen {
 		beginFrame();
 		clock.tick();
 		if (inWorld()) {
+			//? if !=1.21.4 {
 			//? if =1.21.2 {
 			/*if (Tokens.menuBlur()) renderBlurredBackground();
 			*///?} else
 			if (Tokens.menuBlur()) g.blurBeforeThisStratum();
+			//?} else {
+			/*if (Tokens.menuBlur()) com.stellarclient.compat.MenuBlur.blur(g);
+			*///?}
 			float dim = Math.min(0.9f, worldDim * UiTheme.dimScale());
 			if (dim > 0) Paint.rect(g, 0, 0, width, height, (Math.round(dim * 255) << 24));
 		} else {
@@ -210,7 +218,7 @@ public abstract class UiScreen extends Screen {
 		/*super.extractRenderState(g); // vanilla widgets, if a screen adds any
 		*///?} elif <1.21.2 {
 		/*super.render(g.raw(), mouseX, mouseY, partialTick); // vanilla widgets (renderBackground is empty below)
-		*///?} elif >=1.21.6 {
+		*///?} elif >=1.21.6 || =1.21.4 {
 		super.extractRenderState(g, mouseX, mouseY, partialTick); // vanilla widgets, if a screen adds any
 		//?} elif >1.21.2 {
 		/*// 1.21.5's Screen.render would draw the background again on top: draw only the widgets (the background is
@@ -319,7 +327,7 @@ public abstract class UiScreen extends Screen {
 	}
 	*///?}
 
-	//? if >=1.21.9 || <=1.21.2 {
+	//? if >=1.21.9 || <=1.21.2 || =1.21.4 {
 	//? if >1.21.2
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
@@ -389,7 +397,7 @@ public abstract class UiScreen extends Screen {
 		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
 	}
 
-	//? if >=1.21.9 || <=1.21.2 {
+	//? if >=1.21.9 || <=1.21.2 || =1.21.4 {
 	//? if >1.21.2
 	@Override
 	public boolean keyPressed(KeyEvent event) {

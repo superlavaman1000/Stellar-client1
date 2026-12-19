@@ -52,7 +52,7 @@ public abstract class ServerEntryVersionMixin {
 		String label = ServerVersions.rowLabel(serverData);
 		if (label == null) return;
 		int contentX = left, contentY = top, contentRight = left + rowWidth;
-	*///?} elif <1.21.9 {
+	*///?} elif <1.21.9 && !=1.21.4 {
 	/*// Before 1.21.9 the row is drawn by render(graphics, index, top, left, width, height, mouseX, mouseY, hovered, delta).
 	@Inject(method = "render", at = @At("TAIL"))
 	private void stellar$versionTag(GuiGraphicsExtractor g, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered,
@@ -61,18 +61,29 @@ public abstract class ServerEntryVersionMixin {
 		if (label == null) return;
 		int contentRight = left + width, contentY = top, contentX = left;
 	*///?} else {
+	//? if !=1.21.4 {
 	@Inject(method = "extractContent", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$versionTag(GuiGraphicsExtractor g, boolean hovered, CallbackInfo ci) {
 		int mouseX = g.mouseX(), mouseY = g.mouseY();
 	*///?} else
 	private void stellar$versionTag(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+	//?} else {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$versionTag(GuiGraphicsExtractor g, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered,
+		float a, CallbackInfo ci) {
+	*///?}
 		String label = ServerVersions.rowLabel(serverData);
 		if (label == null) return;
 		ServerSelectionList.OnlineServerEntry self = (ServerSelectionList.OnlineServerEntry) (Object) this;
+		//? if !=1.21.4 {
 		int contentX = self.getContentX(), contentY = self.getContentY(), contentRight = self.getContentRight();
+		//?}
 	//?}
 		Minecraft mc = Minecraft.getInstance();
+		//? if =1.21.4 {
+		/*int contentRight = left + width, contentX = left, contentY = top;
+		*///?}
 		// Where Minecraft put the player count (or the version when incompatible), as in extractContent.
 		Component status = serverData.state() == ServerData.State.INCOMPATIBLE
 			? serverData.version.copy().withStyle(ChatFormatting.RED) : serverData.status;
@@ -95,7 +106,11 @@ public abstract class ServerEntryVersionMixin {
 			String tip = forced ? "Stellar joins this server with Minecraft " + label + ". Change it with Edit."
 				: joins != null ? "Auto: Stellar joins with Minecraft " + joins + ", the version this server reports. Change it with Edit."
 				: "Auto: Stellar finds this server's version when it answers. Change it with Edit.";
+			//? if !=1.21.4 {
 			g.setTooltipForNextFrame(mc.font.split(Component.literal(tip), 200), mouseX, mouseY);
+			//?} else {
+			/*if (mc.screen != null) mc.screen.setTooltipForNextRenderPass(mc.font.split(Component.literal(tip), 200));
+			*///?}
 		}
 	}
 }

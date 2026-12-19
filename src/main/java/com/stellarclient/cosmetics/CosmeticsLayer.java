@@ -89,8 +89,13 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	*///?}
 	//? if <=1.21.2 {
 	/*public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
-	*///?} else if >=1.21.9 {
+	*///?} else if >=1.21.9 || =1.21.4 {
 	@Override
+	//? if =1.21.4 {
+	/*public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+		submit(poseStack, net.minecraft.client.renderer.SubmitNodeCollector.of(buffers), lightCoords, state, yRot, xRot);
+	}
+	*///?}
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 	//?} else {
 	/*@Override

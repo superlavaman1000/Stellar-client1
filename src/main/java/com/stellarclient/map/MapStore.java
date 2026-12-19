@@ -3,8 +3,9 @@ package com.stellarclient.map;
 import com.mojang.blaze3d.platform.NativeImage;
 //? if >=1.21.6 || <=1.21.2 {
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-//?} else
-/*import net.minecraft.resources.ResourceLocation;*/
+//?} else if =1.21.5 {
+/*import net.minecraft.resources.ResourceLocation;
+*///?}
 import com.stellarclient.StellarClient;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -105,8 +106,11 @@ public final class MapStore {
 		final DynamicTexture[] textures = new DynamicTexture[LEVELS];
 		//? if >=1.21.6 || <=1.21.2 {
 		final GpuTextureView[] views = new GpuTextureView[LEVELS];
-		//?} else
-		/*final ResourceLocation[] views = new ResourceLocation[LEVELS]; // 1.21.5 draws textures by id*/
+		//?} else if =1.21.5 {
+		/*final ResourceLocation[] views = new ResourceLocation[LEVELS]; // 1.21.5 draws textures by id
+		*///?} else {
+		/*final net.minecraft.resources.Identifier[] views = new net.minecraft.resources.Identifier[LEVELS]; // 1.21.4: drawn by texture id
+		*///?}
 		final int[] uploaded = new int[LEVELS];
 		final long[] drawnAt = new long[LEVELS];
 
@@ -555,7 +559,7 @@ public final class MapStore {
 
 	/** Uploads at most this many big pictures per frame, so a burst of new tiles never stalls a frame. */
 	private static int uploadBudget;
-	//? if >1.21.2 <1.21.6
+	//? if =1.21.5
 	/*private static int textureIds;*/
 
 	static void newFrame() {
@@ -565,8 +569,11 @@ public final class MapStore {
 	/** The GPU copy of a region's picture at a level, refreshed when the picture changed. Game thread. */
 	//? if >=1.21.6 || <=1.21.2 {
 	GpuTextureView view(Region r, int level) {
-	//?} else
-	/*ResourceLocation view(Region r, int level) {*/
+	//?} else if =1.21.5 {
+	/*ResourceLocation view(Region r, int level) {
+	*///?} else {
+	/*net.minecraft.resources.Identifier view(Region r, int level) {
+	*///?}
 		int[] pixels = r.shaded[level];
 		if (pixels == null) return null;
 		int size = REGION >> level;
@@ -577,8 +584,11 @@ public final class MapStore {
 			r.textures[level] = new DynamicTexture(() -> "Stellar map " + r.rx + "," + r.rz, size, size, false);
 			//? if >=1.21.6 || <=1.21.2 {
 			r.views[level] = r.textures[level].getTextureView();
-			//?} else {
+			//?} else if =1.21.5 {
 			/*r.views[level] = ResourceLocation.fromNamespaceAndPath(StellarClient.MOD_ID, "map/" + (textureIds++) + "_" + level);
+			Minecraft.getInstance().getTextureManager().register(r.views[level], r.textures[level]);
+			*///?} else {
+			/*r.views[level] = net.minecraft.resources.Identifier.fromNamespaceAndPath("stellar", "map/" + r.rx + "_" + r.rz + "_" + level);
 			Minecraft.getInstance().getTextureManager().register(r.views[level], r.textures[level]);
 			*///?}
 			r.uploaded[level] = -1;
@@ -595,12 +605,16 @@ public final class MapStore {
 	}
 
 	private static void releaseTexture(Region r, int level) {
+		//? if !=1.21.4 {
 		//? if =1.21.2
 		/*if (r.views[level] != null) r.views[level].release();*/
 		//? if =1.21.5 {
 		/*if (r.views[level] != null) Minecraft.getInstance().getTextureManager().release(r.views[level]); // closes it
 		*///?} else
 		if (r.textures[level] != null) r.textures[level].close();
+		//?} else {
+		/*if (r.views[level] != null) Minecraft.getInstance().getTextureManager().release(r.views[level]);
+		*///?}
 		r.textures[level] = null;
 		r.views[level] = null;
 	}

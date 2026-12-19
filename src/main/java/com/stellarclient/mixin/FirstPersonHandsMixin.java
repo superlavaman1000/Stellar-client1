@@ -1,6 +1,6 @@
 package com.stellarclient.mixin;
 
-//? if >1.21.2 <26.1 {
+//? if =1.21.5 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stellarclient.module.Modules;
@@ -104,9 +104,15 @@ public abstract class FirstPersonHandsMixin {
 		// A shield adds its own offset, set separately for the main hand and the offhand.
 		poseStack.translate(side * (view.x.get().floatValue() + (shield ? view.shieldX() : 0)),
 			view.y.get().floatValue() + (shield ? view.shieldY() : 0), view.z.get().floatValue() + (shield ? view.shieldZ() : 0));
+		//? if !=1.21.4 {
 		com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.XP, view.rotX.get().floatValue());
 		com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.YP, side * view.rotY.get().floatValue());
 		com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.ZP, side * view.rotZ.get().floatValue());
+		//?} else {
+		/*poseStack.mulPose(Axis.XP.rotationDegrees(view.rotX.get().floatValue()));
+		poseStack.mulPose(Axis.YP.rotationDegrees(side * view.rotY.get().floatValue()));
+		poseStack.mulPose(Axis.ZP.rotationDegrees(side * view.rotZ.get().floatValue()));
+		*///?}
 		float s = view.size.get().floatValue();
 		poseStack.scale(s, s, s);
 		if (shield) {
@@ -121,14 +127,22 @@ public abstract class FirstPersonHandsMixin {
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
 	*///?} else {
+	// 26.1 and older (1.21.11 too) call it renderArmWithItem.
+	//? if >=26.2 {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"))
+	//?} else
+	/*@Inject(method = "renderArmWithItem", at = @At("HEAD"))*/
 	//? if >=26.3 {
 	private void stellar$drawing(net.minecraft.client.renderer.state.level.PlayerRenderState playerState,
 		net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState state, float partialTicks, float xRot,
 	//?} else
 	/*private void stellar$drawing(net.minecraft.client.player.AbstractClientPlayer player, float partialTicks, float xRot,*/
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
+		//? if !=1.21.4 {
 		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
+		//?} else {
+		/*PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
+		*///?}
 	//?}
 		Modules.ITEM_VIEW.drawing = itemStack;
 		Modules.ITEM_VIEW.drawingHand = hand;
@@ -142,14 +156,22 @@ public abstract class FirstPersonHandsMixin {
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
 	*///?} else {
+	// 26.1 and older (1.21.11 too) call it renderArmWithItem.
+	//? if >=26.2 {
 	@Inject(method = "submitArmWithItem", at = @At("TAIL"))
+	//?} else
+	/*@Inject(method = "renderArmWithItem", at = @At("TAIL"))*/
 	//? if >=26.3 {
 	private void stellar$drawn(net.minecraft.client.renderer.state.level.PlayerRenderState playerState,
 		net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState state, float partialTicks, float xRot,
 	//?} else
 	/*private void stellar$drawn(net.minecraft.client.player.AbstractClientPlayer player, float partialTicks, float xRot,*/
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
+		//? if !=1.21.4 {
 		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
+		//?} else {
+		/*PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
+		*///?}
 	//?}
 		com.stellarclient.pvp.PvpOptimizerModule.endHand();
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHand();

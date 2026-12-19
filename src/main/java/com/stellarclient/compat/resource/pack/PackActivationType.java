@@ -7,4 +7,11 @@ public enum PackActivationType {
 	DEFAULT_ENABLED,
 	ALWAYS_ENABLED
 }
+*///?} else if =1.21.4 {
+/*// Fabric's resource loader v1 PackActivationType for older Minecraft.
+public enum PackActivationType {
+	NORMAL,
+	DEFAULT_ENABLED,
+	ALWAYS_ENABLED
+}
 *///?}

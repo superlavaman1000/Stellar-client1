@@ -28,7 +28,8 @@ public abstract class DeathScreenMixin {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) return;
 	*///?} else {
-	//? if >=1.21.11 {
+	//? if !=1.21.4 {
+	//? if >=1.21.11 || =1.21.4 {
 	@Shadow
 	@Final
 	private LocalPlayer player;
@@ -38,6 +39,9 @@ public abstract class DeathScreenMixin {
 	/*@Inject(method = "render", at = @At("TAIL"))*/
 	//? if !=1.21.2
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	//?} else {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	*///?}
 	//? if >=26.4 {
 	/*private void stellar$card(GuiGraphicsExtractor g, CallbackInfo ci) {
 		int mouseX = g.mouseX(), mouseY = g.mouseY();
@@ -45,12 +49,16 @@ public abstract class DeathScreenMixin {
 	private void stellar$card(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 	//?}
 		if (!Modules.DEATH_WAYPOINTS.enabled || !Modules.DEATH_WAYPOINTS.card.get()) return;
-		//? if >1.21.2 <1.21.11 {
+		//? if >1.21.2 <1.21.11 && !=1.21.4 {
 		/*LocalPlayer player = Minecraft.getInstance().player; // the screen keeps no player before 1.21.11
 		if (player == null) return;
 		*///?}
 		Screen self = (Screen) (Object) this;
 		Minecraft mc = Minecraft.getInstance();
+		//? if =1.21.4 {
+		/*LocalPlayer player = mc.player;
+		if (player == null) return;
+		*///?}
 		//? if =1.21.2
 		/*LocalPlayer player = mc.player; if (player == null) return;*/
 		List<String[]> rows = new ArrayList<>();

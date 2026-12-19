@@ -2,6 +2,7 @@ package com.stellarclient.mixin;
 
 // Not before 1.21.6 (no GUI item atlas there): see docs/port/1.21.md, docs/port/1.21.2.md and docs/port/1.21.5.md.
 //? if >=1.21.6 {
+//? if !=1.21.4 {
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.shield.ShieldSkins;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -41,4 +42,5 @@ public abstract class SpecialModelWrapperMixin {
 		if (ShieldSkins.animated(skin)) output.setAnimated();
 	}
 }
+//?}
 //?}

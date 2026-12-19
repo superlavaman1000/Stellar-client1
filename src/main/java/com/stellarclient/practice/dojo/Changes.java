@@ -11,7 +11,7 @@ import net.minecraft.nbt.*;
 import net.minecraft.util.ProblemReporter;
 //? if =1.21.2
 /*import net.minecraft.world.level.storage.TagValueInput;*/
-//? if >=1.21.6
+//? if >=1.21.6 || =1.21.4
 import net.minecraft.world.level.storage.TagValueInput;
 
 // Save only the first state of a position, including during chain explosions. A chest (or any block
@@ -99,7 +99,7 @@ final class Changes {
     if(be!=null){
      //? if <1.21.2 {
      /*be.loadWithComponents(tag,world.registryAccess());
-     *///?} else if >1.21.2 <1.21.6 {
+     *///?} else if =1.21.5 {
      /*be.loadWithComponents(tag,world.registryAccess());
      *///?} else
      be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING,world.registryAccess(),tag));

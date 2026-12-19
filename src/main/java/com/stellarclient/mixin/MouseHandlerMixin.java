@@ -24,6 +24,7 @@ public abstract class MouseHandlerMixin {
 	*///?} else {
 	@Inject(method = "onScroll", cancellable = true, at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/ScrollWheelHandler;getNextScrollWheelSelection(DII)I"))
+	// 1.21.x jars have no local variable names: the scroll amount is the method's first int local.
 	//? if >=26.1 {
 	private void stellar$zoomScroll(long handle, double xoffset, double yoffset, CallbackInfo ci, @Local(name = "wheel") int wheel) {
 	//?} else
@@ -49,6 +50,7 @@ public abstract class MouseHandlerMixin {
 	 */
 	// 1.21.2 and older have no getScaledX/YPos (each caller scales inline), so menu size stays at Minecraft's scale there (UiScale).
 	//? if >1.21.2 {
+	//? if !=1.21.4 {
 	@Inject(method = "getScaledXPos(Lcom/mojang/blaze3d/platform/Window;D)D", at = @At("RETURN"), cancellable = true)
 	private static void stellar$uiScaleX(Window window, double x, CallbackInfoReturnable<Double> cir) {
 		float f = com.stellarclient.ui.UiScale.factor();
@@ -61,6 +63,7 @@ public abstract class MouseHandlerMixin {
 		float f = com.stellarclient.ui.UiScale.factor();
 		if (f != 1f) cir.setReturnValue(cir.getReturnValue() / f);
 	}
+	//?}
 	//?}
 
 	/** Optional cinematic (smoothed) camera while zoomed. */

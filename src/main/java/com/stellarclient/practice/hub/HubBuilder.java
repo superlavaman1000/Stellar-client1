@@ -51,9 +51,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
-//? if =1.21.2
-/*import net.minecraft.world.level.storage.TagValueInput;*/
-//? if >=1.21.6
+//? if >=1.21.2 && !=1.21.5
 import net.minecraft.world.level.storage.TagValueInput;
 
 /**
@@ -126,18 +124,26 @@ public final class HubBuilder {
 			if (Files.isRegularFile(dir.resolve("level.dat"))) {
 				mc.createWorldOpenFlows().openWorld(id, () -> fail(mc, "opening was cancelled"));
 			} else {
-				//? if =1.21.2 {
-				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
-					new net.minecraft.world.level.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
-				*///?} elif <1.21.2 {
-				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
-					new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT);
-				*///?} else if >=26.1 {
+				//? if !=1.21.4 {
+				//? if >=26.1 {
 				LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,
 					WorldDataConfiguration.DEFAULT);
-				//?} else {
+				//?} else if =1.21.5 {
 				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
 					new net.minecraft.world.level.GameRules(net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS), WorldDataConfiguration.DEFAULT);
+				*///?} else if >=1.21.4 {
+				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
+					new net.minecraft.world.level.gamerules.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
+				*///?} else if =1.21.2 {
+				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
+					new net.minecraft.world.level.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
+				*///?} else {
+				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
+					new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT);
+				*///?}
+				//?} else {
+				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
+					new net.minecraft.world.level.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
 				*///?}
 				mc.createWorldOpenFlows().createFreshLevel(id, settings, new WorldOptions(0L, false, false), registries -> dimensions(registries, data),
 					new TitleScreen());
@@ -337,9 +343,7 @@ public final class HubBuilder {
 		if (o.has("nbt")) {
 			try {
 				var tag = TagParser.parseCompoundFully(o.get("nbt").getAsString());
-				//? if <1.21.2 {
-				/*be.loadCustomOnly(tag, registries);
-				*///?} else if >1.21.2 <1.21.6 {
+				//? if <1.21.2 || =1.21.5 {
 				/*be.loadCustomOnly(tag, registries);
 				*///?} else
 				be.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));

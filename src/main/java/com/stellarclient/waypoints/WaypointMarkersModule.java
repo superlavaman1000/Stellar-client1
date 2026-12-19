@@ -85,8 +85,12 @@ public class WaypointMarkersModule extends Module {
 			//? if <1.21.2 {
 			/*BeaconRenderer.renderBeaconBeam(poseStack, collector.buffers(), BeaconRenderer.BEAM_LOCATION, time, 1.0F, 0L, 0, top - wp.y,
 				0xFF000000 | (wp.color & 0xFFFFFF), 0.2F * radius, 0.25F * radius);
-			*///?} else if >=1.21.9 || =1.21.2 {
+			*///?} else if >=1.21.9 || =1.21.2 || =1.21.4 {
+			//? if !=1.21.4 {
 			BeaconRenderer.submitBeaconBeam(poseStack, collector, BeaconRenderer.BEAM_LOCATION, 1.0F, time, 0, top - wp.y,
+			//?} else {
+			/*BeaconRenderer.renderBeaconBeam(poseStack, collector.buffers(), BeaconRenderer.BEAM_LOCATION, partial, 1.0F, mc.level.getGameTime(), 0, top - wp.y,
+			*///?}
 				0xFF000000 | (wp.color & 0xFFFFFF), 0.2F * radius, 0.25F * radius);
 			//?} else {
 			/*BeaconRenderer.renderBeaconBeam(poseStack, collector.buffers(), BeaconRenderer.BEAM_LOCATION, partial, 1.0F, mc.level.getGameTime(), 0,

@@ -2,9 +2,13 @@ package com.stellarclient.mixin;
 
 import com.stellarclient.gui.title.MenuTransitions;
 import net.minecraft.client.Minecraft;
+//? if !=1.21.4 {
 import net.minecraft.client.gui.Gui;
+//?}
 import net.minecraft.client.gui.screens.Screen;
+//? if !=1.21.4 {
 import org.spongepowered.asm.mixin.Final;
+//?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * one-frame flash of the vanilla screen. Covers both an explicit {@code new TitleScreen()} and
  * {@code setScreen(null)} outside a world (which vanilla turns into a title screen further down).
  */
-//? if <26.2 {
-/*// Before 26.2 the screen still belongs to Minecraft itself.
+//? if <=1.21.2 || =1.21.5 {
+/*// 1.21.2 and 1.21.5: the screen still belongs to Minecraft itself.
 @Mixin(Minecraft.class)
 public abstract class GuiSetScreenMixin {
 	@Shadow
@@ -33,21 +37,34 @@ public abstract class GuiSetScreenMixin {
 	}
 }
 *///?} else {
+// The screens moved from Minecraft to Gui in 26.2.
+//? if >=26.2 {
 @Mixin(Gui.class)
+//?} else
+/*@Mixin(Minecraft.class)*/
 public abstract class GuiSetScreenMixin {
+	//? if >=26.2 {
 	@Shadow
 	@Final
 	private Minecraft minecraft;
+	//?}
 
 	@Shadow
+	//? if !=1.21.4 {
 	private Screen screen;
+	//?} else {
+	/*public Screen screen;
+	*///?}
 
 	@Shadow
 	private boolean clientLevelTeardownInProgress;
 
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private Screen stellar$replace(Screen next) {
+		//? if >=26.2 {
 		Screen replaced = MenuTransitions.replace(minecraft, next, clientLevelTeardownInProgress);
+		//?} else
+		/*Screen replaced = MenuTransitions.replace((Minecraft) (Object) this, next, clientLevelTeardownInProgress);*/
 		MenuTransitions.onScreenChange(screen, replaced);
 		return replaced;
 	}

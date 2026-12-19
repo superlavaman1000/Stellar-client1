@@ -28,12 +28,16 @@ public final class UiScale {
 
 	/** Minecraft's GUI scale right now (1, 2, 3...). */
 	public static int real() {
+		//? if !=1.21.4 {
 		//? if <1.21.2 {
 		/*return Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
 		*///?} else if >1.21.2 <1.21.6 {
 		/*return Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
 		*///?} else
 		return Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+		//?} else {
+		/*return Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
+		*///?}
 	}
 
 	/** The largest scale that still leaves a 320x240 screen, like Minecraft's own limit. */
@@ -44,6 +48,9 @@ public final class UiScale {
 
 	/** The scale Stellar's screens are shown at: the player's choice (lowered to fit the window), or Minecraft's. */
 	public static int target() {
+		//? if =1.21.4 {
+		/*if (true) return real(); // 1.21.4 scales the mouse inline in many places, so the menu size option can't apply.
+		*///?}
 		int chosen = Modules.CUSTOMIZE.chosenScale();
 		if (chosen <= 0) return real();
 		return Math.max(1, Math.min(chosen, max()));

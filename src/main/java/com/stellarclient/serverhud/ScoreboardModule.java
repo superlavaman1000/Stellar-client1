@@ -53,13 +53,15 @@ public class ScoreboardModule extends VanillaHudElement {
 			java.util.Optional<TeamColor> color = team.getColor();
 			if (color.isPresent()) {
 				Objective teamObjective = scoreboard.getDisplayObjective(color.get().displaySlot());
-			//?} else {
-			/*net.minecraft.world.scores.DisplaySlot slot = net.minecraft.world.scores.DisplaySlot.teamColorToSlot(team.getColor());
-			if (slot != null) {
-				Objective teamObjective = scoreboard.getDisplayObjective(slot);
-			*///?}
 				if (teamObjective != null) return teamObjective;
 			}
+			//?} else {
+			/*DisplaySlot slot = DisplaySlot.teamColorToSlot(team.getColor());
+			if (slot != null) {
+				Objective teamObjective = scoreboard.getDisplayObjective(slot);
+				if (teamObjective != null) return teamObjective;
+			}
+			*///?}
 		}
 		return scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
 	}

@@ -100,7 +100,7 @@ public class KeybindField extends Node {
 		} else {
 			//? if <1.21.2 {
 			/*bind(InputConstants.getKey(e.key(), e.scancode()));
-			*///?} else if >1.21.2 <1.21.9 {
+			*///?} else if >1.21.2 <1.21.9 && !=1.21.4 {
 			/*bind(InputConstants.getKey(e.key(), e.keycode()));
 			*///?} else
 			bind(InputConstants.getKey(e));

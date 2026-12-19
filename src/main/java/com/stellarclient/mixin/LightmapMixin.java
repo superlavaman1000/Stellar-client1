@@ -1,6 +1,9 @@
 package com.stellarclient.mixin;
 
 import com.stellarclient.module.Modules;
+//? if =1.21.4 {
+/*import net.minecraft.client.renderer.LightTexture;
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 //? if =1.21.2 {
@@ -20,6 +23,7 @@ public abstract class LightmapMixin {
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.state.LightmapRenderState;
 //?}
+//? if !=1.21.4 {
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -54,7 +58,7 @@ public abstract class LightmapMixin {
 		}
 	}
 }
-//?} else {
+//?} else if =1.21.5 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderPass;
@@ -74,6 +78,32 @@ public abstract class LightmapMixin {
 			values = new float[] {Math.max(values[0], strength)};
 		}
 		original.call(pass, name, values);
+	}
+}
+*///?} else {
+/*@Mixin(net.minecraft.client.renderer.LightTexture.class)
+public abstract class LightmapMixin {
+	// 1.21.11 builds the lightmap uniform in updateLightTexture; the fourth float is the night vision scale.
+	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "updateLightTexture", at = @At(value = "INVOKE",
+		target = "Lcom/mojang/blaze3d/buffers/Std140Builder;putFloat(F)Lcom/mojang/blaze3d/buffers/Std140Builder;", ordinal = 3))
+	private float stellar$fullbright(float nightVision) {
+		if (!Modules.FULLBRIGHT.enabled) return nightVision;
+		return Math.max(nightVision, Modules.FULLBRIGHT.strength.get().floatValue() / 100f);
+	}
+}
+*///?}
+//?} else {
+/*import org.spongepowered.asm.mixin.injection.ModifyArg;
+@Mixin(LightTexture.class)
+public abstract class LightmapMixin {
+	@ModifyArg(method = "updateLightTexture", at = @At(value = "INVOKE",
+		target = "Lcom/mojang/blaze3d/shaders/AbstractUniform;set(F)V", ordinal = 3))
+	private float stellar$fullbright(float nightVision) {
+		if (Modules.FULLBRIGHT.enabled) {
+			float strength = Modules.FULLBRIGHT.strength.get().floatValue() / 100f;
+			return Math.max(nightVision, strength);
+		}
+		return nightVision;
 	}
 }
 *///?}

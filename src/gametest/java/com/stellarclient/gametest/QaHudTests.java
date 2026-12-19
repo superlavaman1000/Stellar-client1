@@ -515,6 +515,8 @@ public final class QaHudTests {
 	 */
 	static void typeReal(ClientGameTestContext ctx, String text) {
 		ctx.waitTicks(1);
+		//? if !=1.21.4 {
+		//? if >=26.1 {
 		boolean on = ctx.computeOnClient(mc -> {
 			try {
 				java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
@@ -524,6 +526,19 @@ public final class QaHudTests {
 				throw new AssertionError(e);
 			}
 		});
+		//?} else
+		/*boolean on = true; // no text input switch before 26.1: the window always sends characters*/
+		//?} else {
+		/*boolean on = ctx.computeOnClient(mc -> {
+			try {
+				java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
+				f.setAccessible(true);
+				return f.getBoolean(mc.textInputManager());
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+		});
+		*///?}
 		note("text input on before typing '" + text + "': " + on);
 		expect(on, "the window's text input is off, so typing '" + text + "' would do nothing in a real game");
 		ctx.getInput().typeChars(text);

@@ -8,11 +8,13 @@ import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
-//? if <1.21.2 || >=1.21.11 {
+//? if !=1.21.2 && !=1.21.5 {
+//? if !=1.21.4 {
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 //?}
-//? if <=1.21.2 || >=1.21.11
+//?}
+//? if !=1.21.5
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,10 +57,12 @@ public class HitboxesModule extends Module {
 	/** Test hook: keeps each box alive this long, so a frame drawn twice for a screenshot still has them. */
 	public static int persistForTest;
 
-	//? if <1.21.2 || >=1.21.11 {
+	//? if !=1.21.2 && !=1.21.5 {
+	//? if !=1.21.4 {
 	private static void keep(net.minecraft.gizmos.GizmoProperties gizmo) {
 		if (persistForTest > 0) gizmo.persistForMillis(persistForTest);
 	}
+	//?}
 	//?}
 
 	/** Whether this entity gets a box under the current settings. */
@@ -110,46 +114,7 @@ public class HitboxesModule extends Module {
 			}
 		}
 	}
-	*///?} else if <1.21.2 || >=1.21.11 {
-	/** Draws the boxes. Called from the debug renderer, where gizmos are being collected. */
-	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
-		if (mc.level == null || mc.player == null) return;
-		//? if >=26.3
-		long fade = Util.toMillis(mc.options.chunkSectionFadeInTime().get());
-		double maxSq = range.get() * range.get();
-		float w = width.get().floatValue();
-		for (Entity entity : mc.level.entitiesForRendering()) {
-			if (entity.isInvisible() || !shows(entity)) continue;
-			if (entity == mc.getCameraEntity() && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
-			if (entity.distanceToSqr(camX, camY, camZ) > maxSq) continue;
-			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
-			//? if >=26.3 {
-			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
-			//?} elif >=1.21.2 {
-			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
-			*///?} else {
-			/*if (frustum != null && !frustum.isVisible(entity.getBoundingBoxForCulling())) continue;
-			*///?}
-			Vec3 now = entity.getPosition(partial);
-			AABB box = entity.getBoundingBox().move(now.subtract(entity.position()));
-			int c = colorFor(mc, entity);
-			if (fill.get()) {
-				int a = Math.round(fillOpacity.get().floatValue() / 100f * 255);
-				keep(Gizmos.cuboid(box, GizmoStyle.strokeAndFill(c, w, (a << 24) | (c & 0xFFFFFF))));
-			} else {
-				keep(Gizmos.cuboid(box, GizmoStyle.stroke(c, w)));
-			}
-			if (entity instanceof LivingEntity) {
-				double eyeY = box.minY + entity.getEyeHeight();
-				if (eyeLine.get()) keep(Gizmos.cuboid(new AABB(box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ), GizmoStyle.stroke(EYE, w)));
-				if (lookDirection.get()) {
-					Vec3 eye = now.add(0, entity.getEyeHeight(), 0);
-					keep(Gizmos.arrow(eye, eye.add(entity.getViewVector(partial).scale(2)), LOOK, w));
-				}
-			}
-		}
-	}
-	//?} else {
+	*///?} else if =1.21.5 {
 	/*// Before gizmos (1.21.11) the boxes are drawn straight into the debug renderer's buffers, camera-relative.
 	// The line width is the game's own there (the Line width setting has no effect on this version).
 	public void emit(Minecraft mc, Frustum frustum, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers,
@@ -184,5 +149,86 @@ public class HitboxesModule extends Module {
 			}
 		}
 	}
+	*///?} else {
+	//? if !=1.21.4 {
+	/** Draws the boxes. Called from the debug renderer, where gizmos are being collected. */
+	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
+	//?} else {
+	/*public void render(Minecraft mc, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, Frustum frustum,
+			double camX, double camY, double camZ) {
 	*///?}
+		if (mc.level == null || mc.player == null) return;
+		//? if >=26.3
+		long fade = Util.toMillis(mc.options.chunkSectionFadeInTime().get());
+		double maxSq = range.get() * range.get();
+		//? if !=1.21.4 {
+		float w = width.get().floatValue();
+		//?} else {
+		/*com.mojang.blaze3d.vertex.VertexConsumer lines = buffers.getBuffer(net.minecraft.client.renderer.RenderType.lines());
+		*///?}
+		for (Entity entity : mc.level.entitiesForRendering()) {
+			if (entity.isInvisible() || !shows(entity)) continue;
+			if (entity == mc.getCameraEntity() && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
+			if (entity.distanceToSqr(camX, camY, camZ) > maxSq) continue;
+			//? if !=1.21.4 {
+			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
+			//? if >=26.3 {
+			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
+			//?} else if >=26.2 {
+			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
+			*///?} else if >=1.21.2 {
+			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;
+			*///?} else {
+			/*if (frustum != null && !frustum.isVisible(entity.getBoundingBoxForCulling())) continue;
+			*///?}
+			//?} else {
+			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;
+			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
+			*///?}
+			Vec3 now = entity.getPosition(partial);
+			//? if !=1.21.4 {
+			AABB box = entity.getBoundingBox().move(now.subtract(entity.position()));
+			//?} else {
+			/*AABB box = entity.getBoundingBox().move(now.subtract(entity.position())).move(-camX, -camY, -camZ);
+			*///?}
+			int c = colorFor(mc, entity);
+			//? if =1.21.4 {
+			/*float r = (c >> 16 & 0xFF) / 255f, g = (c >> 8 & 0xFF) / 255f, b = (c & 0xFF) / 255f;
+			*///?}
+			if (fill.get()) {
+				//? if !=1.21.4 {
+				int a = Math.round(fillOpacity.get().floatValue() / 100f * 255);
+				keep(Gizmos.cuboid(box, GizmoStyle.strokeAndFill(c, w, (a << 24) | (c & 0xFFFFFF))));
+			} else {
+				keep(Gizmos.cuboid(box, GizmoStyle.stroke(c, w)));
+				//?} else {
+				/*float a = fillOpacity.get().floatValue() / 100f;
+				net.minecraft.client.renderer.debug.DebugRenderer.renderFilledBox(pose, buffers, box, r, g, b, a);
+				lines = buffers.getBuffer(net.minecraft.client.renderer.RenderType.lines());
+				*///?}
+			}
+			//? if =1.21.4 {
+			/*net.minecraft.client.renderer.ShapeRenderer.renderLineBox(pose, lines, box, r, g, b, 1f);
+			*///?}
+			if (entity instanceof LivingEntity) {
+				double eyeY = box.minY + entity.getEyeHeight();
+				//? if !=1.21.4 {
+				if (eyeLine.get()) keep(Gizmos.cuboid(new AABB(box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ), GizmoStyle.stroke(EYE, w)));
+				//?} else {
+				/*if (eyeLine.get()) net.minecraft.client.renderer.ShapeRenderer.renderLineBox(pose, lines,
+					new AABB(box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ), 1f, 0.29f, 0.29f, 1f);
+				*///?}
+				if (lookDirection.get()) {
+					//? if !=1.21.4 {
+					Vec3 eye = now.add(0, entity.getEyeHeight(), 0);
+					keep(Gizmos.arrow(eye, eye.add(entity.getViewVector(partial).scale(2)), LOOK, w));
+					//?} else {
+					/*Vec3 eye = now.add(-camX, entity.getEyeHeight() - camY, -camZ);
+					net.minecraft.client.renderer.ShapeRenderer.renderVector(pose, lines, eye.toVector3f(), entity.getViewVector(partial).scale(2), LOOK);
+					*///?}
+				}
+			}
+		}
+	}
+	//?}
 }
