@@ -219,6 +219,7 @@ r1219('<26.1', 'net/minecraft/client/multiplayer/chat/GuiMessageTag', 'net/minec
 r1219('<1.21.11', 'net.minecraft.client.model.player.PlayerModel', 'net.minecraft.client.model.PlayerModel')
 r1219('<1.21.11', 'net.minecraft.client.model.object.equipment.ShieldModel', 'net.minecraft.client.model.ShieldModel')
 r1219('<1.21.11', 'net.minecraft.client.renderer.rendertype', 'net.minecraft.client.renderer', [esc: 22])
+r1219('<1.21.11', 'Lnet/minecraft/client/renderer/rendertype/', 'Lnet/minecraft/client/renderer/', [esc: 23])
 r1219('<1.21.11', 'RenderTypes', 'RenderType', [esc: 0])
 r1219('<26.2', 'EntityTypes', 'EntityType', [esc: 0])
 r1219('<26.2', 'Hud', 'Gui', [esc: 0])
