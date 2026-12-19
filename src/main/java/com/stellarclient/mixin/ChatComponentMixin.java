@@ -64,7 +64,7 @@ public abstract class ChatComponentMixin {
 	//? if >=26.1 {
 	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
 	//?} else {
-	/*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIZ)V",
+	/*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIZ)V",
 	*///?}
 		at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
 	//? if >=26.1 {

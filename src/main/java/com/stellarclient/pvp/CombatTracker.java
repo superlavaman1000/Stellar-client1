@@ -158,7 +158,10 @@ public final class CombatTracker {
 
 	/** Who just hurt you, as the server's damage event named them, or null for falling, fire, drowning and the like. */
 	private static LivingEntity attacker(net.minecraft.client.player.LocalPlayer player) {
+		//? if >=26.3
 		var source = player.getLastDamageSource(5);
+		//? else
+		//var source = player.getLastDamageSource();
 		if (source == null) return null;
 		if (source.getEntity() instanceof LivingEntity cause && cause != player) return cause;
 		return source.getDirectEntity() instanceof LivingEntity direct && direct != player ? direct : null;

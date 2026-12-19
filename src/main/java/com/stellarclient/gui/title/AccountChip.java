@@ -105,7 +105,10 @@ public class AccountChip extends Node {
 	/** Your face (and hat layer) cut from the skin texture, with slightly rounded corners. */
 	public static void face(Ctx c, float x, float y, float size) {
 		PlayerSkin skin = PreviewAvatar.skin();
+		//? if >=1.21.9
 		var tex = skin.body().texturePath();
+		//? else
+		//var tex = skin.texture();
 		Paint.shadow(c.g, x, y, size, size, 2, 4, 1, 0x55000000);
 		Paint.image(c.g, tex, x, y, size, size, 2, 8 / 64f, 8 / 64f, 16 / 64f, 16 / 64f, 0xFFFFFFFF);
 		Paint.image(c.g, tex, x, y, size, size, 2, 40 / 64f, 8 / 64f, 48 / 64f, 16 / 64f, 0xFFFFFFFF);

@@ -133,7 +133,9 @@ public class KeybindsScreen extends UiScreen {
 	}
 
 	private static OptionInstance<Boolean> toggleOption(Options o, KeyMapping k) {
+		//? if >=1.21.9
 		if (k == o.keyAttack) return o.toggleAttack();
+		//? if >=1.21.9
 		if (k == o.keyUse) return o.toggleUse();
 		if (k == o.keySprint) return o.toggleSprint();
 		if (k == o.keyShift) return o.toggleCrouch();
@@ -342,7 +344,10 @@ public class KeybindsScreen extends UiScreen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		if (editing != null && !root.hasOverlay()) {
+			//? if >=1.21.9
 			bind(editing, event.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(event));
+			//? else
+			//bind(editing, event.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(event.key(), event.scancode()));
 			boundKeyAt = System.currentTimeMillis();
 			return true;
 		}

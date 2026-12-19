@@ -19,9 +19,11 @@ import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+//? if >=26.3
 import net.minecraft.client.gui.screens.WorldOptionsScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+//? if >=26.3
 import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
 import net.minecraft.client.gui.screens.options.OnlineOptionsScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -79,14 +81,21 @@ public class StellarPauseScreen extends UiScreen {
 		if (cm.pauseLinks.get()) {
 		link("gui.advancements", () -> minecraft.gui.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this)));
 		link("gui.stats", () -> minecraft.gui.setScreen(new StatsScreen(this, minecraft.player.getStats())));
+		//? if >=26.3 {
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
 		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
 			link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
 				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this));
 		}
+		//?} else {
+		/*// (no world options or friends list before 26.3)
+		*///?}
 		Button report = link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
 		if (minecraft.getSingleplayerServer() != null && minecraft.player != null
+			//? if >=1.21.9
 			&& minecraft.player.connection.getSeenPlayers().keySet().stream().allMatch(id -> id.equals(minecraft.player.getUUID()))) {
+			//? else
+			//&& minecraft.player.connection.getOnlinePlayerIds().stream().allMatch(id -> id.equals(minecraft.player.getUUID()))) {
 			report.enabled = false;
 			report.tooltip(Component.translatable("menu.playerReporting.no_players").getString());
 		}

@@ -73,7 +73,10 @@ public class HitboxesModule extends Module {
 	/** Draws the boxes. Called from the debug renderer, where gizmos are being collected. */
 	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
 		if (mc.level == null || mc.player == null) return;
+		//? if >=1.21.11
 		long fade = Util.toMillis(mc.options.chunkSectionFadeInTime().get());
+		//? else
+		//long fade = 0;
 		double maxSq = range.get() * range.get();
 		float w = width.get().floatValue();
 		for (Entity entity : mc.level.entitiesForRendering()) {

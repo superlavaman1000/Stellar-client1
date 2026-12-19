@@ -72,6 +72,7 @@ public enum PerformancePreset {
 		o.ambientOcclusion().set(smoothLighting);
 		o.framerateLimit().set(fpsLimit);
 		o.enableVsync().set(vsync);
+		//? if >=1.21.11
 		o.chunkSectionFadeInTime().set(chunkFade);
 		o.save();
 	}

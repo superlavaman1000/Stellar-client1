@@ -1,6 +1,6 @@
 package com.stellarclient.compat.cursor;
 
-// The cursor shapes Stellar uses, before 1.21.9 (see CursorType). 1.21.9's GuiGraphics.requestCursor picks the
+// The cursor shapes Stellar uses, before 1.21.9 (see CursorType). 1.21.9's requestCursor picks the
 // cursor for one frame; here a screen calls beginFrame / request / endFrame itself (UiScreen does).
 //? if <1.21.9 {
 /*import org.lwjgl.glfw.GLFW;

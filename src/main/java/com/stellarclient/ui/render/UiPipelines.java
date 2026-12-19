@@ -1,5 +1,6 @@
 package com.stellarclient.ui.render;
 
+//? if >=1.21.9 {
 import com.mojang.blaze3d.pipeline.PipelineCache;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -7,12 +8,13 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.stellarclient.StellarClient;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+//?}
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 /**
  * The signed-distance-field shape pipelines (shaders/core/ui_shape.vsh/.fsh). They are registered as
@@ -20,10 +22,9 @@ import net.minecraft.resources.Identifier;
  * {@link #ready()} then reports false and {@link Paint} falls back to plain rectangles.
  */
 public final class UiPipelines {
-	/**
-	 * loc0 Position, loc1 Color, loc2 UV0 = texture uv, loc3 UV1 = (radius*16, param*16),
-	 * loc4 UV2 = (halfW*16, halfH*16), loc5 UV3 = position relative to the shape's centre (GUI px).
-	 */
+	//? if >=1.21.9 {
+	// loc0 Position, loc1 Color, loc2 UV0 = texture uv, loc3 UV1 = (radius*16, param*16),
+	// loc4 UV2 = (halfW*16, halfH*16), loc5 UV3 = position relative to the shape's centre (GUI px).
 	public static final VertexFormat FORMAT = VertexFormat.builder(0)
 		.addAttribute(DefaultVertexFormat.POSITION_SEMANTIC_NAME, GpuFormat.RGB32_FLOAT)
 		.addAttribute(DefaultVertexFormat.COLOR_SEMANTIC_NAME, GpuFormat.RGBA8_UNORM)
@@ -43,10 +44,18 @@ public final class UiPipelines {
 
 	private static PipelineCache probed;
 	private static boolean ok;
+	//?} else {
+	/*// Before 1.21.9 the shape shaders aren't ported: ready() is false and Paint draws its fallback shapes.
+	public static final RenderPipeline FILL = null;
+	public static final RenderPipeline OUTLINE = null;
+	public static final RenderPipeline SHADOW = null;
+	public static final RenderPipeline TEXTURED = null;
+	*///?}
 
 	private UiPipelines() {
 	}
 
+	//? if >=1.21.9 {
 	private static RenderPipeline.Builder base(String name) {
 		// Mirrors vanilla's GUI_SNIPPET with our own vertex format and shaders.
 		return RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
@@ -59,6 +68,7 @@ public final class UiPipelines {
 			.withVertexBinding(0, FORMAT)
 			.withPrimitiveTopology(PrimitiveTopology.QUADS);
 	}
+	//?}
 
 	/** Loads this class so the pipelines are registered before the first resource reload. */
 	public static void init() {
@@ -69,6 +79,7 @@ public final class UiPipelines {
 	 * reload (the pipeline cache object changes on every reload). Render thread only.
 	 */
 	public static boolean ready() {
+		//? if >=1.21.9 {
 		// RenderSystem has no getter for the current cache; swapping it out and straight back is a pure read.
 		PipelineCache cache = RenderSystem.setCurrentPipelineCache(null);
 		RenderSystem.setCurrentPipelineCache(cache);
@@ -86,9 +97,14 @@ public final class UiPipelines {
 			if (!ok) StellarClient.LOGGER.warn("Stellar UI shape shaders are unavailable; menus use simple shapes.");
 		}
 		return ok;
+		//?} else {
+		/*return false;
+		*///?}
 	}
+	//? if >=1.21.9 {
 
 	private static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, path);
 	}
+	//?}
 }

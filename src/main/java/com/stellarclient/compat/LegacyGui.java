@@ -16,5 +16,6 @@ public final class LegacyGui {
 	public static void toggleHud(Minecraft mc) {
 		mc.options.hideGui = !mc.options.hideGui;
 	}
+
 }
 *///?}

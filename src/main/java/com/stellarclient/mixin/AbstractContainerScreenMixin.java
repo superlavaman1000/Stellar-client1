@@ -74,7 +74,10 @@ public abstract class AbstractContainerScreenMixin {
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void stellar$confirmSlotDrop(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
 		if (cir.isCancelled() || hoveredSlot == null || !hoveredSlot.hasItem()) return;
+		//? if >=1.21.9
 		if (!Minecraft.getInstance().options.keyDrop.matches(event)) return;
+		//? else
+		//if (!Minecraft.getInstance().options.keyDrop.matches(event.key(), event.scancode())) return;
 		if (!InventoryTools.allowDrop(hoveredSlot.getItem())) cir.setReturnValue(true);
 	}
 }
