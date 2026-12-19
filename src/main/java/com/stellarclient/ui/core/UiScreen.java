@@ -99,7 +99,11 @@ public abstract class UiScreen extends Screen {
 	private void beginFrame() {
 		UiTheme.use(themeAware());
 		if (minecraft != null && laidOutFor != UiScale.factorFor(this)) {
+			//? if >=1.21.9 {
 			resize(minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
+			//?} else {
+			/*resize(minecraft, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
+			*///?}
 		}
 	}
 
@@ -169,6 +173,8 @@ public abstract class UiScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		//? if <1.21.9
+		//com.stellarclient.compat.cursor.CursorTypes.beginFrame();
 		if (typeAnywhere()) com.stellarclient.ui.widgets.TextField.textInput(this, true);
 		else com.stellarclient.ui.widgets.TextField.textInput(this, false);
 		UiTheme.use(themeAware());
@@ -181,24 +187,41 @@ public abstract class UiScreen extends Screen {
 		Paint.resetAlpha();
 		g.pose().popMatrix();
 		super.extractRenderState(g, mouseX, mouseY, partialTick); // vanilla widgets, if a screen adds any
+		//? if <1.21.9
+		//com.stellarclient.compat.cursor.CursorTypes.endFrame();
 	}
 
+	//? if >=1.21.9
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (root.mouseClicked(event.x(), event.y(), event.button())) return true;
+		//? if >=1.21.9 {
 		return super.mouseClicked(event, doubleClick);
+		//?} else {
+		/*return super.mouseClicked(event.x(), event.y(), event.button());
+		*///?}
 	}
 
+	//? if >=1.21.9
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
 		if (root.mouseReleased(event.x(), event.y(), event.button())) return true;
+		//? if >=1.21.9 {
 		return super.mouseReleased(event);
+		//?} else {
+		/*return super.mouseReleased(event.x(), event.y(), event.button());
+		*///?}
 	}
 
+	//? if >=1.21.9
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
 		if (root.mouseDragged(event.x(), event.y(), event.button(), dx, dy)) return true;
+		//? if >=1.21.9 {
 		return super.mouseDragged(event, dx, dy);
+		//?} else {
+		/*return super.mouseDragged(event.x(), event.y(), event.button(), dx, dy);
+		*///?}
 	}
 
 	@Override
@@ -207,17 +230,62 @@ public abstract class UiScreen extends Screen {
 		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
 	}
 
+	//? if >=1.21.9
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		if (root.keyPressed(event)) return true;
+		//? if >=1.21.9 {
 		return super.keyPressed(event);
+		//?} else {
+		/*return super.keyPressed(event.key(), event.scancode(), event.modifiers());
+		*///?}
 	}
 
+	//? if >=1.21.9
 	@Override
 	public boolean charTyped(CharacterEvent event) {
 		if (root.charTyped(event)) return true;
+		//? if >=1.21.9 {
 		return super.charTyped(event);
+		//?} else {
+		/*return super.charTyped((char) event.codepoint(), event.modifiers());
+		*///?}
 	}
+
+	//? if <1.21.9 {
+	/*// Before 1.21.9 vanilla hands screens plain numbers: turn them into the event objects the methods above take,
+	// so Stellar's screens override one set of methods on every version.
+	@Override
+	public void removed() {
+		super.removed();
+		com.stellarclient.compat.cursor.CursorTypes.reset();
+	}
+
+	@Override
+	public final boolean mouseClicked(double x, double y, int button) {
+		return mouseClicked(MouseButtonEvent.of(x, y, button), false);
+	}
+
+	@Override
+	public final boolean mouseReleased(double x, double y, int button) {
+		return mouseReleased(MouseButtonEvent.of(x, y, button));
+	}
+
+	@Override
+	public final boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+		return mouseDragged(MouseButtonEvent.of(x, y, button), dx, dy);
+	}
+
+	@Override
+	public final boolean keyPressed(int key, int scancode, int modifiers) {
+		return keyPressed(new KeyEvent(key, scancode, modifiers));
+	}
+
+	@Override
+	public final boolean charTyped(char c, int modifiers) {
+		return charTyped(new CharacterEvent(c, modifiers));
+	}
+	*///?}
 
 	@Override
 	public void onClose() {

@@ -11,6 +11,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.9
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -39,7 +40,11 @@ public class TierTaggerModule extends Module {
 	public static final int RETIRED_COLOR = 0xA2D6FF;
 	public static final int UNRANKED_COLOR = 0xAAAAAA;
 	/** The tier icons: a crest with the tier's number, drawn by tools/tiers/TierFont.java (U+E100 onwards). */
+	//? if >=1.21.9 {
 	public static final FontDescription ICONS = new FontDescription.Resource(Identifier.fromNamespaceAndPath("stellar", "tiers"));
+	//?} else {
+	/*public static final Identifier ICONS = Identifier.fromNamespaceAndPath("stellar", "tiers");
+	*///?}
 
 	public TierTaggerModule() {
 		super("tier_tagger", "Tier Tagger", "Shows each player's PvP tier from MCTiers (HT1 to LT5) by their name and in the tab list, as text or as an icon. Looks up the names of players you see on mctiers.net.",
