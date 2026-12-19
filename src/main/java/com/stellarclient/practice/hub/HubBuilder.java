@@ -44,7 +44,6 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -336,8 +335,8 @@ public final class HubBuilder {
 		}
 		if (be instanceof SignBlockEntity sign) {
 			var ops = registries.createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
-			if (o.has("front")) sign.setText(text(o.getAsJsonObject("front"), ops), SignTextSlot.FRONT);
-			if (o.has("back")) sign.setText(text(o.getAsJsonObject("back"), ops), SignTextSlot.BACK);
+			if (o.has("front")) com.stellarclient.compat.Signs.set(sign, text(o.getAsJsonObject("front"), ops), true);
+			if (o.has("back")) com.stellarclient.compat.Signs.set(sign, text(o.getAsJsonObject("back"), ops), false);
 			sign.setWaxed(o.has("waxed") && o.get("waxed").getAsBoolean());
 		}
 	}
@@ -347,7 +346,7 @@ public final class HubBuilder {
 		for (JsonElement e : o.getAsJsonArray("lines")) lines.add(ComponentSerialization.CODEC.parse(ops, e).result().orElse(Component.empty()));
 		while (lines.size() < 4) lines.add(Component.empty());
 		DyeColor color = DyeColor.byName(o.get("color").getAsString(), DyeColor.BLACK);
-		return new SignText(lines, lines, color, o.get("glow").getAsBoolean());
+		return com.stellarclient.compat.Signs.of(lines, color, o.get("glow").getAsBoolean());
 	}
 
 	/** Game rules (renamed for older versions), time of day, clear weather and the spawn point, by command. */
