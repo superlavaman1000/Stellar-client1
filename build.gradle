@@ -150,8 +150,23 @@ processResources {
 	inputs.property "mixinExcludes", mixinExcludes.join(',')
 	// The mixin compatibility level follows the family's Java (JAVA_21 on 1.21.x).
 	def mixinLevel = "JAVA_${javaVersion}".toString()
+	// Built-in resource packs say min_format/max_format (1.21.9 and newer). Older families read only pack_format and
+	// fail to start on the newer form: stellar.pack_format=63,64 (oldest,newest) writes that form instead.
+	def packFormats = (project.findProperty('stellar.pack_format') ?: '').toString().split(',')*.trim().findAll { it }.collect { it as int }
+	inputs.property "packFormats", packFormats.join(',')
 	def resourcesOut = destinationDir
 	doLast {
+		if (packFormats) {
+			new File(resourcesOut, 'resourcepacks').eachFileRecurse { f ->
+				if (f.name != 'pack.mcmeta') return
+				def meta = new groovy.json.JsonSlurper().parse(f)
+				meta.pack.remove('min_format')
+				meta.pack.remove('max_format')
+				meta.pack.pack_format = packFormats[0]
+				meta.pack.supported_formats = [packFormats[0], packFormats[-1]]
+				f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(meta))
+			}
+		}
 		def file = new File(resourcesOut, 'stellar.mixins.json')
 		def json = new groovy.json.JsonSlurper().parse(file)
 		if (mixinExcludes || json.compatibilityLevel != mixinLevel) {
