@@ -398,7 +398,9 @@ final class OrbitTests {
 			});
 			if (!ok) missing.add(i);
 		}
-		check("kits 1-32", missing.isEmpty(), missing.isEmpty() ? "all 32" : missing);
+		// Older versions leave out the kits the build report names (kit 26 Spear Mace before 1.21.11).
+		List<Integer> leftOut = leftOut(ctx, "kit ");
+		check(leftOut.isEmpty() ? "kits 1-32" : "kits 1-32 except " + leftOut, missing.equals(leftOut), missing.isEmpty() ? "all 32" : missing);
 		int tnt = server(ctx, p -> count(p, Items.TNT));
 		check("kit 32 has 128 TNT", tnt == 128, tnt);
 		run(ctx, "kit 1", 2);
@@ -463,7 +465,8 @@ final class OrbitTests {
 			for (int i = 0; i < 45; i++) if (!p.containerMenu.getSlot(i).getItem().isEmpty()) full++;
 			return full + "";
 		});
-		check("/restock lists the hall's 24 supply chests", stock.equals("24"), stock);
+		int supplies = 24 - leftOut(ctx, "supply ").size();
+		check("/restock lists the hall's " + supplies + " supply chests", stock.equals(supplies + ""), stock);
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("orbit-08-restock-menu");
 		boolean toggled = server(ctx, p -> {
@@ -1027,11 +1030,19 @@ final class OrbitTests {
 		check("the mod ships the hub data", data != null, data == null ? "missing" : data.chunks.size() + " chunks, " + data.header.get("minecraft").getAsString());
 		if (data == null) return;
 		List<String> diff = server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000);
-		check("the built hub is identical to the data, chunk by chunk", diff.isEmpty(), diff.isEmpty() ? data.chunks.size() + " chunks" : diff);
 		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
 		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));
 		// 1.21.11 and newer have everything the hub holds; older versions list what they left out, each with the version it needs.
 		boolean complete = HubVersions.compare(HubVersions.running(), "1.21.11") >= 0;
+		// Older versions build a stand-in for blocks they lack (iron_chain as chain before 1.21.9), so those chunks
+		// differ: accepted when the chunk's first difference is such a block (only the first one per chunk is known).
+		List<String> unexpected = diff.stream().filter(d -> {
+			java.util.regex.Matcher m = java.util.regex.Pattern.compile("wanted (minecraft:[a-z0-9_]+)").matcher(d);
+			return !(m.find() && !HubVersions.allowed("block", m.group(1)) && HubVersions.fallback(m.group(1)) != null);
+		}).toList();
+		check(unexpected.size() == diff.size() ? "the built hub is identical to the data, chunk by chunk"
+			: "the built hub matches the data, chunk by chunk, apart from blocks this version lacks", unexpected.isEmpty(),
+			diff.isEmpty() ? data.chunks.size() + " chunks" : unexpected.isEmpty() ? (diff.size() + " chunks with stand-in blocks") : unexpected);
 		check(complete ? "built for this version with nothing left out" : "built for this version, leaving out only newer things",
 			!Files.exists(dir.resolve(HubBuilder.MARKER)) && !report.isEmpty() && report.get(0).contains(HubVersions.running())
 			&& (complete ? report.size() == 1 : report.stream().skip(1).allMatch(l -> l.contains("needs ") || l.startsWith("game rule"))), report.size() > 12 ? report.subList(0, 12) + " ..." : report);
@@ -1039,6 +1050,19 @@ final class OrbitTests {
 			return p.gameMode.getGameModeForPlayer() + " " + p.level().getServer().getWorldData().getGameType() + " " + (p.level().getOverworldClockTime() % 24000 >= 5000);
 		});
 		check("the build world became the hub: adventure, noon", rules.startsWith("ADVENTURE ADVENTURE true"), rules);
+	}
+
+	/** The kit or supply numbers the hub's build report says this version left out ("kit 26 Spear Mace needs 1.21.11"). */
+	private static List<Integer> leftOut(ClientGameTestContext ctx, String what) {
+		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer() == null ? null : mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		List<Integer> out = new ArrayList<>();
+		if (dir == null) return out;
+		for (String line : readLines(dir.resolve(HubBuilder.REPORT))) {
+			if (!line.startsWith(what) || !line.contains("needs ")) continue;
+			String n = line.substring(what.length()).split(" ", 2)[0];
+			if (n.chars().allMatch(Character::isDigit) && !n.isEmpty()) out.add(Integer.parseInt(n));
+		}
+		return out;
 	}
 
 	private static List<String> readLines(Path f) {
