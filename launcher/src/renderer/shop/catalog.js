@@ -645,7 +645,7 @@ window.STELLAR_SHOP = {
       "name": "Wooden Door",
       "slot": "shield",
       "rarity": "UNCOMMON",
-      "description": "An oak door off its hinges: a window you can see through, raised panels and a brass knob.",
+      "description": "Oak planks painted on a plain shield: four sunk panels, iron straps and a brass ring knocker.",
       "festive": false,
       "price": 0
     },
@@ -654,7 +654,7 @@ window.STELLAR_SHOP = {
       "name": "Viking Round",
       "slot": "shield",
       "rarity": "RARE",
-      "description": "A round plank shield with an iron rim, a domed boss and a worn red and cream swirl.",
+      "description": "A red and cream swirl around an iron boss, inside a blue border of brass studs.",
       "festive": false,
       "price": 150
     },
@@ -663,7 +663,7 @@ window.STELLAR_SHOP = {
       "name": "Obsidian Slab",
       "slot": "shield",
       "rarity": "RARE",
-      "description": "A rough-hewn slab of obsidian with chipped corners and glowing purple tears.",
+      "description": "Black obsidian with a violet chevron and three crying tears that glow softly.",
       "festive": false,
       "price": 150
     },
@@ -672,7 +672,7 @@ window.STELLAR_SHOP = {
       "name": "Riot Shield",
       "slot": "shield",
       "rarity": "EPIC",
-      "description": "Dark polymer with a bolted window you can see through and a hazard stripe.",
+      "description": "Gunmetal with a white visor band, a yellow and black hazard stripe and corner bolts.",
       "festive": false,
       "price": 300
     },
@@ -681,7 +681,7 @@ window.STELLAR_SHOP = {
       "name": "Crystal Pane",
       "slot": "shield",
       "rarity": "EPIC",
-      "description": "A cut crystal you can see through, with tinted facets and glints that twinkle.",
+      "description": "A field of pale crystal diamonds around a cut gem, with glints that twinkle.",
       "festive": false,
       "price": 300
     },
@@ -690,7 +690,7 @@ window.STELLAR_SHOP = {
       "name": "Frozen",
       "slot": "shield",
       "rarity": "EPIC",
-      "description": "Blue ice with a frosted edge, icicles along the bottom and a snowflake in relief.",
+      "description": "Ice blue fading to white, icicles along the top, a snowflake and a frosted edge.",
       "festive": false,
       "price": 300
     },
@@ -699,7 +699,7 @@ window.STELLAR_SHOP = {
       "name": "Stellar",
       "slot": "shield",
       "rarity": "EPIC",
-      "description": "Midnight plate with a cyan to purple rim and the Stellar S lit from within.",
+      "description": "Midnight starfield in a cyan to purple border, an orbit ring and a glowing four-point star.",
       "festive": false,
       "price": 300
     },
@@ -708,7 +708,7 @@ window.STELLAR_SHOP = {
       "name": "Stained Glass",
       "slot": "shield",
       "rarity": "LEGENDARY",
-      "description": "A pointed church window: coloured panes in dark lead inside a gold frame.",
+      "description": "Coloured panes in dark lead around a pointed lancet window, inside a gold border.",
       "festive": false,
       "price": 500
     },
@@ -717,7 +717,7 @@ window.STELLAR_SHOP = {
       "name": "Dragon Scale",
       "slot": "shield",
       "rarity": "LEGENDARY",
-      "description": "Overlapping green scales under a bone spine, with an amber eye that glows.",
+      "description": "Overlapping green scales split by a bone spine, with an amber eye that glows.",
       "festive": false,
       "price": 500
     },
@@ -726,7 +726,7 @@ window.STELLAR_SHOP = {
       "name": "Royal",
       "slot": "shield",
       "rarity": "LEGENDARY",
-      "description": "Blue enamel under gold scrollwork, a small crown and a ruby set in a gold lozenge.",
+      "description": "Blue damask with gold dots and border, a jewelled crown and a ruby on a gold lozenge.",
       "festive": false,
       "price": 500
     },
@@ -735,7 +735,7 @@ window.STELLAR_SHOP = {
       "name": "Molten",
       "slot": "shield",
       "rarity": "CELESTIAL",
-      "description": "Plates of dark basalt riding on lava; the cracks glow and the heat flows along them.",
+      "description": "Basalt plates on lava: the cracks glow and the heat flows up from the base.",
       "festive": false,
       "price": 800
     },
@@ -744,7 +744,7 @@ window.STELLAR_SHOP = {
       "name": "Galaxy",
       "slot": "shield",
       "rarity": "CELESTIAL",
-      "description": "A window onto deep space: a spiral galaxy and stars that slowly drift and twinkle.",
+      "description": "Deep space with drifting nebulae, a spiral galaxy in the middle and twinkling stars.",
       "festive": false,
       "price": 800
     },

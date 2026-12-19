@@ -9,16 +9,20 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Shield skins: draws the holder's Stellar shield skin instead of the vanilla plate (see ShieldSkins).
+ * Shield skins: draws the vanilla shield with the holder's Stellar skin on its face (see ShieldSkins).
  * PvP Optimizer: tints shields green when ready and red while disabled: yours, and other players' in third person.
  */
 @Mixin(ShieldSpecialRenderer.class)
 public abstract class ShieldSpecialRendererMixin {
+	@org.spongepowered.asm.mixin.Shadow
+	@org.spongepowered.asm.mixin.Final
+	private net.minecraft.client.model.object.equipment.ShieldModel model;
+
 	@Inject(method = "submit(Lnet/minecraft/core/component/DataComponentMap;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IIZI)V",
 		at = @At("HEAD"), cancellable = true)
 	private void stellar$skin(net.minecraft.core.component.DataComponentMap components, com.mojang.blaze3d.vertex.PoseStack poseStack,
 		net.minecraft.client.renderer.SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline, CallbackInfo ci) {
-		if (com.stellarclient.cosmetics.shield.ShieldSkins.submit(components, poseStack, collector, light, overlay)) ci.cancel();
+		if (com.stellarclient.cosmetics.shield.ShieldSkins.submit(model, components, poseStack, collector, light, overlay, foil, outline)) ci.cancel();
 	}
 
 	// Plain and patterned shields.

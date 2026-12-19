@@ -158,11 +158,4 @@ public final class P {
 		return in;
 	}
 
-	/** Half the width of a heater shield at height y: straight sides down to the shoulder, then curving to a point. */
-	public static float heater(float y, float halfWidth, float top, float shoulder, float bottom, float power) {
-		if (y < top || y > bottom) return -1;
-		if (y <= shoulder) return halfWidth;
-		float t = (y - shoulder) / (bottom - shoulder);
-		return halfWidth * (1 - (float) Math.pow(t, power));
-	}
 }

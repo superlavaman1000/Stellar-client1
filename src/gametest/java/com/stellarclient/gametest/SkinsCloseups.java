@@ -74,7 +74,6 @@ final class SkinsCloseups {
 		server.runCommand("fill -6 100 -9 6 106 -9 minecraft:gray_concrete");
 		ctx.runOnClient(mc -> {
 			com.stellarclient.cosmetics.CosmeticModels.await();
-			com.stellarclient.cosmetics.shield.ShieldSkins.await();
 			mc.options.fov().set(70);
 			if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
 			Modules.FREELOOK.setEnabled(true);
@@ -125,15 +124,11 @@ final class SkinsCloseups {
 			});
 			firstPerson(ctx);
 			snap(ctx, "x-tint-ready-first");
-			// A banner shield: the skin covers it by default, and the setting gives the banner back.
+			// A banner shield always stays vanilla: the banner shows, not the skin.
 			server.runCommand("item replace entity @a weapon.offhand with minecraft:shield[minecraft:base_color=\"red\"]");
 			ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.setEnabledQuietly(false));
 			ctx.waitTicks(8);
-			snap(ctx, "x-banner-covered");
-			ctx.runOnClient(mc -> Modules.COSMETICS.shieldSkinsOverBanners.set(false));
-			ctx.waitTicks(4);
 			snap(ctx, "x-banner-kept");
-			ctx.runOnClient(mc -> Modules.COSMETICS.shieldSkinsOverBanners.set(true));
 			server.runCommand("item replace entity @a weapon.offhand with minecraft:shield");
 			// Item slots: the hotbar and the inventory show your skin on every shield.
 			server.runCommand("item replace entity @a hotbar.0 with minecraft:shield");

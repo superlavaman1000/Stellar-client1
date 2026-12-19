@@ -75,7 +75,6 @@ public final class CosmeticIcons {
 	 */
 	public static int export(Path dir) throws Exception {
 		CosmeticModels.await();
-		com.stellarclient.cosmetics.shield.ShieldSkins.await();
 		Files.createDirectories(dir);
 		Minecraft mc = Minecraft.getInstance();
 		int n = 0;

@@ -17,7 +17,6 @@ public class CosmeticsModule extends Module {
 	public final BooleanSetting hideHatsUnderHelmets = add(new BooleanSetting("hide_hats_helmet", "Hide hats while wearing a helmet", true));
 
 	public final BooleanSetting shieldSkins = add(new BooleanSetting("shield_skins", "Show shield skins", true));
-	public final BooleanSetting shieldSkinsOverBanners = add(new BooleanSetting("shield_skins_banners", "Shield skins cover banner shields too", true));
 	public final BooleanSetting armorTrims = add(new BooleanSetting("armor_trims", "Show cosmetic armor trims", true));
 
 	public CosmeticsModule() {

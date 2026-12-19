@@ -2,17 +2,17 @@ package com.stellarclient.cosmetics.shield;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stellarclient.StellarClient;
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.PreviewAvatar;
 import com.stellarclient.cosmetics.RemoteCosmetics;
 import com.stellarclient.cosmetics.Wardrobe;
 import com.stellarclient.module.Modules;
+import java.io.InputStream;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -20,6 +20,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -28,14 +29,16 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 
 /**
  * Shield skins in the game: decides whose shield is being drawn (yours in first person and in item slots, a
- * player's in third person, the wardrobe preview's), and draws that player's skin instead of the vanilla
- * plate. The skin keeps PvP Optimizer's green and red shield tint. Skins are built once in the background
- * when the game starts; animated ones repaint their glow a few times a second while they are on screen.
+ * player's in third person, the wardrobe preview's) and draws the plain vanilla shield model with that skin's
+ * face painted on, like a banner pattern (see ShieldFaces). Shields carrying a real banner always stay vanilla.
+ * The skin keeps PvP Optimizer's green and red shield tint. Skins that glow draw their glow in a second,
+ * full-bright pass, repainted a few times a second while they are on screen.
  */
 public final class ShieldSkins {
 	private static final Map<Cosmetic, Skin> SKINS = new EnumMap<>(Cosmetic.class);
-	private static CompletableFuture<Void> building;
-	/** How often an animated skin's glow is repainted. */
+	private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield/shield_base_nopattern.png");
+	private static int[] vanilla;
+	/** How often a moving glow is repainted. */
 	private static final long FRAME_MS = 66;
 
 	/** A shield in your own hand is being drawn in first person. */
@@ -50,74 +53,61 @@ public final class ShieldSkins {
 	}
 
 	private static final class Skin {
-		final ShieldDesign design;
-		final ShieldMesh mesh;
-		Identifier texture;
-		DynamicTexture dynamic;
+		final ShieldFaces.Face face;
+		final int[] pixels;
+		Identifier texture, glowTexture;
+		DynamicTexture glow;
+		final int[] glowPixels;
 		long painted;
 
-		Skin(ShieldDesign design, ShieldMesh mesh) {
-			this.design = design;
-			this.mesh = mesh;
+		Skin(ShieldFaces.Face face, int[] pixels) {
+			this.face = face;
+			this.pixels = pixels;
+			this.glowPixels = face.glows() ? new int[ShieldTexture.SIZE * ShieldTexture.SIZE] : null;
 		}
 	}
 
 	// ------------------------------------------------------------------ building
 
-	/** Starts painting every skin on a worker thread. */
-	public static synchronized void prepare() {
-		if (building != null) return;
-		building = CompletableFuture.runAsync(() -> {
-			long start = System.nanoTime();
-			for (Cosmetic c : Cosmetic.values()) {
-				if (c.slot != Cosmetic.Slot.SHIELD) continue;
-				try {
-					ShieldLook look = Looks.create(c.name());
-					if (look == null) continue;
-					ShieldDesign design = ShieldDesign.build(look);
-					Skin skin = new Skin(design, ShieldMesh.build(design));
-					synchronized (SKINS) {
-						SKINS.put(c, skin);
-					}
-				} catch (Exception e) {
-					StellarClient.LOGGER.error("Could not build the {} shield skin", c.displayName, e);
-				}
+	/** The vanilla shield texture (ARGB, 64 x 64), from the resource packs in use; plain wood if it can't be read. */
+	private static synchronized int[] vanilla() {
+		if (vanilla != null) return vanilla;
+		int[] px = new int[64 * 64];
+		java.util.Arrays.fill(px, 0xFF7A5A36);
+		try (InputStream in = Minecraft.getInstance().getResourceManager().getResource(VANILLA).orElseThrow().open();
+			NativeImage img = NativeImage.read(in)) {
+			int w = img.getWidth(), h = img.getHeight();
+			for (int y = 0; y < 64; y++) {
+				for (int x = 0; x < 64; x++) px[y * 64 + x] = img.getPixel(x * w / 64, y * h / 64);
 			}
-			StellarClient.LOGGER.info("Built {} shield skins in {} ms", SKINS.size(), (System.nanoTime() - start) / 1_000_000);
-		});
-	}
-
-	/** Waits for every skin (tests and icon export). */
-	public static void await() {
-		prepare();
-		building.join();
+		} catch (Exception e) {
+			StellarClient.LOGGER.warn("Could not read the vanilla shield texture for shield skins", e);
+		}
+		return vanilla = px;
 	}
 
 	private static Skin skin(Cosmetic c) {
 		if (c == null || c.slot != Cosmetic.Slot.SHIELD) return null;
-		prepare();
 		synchronized (SKINS) {
-			return SKINS.get(c);
+			Skin s = SKINS.get(c);
+			if (s != null || SKINS.containsKey(c)) return s;
+			ShieldFaces.Face face = ShieldFaces.create(c.name());
+			if (face != null) s = new Skin(face, ShieldTexture.build(vanilla(), face));
+			SKINS.put(c, s);
+			return s;
 		}
 	}
 
 	/** True when the skin moves, so pictures of it in item slots have to be redrawn every frame. */
 	public static boolean animated(Cosmetic c) {
 		Skin s = skin(c);
-		return s != null && s.design.animated;
+		return s != null && s.face.animated();
 	}
 
-	/** A picture of the skin for cards (ARGB, size x size), or null while it is still being built. */
+	/** A picture of the skin for cards (ARGB, size x size), or null if it has none. */
 	public static int[] icon(Cosmetic c, int size) {
 		Skin s = skin(c);
-		if (s == null) return null;
-		ShieldDesign still = s.design;
-		if (still.animated) {
-			// a frame of its own, so the picture doesn't depend on when it was taken
-			still = ShieldDesign.build(Looks.create(c.name()));
-			still.animate(1.3f);
-		}
-		return ShieldRaster.render(still, s.mesh, size, -30, 9);
+		return s == null ? null : ShieldTexture.icon(s.pixels, s.face, size);
 	}
 
 	// ------------------------------------------------------------------ whose shield
@@ -171,75 +161,62 @@ public final class ShieldSkins {
 	// ------------------------------------------------------------------ drawing
 
 	/**
-	 * Draws the skin for the shield being drawn instead of the vanilla one. Returns false (and draws nothing)
-	 * when no skin applies, so vanilla carries on.
+	 * Draws the vanilla shield model with the skin for the shield being drawn. Returns false (and draws
+	 * nothing) when no skin applies, so vanilla carries on; a shield with a banner on it is always vanilla.
 	 */
-	public static boolean submit(DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay) {
-		Cosmetic c = current();
-		if (c == null) return false;
-		if (components != null && !Modules.COSMETICS.shieldSkinsOverBanners.get()
-			&& (components.get(DataComponents.BASE_COLOR) != null || !components.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().isEmpty())) {
+	public static boolean submit(Model<Unit> model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
+		int overlay, boolean foil, int outline) {
+		if (components != null && (components.get(DataComponents.BASE_COLOR) != null
+			|| !components.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().isEmpty())) {
 			return false;
 		}
+		Cosmetic c = current();
+		if (c == null) return false;
 		Skin s = skin(c);
 		if (s == null) return false;
-		Identifier tex = texture(c, s);
-		if (tex == null) return false;
+		textures(c, s);
 		int tint = Modules.PVP_OPTIMIZER.shieldTint();
-		ShieldMesh mesh = s.mesh;
-		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(tex), (pose, buf) -> emit(pose, buf, mesh, ShieldMesh.SOLID, light, overlay, tint));
-		if (mesh.faces(ShieldMesh.GLASS) > 0) {
-			collector.order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(tex),
-				(pose, buf) -> emit(pose, buf, mesh, ShieldMesh.GLASS, light, overlay, tint));
+		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline);
+		if (s.glowTexture != null) {
+			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
+				LightCoordsUtil.FULL_BRIGHT, overlay, tint, null, 0);
 		}
-		if (mesh.faces(ShieldMesh.GLOW) > 0) {
-			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucentEmissive(tex),
-				(pose, buf) -> emit(pose, buf, mesh, ShieldMesh.GLOW, LightCoordsUtil.FULL_BRIGHT, overlay, tint));
-		}
+		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.patternedShieldGlint(), light, overlay, -1, null, 0);
 		return true;
 	}
 
-	/** The skin's texture, made the first time it is drawn; animated skins get their next frame here. */
-	private static Identifier texture(Cosmetic c, Skin s) {
+	/** Uploads the skin's textures the first time it is drawn; a moving glow gets its next frame here. */
+	private static void textures(Cosmetic c, Skin s) {
 		long now = System.currentTimeMillis();
+		String name = c.name().toLowerCase();
 		if (s.texture == null) {
-			NativeImage image = new NativeImage(ShieldDesign.ATLAS_W, ShieldDesign.ATLAS_H, false);
-			write(s.design, image, 0, ShieldDesign.ATLAS_W);
-			s.dynamic = new DynamicTexture(() -> "stellar shield " + c.name(), image);
-			s.texture = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "shield_skins/" + c.name().toLowerCase());
-			Minecraft.getInstance().getTextureManager().register(s.texture, s.dynamic);
+			s.texture = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "shield_skins/" + name);
+			Minecraft.getInstance().getTextureManager().register(s.texture, new DynamicTexture(() -> "stellar shield " + name, image(s.pixels)));
+			if (s.glowPixels != null) {
+				ShieldTexture.glow(s.face, 0, s.glowPixels);
+				s.glow = new DynamicTexture(() -> "stellar shield glow " + name, image(s.glowPixels));
+				s.glowTexture = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "shield_skins/" + name + "_glow");
+				Minecraft.getInstance().getTextureManager().register(s.glowTexture, s.glow);
+			}
 			s.painted = now;
-		} else if (s.design.animated && now - s.painted >= FRAME_MS) {
+		} else if (s.glow != null && s.face.animated() && now - s.painted >= FRAME_MS) {
 			s.painted = now;
-			s.design.animate((now % 3_600_000L) / 1000f);
-			NativeImage image = s.dynamic.getPixels();
+			ShieldTexture.glow(s.face, (now % 3_600_000L) / 1000f, s.glowPixels);
+			NativeImage image = s.glow.getPixels();
 			if (image != null) {
-				write(s.design, image, ShieldDesign.GLOW_U, ShieldDesign.GLOW_U + ShieldDesign.TW);
-				s.dynamic.upload();
+				for (int y = ShieldTexture.ART_Y; y < ShieldTexture.ART_Y + ShieldTexture.ART_H; y++) {
+					for (int x = ShieldTexture.ART_X; x < ShieldTexture.ART_X + ShieldTexture.ART_W; x++) image.setPixel(x, y, s.glowPixels[y * ShieldTexture.SIZE + x]);
+				}
+				s.glow.upload();
 			}
-		}
-		return s.texture;
-	}
-
-	private static void write(ShieldDesign d, NativeImage image, int u0, int u1) {
-		for (int y = 0; y < ShieldDesign.ATLAS_H; y++) {
-			for (int x = u0; x < u1; x++) image.setPixel(x, y, d.atlas[y * ShieldDesign.ATLAS_W + x]);
 		}
 	}
 
-	private static void emit(PoseStack.Pose pose, VertexConsumer buf, ShieldMesh mesh, int group, int light, int overlay, int tint) {
-		float[] data = mesh.data[group];
-		byte[] normals = mesh.normal[group];
-		float tr = tint == -1 ? 1 : ((tint >> 16) & 255) / 255f, tg = tint == -1 ? 1 : ((tint >> 8) & 255) / 255f, tb = tint == -1 ? 1 : (tint & 255) / 255f;
-		for (int f = 0; f < normals.length; f++) {
-			float[] n = ShieldMesh.NORMALS[normals[f]];
-			for (int k = 0; k < 4; k++) {
-				int i = f * 24 + k * 6;
-				int shade = Math.round(255 * Math.min(1, data[i + 5]));
-				int color = 0xFF000000 | Math.round(shade * tr) << 16 | Math.round(shade * tg) << 8 | Math.round(shade * tb);
-				buf.addVertex(pose, data[i] / 16f, data[i + 1] / 16f, data[i + 2] / 16f).setColor(color).setUv(data[i + 3], data[i + 4])
-					.setOverlay(overlay).setLight(light).setNormal(pose, n[0], n[1], n[2]);
-			}
+	private static NativeImage image(int[] px) {
+		NativeImage image = new NativeImage(ShieldTexture.SIZE, ShieldTexture.SIZE, true);
+		for (int y = 0; y < ShieldTexture.SIZE; y++) {
+			for (int x = 0; x < ShieldTexture.SIZE; x++) image.setPixel(x, y, px[y * ShieldTexture.SIZE + x]);
 		}
+		return image;
 	}
 }

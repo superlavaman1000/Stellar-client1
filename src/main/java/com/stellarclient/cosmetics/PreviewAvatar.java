@@ -67,6 +67,17 @@ public final class PreviewAvatar {
 	}
 
 	/**
+	 * A shield skin or trim that has to be shown as its picture, because the preview can't hold a shield or
+	 * wear armor yet (no world has been loaded since the game started); null when the model can show it.
+	 */
+	public static Cosmetic pictureInstead(Cosmetic tryOn) {
+		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
+		if (show != Cosmetic.Slot.SHIELD && show != Cosmetic.Slot.TRIM) return null;
+		Cosmetic c = tryOn != null ? tryOn : Wardrobe.equipped(show);
+		return c == null || canHoldItems() ? null : c;
+	}
+
+	/**
 	 * What the preview wears in a slot: the item the preview is trying on, else a store try-on, else your
 	 * wardrobe (when cosmetics are shown).
 	 */
