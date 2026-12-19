@@ -46,10 +46,17 @@ public class StellarClient implements ClientModInitializer {
 		StellarHud.register();
 		com.stellarclient.serverhud.ServerHud.register();
 		// Stellar PvP resource pack (low fire, ring hotbar attack indicator); off until picked in Resource Packs
+		//? if <1.21.2 {
+		/*FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(mod -> net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(
+			net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "stellar_pvp"), mod,
+			net.minecraft.network.chat.Component.literal("Stellar PvP"),
+			net.fabricmc.fabric.api.resource.ResourcePackActivationType.NORMAL));
+		*///?} else {
 		FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(mod -> net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(
 			net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "stellar_pvp"), mod,
 			net.minecraft.network.chat.Component.literal("Stellar PvP"),
 			net.fabricmc.fabric.api.resource.v1.pack.PackActivationType.NORMAL));
+		//?}
 		Modules.CROSSHAIR.register();
 		Modules.CROSSHAIR_INDICATORS.register();
 		Modules.BOW_CHARGE.register();
@@ -57,6 +64,13 @@ public class StellarClient implements ClientModInitializer {
 		CombatTracker.register();
 		Wardrobe.load();
 		com.stellarclient.cosmetics.CosmeticModels.prepare();
+		//? if <1.21.2 {
+		/*net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player) {
+				helper.register(new com.stellarclient.cosmetics.CosmeticsLayer(player));
+			}
+		});
+		*///?} else {
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				@SuppressWarnings("unchecked")
@@ -65,6 +79,7 @@ public class StellarClient implements ClientModInitializer {
 				helper.register(new com.stellarclient.cosmetics.CosmeticsLayer(parent));
 			}
 		});
+		//?}
 		com.stellarclient.badges.Badges.load();
 		com.stellarclient.data.ServerRules.load();
 		com.stellarclient.data.ServerRules.register();

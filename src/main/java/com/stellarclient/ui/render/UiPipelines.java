@@ -1,5 +1,6 @@
 package com.stellarclient.ui.render;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.pipeline.PipelineCache;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -92,3 +93,22 @@ public final class UiPipelines {
 		return Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, path);
 	}
 }
+//?} else {
+/*// Minecraft 1.21 has no RenderPipeline: the SDF shapes are not ported yet, so Paint draws its fallback shapes.
+public final class UiPipelines {
+	public static final com.stellarclient.compat.mc121.RenderPipeline FILL = new com.stellarclient.compat.mc121.RenderPipeline("stellar/ui_fill");
+	public static final com.stellarclient.compat.mc121.RenderPipeline OUTLINE = new com.stellarclient.compat.mc121.RenderPipeline("stellar/ui_outline");
+	public static final com.stellarclient.compat.mc121.RenderPipeline SHADOW = new com.stellarclient.compat.mc121.RenderPipeline("stellar/ui_shadow");
+	public static final com.stellarclient.compat.mc121.RenderPipeline TEXTURED = new com.stellarclient.compat.mc121.RenderPipeline("stellar/ui_textured");
+
+	private UiPipelines() {
+	}
+
+	public static void init() {
+	}
+
+	public static boolean ready() {
+		return false;
+	}
+}
+*///?}

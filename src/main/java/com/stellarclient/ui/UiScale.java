@@ -28,6 +28,9 @@ public final class UiScale {
 
 	/** Minecraft's GUI scale right now (1, 2, 3...). */
 	public static int real() {
+		//? if <1.21.2 {
+		/*return Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
+		*///?} else
 		return Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
 	}
 

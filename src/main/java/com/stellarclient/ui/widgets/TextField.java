@@ -169,8 +169,10 @@ public class TextField extends Node {
 	public static void textInput(Object owner, boolean on) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc == null || mc.getWindow() == null) return;
+		//? if >=1.21.2 {
 		if (on) mc.textInputManager().startTextInput(owner);
 		else mc.textInputManager().stopTextInput(owner);
+		//?}
 	}
 
 	private boolean hasSelection() {
@@ -336,6 +338,7 @@ public class TextField extends Node {
 		float cx = tx + widthTo(Math.min(cursor, value.length())) - scrollX;
 		// Keep text input on while focused (a screen change turns it off) and put IME pop-ups at the caret.
 		Minecraft mc = Minecraft.getInstance();
+		//? if >=1.21.2
 		mc.textInputManager().setTextInputArea(Math.round(cx), Math.round(midY - 5), Math.round(cx) + 1, Math.round(midY + 5));
 		textInput(this, true);
 		if (((System.currentTimeMillis() - blinkFrom) / 530) % 2 == 0) {

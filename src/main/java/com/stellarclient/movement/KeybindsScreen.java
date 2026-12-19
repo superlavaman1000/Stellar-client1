@@ -146,9 +146,15 @@ public class KeybindsScreen extends UiScreen {
 		KeyMapping[] vanilla = minecraft.options.keyMappings.clone();
 		java.util.Arrays.sort(vanilla);
 		for (KeyMapping k : vanilla) {
+			//? if <1.21.2 {
+			/*out.add(new Entry(Component.translatable(k.getCategory()).getString(), Component.translatable(k.getName()).getString(), k,
+			*///?} else
 			out.add(new Entry(k.getCategory().label().getString(), Component.translatable(k.getName()).getString(), k,
 				Keybinds.actionFor(k), toggleOption(minecraft.options, k)));
 		}
+		//? if <1.21.2 {
+		/*String modules = Component.translatable(Keybinds.MODULES).getString();
+		*///?} else
 		String modules = Keybinds.MODULES.label().getString();
 		for (Module m : Keybinds.bindableModules()) out.add(new Entry(modules, m.name(), m.bind().mapping, m.bind(), null));
 		return out;
