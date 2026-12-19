@@ -21,5 +21,10 @@ public final class Worlds {
 		TitleScreen title = new TitleScreen();
 		mc.setScreen(local ? title : new JoinMultiplayerScreen(title));
 	}
+
+	// 26.3 MusicManager knows the playing track; 1.21 does not say, so the Music HUD element shows nothing.
+	public static String musicKey(Minecraft mc) {
+		return null;
+	}
 }
 *///?}
