@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.stellarclient.inventory.InventoryStyleModule;
 import com.stellarclient.module.Modules;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -132,3 +133,4 @@ final class InventoryStyleTests {
 		ctx.waitTicks(3);
 	}
 }
+//?}

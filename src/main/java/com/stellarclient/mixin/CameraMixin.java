@@ -8,7 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Camera.class)
 public abstract class CameraMixin {
-	// Before 26.1 GameRenderer.getFov worked out both fields of view: GameRendererMixin zooms them there.
+	// Before 26.1 GameRenderer.getFov worked out both fields of view: GameRendererMixin zooms them there
+	// (HurtCameraMixin on 1.21). Freelook below hooks setup on every 1.21 version.
 	//? if >=26.1 {
 	/** Custom FOV, then zoom divides the field of view. Runs once per frame. */
 	@ModifyReturnValue(method = "calculateFov", at = @At("RETURN"))

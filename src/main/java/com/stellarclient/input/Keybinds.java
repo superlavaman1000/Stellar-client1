@@ -23,8 +23,14 @@ import net.minecraft.resources.Identifier;
 /** Stellar's keybinds: the actions in Controls, every module's own key, and the code that runs them. */
 public final class Keybinds {
 	/** "Stellar Client" in Controls. */
+	//? if <1.21.2 {
+	/*public static final String CATEGORY = "key.category.stellar.main";
+	*///?} else
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "main"));
 	/** Module keys; never listed in Controls, only used to group them in Stellar's own Keybinds page. */
+	//? if <1.21.2 {
+	/*public static final String MODULES = "key.category.stellar.modules";
+	*///?} else
 	public static final KeyMapping.Category MODULES = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "modules"));
 
 	/** Stellar actions in Controls whose behaviour can be chosen (keyed by mapping name). */

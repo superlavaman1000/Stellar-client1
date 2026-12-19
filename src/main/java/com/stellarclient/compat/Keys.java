@@ -25,7 +25,9 @@ public final class Keys {
 	public static boolean isDown(int key) {
 		//? if >=26.3 {
 		return InputConstants.isKeyDown(key);
-		//?} else {
+		//?} elif <1.21.2 {
+		/*return InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), key);
+		*///?} else {
 		/*Minecraft mc = Minecraft.getInstance();
 		return mc != null && mc.getWindow() != null && InputConstants.isKeyDown(mc.getWindow(), key);
 		*///?}
@@ -35,7 +37,9 @@ public final class Keys {
 	public static boolean matches(KeyMapping mapping, KeyEvent event) {
 		//? if >=26.3 {
 		return net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.isActiveAndMatches(mapping, event);
-		//?} else {
+		//?} elif <1.21.2 {
+		/*return mapping.matches(event.key(), event.scancode());
+		*///?} else {
 		/*return mapping.matches(event);
 		*///?}
 	}
@@ -57,6 +61,8 @@ public final class Keys {
 			textOwner = null;
 			mc.textInputManager().stopTextInput();
 		}
+		*///?} else {
+		/*// 1.21: no text input switch, characters always arrive.
 		*///?}
 	}
 

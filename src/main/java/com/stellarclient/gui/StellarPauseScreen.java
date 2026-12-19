@@ -32,7 +32,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
-//? if !=1.21.2 {
+//? if >1.21.2 {
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -74,7 +74,7 @@ public class StellarPauseScreen extends UiScreen {
 		com.stellarclient.settings.CustomizeModule cm = com.stellarclient.module.Modules.CUSTOMIZE;
 		if (cm.pauseEditHud.get()) row(Button.ghost("Edit HUD", () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))).icon(Icons.EDIT_HUD).large());
 		row(Button.ghost("Options", () -> minecraft.gui.setScreen(com.stellarclient.compat.Screens.options(this))).icon(Icons.SETTINGS).large());
-		//? if =1.21.2 {
+		//? if <=1.21.2 {
 		/*// 1.21.2 has no server dialogs; a server's links get their own page, as in its pause menu.
 		if (minecraft.player != null && !minecraft.player.connection.serverLinks().isEmpty()) {
 			row(Button.ghost(Component.translatable("menu.server_links").getString(), () -> minecraft.gui.setScreen(
@@ -93,7 +93,7 @@ public class StellarPauseScreen extends UiScreen {
 		if (cm.pauseLinks.get()) {
 		link("gui.advancements", () -> minecraft.gui.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this)));
 		link("gui.stats", () -> minecraft.gui.setScreen(new StatsScreen(this, minecraft.player.getStats())));
-		//? if =1.21.2 {
+		//? if <=1.21.2 {
 		/*// 1.21.2: no World Options page or Friends list; singleplayer offers Open to LAN instead of Player Reporting.
 		if (minecraft.hasSingleplayerServer() && !minecraft.getSingleplayerServer().isPublished()) {
 			link("menu.shareToLan", () -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this)));
@@ -166,7 +166,7 @@ public class StellarPauseScreen extends UiScreen {
 		return new IconButton(name, onClick).style(IconButton.Style.GHOST).weight(Icons.Weight.REGULAR).iconScale(0.62f).tooltip(tip);
 	}
 
-	//? if !=1.21.2 {
+	//? if >1.21.2 {
 	/** The server's extra pause-menu page (a custom dialog or its links), exactly as vanilla picks it. */
 	private Optional<? extends Holder<Dialog>> customDialog() {
 		if (minecraft.player == null) return Optional.empty();

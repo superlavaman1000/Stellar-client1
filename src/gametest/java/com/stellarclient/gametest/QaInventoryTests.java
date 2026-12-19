@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.inventory.ContainerWatermark;
 import com.stellarclient.inventory.InventorySearch;
@@ -628,3 +629,4 @@ final class QaInventoryTests {
 		throw new AssertionError("No field " + name + " on " + o.getClass().getName());
 	}
 }
+//?}

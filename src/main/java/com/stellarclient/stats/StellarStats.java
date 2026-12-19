@@ -68,6 +68,9 @@ public final class StellarStats {
 				total().pearlsThrown++;
 				session.pearlsThrown++;
 			}
+			//? if <1.21.2 {
+			/*return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));
+			*///?} else
 			return InteractionResult.PASS;
 		});
 	}

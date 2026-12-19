@@ -12,14 +12,14 @@ public record Hardware(String gpu, String gpuVendor, int cores, long systemRamMb
 		String gpu = "Unknown GPU";
 		String vendor = "";
 		try {
-			//? if >=26.2 || =1.21.2 {
+			//? if >=26.2 || <=1.21.2 {
 			var info = RenderSystem.getDevice().getDeviceInfo();
 			gpu = info.name();
 			//?} else
 			/*gpu = RenderSystem.getDevice().getRenderer();*/
 			int slash = gpu.indexOf("/");
 			if (slash > 0) gpu = gpu.substring(0, slash); // "RTX 3080 Ti/PCIe/SSE2" -> "RTX 3080 Ti"
-			//? if >=26.2 || =1.21.2 {
+			//? if >=26.2 || <=1.21.2 {
 			vendor = info.vendorName();
 			//?} else
 			/*vendor = RenderSystem.getDevice().getVendor();*/

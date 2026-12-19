@@ -5,7 +5,7 @@ import com.stellarclient.module.Modules;
 import java.util.List;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.gui.components.ChatComponent;
-//? if >=26.1
+//? if >=26.1 || <1.21.2
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.Component;
@@ -81,9 +81,13 @@ public abstract class ChatComponentMixin {
 		at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
 	private void stellar$slide(net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, int ticks, int mouseX, int mouseY,
 		boolean focused, boolean changeCursor, CallbackInfo ci) {
-	*///?} else {
+	*///?} else if =1.21.2 {
 	/*@Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0, shift = At.Shift.AFTER))
 	private void stellar$slide(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
+	*///?} else {
+	/*@Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0, shift = At.Shift.AFTER))
+	private void stellar$slide(net.minecraft.client.gui.GuiGraphics raw, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
+		net.minecraft.client.gui.GuiGraphicsExtractor graphics = net.minecraft.client.gui.GuiGraphicsExtractor.of(raw);
 	*///?}
 		float offset = StellarChat.slideOffset();
 		if (offset > 0) graphics.pose().translate(0, offset * (float) net.minecraft.client.Minecraft.getInstance().options.chatScale().get().doubleValue());
@@ -120,11 +124,16 @@ public abstract class ChatComponentMixin {
 	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
 		// Before 26.1 messages had no source: player chat is the one without the "System" tag.
 		boolean player = tag == null || !"System".equals(tag.logTag());
-	*///?} else {
+	*///?} else if =1.21.2 {
 	/*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
 	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
 		// 1.21.2: told from the signature and tag (com.stellarclient.compat.GuiMessageSource).
 		boolean player = com.stellarclient.compat.GuiMessageSource.of(signature, tag) == com.stellarclient.compat.GuiMessageSource.PLAYER;
+	*///?} else {
+	/*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
+		at = @At("HEAD"), cancellable = true)
+	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
+		boolean player = GuiMessageSource.of(tag) == GuiMessageSource.PLAYER;
 	*///?}
 		if (stellar$adding) return;
 		if (StellarChat.hide(contents, player)) {

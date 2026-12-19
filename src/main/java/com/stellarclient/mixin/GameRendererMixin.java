@@ -19,6 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+	//? if <1.21.2 {
+	/*@Inject(method = "bobHurt", at = @At("TAIL"))
+	private void stellar$roll(PoseStack poseStack, float partialTicks, CallbackInfo ci) {
+		float roll = Modules.CAMERA.rollDegrees();
+		if (roll != 0) poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
+	}
+	*///?} else {
 	//? if >=26.1 {
 	@Inject(method = "bobHurt", at = @At("TAIL"))
 	private void stellar$roll(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
@@ -30,6 +37,7 @@ public abstract class GameRendererMixin {
 		float roll = Modules.CAMERA.rollDegrees();
 		if (roll != 0) com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.ZP, roll);
 	}
+	//?}
 
 	@Inject(method = "render", at = @At("HEAD"))
 	private void stellar$frame(CallbackInfo ci) {
@@ -55,7 +63,7 @@ public abstract class GameRendererMixin {
 		if (s < 0.999f) poseStack.scale(s, s, s);
 		original.call(g, draw);
 	}
-	*///?} else {
+	*///?} elif >1.21.2 {
 	@ModifyArg(method = "render", at = @At(value = "INVOKE",
 		//? if >=26.3 {
 		target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),

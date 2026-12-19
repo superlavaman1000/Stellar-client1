@@ -49,6 +49,8 @@ final class OrbitStock {
   void row(int n){at=9*n;}
   ItemStack ench(Item item,Object... pairs){
    var s=new ItemStack(item);
+   //? if <1.21.2
+   /*if(s.isEmpty())return s;*/
    var lookup=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
    for(int j=0;j<pairs.length;j+=2){
     @SuppressWarnings("unchecked") var key=(ResourceKey<Enchantment>)pairs[j];
@@ -171,7 +173,7 @@ final class OrbitStock {
    put(END_CRYSTAL,64);put(END_CRYSTAL,64);put(OBSIDIAN,64);put(OBSIDIAN,64);put(RESPAWN_ANCHOR,64);put(RESPAWN_ANCHOR,64);put(GLOWSTONE,64);put(GLOWSTONE,64);
    put(new ItemStack(FLINT_AND_STEEL));
    row(2);
-   //? if >=26.2 || =1.21.2 {
+   //? if >=26.2 || <=1.21.2 {
    for(DyeColor bed:new DyeColor[]{RED,WHITE,BLACK,BLUE,LIGHT_BLUE,CYAN,PURPLE,MAGENTA,PINK})put(BED.pick(bed),1);
    //?} else
    /*for(DyeColor bed:new DyeColor[]{RED,WHITE,BLACK,BLUE,LIGHT_BLUE,CYAN,PURPLE,MAGENTA,PINK})put(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(bed.getName()+"_bed")),1);*/

@@ -8,7 +8,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-//? if >=26.1 {
+//? if >=26.1 || <1.21.2 {
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -40,7 +40,7 @@ final class MapColors {
 	/** Per block state: 0xTTRRGGBB, where TT is 0 for no tint, else the tint layer + 1. */
 	private static final Map<BlockState, Integer> CACHE = new IdentityHashMap<>();
 	private static final Map<TextureAtlasSprite, Integer> SPRITES = new IdentityHashMap<>();
-	//? if >=26.1 {
+	//? if >=26.1 || <1.21.2 {
 	private static BlockStateModelSet models;
 	//?} else if >=1.21.4 {
 	/*private static BlockModelShaper models;
@@ -53,7 +53,7 @@ final class MapColors {
 
 	/** The colour of a block at a place (opaque ARGB). */
 	static int of(Minecraft mc, ClientLevel level, BlockState state, BlockPos pos) {
-		//? if >=26.1 {
+		//? if >=26.1 || <1.21.2 {
 		BlockStateModelSet now = mc.getModelManager().getBlockStateModelSet();
 		//?} else if >=1.21.4 {
 		/*BlockModelShaper now = mc.getModelManager().getBlockModelShaper();
@@ -73,7 +73,7 @@ final class MapColors {
 		int rgb = packed & 0xFFFFFF;
 		int layer = (packed >>> 24) - 1;
 		if (layer >= 0) {
-			//? if >=26.1 {
+			//? if >=26.1 || <1.21.2 {
 			BlockTintSource source = mc.getBlockColors().getTintSource(state, layer);
 			if (source != null) {
 				int t = source.colorInWorld(state, level, pos);
@@ -105,8 +105,8 @@ final class MapColors {
 	/** Average of the top face's texture (or of all faces for flat cross shapes like flowers); -1 when there is none. */
 	private static int fromTexture(BlockState state) {
 		List<BakedQuad> top = new ArrayList<>(), any = new ArrayList<>();
-		//? if >=1.21.4 {
-		//? if >=26.1 {
+		//? if >=1.21.4 || <1.21.2 {
+		//? if >=26.1 || <1.21.2 {
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		models.get(state).collectParts(RandomSource.create(42L), parts);
 		for (BlockStateModelPart part : parts) {
@@ -134,7 +134,7 @@ final class MapColors {
 		long r = 0, g = 0, b = 0, n = 0;
 		int tint = 0;
 		for (BakedQuad q : use) {
-			//? if >=26.1 {
+			//? if >=26.1 || <1.21.2 {
 			int c = sprite(q.materialInfo().sprite());
 			if (c == -1) continue;
 			int ti = q.materialInfo().tintIndex();

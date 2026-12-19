@@ -204,6 +204,9 @@ public final class Arena {
    BlockPos p=BlockPos.containing(owner.position().add(look));
    for(int dy:new int[]{0,1,-1}){
     BlockPos b=p.offset(0,dy,0);
+    //? if <1.21.2 {
+    /*if(w.getBlockState(b.below()).isSolidRender(w,b.below())&&w.isEmptyBlock(b)&&w.isEmptyBlock(b.above())&&w.getWorldBorder().isWithinBounds(b))
+    *///?} else
     if(w.getBlockState(b.below()).isSolidRender()&&w.isEmptyBlock(b)&&w.isEmptyBlock(b.above())&&w.getWorldBorder().isWithinBounds(b))
      return Vec3.atBottomCenterOf(b);
    }
