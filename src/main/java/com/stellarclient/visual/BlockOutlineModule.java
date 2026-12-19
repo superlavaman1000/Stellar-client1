@@ -89,10 +89,12 @@ public class BlockOutlineModule extends Module {
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
 		//? if >=1.21.11
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
-		//? if >=26.1 {
+		//? if >=26.3 {
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
-		//?} elif >=1.21.11 {
+		//?} elif >=26.1 {
+		/*collector.submitShapeOutline(poseStack, shape, RenderTypes.linesTranslucent(), lineArgb, width, outline.isTranslucent());
+		*///?} elif >=1.21.11 {
 		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb, width);
 		*///?} else
 		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb); // 1.21.10 and older: vanilla line width (no Thickness)*/

@@ -23,7 +23,7 @@ public abstract class GameRendererMixin {
 	//? if >=26.1 {
 	private void stellar$roll(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
 		float roll = Modules.CAMERA.rollDegrees();
-		if (roll != 0) poseStack.rotateDegrees(Axis.ZP, roll);
+		if (roll != 0) com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.ZP, roll);
 	//?} else {
 	/*private void stellar$roll(PoseStack poseStack, float partialTick, CallbackInfo ci) {
 		float roll = Modules.CAMERA.rollDegrees();
@@ -37,9 +37,11 @@ public abstract class GameRendererMixin {
 	}
 
 	@ModifyArg(method = "render", at = @At(value = "INVOKE",
-		//? if >=26.1 {
+		//? if >=26.3 {
 		target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
-		//?} elif >=1.21.11 {
+		//?} elif >=26.1 {
+		/*target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"),
+		*///?} elif >=1.21.11 {
 		/*target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/client/Camera;Z)V"),
 		*///?} else
 		/*target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;I)V"),*/

@@ -19,9 +19,11 @@ public abstract class PauseScreenMixin {
 	// Before 26.1 (1.21.11) lambdas keep their intermediary names: method_19836 is the Disconnect button.
 	//? if >=26.4 {
 	/*@Inject(method = "lambda$createPauseMenu$9", at = @At("HEAD"), cancellable = true, require = 0)
-	*///?} elif >=26.1 {
+	*///?} elif >=26.3 {
 	@Inject(method = "lambda$createPauseMenu$10", at = @At("HEAD"), cancellable = true, require = 0)
-	//?} else
+	//?} elif >=26.1 {
+	/*@Inject(method = "lambda$createPauseMenu$11", at = @At("HEAD"), cancellable = true, require = 0)
+	*///?} else
 	/*@Inject(method = "method_19836", at = @At("HEAD"), cancellable = true, require = 0)*/
 	private void stellar$askFirst(Button button, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
