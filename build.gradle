@@ -150,6 +150,15 @@ processResources {
 	inputs.property "mixinExcludes", mixinExcludes.join(',')
 	// The mixin compatibility level follows the family's Java (JAVA_21 on 1.21.x).
 	def mixinLevel = "JAVA_${javaVersion}".toString()
+	// Resource packs before 1.21.9 need "pack_format" (min_format/max_format came later): stellar.pack_format=N in
+	// versions/<family>/gradle.properties adds it to the built-in packs' pack.mcmeta.
+	def packFormat = project.findProperty('stellar.pack_format')?.toString()
+	inputs.property "packFormat", packFormat ?: ''
+	if (packFormat) {
+		filesMatching('resourcepacks/*/pack.mcmeta') {
+			filter { line -> line.contains('"min_format"') ? line.replaceFirst('"min_format"', "\"pack_format\": ${packFormat},\n    \"min_format\"") : line }
+		}
+	}
 	def resourcesOut = destinationDir
 	doLast {
 		def file = new File(resourcesOut, 'stellar.mixins.json')
