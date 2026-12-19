@@ -26,10 +26,24 @@ public final class PreviewAvatar {
 	private static Cosmetic viewTryOn;
 	/** The slot the screen showing the preview is about: the preview holds a shield for shield skins and wears armor for trims. */
 	private static Cosmetic.Slot focus;
-	private static final net.minecraft.world.item.ItemStack SHIELD = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD);
-	private static final net.minecraft.world.item.ItemStack[] ARMOR = {new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_HELMET),
-		new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_CHESTPLATE), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_LEGGINGS),
-		new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_BOOTS)};
+	// Item stacks can only be made once a world has loaded the item data, so they are made on first use.
+	private static net.minecraft.world.item.ItemStack shieldStack;
+	private static net.minecraft.world.item.ItemStack[] armorStacks;
+
+	/** True when the preview can hold items (false on the title screen before any world was joined). */
+	public static boolean canHoldItems() {
+		if (shieldStack != null) return true;
+		try {
+			net.minecraft.world.item.ItemStack shield = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD);
+			armorStacks = new net.minecraft.world.item.ItemStack[] {new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_HELMET),
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_CHESTPLATE), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_LEGGINGS),
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_BOOTS)};
+			shieldStack = shield;
+			return true;
+		} catch (RuntimeException | LinkageError notLoadedYet) {
+			return false;
+		}
+	}
 	private static Supplier<PlayerSkin> skin;
 	/** Whether we've already asked Mojang again for a profile that came without its skin. */
 	private static boolean refetched;
@@ -139,18 +153,18 @@ public final class PreviewAvatar {
 		viewTryOn = tryOn;
 		wear(state, wearing(Cosmetic.Slot.CAPE));
 		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
-		if (show == Cosmetic.Slot.SHIELD && wearing(Cosmetic.Slot.SHIELD) != null) {
+		if (show == Cosmetic.Slot.SHIELD && wearing(Cosmetic.Slot.SHIELD) != null && canHoldItems()) {
 			// a shield on the off arm, so the skin has something to be drawn on
-			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, SHIELD,
+			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
-			state.leftHandItemStack = SHIELD;
+			state.leftHandItemStack = shieldStack;
 			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
 		}
-		if (show == Cosmetic.Slot.TRIM && wearing(Cosmetic.Slot.TRIM) != null) {
-			state.headEquipment = ARMOR[0];
-			state.chestEquipment = ARMOR[1];
-			state.legsEquipment = ARMOR[2];
-			state.feetEquipment = ARMOR[3];
+		if (show == Cosmetic.Slot.TRIM && wearing(Cosmetic.Slot.TRIM) != null && canHoldItems()) {
+			state.headEquipment = armorStacks[0];
+			state.chestEquipment = armorStacks[1];
+			state.legsEquipment = armorStacks[2];
+			state.feetEquipment = armorStacks[3];
 		}
 		return state;
 	}
