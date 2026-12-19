@@ -229,6 +229,8 @@ final class Workshop {
     BANE_OF_ARTHROPODS,LUCK_OF_THE_SEA,LURE);
   int i=0;
   for(var key:enchants){
+   //? if <1.21.2
+   /*if(w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key).isEmpty())continue;*/
    int max=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key).value().getMaxLevel();
    stock[2][i++]=room.items.ench(Items.ENCHANTED_BOOK,key,max);
   }
@@ -255,6 +257,9 @@ final class Workshop {
    for(int j=9;j<36;j++)if(inv.getItem(j).isEmpty()){free=j;break;}
    if(free<0)free=inv.getFreeSlot();
    if(free>=0){inv.setItem(free,s);continue;}
+   //? if <1.21.2 {
+   /*for(var dest:inv.items){
+   *///?} else
    for(var dest:inv.getNonEquipmentItems()){
     if(s.isEmpty())break;
     if(!ItemStack.isSameItemSameComponents(dest,s)||dest.getMaxDamage()>0||dest.has(DataComponents.CONTAINER))continue;

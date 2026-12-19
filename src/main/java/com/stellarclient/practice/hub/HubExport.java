@@ -259,6 +259,15 @@ public final class HubExport {
 	/** Spawn, time, weather and the game rules that differ from a new world's. */
 	static JsonObject world(ServerLevel level) {
 		JsonObject w = new JsonObject();
+		//? if <1.21.2 {
+		/*JsonArray pos = new JsonArray();
+		pos.add(level.getSharedSpawnPos().getX());
+		pos.add(level.getSharedSpawnPos().getY());
+		pos.add(level.getSharedSpawnPos().getZ());
+		w.add("spawn", pos);
+		w.addProperty("yaw", level.getSharedSpawnAngle());
+		w.addProperty("time", level.getDayTime() % 24000);
+		*///?} else {
 		var spawn = level.getRespawnData();
 		JsonArray pos = new JsonArray();
 		pos.add(spawn.pos().getX());
@@ -267,6 +276,7 @@ public final class HubExport {
 		w.add("spawn", pos);
 		w.addProperty("yaw", spawn.yaw());
 		w.addProperty("time", level.getOverworldClockTime() % 24000);
+		//?}
 		w.addProperty("difficulty", level.getDifficulty().getSerializedName());
 		w.addProperty("gameType", "adventure");
 		// The land beyond the hub's chunks: the source world's flat layers (a world on another generator gets a
@@ -293,6 +303,9 @@ public final class HubExport {
 		flat.add("layers", layers);
 		w.add("flat", flat);
 		JsonObject rules = new JsonObject();
+		//? if <1.21.2 {
+		/*// The data keeps 26.x game rule ids; 1.21 names them differently, so a 1.21 export has none.
+		*///?} else {
 		var now = level.getGameRules();
 		var fresh = new net.minecraft.world.level.gamerules.GameRules(level.enabledFeatures());
 		now.visitGameRuleTypes(new net.minecraft.world.level.gamerules.GameRuleTypeVisitor() {
@@ -302,6 +315,7 @@ public final class HubExport {
 				if (!v.equals(rule.serialize(fresh.get(rule)))) rules.addProperty(rule.id(), v);
 			}
 		});
+		//?}
 		w.add("gamerules", rules);
 		return w;
 	}

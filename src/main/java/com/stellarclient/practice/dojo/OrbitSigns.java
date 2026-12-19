@@ -15,6 +15,9 @@ final class OrbitSigns {
  private static final class Title extends Display.TextDisplay {
   Title(ServerLevel level){super(EntityTypes.TEXT_DISPLAY,level);}
   @Override public boolean shouldBeSaved(){return false;}
+  //? if <1.21.2 {
+  /*@Override public boolean save(net.minecraft.nbt.CompoundTag out){return false;}
+  *///?} else
   @Override public boolean save(ValueOutput out){return false;}
  }
  static void show(ServerLevel level,OrbitGallery g){
@@ -27,6 +30,9 @@ final class OrbitSigns {
    Title t=new Title(level);
    String color=i%2==0?"#87E7FF":"#CEA7FF";
    String data="{text:{text:'"+titles[i]+"',bold:true,color:'"+color+"'},background:0,shadow:0b,brightness:{block:15,sky:15},line_width:300,transformation:{translation:[0f,0f,0f],scale:["+(g.legacy?"2.5f,2.5f,2.5f":"1.6f,1.6f,1.6f")+"],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}";
+   //? if <1.21.2 {
+   /*try{t.load(TagParser.parseTag(data));}
+   *///?} else
    try{t.load(TagValueInput.create(ProblemReporter.DISCARDING,level.registryAccess(),TagParser.parseCompoundFully(data)));}
    catch(com.mojang.brigadier.exceptions.CommandSyntaxException ex){throw new IllegalStateException(ex);}
    var at=g.titleAt[i];
