@@ -115,3 +115,39 @@ java {
 	sourceCompatibility = JavaVersion.toVersion(javaRelease)
 	targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
+
+// ==== Renames for the 1.21.11 port (and the families below it) ====================================
+// Pure renames between 26.3 (what src/ is written in) and older Minecraft. The first argument is the first
+// Minecraft that has the 26.3 name; every family built against an older one gets the old name.
+// Each rule's "back" pattern turns the old name back into the 26.3 one: it must never match anything in src/
+// (it also runs on the newer families). Where the old name is a common word, the old name is written with a
+// marker comment (render/*eRS*/) so the way back is exact. Full list and reasons: docs/port/1.21.11.md.
+def mcBelow = { String v -> sc.current.parsed.matches('<' + v) }
+def rename1211 = { String since, String from, String to, String back, String backTo ->
+	sc.replacements.regex(mcBelow(since)) { it.replace(from, to, back, backTo) }
+}
+// GuiGraphicsExtractor was GuiGraphics, and its methods had the older names.
+rename1211('26.1', /\bGuiGraphicsExtractor\b/, 'GuiGraphics', /\bGuiGraphics\b/, 'GuiGraphicsExtractor')
+rename1211('26.1', /\bg\.text\(/, 'g.drawString(', /\bg\.drawString\(/, 'g.text(')
+rename1211('26.1', /\bg\.centeredText\(/, 'g.drawCenteredString(', /\bg\.drawCenteredString\(/, 'g.centeredText(')
+rename1211('26.1', /\bg\.outline\(/, 'g.renderOutline(', /\bg\.renderOutline\(/, 'g.outline(')
+rename1211('26.1', /\bg\.item\(/, 'g.renderItem(', /\bg\.renderItem\(/, 'g.item(')
+rename1211('26.1', /\bg\.itemDecorations\(/, 'g.renderItemDecorations(', /\bg\.renderItemDecorations\(/, 'g.itemDecorations(')
+// Screen and widget drawing: extractRenderState/extractBackground were render/renderBackground.
+rename1211('26.1', /\bvoid extractRenderState\((?=(?:final )?(?:net\.minecraft\.client\.gui\.)?GuiGraphics(?:Extractor)? \w+, (?:final )?int )/, 'void render/*eRS*/(', /\bvoid render\/\*eRS\*\/\(/, 'void extractRenderState(')
+rename1211('26.1', /\bsuper\.extractRenderState\(/, 'super.render/*eRS*/(', /\bsuper\.render\/\*eRS\*\/\(/, 'super.extractRenderState(')
+rename1211('26.1', /\bextractBackground\(/, 'renderBackground(', /\brenderBackground\(/, 'extractBackground(')
+// 26.2 split Minecraft's screen handling into Gui (screens) and Hud (the old Gui, the in-game overlay).
+rename1211('26.2', /\.gui\.screen\(\)/, '.screen/*gui*/', /\.screen\/\*gui\*\//, '.gui.screen()')
+rename1211('26.2', /\.gui\.setScreen\(/, '.setScreen/*gui*/(', /\.setScreen\/\*gui\*\/\(/, '.gui.setScreen(')
+rename1211('26.2', /\.gui\.overlay\(\)/, '.getOverlay()', /\.getOverlay\(\)/, '.gui.overlay()')
+rename1211('26.2', /\.gui\.toastManager\(\)/, '.getToastManager()', /\.getToastManager\(\)/, '.gui.toastManager()')
+rename1211('26.2', /\.gui\.hud\b/, '.gui/*hud*/', /\.gui\/\*hud\*\//, '.gui.hud')
+rename1211('26.2', /\bimport net\.minecraft\.client\.gui\.Hud;/, 'import net.minecraft.client.gui.Gui/*Hud*/;', /\bimport net\.minecraft\.client\.gui\.Gui\/\*Hud\*\/;/, 'import net.minecraft.client.gui.Hud;')
+// Fabric API: client commands and key mappings had other class names.
+rename1211('26.1', /\bClientCommands\b/, 'ClientCommandManager', /\bClientCommandManager\b/, 'ClientCommands')
+rename1211('26.1', /\bfabric\.api\.client\.keymapping\.v1\.KeyMappingHelper\b/, 'fabric.api.client.keybinding.v1.KeyBindingHelper', /\bfabric\.api\.client\.keybinding\.v1\.KeyBindingHelper\b/, 'fabric.api.client.keymapping.v1.KeyMappingHelper')
+rename1211('26.1', /\bKeyMappingHelper\.registerKeyMapping\(/, 'KeyBindingHelper.registerKeyBinding(', /\bKeyBindingHelper\.registerKeyBinding\(/, 'KeyMappingHelper.registerKeyMapping(')
+rename1211('26.1', /\bKeyMappingHelper\b/, 'KeyBindingHelper', /\bKeyBindingHelper\b/, 'KeyMappingHelper')
+rename1211('26.1', /\bInputConstants\.Type\.KEYBOARD\b/, 'InputConstants.Type.KEYSYM', /\bInputConstants\.Type\.KEYSYM\b/, 'InputConstants.Type.KEYBOARD')
+// ==== end of the 1.21.11 renames ====================================================================
