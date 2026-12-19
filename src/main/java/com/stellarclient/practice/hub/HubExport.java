@@ -108,7 +108,12 @@ public final class HubExport {
 			LevelChunkSection s = chunk.getSection(i);
 			for (int j = 0; j < 4096; j++) blocks[j] = p.block(s.getBlockState(j & 15, j >> 8, j >> 4 & 15));
 			var bio = s.getBiomes();
+			//? if >=26.4 {
+			/*// A biome per block on 26.4: read one block from each 4x4x4 cell.
+			for (int j = 0; j < 64; j++) biomes[j] = p.biome(bio.get((j & 3) << 2, (j >> 4) << 2, (j >> 2 & 3) << 2));
+			*///?} else {
 			for (int j = 0; j < 64; j++) biomes[j] = p.biome(bio.get(j & 3, j >> 4, j >> 2 & 3));
+			//?}
 			w.section(chunk.getMinSectionY() + i, blocks, biomes);
 		}
 		return w.bytes();
