@@ -35,6 +35,24 @@ public final class StellarSounds {
 	public static final SoundEvent LAUNCH = event("ui.launch");
 
 	private static long lastHover;
+	private static final java.util.Map<String, SoundEvent> PACKED = new java.util.HashMap<>();
+
+	/**
+	 * The same interface sound in the pack chosen on the Sounds page ("ui.click" becomes "ui.soft.click").
+	 * The Stellar pack is the recorded set, unchanged.
+	 */
+	public static SoundEvent inPack(SoundEvent sound) {
+		String pack = Modules.SOUNDS.uiPack.get();
+		if (pack.equals("Stellar")) return sound;
+		return inPack(sound, pack);
+	}
+
+	/** An interface sound in a named pack (for previews). */
+	public static SoundEvent inPack(SoundEvent sound, String pack) {
+		String path = sound.location().getPath();
+		if (pack.equals("Stellar") || !path.startsWith("ui.")) return sound;
+		return PACKED.computeIfAbsent(pack + "/" + path, k -> event("ui." + pack.toLowerCase(java.util.Locale.ROOT) + path.substring(2)));
+	}
 
 	private StellarSounds() {
 	}
@@ -50,7 +68,7 @@ public final class StellarSounds {
 	public static void play(SoundEvent sound, float pitch, float volume) {
 		float v = volume * com.stellarclient.ui.Tokens.uiVolume();
 		if (v <= 0.001f) return;
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, v));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(inPack(sound), pitch, v));
 	}
 
 	public static void play(SoundEvent sound) {

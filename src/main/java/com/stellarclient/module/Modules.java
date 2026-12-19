@@ -76,6 +76,9 @@ public final class Modules {
 	public static final com.stellarclient.visual.HurtCameraModule HURT_CAMERA = new com.stellarclient.visual.HurtCameraModule();
 	public static final com.stellarclient.visual.TntTimerModule TNT_TIMER = new com.stellarclient.visual.TntTimerModule();
 
+	public static final com.stellarclient.sound.SoundsModule SOUNDS = new com.stellarclient.sound.SoundsModule();
+	public static final com.stellarclient.music.CustomMusicModule CUSTOM_MUSIC = new com.stellarclient.music.CustomMusicModule();
+
 	private static final List<Module> ALL = new ArrayList<>();
 
 	static {
@@ -135,6 +138,8 @@ public final class Modules {
 		ALL.add(INSIGHTS);
 		ALL.add(WORKSHOP);
 		ALL.add(SYNC);
+		ALL.add(CUSTOM_MUSIC);
+		ALL.add(SOUNDS);
 		ALL.add(SETTINGS);
 	}
 

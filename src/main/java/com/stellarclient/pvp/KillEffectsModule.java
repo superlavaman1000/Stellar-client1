@@ -73,6 +73,22 @@ public class KillEffectsModule extends Module {
 		}
 	}
 
+	/** Plays only the sound of an effect, not in the world (the Sounds page's preview button). */
+	public void previewSound(String kind) {
+		SoundEvent event;
+		float volume;
+		float pitch;
+		switch (kind) {
+			case "Lightning" -> { event = SoundEvents.LIGHTNING_BOLT_THUNDER; volume = 0.4f; pitch = 1.6f; }
+			case "Souls" -> { event = SoundEvents.SOUL_ESCAPE.value(); volume = 1f; pitch = 0.8f; }
+			case "Hearts" -> { event = SoundEvents.EXPERIENCE_ORB_PICKUP; volume = 0.8f; pitch = 0.6f; }
+			case "Totem" -> { event = SoundEvents.TOTEM_USE; volume = 0.35f; pitch = 1.4f; }
+			case "Flames" -> { event = SoundEvents.FIRECHARGE_USE; volume = 0.8f; pitch = 1.0f; }
+			default -> { event = SoundEvents.FIREWORK_ROCKET_TWINKLE; volume = 1f; pitch = 1.2f; }
+		}
+		com.stellarclient.sound.StellarAudio.play(com.stellarclient.sound.StellarAudio.Kind.COMBAT, event, pitch, volume);
+	}
+
 	private static void burst(ClientLevel level, Vec3 at, ParticleOptions p, int n, double speed, RandomSource r) {
 		for (int i = 0; i < n; i++) {
 			level.addParticle(p, at.x + (r.nextDouble() - 0.5) * 0.6, at.y + (r.nextDouble() - 0.5) * 0.8, at.z + (r.nextDouble() - 0.5) * 0.6,
@@ -81,6 +97,7 @@ public class KillEffectsModule extends Module {
 	}
 
 	private void sound(ClientLevel level, Vec3 at, SoundEvent event, float volume, float pitch) {
-		if (sound.get()) level.playLocalSound(at.x, at.y, at.z, event, SoundSource.PLAYERS, volume, pitch, false);
+		float gain = com.stellarclient.sound.StellarAudio.gain(com.stellarclient.sound.StellarAudio.Kind.COMBAT);
+		if (sound.get() && gain > 0.001f) level.playLocalSound(at.x, at.y, at.z, event, SoundSource.PLAYERS, volume * gain, pitch, false);
 	}
 }

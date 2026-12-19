@@ -57,3 +57,8 @@ Kenney packs: "UI Audio" (UI SFX Set), "Interface Sounds" 1.0, by Kenney (www.ke
 
 The main-set files above sit in this folder under the same names. `friend.ogg` is `alt/notify_alt.ogg`
 (Qvantor "UI Toast Notification", #878254, CC0 1.0). The other alternates are not shipped.
+
+## Soft, Clicky and Retro packs (soft/, clicky/, retro/)
+
+Original sounds made for Stellar Client: synthesized from sine, square and noise generators by
+`tools/sounds/make-ui-packs.js`. No recordings or third-party samples are used.

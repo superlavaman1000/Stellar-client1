@@ -41,7 +41,8 @@ public final class StellarHud {
 			new ArmorStatusModule(),
 			new CompassModule(),
 			new FrameGraphModule(),
-			new com.stellarclient.waypoints.WaypointsModule()
+			new com.stellarclient.waypoints.WaypointsModule(),
+			new com.stellarclient.music.NowPlayingModule()
 		));
 		list.addAll(InfoModules.create());
 		list.add(new com.stellarclient.hud.modules.InventoryHudModule());
