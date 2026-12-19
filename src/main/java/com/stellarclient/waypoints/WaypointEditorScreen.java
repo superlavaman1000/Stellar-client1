@@ -279,6 +279,9 @@ public class WaypointEditorScreen extends UiScreen {
 		// Keep the map visible behind the editor when it was opened from there.
 		if (parent != null && parent.width == width && parent.height == height && minecraft.level != null) {
 			clock.tick();
+			//? if >=26.4 {
+			/*parent.extractBackground(g);
+			*///?} else
 			parent.extractBackground(g, -1, -1, partialTick);
 			Paint.rect(g, 0, 0, width, height, Tokens.SCRIM);
 		} else {

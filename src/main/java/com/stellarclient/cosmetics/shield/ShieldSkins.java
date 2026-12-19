@@ -267,10 +267,16 @@ public final class ShieldSkins {
 		var encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
 		ShieldTexture.art(s.face, s.still, s.shade, t, s.art);
 		send(s.art, s.artImage);
+		//? if >=26.4 {
+		/*s.artImage.writeToGpuTexture(encoder, s.base.getTexture(), 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
+		*///?} else
 		encoder.writeToTexture(s.base.getTexture(), s.artImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
 		if (s.glow != null) {
 			ShieldTexture.glowArt(s.face, t, s.glowArt);
 			send(s.glowArt, s.glowImage);
+			//? if >=26.4 {
+			/*s.glowImage.writeToGpuTexture(encoder, s.glow.getTexture(), 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
+			*///?} else
 			encoder.writeToTexture(s.glow.getTexture(), s.glowImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
 		}
 		s.frames++;

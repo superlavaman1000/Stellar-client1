@@ -3269,6 +3269,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.takeScreenshot(p + "reconnect");
 		String label = ctx.computeOnClient(mc -> {
 			var b = Modules.AUTO_RECONNECT.reconnectButton();
+			//? if >=26.4 {
+			/*return b == null || !b.isVisible() ? null : b.getMessage().getString();
+			*///?} else
 			return b == null || !b.visible ? null : b.getMessage().getString();
 		});
 		if (!"Reconnect".equals(label)) throw new AssertionError("The disconnected screen should show Reconnect, got " + label);
@@ -4623,6 +4626,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		world.getServer().runCommand("effect give @a minecraft:fire_resistance infinite 0 true");
 		world.getServer().runCommand("tp @a 0 100 0 180 0");
 		ctx.waitTicks(40);
+		//? if >=26.4 {
+		/*if (!ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFogType() == net.minecraft.world.level.material.FogType.LAVA))
+		*///?} else
 		if (!ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFluidInCamera() == net.minecraft.world.level.material.FogType.LAVA))
 			throw new AssertionError("The camera isn't in lava");
 		ctx.takeScreenshot("lava-1-haze");
