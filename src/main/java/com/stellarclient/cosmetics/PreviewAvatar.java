@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+//? if >=1.21.2
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 //? if !=1.21.2
@@ -175,7 +176,9 @@ public final class PreviewAvatar {
 			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
 			state.leftHandItemStack = shieldStack;
-			//?} else {
+			//?} elif <1.21.2 {
+			/*state.leftHandItemStack = shieldStack;
+			*///?} else {
 			/*Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItem, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
 			*///?}

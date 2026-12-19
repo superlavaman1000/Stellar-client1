@@ -6,11 +6,12 @@ def obfuscated = sc.current.parsed.matches('<26')
 apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
 // ---- 26.2 family renames (port log: docs/port/26.2.md) ----
+// (Not registered for the 1.21 family: 1.21 has none of these classes; its own block maps them to stand-ins.)
 // RenderPipeline and VertexFormat are in com.mojang.renderpearl on 26.3 only (blaze3d again on 26.4, where GUI code
 // uses GuiPipeline instead: see the 26.4 block). UiPipelines has its own conditions for them: on 26.4 this block runs
 // backwards and would turn its blaze3d imports into renderpearl ones. Where a 26.4 text overlaps one of these, the
 // longer text wins even for families it doesn't apply to, so those texts are repeated here word for word.
-stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
+if (!sc.current.parsed.matches('<1.21.2')) stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
 	exclude 'com/stellarclient/ui/render/UiPipelines.java'
 	replace 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;', 'import com.mojang.blaze3d.pipeline.RenderPipeline;'
 	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline pipeline'
@@ -19,7 +20,7 @@ stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
 	replace 'com.mojang.renderpearl.api.vertex.VertexFormat;', 'com.mojang.blaze3d.vertex.VertexFormat;'
 }
 // The rest of renderpearl (26.3 and 26.4) is blaze3d on 26.2; WorldOptionsScreen moved out of options/ in 26.3.
-stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
+if (!sc.current.parsed.matches('<1.21.2')) stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
 	replace 'com.mojang.renderpearl.api.textures.GpuTextureView;', 'com.mojang.blaze3d.textures.GpuTextureView;'
 	replace 'com.mojang.renderpearl.api.textures.GpuSampler;', 'com.mojang.blaze3d.textures.GpuSampler;'
 	replace 'com.mojang.renderpearl.api.textures.FilterMode.', 'com.mojang.blaze3d.textures.FilterMode.'
@@ -37,7 +38,8 @@ stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
 // GUI_TEXTURED), the texture classes were rewritten (compat DynamicTexture), Mth.clamp is gone, Fabric HUD layers
 // lost their frame-time argument (compat HudElementRegistry) and Fabric's block outline context was renamed.
 // UiPipelines builds real pipelines and has its own conditions instead.
-stonecutter.replacements.string(sc.current.parsed.matches('>=26.4')) {
+// Not registered for the 1.21 family: its own renames of the same imports (further down) would be blocked.
+if (!sc.current.parsed.matches('<1.21.2')) stonecutter.replacements.string(sc.current.parsed.matches('>=26.4')) {
 	exclude 'com/stellarclient/ui/render/UiPipelines.java'
 	replace 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;', 'import net.minecraft.client.gui.GuiPipeline;'
 	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline', 'net.minecraft.client.gui.GuiPipeline pipeline'
@@ -287,8 +289,9 @@ r1219('<26.1', 'extractRenderState', 'render', [esc: 0, after: '(?!\\(Lnet/minec
 r1219('<26.1', 'extractProgressBar', 'drawProgressBar')
 ['Background', 'TransparentBackground', 'Panorama', 'Slots', 'Contents', 'Content', 'SlotHighlightBack', 'SlotHighlightFront',
 	'PingIcon', 'DeferredElements', 'Image'].each { r1219('<26.1', 'extract' + it, 'render' + it) }
-// Not on 1.21.2: that family has its own one-way renames (below) and src/ holds its literal 1.21.2 text.
-if (!sc.current.parsed.matches('=1.21.2')) stonecutter {
+// Not on 1.21 and 1.21.2: those families have their own one-way renames (below), and src/ holds literal 1.21 and
+// 1.21.2 text in their branches.
+if (!sc.current.parsed.matches('<1.21.4')) stonecutter {
 	replacements {
 		renames1219.each { rule ->
 			regex(rule[0].split(' ').every { sc.current.parsed.matches(it) }) {
@@ -298,6 +301,209 @@ if (!sc.current.parsed.matches('=1.21.2')) stonecutter {
 		}
 	}
 }
+// ===== 1.21 family (Minecraft 1.21, 1.21.1) ===== renames and moves, see docs/port/1.21.md.
+// 26.3 text -> 1.21 text. Classes in com.stellarclient.compat.mc121 are 1.21 stand-ins that keep 26.3's names.
+if (sc.current.parsed.matches('<1.21.2')) {
+	def RECV = '\\b(mc|minecraft|client|getInstance\\(\\)|Minecraft\\(\\))'
+	stonecutter {
+		replacements.string(true) {
+			replace 'Identifier', 'ResourceLocation'
+			replace 'net.minecraft.client.gui.GuiGraphicsExtractor', 'com.stellarclient.compat.mc121.GuiGraphicsExtractor'
+			replace 'net.minecraft.client.input.KeyEvent', 'com.stellarclient.compat.mc121.KeyEvent'
+			replace 'net.minecraft.client.input.MouseButtonEvent', 'com.stellarclient.compat.mc121.MouseButtonEvent'
+			replace 'net.minecraft.client.input.CharacterEvent', 'com.stellarclient.compat.mc121.CharacterEvent'
+			replace 'net.minecraft.client.input.InputWithModifiers', 'com.stellarclient.compat.mc121.InputWithModifiers'
+			replace 'net.minecraft.util.ARGB', 'com.stellarclient.compat.mc121.ARGB'
+			replace 'net.minecraft.util.Util', 'net.minecraft.Util'
+			replace 'com.mojang.blaze3d.platform.cursor.', 'com.stellarclient.compat.mc121.cursor.'
+			replace 'net.minecraft.client.renderer.RenderPipelines', 'com.stellarclient.compat.mc121.RenderPipelines'
+			replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline', 'com.stellarclient.compat.mc121.RenderPipeline'
+			replace 'net.fabricmc.fabric.api.client.rendering.v1.hud.', 'com.stellarclient.compat.mc121.hud.'
+			replace 'net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper', 'com.stellarclient.compat.mc121.KeyMappingHelper'
+			replace 'net.fabricmc.fabric.api.client.command.v2.ClientCommands', 'net.fabricmc.fabric.api.client.command.v2.ClientCommandManager'
+			replace 'InputConstants.Type.KEYBOARD', 'InputConstants.Type.KEYSYM'
+			replace 'skin.body().texturePath()', 'skin.texture()'
+			replace '.cape().texturePath()', '.capeTexture()'
+			// Practice (Combat Hub and Stellar Orbit): server-side renames.
+			replace '.entityTags()', '.getTags()'
+			replace 'ClientboundSetHeldSlotPacket', 'ClientboundSetCarriedItemPacket'
+			replace 'snapTo(', 'moveTo('
+			replace 'getMinSectionY()', 'getMinSection()'
+			replace 'getCompoundOrEmpty(', 'getCompound('
+			replace 'TagParser.parseCompoundFully(', 'TagParser.parseTag('
+			replace 'import net.minecraft.world.level.block.entity.SignTextSlot;', 'import net.minecraft.world.level.block.entity.SignText;'
+			replace 'SignTextSlot.FRONT', 'true'
+			replace 'SignTextSlot.BACK', 'false'
+			replace 'Block.UPDATE_SKIP_ALL_SIDEEFFECTS', 'Block.UPDATE_KNOWN_SHAPE'
+			replace 'CUT_COPPER.waxed().unaffected()', 'WAXED_CUT_COPPER'
+			replace 'ContainerInput', 'ClickType'
+			replace 'Items.RESIN_BRICK', 'Items.BRICK'
+			replace 'DataComponents.UNBREAKABLE,Unit.INSTANCE', 'DataComponents.UNBREAKABLE,new net.minecraft.world.item.component.Unbreakable(true)'
+			replace 'import static net.minecraft.world.item.Items.*;', 'import static net.minecraft.world.item.Items.*;\nimport static com.stellarclient.compat.mc121.LaterItems.*;'
+			replace 'import static net.minecraft.world.item.enchantment.Enchantments.*;', 'import static net.minecraft.world.item.enchantment.Enchantments.*;\nimport static com.stellarclient.compat.mc121.LaterItems.LUNGE;'
+			replace 'InteractionResult.SUCCESS_SERVER', 'InteractionResult.CONSUME'
+			replace 'Options::invertMouseY', 'Options::invertYMouse'
+			replace 'Hud.getMobEffectSprite(', 'net.minecraft.client.Minecraft.getInstance().getMobEffectTextures().get('
+			replace 'net.minecraft.client.multiplayer.chat.GuiMessageSource', 'com.stellarclient.compat.mc121.GuiMessageSource'
+			replace 'net.minecraft.client.multiplayer.chat.GuiMessageTag', 'net.minecraft.client.GuiMessageTag'
+			replace 'net.minecraft.client.multiplayer.chat.GuiMessage;', 'net.minecraft.client.GuiMessage;'
+			replace 'net.minecraft.client.multiplayer.chat.GuiMessage.', 'net.minecraft.client.GuiMessage.'
+			replace 'getOverworldClockTime()', 'getDayTime()'
+			replace 'mc.services().sessionService()', 'mc.getMinecraftSessionService()'
+			replace '.nonEmptyItemCopyStream()', '.nonEmptyStream()'
+			replace '.nameAndId()', '.getGameProfile()'
+			replace 'mc.getMusicManager().getCurrentMusicTranslationKey()', 'com.stellarclient.compat.mc121.Worlds.musicKey(mc)'
+			replace 'net.minecraft.server.level.ParticleStatus', 'net.minecraft.client.ParticleStatus'
+			replace 'net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback', 'net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback'
+			replace 'ClientTooltipComponentCallback.EVENT', 'TooltipComponentCallback.EVENT'
+			replace 'net.minecraft.client.gui.screens.ManageServerScreen', 'net.minecraft.client.gui.screens.EditServerScreen'
+			replace 'Screens.getWidgets(', 'Screens.getButtons('
+			replace 'InputConstants.getKey(event)', 'InputConstants.getKey(event.key(), event.scancode())'
+			replace 'new HoverEvent.ShowText(', 'new HoverEvent(HoverEvent.Action.SHOW_TEXT, '
+			replace 'new ClickEvent.RunCommand(', 'new ClickEvent(ClickEvent.Action.RUN_COMMAND, '
+			replace 'new ClickEvent.SuggestCommand(', 'new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, '
+			replace 'new ClickEvent.CopyToClipboard(', 'new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, '
+			replace '.addClientSystemMessage(', '.addMessage('
+			replace 'getInventory().getSelectedSlot()', 'getInventory().selected'
+			replace 'getDeltaTracker()', 'getTimer()'
+			replace '.debugEntries.isOverlayVisible()', '.getDebugOverlay().showDebugScreen()'
+			replace 'getCurrentVersion().name()', 'getCurrentVersion().getName()'
+			replace 'getCurrentVersion().stable()', 'getCurrentVersion().isStable()'
+			replace 'getCurrentVersion().dataVersion()', 'getCurrentVersion().getDataVersion()'
+			replace 'net.fabricmc.fabric.api.resource.v1.ResourceLoader;', 'com.stellarclient.compat.mc121.ResourceLoader;'
+			replace 'KeyMapping.Category.DEBUG', '"key.categories.debug"'
+			replace 'import net.minecraft.network.chat.FontDescription;', 'import net.minecraft.resources.ResourceLocation;'
+			replace 'new FontDescription.Resource(', 'com.stellarclient.compat.mc121.Fonts.resource('
+			replace 'net.minecraft.world.entity.player.PlayerSkin', 'net.minecraft.client.resources.PlayerSkin'
+			replace 'getProfile().id()', 'getProfile().getId()'
+			replace 'getProfile().name()', 'getProfile().getName()'
+			replace 'getGameProfile().id()', 'getGameProfile().getId()'
+			replace 'getGameProfile().name()', 'getGameProfile().getName()'
+			replace 'import net.minecraft.world.entity.Avatar;', 'import net.minecraft.world.entity.player.Player;'
+			replace 'import net.minecraft.world.entity.EntityTypes;', 'import net.minecraft.world.entity.EntityType;'
+			replace 'net.fabricmc.fabric.api.client.rendering.v1.level.', 'com.stellarclient.compat.mc121.level.'
+			replace 'net.minecraft.client.renderer.state.level.BlockOutlineRenderState', 'com.stellarclient.compat.mc121.level.BlockOutlineRenderState'
+			replace 'poseStack.rotate(', 'poseStack.mulPose('
+			replace 'gameRenderer.mainCamera()', 'gameRenderer.getMainCamera()'
+			replace '.leftVector()', '.getLeftVector()'
+			replace '.upVector()', '.getUpVector()'
+			replace 'gameRenderer.mainCamera().position()', 'gameRenderer.getMainCamera().getPosition()'
+			replace 'net.minecraft.world.item.ItemUseAnimation', 'net.minecraft.world.item.UseAnim'
+			replace 'ItemUseAnimation.', 'UseAnim.'
+			replace 'net.minecraft.world.entity.vehicle.minecart.', 'net.minecraft.world.entity.vehicle.'
+			replace 'net.minecraft.client.GraphicsPreset', 'net.minecraft.client.GraphicsStatus'
+			replace '.graphicsPreset()', '.graphicsMode()'
+			replace 'import net.minecraft.world.entity.player.Input;', 'import com.stellarclient.compat.mc121.Input;'
+			replace 'player.input.keyPresses', 'com.stellarclient.compat.mc121.Input.of(player.input)'
+			replace 'RenderSystem.getDevice().getDeviceInfo()', 'com.stellarclient.compat.mc121.Gpu.info()'
+			replace 'getLastDamageSource(5)', 'getLastDamageSource()'
+			replace 'import net.minecraft.client.gui.Hud;', 'import net.minecraft.client.gui.Gui;'
+			replace 'mc.getWindow().getAppropriateLineWidth()', 'Math.max(2.5f, mc.getWindow().getWidth() / 1920f * 2.5f)'
+			replace 'mc.gameRenderer.useImprovedTransparency()', 'net.minecraft.client.Minecraft.useShaderTransparency()'
+			replace 'net.minecraft.gizmos.', 'com.stellarclient.compat.mc121.gizmos.'
+			replace 'net.minecraft.world.item.component.BlocksAttacks', 'com.stellarclient.compat.mc121.BlocksAttacks'
+			replace 'net.minecraft.world.item.component.Weapon;', 'com.stellarclient.compat.mc121.Weapon;'
+			replace '.forwardVector()', '.getLookVector()'
+			replace 'camera.getFov()', 'com.stellarclient.compat.mc121.Worlds.fov()'
+			replace 'net.minecraft.client.color.block.BlockTintSource', 'com.stellarclient.compat.mc121.map.BlockTintSource'
+			replace 'net.minecraft.client.renderer.block.BlockStateModelSet', 'com.stellarclient.compat.mc121.map.BlockStateModelSet'
+			replace 'net.minecraft.client.renderer.block.dispatch.BlockStateModelPart', 'com.stellarclient.compat.mc121.map.BlockStateModelPart'
+			replace 'net.minecraft.client.resources.model.geometry.BakedQuad', 'net.minecraft.client.renderer.block.model.BakedQuad'
+			replace 'mc.getModelManager().getBlockStateModelSet()', 'BlockStateModelSet.current()'
+			replace 'mc.getBlockColors().getTintSource(', 'BlockTintSource.of('
+			replace 'q.materialInfo().sprite()', 'q.getSprite()'
+			replace 'q.materialInfo().tintIndex()', 'q.getTintIndex()'
+			replace 'q.direction()', 'q.getDirection()'
+			replace 'com.mojang.renderpearl.api.textures.GpuTextureView', 'com.stellarclient.compat.mc121.GpuTextureView'
+			replace 'net.minecraft.client.gui.components.PlayerFaceExtractor', 'com.stellarclient.compat.mc121.PlayerFaceExtractor'
+			replace 'net.minecraft.client.gui.components.toasts.ToastManager', 'net.minecraft.client.gui.components.toasts.ToastComponent'
+			replace '@Mixin(ToastManager.class)', '@Mixin(ToastComponent.class)'
+			replace 'getInventory().getSelectedItem()', 'getInventory().getSelected()'
+			replace 'net.minecraft.client.renderer.entity.state.', 'com.stellarclient.compat.mc121.state.'
+			replace 'net.minecraft.client.renderer.SubmitNodeCollector', 'com.stellarclient.compat.mc121.SubmitNodeCollector'
+			replace 'net.minecraft.client.renderer.rendertype.RenderTypes', 'com.stellarclient.compat.mc121.RenderTypes'
+			replace 'net.minecraft.client.renderer.rendertype.RenderType;', 'net.minecraft.client.renderer.RenderType;'
+			replace 'import net.minecraft.util.LightCoordsUtil;', 'import net.minecraft.client.renderer.LightTexture;'
+			replace 'LightCoordsUtil.FULL_BRIGHT', 'LightTexture.FULL_BRIGHT'
+			replace 'net.minecraft.client.model.player.PlayerModel', 'net.minecraft.client.model.PlayerModel'
+			replace '.getPixelsABGR()', '.getPixelsRGBA()'
+			replace 'com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder()', 'com.stellarclient.compat.mc121.Images.ENCODER'
+		}
+		replacements.regex(true) {
+			// Practice (Combat Hub and Stellar Orbit).
+			replace 'MobEffects\\.SPEED\\b', 'MobEffects.MOVEMENT_SPEED', '(?!x)x', ''
+			replace 'MobEffects\\.JUMP_BOOST\\b', 'MobEffects.JUMP', '(?!x)x', ''
+			replace 'MobEffects\\.RESISTANCE\\b', 'MobEffects.DAMAGE_RESISTANCE', '(?!x)x', ''
+			replace '\\.setSelectedSlot\\(([^()]+)\\)', '.selected = $1', '(?!x)x', ''
+			replace '(BuiltInRegistries\\.[A-Z_]+)\\.getValue\\(', '$1.get(', '(?!x)x', ''
+			replace '(?:net\\.minecraft\\.world\\.level\\.)?ChunkPos\\.containing\\(', 'new net.minecraft.world.level.ChunkPos(', '(?!x)x', ''
+			replace 'addTicketWithRadius\\(([\\w.]*TicketType\\.UNKNOWN),\\s*(?:net\\.minecraft\\.world\\.level\\.)?ChunkPos\\.containing\\((\\w+)\\),(\\d+)\\)', 'addRegionTicket($1,new net.minecraft.world.level.ChunkPos($2),$3,new net.minecraft.world.level.ChunkPos($2))', '(?!x)x', ''
+			replace 'new SignText\\((\\w+),\\s*(\\w+),', 'new SignText($1.toArray(new net.minecraft.network.chat.Component[0]), $2.toArray(new net.minecraft.network.chat.Component[0]),', '(?!x)x', ''
+			replace 'new ArrayList<>\\((\\w+)\\.getMessages\\((\\w+)\\)\\)', 'new ArrayList<>(java.util.Arrays.asList($1.getMessages($2)))', '(?!x)x', ''
+			replace ',Set\\.of\\(\\),([\\w.]+),0,true\\)', ',Set.of(),$1,0)', '(?!x)x', ''
+			replace '!\\w+\\.connection\\.hasClientLoaded\\(\\)\\|\\|', '', '(?!x)x', ''
+			replace 'removeCooldown\\(\\w+\\.getCooldowns\\(\\)\\.getCooldownGroup\\(new ItemStack\\(([\\w.]+)\\)\\)\\)', 'removeCooldown($1)', '(?!x)x', ''
+			replace '\\b(rival|bot|owner)\\.level\\(\\)\\.(removePlayerImmediately|addNewPlayer)\\(', '$1.serverLevel().$2(', '(?!x)x', ''
+			replace 'new Rival\\(owner\\.level\\(\\),', 'new Rival(owner.serverLevel(),', '(?!x)x', ''
+			replace '\\b(OrbitHub\\.building|get)\\(p\\.level\\(\\)\\)', '$1(p.serverLevel())', '(?!x)x', ''
+			replace '(?<!chat\\.)\\bFontDescription\\b(?!\\.Resource)', 'ResourceLocation', '\\bResourceLocation(?=\\s+(FONT|ICONS)\\b)', 'FontDescription'
+			replace 'InputConstants\\.isKeyDown\\((?!net\\.minecraft)', 'InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), ', 'InputConstants\\.isKeyDown\\(net\\.minecraft\\.client\\.Minecraft\\.getInstance\\(\\)\\.getWindow\\(\\)\\.getWindow\\(\\), ', 'InputConstants.isKeyDown('
+			replace RECV + '\\.gui\\.screen\\(\\)', '$1.screen', '(?<!api\\.)' + RECV + '\\.screen\\b(?!\\()', '$1.gui.screen()'
+			replace RECV + '\\.gui\\.overlay\\(\\)', '$1.getOverlay()', RECV + '\\.getOverlay\\(\\)', '$1.gui.overlay()'
+			replace 'SoundEvents\\.(SHIELD_BLOCK|SHIELD_BREAK)\\.value\\(\\)\\.location\\(\\)', 'SoundEvents.$1.getLocation()', '(?!x)x', ''
+			replace '\\b(sound|value\\(\\)|SoundEvents\\.[A-Z_]+)\\.location\\(\\)', '$1.getLocation()', '\\b(sound|value\\(\\)|SoundEvents\\.[A-Z_]+)\\.getLocation\\(\\)', '$1.location()'
+			replace '\\.matchesMouse\\(event\\)', '.matchesMouse(event.button())', '\\.matchesMouse\\(event\\.button\\(\\)\\)', '.matchesMouse(event)'
+			replace '(OPEN_ORBIT|keyDrop|key\\(\\))\\.matches\\(event\\)', '$1.matches(event.key(), event.scancode())', '(OPEN_ORBIT|keyDrop|key\\(\\))\\.matches\\(event\\.key\\(\\), event\\.scancode\\(\\)\\)', '$1.matches(event)'
+			replace '(?:net\\.minecraft\\.client\\.)?\\b(Minecraft\\.getInstance\\(\\)|mc|minecraft)\\.has(Shift|Control|Alt)Down\\(\\)', 'net.minecraft.client.gui.screens.Screen.has$2Down()', 'net\\.minecraft\\.client\\.gui\\.screens\\.Screen\\.has(Shift|Control|Alt)Down\\(\\)', 'Minecraft.getInstance().has$1Down()'
+			replace 'getInventory\\(\\)\\.setSelectedSlot\\(([^()]*)\\)', 'getInventory().selected = $1', 'getInventory\\(\\)\\.selected = ([^;]*)', 'getInventory().setSelectedSlot($1)'
+			replace '\\b(\\w+)\\.disconnectFromWorld\\(ClientLevel\\.DEFAULT_QUIT_MESSAGE\\)', 'com.stellarclient.compat.mc121.Worlds.disconnect($1)', 'com\\.stellarclient\\.compat\\.mc121\\.Worlds\\.disconnect\\((\\w+)\\)', '$1.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE)'
+			replace '(?:com\\.mojang\\.blaze3d\\.)?Blaze3D\\.openPath\\(', 'net.minecraft.Util.getPlatform().openPath(', 'net\\.minecraft\\.Util\\.getPlatform\\(\\)\\.openPath\\(', 'Blaze3D.openPath('
+			replace '(?<!\\.)\\bManageServerScreen\\b', 'EditServerScreen', '(?<!\\.)\\bEditServerScreen\\b', 'ManageServerScreen'
+			replace 'getCooldowns\\(\\)\\.(isOnCooldown|getCooldownPercent|addCooldown)\\(([\\w.]+(?:\\(\\w*\\))?)([,)])', 'getCooldowns().$1($2.getItem()$3', 'getCooldowns\\(\\)\\.(isOnCooldown|getCooldownPercent|addCooldown)\\(([\\w.]+(?:\\(\\w*\\))?)\\.getItem\\(\\)([,)])', 'getCooldowns().$1($2$3'
+			replace '\\.identifier\\(\\)', '.location()', '\\.location\\(\\)(?=\\.toLanguageKey)', '.identifier()'
+			replace RECV + '\\.gui\\.setScreen\\(', '$1.setScreen(', RECV + '\\.setScreen\\(', '$1.gui.setScreen('
+			replace '\\.gui\\.hud\\.(getChat|getTabList|getBossOverlay)\\(', '.gui.$1(', '\\.gui\\.(getChat|getTabList|getBossOverlay)\\(', '.gui.hud.$1('
+			replace RECV + '\\.gui\\.hud\\.isHidden\\(\\)', '$1.options.hideGui', RECV + '\\.options\\.hideGui\\b(?! =)', '$1.gui.hud.isHidden()'
+			replace RECV + '\\.gui\\.hud\\.toggle\\(\\)', '$1.options.hideGui = !$1.options.hideGui', RECV + '\\.options\\.hideGui = !\\1\\.options\\.hideGui', '$1.gui.hud.toggle()'
+			replace '\\b(\\w+)\\.getPixel\\(', 'com.stellarclient.compat.mc121.Images.get($1, ', 'com\\.stellarclient\\.compat\\.mc121\\.Images\\.get\\((\\w+), ', '$1.getPixel('
+			replace '\\b(\\w+)\\.setPixel\\(', 'com.stellarclient.compat.mc121.Images.set($1, ', 'com\\.stellarclient\\.compat\\.mc121\\.Images\\.set\\((\\w+), ', '$1.setPixel('
+			replace 'new DynamicTexture\\(\\(\\) -> .*?, (?=[\\w(])', 'new DynamicTexture(', '(?!x)x', ''
+			replace 'encoder\\.writeToTexture\\(([\\w.]+)\\.getTexture\\(\\), ', 'encoder.writeToTexture($1, ', '(?!x)x', ''
+			replace 'java\\.nio\\.IntBuffer (\\w+) = org\\.lwjgl\\.system\\.MemoryUtil\\.memIntBuffer\\((\\w+)\\.getPointer\\(\\), [^;]+\\);', 'com.stellarclient.compat.mc121.Images.View $1 = com.stellarclient.compat.mc121.Images.view($2);', '(?!x)x', ''
+			replace '\\b(\\w+)\\.last\\(\\)\\.set\\((\\w+)\\.last\\(\\)\\)', 'com.stellarclient.compat.mc121.Poses.set($1.last(), $2.last())', 'com\\.stellarclient\\.compat\\.mc121\\.Poses\\.set\\((\\w+)\\.last\\(\\), (\\w+)\\.last\\(\\)\\)', '$1.last().set($2.last())'
+			replace '(?<![\\w/".])Avatar(?= \\w+[,)])', 'net.minecraft.world.entity.player.Player', 'net\\.minecraft\\.world\\.entity\\.player\\.Player(?= \\w+[,)])', 'Avatar'
+			replace '([\\w.]+(?:\\[\\w+\\])?(?:\\.getPixels\\(\\))?)\\.getPixelBytes\\(\\)\\.order\\([\\w.]+\\.nativeOrder\\(\\)\\)\\.asIntBuffer\\(\\)\\.put\\(', 'com.stellarclient.compat.mc121.Images.putAll($1, ', '(?!x)x', ''
+			replace '([\\w.]+\\[\\w+\\])\\.getTextureView\\(\\)', 'new com.stellarclient.compat.mc121.GpuTextureView($1)', '(?!x)x', ''
+			replace '([\\w.]+(?:\\(\\w*\\))?)\\.get\\(DataComponents\\.BLOCKS_ATTACKS\\)', 'com.stellarclient.compat.mc121.BlocksAttacks.of($1)', '(?!x)x', ''
+			replace '([\\w.]+(?:\\(\\w*\\))?)\\.get\\(DataComponents\\.WEAPON\\)', 'com.stellarclient.compat.mc121.Weapon.of($1)', '(?!x)x', ''
+			replace '(\\w+)\\.has\\(DataComponents\\.BLOCKS_ATTACKS\\)', '($1.getItem() instanceof net.minecraft.world.item.ShieldItem)', '(?!x)x', ''
+			replace 'sound\\((blocks\\.\\w+\\(\\)), SoundEvents\\.(SHIELD_\\w+)\\)', 'sound($1, net.minecraft.core.Holder.direct(SoundEvents.$2))', '(?!x)x', ''
+			replace '\\bchunkPosition\\(\\)\\.(x|z)\\(\\)', 'chunkPosition().$1', '(?!x)x', ''
+			replace '\\.getMinY\\(\\)', '.getMinBuildHeight()', '\\.getMinBuildHeight\\(\\)', '.getMinY()'
+			replace '\\b([\\w.]+)\\.getMaxY\\(\\)', '($1.getMaxBuildHeight() - 1)', '(?!x)x', ''
+			replace 'SoundEvents\\.(SHIELD_BLOCK|SHIELD_BREAK)\\.value\\(\\)', 'SoundEvents.$1', '(?!x)x', ''
+			replace '\\.isSwinging\\(\\)', '.swinging', '(?!x)x', ''
+			replace '\\brest\\.(x|y|z)\\(\\)', 'rest.$1', '(?!x)x', ''
+			replace '(?<![\\w.])GraphicsPreset\\b', 'GraphicsStatus', '(?!x)x', ''
+			replace '\\b(o|mc\\.options|options)\\.chunkSectionFadeInTime\\(\\)', 'com.stellarclient.compat.mc121.Options121.CHUNK_FADE', '(?!x)x', ''
+			replace '\\b(camera|mainCamera\\(\\)|getMainCamera\\(\\))\\.position\\(\\)', '$1.getPosition()', '\\b(camera|getMainCamera\\(\\))\\.getPosition\\(\\)', '$1.position()'
+			replace '\\bcamera\\.entity\\(\\)', 'camera.getEntity()', '\\bcamera\\.getEntity\\(\\)', 'camera.entity()'
+			replace '(?<![\\w.])EntityTypes\\.', 'EntityType.', '(?!x)x', ''
+			replace '\\.properties\\(\\)\\.containsKey\\(', '.getProperties().containsKey(', '\\.getProperties\\(\\)\\.containsKey\\(', '.properties().containsKey('
+			replace '\\b(\\w+)\\.getSkinManager\\(\\)\\.createLookup\\(([^,]+), false\\)', '() -> $1.getSkinManager().getInsecureSkin($2)', '(?!x)x', ''
+			replace '\\.cape\\(\\)(?!\\.texturePath)', '.capeTexture()', '\\.capeTexture\\(\\)', '.cape()'
+			replace 'new PlayerSkin\\((\\w+)\\.body\\(\\), new ClientAsset\\.ResourceTexture\\((\\w+), \\2\\), new ClientAsset\\.ResourceTexture\\(\\2, \\2\\), ', 'new PlayerSkin($1.texture(), $1.textureUrl(), $2, $2, ', '(?!x)x', ''
+		}
+	}
+	// Resource pack metadata: 1.21 reads pack_format (34), not 26.x's min_format/max_format; an unreadable pack.mcmeta
+	// makes Fabric's resource loader crash at startup.
+	processResources {
+		filesMatching('resourcepacks/*/pack.mcmeta') {
+			filter { String line -> line.replaceAll(/"min_format": \[[^\]]*\]/, '"pack_format": 34').replaceAll(/"max_format": \[[^\]]*\]/, '"supported_formats": [34, 34]') }
+		}
+	}
+}
+// ===== end of the 1.21 family =====
 // ---- 1.21.2 family (Minecraft 1.21.2, 1.21.3): renames, 26.3 text -> 1.21.2 text (docs/port/1.21.2.md) ----
 // Only the 1.21.2 build changes. 'names' are whole Java names (word bounded), 'texts' are regexes. Neither runs
 // backwards: other families' code in src/ (26.2, 26.4 branches) uses some of the 1.21.2 names, which must stay as
@@ -647,10 +853,11 @@ if (family == '1.21.9') tasks.register('checkRenames1219') {
 	doLast {
 		def bad = []
 		srcDir.eachFileRecurse { f ->
-			if (!f.name.endsWith('.java') || f.path.contains('smoke1212')) return
-			// 1.21.2 branches hold literal 1.21.2 code (these rules don't run there): only commented out elsewhere.
-			def text = f.getText('UTF-8').replaceAll(/\/\/\?(?:\} elif| if) =1\.21\.2 \{[\s\S]*?(?=\/\/\?\})/, '')
-				.replaceAll(/\/\/\? if =1\.21\.2\r?\n[^\n]*/, '')
+			if (!f.name.endsWith('.java') || f.path.contains('smoke1212') || f.path.contains('mc121')) return
+			// 1.21 and 1.21.2 branches hold literal 1.21 / 1.21.2 code (these rules don't run there): only commented out
+			// elsewhere.
+			def text = f.getText('UTF-8').replaceAll(/\/\/\?(?:\} elif|\} else if| if) (?:=|<|<=)1\.21\.2 \{[\s\S]*?(?=\/\/\?\})/, '')
+				.replaceAll(/\/\/\? if (?:=|<|<=)1\.21\.2\r?\n[^\n]*/, '')
 			rules.each { rule -> if (java.util.regex.Pattern.compile(rule[0]).matcher(text).find()) bad << "${f.name}: ${rule[1]}" }
 		}
 		if (bad) throw new GradleException("Older names found in src/ (they would be renamed back):\n" + bad.unique().join('\n'))
@@ -666,8 +873,8 @@ if (family == '1.21.9') tasks.register('checkRenames1219') {
 // marker comment (render/*eRS*/) so the way back is exact. Full list and reasons: docs/port/1.21.11.md.
 def mcBelow = { String v -> sc.current.parsed.matches('<' + v) }
 def rename1211 = { String since, String from, String to, String back, String backTo ->
-	// Not on 1.21.2, which has its own one-way renames (the 1.21.2 block).
-	if (sc.current.parsed.matches('=1.21.2')) return
+	// Not on 1.21 and 1.21.2, which have their own one-way renames (the 1.21 and 1.21.2 blocks).
+	if (sc.current.parsed.matches('<1.21.4')) return
 	sc.replacements.regex(mcBelow(since)) { it.replace(from, to, back, backTo) }
 }
 // GuiGraphicsExtractor was GuiGraphics, and its methods had the older names.

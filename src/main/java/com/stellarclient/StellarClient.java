@@ -64,6 +64,13 @@ public class StellarClient implements ClientModInitializer {
 		CombatTracker.register();
 		Wardrobe.load();
 		com.stellarclient.cosmetics.CosmeticModels.prepare();
+		//? if <1.21.2 {
+		/*net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player) {
+				helper.register(new com.stellarclient.cosmetics.CosmeticsLayer(player));
+			}
+		});
+		*///?} else {
 		//? if =1.21.2 {
 		/*net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer avatar) {
@@ -77,6 +84,7 @@ public class StellarClient implements ClientModInitializer {
 				helper.register(new com.stellarclient.cosmetics.CosmeticsLayer(parent));
 			}
 		});
+		//?}
 		com.stellarclient.badges.Badges.load();
 		com.stellarclient.data.ServerRules.load();
 		com.stellarclient.data.ServerRules.register();

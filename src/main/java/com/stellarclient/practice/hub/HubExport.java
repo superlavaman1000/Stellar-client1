@@ -262,6 +262,15 @@ public final class HubExport {
 		throw new UnsupportedOperationException("The Combat Hub is exported on the newest Minecraft version only");
 		*///?} else {
 		JsonObject w = new JsonObject();
+		//? if <1.21.2 {
+		/*JsonArray pos = new JsonArray();
+		pos.add(level.getSharedSpawnPos().getX());
+		pos.add(level.getSharedSpawnPos().getY());
+		pos.add(level.getSharedSpawnPos().getZ());
+		w.add("spawn", pos);
+		w.addProperty("yaw", level.getSharedSpawnAngle());
+		w.addProperty("time", level.getDayTime() % 24000);
+		*///?} else {
 		var spawn = level.getRespawnData();
 		JsonArray pos = new JsonArray();
 		pos.add(spawn.pos().getX());
@@ -270,6 +279,7 @@ public final class HubExport {
 		w.add("spawn", pos);
 		w.addProperty("yaw", spawn.yaw());
 		w.addProperty("time", level.getOverworldClockTime() % 24000);
+		//?}
 		w.addProperty("difficulty", level.getDifficulty().getSerializedName());
 		w.addProperty("gameType", "adventure");
 		// The land beyond the hub's chunks: the source world's flat layers (a world on another generator gets a

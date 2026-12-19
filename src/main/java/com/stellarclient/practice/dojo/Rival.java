@@ -38,7 +38,13 @@ public final class Rival extends ServerPlayer {
  private int delay, change, side=1, combo, retreat;
  boolean ready;
  private boolean crit;
+ //? if <1.21.2 {
+ /*@Override public boolean hurt(DamageSource source,float damage){
+ *///?} else
  @Override public boolean hurtServer(ServerLevel w,DamageSource source,float damage){
+  //? if <1.21.2 {
+  /*return ready && super.hurt(source,damage);
+  *///?} else
   return ready && super.hurtServer(w,source,damage);
  }
  private final Random rng=new Random();
@@ -49,7 +55,10 @@ public final class Rival extends ServerPlayer {
       CommonListenerCookie.createInitial(getGameProfile(),false)){
    // A local opponent has no socket. Reapply melee velocity the same way a client would.
    @Override public void send(Packet<?> packet){
-    //? if >=26.1 || =1.21.2 {
+    //? if <1.21.2 {
+    /*if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId()==Rival.this.getId())
+     impulse=new Vec3(motion.getXa(),motion.getYa(),motion.getZa());
+    *///?} elif >=26.1 || =1.21.2 {
     if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.id()==Rival.this.getId())
      impulse=motion.movement();
     //?} else {
@@ -57,12 +66,15 @@ public final class Rival extends ServerPlayer {
      impulse=motion.getMovement();
     *///?}
    }
+   //? if <1.21.2 {
+   /*@Override public void send(Packet<?> packet,PacketSendListener listener){send(packet);}
+   *///?} else
    @Override public void send(Packet<?> packet,io.netty.channel.ChannelFutureListener listener){send(packet);}
    //? if >=1.21.11 || =1.21.2
    @Override public boolean hasClientLoaded(){return true;}
   };
   snapTo(pos,heading,0);
-  //? if <1.21.11 !=1.21.2
+  //? if <1.21.11 >1.21.2
   /*setClientLoaded(true); // 1.21.10 and older keep "loaded" on the player*/
   setYHeadRot(heading);
   setYBodyRot(heading);
@@ -78,10 +90,14 @@ public final class Rival extends ServerPlayer {
    if(owner instanceof Rival)continue;
    var base=ClientInformation.createDefault();
    updateOptions(new ClientInformation(base.language(),base.viewDistance(),base.chatVisibility(),base.chatColors(),owner.clientInformation().modelCustomisation(),
+     //? if <1.21.2 {
+     /*base.mainHand(),base.textFilteringEnabled(),base.allowsListing()));
+     *///?} else
      base.mainHand(),base.textFilteringEnabled(),base.allowsListing(),base.particleStatus()));
    return;
   }
  }
+ //? if >=1.21.2
  @Override public boolean isClientAuthoritative(){return false;}
  @Override public void die(DamageSource damage){getInventory().clearContent();super.die(damage);}
  @Override public void tick(){
@@ -115,7 +131,9 @@ public final class Rival extends ServerPlayer {
   if(delay>0)delay--;
   if(retreat>0)retreat--;
   boolean lined=!tracking||Math.abs(Mth.wrapDegrees(aim-getYRot()))<24;
-  //? if >=26.1 || =1.21.2 {
+  //? if <1.21.2 {
+  /*boolean close=target.getBoundingBox().distanceToSqr(getEyePosition())<=9.0;
+  *///?} elif >=26.1 || =1.21.2 {
   boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
   //?} else
   /*boolean close=/^? if >=1.21.11 {^/isWithinAttackRange(target.getBoundingBox(),0.0)/^?} else {^//^canInteractWithEntity(target.getBoundingBox(),0.0)^//^?}^/;*/

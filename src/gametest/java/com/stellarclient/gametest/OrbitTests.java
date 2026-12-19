@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.stellarclient.practice.PracticeScreen;
 import com.stellarclient.practice.PracticeWorld;
 import com.stellarclient.practice.dojo.Arena;
@@ -1205,3 +1206,4 @@ final class OrbitTests {
 		}
 	}
 }
+//?}

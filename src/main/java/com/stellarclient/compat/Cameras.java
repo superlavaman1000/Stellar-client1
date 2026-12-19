@@ -1,6 +1,7 @@
 package com.stellarclient.compat;
 
-//? if <26.1 {
+// Not on 1.21 (its getFov returns a double; nothing there uses this).
+//? if >=1.21.2 <26.1 {
 /*import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 

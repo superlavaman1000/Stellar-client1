@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 //? if =1.21.2 {
 /*import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
-*///?} elif >=26.1 {
+*///?} elif >=26.1 || <1.21.2 {
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -42,7 +42,7 @@ final class MapColors {
 	private static final Map<TextureAtlasSprite, Integer> SPRITES = new IdentityHashMap<>();
 	//? if =1.21.2 {
 	/*private static Object models; // the missing model: a new one after every resource reload
-	*///?} elif >=26.1 {
+	*///?} elif >=26.1 || <1.21.2 {
 	private static BlockStateModelSet models;
 	//?} else
 	/*private static BlockModelShaper models;*/
@@ -55,7 +55,7 @@ final class MapColors {
 	static int of(Minecraft mc, ClientLevel level, BlockState state, BlockPos pos) {
 		//? if =1.21.2 {
 		/*Object now = mc.getModelManager().getMissingModel();
-		*///?} elif >=26.1 {
+		*///?} elif >=26.1 || <1.21.2 {
 		BlockStateModelSet now = mc.getModelManager().getBlockStateModelSet();
 		//?} else
 		/*BlockModelShaper now = mc.getModelManager().getBlockModelShaper();*/
@@ -73,7 +73,7 @@ final class MapColors {
 		int rgb = packed & 0xFFFFFF;
 		int layer = (packed >>> 24) - 1;
 		if (layer >= 0) {
-			//? if >=26.1 {
+			//? if >=26.1 || <1.21.2 {
 			BlockTintSource source = mc.getBlockColors().getTintSource(state, layer);
 			if (source != null) {
 				int t = source.colorInWorld(state, level, pos);
@@ -113,7 +113,7 @@ final class MapColors {
 			else any.add(q);
 		}
 		*///?} else {
-		//? if >=26.1 {
+		//? if >=26.1 || <1.21.2 {
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		models.get(state).collectParts(RandomSource.create(42L), parts);
 		for (BlockStateModelPart part : parts) {
@@ -139,12 +139,12 @@ final class MapColors {
 			if (c == -1) continue;
 			int ti = q.getTintIndex();
 			*///?} else {
-			//? if >=26.1 {
+			//? if >=26.1 || <1.21.2 {
 			int c = sprite(q.materialInfo().sprite());
 			//?} else
 			/*int c = sprite(q.sprite());*/
 			if (c == -1) continue;
-			//? if >=26.1 {
+			//? if >=26.1 || <1.21.2 {
 			int ti = q.materialInfo().tintIndex();
 			//?} else
 			/*int ti = q.tintIndex();*/

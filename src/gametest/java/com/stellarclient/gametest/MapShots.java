@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.stellarclient.map.MapPerf;
 import com.stellarclient.map.MapStore;
 import com.stellarclient.map.MinimapModule;
@@ -431,3 +432,4 @@ final class MapShots {
 		return r == null ? "no result" : String.format(java.util.Locale.ROOT, "%.0f fps avg, %.0f fps 1%% low, %.2f ms", r.avgFps(), r.lowFps(), r.avgFrameMs());
 	}
 }
+//?}

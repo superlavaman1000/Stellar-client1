@@ -64,6 +64,9 @@ public abstract class ClientPacketListenerMixin {
 
 	@Inject(method = "handleSetTime", at = @At("TAIL"))
 	private void stellar$onTime(ClientboundSetTimePacket packet, CallbackInfo ci) {
+		//? if <1.21.2 {
+		/*TpsTracker.onTime(packet.getGameTime());
+		*///?} else
 		TpsTracker.onTime(packet.gameTime());
 	}
 

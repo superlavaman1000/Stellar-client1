@@ -204,6 +204,9 @@ public final class Arena {
    BlockPos p=BlockPos.containing(owner.position().add(look));
    for(int dy:new int[]{0,1,-1}){
     BlockPos b=p.offset(0,dy,0);
+    //? if <1.21.2 {
+    /*if(w.getBlockState(b.below()).isSolidRender(w,b.below())&&w.isEmptyBlock(b)&&w.isEmptyBlock(b.above())&&w.getWorldBorder().isWithinBounds(b))
+    *///?} else
     if(w.getBlockState(b.below()).isSolidRender()&&w.isEmptyBlock(b)&&w.isEmptyBlock(b.above())&&w.getWorldBorder().isWithinBounds(b))
      return Vec3.atBottomCenterOf(b);
    }
@@ -249,9 +252,9 @@ public final class Arena {
   if(owner!=null&&owner!=current&&active)finish(false);
   owner=current;
   if(!joined){
-   //? if >=1.21.11 || =1.21.2
+   //? if >=1.21.11 || <=1.21.2
    if(!owner.connection.hasClientLoaded()||++settle<15)return;
-   //? if <1.21.11 !=1.21.2
+   //? if <1.21.11 >1.21.2
    /*if(!owner.hasClientLoaded()||++settle<15)return; // 1.21.10 and older keep "loaded" on the player*/
    joined=true;
    if(dojo){help();start();}

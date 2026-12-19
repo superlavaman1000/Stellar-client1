@@ -19,6 +19,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+	//? if <1.21.2 {
+	/*@Inject(method = "bobHurt", at = @At("TAIL"))
+	private void stellar$roll(PoseStack poseStack, float partialTicks, CallbackInfo ci) {
+		float roll = Modules.CAMERA.rollDegrees();
+		if (roll != 0) poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
+	}
+	*///?} else {
 	//? if =1.21.2 {
 	/*// Every return: 1.21.2's bobHurt returns early when the camera isn't hurt.
 	@Inject(method = "bobHurt", at = @At("RETURN"))
@@ -33,6 +40,7 @@ public abstract class GameRendererMixin {
 		float roll = Modules.CAMERA.rollDegrees();
 		if (roll != 0) com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.ZP, roll);
 	}
+	//?}
 
 	@Inject(method = "render", at = @At("HEAD"))
 	private void stellar$frame(CallbackInfo ci) {
@@ -58,7 +66,7 @@ public abstract class GameRendererMixin {
 		if (s < 0.999f) poseStack.scale(s, s, s);
 		original.call(g, draw);
 	}
-	*///?} else {
+	*///?} elif >1.21.2 {
 	@ModifyArg(method = "render", at = @At(value = "INVOKE",
 		//? if >=26.3 {
 		target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
@@ -93,7 +101,7 @@ public abstract class GameRendererMixin {
 		double zoom = Modules.ZOOM.frameZoom();
 		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
 	}
-	*///?} elif <26.1 {
+	*///?} elif >1.21.2 <26.1 {
 	/*/^* Zoom advances once per frame (26.1+: CameraMixin.calculateFov, which runs once a frame). ^/
 	@Inject(method = "renderLevel", at = @At("HEAD"))
 	private void stellar$advanceZoom(net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {

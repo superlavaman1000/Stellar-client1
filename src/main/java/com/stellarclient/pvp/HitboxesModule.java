@@ -8,7 +8,7 @@ import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
-//? if >=1.21.11 {
+//? if >=1.21.11 || <1.21.2 {
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 //?}
@@ -56,7 +56,7 @@ public class HitboxesModule extends Module {
 	/** Test hook: keeps each box alive this long, so a frame drawn twice for a screenshot still has them. */
 	public static int persistForTest;
 
-	//? if >=1.21.11 {
+	//? if >=1.21.11 || <1.21.2 {
 	private static void keep(net.minecraft.gizmos.GizmoProperties gizmo) {
 		if (persistForTest > 0) gizmo.persistForMillis(persistForTest);
 	}
@@ -111,7 +111,7 @@ public class HitboxesModule extends Module {
 			}
 		}
 	}
-	*///?} elif >=1.21.11 {
+	*///?} elif >=1.21.11 || <1.21.2 {
 	/** Draws the boxes. Called from the debug renderer, where gizmos are being collected. */
 	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
 		if (mc.level == null || mc.player == null) return;
@@ -128,6 +128,8 @@ public class HitboxesModule extends Module {
 			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
 			//?} elif >=26.1 {
 			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
+			*///?} elif <1.21.2 {
+			/*if (frustum != null && !frustum.isVisible(entity.getBoundingBoxForCulling())) continue;
 			*///?} else
 			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;*/
 			Vec3 now = entity.getPosition(partial);

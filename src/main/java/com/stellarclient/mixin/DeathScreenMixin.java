@@ -27,15 +27,21 @@ public abstract class DeathScreenMixin {
 	private LocalPlayer player;
 	//?}
 
-	//? if =1.21.2
-	/*@Inject(method = "render", at = @At("TAIL"))*/
-	//? if !=1.21.2
-	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	//? if >=26.4 {
-	/*private void stellar$card(GuiGraphicsExtractor g, CallbackInfo ci) {
-		int mouseX = g.mouseX(), mouseY = g.mouseY();
-	*///?} else
+	//? if <1.21.2 {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$card(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float a, CallbackInfo ci) {
+		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
+	*///?} elif =1.21.2 {
+	/*@Inject(method = "render", at = @At("TAIL"))
 	private void stellar$card(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	*///?} elif >=26.4 {
+	/*@Inject(method = "extractRenderState", at = @At("TAIL"))
+	private void stellar$card(GuiGraphicsExtractor g, CallbackInfo ci) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
+	*///?} else {
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	private void stellar$card(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	//?}
 		if (!Modules.DEATH_WAYPOINTS.enabled || !Modules.DEATH_WAYPOINTS.card.get()) return;
 		Screen self = (Screen) (Object) this;
 		Minecraft mc = Minecraft.getInstance();

@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.stellarclient.practice.PracticeWorld;
 import com.stellarclient.practice.dojo.OrbitHubSurvey;
 import com.stellarclient.practice.hub.HubBuilder;
@@ -231,3 +232,4 @@ final class HubExportTool {
 		command(ctx, "hub");
 	}
 }
+//?}

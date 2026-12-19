@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.stellarclient.inventory.InventoryStyle;
 import net.minecraft.client.gui.Font;
@@ -148,3 +149,4 @@ public abstract class InventoryStyleGraphicsMixin {
 	}
 	//?}
 }
+//?}

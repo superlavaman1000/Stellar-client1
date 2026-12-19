@@ -18,8 +18,11 @@ public final class Poses {
 	public static void rotate(PoseStack poseStack, Quaternionfc rotation) {
 		//? if >=26.3 {
 		poseStack.rotate(rotation);
-		//?} else
-		/*poseStack.mulPose(rotation);*/
+		//?} elif >=1.21.2 {
+		/*poseStack.mulPose(rotation);
+		*///?} else {
+		/*poseStack.mulPose(new org.joml.Quaternionf(rotation));
+		*///?}
 	}
 
 	//? if =1.21.2 {
