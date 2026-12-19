@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-
+//? if >=1.21.9 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -19,10 +19,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Locator Heads: a player's face in place of their coloured locator bar dot (see LocatorHeadsModule). */
+// Locator Heads: a player's face in place of their coloured locator bar dot (see LocatorHeadsModule).
 @Mixin(LocatorBar.class)
 public class LocatorBarMixin {
-	/** The dot: the only coloured sprite the bar draws per waypoint (the arrows and background have no colour). */
+	// The dot: the only coloured sprite the bar draws per waypoint (the arrows and background have no colour).
 	@WrapOperation(method = "lambda$extractRenderState$1", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V"))
 	private void stellar$head(GuiGraphicsExtractor g, RenderPipeline pipeline, Identifier sprite, int x, int y, int w, int h, int color,
@@ -38,7 +38,7 @@ public class LocatorBarMixin {
 		PlayerFaceExtractor.extractRenderState(g, skin, x, y, w);
 	}
 
-	/** The skin of the player (or mannequin) a waypoint stands for, or null for anything else (a dot as usual). */
+	// The skin of the player (or mannequin) a waypoint stands for, or null for anything else (a dot as usual).
 	@Unique
 	private static PlayerSkin stellar$skin(TrackedWaypoint waypoint) {
 		UUID uuid = waypoint.id().left().orElse(null);
@@ -50,3 +50,4 @@ public class LocatorBarMixin {
 		return null;
 	}
 }
+//?}

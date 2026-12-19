@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-
+//? if >=1.21.9 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererMixin {
-	/** Moves the first-person fire overlay down so it covers less of the screen. */
+	// Moves the first-person fire overlay down so it covers less of the screen.
 	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
 	private void stellar$lowFire(PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite sprite, Operation<Void> original) {
@@ -27,7 +27,7 @@ public abstract class ScreenEffectRendererMixin {
 		poseStack.popPose();
 	}
 
-	/** Clear Water: no blue underwater tint over the screen. */
+	// Clear Water: no blue underwater tint over the screen.
 	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitWater(Lnet/minecraft/client/renderer/state/level/PlayerRenderState$WaterOverlay;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
 	private void stellar$clearWater(net.minecraft.client.renderer.state.level.PlayerRenderState.WaterOverlay overlay, PoseStack poseStack,
@@ -35,7 +35,7 @@ public abstract class ScreenEffectRendererMixin {
 		if (!Modules.CLEAR_WATER.hidesTint()) original.call(overlay, poseStack, collector);
 	}
 
-	/** Shrinks or hides the totem pop animation. */
+	// Shrinks or hides the totem pop animation.
 	@WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
 	private void stellar$totemSize(net.minecraft.client.renderer.item.ItemStackRenderState item, PoseStack poseStack, SubmitNodeCollector collector,
@@ -46,3 +46,4 @@ public abstract class ScreenEffectRendererMixin {
 		original.call(item, poseStack, collector, light, overlay, outline);
 	}
 }
+//?}

@@ -12,6 +12,9 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class FramerateLimitTrackerMixin {
 	@ModifyReturnValue(method = "getFramerateLimit", at = @At("RETURN"))
 	private int stellar$background(int limit) {
+		//? if >=26.1
 		return Modules.BACKGROUND_FPS.limit(limit, Minecraft.getInstance().getWindow().isFocused());
+		//? else
+		//return Modules.BACKGROUND_FPS.limit(limit, Minecraft.getInstance().isWindowActive());
 	}
 }

@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-
+//? if >=1.21.9 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.special.ShieldSpecialRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -8,10 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Shield skins: draws the vanilla shield with the holder's Stellar skin on its face (see ShieldSkins).
- * PvP Optimizer: tints shields green when ready and red while disabled: yours, and other players' in third person.
- */
+// Shield skins: draws the vanilla shield with the holder's Stellar skin on its face (see ShieldSkins).
+// PvP Optimizer: tints shields green when ready and red while disabled: yours, and other players' in third person.
 @Mixin(ShieldSpecialRenderer.class)
 public abstract class ShieldSpecialRendererMixin {
 	@org.spongepowered.asm.mixin.Shadow
@@ -44,3 +42,4 @@ public abstract class ShieldSpecialRendererMixin {
 		return tint == -1 ? color : tint;
 	}
 }
+//?}

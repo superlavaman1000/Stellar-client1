@@ -8,8 +8,10 @@ import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+//? if >=1.21.9
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
+//? if >=1.21.9
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,8 +23,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AvatarRenderer.class)
 public class AvatarRendererMixin {
 	/** Badges: your own nametag in third person, so you can see your badge (vanilla never shows it). */
+	//? if >=1.21.9 {
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldShowName(Lnet/minecraft/world/entity/Avatar;D)Z", at = @At("RETURN"))
 	private boolean stellar$ownName(boolean shown, Avatar entity, double distanceSq) {
+	//?} else {
+	/*@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldShowName(Lnet/minecraft/client/player/AbstractClientPlayer;D)Z", at = @At("RETURN"))
+	private boolean stellar$ownName(boolean shown, net.minecraft.client.player.AbstractClientPlayer entity, double distanceSq) {
+	*///?}
 		if (shown) return true;
 		Minecraft mc = Minecraft.getInstance();
 		return entity == mc.player && Modules.BADGES.enabled && Modules.BADGES.ownNametag.get()
@@ -30,13 +37,23 @@ public class AvatarRendererMixin {
 	}
 
 	/** Emotes: an emoting player's cape swings clear of the pose (after the id is set, so it runs at the tail too). */
+	//? if >=1.21.9 {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void stellar$emote(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+	//?} else {
+	/*@Inject(method = "extractRenderState(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
+	private void stellar$emote(net.minecraft.client.player.AbstractClientPlayer entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+	*///?}
 		com.stellarclient.emotes.Emotes.extract(state);
 	}
 
+	//? if >=1.21.9 {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void stellar$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+	//?} else {
+	/*@Inject(method = "extractRenderState(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
+	private void stellar$cape(net.minecraft.client.player.AbstractClientPlayer entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+	*///?}
 		Minecraft mc = Minecraft.getInstance();
 		// Practice: the sparring bot's health on its name tag.
 		state.nameTag = com.stellarclient.practice.BotLook.health(entity, state.nameTag);
@@ -52,7 +69,10 @@ public class AvatarRendererMixin {
 		Identifier id = CosmeticTextures.cape(cape, state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA));
 		if (id == null) return;
 		PlayerSkin skin = state.skin;
+		//? if >=1.21.9
 		state.skin = new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), skin.model(), skin.secure());
+		//? else
+		//state.skin = new PlayerSkin(skin.texture(), skin.textureUrl(), id, id, skin.model(), skin.secure());
 		state.showCape = true;
 	}
 }

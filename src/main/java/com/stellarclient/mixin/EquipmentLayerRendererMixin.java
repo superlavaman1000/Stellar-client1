@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-
+//? if >=1.21.9 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.trim.ArmorTrims;
 import java.util.ArrayList;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Cosmetic armor trims: draws the wearer's Stellar trim over each armor piece that has no real trim. */
+// Cosmetic armor trims: draws the wearer's Stellar trim over each armor piece that has no real trim.
 @Mixin(EquipmentLayerRenderer.class)
 public abstract class EquipmentLayerRendererMixin {
 	@Shadow
@@ -50,3 +50,4 @@ public abstract class EquipmentLayerRendererMixin {
 		collector.order(order + layers.size() + 1).submitModel(model, state, poseStack, RenderTypes.armorTrim(trim, false), light, OverlayTexture.NO_OVERLAY, -1, null, outline);
 	}
 }
+//?}

@@ -21,10 +21,16 @@ public abstract class FogRendererMixin {
 	/** Far enough that fog never shows; the render distance fade at the edge of the world stays. */
 	private static final float FAR = 100_000f;
 
+	//? if >=1.21.9 {
 	@Inject(method = "setupFog", at = @At("RETURN"))
 	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
 		CallbackInfoReturnable<FogData> cir) {
 		FogData fog = cir.getReturnValue();
+	//?} else {
+	/*@Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;"))
+	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, boolean bossFog, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
+		CallbackInfoReturnable<org.joml.Vector4f> cir, @com.llamalad7.mixinextras.sugar.Local FogData fog) {
+	*///?}
 		// Blindness and Darkness keep their fog: seeing through them would be an unfair advantage.
 		if (camera.entity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS))) return;
 		FogType type = camera.getFluidInCamera();

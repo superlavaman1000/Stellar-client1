@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-
+//? if >=1.21.9 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stellarclient.module.Modules;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public abstract class FirstPersonHandsMixin {
-	/** Item View: offset, rotate and scale the held item after vanilla positions it. */
+	// Item View: offset, rotate and scale the held item after vanilla positions it.
 	@Inject(method = "applyItemArmTransform", at = @At("TAIL"))
 	private void stellar$itemView(PoseStack poseStack, HumanoidArm arm, float inverseArmHeight, CallbackInfo ci) {
 		ItemViewModule view = Modules.ITEM_VIEW;
@@ -63,3 +63,4 @@ public abstract class FirstPersonHandsMixin {
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHand();
 	}
 }
+//?}

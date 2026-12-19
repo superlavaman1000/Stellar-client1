@@ -232,6 +232,10 @@ def stellarRaw1216 = [
 	['<26.1', '\\.getOverworldClockTime\\(\\)', '.getDayTime()', '\\.getDayTime\\(\\)', '.getOverworldClockTime()'],
 	['<26.1', '\\.nonEmptyItemCopyStream\\(\\)', '.nonEmptyStream()', '\\.nonEmptyStream\\(\\)', '.nonEmptyItemCopyStream()'],
 	['<26.1', '(?<![\\w$.])overlay\\.extractRenderState\\(g\\)', 'overlay.render(g)', '(?<![\\w$.])overlay\\.render\\(g\\)', 'overlay.extractRenderState(g)'],
+	// PoseStack.rotateDegrees is 26.3; before it, mulPose(axis.rotationDegrees(angle))
+	['<26.3', '(?<![\\w$.])poseStack\\.rotateDegrees\\((Axis\\.[XYZ]P), ([^;]*)\\);', 'poseStack.mulPose($1.rotationDegrees($2));',
+		'(?<![\\w$.])poseStack\\.mulPose\\((Axis\\.[XYZ]P)\\.rotationDegrees\\(([^;]*)\\)\\);', 'poseStack.rotateDegrees($1, $2);'],
+	['<1.21.11', '(?<![\\w$.])camera\\.entity\\(\\)', 'camera.getEntity()', '(?<![\\w$.])camera\\.getEntity\\(\\)', 'camera.entity()'],
 	// GUI render state: submitGuiElement became addGuiElement in 26.1; samplers are separate objects from 1.21.11
 	['<26.1', 'guiRenderState\\.addGuiElement\\(', 'guiRenderState.submitGuiElement(', 'guiRenderState\\.submitGuiElement\\(', 'guiRenderState.addGuiElement('],
 	['<1.21.11', 'singleTexture\\(view, sampler\\)', 'singleTexture(view)', 'singleTexture\\(view\\)', 'singleTexture(view, sampler)'],

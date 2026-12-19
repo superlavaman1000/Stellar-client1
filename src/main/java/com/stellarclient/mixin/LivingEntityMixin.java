@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-
+//? if >=1.21.9 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
@@ -10,10 +10,11 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
-	/** Item View swing speed, for your own player on the client only (purely visual). */
+	// Item View swing speed, for your own player on the client only (purely visual).
 	@ModifyReturnValue(method = "getModifiedSwingDuration", at = @At("RETURN"))
 	private int stellar$swingSpeed(int duration, SwingAnimation animation) {
 		if ((Object) this != Minecraft.getInstance().player) return duration;
 		return Modules.ITEM_VIEW.swingDuration(duration);
 	}
 }
+//?}

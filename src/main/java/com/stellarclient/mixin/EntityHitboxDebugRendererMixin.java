@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-
+//? if >=1.21.9 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer;
@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Hitboxes: vanilla's F3+B boxes step aside while Stellar draws its own, so there's never two sets. */
+// Hitboxes: vanilla's F3+B boxes step aside while Stellar draws its own, so there's never two sets.
 @Mixin(EntityHitboxDebugRenderer.class)
 public class EntityHitboxDebugRendererMixin {
 	@Inject(method = "emitGizmos", at = @At("HEAD"), cancellable = true)
@@ -17,3 +17,4 @@ public class EntityHitboxDebugRendererMixin {
 		if (Modules.HITBOXES.enabled) ci.cancel();
 	}
 }
+//?}

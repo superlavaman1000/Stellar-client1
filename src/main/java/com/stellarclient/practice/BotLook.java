@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.9
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.PlayerSkin;
 import static net.minecraft.ChatFormatting.*;
@@ -34,7 +35,10 @@ public final class BotLook {
 	}
 
 	/** The bot's name tag with its health: a heart, current/max HP and any absorption. */
+	//? if >=1.21.9
 	public static Component health(Avatar avatar, Component nameTag) {
+	//? else
+	//public static Component health(net.minecraft.world.entity.LivingEntity avatar, Component nameTag) {
 		if (nameTag == null || OrbitAddons.HEARTS || !BOT.equals(avatar.getUUID()) || !NAME.equals(avatar.getName().getString()) || !local()) return nameTag;
 		int hp = (int) Math.ceil(avatar.getHealth()), max = (int) Math.ceil(avatar.getMaxHealth()), extra = (int) Math.ceil(avatar.getAbsorptionAmount());
 		var color = hp * 4 <= max ? RED : hp * 2 <= max ? YELLOW : GREEN;

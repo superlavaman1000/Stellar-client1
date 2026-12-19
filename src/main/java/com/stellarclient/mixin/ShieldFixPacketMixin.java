@@ -35,7 +35,10 @@ public abstract class ShieldFixPacketMixin {
 
 	@Inject(method = "handleExplosion", at = @At("TAIL"))
 	private void stellar$explosionShields(ClientboundExplodePacket packet, CallbackInfo ci) {
+		//? if >=1.21.9
 		ShieldFixesModule.onExplosion(packet.center(), packet.radius());
+		//? else
+		//ShieldFixesModule.onExplosion(packet.center(), 4.0f);
 	}
 
 	@Inject(method = "handleEntityEvent", at = @At("TAIL"))

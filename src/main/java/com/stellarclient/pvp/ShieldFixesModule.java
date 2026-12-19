@@ -23,6 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+//? if >=1.21.9
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -169,7 +170,10 @@ public class ShieldFixesModule extends Module {
 	}
 
 	/** The arm pose for one hand (from the player renderer), given the game's own choice. */
+	//? if >=1.21.9
 	public static HumanoidModel.ArmPose armPose(Avatar avatar, ItemStack stack, InteractionHand hand, HumanoidModel.ArmPose pose) {
+	//? else
+	//public static HumanoidModel.ArmPose armPose(net.minecraft.world.entity.LivingEntity avatar, ItemStack stack, InteractionHand hand, HumanoidModel.ArmPose pose) {
 		ShieldFixesModule m = instance;
 		if (m == null || !m.active() || !m.animationFix.get() || !(avatar instanceof Player p) || stack.isEmpty()) return pose;
 		Boolean raised = m.showRaised(p);

@@ -7,6 +7,7 @@ import com.stellarclient.gui.loading.StellarLoading;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+//? if >=26.3
 import net.minecraft.server.packs.PackMetadataResources;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** The Stellar icon on the game window and taskbar instead of Minecraft's grass block. */
 @Mixin(Window.class)
 public abstract class WindowIconMixin {
+	//? if >=26.3 {
 	@Shadow
 	private void setIcon(List<IoSupplier<InputStream>> icons) throws IOException {
 	}
@@ -32,4 +34,18 @@ public abstract class WindowIconMixin {
 			StellarClient.LOGGER.warn("Couldn't set the Stellar window icon: {}", e.toString());
 		}
 	}
+	//?} else {
+	/*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setIcon", at = @At(value = "INVOKE",
+		target = "Lcom/mojang/blaze3d/platform/IconSet;getStandardIcons(Lnet/minecraft/server/packs/PackResources;)Ljava/util/List;"))
+	private List<IoSupplier<InputStream>> stellar$icon(IconSet icons, net.minecraft.server.packs.PackResources resources,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<List<IoSupplier<InputStream>>> original) throws IOException {
+		try {
+			return StellarLoading.icons();
+		} catch (IOException | RuntimeException e) {
+			// Keep Minecraft's own icon if ours can't be set.
+			StellarClient.LOGGER.warn("Couldn't set the Stellar window icon: {}", e.toString());
+			return original.call(icons, resources);
+		}
+	}
+	*///?}
 }

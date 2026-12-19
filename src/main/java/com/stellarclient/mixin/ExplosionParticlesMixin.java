@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-
+//? if >=1.21.9 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.random.WeightedList;
@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** PvP Optimizer: no smoke and debris clouds after an explosion (the blast particle itself is stopped in ParticleEngineMixin). */
+// PvP Optimizer: no smoke and debris clouds after an explosion (the blast particle itself is stopped in ParticleEngineMixin).
 @Mixin(ClientLevel.class)
 public abstract class ExplosionParticlesMixin {
 	@Inject(method = "trackExplosionEffects", at = @At("HEAD"), cancellable = true)
@@ -18,3 +18,4 @@ public abstract class ExplosionParticlesMixin {
 		if (Modules.PVP_OPTIMIZER.hidesExplosions()) ci.cancel();
 	}
 }
+//?}
