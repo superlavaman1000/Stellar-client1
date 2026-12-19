@@ -1,39 +1,37 @@
 package com.stellarclient.practice;
 
 import com.stellarclient.StellarClient;
+import com.stellarclient.practice.hub.HubBuilder;
+import com.stellarclient.practice.hub.HubVersions;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.nbt.NbtAccounter;
-import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
  * The Stellar Practice world: Stellar Orbit, the Combat Hub map (the dojo package runs it).
  *
- * Stellar ships the map; the first time you practice it is unpacked into your saves folder, then reopened
- * every time after, so kit edits, supply switches, bot settings and best times stay.
+ * Stellar ships the map as version-independent data (assets/stellar/practice/orbit-hub.hub, see
+ * docs/MULTIVERSION-HUB.md); the first time you practice it is built into your saves folder for the Minecraft
+ * version you are running (HubBuilder, a minute or so behind a progress screen), then reopened every time
+ * after, so kit edits, supply switches, bot settings and best times stay.
  *
  * The folder is "Stellar Orbit Hub". It never reuses a save Stellar didn't unpack itself: older practice
  * maps ("Stellar Combat Hub") and a "Stellar Orbit" you installed by hand stay as they are, and if some
  * other world already has the name, the hub goes in "Stellar Orbit Hub 2" (and so on) instead. Stellar
  * marks its own copy with stellar_practice.txt, which also says which layout of the hub it has ("layout 2":
  * the compact Orbit Hall). A copy with an older layout is moved aside as a dated backup (never deleted) and
- * a fresh one unpacked in its place; chat says so when you arrive.
+ * a fresh one built in its place; chat says so when you arrive. A build that stopped halfway (hub_build.json
+ * still in the folder) continues the next time.
  */
 public final class PracticeWorld {
 	public static final String LEVEL_ID = "Stellar Orbit Hub";
-	private static final String MAP = "/assets/stellar/practice/orbit-hub.zip";
 	/** The dojo's marker: a world with this file runs Combat Hub. */
 	private static final String MARKER = "combat_hub.txt";
 	/** Written into the copy Stellar unpacks, so it only ever opens (or resets) its own. */
@@ -82,43 +80,34 @@ public final class PracticeWorld {
 		return Files.isRegularFile(dir.resolve(OURS)) && Files.isRegularFile(dir.resolve(MARKER));
 	}
 
-	/** Unpacks the bundled map into a folder that doesn't exist yet. */
-	static void install(Path dir) throws IOException {
-		if (Files.exists(dir)) throw new IOException(dir.getFileName() + " already exists");
-		Path part = dir.resolveSibling(dir.getFileName() + ".unpacking");
-		if (Files.exists(part)) deleteTree(part);
-		Files.createDirectories(part);
-		try (InputStream in = PracticeWorld.class.getResourceAsStream(MAP)) {
-			if (in == null) throw new IOException("Combat Hub map missing from the mod");
-			try (ZipInputStream zip = new ZipInputStream(in)) {
-				for (ZipEntry e; (e = zip.getNextEntry()) != null; ) {
-					Path out = part.resolve(e.getName()).normalize();
-					if (!out.startsWith(part)) continue; // never write outside the world folder
-					if (e.isDirectory()) {
-						Files.createDirectories(out);
-					} else {
-						Files.createDirectories(out.getParent());
-						Files.copy(zip, out, StandardCopyOption.REPLACE_EXISTING);
-					}
-				}
-			}
-		}
-		// The world list shows the folder's name, so two hubs never look the same.
-		Path level = part.resolve("level.dat");
-		var tag = NbtIo.readCompressed(level, NbtAccounter.unlimitedHeap());
-		tag.getCompoundOrEmpty("Data").putString("LevelName", dir.getFileName().toString());
-		NbtIo.writeCompressed(tag, level);
-		Files.writeString(part.resolve(OURS), "Stellar Orbit, unpacked by Stellar Client. Practice opens this world.\nlayout " + LAYOUT + "\n");
-		Files.move(part, dir);
+	/**
+	 * Stellar's mark in a hub folder (written before the build starts, so the folder stays Stellar's own even if
+	 * the build is interrupted). The hub only counts as installed once combat_hub.txt is there too.
+	 */
+	static void mark(Path dir) throws IOException {
+		Files.createDirectories(dir);
+		Files.writeString(dir.resolve(OURS), "Stellar Orbit, built by Stellar Client for Minecraft " + HubVersions.target()
+			+ ". Practice opens this world.\nlayout " + LAYOUT + "\n");
 	}
 
-	private static void deleteTree(Path dir) throws IOException {
-		try (var walk = Files.walk(dir)) {
-			for (Path p : walk.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
+	/** Starts building the hub into dir (a folder that doesn't exist yet, or an unfinished build). Public for the game test. */
+	public static boolean build(Minecraft mc, Path dir) {
+		try {
+			mark(dir);
+		} catch (IOException e) {
+			StellarClient.LOGGER.error("Couldn't prepare the Combat Hub folder", e);
+			return false;
 		}
+		HubBuilder.post = com.stellarclient.practice.dojo.OrbitHubFilter::apply;
+		return HubBuilder.start(mc, dir, (folder, session) -> {
+			// The world list shows the folder's name, so two hubs never look the same (HubBuilder set it in level.dat).
+			mark(folder);
+			String missing = HubBuilder.summary(session);
+			if (missing != null) notice = notice == null ? missing : notice + " " + missing;
+		}, notice);
 	}
 
-	/** Moves Stellar's copy aside (kept as a backup) and unpacks a fresh one. Returns the backup's name. */
+	/** Moves Stellar's copy aside (kept as a backup); the next Practice builds a fresh one. Returns the backup's name. */
 	public static String reset(Minecraft mc) throws IOException {
 		return reset(folder(mc));
 	}
@@ -131,7 +120,6 @@ public final class PracticeWorld {
 			for (int i = 2; Files.exists(dir.resolveSibling(backup)); i++) backup = name + " (" + i + ")";
 			Files.move(dir, dir.resolveSibling(backup));
 		}
-		install(dir);
 		return backup;
 	}
 
@@ -148,28 +136,30 @@ public final class PracticeWorld {
 	}
 
 	/**
-	 * Unpacks the hub into dir if it isn't there yet. Stellar's copy with an older layout is moved aside as a
-	 * dated backup first. Returns the backup's name, or null.
+	 * Stellar's copy with an older layout is moved aside as a dated backup, so a fresh one gets built. Returns
+	 * the backup's name, or null.
 	 */
 	static String prepare(Path dir) throws IOException {
-		if (!Files.exists(dir)) {
-			install(dir);
-			return null;
-		}
-		if (Files.isRegularFile(dir.resolve(OURS)) && layout(dir) < LAYOUT) return reset(dir);
+		if (Files.exists(dir) && Files.isRegularFile(dir.resolve(OURS)) && layout(dir) < LAYOUT && !HubBuilder.pending(dir)) return reset(dir);
 		return null;
+	}
+
+	/** Shows chat text the next time you arrive in the hub. */
+	public static void notice(String text) {
+		notice = text;
 	}
 
 	/** Shows the pending chat note once you are in the hub. Called every client tick (PracticeModule). */
 	static void tick(Minecraft mc) {
+		HubBuilder.clientTick(mc);
 		if (notice == null || mc.player == null || mc.gui.screen() != null || !inPracticeWorld(mc)) return;
 		mc.gui.hud.getChat().addClientSystemMessage(net.minecraft.network.chat.Component.literal(notice).withStyle(net.minecraft.ChatFormatting.AQUA));
 		notice = null;
 	}
 
-	/** Opens the hub, unpacking it first if needed. Leaves the current world. */
+	/** Opens the hub, building it first if needed. Leaves the current world. */
 	public static void open(Minecraft mc) {
-		if (inPracticeWorld(mc)) return;
+		if (inPracticeWorld(mc) || HubBuilder.building()) return;
 		if (mc.level != null) mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
 		Path dir = folder(mc);
 		try {
@@ -179,8 +169,12 @@ public final class PracticeWorld {
 				StellarClient.LOGGER.info("Practice hub updated to layout {}; the old copy is now {}", LAYOUT, backup);
 			}
 		} catch (IOException e) {
-			StellarClient.LOGGER.error("Couldn't unpack Combat Hub", e);
+			StellarClient.LOGGER.error("Couldn't move the old Combat Hub aside", e);
 			mc.gui.setScreen(new TitleScreen());
+			return;
+		}
+		if (!Files.exists(dir) || HubBuilder.pending(dir) || !Files.isRegularFile(dir.resolve("level.dat"))) {
+			if (!build(mc, dir)) mc.gui.setScreen(new TitleScreen());
 			return;
 		}
 		TitleScreen title = new TitleScreen();
