@@ -370,6 +370,17 @@ public class PvpStylesScreen extends UiScreen {
 	private static void styleIcon(Ctx c, Style s, float x, float y, float size) {
 		Paint.rect(c.g, x, y, size, size, Tokens.R_PANEL, Theme.mix(Tokens.RAISED, Tokens.accent(), 0.28f));
 		Paint.outline(c.g, x, y, size, size, Tokens.R_PANEL, 1, Theme.withAlpha(0xFFFFFF, 0x14));
+		net.minecraft.world.item.ItemStack item = PvpStyles.iconItem(s);
+		if (item != null) {
+			// The real item, through the game's item renderer: 16 units, a little bigger in a large square.
+			float k = Math.max(1f, (size - 6f) / 16f);
+			c.g.pose().pushMatrix();
+			c.g.pose().translate(x + (size - 16 * k) / 2f, y + (size - 16 * k) / 2f);
+			c.g.pose().scale(k, k);
+			c.g.item(item, 0, 0);
+			c.g.pose().popMatrix();
+			return;
+		}
 		net.minecraft.resources.Identifier art = PvpStyles.iconArt(s);
 		if (art == null) {
 			Icons.drawCentered(c.g, PvpStyles.icon(s), Icons.Weight.FILL, x + size / 2f, y + size / 2f, size * 0.55f, Tokens.TEXT);

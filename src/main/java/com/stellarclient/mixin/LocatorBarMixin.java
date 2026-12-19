@@ -7,11 +7,13 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.stellarclient.module.Modules;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.contextualbar.LocatorBar;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.waypoints.TrackedWaypoint;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -25,22 +27,26 @@ public class LocatorBarMixin {
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V"))
 	private void stellar$head(GuiGraphicsExtractor g, RenderPipeline pipeline, Identifier sprite, int x, int y, int w, int h, int color,
 		Operation<Void> original, @Local(argsOnly = true) TrackedWaypoint waypoint) {
-		PlayerInfo info = Modules.LOCATOR_HEADS.enabled ? stellar$player(waypoint) : null;
-		if (info == null) {
+		PlayerSkin skin = Modules.LOCATOR_HEADS.enabled ? stellar$skin(waypoint) : null;
+		if (skin == null) {
 			original.call(g, pipeline, sprite, x, y, w, h, color);
 			return;
 		}
 		// The face fills the dot's 9x9 square; the outline sits just around it, in the dot's colour.
 		if (Modules.LOCATOR_HEADS.outline.get()) g.fill(x - 1, y - 1, x + w + 1, y + h + 1, color | 0xFF000000);
 		else g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF000000);
-		PlayerFaceExtractor.extractRenderState(g, info.getSkin(), x, y, w);
+		PlayerFaceExtractor.extractRenderState(g, skin, x, y, w);
 	}
 
+	/** The skin of the player (or mannequin) a waypoint stands for, or null for anything else (a dot as usual). */
 	@Unique
-	private static PlayerInfo stellar$player(TrackedWaypoint waypoint) {
+	private static PlayerSkin stellar$skin(TrackedWaypoint waypoint) {
 		UUID uuid = waypoint.id().left().orElse(null);
 		Minecraft mc = Minecraft.getInstance();
 		if (uuid == null || mc.getConnection() == null) return null;
-		return mc.getConnection().getPlayerInfo(uuid);
+		PlayerInfo info = mc.getConnection().getPlayerInfo(uuid);
+		if (info != null) return info.getSkin();
+		if (mc.level != null && mc.level.getEntity(uuid) instanceof ClientAvatarEntity avatar) return avatar.getSkin();
+		return null;
 	}
 }

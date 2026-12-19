@@ -26,6 +26,10 @@ import java.util.regex.Pattern;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.ModMetadata;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 
 /**
  * The PvP Styles catalogue: for each PvP mode (Crystal, Sword, Mace...) the Stellar modules worth turning on,
@@ -225,6 +229,28 @@ public final class PvpStyles {
 	}
 
 	// ------------------------------------------------------------------ reading
+
+	/** The real Minecraft item each style is drawn as (by the game's item renderer); the pixel art below is the fallback. */
+	private static final java.util.Map<String, ItemStack> ITEMS = new java.util.HashMap<>();
+
+	/** The style's item icon, or null for a style without one. */
+	public static ItemStack iconItem(Style s) {
+		if (ITEMS.isEmpty()) {
+			ITEMS.put("crystal", new ItemStack(Items.END_CRYSTAL));
+			ITEMS.put("sword", new ItemStack(Items.NETHERITE_SWORD));
+			ITEMS.put("axe", new ItemStack(Items.NETHERITE_AXE));
+			ITEMS.put("mace", new ItemStack(Items.MACE));
+			ITEMS.put("spear", new ItemStack(Items.NETHERITE_SPEAR));
+			ITEMS.put("pot", PotionContents.createItemStack(Items.SPLASH_POTION, Potions.STRONG_HEALING));
+			ITEMS.put("nethpot", new ItemStack(Items.NETHERITE_CHESTPLATE));
+			ITEMS.put("uhc", new ItemStack(Items.GOLDEN_APPLE));
+			ITEMS.put("smp", new ItemStack(Items.GRASS_BLOCK));
+			ITEMS.put("cart", new ItemStack(Items.TNT_MINECART));
+			ITEMS.put("hypixel", new ItemStack(Items.DIAMOND_SWORD));
+			ITEMS.put("general", new ItemStack(Items.TOTEM_OF_UNDYING));
+		}
+		return ITEMS.get(s.id());
+	}
 
 	/** Styles with their own pixel-art icon (textures/gui/pvp/<id>.png, drawn by tools/pvp-icons/make-pvp-icons.js). */
 	private static final java.util.Set<String> ART = java.util.Set.of("crystal", "sword", "axe", "mace", "spear", "pot", "nethpot", "uhc",
