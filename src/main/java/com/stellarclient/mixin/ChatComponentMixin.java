@@ -62,7 +62,9 @@ public abstract class ChatComponentMixin {
 	}
 
 	/** Smooth chat: new messages slide in from below. */
-	//? if >=26.1 {
+	//? if >=26.4 {
+	/*@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
+	*///?} elif >=26.1 {
 	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
 	//?} elif >=1.21.11 {
 	/*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIIZZ)V",
@@ -70,7 +72,9 @@ public abstract class ChatComponentMixin {
 	/*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIZ)V",*/
 		at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
 	private void stellar$slide(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
-		//? if >=26.1 {
+		//? if >=26.4 {
+		/*net.minecraft.client.gui.Font font, int ticks, ChatComponent.DisplayMode mode, boolean changeCursor, CallbackInfo ci) {
+		*///?} elif >=26.1 {
 		net.minecraft.client.gui.Font font, int ticks, int mouseX, int mouseY, ChatComponent.DisplayMode mode, boolean changeCursor, CallbackInfo ci) {
 		//?} elif >=1.21.11 {
 		/*net.minecraft.client.gui.Font font, int ticks, int mouseX, int mouseY, boolean focused, boolean changeCursor, CallbackInfo ci) {
