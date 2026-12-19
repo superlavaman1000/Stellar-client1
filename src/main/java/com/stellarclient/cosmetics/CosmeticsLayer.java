@@ -65,8 +65,14 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			&& Math.abs(m.m01()) < e && Math.abs(m.m02()) < e && Math.abs(m.m10()) < e && Math.abs(m.m12()) < e && Math.abs(m.m20()) < e && Math.abs(m.m21()) < e;
 	}
 
+	//? if >=1.21.9 {
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+	//?} else {
+	/*@Override
+	public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+		SubmitNodeCollector collector = SubmitNodeCollector.of(buffers);
+	*///?}
 		boolean preview = state.id == PreviewAvatar.ID;
 		boolean cape = cape(poseStack, collector, lightCoords, state, preview);
 		// Menu previews show what's being tried on even while cosmetics are hidden (wearing() handles that).

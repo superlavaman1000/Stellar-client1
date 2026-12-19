@@ -115,6 +115,15 @@ public interface GuiGraphicsCompat {
 		self().blit(type(pipeline), texture, x, y, u, v, width, height, srcWidth, srcHeight, textureWidth, textureHeight, color);
 	}
 
+	// A sprite from another atlas (mob effect icons: 26.x puts them in the GUI atlas, 1.21.5 in their own).
+	default void blitSprite(RenderPipeline pipeline, net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, int x, int y, int width, int height) {
+		self().blitSprite(type(pipeline), sprite, x, y, width, height);
+	}
+
+	default void blitSprite(RenderPipeline pipeline, net.minecraft.client.renderer.texture.TextureAtlasSprite sprite, int x, int y, int width, int height, int color) {
+		self().blitSprite(type(pipeline), sprite, x, y, width, height, color);
+	}
+
 	default void blitSprite(RenderPipeline pipeline, ResourceLocation sprite, int x, int y, int width, int height) {
 		self().blitSprite(type(pipeline), sprite, x, y, width, height);
 	}

@@ -138,7 +138,7 @@ if (family == '1.21.5') {
 			replace 'import net\\.minecraft\\.world\\.entity\\.player\\.PlayerSkin;', 'import net.minecraft.client.resources.PlayerSkin;', 'import net\\.minecraft\\.client\\.resources\\.PlayerSkin;', 'import net.minecraft.world.entity.player.PlayerSkin;'
 			replace 'net\\.minecraft\\.client\\.model\\.player\\.PlayerModel', 'net.minecraft.client.model.PlayerModel', '(?!)', ''
 			replace 'net\\.minecraft\\.client\\.multiplayer\\.chat\\.GuiMessageSource\\b', 'com.stellarclient.compat.GuiMessageSource', '(?!)', ''
-			replace 'net([./])minecraft\\1client\\1multiplayer\\1chat\\1GuiMessage', 'net$1minecraft$1client$1GuiMessage', '(?!)', ''
+			replace 'net([./])minecraft\\1client\\1multiplayer\\1chat\\1GuiMessage(?!Source)', 'net$1minecraft$1client$1GuiMessage', '(?!)', ''
 			replace 'import net\\.minecraft\\.world\\.entity\\.(?:Avatar|player\\.Player);', 'import net.minecraft.world.entity.player.Player;', '(?!)', ''
 			replace 'import net\\.minecraft\\.client\\.gui\\.(?:Hud|Gui);', 'import net.minecraft.client.gui.Gui;', '(?!)', ''
 			// 26.3 classes that 1.21.5 doesn't have: same-named stand-ins in com.stellarclient.compat
@@ -159,7 +159,7 @@ if (family == '1.21.5') {
 			// fonts are plain ResourceLocations before 1.21.9's FontDescription
 			replace 'import net\\.minecraft\\.network\\.chat\\.FontDescription;', 'import net.minecraft.resources.ResourceLocation;', '(?!)', ''
 			replace 'new FontDescription\\.Resource\\(', '(', '(?!)', ''
-			replace '\\bFontDescription\\b', 'ResourceLocation', '(?!)', ''
+			replace '(?<!chat\\.)\\bFontDescription\\b(?!\\.Resource)', 'ResourceLocation', '(?!)', ''
 			// authlib 6 (1.21.5) GameProfile and WorldVersion have getters, not record accessors
 			replace '\\bgetProfile\\(\\)\\.id\\(\\)', 'getProfile().getId()', '(?!)', ''
 			replace '\\bgetProfile\\(\\)\\.name\\(\\)', 'getProfile().getName()', '(?!)', ''
@@ -170,7 +170,7 @@ if (family == '1.21.5') {
 			// PlayerSkin holds ResourceLocations before 1.21.9's ClientAsset textures
 			replace '\\.body\\(\\)\\.texturePath\\(\\)', '.texture()', '(?!)', ''
 			replace '\\.cape\\(\\)\\.texturePath\\(\\)', '.capeTexture()', '(?!)', ''
-			replace '\\b(skin|base)\\.cape\\(\\)', '$1.capeTexture()', '(?!)', ''
+			replace '\\b(skin|base)\\.cape\\(\\)(?!\\.texturePath)', '$1.capeTexture()', '(?!)', ''
 			replace 'new PlayerSkin\\((\\w+)\\.body\\(\\), new ClientAsset\\.ResourceTexture\\((\\w+), \\2\\), new ClientAsset\\.ResourceTexture\\(\\2, \\2\\), \\1\\.model\\(\\), \\1\\.secure\\(\\)\\)', 'new PlayerSkin($1.texture(), $1.textureUrl(), $2, $2, $1.model(), $1.secure())', '(?!)', ''
 			replace 'import net\\.minecraft\\.core\\.ClientAsset;', '', '(?!)', ''
 			// practice/world code: items and enchantments newer than 1.21.5 (spears, copper gear, Lunge, egg colours)
@@ -211,15 +211,51 @@ if (family == '1.21.5') {
 			replace '\\bgetBlockStateModelSet\\(\\)', 'getBlockModelShaper()', '(?!)', ''
 			replace '\\bmodels\\.get\\(state\\)', 'models.getBlockModel(state)', '(?!)', ''
 			replace 'net\\.minecraft\\.client\\.renderer\\.block\\.dispatch\\.BlockStateModelPart', 'net.minecraft.client.renderer.block.model.BlockModelPart', '(?!)', ''
-			replace '\\bBlockStateModelPart\\b', 'BlockModelPart', '(?!)', ''
+			replace '(?<!dispatch\\.)\\bBlockStateModelPart\\b', 'BlockModelPart', '(?!)', ''
 			replace 'net\\.minecraft\\.client\\.resources\\.model\\.geometry\\.BakedQuad', 'net.minecraft.client.renderer.block.model.BakedQuad', '(?!)', ''
 			replace '\\.materialInfo\\(\\)\\.', '.', '(?!)', ''
 			replace '\\bPlayerFaceExtractor\\.extractRenderState\\(', 'PlayerFaceRenderer.draw(', '(?!)', ''
-			replace '\\bPlayerFaceExtractor\\b', 'PlayerFaceRenderer', '(?!)', ''
+			replace '\\bPlayerFaceExtractor\\b(?!\\.extractRenderState)', 'PlayerFaceRenderer', '(?!)', ''
 			// window icon from a pack: PackResources before 26.x's PackMetadataResources
 			replace '\\bPackMetadataResources\\b', 'PackResources', '(?!)', ''
 			// the add/edit server screen was EditServerScreen before 1.21.9
 			replace '\\bManageServerScreen\\b', 'EditServerScreen', '(?!)', ''
+			// graphics: GraphicsStatus / graphicsMode() before 26.x's GraphicsPreset (which adds CUSTOM)
+			replace '\\bGraphicsPreset\\b', 'GraphicsStatus', '(?!)', ''
+			replace '\\bgraphicsPreset\\(\\)', 'graphicsMode()', '(?!)', ''
+			// key categories are translation-key strings before 1.21.9 (26.x Category.register(ns:path) is "key.category.ns.path")
+			replace 'KeyMapping\\.Category\\.register\\((?:Identifier|ResourceLocation)\\.fromNamespaceAndPath\\(([^,]+),\\s*"([\\w/]+)"\\)\\)', '"key.category." + $1 + ".$2"', '(?!)', ''
+			replace 'KeyMapping\\.Category\\.DEBUG\\b', '"key.categories.debug"', '(?!)', ''
+			replace 'KeyMapping\\.Category\\b(?!\\.(?:register|DEBUG))', 'String', '(?!)', ''
+			replace '(\\w+)\\.getCategory\\(\\)\\.label\\(\\)', 'net.minecraft.network.chat.Component.translatable($1.getCategory())', '(?!)', ''
+			replace '(\\w+)\\.getCategory\\(\\)\\.id\\(\\)\\.getNamespace\\(\\)', '($1.getCategory().startsWith("key.categories.") ? "minecraft" : "")', '(?!)', ''
+			// outline render state stand-in
+			replace 'net\\.minecraft\\.client\\.renderer\\.state\\.level\\.BlockOutlineRenderState', 'com.stellarclient.compat.level.BlockOutlineRenderState', '(?!)', ''
+			replace 'InputConstants\\.getKey\\(event\\)', 'InputConstants.getKey(event.key(), event.keycode())', '(?!)', ''
+			replace 'com\\.mojang\\.renderpearl\\.api\\.pipeline\\.', 'com.mojang.blaze3d.pipeline.', '(?!)', ''
+			replace 'net\\.minecraft\\.util\\.Util\\b', 'net.minecraft.Util', '(?!)', ''
+			replace '(?:net\\.minecraft\\.client\\.)?\\bMinecraft\\.getInstance\\(\\)\\.has(Shift|Control|Alt)Down\\(\\)', 'net.minecraft.client.gui.screens.Screen.has$1Down()', '(?!)', ''
+			replace '\\.debugEntries\\.isOverlayVisible\\(\\)', '.getDebugOverlay().showDebugScreen()', '(?!)', ''
+			replace '\\bScreens\\.getWidgets\\(', 'Screens.getButtons(', '(?!)', ''
+			replace '\\bScreenEvents\\.afterExtract\\(', 'ScreenEvents.afterRender(', '(?!)', ''
+			replace '\\bScreenEvents\\.beforeExtract\\(', 'ScreenEvents.beforeRender(', '(?!)', ''
+			replace '\\binvertMouseY\\b', 'invertYMouse', '(?!)', ''
+			replace '\\.getWindow\\(\\)\\.isFocused\\(\\)', '.isWindowActive()', '(?!)', ''
+			replace '\\b(\\w+)\\.isSwinging\\(\\)', '$1.swinging', '(?!)', ''
+			replace '\\b(?:Hud|Gui)\\.getMobEffectSprite\\(', 'net.minecraft.client.Minecraft.getInstance().getMobEffectTextures().get(', '(?!)', ''
+			replace '\\.nameAndId\\(\\)', '.getGameProfile()', '(?!)', ''
+			// an explosion packet has no radius before 1.21.9: shield fixes assume the largest common one (end crystal)
+			replace '\\bpacket\\.radius\\(\\)', '6.0f', '(?!)', ''
+			replace '\\bgetLastDamageSource\\(\\d+\\)', 'getLastDamageSource()', '(?!)', ''
+			replace 'set -> set\\.contains\\(source\\.typeHolder\\(\\)\\)', 'set -> source.is(set)', '(?!)', ''
+			replace '\\b(\\w+)\\.last\\(\\)\\.set\\((\\w+)\\.last\\(\\)\\)', 'com.stellarclient.compat.PoseCopy.set($1.last(), $2.last())', '(?!)', ''
+			replace '\\bClientTooltipComponentCallback\\b', 'TooltipComponentCallback', '(?!)', ''
+			replace '\\bLivingEntityRenderLayerRegistrationCallback\\b', 'LivingEntityFeatureRendererRegistrationCallback', '(?!)', ''
+			replace '\\b(?:AvatarRenderer|PlayerRenderer)<\\?>', 'PlayerRenderer', '(?!)', ''
+			replace '\\bextractProgressBar\\b', 'drawProgressBar', '(?!)', ''
+			// GUI blits take a Function<ResourceLocation, RenderType> before 1.21.6, not a RenderPipeline (mixin descriptors and handler parameters)
+			replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Ljava/util/function/Function;', '(?!)', ''
+			replace '(?:com\\.mojang\\.renderpearl\\.api\\.pipeline\\.)?\\bRenderPipeline pipeline\\b', 'java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> pipeline', '(?!)', ''
 			// word renames
 			replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
 			replace '\\bIdentifier\\b', 'ResourceLocation', '\\bResourceLocation\\b', 'Identifier'
@@ -233,8 +269,8 @@ if (family == '1.21.5') {
 			// 26.1 renamed the GUI's render* methods to extract* (Screen.render -> extractRenderState, renderBackground ->
 			// extractBackground, Gui.renderCrosshair -> extractCrosshair, ...), and Stellar's own methods follow that naming.
 			replace '\\bextractRenderStateWithTooltipAndSubtitles\\b', 'renderWithTooltip', '(?!)', ''
-			replace '\\bextractRenderState\\b', 'render', '(?!)', ''
-			replace '\\bextract(?!RenderState\\b)([A-Z]\\w*)', 'render$1', '(?!)', ''
+			replace '(?<!PlayerFaceExtractor\\.)\\bextractRenderState\\b', 'render', '(?!)', ''
+			replace '\\bextract(?!RenderState|ProgressBar\\b)([A-Z]\\w*)', 'render$1', '(?!)', ''
 			replace '\\bgui\\.hud\\.', 'gui.', '(?!)', ''
 			replace '\\bHud\\b', 'Gui', '(?!)', ''
 		}

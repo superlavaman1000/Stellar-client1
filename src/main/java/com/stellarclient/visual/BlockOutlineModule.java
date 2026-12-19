@@ -70,8 +70,13 @@ public class BlockOutlineModule extends Module {
 		poseStack.scale(1.006f, 1.006f, 1.006f);
 		poseStack.translate(-cx, -cy, -cz);
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
+		//? if >=1.21.9 {
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
+		//?} else {
+		/*float width = thickness.get().floatValue(); // 1.21.5 lines have the game's own width
+		var type = RenderTypes.lines();
+		*///?}
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
 		poseStack.popPose();
 		lastDrawn = pos.immutable();

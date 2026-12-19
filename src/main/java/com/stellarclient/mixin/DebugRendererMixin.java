@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.11 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -17,3 +18,25 @@ public class DebugRendererMixin {
 		if (Modules.HITBOXES.enabled) Modules.HITBOXES.emit(Minecraft.getInstance(), frustum, camX, camY, camZ);
 	}
 }
+//?} else {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.debug.DebugRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// Before gizmos (1.21.11) the debug renderer draws straight into the level's buffers.
+@Mixin(DebugRenderer.class)
+public class DebugRendererMixin {
+	@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$hitboxes(PoseStack poseStack, Frustum frustum, MultiBufferSource.BufferSource buffers, double camX, double camY, double camZ,
+		CallbackInfo ci) {
+		if (Modules.HITBOXES.enabled) Modules.HITBOXES.emit(Minecraft.getInstance(), frustum, poseStack, buffers, camX, camY, camZ);
+	}
+}
+*///?}

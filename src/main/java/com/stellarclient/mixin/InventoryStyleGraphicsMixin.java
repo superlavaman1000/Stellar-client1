@@ -61,6 +61,7 @@ public abstract class InventoryStyleGraphicsMixin {
 		}
 	}
 
+	//? if >=1.21.6 {
 	@Shadow
 	public abstract void text(Font font, FormattedCharSequence str, int x, int y, int color, boolean dropShadow);
 
@@ -77,4 +78,23 @@ public abstract class InventoryStyleGraphicsMixin {
 			stellar$reblit = false;
 		}
 	}
+	//?} else {
+	/*// 1.21.5: container labels go through drawString, which returns the end x.
+	@Shadow
+	public abstract int drawString(Font font, FormattedCharSequence str, int x, int y, int color, boolean dropShadow);
+
+	@Inject(method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I", at = @At("HEAD"), cancellable = true)
+	private void stellar$label(Font font, FormattedCharSequence str, int x, int y, int color, boolean dropShadow,
+		org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Integer> cir) {
+		if (stellar$reblit || !InventoryStyle.active()) return;
+		int c = InventoryStyle.labelColor(color);
+		if (c == color) return;
+		stellar$reblit = true;
+		try {
+			cir.setReturnValue(drawString(font, str, x, y, c, InventoryStyle.labelShadow(color, dropShadow)));
+		} finally {
+			stellar$reblit = false;
+		}
+	}
+	*///?}
 }

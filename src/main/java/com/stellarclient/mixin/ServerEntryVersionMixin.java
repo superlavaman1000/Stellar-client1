@@ -37,8 +37,15 @@ public abstract class ServerEntryVersionMixin {
 		}
 	}
 
+	//? if >=1.21.9 {
 	@Inject(method = "extractContent", at = @At("TAIL"))
 	private void stellar$versionTag(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+	//?} else {
+	/*// Before 1.21.9 the row is drawn by render(graphics, index, top, left, width, height, mouseX, mouseY, hovered, delta).
+	@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$versionTag(GuiGraphicsExtractor g, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered,
+		float a, CallbackInfo ci) {
+	*///?}
 		String label = ServerVersions.rowLabel(serverData);
 		if (label == null) return;
 		ServerSelectionList.OnlineServerEntry self = (ServerSelectionList.OnlineServerEntry) (Object) this;
@@ -46,15 +53,24 @@ public abstract class ServerEntryVersionMixin {
 		// Where Minecraft put the player count (or the version when incompatible), as in extractContent.
 		Component status = serverData.state() == ServerData.State.INCOMPATIBLE
 			? serverData.version.copy().withStyle(ChatFormatting.RED) : serverData.status;
+		//? if >=1.21.9
 		int statusX = self.getContentRight() - 10 - 5 - mc.font.width(status) - 5;
+		//? if <1.21.9
+		/*int statusX = left + width - 10 - 5 - mc.font.width(status) - 5;*/
 		boolean forced = !label.startsWith(ServerVersions.AUTO);
 		float tw = Text.width(TextRole.CAPTION, label) + 8;
 		float right = statusX - (mc.font.width(status) > 0 ? 5 : 0);
 		float x = right - tw;
+		//? if >=1.21.9
 		float y = self.getContentY();
+		//? if <1.21.9
+		/*float y = top;*/
 		float h = 9;
 		// Keep clear of the server's name.
+		//? if >=1.21.9
 		float nameRight = self.getContentX() + 35 + mc.font.width(serverData.name) + 6;
+		//? if <1.21.9
+		/*float nameRight = left + 35 + mc.font.width(serverData.name) + 6;*/
 		if (x < nameRight) return;
 		int accent = Tokens.accent();
 		Paint.rect(g, x, y, tw, h, Tokens.R_CONTROL, forced ? Theme.withAlpha(accent, 0x40) : 0x50101418);
