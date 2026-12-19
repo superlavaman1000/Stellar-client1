@@ -35,21 +35,11 @@ public final class TrimPatterns {
 		return (h ^ (h >>> 16)) & 0xFFFF;
 	}
 
-	/** Constellation is painted at four pixels to the armor texel, so its stars and lines can be fine. */
-	public static final int CONSTELLATION = 6;
-
-	/** Pixels per armor texel in the pattern's texture (its size is W * scale x H * scale). */
-	public static int scale(int pattern) {
-		return pattern == CONSTELLATION ? Constellation.S : 1;
-	}
-
 	/**
-	 * Paints a pattern for one armor layer. mask says where the armor is (W x H); the result
-	 * (W * scale x H * scale, see {@link #scale}) holds a shade 1 to 8 (dark to light) where there is trim and 0
-	 * elsewhere.
+	 * Paints a pattern for one armor layer. mask says where the armor is (W x H); the result holds a shade
+	 * 1 to 8 (dark to light) where there is trim and 0 elsewhere.
 	 */
 	public static byte[] paint(int pattern, boolean[] mask) {
-		if (pattern == CONSTELLATION) return Constellation.paint(mask, FACES);
 		byte[] out = new byte[W * H];
 		for (int[] f : FACES) {
 			// The armor's reach on this plate: trim follows the armor, not the whole plate (boots are short).
@@ -139,7 +129,8 @@ public final class TrimPatterns {
 				int glyph = hash(x / 2, part * 5 + face, 9);
 				return ((glyph >> (by * 2 + x % 2)) & 1) == 1 ? 7 : 0;
 			}
-			// 6, Constellation, is painted finer: see Constellation.
+			case 6: // Constellation: bright stars joined by faint lines, a drawn one down the legs
+				return Constellation.shade(part, face, x, y, w, h, rim, hem);
 			default: { // Regal: a fine border, a dotted inner line, and a diamond on the chest and brow
 				if (!side) return part == HEAD && face == TOP && rim ? 6 : 0;
 				if (hem) return 6;

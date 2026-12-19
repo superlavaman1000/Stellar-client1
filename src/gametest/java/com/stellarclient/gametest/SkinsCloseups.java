@@ -348,7 +348,7 @@ final class SkinsCloseups {
 
 	/**
 	 * STELLAR_GAMETEST_ONLY=constellation: the Constellation trim on another Stellar player (a mannequin in a full
-	 * suit) in two materials and colours, seen from the front, the side and the back, whole and up close on the
+	 * suit) in two materials and three colours, seen from the front, the side and the back, whole and up close on the
 	 * legs and boots; then its leggings without boots (the part boots hide), and the card pictures.
 	 * Screenshots: skin-con-*.
 	 */
@@ -369,7 +369,7 @@ final class SkinsCloseups {
 			mc.options.fov().set(30);
 			Wardrobe.clear();
 		});
-		String[][] suits = {{"netherite", "AQUA"}, {"diamond", "GOLD"}};
+		String[][] suits = {{"netherite", "AQUA"}, {"diamond", "GOLD"}, {"netherite", "AMETHYST"}};
 		for (String[] suit : suits) {
 			String m = suit[0];
 			server.runCommand("kill @e[tag=stellar_con]");
@@ -392,13 +392,35 @@ final class SkinsCloseups {
 				}
 			}
 		}
-		// Leggings without boots: the part of the hunter the boots cover.
-		server.runCommand("data merge entity @e[tag=stellar_con,limit=1] {Rotation:[0f,0f]}");
-		server.runCommand("item replace entity @e[tag=stellar_con] armor.feet with minecraft:air");
+		// Leggings without boots: the part of the constellation the boots cover.
+		// (a fresh mannequin: one turned round by data merge keeps its body turned away)
+		server.runCommand("kill @e[tag=stellar_con]");
+		ctx.waitTicks(40);
+		server.runCommand("summon minecraft:mannequin 0.5 100 -3.5 {Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{"
+			+ "chest:{id:\"minecraft:netherite_chestplate\",count:1},legs:{id:\"minecraft:netherite_leggings\",count:1}}}");
+		ctx.waitTicks(20);
+		wearConstellation(ctx, "AMETHYST");
 		lookFrom(ctx, world, -1.4, 32);
 		snap(ctx, "con-no-boots-legs");
 		server.runCommand("kill @e[tag=stellar_con]");
 		ctx.runOnClient(mc -> RemoteCosmetics.clear());
+		// Vanilla trims on the same suits, to hold the Constellation up against.
+		String[][] vanilla = {{"netherite", "silence", "diamond"}, {"netherite", "sentry", "diamond"}, {"diamond", "wayfinder", "gold"}};
+		for (String[] v : vanilla) {
+			server.runCommand("kill @e[tag=stellar_con]");
+			ctx.waitTicks(40);
+			String trim = ",components:{\"minecraft:trim\":{material:\"minecraft:" + v[2] + "\",pattern:\"minecraft:" + v[1] + "\"}}";
+			StringBuilder eq = new StringBuilder();
+			String[][] slots = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
+			for (String[] s : slots) eq.append(eq.isEmpty() ? "" : ",").append(s[0]).append(":{id:\"minecraft:").append(v[0]).append('_').append(s[1]).append("\",count:1").append(trim).append('}');
+			server.runCommand("summon minecraft:mannequin 0.5 100 -3.5 {Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{" + eq + "}}");
+			ctx.waitTicks(20);
+			lookFrom(ctx, world, 0.5, 10);
+			snap(ctx, "con-vanilla-" + v[1] + "-" + v[0] + "-front");
+			lookFrom(ctx, world, -1.4, 32);
+			snap(ctx, "con-vanilla-" + v[1] + "-" + v[0] + "-front-legs");
+		}
+		server.runCommand("kill @e[tag=stellar_con]");
 		Cosmetic c = Cosmetic.TRIM_CONSTELLATION;
 		ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(c));
 		ctx.waitTicks(30);

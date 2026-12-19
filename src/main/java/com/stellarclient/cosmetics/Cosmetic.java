@@ -155,7 +155,7 @@ public enum Cosmetic {
 	TRIM_IVY("Ivy", Slot.TRIM, Rarity.RARE, "A vine winding up your armor, a leaf every few steps.", false),
 	TRIM_CIRCUIT("Circuit", Slot.TRIM, Rarity.EPIC, "Circuit traces with right-angle turns and bright solder points.", false),
 	TRIM_RUNIC("Runic", Slot.TRIM, Rarity.EPIC, "A band of runes between two lines across the chest, brow and boots.", false),
-	TRIM_CONSTELLATION("Constellation", Slot.TRIM, Rarity.LEGENDARY, "Twinkling stars over every plate, and whole constellations traced in fine lines down the legs and across the boots.", false),
+	TRIM_CONSTELLATION("Constellation", Slot.TRIM, Rarity.LEGENDARY, "Bright stars joined by faint lines over every plate, a starlit hem and a drawn constellation on the leggings and boots.", false),
 	TRIM_REGAL("Regal", Slot.TRIM, Rarity.LEGENDARY, "A fine border, a dotted inner line and a diamond on the chest and brow.", false),
 
 	// ---- Emotes: animations played from the emote wheel (see com.stellarclient.emotes.EmoteClips) ----
