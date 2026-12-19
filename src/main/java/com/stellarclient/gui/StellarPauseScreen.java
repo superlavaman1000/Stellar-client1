@@ -81,15 +81,13 @@ public class StellarPauseScreen extends UiScreen {
 		if (cm.pauseLinks.get()) {
 		link("gui.advancements", () -> minecraft.gui.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this)));
 		link("gui.stats", () -> minecraft.gui.setScreen(new StatsScreen(this, minecraft.player.getStats())));
-		//? if >=26.3 {
+		//? if >=26.3
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
-		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
-			link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
-				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this));
-		}
-		//?} else {
-		/*// (no world options or friends list before 26.3)
-		*///?}
+		//? if >=26.3
+		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft, this::openFriends, this));
+		//? if >=26.4 {
+		/*Button report = link("menu.other_players", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
+		*///?} else
 		Button report = link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
 		if (minecraft.getSingleplayerServer() != null && minecraft.player != null
 			//? if >=1.21.9
@@ -97,6 +95,9 @@ public class StellarPauseScreen extends UiScreen {
 			//? else
 			//&& minecraft.player.connection.getOnlinePlayerIds().stream().allMatch(id -> id.equals(minecraft.player.getUUID()))) {
 			report.enabled = false;
+			//? if >=26.4 {
+			/*report.tooltip(Component.translatable("menu.other_players.no_players").getString());
+			*///?} else
 			report.tooltip(Component.translatable("menu.playerReporting.no_players").getString());
 		}
 		link("menu.sendFeedback", () -> ConfirmLinkScreen.confirmLinkNow(this,
@@ -147,6 +148,17 @@ public class StellarPauseScreen extends UiScreen {
 		}
 		return minecraft.player.connection.serverLinks().isEmpty() ? Optional.empty() : dialogs.get(Dialogs.SERVER_LINKS);
 	}
+
+	//? if >=26.4 {
+	/*private void openFriends() {
+		minecraft.gui.setScreen(new FriendsOverlayScreen(minecraft, this));
+	}
+	*///?}
+	//? if >=26.3 && <26.4 {
+	private void openFriends() {
+		minecraft.gui.setScreen(new FriendsOverlayScreen(this));
+	}
+	//?}
 
 	/** Save and Quit / Disconnect, through vanilla's draft-report check; on a server, Smart Disconnect asks first. */
 	private void leave() {

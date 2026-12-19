@@ -25,6 +25,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LoadingOverlayMixin {
 	@Inject(method = "registerTextures", at = @At("TAIL"))
 	private static void stellar$registerWordmark(TextureManager textures, CallbackInfo ci) {
+		//? if >=26.4 {
+		/*textures.registerProvider(StellarLoading.WORDMARK, new StellarLoading.WordmarkTexture());
+		*///?} else
 		textures.registerAndLoad(StellarLoading.WORDMARK, new StellarLoading.WordmarkTexture());
 	}
 

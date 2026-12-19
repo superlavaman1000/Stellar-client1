@@ -160,6 +160,12 @@ function register() {
   handle('social:send', () => true);
   handle('stellar:instance', () => instances.list().find((i) => i.stellar));
   handle('stellar:supported', () => stellarAddon.supported().mcVersion);
+  // The version picker: canned, as if releases had jars for 26.3 and 26.4.
+  handle('stellar:versions', () => {
+    const v = require(path.join(MAIN, 'stellar-versions.js'));
+    const ready = new Set(['26.3', '26.4']);
+    return { current: '26.3', offline: false, versions: v.allVersions().map((version) => ({ version, family: v.familyOf(version), available: ready.has(v.familyOf(version)) })) };
+  });
   handle('stellar:addon', (id) => stellarAddon.info(id));
   handle('stellar:setAddon', (id, on) => {
     stellarAddon.setEnabled(id, Boolean(on));
@@ -180,6 +186,8 @@ function register() {
 
 const SCENARIOS = [
   { name: 'default-home' },
+  { name: 'default-home-versions', run: "document.querySelector('.version-pick').click()" },
+  { name: 'default-home-versions-switch', run: "pickStellarVersion('26.4')" },
   { name: 'default-library', run: "go('library')" },
   { name: 'default-instance-custom', run: () => `go('instance', ${JSON.stringify(ids.pvp)})` },
   { name: 'default-instance-oldversion', run: () => `go('instance', ${JSON.stringify(ids.pack)})` },

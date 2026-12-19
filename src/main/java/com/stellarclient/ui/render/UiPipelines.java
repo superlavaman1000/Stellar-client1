@@ -8,13 +8,22 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.stellarclient.StellarClient;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 //?}
+//? if >=26.4
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;*/
+//? if <26.4
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//? if >=26.4
+/*import com.mojang.blaze3d.vertex.VertexFormat;*/
+//? if >=1.21.9 && <26.4
+import com.mojang.renderpearl.api.vertex.VertexFormat;
+//? if >=26.4
+/*import net.minecraft.client.renderer.pipeline.RenderPipelines;*/
+//? if >=1.21.9 && <26.4
+import net.minecraft.client.renderer.RenderPipelines;
 
 /**
  * The signed-distance-field shape pipelines (shaders/core/ui_shape.vsh/.fsh). They are registered as
@@ -33,7 +42,19 @@ public final class UiPipelines {
 		.addAttribute(DefaultVertexFormat.UV2_SEMANTIC_NAME, GpuFormat.RG16_SINT)
 		.addAttribute(DefaultVertexFormat.UV3_SEMANTIC_NAME, GpuFormat.RG32_FLOAT)
 		.build();
+	//?}
 
+	//? if >=26.4 {
+	/*// 26.4 draws GUI elements with a GuiPipeline; the pipeline itself is built (and compiled) when first used.
+	public static final net.minecraft.client.gui.GuiPipeline FILL = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_fill").build());
+	public static final net.minecraft.client.gui.GuiPipeline OUTLINE = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_outline").withShaderDefine("UI_OUTLINE").build());
+	public static final net.minecraft.client.gui.GuiPipeline SHADOW = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_shadow").withShaderDefine("UI_SHADOW").build());
+	public static final net.minecraft.client.gui.GuiPipeline TEXTURED = net.minecraft.client.gui.GuiPipeline.of(() -> base("ui_textured")
+		.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withShaderDefine("UI_TEXTURED").build());
+
+	private static final net.minecraft.client.gui.GuiPipeline[] ALL = {FILL, OUTLINE, SHADOW, TEXTURED};
+	*///?}
+	//? if >=1.21.9 && <26.4 {
 	public static final RenderPipeline FILL = RenderPipelines.registerOptional(base("ui_fill").build());
 	public static final RenderPipeline OUTLINE = RenderPipelines.registerOptional(base("ui_outline").withShaderDefine("UI_OUTLINE").build());
 	public static final RenderPipeline SHADOW = RenderPipelines.registerOptional(base("ui_shadow").withShaderDefine("UI_SHADOW").build());
@@ -41,10 +62,13 @@ public final class UiPipelines {
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withShaderDefine("UI_TEXTURED").build());
 
 	private static final RenderPipeline[] ALL = {FILL, OUTLINE, SHADOW, TEXTURED};
+	//?}
+	//? if >=1.21.9 {
 
 	private static PipelineCache probed;
 	private static boolean ok;
-	//?} else {
+	//?}
+	//? if <1.21.9 {
 	/*// Before 1.21.9 the shape shaders aren't ported: ready() is false and Paint draws its fallback shapes.
 	public static final RenderPipeline FILL = null;
 	public static final RenderPipeline OUTLINE = null;
@@ -87,9 +111,9 @@ public final class UiPipelines {
 		if (cache != probed) {
 			probed = cache;
 			ok = true;
-			for (RenderPipeline p : ALL) {
+			for (var p : ALL) {
 				try {
-					if (cache.get(p) == null) ok = false;
+					if (missing(cache, p)) ok = false;
 				} catch (RuntimeException e) {
 					ok = false;
 				}
@@ -101,6 +125,16 @@ public final class UiPipelines {
 		/*return false;
 		*///?}
 	}
+	//? if >=26.4 {
+	/*private static boolean missing(PipelineCache cache, net.minecraft.client.gui.GuiPipeline p) {
+		return cache.get(p.pipeline(), net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY.subpass(0)) == null;
+	}
+	*///?}
+	//? if >=1.21.9 && <26.4 {
+	private static boolean missing(PipelineCache cache, RenderPipeline p) {
+		return cache.get(p) == null;
+	}
+	//?}
 	//? if >=1.21.9 {
 
 	private static Identifier id(String path) {

@@ -35,14 +35,22 @@ public abstract class AbstractContainerScreenMixin {
 	@Shadow
 	@Final
 	protected AbstractContainerMenu menu;
+	//? if >=26.4 {
+	/*@Shadow
+	protected abstract net.minecraft.client.gui.components.inventory.SlotWidget getHoveredSlot();
+	*///?} else {
 	@Shadow
 	protected Slot hoveredSlot;
+	//?}
 
 	private Screen stellar$self() {
 		return (Screen) (Object) this;
 	}
 
 	@Inject(method = "extractSlots", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
 	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
 		if (stellar$self() instanceof CreativeModeInventoryScreen || !InventorySearch.filtering(stellar$self())) return;
 		for (Slot slot : menu.slots) {
@@ -53,6 +61,9 @@ public abstract class AbstractContainerScreenMixin {
 	}
 
 	@Inject(method = "extractContents", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$searchBox(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
 	private void stellar$searchBox(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		ContainerWatermark.render((AbstractContainerScreen<?>) (Object) this, g, leftPos, topPos, imageWidth, imageHeight);
 		if (stellar$self() instanceof CreativeModeInventoryScreen) return;
@@ -73,6 +84,9 @@ public abstract class AbstractContainerScreenMixin {
 	/** Drop protection also covers the drop key over a slot, the usual way gear gets thrown from a container. */
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void stellar$confirmSlotDrop(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+		//? if >=26.4 {
+		/*Slot hoveredSlot = getHoveredSlot() == null ? null : getHoveredSlot().slot();
+		*///?}
 		if (cir.isCancelled() || hoveredSlot == null || !hoveredSlot.hasItem()) return;
 		//? if >=1.21.9
 		if (!Minecraft.getInstance().options.keyDrop.matches(event)) return;

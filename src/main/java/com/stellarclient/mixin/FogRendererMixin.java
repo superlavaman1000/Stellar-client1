@@ -24,6 +24,10 @@ public abstract class FogRendererMixin {
 	//? if >=1.21.9 {
 	@Inject(method = "setupFog", at = @At("RETURN"))
 	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
+	//?}
+	//? if >=26.4
+		/*boolean bossFog,*/
+	//? if >=1.21.9 {
 		CallbackInfoReturnable<FogData> cir) {
 		FogData fog = cir.getReturnValue();
 	//?} else {
@@ -33,6 +37,9 @@ public abstract class FogRendererMixin {
 	*///?}
 		// Blindness and Darkness keep their fog: seeing through them would be an unfair advantage.
 		if (camera.entity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS))) return;
+		//? if >=26.4 {
+		/*FogType type = camera.getFogType();
+		*///?} else
 		FogType type = camera.getFluidInCamera();
 		if (type == FogType.WATER) {
 			if (!Modules.CLEAR_WATER.enabled) return;

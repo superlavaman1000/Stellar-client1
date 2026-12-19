@@ -144,6 +144,19 @@ public abstract class UiScreen extends Screen {
 		return minecraft != null && minecraft.level != null;
 	}
 
+	//? if >=26.4 {
+	/*// 26.4 screens get the mouse and frame time from the graphics; Stellar screens keep receiving them as before.
+	@Override
+	public void extractBackground(GuiGraphicsExtractor g) {
+		extractBackground(g, g.mouseX(), g.mouseY(), g.partialTicks());
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		extractRenderState(g, g.mouseX(), g.mouseY(), g.partialTicks());
+	}
+
+	*///?} else
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		beginFrame();
@@ -171,6 +184,7 @@ public abstract class UiScreen extends Screen {
 		return false;
 	}
 
+	//? if <26.4
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		//? if <1.21.9
@@ -186,6 +200,9 @@ public abstract class UiScreen extends Screen {
 		root.render(g, mouseX, mouseY - (1f - a) * Tokens.RISE, clock.dt, clock.time, width, height);
 		Paint.resetAlpha();
 		g.pose().popMatrix();
+		//? if >=26.4 {
+		/*super.extractRenderState(g); // vanilla widgets, if a screen adds any
+		*///?} else
 		super.extractRenderState(g, mouseX, mouseY, partialTick); // vanilla widgets, if a screen adds any
 		//? if <1.21.9
 		//com.stellarclient.compat.cursor.CursorTypes.endFrame();

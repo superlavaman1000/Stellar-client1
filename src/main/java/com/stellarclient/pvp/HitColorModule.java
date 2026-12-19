@@ -6,6 +6,9 @@ import com.stellarclient.module.Module;
 import com.stellarclient.setting.ColorSetting;
 import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
+//? if >=26.4 {
+/*import com.mojang.renderpearl.api.textures.GpuTexture;
+*///?} else
 import net.minecraft.client.renderer.texture.DynamicTexture;
 
 /**
@@ -20,6 +23,10 @@ public class HitColorModule extends Module {
 	public final ColorSetting color = add(new ColorSetting("color", "Hit color", 0xFF8B5CF6));
 	public final NumberSetting strength = add(new NumberSetting("strength", "Strength", 70, 10, 100, 5, "%"));
 
+	//? if >=26.4 {
+	/*private static GpuTexture texture;
+	private static NativeImage pixels;
+	*///?} else
 	private static DynamicTexture texture;
 	private int applied = VANILLA;
 
@@ -27,6 +34,9 @@ public class HitColorModule extends Module {
 		super("hit_color", "Hit Color", "Change the color entities flash when they get hit.", Category.PVP, false);
 	}
 
+	//? if >=26.4 {
+	/*public static void attach(GpuTexture overlay) {
+	*///?} else
 	public static void attach(DynamicTexture overlay) {
 		texture = overlay;
 	}
@@ -48,11 +58,24 @@ public class HitColorModule extends Module {
 	}
 
 	private static void paint(int argb) {
+		//? if >=26.4 {
+		/*// The overlay as vanilla makes it: the hurt tint on top, the white flash below.
+		if (pixels == null) {
+			pixels = new NativeImage(16, 16, false);
+			for (int y = 8; y < 16; y++) {
+				for (int x = 0; x < 16; x++) pixels.setPixel(x, y, net.minecraft.util.ARGB.white((int) ((1.0F - x / 15.0F * 0.75F) * 255.0F)));
+			}
+		}
+		*///?} else {
 		NativeImage pixels = texture.getPixels();
 		if (pixels == null) return;
+		//?}
 		for (int y = 0; y < 8; y++) {
 			for (int x = 0; x < 16; x++) pixels.setPixel(x, y, argb);
 		}
+		//? if >=26.4 {
+		/*if (!texture.isClosed()) pixels.writeToGpuTexture(com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder(), texture);
+		*///?} else
 		texture.upload();
 	}
 }

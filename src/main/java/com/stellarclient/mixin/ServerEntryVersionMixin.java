@@ -37,10 +37,15 @@ public abstract class ServerEntryVersionMixin {
 		}
 	}
 
-	//? if >=1.21.9 {
+	//? if >=1.21.9
 	@Inject(method = "extractContent", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$versionTag(GuiGraphicsExtractor g, boolean hovered, CallbackInfo ci) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
+	*///?}
+	//? if >=1.21.9 && <26.4
 	private void stellar$versionTag(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
-	//?} else {
+	//? if <1.21.9 {
 	/*@Inject(method = "render", at = @At("TAIL"))
 	private void stellar$versionTag(GuiGraphicsExtractor g, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float a,
 		CallbackInfo ci) {
