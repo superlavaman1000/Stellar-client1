@@ -885,7 +885,7 @@ public class WorldMapScreen extends UiScreen {
 				toggleSlime();
 				return true;
 			}
-			if (net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.isActiveAndMatches(com.stellarclient.StellarClient.OPEN_MAP, event)) {
+			if (com.stellarclient.compat.Keys.matches(com.stellarclient.StellarClient.OPEN_MAP, event)) {
 				onClose();
 				return true;
 			}
