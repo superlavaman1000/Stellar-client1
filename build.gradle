@@ -519,4 +519,20 @@ if (stellar1212) {
 		}
 	}
 }
+// The built-in Stellar PvP pack: 1.21.2 reads pack_format (resource pack format 42 on 1.21.2 and 1.21.3).
+if (stellar1212) {
+	processResources {
+		def packOut = destinationDir
+		doLast {
+			def f = new File(packOut, 'resourcepacks/stellar_pvp/pack.mcmeta')
+			if (f.exists()) {
+				def json = new groovy.json.JsonSlurper().parse(f)
+				json.pack.remove('min_format')
+				json.pack.remove('max_format')
+				json.pack.pack_format = 42
+				f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+			}
+		}
+	}
+}
 // ---- end 1.21.2 family ----

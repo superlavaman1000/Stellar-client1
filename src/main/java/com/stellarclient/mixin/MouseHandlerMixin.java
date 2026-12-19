@@ -19,6 +19,9 @@ public abstract class MouseHandlerMixin {
 	/** While zooming, the scroll wheel zooms further instead of changing the hotbar slot. */
 	@Inject(method = "onScroll", cancellable = true, at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/ScrollWheelHandler;getNextScrollWheelSelection(DII)I"))
+	//? if =1.21.2
+	/*private void stellar$zoomScroll(long handle, double xoffset, double yoffset, CallbackInfo ci, @Local(ordinal = 0) int wheel) {*/
+	//? if !=1.21.2
 	private void stellar$zoomScroll(long handle, double xoffset, double yoffset, CallbackInfo ci, @Local(name = "wheel") int wheel) {
 		if (Modules.ZOOM.onScroll(wheel)) ci.cancel();
 	}

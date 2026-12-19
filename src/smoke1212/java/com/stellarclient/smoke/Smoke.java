@@ -56,9 +56,11 @@ public final class Smoke implements ClientModInitializer {
 		BooleanSupplier inWorld = () -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null;
 
 		step("title", () -> {
-		}, () -> mc.getOverlay() == null && mc.screen != null, 80);
+		}, () -> mc.getOverlay() == null && mc.screen != null, 200);
 		step("title-vanilla", () -> mc.setScreen(new TitleScreen()), always, 40);
 		step("menu", () -> mc.setScreen(new com.stellarclient.gui.StellarMenuScreen(null)), always, 40);
+		step("multiplayer", () -> mc.setScreen(new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(new TitleScreen())), always, 40);
+		step("options", () -> mc.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(new TitleScreen(), mc.options)), always, 30);
 		step("create-world", () -> {
 			mc.setScreen(null);
 			LevelSettings settings = new LevelSettings("stellar-smoke-" + System.currentTimeMillis(), GameType.CREATIVE, false,
@@ -77,7 +79,13 @@ public final class Smoke implements ClientModInitializer {
 			mc.player.connection.sendCommand("item replace entity @s weapon.mainhand with minecraft:diamond_sword");
 			mc.player.connection.sendCommand("item replace entity @s weapon.offhand with minecraft:shield");
 		}, always, 60);
+		step("sky", () -> {
+			mc.player.setXRot(-55);
+			mc.player.connection.sendCommand("effect give @s minecraft:jump_boost 600 1");
+		}, always, 80);
+		step("look-down", () -> mc.player.setXRot(60), always, 40);
 		step("chat", () -> {
+			mc.player.setXRot(0);
 			mc.gui.getChat().addMessage(Component.literal("Stellar smoke test: a chat line"));
 			mc.setScreen(new ChatScreen(""));
 		}, always, 30);
