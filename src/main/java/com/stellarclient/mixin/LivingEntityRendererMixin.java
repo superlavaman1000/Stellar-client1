@@ -44,6 +44,14 @@ public class LivingEntityRendererMixin {
 		at = @At("HEAD"))
 	private void stellar$petOrigin(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
 		if (state instanceof PlayerRenderState) CosmeticsLayer.origin(state, poseStack);
+		// the armor layer below needs to know whose armor it draws (cosmetic trims)
+		com.stellarclient.compat.ArmorWearer.id = state instanceof PlayerRenderState p ? p.id : -1;
+	}
+
+	@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+		at = @At("TAIL"))
+	private void stellar$wearerDone(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
+		com.stellarclient.compat.ArmorWearer.id = -1;
 	}
 }
 *///?}

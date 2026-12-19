@@ -290,6 +290,21 @@ if (family == '1.21.5') {
 			// GUI blits take a Function<ResourceLocation, RenderType> before 1.21.6, not a RenderPipeline (mixin descriptors and handler parameters)
 			replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Ljava/util/function/Function;', '(?!)', ''
 			replace '(?:com\\.mojang\\.renderpearl\\.api\\.pipeline\\.)?\\bRenderPipeline pipeline\\b', 'java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.RenderType> pipeline', '(?!)', ''
+			// 1.21.5: shield models are not generic; the shield foil is the entity glint
+			replace '\\bModel<Unit>', 'Model', '(?!)', ''
+			replace '\\bpatternedShieldGlint\\(\\)', 'entityGlint()', '(?!)', ''
+			// CommandEncoder.writeToTexture(texture, image, mip, layer, x, y) -> (texture, image, mip, x, y, width, height, srcX, srcY)
+			replace '\\.writeToTexture\\(([^,()]+(?:\\(\\))?), ([\\w.]+), 0, 0, ([^,()]+), ([^,()]+)\\)', '.writeToTexture($1, $2, 0, $3, $4, $2.getWidth(), $2.getHeight(), 0, 0)', '(?!)', ''
+			// skin lookups and authlib records
+			replace '\\.createLookup\\((.+?), false\\)', '.lookupInsecure($1)', '(?!)', ''
+			replace '\\.profile\\(\\)\\.properties\\(\\)', '.profile().getProperties()', '(?!)', ''
+			replace '\\.leftHandItemState\\b', '.leftHandItem', '(?!)', ''
+			replace '\\b\\w+\\.leftHandItemStack = \\w+;', '{}', '(?!)', ''
+			replace '\\bKeybinds\\.MODULES\\.label\\(\\)', 'net.minecraft.network.chat.Component.translatable(Keybinds.MODULES)', '(?!)', ''
+			// Whole import lines: the 26.4 block's string rules cover these imports from 'import' on, and an overlapping
+			// match that starts earlier wins, so these start at 'import' too and run to the line end (longer than theirs).
+			replace 'import net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.hud\\.(\\w+);(\\r?\\n)', 'import com.stellarclient.compat.hud.$1;$2', '(?!)', ''
+			replace 'import com\\.mojang\\.renderpearl\\.api\\.pipeline\\.(\\w+);(\\r?\\n)', 'import com.mojang.blaze3d.pipeline.$1;$2', '(?!)', ''
 			// word renames
 			replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
 			replace '\\bIdentifier\\b', 'ResourceLocation', '\\bResourceLocation\\b', 'Identifier'

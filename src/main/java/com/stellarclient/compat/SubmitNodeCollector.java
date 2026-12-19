@@ -44,6 +44,11 @@ public final class SubmitNodeCollector {
 		model.renderToBuffer(poseStack, buffers.getBuffer(type), light, overlay, tint);
 	}
 
+	public void submitModel(Model model, Object state, PoseStack poseStack, RenderType type, int light, int overlay, int tint,
+			Object sprite, int outlineColor) {
+		model.renderToBuffer(poseStack, buffers.getBuffer(type), light, overlay, tint);
+	}
+
 	public void submitText(PoseStack poseStack, float x, float y, FormattedCharSequence text, boolean dropShadow,
 			Font.DisplayMode displayMode, int light, int color, int backgroundColor, int outlineColor) {
 		Minecraft.getInstance().font.drawInBatch(text, x, y, color, dropShadow, poseStack.last().pose(), buffers, displayMode,
