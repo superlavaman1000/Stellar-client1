@@ -5,9 +5,15 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.module.Modules;
+//? if =1.21.4 {
+/*import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+*///?}
 import net.minecraft.client.renderer.ScreenEffectRenderer;
+//? if !=1.21.4 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+//?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -39,7 +45,8 @@ public abstract class ScreenEffectRendererMixin {
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererMixin {
 	/** Moves the first-person fire overlay down so it covers less of the screen. */
-	// 26.1 and older: renderScreenEffect draws it with renderFire.
+	// 26.1 and 1.21.5 to 1.21.11: renderScreenEffect draws it with renderFire(PoseStack, MultiBufferSource, sprite).
+	//? if !=1.21.4 {
 	//? if >=26.2 {
 	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
@@ -49,18 +56,32 @@ public abstract class ScreenEffectRendererMixin {
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
 	private void stellar$lowFire(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource collector, TextureAtlasSprite sprite, Operation<Void> original) {
 	*///?}
+	//?} else {
+	/*@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
+	private static void stellar$lowFire(PoseStack poseStack, MultiBufferSource buffers, Operation<Void> original) {
+	*///?}
 		float offset = Modules.PVP_OPTIMIZER.fireOffset();
 		if (offset <= 0) {
+			//? if !=1.21.4 {
 			original.call(poseStack, collector, sprite);
+			//?} else {
+			/*original.call(poseStack, buffers);
+			*///?}
 			return;
 		}
 		poseStack.pushPose();
 		poseStack.translate(0, -offset, 0);
+		//? if !=1.21.4 {
 		original.call(poseStack, collector, sprite);
+		//?} else {
+		/*original.call(poseStack, buffers);
+		*///?}
 		poseStack.popPose();
 	}
 
 	/** Clear Water: no blue underwater tint over the screen. 26.1 and older: renderScreenEffect draws it with renderWater. */
+	//? if !=1.21.4 {
 	//? if >=26.2 {
 	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
 		//? if >=26.3 {
@@ -91,6 +112,12 @@ public abstract class ScreenEffectRendererMixin {
 		if (s <= 0) return;
 		if (s < 0.999f) poseStack.scale(s, s, s);
 		original.call(item, poseStack, collector, light, overlay, outline);
+	//?} else {
+	/*@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
+	private static void stellar$clearWater(Minecraft mc, PoseStack poseStack, MultiBufferSource buffers, Operation<Void> original) {
+		if (!Modules.CLEAR_WATER.hidesTint()) original.call(mc, poseStack, buffers);
+	*///?}
 	}
 }
 //?}

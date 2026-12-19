@@ -1,6 +1,6 @@
 package com.stellarclient.compat;
 
-//? if >1.21.2 <26.1 {
+//? if >1.21.2 && <26.1 && !=1.21.4 {
 /*import com.mojang.blaze3d.platform.NativeImage;
 import java.nio.ByteBuffer;
 

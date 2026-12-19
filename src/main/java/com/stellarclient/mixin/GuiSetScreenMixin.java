@@ -2,9 +2,13 @@ package com.stellarclient.mixin;
 
 import com.stellarclient.gui.title.MenuTransitions;
 import net.minecraft.client.Minecraft;
+//? if !=1.21.4 {
 import net.minecraft.client.gui.Gui;
+//?}
 import net.minecraft.client.gui.screens.Screen;
+//? if !=1.21.4 {
 import org.spongepowered.asm.mixin.Final;
+//?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -43,15 +47,14 @@ public abstract class GuiSetScreenMixin {
 	@Shadow
 	@Final
 	private Minecraft minecraft;
+	//?}
 
+	// Minecraft.screen is public on 1.21.4 and 26.1.
 	@Shadow
+	//? if !=1.21.4 && !=26.1 {
 	private Screen screen;
-	//?} else if =26.1 {
-	/*@Shadow
-	public Screen screen;
-	*///?} else {
-	/*@Shadow
-	private Screen screen;
+	//?} else {
+	/*public Screen screen;
 	*///?}
 
 	@Shadow

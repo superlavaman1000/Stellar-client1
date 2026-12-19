@@ -3,6 +3,7 @@ package com.stellarclient.ui.render;
 //? if >1.21.2 {
 //? if >=26.3
 import com.mojang.blaze3d.pipeline.PipelineCache;
+//? if !=1.21.4 {
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 //? if >=26.2
@@ -32,6 +33,7 @@ import net.minecraft.client.renderer.BindGroupLayouts;
 //? if <26.4
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+//?}
 
 /**
  * The signed-distance-field shape pipelines (shaders/core/ui_shape.vsh/.fsh). They are registered as
@@ -56,6 +58,7 @@ public final class UiPipelines {
 		/*.addAttribute("UV3", GpuFormat.RG32_FLOAT)*/
 		.build();
 	//?}
+//? if !=1.21.4 {
 
 	//? if >=26.4 {
 	/*// 26.4 draws GUI elements with a GuiPipeline; the pipeline itself is built (and compiled) when first used.
@@ -90,6 +93,7 @@ public final class UiPipelines {
 	/*private static boolean warned;
 	*///?}
 	private static boolean ok;
+//?}
 
 	private UiPipelines() {
 	}
@@ -136,6 +140,7 @@ public final class UiPipelines {
 	 * reload (the pipeline cache object changes on every reload). Render thread only.
 	 */
 	public static boolean ready() {
+		//? if !=1.21.4 {
 		//? if <26.2 {
 		/*return com.stellarclient.compat.UiShapePipelines.ready(ALL);
 		*///?} else if <26.3 {
@@ -177,6 +182,9 @@ public final class UiPipelines {
 
 	private static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, path);
+		//?} else {
+		/*return false;
+		*///?}
 	}
 }
 //?} elif =1.21.2 {

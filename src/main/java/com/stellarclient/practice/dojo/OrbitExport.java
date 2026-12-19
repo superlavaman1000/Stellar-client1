@@ -44,7 +44,11 @@ final class OrbitExport {
     z.putNextEntry(new ZipEntry(PREFIX+"level.dat"));z.write(b.toByteArray());z.closeEntry();
     for(var name:FILES)if(Files.isRegularFile(src.resolve(name)))entry(z,PREFIX+name,src.resolve(name));
     // 1.21.11 and older keep the overworld's region files at the top of the world folder.
+    //? if !=1.21.4 {
     String region=Files.isDirectory(src.resolve("dimensions/minecraft/overworld/region"))?"dimensions/minecraft/overworld/region/":"region/";
+    //?} else {
+    /*String region="region/"; // 1.21.4 keeps the overworld region files at the save root
+    *///?}
     try(var stream=Files.newDirectoryStream(src.resolve(region),"r.*.*.mca")){
      for(Path r:stream)entry(z,PREFIX+region+r.getFileName(),r);
     }

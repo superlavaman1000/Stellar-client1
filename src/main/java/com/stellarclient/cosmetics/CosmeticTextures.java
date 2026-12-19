@@ -228,13 +228,22 @@ public final class CosmeticTextures {
 
 		/** Puts this picture of the art on the cape's faces (and the wings), and sends those pieces to the texture. */
 		private void paint(int[] art, boolean withWings) {
+			//? if !=1.21.4 {
 			java.nio.IntBuffer out = org.lwjgl.system.MemoryUtil.memIntBuffer(faces.getPointer(), FACES_W * FACES_H);
+			//?}
 			for (int y = 0; y < H; y++) {
+				//? if !=1.21.4 {
 				int at = (K + y) * FACES_W;
 				out.put(at + K, art, y * W, W); // the outside, at (1, 1)
 				for (int x = 0; x < W; x++) row[W - 1 - x] = darker(art[y * W + x]);
 				out.put(at + 12 * K, row, 0, W); // the inside at (12, 1): mirrored and darker
+				//?} else {
+				/*for (int x = 0; x < W; x++) {
+					faces.setPixel(K + x, K + y, net.minecraft.util.ARGB.fromABGR(art[y * W + x]));
+					faces.setPixel(12 * K + x, K + y, net.minecraft.util.ARGB.fromABGR(darker(art[y * W + W - 1 - x])));
+				*///?}
 			}
+			//? if !=1.21.4 {
 			var encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
 			//? if >=26.4 {
 			/*faces.writeToGpuTexture(encoder, texture.getTexture(), 0, 0, 0, 0);
@@ -242,20 +251,34 @@ public final class CosmeticTextures {
 			encoder.writeToTexture(texture.getTexture(), faces, 0, 0, 0, 0);
 			//?} else
 			/*encoder.writeToTexture(texture.getTexture(), faces, 0, 0, 0, 0, faces.getWidth(), faces.getHeight(), 0, 0);*/
+			//?} else {
+			/*}
+			com.stellarclient.compat.Textures.write(texture, faces, 0, 0);
+			*///?}
 			wingsStale = !withWings;
 			if (!withWings) return;
+			//? if !=1.21.4 {
 			java.nio.IntBuffer wing = org.lwjgl.system.MemoryUtil.memIntBuffer(wings.getPointer(), WINGS_W * WINGS_H);
+			//?}
 			for (int i = 0; i < wingArt.length; i++) {
 				int a = wingArt[i];
 				if (a < 0) continue;
+				//? if !=1.21.4 {
 				wing.put(i, (a & DARK) != 0 ? darker(art[a & ~DARK]) : art[a]);
+				//?} else {
+				/*wings.setPixel(i % WINGS_W, i / WINGS_W, net.minecraft.util.ARGB.fromABGR((a & DARK) != 0 ? darker(art[a & ~DARK]) : art[a]));
+				*///?}
 			}
+			//? if !=1.21.4 {
 			//? if >=26.4 {
 			/*wings.writeToGpuTexture(encoder, texture.getTexture(), 0, 0, WINGS_X, 0);
 			*///?} elif !=26.1 {
 			encoder.writeToTexture(texture.getTexture(), wings, 0, 0, WINGS_X, 0);
 			//?} else
 			/*encoder.writeToTexture(texture.getTexture(), wings, 0, 0, WINGS_X, 0, wings.getWidth(), wings.getHeight(), 0, 0);*/
+			//?} else {
+			/*com.stellarclient.compat.Textures.write(texture, wings, WINGS_X, 0);
+			*///?}
 		}
 
 		/** The inside of the cloth: 55% as bright (what Theme.mix(p, black, 0.45f) gives the still). */

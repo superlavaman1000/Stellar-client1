@@ -22,7 +22,7 @@ for that Minecraft, and its `fabric.mod.json` lets it load on every version of t
 | `1.21.9` | 1.21.9, 1.21.10 | 1.21.9 | 0.134.1+1.21.9 | 21 | fabric-loom-remap | not ported |
 | `1.21.6` | 1.21.6, 1.21.7, 1.21.8 | 1.21.6 | 0.128.2+1.21.6 | 21 | fabric-loom-remap | not ported |
 | `1.21.5` | 1.21.5 | 1.21.5 | 0.128.2+1.21.5 | 21 | fabric-loom-remap | not ported |
-| `1.21.4` | 1.21.4 | 1.21.4 | 0.119.4+1.21.4 | 21 | fabric-loom-remap | not ported |
+| `1.21.4` | 1.21.4 | 1.21.4 | 0.119.4+1.21.4 | 21 | fabric-loom-remap | ported (docs/port/1.21.4.md) |
 | `1.21.2` | 1.21.2, 1.21.3 | 1.21.2 | 0.106.1+1.21.2 | 21 | fabric-loom-remap | ported (docs/port/1.21.2.md) |
 | `1.21` | 1.21, 1.21.1 | 1.21 | 0.102.0+1.21 | 21 | fabric-loom-remap | ported (docs/port/1.21.md) |
 

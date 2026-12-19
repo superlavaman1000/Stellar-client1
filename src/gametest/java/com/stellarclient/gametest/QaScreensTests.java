@@ -215,6 +215,7 @@ final class QaScreensTests {
 
 	private static boolean textInputOn(ClientGameTestContext ctx) {
 		ctx.waitTicks(1);
+		//? if !=1.21.4 {
 		//? if >=26.1 {
 		return ctx.computeOnClient(mc -> {
 			try {
@@ -227,6 +228,17 @@ final class QaScreensTests {
 		});
 		//?} else
 		/*return true; // no text input switch before 26.1: the window always sends characters*/
+		//?} else {
+		/*return ctx.computeOnClient(mc -> {
+			try {
+				java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
+				f.setAccessible(true);
+				return f.getBoolean(mc.textInputManager());
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+		});
+		*///?}
 	}
 
 	/** Typing a profile name that's taken and pressing Enter asks first; Esc keeps the old profile. */

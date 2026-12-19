@@ -5,6 +5,9 @@ import com.stellarclient.module.Modules;
 import java.util.List;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.gui.components.ChatComponent;
+//? if =1.21.4 {
+/*import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+*///?}
 //? if >=26.1 || <1.21.2
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
@@ -39,12 +42,24 @@ public abstract class ChatComponentMixin {
 	protected abstract void refreshTrimmedMessages();
 
 	@Shadow
+	//? if !=1.21.4 {
 	//? if >=26.1 {
 	protected abstract void addMessage(Component contents, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag);
 	//?} else if >=1.21.4 {
 	/*protected abstract void addMessage(Component contents, MessageSignature signature, GuiMessageTag tag);
 	*///?} else
 	/*public abstract void addMessage(Component contents, MessageSignature signature, GuiMessageTag tag);*/
+	//?} else {
+	/*public abstract void addMessage(Component contents, MessageSignature signature, GuiMessageTag tag);
+	@Unique
+	private static GuiMessageSource stellar$source(MessageSignature signature, GuiMessageTag tag) {
+		if (signature != null) return GuiMessageSource.PLAYER;
+		if (tag == null) return GuiMessageSource.SYSTEM_CLIENT;
+		String log = tag.logTag();
+		if ("Not Secure".equals(log) || "Modified".equals(log) || "Chat Error".equals(log)) return GuiMessageSource.PLAYER;
+		return GuiMessageSource.SYSTEM_SERVER;
+	}
+	*///?}
 
 	/** Lets the chat tabs sit right above the lines on screen. */
 	@Inject(method = {"refreshTrimmedMessages", "clearMessages"}, at = @At("TAIL"))
@@ -52,12 +67,16 @@ public abstract class ChatComponentMixin {
 		com.stellarclient.chat.ChatTabs.lineCount = trimmedMessages.size();
 	}
 
+	//? if !=1.21.4 {
 	//? if >=26.1 {
 	@Inject(method = "addMessage", at = @At("TAIL"))
 	//?} else if >=1.21.4 {
 	/*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("TAIL"))
 	*///?} else
 	/*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("TAIL"))*/
+	//?} else {
+	/*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("TAIL"))
+	*///?}
 	//? if >=26.1 {
 	private void stellar$count(Component contents, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
 	//?} else
@@ -66,6 +85,7 @@ public abstract class ChatComponentMixin {
 	}
 
 	/** Smooth chat: new messages slide in from below. */
+	//? if !=1.21.4 {
 	//? if >=26.4 {
 	/*@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
 		at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
@@ -89,8 +109,17 @@ public abstract class ChatComponentMixin {
 	private void stellar$slide(net.minecraft.client.gui.GuiGraphics raw, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
 		net.minecraft.client.gui.GuiGraphicsExtractor graphics = net.minecraft.client.gui.GuiGraphicsExtractor.of(raw);
 	*///?}
+	//?} else {
+	/*@Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0, shift = At.Shift.AFTER))
+	private void stellar$slide(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
+	*///?}
 		float offset = StellarChat.slideOffset();
+		//? if !=1.21.4 {
 		if (offset > 0) graphics.pose().translate(0, offset * (float) net.minecraft.client.Minecraft.getInstance().options.chatScale().get().doubleValue());
+		//?} else {
+		/*com.mojang.blaze3d.vertex.PoseStack pose = graphics.pose();
+		if (offset > 0) pose.translate(0, offset * (float) net.minecraft.client.Minecraft.getInstance().options.chatScale().get().doubleValue(), 0);
+		*///?}
 	}
 
 	/** Chat tabs: only messages of the open tab are laid out for display. */
@@ -100,6 +129,7 @@ public abstract class ChatComponentMixin {
 		return original.call(filter, message) && com.stellarclient.chat.ChatTabs.accepts((GuiMessage) message);
 	}
 	//?}
+//? if !=1.21.4 {
 
 	//? if >=26.1 {
 	@WrapWithCondition(method = "addMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V"))
@@ -111,10 +141,14 @@ public abstract class ChatComponentMixin {
 	/*@WrapWithCondition(method = {"addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", "refreshTrimmedMessages"}, at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/GuiMessage;)V"))
 	*///?}
+//?} else {
+	/*@WrapWithCondition(method = {"addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", "refreshTrimmedMessages"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/GuiMessage;)V"))
+*///?}
 	private boolean stellar$tabShow(ChatComponent chat, GuiMessage message) {
 		return com.stellarclient.chat.ChatTabs.accepts(message);
 	}
 
+	//? if !=1.21.4 {
 	//? if >=26.1 {
 	@Inject(method = "addMessage", at = @At("HEAD"), cancellable = true)
 	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
@@ -135,8 +169,17 @@ public abstract class ChatComponentMixin {
 	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
 		boolean player = GuiMessageSource.of(tag) == GuiMessageSource.PLAYER;
 	*///?}
+	//?} else {
+	/*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
+	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
+		GuiMessageSource source = stellar$source(signature, tag);
+	*///?}
 		if (stellar$adding) return;
+		//? if !=1.21.4 {
 		if (StellarChat.hide(contents, player)) {
+		//?} else {
+		/*if (StellarChat.hide(contents, source == GuiMessageSource.PLAYER)) {
+		*///?}
 			ci.cancel();
 			return;
 		}
@@ -164,7 +207,11 @@ public abstract class ChatComponentMixin {
 		}
 		Component shown = StellarChat.decorate(contents, repeat);
 		if (repeat == 1) StellarChat.lastMessageAt = System.currentTimeMillis();
+		//? if !=1.21.4 {
 		com.stellarclient.chat.ChatTabs.record(shown, com.stellarclient.chat.ChatTabs.classify(contents, player));
+		//?} else {
+		/*com.stellarclient.chat.ChatTabs.record(shown, com.stellarclient.chat.ChatTabs.classify(contents, source));
+		*///?}
 		if (repeat > 1 && !StellarChat.HISTORY.isEmpty()) StellarChat.HISTORY.removeFirst();
 		StellarChat.remember(shown);
 		stellar$adding = true;

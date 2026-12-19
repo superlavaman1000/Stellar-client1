@@ -1,9 +1,15 @@
 package com.stellarclient.mixin;
+//? if =1.21.4 {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+*///?}
 
 // Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md.
 //? if !=1.21.2 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
+//? if =1.21.4 {
+/*import net.minecraft.client.renderer.MultiBufferSource;
+*///?}
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,9 +30,15 @@ public class DebugRendererMixin {
 		net.minecraft.gizmos.Gizmos.end();
 	}
 	*///?} else {
+	//? if !=1.21.4 {
 	@Inject(method = "emitGizmos", at = @At("TAIL"))
 	private void stellar$hitboxes(Frustum frustum, double camX, double camY, double camZ, float partialTicks, CallbackInfo ci) {
 		if (Modules.HITBOXES.enabled) Modules.HITBOXES.emit(Minecraft.getInstance(), frustum, camX, camY, camZ);
+	//?} else {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$hitboxes(PoseStack poseStack, Frustum frustum, MultiBufferSource.BufferSource buffers, double camX, double camY, double camZ, CallbackInfo ci) {
+		if (Modules.HITBOXES.enabled) Modules.HITBOXES.render(Minecraft.getInstance(), poseStack, buffers, frustum, camX, camY, camZ);
+	*///?}
 	}
 	//?}
 }

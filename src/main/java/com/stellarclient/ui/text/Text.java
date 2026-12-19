@@ -234,7 +234,12 @@ public final class Text {
 		float top = y + 1f, bottom = y + MC_BASELINE + 1.5f;
 		float x0 = m.m00() * x + m.m10() * top + m.m20(), y0 = m.m01() * x + m.m11() * top + m.m21();
 		float x1 = m.m00() * (x + w) + m.m10() * bottom + m.m20(), y1 = m.m01() * (x + w) + m.m11() * bottom + m.m21();
+		//? if !=1.21.4 {
 		probe.drawn(sb.toString(), Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1), g.scissorStack.peek(), color);
+		//?} else {
+		/*ScreenRectangle clip = null; // no scissor query before 1.21.5 (only the QA probe asks)
+		probe.drawn(sb.toString(), Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1), clip, color);
+		*///?}
 	}
 
 	// ------------------------------------------------------------------ cache

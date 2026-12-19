@@ -1,6 +1,6 @@
 package com.stellarclient.compat;
 
-//? if >1.21.2 <26.1 {
+//? if >1.21.2 && <26.1 && !=1.21.4 {
 /*import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 

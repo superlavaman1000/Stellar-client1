@@ -58,6 +58,10 @@ public abstract class UiScreen extends Screen {
 		//? if <=1.21.2
 		/*minecraft = net.minecraft.client.Minecraft.getInstance(); font = minecraft.font; // 26.x screens get these in the constructor, 1.21 to 1.21.2 ones in init()*/
 		root.deferTooltip = true;
+		//? if =1.21.4 {
+		/*this.minecraft = Minecraft.getInstance();
+		this.font = this.minecraft.font;
+		*///?}
 	}
 
 	/** True while a modal dialog is open on this screen; Stellar's in-game toasts wait until it closes. */
@@ -164,10 +168,14 @@ public abstract class UiScreen extends Screen {
 		beginFrame();
 		clock.tick();
 		if (inWorld()) {
+			//? if !=1.21.4 {
 			//? if =1.21.2 {
 			/*if (Tokens.menuBlur()) renderBlurredBackground();
 			*///?} else
 			if (Tokens.menuBlur()) g.blurBeforeThisStratum();
+			//?} else {
+			/*if (Tokens.menuBlur()) com.stellarclient.compat.MenuBlur.blur(g);
+			*///?}
 			float dim = Math.min(0.9f, worldDim * UiTheme.dimScale());
 			if (dim > 0) Paint.rect(g, 0, 0, width, height, (Math.round(dim * 255) << 24));
 		} else {

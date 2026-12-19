@@ -1,6 +1,9 @@
 package com.stellarclient.mixin;
 
 import com.stellarclient.module.Modules;
+//? if =1.21.4 {
+/*import net.minecraft.client.renderer.LightTexture;
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 //? if =1.21.2 {
@@ -20,6 +23,7 @@ public abstract class LightmapMixin {
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.state.LightmapRenderState;
 //?}
+//? if !=1.21.4 {
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -63,6 +67,21 @@ public abstract class LightmapMixin {
 	private float stellar$fullbright(float nightVision) {
 		if (!Modules.FULLBRIGHT.enabled) return nightVision;
 		return Math.max(nightVision, Modules.FULLBRIGHT.strength.get().floatValue() / 100f);
+	}
+}
+*///?}
+//?} else {
+/*import org.spongepowered.asm.mixin.injection.ModifyArg;
+@Mixin(LightTexture.class)
+public abstract class LightmapMixin {
+	@ModifyArg(method = "updateLightTexture", at = @At(value = "INVOKE",
+		target = "Lcom/mojang/blaze3d/shaders/AbstractUniform;set(F)V", ordinal = 3))
+	private float stellar$fullbright(float nightVision) {
+		if (Modules.FULLBRIGHT.enabled) {
+			float strength = Modules.FULLBRIGHT.strength.get().floatValue() / 100f;
+			return Math.max(nightVision, strength);
+		}
+		return nightVision;
 	}
 }
 *///?}

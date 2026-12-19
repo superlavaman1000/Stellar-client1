@@ -29,6 +29,7 @@ public abstract class WindowIconMixin {
 *///?} else {
 @Mixin(Window.class)
 public abstract class WindowIconMixin {
+	//? if !=1.21.4 {
 	//? if >=26.3 {
 	@Shadow
 	private void setIcon(List<IoSupplier<InputStream>> icons) throws IOException {
@@ -49,6 +50,13 @@ public abstract class WindowIconMixin {
 	@com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "setIcon", at = @At(value = "INVOKE",
 		target = "Lcom/mojang/blaze3d/platform/IconSet;getStandardIcons(Lnet/minecraft/server/packs/PackResources;)Ljava/util/List;"))
 	private List<IoSupplier<InputStream>> stellar$icon(List<IoSupplier<InputStream>> vanilla) {
+		return StellarLoading.icons();
+	}
+	*///?}
+	//?} else {
+	/*@org.spongepowered.asm.mixin.injection.Redirect(method = "setIcon", at = @At(value = "INVOKE",
+		target = "Lcom/mojang/blaze3d/platform/IconSet;getStandardIcons(Lnet/minecraft/server/packs/PackResources;)Ljava/util/List;"))
+	private List<IoSupplier<InputStream>> stellar$icon(IconSet icons, net.minecraft.server.packs.PackResources resources) throws IOException {
 		return StellarLoading.icons();
 	}
 	*///?}

@@ -8,6 +8,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+//? if !=1.21.4 {
 //? if >=26.1 || <1.21.2 {
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
@@ -21,9 +22,14 @@ import net.minecraft.client.renderer.block.model.BlockModelPart;
 /*import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
 *///?}
+//?}
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+//? if =1.21.4 {
+/*import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
+*///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -40,12 +46,16 @@ final class MapColors {
 	/** Per block state: 0xTTRRGGBB, where TT is 0 for no tint, else the tint layer + 1. */
 	private static final Map<BlockState, Integer> CACHE = new IdentityHashMap<>();
 	private static final Map<TextureAtlasSprite, Integer> SPRITES = new IdentityHashMap<>();
+	//? if !=1.21.4 {
 	//? if >=26.1 || <1.21.2 {
 	private static BlockStateModelSet models;
 	//?} else if >=1.21.4 {
 	/*private static BlockModelShaper models;
 	*///?} else
 	/*private static Object models; // the missing model: a new one after every resource reload*/
+	//?} else {
+	/*private static Object models; // the missing model: a new one after every resource reload
+	*///?}
 	private static boolean broken;
 
 	private MapColors() {
@@ -53,12 +63,16 @@ final class MapColors {
 
 	/** The colour of a block at a place (opaque ARGB). */
 	static int of(Minecraft mc, ClientLevel level, BlockState state, BlockPos pos) {
+		//? if !=1.21.4 {
 		//? if >=26.1 || <1.21.2 {
 		BlockStateModelSet now = mc.getModelManager().getBlockStateModelSet();
 		//?} else if >=1.21.4 {
 		/*BlockModelShaper now = mc.getModelManager().getBlockModelShaper();
 		*///?} else
 		/*Object now = mc.getModelManager().getMissingModel();*/
+		//?} else {
+		/*Object now = mc.getModelManager().getMissingModel();
+		*///?}
 		if (now != models) {
 			// Resources were reloaded: textures may have changed.
 			models = now;
@@ -106,6 +120,7 @@ final class MapColors {
 	private static int fromTexture(BlockState state) {
 		List<BakedQuad> top = new ArrayList<>(), any = new ArrayList<>();
 		//? if >=1.21.4 || <1.21.2 {
+		//? if !=1.21.4 {
 		//? if >=26.1 || <1.21.2 {
 		List<BlockStateModelPart> parts = new ArrayList<>();
 		models.get(state).collectParts(RandomSource.create(42L), parts);
@@ -118,9 +133,17 @@ final class MapColors {
 			top.addAll(part.getQuads(Direction.UP));
 			for (BakedQuad q : part.getQuads(null)) {
 				if (q.direction() == Direction.UP) top.add(q);
+		//?} else {
+		/*BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+		top.addAll(model.getQuads(state, Direction.UP, RandomSource.create(42L)));
+		for (BakedQuad q : model.getQuads(state, null, RandomSource.create(42L))) {
+			if (q.getDirection() == Direction.UP) top.add(q);
+		*///?}
 				else any.add(q);
 			}
+		//? if !=1.21.4 {
 		}
+		//?}
 		//?} else {
 		/*BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
 		top.addAll(model.getQuads(state, Direction.UP, RandomSource.create(42L)));
@@ -134,6 +157,7 @@ final class MapColors {
 		long r = 0, g = 0, b = 0, n = 0;
 		int tint = 0;
 		for (BakedQuad q : use) {
+			//? if !=1.21.4 {
 			//? if >=26.1 || <1.21.2 {
 			int c = sprite(q.materialInfo().sprite());
 			if (c == -1) continue;
@@ -143,6 +167,11 @@ final class MapColors {
 			if (c == -1) continue;
 			int ti = q.tintIndex();
 			*///?} else {
+			/*int c = sprite(q.getSprite());
+			if (c == -1) continue;
+			int ti = q.getTintIndex();
+			*///?}
+			//?} else {
 			/*int c = sprite(q.getSprite());
 			if (c == -1) continue;
 			int ti = q.getTintIndex();

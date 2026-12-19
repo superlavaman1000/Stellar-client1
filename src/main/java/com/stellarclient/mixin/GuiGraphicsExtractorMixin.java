@@ -1,7 +1,11 @@
 package com.stellarclient.mixin;
 
 import com.stellarclient.hud.HudStyle;
+//? if !=1.21.4 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//?} else {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -20,8 +24,13 @@ public abstract class GuiGraphicsExtractorMixin {
 	}
 }
 *///?} else {
+//? if !=1.21.4 {
 @Mixin(GuiGraphicsExtractor.class)
+//?} else {
+/*@Mixin(GuiGraphics.class)
+*///?}
 public abstract class GuiGraphicsExtractorMixin {
+	//? if !=1.21.4 {
 	//? if >=26.1 {
 	@ModifyVariable(method = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V",
 	//?} else if >=1.21.4 {
@@ -29,6 +38,10 @@ public abstract class GuiGraphicsExtractorMixin {
 	*///?} else
 	/*@ModifyVariable(method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I",*/
 		at = @At("HEAD"), argsOnly = true)
+	//?} else {
+	/*@ModifyVariable(method = {"drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I",
+		"drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I"}, at = @At("HEAD"), argsOnly = true)
+	*///?}
 	private boolean stellar$hudTextShadow(boolean dropShadow) {
 		return HudStyle.shadow(dropShadow);
 	}

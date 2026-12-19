@@ -134,8 +134,10 @@ public class KeybindsScreen extends UiScreen {
 
 	private static OptionInstance<Boolean> toggleOption(Options o, KeyMapping k) {
 		//? if >=1.21.2 {
+		//? if !=1.21.4 {
 		if (k == o.keyAttack) return o.toggleAttack();
 		if (k == o.keyUse) return o.toggleUse();
+		//?}
 		//?}
 		if (k == o.keySprint) return o.toggleSprint();
 		if (k == o.keyShift) return o.toggleCrouch();
@@ -154,10 +156,14 @@ public class KeybindsScreen extends UiScreen {
 			out.add(new Entry(k.getCategory().label().getString(), Component.translatable(k.getName()).getString(), k,
 				Keybinds.actionFor(k), toggleOption(minecraft.options, k)));
 		}
+		//? if !=1.21.4 {
 		//? if <1.21.2 {
 		/*String modules = Component.translatable(Keybinds.MODULES).getString();
 		*///?} else
 		String modules = Keybinds.MODULES.label().getString();
+		//?} else {
+		/*String modules = com.stellarclient.compat.KeyCategory.label(Keybinds.MODULES).getString();
+		*///?}
 		for (Module m : Keybinds.bindableModules()) out.add(new Entry(modules, m.name(), m.bind().mapping, m.bind(), null));
 		return out;
 	}

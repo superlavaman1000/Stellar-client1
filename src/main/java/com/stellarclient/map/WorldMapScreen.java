@@ -311,8 +311,10 @@ public class WorldMapScreen extends UiScreen {
 		// Pixel for pixel when resting on a zoom step; smoothed while gliding between steps.
 		boolean exact = !zooming;
 		//? if >1.21.2 {
+		//? if !=1.21.4 {
 		var sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(
 			exact ? com.mojang.renderpearl.api.textures.FilterMode.NEAREST : com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
+		//?}
 		//?}
 		int tint = MinimapModule.nightTint(minecraft);
 		int minRx = Math.floorDiv((int) Math.floor(worldX(0)), MapStore.REGION);
@@ -339,9 +341,13 @@ public class WorldMapScreen extends UiScreen {
 				/*view.texture().setFilter(!exact, false);
 				g.blitF(view.id(), x0, y0, x1, y1, 0, 1, 0, 1, tint);
 				*///?} else {
+				//? if !=1.21.4 {
 				g.guiRenderState.addGuiElement(new net.minecraft.client.renderer.state.gui.BlitRenderState(RenderPipelines.GUI_TEXTURED,
 					net.minecraft.client.gui.render.TextureSetup.singleTexture(view, sampler), new org.joml.Matrix3x2f(g.pose()),
 					x0, y0, x1, y1, 0, 1, 0, 1, tint, g.scissorStack.peek()));
+				//?} else {
+				/*com.stellarclient.compat.GuiDraw.image(g, view, x0, y0, x1 - x0, y1 - y0, 0, 0, 1, 1, tint);
+				*///?}
 				//?}
 			}
 		}

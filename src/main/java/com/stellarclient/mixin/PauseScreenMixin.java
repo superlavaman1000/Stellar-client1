@@ -16,6 +16,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin {
+	//? if =1.21.4 {
+	/*@org.spongepowered.asm.mixin.Shadow
+	private void onDisconnect() {
+	}
+	*///?}
 	//? if <1.21.2 {
 	/*// 1.21: after the disconnect button's draft-report check, so the confirm only has to leave the world.
 	@Inject(method = "onDisconnect", at = @At("HEAD"), cancellable = true)
@@ -46,7 +51,11 @@ public abstract class PauseScreenMixin {
 		if (!Modules.SMART_DISCONNECT.shouldAsk(mc)) return;
 		ci.cancel();
 		PauseScreen self = (PauseScreen) (Object) this;
+		//? if !=1.21.4 {
 		Modules.SMART_DISCONNECT.confirmVanilla(mc, self, () -> mc.getReportingContext().draftReportHandled(mc, self,
 			() -> mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE), true));
+		//?} else {
+		/*Modules.SMART_DISCONNECT.confirmVanilla(mc, self, () -> mc.getReportingContext().draftReportHandled(mc, self, this::onDisconnect, true));
+		*///?}
 	}
 }

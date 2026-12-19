@@ -33,6 +33,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
 //? if >1.21.2 {
+//? if !=1.21.4 {
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -40,6 +41,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.Dialogs;
 import net.minecraft.tags.DialogTags;
+//?}
 //?}
 
 /**
@@ -83,10 +85,18 @@ public class StellarPauseScreen extends UiScreen {
 		disconnect = row(Button.ghost((minecraft.isLocalServer() ? Component.translatable("menu.returnToMenu") : CommonComponents.GUI_DISCONNECT).getString(), this::leave)
 			.icon(Icons.ARROW_LEFT).large());
 		*///?} else {
+		//? if !=1.21.4 {
 		customDialog().ifPresent(dialog -> row(Button.ghost(dialog.value().common().computeExternalTitle().getString(),
 			() -> minecraft.player.connection.showDialog(dialog, this)).icon(Icons.EXTERNAL).large())
 			.tooltip(Component.translatable("menu.custom_options.tooltip").getString()));
 		disconnect = row(Button.ghost(CommonComponents.disconnectButtonLabel(minecraft.isLocalServer()).getString(), this::leave)
+		//?} else {
+		/*if (minecraft.player != null && !minecraft.player.connection.serverLinks().isEmpty()) {
+			row(Button.ghost(Component.translatable("menu.server_links").getString(), () -> minecraft.gui.setScreen(
+				new net.minecraft.client.gui.screens.multiplayer.ServerLinksScreen(this, minecraft.player.connection.serverLinks()))).icon(Icons.EXTERNAL).large());
+		}
+		disconnect = row(Button.ghost((minecraft.isLocalServer() ? Component.translatable("menu.returnToMenu") : CommonComponents.GUI_DISCONNECT).getString(), this::leave)
+		*///?}
 			.icon(Icons.ARROW_LEFT).large());
 		//?}
 
@@ -115,6 +125,7 @@ public class StellarPauseScreen extends UiScreen {
 				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this));
 		}
 		//?}
+		//? if !=1.21.4 {
 		//? if >=26.4 {
 		/*Button report = link("menu.other_players", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
 		*///?} else
@@ -126,10 +137,21 @@ public class StellarPauseScreen extends UiScreen {
 			/*report.tooltip(Component.translatable("menu.other_players.no_players").getString());
 			*///?} else
 			report.tooltip(Component.translatable("menu.playerReporting.no_players").getString());
+		//?} else {
+		/*if (minecraft.hasSingleplayerServer() && !minecraft.getSingleplayerServer().isPublished()) {
+			link("menu.shareToLan", () -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this)));
+		} else {
+			link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
+		*///?}
 		}
 		link("menu.sendFeedback", () -> ConfirmLinkScreen.confirmLinkNow(this,
+			//? if !=1.21.4 {
 			SharedConstants.getCurrentVersion().stable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
 		if (!SharedConstants.getCurrentVersion().dataVersion().isSideSeries()) {
+			//?} else {
+			/*SharedConstants.getCurrentVersion().isStable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
+		if (!SharedConstants.getCurrentVersion().getDataVersion().isSideSeries()) {
+			*///?}
 		//?}
 			link("menu.reportBugs", () -> ConfirmLinkScreen.confirmLinkNow(this, CommonLinks.SNAPSHOT_BUGS_FEEDBACK));
 		}
@@ -164,6 +186,7 @@ public class StellarPauseScreen extends UiScreen {
 
 	private static IconButton icon(String name, String tip, Runnable onClick) {
 		return new IconButton(name, onClick).style(IconButton.Style.GHOST).weight(Icons.Weight.REGULAR).iconScale(0.62f).tooltip(tip);
+	//? if !=1.21.4 {
 	}
 
 	//? if >1.21.2 {
@@ -178,6 +201,9 @@ public class StellarPauseScreen extends UiScreen {
 		return minecraft.player.connection.serverLinks().isEmpty() ? Optional.empty() : dialogs.get(Dialogs.SERVER_LINKS);
 	}
 	//?}
+	//?} else {
+	/*}
+	*///?}
 
 	/** Save and Quit / Disconnect, through vanilla's draft-report check; on a server, Smart Disconnect asks first. */
 	private void leave() {

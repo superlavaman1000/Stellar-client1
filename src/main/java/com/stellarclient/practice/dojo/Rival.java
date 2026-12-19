@@ -10,8 +10,10 @@ import net.minecraft.server.level.*;
 import net.minecraft.server.network.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+//? if !=1.21.4 {
 //? if >=1.21.2
 import net.minecraft.world.item.component.SwingAnimation;
+//?}
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.Mth;
@@ -55,6 +57,7 @@ public final class Rival extends ServerPlayer {
       CommonListenerCookie.createInitial(getGameProfile(),false)){
    // A local opponent has no socket. Reapply melee velocity the same way a client would.
    @Override public void send(Packet<?> packet){
+    //? if !=1.21.4 {
     //? if >=26.1 || =1.21.2 {
     if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.id()==Rival.this.getId())
      impulse=motion.movement();
@@ -65,14 +68,25 @@ public final class Rival extends ServerPlayer {
     /*if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId()==Rival.this.getId())
      impulse=new Vec3(motion.getXa(),motion.getYa(),motion.getZa());
     *///?}
+    //?} else {
+    /*if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId()==Rival.this.getId())
+     impulse=new Vec3(motion.getXa(),motion.getYa(),motion.getZa());
+    *///?}
    }
+   //? if !=1.21.4 {
    //? if <1.21.2 {
    /*@Override public void send(Packet<?> packet,PacketSendListener listener){send(packet);}
    *///?} else
    @Override public void send(Packet<?> packet,io.netty.channel.ChannelFutureListener listener){send(packet);}
    //? if >=1.21.2
    @Override public boolean hasClientLoaded(){return true;}
+   //?} else {
+   /*@Override public void send(Packet<?> packet,net.minecraft.network.PacketSendListener listener){send(packet);}
+   *///?}
   };
+  //? if =1.21.4 {
+  /*setClientLoaded(true);
+  *///?}
   snapTo(pos,heading,0);
   setYHeadRot(heading);
   setYBodyRot(heading);
@@ -95,8 +109,10 @@ public final class Rival extends ServerPlayer {
    return;
   }
  }
+ //? if !=1.21.4 {
  //? if >=1.21.2
  @Override public boolean isClientAuthoritative(){return false;}
+ //?}
  @Override public void die(DamageSource damage){getInventory().clearContent();super.die(damage);}
  @Override public void tick(){
   if(impulse!=null){setDeltaMovement(impulse);impulse=null;}
@@ -129,12 +145,16 @@ public final class Rival extends ServerPlayer {
   if(delay>0)delay--;
   if(retreat>0)retreat--;
   boolean lined=!tracking||Math.abs(Mth.wrapDegrees(aim-getYRot()))<24;
+  //? if !=1.21.4 {
   //? if <1.21.2 {
   /*boolean close=target.getBoundingBox().distanceToSqr(getEyePosition())<=9.0;
   *///?} else if >=26.1 || =1.21.2 {
   boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
   //?} else
   /*boolean close=isWithinAttackRange(target.getBoundingBox(),0.0);*/
+  //?} else {
+  /*boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
+  *///?}
   boolean block=shield && getOffhandItem().is(Items.SHIELD) && range<4.1 && delay>5 && (practice||level>=2) && !getCooldowns().isOnCooldown(getOffhandItem());
   if(block&&!isUsingItem())startUsingItem(InteractionHand.OFF_HAND);
   if(!block&&isUsingItem())stopUsingItem();

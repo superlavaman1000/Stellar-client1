@@ -271,13 +271,28 @@ public final class HubExport {
 		w.addProperty("yaw", level.getSharedSpawnAngle());
 		w.addProperty("time", level.getDayTime() % 24000);
 		*///?} else {
+		//? if !=1.21.4 {
 		var spawn = level.getRespawnData();
+		//?} else {
+		/*var spawnPos = level.getSharedSpawnPos();
+		float spawnYaw = level.getSharedSpawnAngle();
+		*///?}
 		JsonArray pos = new JsonArray();
+		//? if !=1.21.4 {
 		pos.add(spawn.pos().getX());
 		pos.add(spawn.pos().getY());
 		pos.add(spawn.pos().getZ());
+		//?} else {
+		/*pos.add(spawnPos.getX());
+		pos.add(spawnPos.getY());
+		pos.add(spawnPos.getZ());
+		*///?}
 		w.add("spawn", pos);
+		//? if !=1.21.4 {
 		w.addProperty("yaw", spawn.yaw());
+		//?} else {
+		/*w.addProperty("yaw", spawnYaw);
+		*///?}
 		w.addProperty("time", level.getOverworldClockTime() % 24000);
 		//?}
 		w.addProperty("difficulty", level.getDifficulty().getSerializedName());
@@ -310,12 +325,24 @@ public final class HubExport {
 		/*// The data keeps 26.x game rule ids; 1.21 names them differently, so a 1.21 export has none.
 		*///?} else {
 		var now = level.getGameRules();
+		//? if !=1.21.4 {
 		var fresh = new net.minecraft.world.level.gamerules.GameRules(level.enabledFeatures());
 		now.visitGameRuleTypes(new net.minecraft.world.level.gamerules.GameRuleTypeVisitor() {
+		//?} else {
+		/*var fresh = new net.minecraft.world.level.GameRules(level.enabledFeatures());
+		now.visitGameRuleTypes(new net.minecraft.world.level.GameRules.GameRuleTypeVisitor() {
+		*///?}
 			@Override
+			//? if !=1.21.4 {
 			public <T> void visit(net.minecraft.world.level.gamerules.GameRule<T> rule) {
 				String v = rule.serialize(now.get(rule));
 				if (!v.equals(rule.serialize(fresh.get(rule)))) rules.addProperty(rule.id(), v);
+			//?} else {
+			/*public <T extends net.minecraft.world.level.GameRules.Value<T>> void visit(net.minecraft.world.level.GameRules.Key<T> key,
+					net.minecraft.world.level.GameRules.Type<T> type) {
+				String v = now.getRule(key).serialize();
+				if (!v.equals(fresh.getRule(key).serialize())) rules.addProperty(key.getId(), v);
+			*///?}
 			}
 		});
 		//?}

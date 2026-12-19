@@ -12,6 +12,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
+//? if =1.21.4 {
+/*import net.minecraft.client.multiplayer.chat.GuiMessageSource;
+*///?}
 //? if >=26.1 || =1.21.2
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.network.chat.Component;
@@ -53,12 +56,20 @@ public final class ChatTabs {
 		return classify(original, source == GuiMessageSource.PLAYER);
 	}
 	//?}
+//? if !=1.21.4 {
 
 	/** {@code player}: the message came from a player (not the server or the client itself). */
 	public static Tab classify(Component original, boolean player) {
+//?} else {
+	/*public static Tab classify(Component original, GuiMessageSource source) {
+*///?}
 		String text = original.getString();
 		if (StellarChat.isWhisper(text)) return Tab.PRIVATE;
+		//? if !=1.21.4 {
 		if (!ChatFilter.bypass && (player || StellarChat.sender(text) != null)) return Tab.CHAT;
+		//?} else {
+		/*if (!ChatFilter.bypass && (source == GuiMessageSource.PLAYER || StellarChat.sender(text) != null)) return Tab.CHAT;
+		*///?}
 		return Tab.SYSTEM;
 	}
 

@@ -33,6 +33,7 @@ public final class HubItems {
 	}
 
 	public static JsonElement write(ItemStack stack, HolderLookup.Provider registries) {
+		//? if !=1.21.4 {
 		JsonElement json = ItemStack.CODEC.encodeStart(registries.createSerializationContext(JsonOps.INSTANCE), stack).getOrThrow();
 		if (json.isJsonObject() && json.getAsJsonObject().get("components") instanceof JsonObject comps) dropSingleCounts(comps);
 		return json;
@@ -49,6 +50,9 @@ public final class HubItems {
 			if (item.get("count") instanceof JsonPrimitive n && n.isNumber() && n.getAsInt() == 1) item.remove("count");
 			if (item.get("components") instanceof JsonObject inner) dropSingleCounts(inner);
 		}
+		//?} else {
+		/*return ItemStack.CODEC.encodeStart(registries.createSerializationContext(JsonOps.INSTANCE), stack).getOrThrow();
+		*///?}
 	}
 
 	static Identifier id(String s) {

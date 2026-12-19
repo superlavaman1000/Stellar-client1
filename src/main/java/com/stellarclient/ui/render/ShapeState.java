@@ -1,6 +1,7 @@
 package com.stellarclient.ui.render;
 
 //? if >1.21.2 {
+//? if !=1.21.4 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -70,6 +71,7 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 		return Math.max(0, Math.min(32767, Math.round(px * 16f)));
 	}
 }
+//?}
 //?} elif =1.21.2 {
 /*import com.stellarclient.compat.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
