@@ -1,25 +1,27 @@
 package com.stellarclient.ui.render;
 
+//? if <1.21.2 || >=1.21.6 {
+import net.minecraft.client.renderer.RenderPipelines;
+import org.joml.Matrix3x2f;
+//?}
 //? if >=1.21.6 {
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
 //?}
 import com.stellarclient.ui.Tokens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-//? if >=1.21.6 {
+//? if =1.21.2 || >=1.21.6
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
-//? if >=26.4 {
-/*import net.minecraft.client.renderer.texture.TextureHandle;
-*///?} else
+//? if >=26.4
+/*import net.minecraft.client.renderer.texture.TextureHandle;*/
+//? if <1.21.2
+/*import net.minecraft.client.renderer.texture.AbstractTexture;*/
+//? if >=1.21.6 <26.4
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.state.gui.BlitRenderState;
-//?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-//? if >=1.21.6
-import org.joml.Matrix3x2f;
 
 /**
  * Every shape Stellar's UI draws: anti-aliased rounded rectangles, outlines, soft shadows and glows,
@@ -112,10 +114,12 @@ public final class Paint {
 		br = fade(br);
 		tr = fade(tr);
 		if (ARGB.alpha(tl) == 0 && ARGB.alpha(bl) == 0 && ARGB.alpha(br) == 0 && ARGB.alpha(tr) == 0) return;
-		//? if >=1.21.6 {
+		//? if <=1.21.2 || >=1.21.6 {
 		if (smooth()) {
+			//? if >=1.21.2 {
 			submit(g, ShapeState.of(g, UiPipelines.FILL, TextureSetup.noTexture(), x, y, x + w, y + h, r, 0, 0,
 				tl, bl, br, tr, 0, 0, 0, 0));
+			//?}
 		} else {
 		//?} else
 		/*{*/
@@ -149,10 +153,12 @@ public final class Paint {
 		if (w <= 0 || h <= 0) return;
 		argb = fade(argb);
 		if (ARGB.alpha(argb) == 0) return;
-		//? if >=1.21.6 {
+		//? if <=1.21.2 || >=1.21.6 {
 		if (smooth()) {
+			//? if >=1.21.2 {
 			submit(g, ShapeState.of(g, UiPipelines.OUTLINE, TextureSetup.noTexture(), x, y, x + w, y + h, r, width, 0,
 				argb, argb, argb, argb, 0, 0, 0, 0));
+			//?}
 		} else {
 		//?} else
 		/*{*/
@@ -174,11 +180,13 @@ public final class Paint {
 	public static void shadow(GuiGraphicsExtractor g, float x, float y, float w, float h, float r, float blur, float dy, int argb) {
 		argb = fade(argb);
 		if (ARGB.alpha(argb) == 0 || w <= 0 || h <= 0) return;
-		//? if >=1.21.6 {
+		//? if <=1.21.2 || >=1.21.6 {
 		if (smooth()) {
 			float b = Math.max(0.5f, blur);
+			//? if >=1.21.2 {
 			submit(g, ShapeState.of(g, UiPipelines.SHADOW, TextureSetup.noTexture(), x, y + dy, x + w, y + h + dy, r, b, b,
 				argb, argb, argb, argb, 0, 0, 0, 0));
+			//?}
 		} else {
 		//?} else
 		/*{*/
@@ -204,15 +212,35 @@ public final class Paint {
 	 */
 	public static void image(GuiGraphicsExtractor g, Identifier texture, float x, float y, float w, float h, float r,
 			float u0, float v0, float u1, float v1, int tint) {
-		//? if >=1.21.6 {
+		//? if =1.21.2 {
+		/*tint = fade(tint);
+		if (ARGB.alpha(tint) == 0 || w <= 0 || h <= 0) return;
+		if (smooth()) {
+			submit(g, ShapeState.of(g, UiPipelines.TEXTURED, TextureSetup.singleTexture(texture), x, y, x + w, y + h, r, 0, 0,
+				tint, tint, tint, tint, u0, v0, u1, v1));
+			return;
+		}
+		final int color = tint;
+		org.joml.Matrix4f m = g.pose().last().pose();
+		g.drawSpecial(buffers -> {
+			com.mojang.blaze3d.vertex.VertexConsumer v = buffers.getBuffer(net.minecraft.client.renderer.RenderType.guiTextured(texture));
+			v.addVertex(m, x, y, 0).setUv(u0, v0).setColor(color);
+			v.addVertex(m, x, y + h, 0).setUv(u0, v1).setColor(color);
+			v.addVertex(m, x + w, y + h, 0).setUv(u1, v1).setColor(color);
+			v.addVertex(m, x + w, y, 0).setUv(u1, v0).setColor(color);
+		});
+		*///?}
 		//? if >=26.4 {
 		/*TextureHandle tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
 		image(g, tex.textureView(), tex.sampler(), x, y, w, h, r, u0, v0, u1, v1, tint);
-		*///?} else {
+		*///?} elif <1.21.2 {
+		/*tint = fade(tint);
+		if (ARGB.alpha(tint) == 0 || w <= 0 || h <= 0) return;
+		g.blitF(texture, x, y, x + w, y + h, u0, u1, v0, v1, tint); // 1.21: no SDF clip, a plain quad
+		*///?} elif >=1.21.6 {
 		AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
 		image(g, tex.getTextureView(), tex.getSampler(), x, y, w, h, r, u0, v0, u1, v1, tint);
-		//?}
-		//?} else {
+		//?} elif >1.21.2 {
 		/*// 1.21.5 draws the GUI straight away: a tinted blit in a virtual 65536 px texture gives 0..1 UVs.
 		tint = fade(tint);
 		if (ARGB.alpha(tint) == 0 || w <= 0 || h <= 0) return;
@@ -226,6 +254,16 @@ public final class Paint {
 		g.pose().popPose();
 		*///?}
 	}
+
+	//? if <1.21.2 {
+	/*// Same, from a GL texture id (1.21's DynamicTexture.getId()).
+	public static void image(GuiGraphicsExtractor g, int textureId, float x, float y, float w, float h,
+			float r, float u0, float v0, float u1, float v1, int tint) {
+		tint = fade(tint);
+		if (ARGB.alpha(tint) == 0 || w <= 0 || h <= 0) return;
+		g.blitF(textureId, x, y, x + w, y + h, u0, u1, v0, v1, tint);
+	}
+	*///?}
 
 	//? if >=1.21.6 {
 	/** Same, from a texture view and sampler (e.g. a {@code DynamicTexture}). */
@@ -244,7 +282,13 @@ public final class Paint {
 		}
 	}
 
+	//?}
+
+	//? if =1.21.2 || >=1.21.6 {
 	private static void submit(GuiGraphicsExtractor g, ShapeState s) {
+		//? if =1.21.2 {
+		/*if (s != null) s.draw(g);
+		*///?} else
 		if (s != null) g.guiRenderState.addGuiElement(s);
 	}
 	//?}

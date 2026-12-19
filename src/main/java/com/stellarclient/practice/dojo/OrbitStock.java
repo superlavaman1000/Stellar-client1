@@ -49,15 +49,13 @@ final class OrbitStock {
   void row(int n){at=9*n;}
   ItemStack ench(Item item,Object... pairs){
    var s=new ItemStack(item);
+   //? if <1.21.2
+   /*if(s.isEmpty())return s;*/
    var lookup=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
    for(int j=0;j<pairs.length;j+=2){
     @SuppressWarnings("unchecked") var key=(ResourceKey<Enchantment>)pairs[j];
-    //? if >=1.21.11 {
-    s.enchant(lookup.getOrThrow(key),(Integer)pairs[j+1]);
-    //?} else {
-    /*var holder=lookup.get(key); // Lunge (1.21.11) isn't in this version
-    if(holder.isPresent())s.enchant(holder.get(),(Integer)pairs[j+1]);
-    *///?}
+    int level=(Integer)pairs[j+1];
+    lookup.get(key).ifPresent(h->s.enchant(h,level)); // missing in older versions (Lunge): left off
    }
    return s;
   }

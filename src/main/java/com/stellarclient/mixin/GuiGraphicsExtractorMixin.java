@@ -10,11 +10,25 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * The HUD style's "Text shadow" option: while a Stellar HUD element draws with a look that has no text
  * shadow, text asked to be drawn with one is drawn without. Nothing else is touched.
  */
+//? if <1.21.2 {
+/*@Mixin(net.minecraft.client.gui.GuiGraphics.class)
+public abstract class GuiGraphicsExtractorMixin {
+	@ModifyVariable(method = {"drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I",
+		"drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I"}, at = @At("HEAD"), argsOnly = true)
+	private boolean stellar$hudTextShadow(boolean dropShadow) {
+		return HudStyle.shadow(dropShadow);
+	}
+}
+*///?} else {
 @Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsExtractorMixin {
+	//? if =1.21.2
+	/*@ModifyVariable(method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I",*/
+	//? if !=1.21.2
 	@ModifyVariable(method = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V",
 		at = @At("HEAD"), argsOnly = true)
 	private boolean stellar$hudTextShadow(boolean dropShadow) {
 		return HudStyle.shadow(dropShadow);
 	}
 }
+//?}

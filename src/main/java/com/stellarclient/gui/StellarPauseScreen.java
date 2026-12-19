@@ -19,28 +19,30 @@ import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-//? if >=26.1
-import net.minecraft.client.gui.screens.WorldOptionsScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
-//? if >=26.1
-import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
 import net.minecraft.client.gui.screens.options.OnlineOptionsScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.CommonLinks;
+//? if >=26.1 {
+import net.minecraft.client.gui.screens.WorldOptionsScreen;
+import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
+//?}
+//? if >1.21.2 {
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
+//?}
 //? if >=1.21.6 {
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.Dialogs;
 import net.minecraft.tags.DialogTags;
 //?}
-import net.minecraft.util.CommonLinks;
 
 /**
  * Stellar's Esc menu, in the same language as the title screen: the logo over a centred column of icon +
@@ -94,6 +96,17 @@ public class StellarPauseScreen extends UiScreen {
 		if (cm.pauseLinks.get()) {
 		link("gui.advancements", () -> minecraft.gui.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this)));
 		link("gui.stats", () -> minecraft.gui.setScreen(new StatsScreen(this, minecraft.player.getStats())));
+		//? if <=1.21.2 {
+		/*// 1.21.2: no World Options page or Friends list; singleplayer offers Open to LAN instead of Player Reporting.
+		if (minecraft.hasSingleplayerServer() && !minecraft.getSingleplayerServer().isPublished()) {
+			link("menu.shareToLan", () -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this)));
+		} else {
+			link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
+		}
+		link("menu.sendFeedback", () -> ConfirmLinkScreen.confirmLinkNow(this,
+			SharedConstants.getCurrentVersion().isStable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
+		if (!SharedConstants.getCurrentVersion().getDataVersion().isSideSeries()) {
+		*///?} else {
 		//? if >=26.1 {
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
 		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
@@ -129,6 +142,7 @@ public class StellarPauseScreen extends UiScreen {
 		link("menu.sendFeedback", () -> ConfirmLinkScreen.confirmLinkNow(this,
 			SharedConstants.getCurrentVersion().stable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
 		if (!SharedConstants.getCurrentVersion().dataVersion().isSideSeries()) {
+		//?}
 			link("menu.reportBugs", () -> ConfirmLinkScreen.confirmLinkNow(this, CommonLinks.SNAPSHOT_BUGS_FEEDBACK));
 		}
 		}
@@ -329,12 +343,11 @@ public class StellarPauseScreen extends UiScreen {
 	private static final class Watermark extends Node {
 		@Override
 		protected void draw(Ctx c) {
-			var pose = c.g.pose();
-			pose.pushMatrix();
-			pose.translate(x + w / 2f, y + h / 2f);
-			pose.rotate((float) Math.toRadians(-10));
+			c.g.pose().pushMatrix();
+			c.g.pose().translate(x + w / 2f, y + h / 2f);
+			c.g.pose().rotate((float) Math.toRadians(-10));
 			Paint.image(c.g, LogoLockup.MARK, -w / 2f, -h / 2f, w, h, 0, 0, 0, 1, 1, 0x0BFFFFFF);
-			pose.popMatrix();
+			c.g.pose().popMatrix();
 		}
 	}
 }

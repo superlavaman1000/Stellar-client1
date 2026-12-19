@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.Profiles;
 import com.stellarclient.gui.HudEditorScreen;
@@ -686,3 +687,4 @@ final class QaScreensTests {
 		}
 	}
 }
+//?}

@@ -1,7 +1,7 @@
 package com.stellarclient.map;
 
 import com.mojang.blaze3d.platform.NativeImage;
-//? if >=1.21.6 {
+//? if >=1.21.6 || <=1.21.2 {
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 //?} else
 /*import net.minecraft.resources.ResourceLocation;*/
@@ -103,7 +103,7 @@ public final class MapStore {
 		long wantAt;
 
 		final DynamicTexture[] textures = new DynamicTexture[LEVELS];
-		//? if >=1.21.6 {
+		//? if >=1.21.6 || <=1.21.2 {
 		final GpuTextureView[] views = new GpuTextureView[LEVELS];
 		//?} else
 		/*final ResourceLocation[] views = new ResourceLocation[LEVELS]; // 1.21.5 draws textures by id*/
@@ -555,7 +555,7 @@ public final class MapStore {
 
 	/** Uploads at most this many big pictures per frame, so a burst of new tiles never stalls a frame. */
 	private static int uploadBudget;
-	//? if <1.21.6
+	//? if >1.21.2 <1.21.6
 	/*private static int textureIds;*/
 
 	static void newFrame() {
@@ -563,7 +563,7 @@ public final class MapStore {
 	}
 
 	/** The GPU copy of a region's picture at a level, refreshed when the picture changed. Game thread. */
-	//? if >=1.21.6 {
+	//? if >=1.21.6 || <=1.21.2 {
 	GpuTextureView view(Region r, int level) {
 	//?} else
 	/*ResourceLocation view(Region r, int level) {*/
@@ -575,7 +575,7 @@ public final class MapStore {
 		if (r.textures[level] == null) {
 			if (uploadBudget <= 0) return null;
 			r.textures[level] = new DynamicTexture(() -> "Stellar map " + r.rx + "," + r.rz, size, size, false);
-			//? if >=1.21.6 {
+			//? if >=1.21.6 || <=1.21.2 {
 			r.views[level] = r.textures[level].getTextureView();
 			//?} else {
 			/*r.views[level] = ResourceLocation.fromNamespaceAndPath(StellarClient.MOD_ID, "map/" + (textureIds++) + "_" + level);
@@ -595,10 +595,12 @@ public final class MapStore {
 	}
 
 	private static void releaseTexture(Region r, int level) {
-		//? if >=1.21.6 {
+		//? if =1.21.2
+		/*if (r.views[level] != null) r.views[level].release();*/
+		//? if =1.21.5 {
+		/*if (r.views[level] != null) Minecraft.getInstance().getTextureManager().release(r.views[level]); // closes it
+		*///?} else
 		if (r.textures[level] != null) r.textures[level].close();
-		//?} else
-		/*if (r.views[level] != null) Minecraft.getInstance().getTextureManager().release(r.views[level]); // closes it*/
 		r.textures[level] = null;
 		r.views[level] = null;
 	}

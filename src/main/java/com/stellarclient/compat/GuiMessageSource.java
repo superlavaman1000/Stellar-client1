@@ -8,4 +8,21 @@ public enum GuiMessageSource {
 	SYSTEM_SERVER,
 	SYSTEM_CLIENT
 }
+*///?} else if =1.21.2 {
+/*import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+import net.minecraft.network.chat.MessageSignature;
+
+// Where a chat message came from. Newer versions pass this along; 1.21.2 is told from the message: a signed
+// message or one tagged as unsigned player chat is a player's, the rest is from the server or the game.
+public enum GuiMessageSource {
+	PLAYER, SYSTEM_SERVER, SYSTEM_CLIENT;
+
+	public static GuiMessageSource of(MessageSignature signature, GuiMessageTag tag) {
+		if (signature != null) return PLAYER;
+		if (tag == null) return SYSTEM_CLIENT;
+		String log = tag.logTag();
+		if ("Not Secure".equals(log) || "Modified".equals(log) || "Chat Error".equals(log)) return PLAYER;
+		return SYSTEM_SERVER;
+	}
+}
 *///?}

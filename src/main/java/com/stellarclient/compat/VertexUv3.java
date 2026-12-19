@@ -1,6 +1,7 @@
 package com.stellarclient.compat;
 
-//? if >=1.21.6 && <26.3 {
+// Only 1.21.6 to 26.2: 26.3 has setUv3, and before 1.21.6 the UI shapes draw without these shaders.
+//? if >=1.21.6 <26.3 {
 /*import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stellarclient.ui.render.UiPipelines;

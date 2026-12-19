@@ -190,6 +190,11 @@ public final class ShieldSkins {
 	 * Draws the vanilla shield model with the skin for the shield being drawn. Returns false (and draws
 	 * nothing) when no skin applies, so vanilla carries on; a shield with a banner on it is always vanilla.
 	 */
+	// Called by ShieldSpecialRendererMixin, which 1.21.2 doesn't have (shield skins are off there).
+	//? if !=1.21.2 {
+	//? if <1.21.2 {
+	/*public static boolean submit(net.minecraft.client.model.Model model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
+	*///?} else
 	public static boolean submit(Model<Unit> model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
 		int overlay, boolean foil, int outline) {
 		if (components != null && (components.get(DataComponents.BASE_COLOR) != null
@@ -202,7 +207,7 @@ public final class ShieldSkins {
 		if (s == null) return false;
 		textures(c, s);
 		int tint = Modules.PVP_OPTIMIZER.shieldTint();
-		//? if >=26.3 {
+		//? if >=26.3 || <1.21.2 {
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline);
 		if (s.glowTexture != null) {
 			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
@@ -220,6 +225,7 @@ public final class ShieldSkins {
 		*///?}
 		return true;
 	}
+	//?}
 
 	/** Uploads the skin's textures the first time it is drawn; after that a moving skin gets its next frame here. */
 	private static void textures(Cosmetic c, Skin s) {

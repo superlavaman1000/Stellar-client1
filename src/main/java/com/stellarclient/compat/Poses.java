@@ -18,7 +18,18 @@ public final class Poses {
 	public static void rotate(PoseStack poseStack, Quaternionfc rotation) {
 		//? if >=26.3 {
 		poseStack.rotate(rotation);
-		//?} else
-		/*poseStack.mulPose(rotation);*/
+		//?} elif >=1.21.2 {
+		/*poseStack.mulPose(rotation);
+		*///?} else {
+		/*poseStack.mulPose(new org.joml.Quaternionf(rotation));
+		*///?}
 	}
+
+	//? if =1.21.2 {
+	/*// PoseStack.Pose.set(other): copy both matrices (1.21.2 has no Pose.set).
+	public static void set(PoseStack.Pose to, PoseStack.Pose from) {
+		to.pose().set(from.pose());
+		to.normal().set(from.normal());
+	}
+	*///?}
 }

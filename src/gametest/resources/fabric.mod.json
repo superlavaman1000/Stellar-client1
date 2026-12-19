@@ -5,6 +5,7 @@
 	"name": "Stellar Client game tests",
 	"environment": "*",
 	"entrypoints": {
+		"client": ["com.stellarclient.gametest.Smoke121"],
 		"fabric-client-gametest": [
 			"com.stellarclient.gametest.StellarClientGameTest"
 		]

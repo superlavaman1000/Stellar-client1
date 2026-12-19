@@ -12,6 +12,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if =1.21.2
+/*import net.minecraft.client.gui.components.debug.DebugScreenEntries;*/
 //? if >=1.21.9
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.world.entity.LivingEntity;
@@ -56,10 +58,12 @@ public class CrosshairModule extends Module {
 	private boolean canDraw(Minecraft mc) {
 		if (mc.player == null || mc.gameMode == null) return false;
 		if (mc.gameMode.getPlayerMode() == GameType.SPECTATOR) return false;
-		//? if >=1.21.9
+		//? if <1.21.2 {
+		/*if (mc.getDebugOverlay().showDebugScreen() && !mc.player.isReducedDebugInfo() && !mc.options.reducedDebugInfo().get()) return false;
+		*///?} else if >1.21.2 <1.21.9 {
+		/*if (mc.getDebugOverlay().showDebugScreen() && !mc.player.isReducedDebugInfo() && !mc.options.reducedDebugInfo().get()) return false; // the 3D crosshair
+		*///?} else
 		if (mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR)) return false;
-		//? if <1.21.9
-		/*if (mc.getDebugOverlay().showDebugScreen() && !mc.player.isReducedDebugInfo() && !mc.options.reducedDebugInfo().get()) return false; // the 3D crosshair*/
 		return true;
 	}
 

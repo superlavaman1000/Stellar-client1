@@ -293,9 +293,9 @@ public final class Icons {
 		int col = index % columns;
 		int row = index / columns;
 		Identifier atlas = ATLAS_IDS[weight.ordinal()][si];
-		//? if >=1.21.6
+		//? if >=1.21.6 || <=1.21.2
 		Matrix3x2f m = g.pose();
-		//? if <1.21.6
+		//? if >1.21.2 <1.21.6
 		/*Matrix3x2f m = com.stellarclient.compat.GuiPose.of(g);*/
 		if (m.m00() == 1f && m.m11() == 1f && m.m01() == 0f && m.m10() == 0f) {
 			x = Math.round((m.m20() + x) * scale) / (float) scale - m.m20();

@@ -85,9 +85,9 @@ public final class Arena {
   t.shop.edit(id);return true;
  }
  public static boolean inHub(ServerPlayer p){
-  //? if >=1.21.6
+  //? if >=1.21.6 || <=1.21.2
   if(OrbitHub.building(p.level()))return false;
-  //? if <1.21.6
+  //? if >1.21.2 <1.21.6
   /*if(OrbitHub.building(p.serverLevel()))return false;*/
   var t=training(p.level().getServer());return t!=null&&t.p==p&&t.area<0;
  }
@@ -207,6 +207,9 @@ public final class Arena {
    BlockPos p=BlockPos.containing(owner.position().add(look));
    for(int dy:new int[]{0,1,-1}){
     BlockPos b=p.offset(0,dy,0);
+    //? if <1.21.2 {
+    /*if(w.getBlockState(b.below()).isSolidRender(w,b.below())&&w.isEmptyBlock(b)&&w.isEmptyBlock(b.above())&&w.getWorldBorder().isWithinBounds(b))
+    *///?} else
     if(w.getBlockState(b.below()).isSolidRender()&&w.isEmptyBlock(b)&&w.isEmptyBlock(b.above())&&w.getWorldBorder().isWithinBounds(b))
      return Vec3.atBottomCenterOf(b);
    }

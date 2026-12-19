@@ -3,7 +3,7 @@ package com.stellarclient.compat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-//? if >=1.21.9 {
+//? if >=1.21.9 || <=1.21.2 {
 import net.minecraft.client.input.KeyEvent;
 //?} else
 /*import com.stellarclient.compat.input.KeyEvent;*/
@@ -27,7 +27,9 @@ public final class Keys {
 	public static boolean isDown(int key) {
 		//? if >=26.3 {
 		return InputConstants.isKeyDown(key);
-		//?} else if >=1.21.9 {
+		//?} elif <1.21.2 {
+		/*return InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), key);
+		*///?} else if >=1.21.9 || =1.21.2 {
 		/*Minecraft mc = Minecraft.getInstance();
 		return mc != null && mc.getWindow() != null && InputConstants.isKeyDown(mc.getWindow(), key);
 		*///?} else {
@@ -40,7 +42,9 @@ public final class Keys {
 	public static boolean matches(KeyMapping mapping, KeyEvent event) {
 		//? if >=26.3 {
 		return net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.isActiveAndMatches(mapping, event);
-		//?} else {
+		//?} elif <1.21.2 {
+		/*return mapping.matches(event.key(), event.scancode());
+		*///?} else {
 		/*return mapping.matches(event);
 		*///?}
 	}
@@ -54,7 +58,7 @@ public final class Keys {
 		//? if >=26.3 {
 		if (on) mc.textInputManager().startTextInput(owner);
 		else mc.textInputManager().stopTextInput(owner);
-		//?} else {
+		//?} elif >=1.21.2 {
 		/*if (on) {
 			textOwner = owner;
 			mc.textInputManager().startTextInput();
@@ -62,6 +66,41 @@ public final class Keys {
 			textOwner = null;
 			mc.textInputManager().stopTextInput();
 		}
+		*///?} else {
+		/*// 1.21: no text input switch, characters always arrive.
 		*///?}
 	}
+
+	//? if =1.21.2 {
+	/*// 1.21.2 has no debug key category; nothing is in this one.
+	public static final String DEBUG = "key.categories.stellar_none";
+
+	// KeyMapping.Category.register: 1.21.2 categories are translation keys.
+	public static String category(net.minecraft.resources.Identifier id) {
+		return "key.category." + id.getNamespace() + "." + id.getPath();
+	}
+
+	public static boolean isActiveAndMatches(KeyMapping mapping, KeyEvent event) {
+		return mapping.matches(event.key(), event.keycode());
+	}
+
+	public static boolean isActiveAndMatches(KeyMapping mapping, InputConstants.Key key) {
+		return !mapping.isUnbound() && net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.getBoundKeyOf(mapping).equals(key);
+	}
+
+	// InputConstants.isKeyDown(int): 1.21.2 needs the window handle. The space in "InputConstants .isKeyDown" keeps
+	// build.gradle's replacement (which sends every isKeyDown/getKey call here) off these lines.
+	public static boolean isKeyDown(int key) {
+		return InputConstants .isKeyDown(Minecraft.getInstance().getWindow().getWindow(), key);
+	}
+
+	public static InputConstants.Key getKey(String name) {
+		return InputConstants .getKey(name);
+	}
+
+	// InputConstants.getKey(KeyEvent): 1.21.2 takes the key and scan code.
+	public static InputConstants.Key getKey(KeyEvent event) {
+		return InputConstants .getKey(event.key(), event.keycode());
+	}
+	*///?}
 }

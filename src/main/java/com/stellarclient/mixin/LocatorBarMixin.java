@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+// Not before 1.21.6 (the locator bar is newer): see docs/port/1.21.md, docs/port/1.21.2.md and docs/port/1.21.5.md.
 //? if >=1.21.6 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

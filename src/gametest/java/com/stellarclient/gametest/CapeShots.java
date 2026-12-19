@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.stellarclient.cosmetics.CapeAnimations;
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.Stardust;
@@ -145,3 +146,4 @@ final class CapeShots {
 		ctx.takeScreenshot(TestScreenshotOptions.of(name).withSize(1280, 960));
 	}
 }
+//?}

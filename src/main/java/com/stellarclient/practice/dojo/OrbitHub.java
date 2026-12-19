@@ -71,17 +71,17 @@ public final class OrbitHub {
  }
  /** A successful ender pearl in an arena reloads the selected kit on the next tick. */
  public static void pearl(ServerPlayer p){
-  //? if >=1.21.6
+  //? if >=1.21.6 || <=1.21.2
   var s=get(p.level());
-  //? if <1.21.6
+  //? if >1.21.2 <1.21.6
   /*var s=get(p.serverLevel());*/
   if(s!=null&&s.t.p==p&&!s.build&&s.t.area>=0&&!s.t.server.isPublished())s.refill=s.selected();
  }
  /** Opens an enabled supply chest's copy. False: let the chest open normally. */
  public static boolean take(ServerPlayer p,BlockPos pos){
-  //? if >=1.21.6
+  //? if >=1.21.6 || <=1.21.2
   var s=get(p.level());
-  //? if <1.21.6
+  //? if >1.21.2 <1.21.6
   /*var s=get(p.serverLevel());*/
   return s!=null&&s.t.p==p&&!s.build&&s.t.w==p.level()&&!s.t.server.isPublished()&&s.supply.take(pos);
  }

@@ -28,10 +28,12 @@ public final class UiScale {
 
 	/** Minecraft's GUI scale right now (1, 2, 3...). */
 	public static int real() {
-		//? if >=1.21.6
+		//? if <1.21.2 {
+		/*return Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
+		*///?} else if >1.21.2 <1.21.6 {
+		/*return Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
+		*///?} else
 		return Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
-		//? if <1.21.6
-		/*return Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());*/
 	}
 
 	/** The largest scale that still leaves a 320x240 screen, like Minecraft's own limit. */
@@ -49,6 +51,8 @@ public final class UiScale {
 
 	/** Pose scale for a screen: 1 for anything that isn't a toolkit screen taking part. */
 	public static float factorFor(Screen screen) {
+		//? if <=1.21.2
+		/*if (true) return 1f; // 1.21 to 1.21.2: no menu size of its own (the mouse could not follow, see MouseHandlerMixin)*/
 		if (!(screen instanceof UiScreen ui) || !ui.usesUiScale()) return 1f;
 		int real = real();
 		int target = target();

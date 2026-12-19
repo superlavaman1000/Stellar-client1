@@ -23,8 +23,8 @@ for that Minecraft, and its `fabric.mod.json` lets it load on every version of t
 | `1.21.6` | 1.21.6, 1.21.7, 1.21.8 | 1.21.6 | 0.128.2+1.21.6 | 21 | fabric-loom-remap | not ported |
 | `1.21.5` | 1.21.5 | 1.21.5 | 0.128.2+1.21.5 | 21 | fabric-loom-remap | not ported |
 | `1.21.4` | 1.21.4 | 1.21.4 | 0.119.4+1.21.4 | 21 | fabric-loom-remap | not ported |
-| `1.21.2` | 1.21.2, 1.21.3 | 1.21.2 | 0.106.1+1.21.2 | 21 | fabric-loom-remap | not ported |
-| `1.21` | 1.21, 1.21.1 | 1.21 | 0.102.0+1.21 | 21 | fabric-loom-remap | not ported |
+| `1.21.2` | 1.21.2, 1.21.3 | 1.21.2 | 0.106.1+1.21.2 | 21 | fabric-loom-remap | ported (docs/port/1.21.2.md) |
+| `1.21` | 1.21, 1.21.1 | 1.21 | 0.102.0+1.21 | 21 | fabric-loom-remap | ported (docs/port/1.21.md) |
 
 Why these splits: 1.21.11 is on its own because spears exist from 1.21.11 on; 26.1 and newer ship
 unobfuscated (plain `fabric-loom`), 1.21.x is obfuscated and builds with `fabric-loom-remap` and Mojang's
@@ -58,6 +58,9 @@ mod's own version (in `fabric.mod.json`, what the game and Stellar Social see) s
   `STELLAR_GAMETEST_MC=26.4 gradlew runClientGameTest` (with the agents' queue script:
   `bash gt-run.sh STELLAR_GAMETEST_ONLY=pets STELLAR_GAMETEST_MC=26.4`), or `gradlew :26.4:runClientGameTest`.
   26.3 runs in `build/run/clientGameTest/`, other families in `build/run/clientGameTest-<family>/`.
+- Fabric's client game tests start with Fabric API for 1.21.4. A family without them sets
+  `stellar.client_gametests=false` and has a smoke test instead: 1.21.2 runs
+  `gradlew :1.21.2:runClientSmoke -Pstellar.families=1.21.2` (screenshots in `build/run/clientGameTest-1.21.2/`).
 - Compile errors of a non-active family point at `versions/<family>/build/generated/stonecutter/main/java/...`.
   The line numbers are the same as in `src/`: fix the line in `src/`, not in the generated copy.
 

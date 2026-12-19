@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+// Not before 1.21.6 (no GUI item atlas there): see docs/port/1.21.md, docs/port/1.21.2.md and docs/port/1.21.5.md.
 //? if >=1.21.6 {
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.shield.ShieldSkins;
