@@ -68,7 +68,12 @@
 		"WorldOpenFlowsMixin",
 		"SoundEngineAccessor",
 		"SoundManagerAccessor",
-		"LocatorBarMixin"
+		"LocatorBarMixin",
+		"LivingEntityUseItemAccessor",
+		"ShieldFixPoseMixin",
+		"ShieldFixUsingItemMixin",
+		"ShieldFixAttackMixin",
+		"ShieldFixPacketMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

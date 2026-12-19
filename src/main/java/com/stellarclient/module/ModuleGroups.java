@@ -59,7 +59,8 @@ public final class ModuleGroups {
 	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators", "bow_charge", "tier_tagger",
 		"auto_text", "auto_reconnect", "smart_disconnect", "scoreboard", "boss_bar", "titles", "tab_list", "toasts",
 		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset",
-		"kits", "emotes", "sounds", "clear_lava", "locator_heads");
+		"kits", "emotes", "sounds", "clear_lava", "locator_heads",
+		"shield_fixes");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -122,6 +123,7 @@ public final class ModuleGroups {
 		Map.entry("totem_counter", "totems"),
 		Map.entry("pearl_counter", "pearls ender"),
 		Map.entry("pvp_optimizer", "1.8 hit delay"),
+		Map.entry("shield_fixes", "shieldfixes shield fix block blocking animation raised shield sound axe break disable desync"),
 		Map.entry("item_view", "held item size item position"),
 		Map.entry("overlays", "fire overlay pumpkin"),
 		Map.entry("auto_text", "autotext hotkey macro chat key bind message command rq requeue duel"),

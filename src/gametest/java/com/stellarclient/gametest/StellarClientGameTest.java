@@ -270,6 +270,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("shieldfix".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Shield Fixes: another player's raised shield, the lost-used-item bug, raise delay and instant shield sounds (ShieldFixTests).
+			ShieldFixTests.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("customize".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The Customize page: colour schemes, densities, HUD presets, Stellar menu size, title and pause options (QaCustomizeTests).
 			QaCustomizeTests.run(ctx);
