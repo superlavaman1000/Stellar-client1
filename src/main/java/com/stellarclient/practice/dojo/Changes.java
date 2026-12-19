@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.nbt.*;
 import net.minecraft.util.ProblemReporter;
+//? if >=1.21.6
 import net.minecraft.world.level.storage.TagValueInput;
 
 // Save only the first state of a position, including during chain explosions. A chest (or any block
@@ -94,7 +95,10 @@ final class Changes {
     var tag=blocks.get(entry.getKey());
     var be=tag==null?null:world.getBlockEntity(pos);
     if(be!=null){
+     //? if >=1.21.6
      be.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING,world.registryAccess(),tag));
+     //? if <1.21.6
+     /*be.loadWithComponents(tag,world.registryAccess());*/
      be.setChanged();world.sendBlockUpdated(pos,entry.getValue(),entry.getValue(),Block.UPDATE_CLIENTS);
     }
    }

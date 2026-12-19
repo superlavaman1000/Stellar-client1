@@ -10,6 +10,7 @@ import net.minecraft.server.level.*;
 import net.minecraft.server.network.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+//? if >=1.21.11
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -37,6 +38,8 @@ public final class Rival extends ServerPlayer {
  private int delay, change, side=1, combo, retreat;
  boolean ready;
  private boolean crit;
+ //? if <1.21.6
+ /*@Override public boolean hasClientLoaded(){return true;}*/
  @Override public boolean hurtServer(ServerLevel w,DamageSource source,float damage){
   return ready && super.hurtServer(w,source,damage);
  }
@@ -48,11 +51,19 @@ public final class Rival extends ServerPlayer {
       CommonListenerCookie.createInitial(getGameProfile(),false)){
    // A local opponent has no socket. Reapply melee velocity the same way a client would.
    @Override public void send(Packet<?> packet){
+    //? if >=26.1 {
     if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.id()==Rival.this.getId())
      impulse=motion.movement();
+    //?} else {
+    /*if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId()==Rival.this.getId())
+     impulse=new Vec3(motion.getXa(),motion.getYa(),motion.getZa());
+    *///?}
    }
+   //? if >=1.21.6 {
    @Override public void send(Packet<?> packet,io.netty.channel.ChannelFutureListener listener){send(packet);}
    @Override public boolean hasClientLoaded(){return true;}
+   //?} else
+   /*@Override public void send(Packet<?> packet,net.minecraft.network.PacketSendListener listener){send(packet);}*/
   };
   snapTo(pos,heading,0);
   setYHeadRot(heading);
@@ -106,7 +117,10 @@ public final class Rival extends ServerPlayer {
   if(delay>0)delay--;
   if(retreat>0)retreat--;
   boolean lined=!tracking||Math.abs(Mth.wrapDegrees(aim-getYRot()))<24;
+  //? if >=1.21.11
   boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
+  //? if <1.21.11
+  /*boolean close=canInteractWithEntity(target.getBoundingBox(),0.0);*/
   boolean block=shield && getOffhandItem().is(Items.SHIELD) && range<4.1 && delay>5 && (practice||level>=2) && !getCooldowns().isOnCooldown(getOffhandItem());
   if(block&&!isUsingItem())startUsingItem(InteractionHand.OFF_HAND);
   if(!block&&isUsingItem())stopUsingItem();
@@ -130,7 +144,10 @@ public final class Rival extends ServerPlayer {
   if(!block&&lined&&close&&delay==0&&getAttackStrengthScale(.5f)>.97f&&hasLineOfSight(target)
      &&(!crit||getDeltaMovement().y<0||onGround()&&!jumping)){
    attack(target);
+   //? if >=1.21.11
    swingAndResetAttackStrength(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
+   //? if <1.21.11
+   /*{swing(InteractionHand.MAIN_HAND,true);resetAttackStrengthTicker();}*/
    combo++;crit=false;
    delay=(int)Math.ceil(getCurrentItemAttackStrengthDelay())+(level==1?12:level==2?3:0);
    retreat=level==3?4:level==2?2:0;

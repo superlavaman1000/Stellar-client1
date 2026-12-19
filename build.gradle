@@ -173,6 +173,34 @@ if (family == '1.21.5') {
 			replace '\\b(skin|base)\\.cape\\(\\)', '$1.capeTexture()', '(?!)', ''
 			replace 'new PlayerSkin\\((\\w+)\\.body\\(\\), new ClientAsset\\.ResourceTexture\\((\\w+), \\2\\), new ClientAsset\\.ResourceTexture\\(\\2, \\2\\), \\1\\.model\\(\\), \\1\\.secure\\(\\)\\)', 'new PlayerSkin($1.texture(), $1.textureUrl(), $2, $2, $1.model(), $1.secure())', '(?!)', ''
 			replace 'import net\\.minecraft\\.core\\.ClientAsset;', '', '(?!)', ''
+			// practice/world code: items and enchantments newer than 1.21.5 (spears, copper gear, Lunge, egg colours)
+			replace '(?:\\bItems\\.)?\\b((?:WOODEN|STONE|COPPER|GOLDEN|IRON|DIAMOND|NETHERITE)_SPEAR|COPPER_(?:SWORD|AXE|PICKAXE|SHOVEL|HOE|HELMET|CHESTPLATE|LEGGINGS|BOOTS|NUGGET)|BLUE_EGG|BROWN_EGG)\\b', 'com.stellarclient.compat.FutureItems.$1', '(?!)', ''
+			replace '(?:\\bEnchantments\\.)?\\bLUNGE\\b', 'com.stellarclient.compat.FutureItems.LUNGE', '(?!)', ''
+			// 26.x colour and copper collections (Items.BED.red()) are one constant per colour before
+			replace '\\b(\\w+)\\.waxed\\(\\)\\.unaffected\\(\\)', 'WAXED_$1', '(?!)', ''
+			replace '\\.entityTags\\(\\)', '.getTags()', '(?!)', ''
+			replace '\\bEntityTypes\\b', 'EntityType', '(?!)', ''
+			replace '(?:net\\.minecraft\\.world\\.level\\.)?\\bChunkPos\\.containing\\(', 'new net.minecraft.world.level.ChunkPos(', '(?!)', ''
+			replace 'net\\.minecraft\\.world\\.entity\\.vehicle\\.(?:boat|minecart)\\.', 'net.minecraft.world.entity.vehicle.', '(?!)', ''
+			// signs: a front/back boolean and line arrays before 26.3
+			replace 'import net\\.minecraft\\.world\\.level\\.block\\.entity\\.SignTextSlot;', '', '(?!)', ''
+			replace '(?:net\\.minecraft\\.world\\.level\\.block\\.entity\\.)?\\bSignTextSlot\\.FRONT\\b', 'true', '(?!)', ''
+			replace '(?:net\\.minecraft\\.world\\.level\\.block\\.entity\\.)?\\bSignTextSlot\\.BACK\\b', 'false', '(?!)', ''
+			replace '\\bnew SignText\\(', 'com.stellarclient.compat.SignTexts.of(', '(?!)', ''
+			replace '\\b(\\w+)\\.getMessages\\((true|false)\\)', 'java.util.Arrays.asList($1.getMessages($2))', '(?!)', ''
+			// 26.x colour collections (Items.BED.red(), STAINED_GLASS_PANE.lightBlue()) are one constant per colour before
+			['white', 'orange', 'magenta', 'lightBlue', 'yellow', 'lime', 'pink', 'gray', 'lightGray', 'cyan', 'purple', 'blue', 'brown', 'green', 'red', 'black'].each { c ->
+				def up = c.replaceAll(/([A-Z])/, '_$1').toUpperCase()
+				['BED': 'BED', 'STAINED_GLASS_PANE': 'STAINED_GLASS_PANE', 'DYED_SHULKER_BOX': 'SHULKER_BOX', 'WOOL': 'WOOL', 'CONCRETE': 'CONCRETE', 'TERRACOTTA_DYED': 'TERRACOTTA', 'STAINED_GLASS': 'STAINED_GLASS', 'CARPET': 'CARPET', 'BANNER': 'BANNER', 'CANDLE': 'CANDLE'].each { group, suffix ->
+					replace(('\\b' + group + '\\.' + c + '\\(\\)').toString(), (up + '_' + suffix).toString(), '(?!)', '')
+				}
+			}
+			// before 1.21.6 "has the client loaded" is on the player, not its connection
+			replace '\\.connection\\.hasClientLoaded\\(\\)', '.hasClientLoaded()', '(?!)', ''
+			// ServerPlayer.level() is a ServerLevel from 1.21.6 (1.21.5: serverLevel())
+			replace '\\b(rival|bot|owner)\\.level\\(\\)', '$1.serverLevel()', '(?!)', ''
+			// a boss bar has no caller-given id before 26.1
+			replace '\\bnew ServerBossEvent\\(UUID\\.randomUUID\\(\\),', 'new ServerBossEvent(', '(?!)', ''
 			// word renames
 			replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
 			replace '\\bIdentifier\\b', 'ResourceLocation', '\\bResourceLocation\\b', 'Identifier'
