@@ -27,7 +27,9 @@ import net.minecraft.world.level.storage.LevelResource;
  * The folder is "Stellar Orbit Hub". It never reuses a save Stellar didn't unpack itself: older practice
  * maps ("Stellar Combat Hub") and a "Stellar Orbit" you installed by hand stay as they are, and if some
  * other world already has the name, the hub goes in "Stellar Orbit Hub 2" (and so on) instead. Stellar
- * marks its own copy with stellar_practice.txt.
+ * marks its own copy with stellar_practice.txt, which also says which layout of the hub it has ("layout 2":
+ * the compact Orbit Hall). A copy with an older layout is moved aside as a dated backup (never deleted) and
+ * a fresh one unpacked in its place; chat says so when you arrive.
  */
 public final class PracticeWorld {
 	public static final String LEVEL_ID = "Stellar Orbit Hub";
@@ -36,6 +38,10 @@ public final class PracticeWorld {
 	private static final String MARKER = "combat_hub.txt";
 	/** Written into the copy Stellar unpacks, so it only ever opens (or resets) its own. */
 	private static final String OURS = "stellar_practice.txt";
+	/** The hub layout the bundled map has. Copies whose marker has no "layout N" line are layout 1. */
+	public static final int LAYOUT = 2;
+	/** Told in chat when you next arrive in the hub (an older copy was moved aside). */
+	private static String notice;
 
 	private PracticeWorld() {
 	}
@@ -48,7 +54,8 @@ public final class PracticeWorld {
 	/** In a Stellar Orbit map (its courses, supplies and builder mode work here). */
 	public static boolean inOrbit(Minecraft mc) {
 		MinecraftServer server = mc.getSingleplayerServer();
-		return inPracticeWorld(mc) && Files.isRegularFile(server.getWorldPath(LevelResource.ROOT).resolve("summit.txt"));
+		Path dir = inPracticeWorld(mc) ? server.getWorldPath(LevelResource.ROOT) : null;
+		return dir != null && (Files.isRegularFile(dir.resolve("orbit_hub.txt")) || Files.isRegularFile(dir.resolve("summit.txt")));
 	}
 
 	/** Advancement and recipe pop-ups: equipping kits in the practice world would set off dozens. */
@@ -101,7 +108,7 @@ public final class PracticeWorld {
 		var tag = NbtIo.readCompressed(level, NbtAccounter.unlimitedHeap());
 		tag.getCompoundOrEmpty("Data").putString("LevelName", dir.getFileName().toString());
 		NbtIo.writeCompressed(tag, level);
-		Files.writeString(part.resolve(OURS), "Stellar Orbit, unpacked by Stellar Client. Practice opens this world.\n");
+		Files.writeString(part.resolve(OURS), "Stellar Orbit, unpacked by Stellar Client. Practice opens this world.\nlayout " + LAYOUT + "\n");
 		Files.move(part, dir);
 	}
 
@@ -113,14 +120,51 @@ public final class PracticeWorld {
 
 	/** Moves Stellar's copy aside (kept as a backup) and unpacks a fresh one. Returns the backup's name. */
 	public static String reset(Minecraft mc) throws IOException {
+		return reset(folder(mc));
+	}
+
+	static String reset(Path dir) throws IOException {
 		String backup = null;
-		Path dir = folder(mc);
 		if (Files.exists(dir)) {
-			backup = dir.getFileName() + " backup " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm"));
+			String name = dir.getFileName() + " backup " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm"));
+			backup = name;
+			for (int i = 2; Files.exists(dir.resolveSibling(backup)); i++) backup = name + " (" + i + ")";
 			Files.move(dir, dir.resolveSibling(backup));
 		}
 		install(dir);
 		return backup;
+	}
+
+	/** The hub layout of Stellar's copy in dir: the "layout N" line of its marker, 1 when there is none. */
+	static int layout(Path dir) {
+		try {
+			for (String line : Files.readAllLines(dir.resolve(OURS))) {
+				if (line.startsWith("layout ")) return Integer.parseInt(line.substring(7).trim());
+			}
+		} catch (IOException | NumberFormatException e) {
+			// An unreadable marker counts as the first layout.
+		}
+		return 1;
+	}
+
+	/**
+	 * Unpacks the hub into dir if it isn't there yet. Stellar's copy with an older layout is moved aside as a
+	 * dated backup first. Returns the backup's name, or null.
+	 */
+	static String prepare(Path dir) throws IOException {
+		if (!Files.exists(dir)) {
+			install(dir);
+			return null;
+		}
+		if (Files.isRegularFile(dir.resolve(OURS)) && layout(dir) < LAYOUT) return reset(dir);
+		return null;
+	}
+
+	/** Shows the pending chat note once you are in the hub. Called every client tick (PracticeModule). */
+	static void tick(Minecraft mc) {
+		if (notice == null || mc.player == null || mc.gui.screen() != null || !inPracticeWorld(mc)) return;
+		mc.gui.hud.getChat().addClientSystemMessage(net.minecraft.network.chat.Component.literal(notice).withStyle(net.minecraft.ChatFormatting.AQUA));
+		notice = null;
 	}
 
 	/** Opens the hub, unpacking it first if needed. Leaves the current world. */
@@ -129,7 +173,11 @@ public final class PracticeWorld {
 		if (mc.level != null) mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
 		Path dir = folder(mc);
 		try {
-			if (!Files.exists(dir)) install(dir);
+			String backup = prepare(dir);
+			if (backup != null) {
+				notice = "Stellar Orbit has a new, compact hub. Your old copy is kept as the world \"" + backup + "\" in Singleplayer.";
+				StellarClient.LOGGER.info("Practice hub updated to layout {}; the old copy is now {}", LAYOUT, backup);
+			}
 		} catch (IOException e) {
 			StellarClient.LOGGER.error("Couldn't unpack Combat Hub", e);
 			mc.gui.setScreen(new TitleScreen());

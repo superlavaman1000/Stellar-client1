@@ -42,14 +42,21 @@ import net.minecraft.world.phys.Vec3;
  * /exportmap) plus the save folder rules and a chest kept through an arena reset. Screenshots: orbit-*.
  *
  * STELLAR_GAMETEST_ONLY=orbitcompat runs with the four Orbit add-on jars loaded (the run folder's mods isn't
- * picked up: pass them with JAVA_TOOL_OPTIONS="-Dfabric.addMods=<folder of the jars>"): Stellar's own
- * Orbit must stand aside and the add-ons must still run the map. Every check prints "[ORBIT] PASS" or "FAIL".
+ * picked up: pass them with JAVA_TOOL_OPTIONS="-Dfabric.addMods=<folder of the jars>"): the bundled Orbit Hall
+ * (orbit_hub.txt) must still run Stellar's own code, and an add-on era "Stellar Orbit" (summit.txt) the add-ons'.
+ * Both modes also open a copy of that add-on era map when the release ZIP is there (STELLAR_ORBIT_RELEASE, by
+ * default Downloads/Stellar Orbit - 26.3.zip, only read): without the add-ons Stellar runs it on the old layout.
+ * Every check prints "[ORBIT] PASS", "FAIL" or "SKIP".
  */
 final class OrbitTests {
 	private static final List<String> FAILED = new ArrayList<>();
 	private static final String[] ARENAS = {"netherite", "mushroom", "sand", "forest"};
 	/** The ZIP /exportmap wrote, opened again at the end as its own world. */
 	private static Path exported;
+	/** The Orbit Hall's places (OrbitGallery.HALL): kit 1's button, /kitroom's z, the first and the new supply chests. */
+	private static final BlockPos KIT1_BUTTON = new BlockPos(-11, 65, -15), SUPPLY1 = new BlockPos(-15, 65, -12), SUPPLY2 = new BlockPos(-15, 67, -12),
+		SUPPLY16 = new BlockPos(-15, 65, 5), SUPPLY24 = new BlockPos(-15, 69, 12);
+	private static final double GALLERY_Z = -10.5;
 
 	private OrbitTests() {
 	}
@@ -84,6 +91,7 @@ final class OrbitTests {
 			section("screens", () -> screens(ctx));
 			section("export", () -> export(ctx));
 		}
+		section("add-on era map", () -> legacy(ctx, saves, compat));
 		act(ctx, p -> command(p, "hub"));
 		ctx.waitTicks(10);
 		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
@@ -248,8 +256,23 @@ final class OrbitTests {
 				Files.createDirectories(saves.resolve(name));
 				Files.writeString(saves.resolve(name).resolve("live.txt"), "stand-in for a save that isn't Stellar's own\n");
 			}
+			// Stellar's own copy of the first, spread-out hub (marker without a layout line): it gets replaced.
+			Path old = saves.resolve("Stellar Orbit Hub 2");
+			Files.createDirectories(old);
+			Files.writeString(old.resolve("stellar_practice.txt"), "Stellar Orbit, unpacked by Stellar Client. Practice opens this world.\n");
+			Files.writeString(old.resolve("combat_hub.txt"), "combat hub\n");
+			Files.writeString(old.resolve("summit.txt"), "summit\n");
+			Files.writeString(old.resolve("old-layout.txt"), "the first hub\n");
 		} catch (IOException e) {
 			throw new java.io.UncheckedIOException(e);
+		}
+	}
+
+	private static String read(Path file) {
+		try {
+			return Files.readString(file);
+		} catch (IOException e) {
+			return "";
 		}
 	}
 
@@ -265,6 +288,17 @@ final class OrbitTests {
 		check("someone else's Stellar Orbit Hub is untouched", Files.isRegularFile(saves.resolve("Stellar Orbit Hub").resolve("live.txt"))
 			&& !Files.exists(saves.resolve("Stellar Orbit Hub").resolve("level.dat")), saves.resolve("Stellar Orbit Hub"));
 		check("Stellar marked its own copy", Files.isRegularFile(saves.resolve("Stellar Orbit Hub 2").resolve("stellar_practice.txt")), "stellar_practice.txt");
+		Path hub = saves.resolve("Stellar Orbit Hub 2");
+		String marker = read(hub.resolve("stellar_practice.txt"));
+		check("the hub is the Orbit Hall (layout 2, its own marker, no add-on marker)", marker.contains("layout 2") && Files.isRegularFile(hub.resolve("orbit_hub.txt"))
+			&& !Files.exists(hub.resolve("summit.txt")) && !Files.exists(hub.resolve("old-layout.txt")), marker.trim().replace('\n', '/'));
+		List<String> backups = new ArrayList<>();
+		try (var list = Files.list(saves)) {
+			for (Path d : list.toList()) if (d.getFileName().toString().startsWith("Stellar Orbit Hub 2 backup ")) backups.add(d.getFileName().toString());
+		} catch (IOException e) {
+			fail("list saves", e.toString());
+		}
+		check("the old-layout copy was kept as a dated backup", backups.size() == 1 && Files.isRegularFile(saves.resolve(backups.get(0)).resolve("old-layout.txt")), backups);
 		boolean orbit = ctx.computeOnClient(PracticeWorld::inOrbit);
 		check("the bundled map is Stellar Orbit", orbit, orbit);
 	}
@@ -276,7 +310,7 @@ final class OrbitTests {
 			check("add-on " + id + " loaded", FabricLoader.getInstance().isModLoaded(id), id);
 		}
 		boolean active = server(ctx, p -> OrbitHub.active(p.level().getServer()));
-		check("Stellar's own Orbit stands aside for the add-on", !active, active);
+		check("Stellar's own Orbit runs the bundled hall, add-ons or not", active, active);
 		for (int i = 1; i <= 32; i++) {
 			int k = i;
 			boolean ok = server(ctx, p -> {
@@ -290,7 +324,17 @@ final class OrbitTests {
 		check("/kit tnt gives 128 TNT (add-on)", tnt == 128, tnt);
 		run(ctx, "kitroom", 6);
 		double z = server(ctx, p -> p.getZ());
-		check("/kitroom (add-on)", z == -17.5, z);
+		check("/kitroom goes to the hall's gallery (Stellar's)", z == GALLERY_Z, z);
+		String button = pressKit1(ctx);
+		check("the hall's kit 1 button (Stellar's)", button.equals("true"), button);
+		String stock = server(ctx, p -> {
+			command(p, "restock");
+			int full = 0;
+			for (int i = 0; i < 45; i++) if (!p.containerMenu.getSlot(i).getItem().isEmpty()) full++;
+			p.closeContainer();
+			return full + "";
+		});
+		check("/restock lists the hall's 24 supply chests (Stellar's)", stock.equals("24"), stock);
 		run(ctx, "hub", 6);
 		run(ctx, "arena mushroom", 20);
 		String deep = server(ctx, p -> {
@@ -307,13 +351,13 @@ final class OrbitTests {
 		run(ctx, "removebot", 4);
 		run(ctx, "resetarena", 10);
 		run(ctx, "ice", 20);
-		boolean boat = server(ctx, p -> p.getVehicle() != null);
-		check("/ice puts you in a boat (add-on)", boat, boat);
+		String boat = server(ctx, p -> (p.getVehicle() != null) + "");
+		check("/ice puts you in a boat (Stellar's course)", boat.equals("true"), boat);
 		ctx.takeScreenshot("orbitcompat-03-ice");
 		run(ctx, "hub", 10);
 		run(ctx, "parkour", 10);
 		double y = server(ctx, p -> p.getY());
-		check("/parkour (add-on)", y == 67, y);
+		check("/parkour (Stellar's)", y == 67, y);
 		run(ctx, "hub", 10);
 		clean(ctx);
 		ctx.takeScreenshot("orbitcompat-04-hub");
@@ -361,7 +405,7 @@ final class OrbitTests {
 		// The kit room and a station button.
 		run(ctx, "kitroom", 6);
 		double z = server(ctx, p -> p.getZ());
-		check("/kitroom", z == -17.5, z);
+		check("/kitroom", z == GALLERY_Z, z);
 		ctx.waitTicks(30);
 		clean(ctx);
 		ctx.takeScreenshot("orbit-05-gallery");
@@ -369,15 +413,8 @@ final class OrbitTests {
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("orbit-06-gallery-west");
 		look(ctx, 180, 0);
-		act(ctx, p -> {
-			var w = p.level();
-			BlockPos b = new BlockPos(-13, 65, -17);
-			var s = w.getBlockState(b);
-			if (s.getBlock() instanceof ButtonBlock button) button.press(s, w, b, p);
-		});
-		ctx.waitTicks(4);
-		boolean pressed = server(ctx, p -> p.entityTags().contains("dojo.kit.1"));
-		check("the kit 1 button equips kit 1", pressed, pressed);
+		String pressed = pressKit1(ctx);
+		check("the kit 1 button equips kit 1", pressed.equals("true"), pressed);
 		boolean editor = server(ctx, p -> {
 			command(p, "editkit 1");
 			boolean sword = p.containerMenu.getSlot(2).getItem().is(Items.NETHERITE_SWORD);
@@ -390,16 +427,31 @@ final class OrbitTests {
 		run(ctx, "hub", 4);
 	}
 
+	/** Clears your kit, presses kit 1's button on the gallery wall and says whether kit 1 is now yours. */
+	private static String pressKit1(ClientGameTestContext ctx) {
+		String found = server(ctx, p -> {
+			command(p, "kit 2");
+			var w = p.level();
+			var s = w.getBlockState(KIT1_BUTTON);
+			if (!(s.getBlock() instanceof ButtonBlock button)) return "no button at " + KIT1_BUTTON.toShortString() + ": " + s;
+			button.press(s, w, KIT1_BUTTON, p);
+			return "pressed";
+		});
+		if (!found.equals("pressed")) return found;
+		ctx.waitTicks(4);
+		return server(ctx, p -> p.entityTags().contains("dojo.kit.1") + "");
+	}
+
 	// ------------------------------------------------------------------ restocking chests
 
 	private static void restock(ClientGameTestContext ctx) {
 		String stock = server(ctx, p -> {
 			command(p, "restock");
 			int full = 0;
-			for (int i = 0; i < 15; i++) if (!p.containerMenu.getSlot(i).getItem().isEmpty()) full++;
+			for (int i = 0; i < 45; i++) if (!p.containerMenu.getSlot(i).getItem().isEmpty()) full++;
 			return full + "";
 		});
-		check("/restock lists the 15 supply chests", stock.equals("15"), stock);
+		check("/restock lists the hall's 24 supply chests", stock.equals("24"), stock);
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("orbit-08-restock-menu");
 		boolean toggled = server(ctx, p -> {
@@ -418,18 +470,39 @@ final class OrbitTests {
 		clean(ctx);
 		ctx.takeScreenshot("orbit-09-supplies");
 		String refill = server(ctx, p -> {
-			BlockPos pos = new BlockPos(-31, 65, -9);
-			boolean west = chest(p, -33, 65, 7) != null;
+			BlockPos pos = SUPPLY1;
+			boolean west = chest(p, SUPPLY24.getX(), SUPPLY24.getY(), SUPPLY24.getZ()) != null;
 			boolean opened = Arena.openChest(p, pos);
 			p.getInventory().clearContent();
 			click(p, 0, 0);
 			click(p, 0, 1);
-			int got = count(p, Items.EMERALD), left = chest(p, -31, 65, -9).getItem(0).getCount();
+			int got = count(p, Items.EMERALD), left = chest(p, pos.getX(), pos.getY(), pos.getZ()).getItem(0).getCount();
 			p.closeContainer();
-			boolean paused = !Arena.openChest(p, pos.east(3));
+			boolean paused = !Arena.openChest(p, SUPPLY2);
 			return west + " " + opened + " " + got + " " + left + " " + paused;
 		});
 		check("supplies: left takes a stack, right one, the chest keeps its template, paused chests open normally", refill.equals("true true 15 14 true"), refill);
+		// Two of the nine new chests: supply 16 (swords and axes) and supply 24 (shields and armor sets).
+		for (BlockPos pos : new BlockPos[] {SUPPLY16, SUPPLY24}) {
+			String take = server(ctx, p -> {
+				p.closeContainer();
+				var c = chest(p, pos.getX(), pos.getY(), pos.getZ());
+				if (c == null) return "no chest";
+				ItemStack first = c.getItem(0).copy();
+				p.getInventory().clearContent();
+				boolean opened = Arena.openChest(p, pos);
+				click(p, 0, 0);
+				int stack = count(p, first.getItem());
+				p.getInventory().clearContent();
+				click(p, 0, 1);
+				int one = count(p, first.getItem());
+				p.closeContainer();
+				boolean kept = ItemStack.matches(first, chest(p, pos.getX(), pos.getY(), pos.getZ()).getItem(0));
+				p.getInventory().clearContent();
+				return opened + " " + (stack == first.getCount()) + " " + one + " " + kept + " " + first.getHoverName().getString();
+			});
+			check("new supply chest at " + pos.toShortString() + ": stack, one, template kept", take.startsWith("true true 1 true"), take);
+		}
 		// Put the paused chest back on, as the map ships.
 		act(ctx, p -> {
 			command(p, "restock all");
@@ -485,7 +558,7 @@ final class OrbitTests {
 			p.getInventory().clearContent();
 		});
 		run(ctx, "builder off", 6);
-		String removed = server(ctx, p -> Arena.openChest(p, new BlockPos(-31, 65, -9)) + "");
+		String removed = server(ctx, p -> Arena.openChest(p, SUPPLY1) + "");
 		act(ctx, p -> p.closeContainer());
 		check("built-in supply chests still work after /restock remove", removed.equals("true"), removed);
 	}
@@ -801,7 +874,7 @@ final class OrbitTests {
 			boolean jars = names.stream().anyMatch(n -> n.endsWith(".jar"));
 			boolean personal = names.stream().anyMatch(n -> n.contains("playerdata") || n.contains("stats/") || n.endsWith("best.txt")
 				|| n.endsWith("arena_changes.bin") || n.endsWith("arena_blocks.bin") || n.endsWith("stellar_practice.txt"));
-			boolean world = names.contains("saves/Stellar Orbit/level.dat") && names.contains("saves/Stellar Orbit/summit.txt")
+			boolean world = names.contains("saves/Stellar Orbit/level.dat") && names.contains("saves/Stellar Orbit/orbit_hub.txt")
 				&& names.contains("READ ME.txt") && names.stream().anyMatch(n -> n.endsWith(".mca"));
 			check("the export holds the world, no jars and nothing personal", world && !jars && !personal, names.size() + " files, jars " + jars + ", personal " + personal);
 		} catch (IOException e) {
@@ -848,6 +921,78 @@ final class OrbitTests {
 		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
 		waitFor(ctx, () -> Minecraft.getInstance().getSingleplayerServer() == null, 600);
 		ctx.waitTicks(20);
+	}
+
+	// ------------------------------------------------------------------ the add-on era map
+
+	/**
+	 * A copy of the add-on era "Stellar Orbit" (summit.txt, the old layout) from the release ZIP: the add-on jars
+	 * run it when they are loaded, Stellar's own Orbit (old coordinates) when they are not.
+	 */
+	private static void legacy(ClientGameTestContext ctx, Path saves, boolean compat) {
+		Path release = Path.of(System.getenv().getOrDefault("STELLAR_ORBIT_RELEASE", System.getProperty("user.home") + "/Downloads/Stellar Orbit - 26.3.zip"));
+		if (!Files.isRegularFile(release)) {
+			System.out.println("[ORBIT] SKIP add-on era map: no release ZIP at " + release);
+			return;
+		}
+		act(ctx, p -> command(p, "hub"));
+		ctx.waitTicks(10);
+		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
+		waitFor(ctx, () -> Minecraft.getInstance().getSingleplayerServer() == null, 600);
+		ctx.waitTicks(20);
+		Path dir = saves.resolve("Stellar Orbit Legacy Check");
+		try {
+			if (Files.exists(dir)) delete(dir);
+			try (ZipFile z = new ZipFile(release.toFile())) {
+				for (var e : java.util.Collections.list(z.entries())) {
+					if (e.isDirectory() || !e.getName().startsWith("saves/Stellar Orbit/")) continue;
+					Path out = dir.resolve(e.getName().substring("saves/Stellar Orbit/".length())).normalize();
+					if (!out.startsWith(dir)) continue;
+					Files.createDirectories(out.getParent());
+					try (var in = z.getInputStream(e)) {
+						Files.copy(in, out);
+					}
+				}
+			}
+		} catch (IOException e) {
+			fail("unpack the add-on era map", e.toString());
+			return;
+		}
+		ctx.runOnClient(mc -> mc.createWorldOpenFlows().openWorld(dir.getFileName().toString(), () -> mc.gui.setScreen(new net.minecraft.client.gui.screens.TitleScreen())));
+		boolean in = waitFor(ctx, () -> {
+			Minecraft mc = Minecraft.getInstance();
+			return mc.player != null && mc.level != null && mc.gui.screen() == null && PracticeWorld.inOrbit(mc);
+		}, 1600);
+		check("the add-on era map opens", in, in);
+		if (!in) return;
+		ctx.waitTicks(40);
+		boolean active = server(ctx, p -> OrbitHub.active(p.level().getServer()));
+		check(compat ? "the add-on runs the add-on era map, not Stellar" : "without the add-ons Stellar runs the add-on era map", active != compat, active);
+		String kit = server(ctx, p -> {
+			command(p, "kit 1");
+			return count(p, Items.END_CRYSTAL) + " " + p.entityTags().contains("dojo.kit.1");
+		});
+		check("add-on era map: kit 1 from its old chest", kit.endsWith(" true") && !kit.startsWith("0 "), kit);
+		run(ctx, "kitroom", 6);
+		double z = server(ctx, p -> p.getZ());
+		check("add-on era map: /kitroom goes to its old gallery", z == -17.5, z);
+		run(ctx, "hub", 6);
+		run(ctx, "ice", 20);
+		boolean boat = server(ctx, p -> p.getVehicle() != null);
+		check("add-on era map: /ice", boat, boat);
+		run(ctx, "hub", 10);
+		clean(ctx);
+		ctx.takeScreenshot((compat ? "orbitcompat" : "orbit") + "-30-addon-era-map");
+		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
+		waitFor(ctx, () -> Minecraft.getInstance().getSingleplayerServer() == null, 600);
+		ctx.waitTicks(20);
+		// Back to the hall for the rest.
+		ctx.runOnClient(PracticeWorld::open);
+		waitFor(ctx, () -> {
+			Minecraft mc = Minecraft.getInstance();
+			return mc.player != null && mc.level != null && mc.gui.screen() == null && PracticeWorld.inPracticeWorld(mc);
+		}, 1600);
+		ctx.waitTicks(40);
 	}
 
 	private static long count(Path dir) {

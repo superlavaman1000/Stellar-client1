@@ -9,11 +9,12 @@ Stellar Client: no extra mods. Use Singleplayer > Stellar Orbit.
 The launcher's Practice button opens Stellar's own copy of the hub instead.
 
 LOBBY
-/orbit lists every command. Return from anywhere with /hub.
-North   /kits or /kitroom   Left-click to equip, right-click to edit.
-West    /supplies or /restock   Select your supplies.
-East    Bot options and resistance.
-South   Arena and course buttons.
+The Orbit Hall: one room, everything on its walls. /orbit lists every command.
+Return from anywhere with /hub.
+North   Kits 1 to 16, the Ender Chest and the forge (anvils, smithing).
+East    Kits 17 to 32. Open a kit chest to edit it, press its button to equip.
+West    24 supply chests (/supplies or /restock).
+South   Custom kits, the arena and course buttons, and the bot lab.
 Use /arena netherite, /arena mushroom, /arena sand or /arena forest.
 Use /spawnbot, /removebot, /bot dummy, /bot pinned or /bot hard.
 The court stays protected. Dig down to deepslate in the three biome arenas.
@@ -33,7 +34,7 @@ SUPPLIES
 /restock opens all supply chests. Left-click to arrange
 a template. Close to save. Right-click its menu icon to toggle refilling.
 Enabled chests give a stack per click or a single item per right-click.
-Disabled chests work as ordinary storage. Buttons beside supplies edit them.
+Disabled chests work as ordinary storage. Every supply chest is signed.
 /restock all and /restock none change all switches together.
 In builder mode, place a regular chest and aim at it. Use /restock add or
 /restock remove. Up to 30 extra chest locations can be linked.

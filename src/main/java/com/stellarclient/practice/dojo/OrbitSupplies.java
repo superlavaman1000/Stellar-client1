@@ -21,19 +21,23 @@ import static net.minecraft.ChatFormatting.*;
  */
 final class OrbitSupplies {
  static final Item[] ICONS={Items.DIAMOND_CHESTPLATE,Items.DIAMOND_SWORD,Items.BOW,Items.CROSSBOW,Items.MACE,Items.FIREWORK_ROCKET,Items.GOLDEN_APPLE,Items.TOTEM_OF_UNDYING,Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE,Items.DIAMOND,Items.ENCHANTED_BOOK,Items.NETHERITE_HELMET,Items.SPLASH_POTION,Items.OBSIDIAN,Items.TNT_MINECART};
- static final int BUILT_IN=15,MAX=45;
+ /** Chests you can link with /restock add, on top of the built-ins. */
+ static final int EXTRA=30;
  final OrbitHub s;final Training t;final Path file;
+ /** The map's own supply chests (15, or 24 in the Orbit Hall), then up to EXTRA linked ones. */
+ final int builtIn,max;
  final List<BlockPos> sites=new ArrayList<>();
  final Set<BlockPos> off=new HashSet<>();
  OrbitSupplies(OrbitHub s){
   this.s=s;t=s.t;file=s.dir.resolve("restock.cfg");
-  for(int i=0;i<BUILT_IN;i++)sites.add(OrbitGallery.stock(i).first());
+  builtIn=s.g.supplyCount();max=builtIn+EXTRA;
+  for(int i=0;i<builtIn;i++)sites.add(s.g.stock(i).first());
   if(Files.exists(file))try{
    for(String line:Files.readAllLines(file)){
     String[] fields=line.trim().split(" ");if(fields.length!=2)continue;
     BlockPos pos;
     try{pos=BlockPos.of(Long.parseLong(fields[0]));}catch(NumberFormatException e){continue;}
-    if(!sites.contains(pos)&&sites.size()<MAX)sites.add(pos);
+    if(!sites.contains(pos)&&sites.size()<max)sites.add(pos);
     if(fields[1].equals("off"))off.add(pos);
    }
   }catch(IOException ex){throw new UncheckedIOException(ex);}
@@ -52,7 +56,7 @@ final class OrbitSupplies {
   var b=t.w.getBlockState(pos);
   return !b.is(Blocks.CHEST)?null:ChestBlock.getContainer((ChestBlock)Blocks.CHEST,b,t.w,pos,true);
  }
- String label(int i){var p=sites.get(i);return i<BUILT_IN?OrbitGallery.stockName(i):"Chest "+(i+1)+"   "+p.toShortString();}
+ String label(int i){var p=sites.get(i);return i<builtIn?OrbitGallery.stockName(i):"Chest "+(i+1)+"   "+p.toShortString();}
  void toggle(int i){
   var p=sites.get(i);
   if(!off.remove(p))off.add(p);save();
@@ -67,10 +71,10 @@ final class OrbitSupplies {
     int i=sites.indexOf(pos);
     if(what.equals("remove")){
      if(i<0){s.tell("That chest isn't a supply chest.");return;}
-     if(i<BUILT_IN){s.tell("Use /restock to turn off a built-in chest.");return;}
+     if(i<builtIn){s.tell("Use /restock to turn off a built-in chest.");return;}
      off.remove(pos);sites.remove(i);save();s.tell("Chest unlinked. Its contents are unchanged.");return;
     }
-    if(i<0&&sites.size()>=MAX){s.tell("All "+MAX+" supply slots are in use.");return;}
+    if(i<0&&sites.size()>=max){s.tell("All "+EXTRA+" extra supply slots are in use.");return;}
     if(i<0)sites.add(pos);
     off.remove(pos);save();s.tell("Supply chest linked. Its current contents are the template.");return;
    }
@@ -119,24 +123,32 @@ final class OrbitSupplies {
    },Component.literal(label(i)+"   /   Infinite copies")));
   }
  }
+ /** The /restock menu: 45 chests a page (the Orbit Hall's 24 built-ins plus 30 linked ones need two). */
  final class StockMenu extends ChestMenu {
+  int page;
   StockMenu(int id,Inventory inv){super(MenuType.GENERIC_9x6,id,inv,new SimpleContainer(54),6);draw();}
+  int pages(){return Math.max(1,(sites.size()+44)/45);}
   void draw(){
    var g=getContainer();g.clearContent();
-   for(int i=0;i<sites.size();i++){
+   if(page>=pages())page=0;
+   for(int k=0;k<45;k++){
+    int i=page*45+k;if(i>=sites.size())break;
     boolean enabled=!off.contains(sites.get(i));
-    g.setItem(i,Library.tile(enabled?(i<BUILT_IN?ICONS[i]:Items.ENDER_CHEST):Items.CHEST,(i+1)+"  "+label(i),enabled?AQUA:GRAY,enabled?"ON  /  Infinite copies":"OFF  /  Normal chest","Left click to edit contents","Right click to toggle",sites.get(i).toShortString()));
+    g.setItem(k,Library.tile(enabled?(i<builtIn?(i<ICONS.length?ICONS[i]:OrbitStock.ICONS[i-ICONS.length]):Items.ENDER_CHEST):Items.CHEST,(i+1)+"  "+label(i),enabled?AQUA:GRAY,enabled?"ON  /  Infinite copies":"OFF  /  Normal chest","Left click to edit contents","Right click to toggle",sites.get(i).toShortString()));
    }
    g.setItem(45,Library.tile(Items.EMERALD,"Enable all",GREEN));
    g.setItem(47,Library.tile(Items.REDSTONE,"Pause all",RED));
    g.setItem(49,Library.tile(Items.BOOK,"Supply editor",LIGHT_PURPLE,"Edit any chest, then close to save.","Builder mode lets you add new chests.","Aim at one and use /restock add."));
+   if(pages()>1)g.setItem(51,Library.tile(Items.ARROW,"Page "+(page+1)+" of "+pages(),AQUA,"Click for the next page"));
    g.setItem(53,Library.tile(Items.BARRIER,"Close",RED));broadcastFullState();
   }
   @Override public ItemStack quickMoveStack(Player p,int k){return ItemStack.EMPTY;}
   @Override public void clicked(int k,int button,ContainerInput type,Player player){
    if(type!=ContainerInput.PICKUP&&type!=ContainerInput.QUICK_MOVE){broadcastFullState();return;}
-   if(k>=0&&k<sites.size()){if(button==1){toggle(k);draw();}else edit(k);}
+   int i=page*45+k;
+   if(k>=0&&k<45&&i<sites.size()){if(button==1){toggle(i);draw();}else edit(i);}
    else if(k==45||k==47){off.clear();if(k==47)off.addAll(sites);save();draw();}
+   else if(k==51&&pages()>1){page=(page+1)%pages();draw();}
    else if(k==53)t.p.closeContainer();else broadcastFullState();
   }
  }

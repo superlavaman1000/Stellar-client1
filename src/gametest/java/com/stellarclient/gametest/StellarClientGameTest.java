@@ -141,6 +141,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("orbitbuild".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Dev tool, not a test: rebuilds the Orbit hub as the compact Orbit Hall and packs the map (OrbitBuildTool).
+			ctx.runOnClient(StellarClientGameTest::resetAll);
+			OrbitBuildTool.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("mapshots".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The minimap and world map in a real world (MapShots); STELLAR_MAPSHOTS=forest,peaks picks places.
 			MapShots.run(ctx);
