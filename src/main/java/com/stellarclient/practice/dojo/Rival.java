@@ -59,10 +59,10 @@ public final class Rival extends ServerPlayer {
      //impulse=new Vec3(motion.getXa(),motion.getYa(),motion.getZa());
    }
    @Override public void send(Packet<?> packet,io.netty.channel.ChannelFutureListener listener){send(packet);}
-   //? if >=1.21.9
+   //? if >=1.21.9 || =1.21.2
    @Override public boolean hasClientLoaded(){return true;}
   };
-  //? if <1.21.9
+  //? if <1.21.9 && !=1.21.2
   //setClientLoaded(true);
   snapTo(pos,heading,0);
   setYHeadRot(heading);

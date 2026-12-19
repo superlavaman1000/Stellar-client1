@@ -31,6 +31,9 @@ public abstract class ChatScreenMixin {
 		}
 	}
 
+	//? if =1.21.2
+	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$tabs(GuiGraphicsExtractor g, CallbackInfo ci) {
@@ -44,7 +47,7 @@ public abstract class ChatScreenMixin {
 	//? if >=1.21.9
 	private void stellar$clickTab(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
 	//? else
-	//private void stellar$clickTab(double x, double y, int button, CallbackInfoReturnable<Boolean> cir) { MouseButtonEvent event = new MouseButtonEvent(x, y, new com.stellarclient.compat.input.MouseButtonInfo(button, 0));
+	//private void stellar$clickTab(double x, double y, int button, CallbackInfoReturnable<Boolean> cir) { MouseButtonEvent event = MouseButtonEvent.of(x, y, button);
 		Screen self = (Screen) (Object) this;
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && ChatTabs.click(Minecraft.getInstance().font, self.height, event.x(), event.y())) {
 			cir.setReturnValue(true);

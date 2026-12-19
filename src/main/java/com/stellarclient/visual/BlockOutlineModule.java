@@ -8,7 +8,7 @@ import com.stellarclient.module.Modules;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ColorSetting;
 import com.stellarclient.setting.NumberSetting;
-//? if >=1.21.9 {
+//? if >=1.21.9 || =1.21.2 {
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 //?} else {
@@ -18,7 +18,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-//? if >=1.21.9
+//? if >=1.21.9 || =1.21.2
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
@@ -44,14 +44,14 @@ public class BlockOutlineModule extends Module {
 	}
 
 	public static void register() {
-		//? if >=1.21.9
+		//? if >=1.21.9 || =1.21.2
 		LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> Modules.BLOCK_OUTLINE.draw(context, outline));
 		//? else
 		//LevelRenderEvents.BLOCK_OUTLINE.register((context, outline) -> Modules.BLOCK_OUTLINE.draw(context, outline));
 	}
 
 	/** Draws our outline in place of vanilla's; returns true to let vanilla draw its own. */
-	//? if >=1.21.9 {
+	//? if >=1.21.9 || =1.21.2 {
 	private boolean draw(LevelRenderContext context, BlockOutlineRenderState outline) {
 		lastDrawn = null;
 		if (!enabled || outline == null) return true;
@@ -66,15 +66,15 @@ public class BlockOutlineModule extends Module {
 	*///?}
 		if (shape == null || shape.isEmpty()) return true;
 		Vec3 cam = mc.gameRenderer.mainCamera().position();
-		//? if >=1.21.9
+		//? if >=1.21.9 || =1.21.2
 		BlockPos pos = outline.pos();
 		//? else
 		//BlockPos pos = outline.blockPos();
-		//? if >=1.21.9
+		//? if >=1.21.9 || =1.21.2
 		PoseStack poseStack = context.poseStack();
 		//? else
 		//PoseStack poseStack = context.matrixStack();
-		//? if >=1.21.9
+		//? if >=1.21.9 || =1.21.2
 		SubmitNodeCollector collector = context.submitNodeCollector();
 		//? else
 		//SubmitNodeCollector collector = SubmitNodeCollector.of(context.consumers());
@@ -96,18 +96,23 @@ public class BlockOutlineModule extends Module {
 		poseStack.scale(1.006f, 1.006f, 1.006f);
 		poseStack.translate(-cx, -cy, -cz);
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
-		//? if >=1.21.11
+		//? if =1.21.2 {
+		/*// 1.21.2 lines have the game's width (thickness is not applied).
+		float width = 1f;
+		var type = net.minecraft.client.renderer.RenderType.lines();
+		*///?} else if >=1.21.11 {
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
-		//? else
-		//float width = thickness.get().floatValue();
+		//?} else {
+		/*float width = thickness.get().floatValue();
+		*///?}
 		//? if >=26.3 {
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
 		//?} else if >=1.21.11 {
 		/*var type = RenderTypes.linesTranslucent();
-		*///?} else {
+		*///?} else if !=1.21.2 {
 		/*var type = RenderTypes.lines();
 		*///?}
-		//? if >=1.21.9
+		//? if >=1.21.9 || =1.21.2
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
 		//? else
 		//collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, false);

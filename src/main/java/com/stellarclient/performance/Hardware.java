@@ -12,7 +12,7 @@ public record Hardware(String gpu, String gpuVendor, int cores, long systemRamMb
 		String gpu = "Unknown GPU";
 		String vendor = "";
 		try {
-			//? if >=26.2
+			//? if >=26.2 || =1.21.2
 			var info = RenderSystem.getDevice().getDeviceInfo();
 			//? else
 			//var info = new Object() { String name() { return RenderSystem.getDevice().getRenderer(); } String vendorName() { return RenderSystem.getDevice().getVendor(); } };

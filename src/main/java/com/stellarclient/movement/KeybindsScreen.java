@@ -344,7 +344,7 @@ public class KeybindsScreen extends UiScreen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		if (editing != null && !root.hasOverlay()) {
-			//? if >=1.21.9
+			//? if >=1.21.9 || =1.21.2
 			bind(editing, event.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(event));
 			//? else
 			//bind(editing, event.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(event.key(), event.scancode()));

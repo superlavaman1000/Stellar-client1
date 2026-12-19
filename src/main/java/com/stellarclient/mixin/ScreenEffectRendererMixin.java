@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-//? if >=1.21.9 {
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,6 +10,31 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+//? if =1.21.2 {
+/*@Mixin(ScreenEffectRenderer.class)
+public abstract class ScreenEffectRendererMixin {
+	@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;)V"))
+	private static void stellar$lowFire(net.minecraft.client.Minecraft mc, PoseStack poseStack, Operation<Void> original) {
+		float offset = Modules.PVP_OPTIMIZER.fireOffset();
+		if (offset <= 0) {
+			original.call(mc, poseStack);
+			return;
+		}
+		poseStack.pushPose();
+		poseStack.translate(0, -offset, 0);
+		original.call(mc, poseStack);
+		poseStack.popPose();
+	}
+
+	@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;)V"))
+	private static void stellar$clearWater(net.minecraft.client.Minecraft mc, PoseStack poseStack, Operation<Void> original) {
+		if (!Modules.CLEAR_WATER.hidesTint()) original.call(mc, poseStack);
+	}
+	// The totem pop animation is in GameRenderer on 1.21.2 (GameRendererMixin).
+}
+*///?} else if >=1.21.9 {
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererMixin {
 	// Moves the first-person fire overlay down so it covers less of the screen.

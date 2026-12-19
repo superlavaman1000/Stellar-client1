@@ -8,23 +8,22 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-//? if >=26.1
-import net.minecraft.client.color.block.BlockTintSource;
-//? else
-//import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.multiplayer.ClientLevel;
-//? if >=26.1
-import net.minecraft.client.renderer.block.BlockStateModelSet;
-//? else
-//import net.minecraft.client.renderer.block.model.BlockModelPart;
-//? if >=26.1
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-//? if >=26.1
+//? if =1.21.2 {
+/*import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
+*///?} else if <26.1 {
+/*import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+*///?} else {
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-//? else
-//import net.minecraft.client.renderer.block.model.BakedQuad;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -41,10 +40,12 @@ final class MapColors {
 	/** Per block state: 0xTTRRGGBB, where TT is 0 for no tint, else the tint layer + 1. */
 	private static final Map<BlockState, Integer> CACHE = new IdentityHashMap<>();
 	private static final Map<TextureAtlasSprite, Integer> SPRITES = new IdentityHashMap<>();
-	//? if >=26.1
+	//? if =1.21.2 {
+	/*private static Object models; // the missing model: a new one after every resource reload
+	*///?} else if <26.1 {
+	/*private static BlockModelShaper models;
+	*///?} else
 	private static BlockStateModelSet models;
-	//? else
-	//private static BlockModelShaper models;
 	private static boolean broken;
 
 	private MapColors() {
@@ -52,10 +53,12 @@ final class MapColors {
 
 	/** The colour of a block at a place (opaque ARGB). */
 	static int of(Minecraft mc, ClientLevel level, BlockState state, BlockPos pos) {
-		//? if >=26.1
+		//? if =1.21.2 {
+		/*Object now = mc.getModelManager().getMissingModel();
+		*///?} else if <26.1 {
+		/*BlockModelShaper now = mc.getModelManager().getBlockModelShaper();
+		*///?} else
 		BlockStateModelSet now = mc.getModelManager().getBlockStateModelSet();
-		//? else
-		//BlockModelShaper now = mc.getModelManager().getBlockModelShaper();
 		if (now != models) {
 			// Resources were reloaded: textures may have changed.
 			models = now;
@@ -70,16 +73,16 @@ final class MapColors {
 		int rgb = packed & 0xFFFFFF;
 		int layer = (packed >>> 24) - 1;
 		if (layer >= 0) {
-			//? if >=26.1 {
+			//? if <26.1 {
+			/*int t = mc.getBlockColors().getColor(state, level, pos, layer);
+			if (t != -1) rgb = multiply(rgb, t);
+			*///?} else {
 			BlockTintSource source = mc.getBlockColors().getTintSource(state, layer);
 			if (source != null) {
 				int t = source.colorInWorld(state, level, pos);
 				if (t != -1) rgb = multiply(rgb, t);
 			}
-			//?} else {
-			/*int t = mc.getBlockColors().getColor(state, level, pos, layer);
-			if (t != -1) rgb = multiply(rgb, t);
-			*///?}
+			//?}
 		}
 		return 0xFF000000 | rgb;
 	}
@@ -101,38 +104,53 @@ final class MapColors {
 
 	/** Average of the top face's texture (or of all faces for flat cross shapes like flowers); -1 when there is none. */
 	private static int fromTexture(BlockState state) {
-		//? if >=26.1 {
-		List<BlockStateModelPart> parts = new ArrayList<>();
-		models.get(state).collectParts(RandomSource.create(42L), parts);
-		//?} else {
+		List<BakedQuad> top = new ArrayList<>(), any = new ArrayList<>();
+		//? if =1.21.2 {
+		/*BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+		top.addAll(model.getQuads(state, Direction.UP, RandomSource.create(42L)));
+		for (BakedQuad q : model.getQuads(state, null, RandomSource.create(42L))) {
+			if (q.getDirection() == Direction.UP) top.add(q);
+			else any.add(q);
+		}
+		*///?} else if <26.1 {
 		/*List<BlockModelPart> parts = new ArrayList<>();
 		models.getBlockModel(state).collectParts(RandomSource.create(42L), parts);
-		*///?}
-		List<BakedQuad> top = new ArrayList<>(), any = new ArrayList<>();
-		//? if >=26.1
-		for (BlockStateModelPart part : parts) {
-		//? else
-		//for (BlockModelPart part : parts) {
+		for (BlockModelPart part : parts) {
 			top.addAll(part.getQuads(Direction.UP));
 			for (BakedQuad q : part.getQuads(null)) {
 				if (q.direction() == Direction.UP) top.add(q);
 				else any.add(q);
 			}
 		}
+		*///?} else {
+		List<BlockStateModelPart> parts = new ArrayList<>();
+		models.get(state).collectParts(RandomSource.create(42L), parts);
+		for (BlockStateModelPart part : parts) {
+			top.addAll(part.getQuads(Direction.UP));
+			for (BakedQuad q : part.getQuads(null)) {
+				if (q.direction() == Direction.UP) top.add(q);
+				else any.add(q);
+			}
+		}
+		//?}
 		List<BakedQuad> use = top.isEmpty() ? any : top;
 		if (use.isEmpty()) return -1;
 		long r = 0, g = 0, b = 0, n = 0;
 		int tint = 0;
 		for (BakedQuad q : use) {
-			//? if >=26.1
-			int c = sprite(q.materialInfo().sprite());
-			//? else
-			//int c = sprite(q.sprite());
+			//? if =1.21.2 {
+			/*int c = sprite(q.getSprite());
 			if (c == -1) continue;
-			//? if >=26.1
+			int ti = q.getTintIndex();
+			*///?} else if <26.1 {
+			/*int c = sprite(q.sprite());
+			if (c == -1) continue;
+			int ti = q.tintIndex();
+			*///?} else {
+			int c = sprite(q.materialInfo().sprite());
+			if (c == -1) continue;
 			int ti = q.materialInfo().tintIndex();
-			//? else
-			//int ti = q.tintIndex();
+			//?}
 			// A tinted layer over an untinted one (grass block sides): the first quad decides.
 			if (n == 0 && ti >= 0 && ti < 200) tint = ti + 1;
 			if (n > 0 && (ti >= 0) != (tint > 0)) continue;

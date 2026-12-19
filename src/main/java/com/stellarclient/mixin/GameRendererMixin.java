@@ -19,22 +19,65 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+	//? if <26.1 {
+	/*// Every return: before 26.1 bobHurt returns early when the camera isn't hurt.
+	@Inject(method = "bobHurt", at = @At("RETURN"))
+	private void stellar$roll(PoseStack poseStack, float partialTick, CallbackInfo ci) {
+	*///?} else {
 	@Inject(method = "bobHurt", at = @At("TAIL"))
-	//? if >=26.1
 	private void stellar$roll(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
-	//? else
-	//private void stellar$roll(PoseStack poseStack, float partialTicks, CallbackInfo ci) {
+	//?}
 		float roll = Modules.CAMERA.rollDegrees();
 		if (roll != 0) com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.ZP, roll);
 	}
 
+	@Inject(method = "render", at = @At("HEAD"))
+	private void stellar$frame(CallbackInfo ci) {
+		com.stellarclient.hud.StellarHud.frame();
+	}
+
+	//? if =1.21.2 {
+	/*@org.spongepowered.asm.mixin.injection.Redirect(method = "processBlurEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/Options;getMenuBackgroundBlurriness()I"))
+	private int stellar$menuBlur(net.minecraft.client.Options options) {
+		int radius = options.getMenuBackgroundBlurriness();
+		if (com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return com.stellarclient.ui.UiTheme.blurRadius(radius);
+		return radius;
+	}
+
+	// Shrinks or hides the totem pop animation (ScreenEffectRendererMixin on newer versions).
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphics;drawSpecial(Ljava/util/function/Consumer;)V"))
+	private void stellar$totemSize(net.minecraft.client.gui.GuiGraphicsExtractor g, java.util.function.Consumer<?> draw,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original, @com.llamalad7.mixinextras.sugar.Local PoseStack poseStack) {
+		float s = Modules.PVP_OPTIMIZER.totemScale();
+		if (s <= 0) return;
+		if (s < 0.999f) poseStack.scale(s, s, s);
+		original.call(g, draw);
+	}
+	*///?} else {
+	@ModifyArg(method = "render", at = @At(value = "INVOKE",
+		//? if >=26.3 {
+		target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
+		//?} else if >=1.21.9 {
+		/*target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"),
+		*///?} else
+		/*target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;I)V"),*/
+		index = 5, require = 0)
+	private int stellar$menuBlur(int radius) {
+		if (com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return com.stellarclient.ui.UiTheme.blurRadius(radius);
+		return radius;
+	}
+	//?}
 	//? if <26.1 {
-	/*// Custom FOV and zoom (CameraMixin from 26.1): the world's field of view, and the hand's when Zoom asks for it.
+	/*// Zoom and custom FOV (CameraMixin on 26.x): before 26.1 Minecraft works out both fields of view in getFov, the world's
+	// (useFovSetting true, once per frame) and the hand's (false).
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getFov", at = @At("RETURN"))
-	private float stellar$zoom(float fov, net.minecraft.client.Camera camera, float partialTicks, boolean useFovSetting) {
-		if (!useFovSetting) {
+	private float stellar$zoom(float fov, net.minecraft.client.Camera camera, float partialTicks, boolean world) {
+		if (!world) {
 			double zoom = Modules.ZOOM.current();
-			return zoom <= 1.0001 || !Modules.ZOOM.zoomHand.get() ? fov : (float) (fov / zoom);
+			if (zoom <= 1.0001 || !Modules.ZOOM.zoomHand.get()) return fov;
+			return (float) (fov / zoom);
 		}
 		float custom = Modules.CAMERA.customFov();
 		if (custom > 0) {
@@ -44,21 +87,5 @@ public abstract class GameRendererMixin {
 		double zoom = Modules.ZOOM.frameZoom();
 		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
 	}
-
 	*///?}
-	@Inject(method = "render", at = @At("HEAD"))
-	private void stellar$frame(CallbackInfo ci) {
-		com.stellarclient.hud.StellarHud.frame();
-	}
-
-	@ModifyArg(method = "render", at = @At(value = "INVOKE",
-		//? if >=26.3 {
-		target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
-		//?} else
-		/*target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"),*/
-		index = 5, require = 0)
-	private int stellar$menuBlur(int radius) {
-		if (com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return com.stellarclient.ui.UiTheme.blurRadius(radius);
-		return radius;
-	}
 }

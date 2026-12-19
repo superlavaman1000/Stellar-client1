@@ -42,6 +42,8 @@ public abstract class MouseHandlerMixin {
 	 * "Stellar menu size": a toolkit screen at its own scale gets the mouse (positions and drag distances) in
 	 * its own space, so every screen keeps working in plain GUI pixels. See {@code UiScale}.
 	 */
+	// 1.21.2 has no getScaledX/YPos (each caller scales inline), so menu size stays at Minecraft's scale there (UiScale).
+	//? if !=1.21.2 {
 	@Inject(method = "getScaledXPos(Lcom/mojang/blaze3d/platform/Window;D)D", at = @At("RETURN"), cancellable = true)
 	private static void stellar$uiScaleX(Window window, double x, CallbackInfoReturnable<Double> cir) {
 		float f = com.stellarclient.ui.UiScale.factor();
@@ -53,6 +55,7 @@ public abstract class MouseHandlerMixin {
 		float f = com.stellarclient.ui.UiScale.factor();
 		if (f != 1f) cir.setReturnValue(cir.getReturnValue() / f);
 	}
+	//?}
 
 	/** Optional cinematic (smoothed) camera while zoomed. */
 	@ModifyExpressionValue(method = "turnPlayer", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;smoothCamera:Z"))

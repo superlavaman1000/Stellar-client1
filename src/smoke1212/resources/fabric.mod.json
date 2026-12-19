@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"id": "stellar-smoke",
+	"version": "1.0.0",
+	"name": "Stellar smoke test (1.21.2)",
+	"description": "Development only: opens Stellar's screens in a real 1.21.2 game, saves screenshots and quits.",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.stellarclient.smoke.Smoke"]
+	},
+	"depends": {
+		"stellar": "*"
+	}
+}

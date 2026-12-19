@@ -313,7 +313,7 @@ public class WorldMapScreen extends UiScreen {
 		//? if >=1.21.11 {
 		var sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(
 			exact ? com.mojang.renderpearl.api.textures.FilterMode.NEAREST : com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
-		//?} else {
+		//?} else if !=1.21.2 {
 		/*var filter = exact ? com.mojang.renderpearl.api.textures.FilterMode.NEAREST : com.mojang.renderpearl.api.textures.FilterMode.LINEAR;
 		*///?}
 		int tint = MinimapModule.nightTint(minecraft);
@@ -332,13 +332,18 @@ public class WorldMapScreen extends UiScreen {
 				int have = MapStore.bestLevel(r, level);
 				var view = have < 0 ? null : store.view(r, have);
 				if (view == null) continue;
-				//? if <1.21.11
+				//? if !=1.21.2 && <1.21.11
 				//view.texture().setTextureFilter(filter, false);
 				int x0 = (int) (ox + Math.round(rx * MapStore.REGION * ppb)), x1 = (int) (ox + Math.round((rx + 1) * MapStore.REGION * ppb));
 				int y0 = (int) (oy + Math.round(rz * MapStore.REGION * ppb)), y1 = (int) (oy + Math.round((rz + 1) * MapStore.REGION * ppb));
+				//? if =1.21.2 {
+				/*// Always pixel for pixel (no smoothing while gliding): 1.21.2 textures have one filter.
+				g.blit(RenderPipelines.GUI_TEXTURED, view.id, x0, y0, 0f, 0f, x1 - x0, y1 - y0, x1 - x0, y1 - y0, tint);
+				*///?} else {
 				g.guiRenderState.addGuiElement(new net.minecraft.client.renderer.state.gui.BlitRenderState(RenderPipelines.GUI_TEXTURED,
 					net.minecraft.client.gui.render.TextureSetup.singleTexture(view, sampler), new org.joml.Matrix3x2f(g.pose()),
 					x0, y0, x1, y1, 0, 1, 0, 1, tint, g.scissorStack.peek()));
+				//?}
 			}
 		}
 		g.pose().popMatrix();

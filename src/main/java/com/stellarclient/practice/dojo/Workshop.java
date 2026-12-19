@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static net.minecraft.world.item.enchantment.Enchantments.*;
-//? if <1.21.9
+//? if <1.21.9 && !=1.21.2
 //import static com.stellarclient.compat.LegacyItems.LUNGE;
 
 final class Workshop {
@@ -231,8 +231,9 @@ final class Workshop {
     BANE_OF_ARTHROPODS,LUCK_OF_THE_SEA,LURE);
   int i=0;
   for(var key:enchants){
-   var holder=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key);if(holder.isEmpty())continue;
-   int max=holder.get().value().getMaxLevel();
+   var held=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key);
+   if(held.isEmpty())continue; // not in this Minecraft version (Lunge before 1.21.11)
+   int max=held.get().value().getMaxLevel();
    stock[2][i++]=room.items.ench(Items.ENCHANTED_BOOK,key,max);
   }
  }

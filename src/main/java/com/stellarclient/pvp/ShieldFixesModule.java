@@ -277,7 +277,7 @@ public class ShieldFixesModule extends Module {
 
 	/** The server's own test: does this shield, facing where the player looks, stop damage coming from there? */
 	private static boolean blocksFrom(Player p, BlocksAttacks blocks, DamageSource source, Vec3 from) {
-		//? if >=1.21.9
+		//? if >=1.21.9 || =1.21.2
 		if (blocks.bypassedBy().map(set -> set.contains(source.typeHolder())).orElse(false)) return false;
 		//? else
 		//if (blocks.bypassedBy().map(source::is).orElse(false)) return false;

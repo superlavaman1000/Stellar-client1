@@ -187,10 +187,9 @@ public final class ShieldSkins {
 	 * Draws the vanilla shield model with the skin for the shield being drawn. Returns false (and draws
 	 * nothing) when no skin applies, so vanilla carries on; a shield with a banner on it is always vanilla.
 	 */
-	//? if >=1.21.9
+	// Called by ShieldSpecialRendererMixin, which 1.21.2 and 1.21.6 don't have (shield skins are off there).
+	//? if >=1.21.9 {
 	public static boolean submit(Model<Unit> model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
-	//? else
-	//public static boolean submit(Model model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
 		int overlay, boolean foil, int outline) {
 		if (components != null && (components.get(DataComponents.BASE_COLOR) != null
 			|| !components.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().isEmpty())) {
@@ -209,7 +208,7 @@ public final class ShieldSkins {
 				LightCoordsUtil.FULL_BRIGHT, overlay, tint, null, 0);
 		}
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.patternedShieldGlint(), light, overlay, -1, null, 0);
-		//?} else if >=26.2 {
+		//?} else {
 		/*// 26.2: submitModel also takes the block-breaking overlay; shields use the plain entity glint.
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline, null);
 		if (s.glowTexture != null) {
@@ -217,17 +216,10 @@ public final class ShieldSkins {
 				LightCoordsUtil.FULL_BRIGHT, overlay, tint, null, 0, null);
 		}
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), light, overlay, -1, null, 0, null);
-		*///?} else {
-		/*// Before 1.21.9 (Stellar's SubmitNodeCollector stand-in): shields use the plain entity glint.
-		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline);
-		if (s.glowTexture != null) {
-			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
-				LightCoordsUtil.FULL_BRIGHT, overlay, tint, null, 0);
-		}
-		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), light, overlay, -1, null, 0);
 		*///?}
 		return true;
 	}
+	//?}
 
 	/** Uploads the skin's textures the first time it is drawn; after that a moving skin gets its next frame here. */
 	private static void textures(Cosmetic c, Skin s) {

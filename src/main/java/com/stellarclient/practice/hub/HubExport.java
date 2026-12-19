@@ -257,6 +257,10 @@ public final class HubExport {
 
 	/** Spawn, time, weather and the game rules that differ from a new world's. */
 	static JsonObject world(ServerLevel level) {
+		//? if =1.21.2 {
+		/*// Exporting runs on the newest Minecraft only (docs/MULTIVERSION-HUB.md); the data builds on every version.
+		throw new UnsupportedOperationException("The Combat Hub is exported on the newest Minecraft version only");
+		*///?} else {
 		JsonObject w = new JsonObject();
 		//? if >=26.1 {
 		var spawn = level.getRespawnData();
@@ -316,5 +320,6 @@ public final class HubExport {
 		*///?}
 		w.add("gamerules", rules);
 		return w;
+		//?}
 	}
 }

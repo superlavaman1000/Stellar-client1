@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.entity.*;
 import static net.minecraft.world.item.Items.*;
 import static net.minecraft.world.item.enchantment.Enchantments.*;
 import static net.minecraft.world.item.DyeColor.*;
-//? if <1.21.9
+//? if <1.21.9 && !=1.21.2
 //import static com.stellarclient.compat.LegacyItems.*;
 
 /**
@@ -54,7 +54,8 @@ final class OrbitStock {
    var lookup=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
    for(int j=0;j<pairs.length;j+=2){
     @SuppressWarnings("unchecked") var key=(ResourceKey<Enchantment>)pairs[j];
-    var holder=lookup.get(key);if(holder.isPresent())s.enchant(holder.get(),(Integer)pairs[j+1]);
+    int level=(Integer)pairs[j+1];
+    lookup.get(key).ifPresent(h->s.enchant(h,level)); // missing in older versions (Lunge): left off
    }
    return s;
   }

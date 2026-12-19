@@ -98,7 +98,7 @@ public class KeybindField extends Node {
 		if (k == InputConstants.KEY_ESCAPE || k == InputConstants.KEY_BACKSPACE || k == InputConstants.KEY_DELETE) {
 			bind(InputConstants.UNKNOWN);
 		} else {
-			//? if >=1.21.9
+			//? if >=1.21.9 || =1.21.2
 			bind(InputConstants.getKey(e));
 			//? else
 			//bind(InputConstants.getKey(e.key(), e.scancode()));
