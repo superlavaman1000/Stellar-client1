@@ -75,7 +75,9 @@
 		"ShieldFixPoseMixin",
 		"ShieldFixUsingItemMixin",
 		"ShieldFixAttackMixin",
-		"ShieldFixPacketMixin"
+		"ShieldFixPacketMixin",
+		"ManageServerScreenAccessor",
+		"ServerEntryVersionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

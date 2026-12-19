@@ -60,7 +60,8 @@ public final class ModuleGroups {
 		"auto_text", "auto_reconnect", "smart_disconnect", "scoreboard", "boss_bar", "titles", "tab_list", "toasts",
 		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset",
 		"kits", "emotes", "sounds", "clear_lava", "locator_heads",
-		"shield_fixes");
+		"shield_fixes",
+		"server_version");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -133,6 +134,7 @@ public final class ModuleGroups {
 		Map.entry("customize", "theme themes colors colours accent dark light skin style look appearance ui scale gui size density compact layout hud style personalize"),
 		Map.entry("emotes", "emote wheel dance wave sit clap gg salute bow animation"),
 		Map.entry("tier_tagger", "mctiers tiers tier list tiertagger ranks ht1 lt3 nametag tab"),
+		Map.entry("server_version", "viafabricplus via version versions protocol 1.21 old server older multiversion multi version join any version"),
 		Map.entry("kits", "kit loadout creative inventory save load hotbar preset gear"));
 
 	public static String aliases(Module m) {

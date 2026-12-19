@@ -204,7 +204,8 @@ function jarMinecraftVersion(jar) {
   }
 }
 
-const isOurs = (mod) => REQUIRED.includes(mod.slug) || PERFORMANCE.includes(mod.slug);
+// ViaFabricPlus (viafabricplus.js) is the launcher's too: it moves with the profile like the performance mods.
+const isOurs = (mod) => REQUIRED.includes(mod.slug) || PERFORMANCE.includes(mod.slug) || mod.slug === 'viafabricplus';
 
 function getOrCreate() {
   const existing = instances.list().find((i) => i.stellar);
