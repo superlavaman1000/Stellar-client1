@@ -3,7 +3,10 @@ package com.stellarclient.compat;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+//? if >=1.21.9 {
 import net.minecraft.client.input.KeyEvent;
+//?} else
+/*import com.stellarclient.compat.input.KeyEvent;*/
 
 /**
  * Keyboard and text input calls that changed between Minecraft versions.
@@ -24,9 +27,12 @@ public final class Keys {
 	public static boolean isDown(int key) {
 		//? if >=26.3 {
 		return InputConstants.isKeyDown(key);
-		//?} else {
+		//?} else if >=1.21.9 {
 		/*Minecraft mc = Minecraft.getInstance();
 		return mc != null && mc.getWindow() != null && InputConstants.isKeyDown(mc.getWindow(), key);
+		*///?} else {
+		/*Minecraft mc = Minecraft.getInstance();
+		return mc != null && mc.getWindow() != null && InputConstants.isKeyDown(mc.getWindow().getWindow(), key);
 		*///?}
 	}
 

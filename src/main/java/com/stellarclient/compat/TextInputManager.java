@@ -17,6 +17,13 @@ public final class TextInputManager {
 	public void stopTextInput(Object owner) {
 	}
 
+	// 26.2's form (compat.Keys)
+	public void startTextInput() {
+	}
+
+	public void stopTextInput() {
+	}
+
 	public void setTextInputArea(int x0, int y0, int x1, int y1) {
 	}
 }
