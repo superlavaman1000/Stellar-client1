@@ -136,7 +136,7 @@ public class TextField extends Node {
 			selecting = false;
 		} else {
 			cursor = indexAt(lx);
-			if (!InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) && !InputConstants.isKeyDown(InputConstants.KEY_RSHIFT)) anchor = cursor;
+			if (!com.stellarclient.compat.Keys.isDown(InputConstants.KEY_LSHIFT) && !com.stellarclient.compat.Keys.isDown(InputConstants.KEY_RSHIFT)) anchor = cursor;
 			selecting = true;
 		}
 		lastClick = now;
@@ -169,8 +169,7 @@ public class TextField extends Node {
 	public static void textInput(Object owner, boolean on) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc == null || mc.getWindow() == null) return;
-		if (on) mc.textInputManager().startTextInput(owner);
-		else mc.textInputManager().stopTextInput(owner);
+		com.stellarclient.compat.Keys.textInput(mc, owner, on);
 	}
 
 	private boolean hasSelection() {
@@ -336,6 +335,7 @@ public class TextField extends Node {
 		float cx = tx + widthTo(Math.min(cursor, value.length())) - scrollX;
 		// Keep text input on while focused (a screen change turns it off) and put IME pop-ups at the caret.
 		Minecraft mc = Minecraft.getInstance();
+		//? if >=26.1
 		mc.textInputManager().setTextInputArea(Math.round(cx), Math.round(midY - 5), Math.round(cx) + 1, Math.round(midY + 5));
 		textInput(this, true);
 		if (((System.currentTimeMillis() - blinkFrom) / 530) % 2 == 0) {

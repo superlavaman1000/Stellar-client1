@@ -78,7 +78,8 @@
 		"ShieldFixAttackMixin",
 		"ShieldFixPacketMixin",
 		"ManageServerScreenAccessor",
-		"ServerEntryVersionMixin"
+		"ServerEntryVersionMixin",
+		"GameRendererAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

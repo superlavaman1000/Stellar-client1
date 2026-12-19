@@ -4,14 +4,20 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stellarclient.module.Modules;
 import com.stellarclient.visual.ItemViewModule;
+//? if >=26.3 {
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+//?} else
+/*import net.minecraft.client.renderer.ItemInHandRenderer;*/
 import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//? if >=26.3 {
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
+//?} else
+/*@Mixin(ItemInHandRenderer.class)*/
 public abstract class FirstPersonHandsMixin {
 	/** Item View: offset, rotate and scale the held item after vanilla positions it. */
 	@Inject(method = "applyItemArmTransform", at = @At("TAIL"))
@@ -32,9 +38,15 @@ public abstract class FirstPersonHandsMixin {
 		// A shield adds its own offset, set separately for the main hand and the offhand.
 		poseStack.translate(side * (view.x.get().floatValue() + (shield ? view.shieldX() : 0)),
 			view.y.get().floatValue() + (shield ? view.shieldY() : 0), view.z.get().floatValue() + (shield ? view.shieldZ() : 0));
+		//? if >=26.1 {
 		poseStack.rotateDegrees(Axis.XP, view.rotX.get().floatValue());
 		poseStack.rotateDegrees(Axis.YP, side * view.rotY.get().floatValue());
 		poseStack.rotateDegrees(Axis.ZP, side * view.rotZ.get().floatValue());
+		//?} else {
+		/*poseStack.mulPose(Axis.XP.rotationDegrees(view.rotX.get().floatValue()));
+		poseStack.mulPose(Axis.YP.rotationDegrees(side * view.rotY.get().floatValue()));
+		poseStack.mulPose(Axis.ZP.rotationDegrees(side * view.rotZ.get().floatValue()));
+		*///?}
 		float s = view.size.get().floatValue();
 		poseStack.scale(s, s, s);
 		if (shield) {
@@ -43,9 +55,14 @@ public abstract class FirstPersonHandsMixin {
 		}
 	}
 
+	//? if >=26.3 {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"))
 	private void stellar$drawing(net.minecraft.client.renderer.state.level.PlayerRenderState playerState,
 		net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState state, float partialTicks, float xRot,
+	//?} else {
+	/*@Inject(method = "renderArmWithItem", at = @At("HEAD"))
+	private void stellar$drawing(net.minecraft.client.player.AbstractClientPlayer player, float partialTicks, float xRot,
+	*///?}
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		Modules.ITEM_VIEW.drawing = itemStack;
@@ -54,9 +71,14 @@ public abstract class FirstPersonHandsMixin {
 		com.stellarclient.cosmetics.shield.ShieldSkins.beginHand(itemStack);
 	}
 
+	//? if >=26.3 {
 	@Inject(method = "submitArmWithItem", at = @At("TAIL"))
 	private void stellar$drawn(net.minecraft.client.renderer.state.level.PlayerRenderState playerState,
 		net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState state, float partialTicks, float xRot,
+	//?} else {
+	/*@Inject(method = "renderArmWithItem", at = @At("TAIL"))
+	private void stellar$drawn(net.minecraft.client.player.AbstractClientPlayer player, float partialTicks, float xRot,
+	*///?}
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		com.stellarclient.pvp.PvpOptimizerModule.endHand();

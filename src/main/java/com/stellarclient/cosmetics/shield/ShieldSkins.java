@@ -199,7 +199,7 @@ public final class ShieldSkins {
 		if (s == null) return false;
 		textures(c, s);
 		int tint = Modules.PVP_OPTIMIZER.shieldTint();
-		//? if >=1.21.11 {
+		//? if >=26.1 {
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline);
 		if (s.glowTexture != null) {
 			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
@@ -207,7 +207,8 @@ public final class ShieldSkins {
 		}
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.patternedShieldGlint(), light, overlay, -1, null, 0);
 		//?} else {
-		/*collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline, null);
+		/*// 1.21.11's submitModel also takes a crumbling overlay; enchanted shields use the plain entity glint.
+		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline, null);
 		if (s.glowTexture != null) {
 			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
 				LightCoordsUtil.FULL_BRIGHT, overlay, tint, null, 0, null);
@@ -266,17 +267,11 @@ public final class ShieldSkins {
 		var encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
 		ShieldTexture.art(s.face, s.still, s.shade, t, s.art);
 		send(s.art, s.artImage);
-		//? if >=26.1 {
 		encoder.writeToTexture(s.base.getTexture(), s.artImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
-		//?} else
-		/*encoder.writeToTexture(s.base.getTexture(), s.artImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y, s.artImage.getWidth(), s.artImage.getHeight(), 0, 0);*/
 		if (s.glow != null) {
 			ShieldTexture.glowArt(s.face, t, s.glowArt);
 			send(s.glowArt, s.glowImage);
-			//? if >=26.1 {
 			encoder.writeToTexture(s.glow.getTexture(), s.glowImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
-			//?} else
-			/*encoder.writeToTexture(s.glow.getTexture(), s.glowImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y, s.glowImage.getWidth(), s.glowImage.getHeight(), 0, 0);*/
 		}
 		s.frames++;
 	}

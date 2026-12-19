@@ -16,7 +16,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 
 /**
  * The Orbit Hall built for an older Minecraft (HubBuilder's post step). Items that version lacks were already
@@ -115,10 +114,10 @@ public final class OrbitHubFilter {
 
 	private static void line(ServerLevel w, BlockPos pos, int line, String text) {
 		if (!(w.getBlockEntity(pos) instanceof SignBlockEntity s)) return;
-		SignText t = s.getText(SignTextSlot.FRONT);
-		List<Component> lines = new ArrayList<>(t.getMessages(false));
+		SignText t = com.stellarclient.compat.Signs.get(s, true);
+		List<Component> lines = new ArrayList<>(com.stellarclient.compat.Signs.lines(t, false));
 		lines.set(line, Component.literal(text));
-		s.setText(new SignText(lines, lines, t.getColor(), t.hasGlowingText()), SignTextSlot.FRONT);
+		com.stellarclient.compat.Signs.set(s, com.stellarclient.compat.Signs.of(lines, t.getColor(), t.hasGlowingText()), true);
 		s.setChanged();
 		w.sendBlockUpdated(pos, w.getBlockState(pos), w.getBlockState(pos), 3);
 	}

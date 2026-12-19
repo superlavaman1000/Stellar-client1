@@ -109,7 +109,7 @@ public class AutoTextModule extends Module {
 		/** A Minecraft key mapping (so keyboard keys and mouse buttons both work), kept out of Controls. */
 		public KeyMapping mapping() {
 			if (mapping == null) {
-				mapping = new KeyMapping("stellar.auto_text." + ++ids, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), Keybinds.MODULES);
+				mapping = new KeyMapping("stellar.auto_text." + ++ids, com.stellarclient.compat.Keys.KEYBOARD, InputConstants.UNKNOWN.getValue(), Keybinds.MODULES);
 				mapping.setKey(key());
 				KeyMapping.resetMapping();
 			}

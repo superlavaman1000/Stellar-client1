@@ -1203,7 +1203,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 
 			// Descriptions name the key actually bound in Controls, never a guessed default.
 			String keyDesc = ctx.computeOnClient(mc -> {
-				Modules.ZOOM.key.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_V));
+				Modules.ZOOM.key.setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_V));
 				net.minecraft.client.KeyMapping.resetMapping();
 				String rebound = Modules.ZOOM.description();
 				Modules.ZOOM.key.setKey(InputConstants.UNKNOWN);
@@ -1240,7 +1240,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 
 			// Keybinds: one system for every key. Rebinding Zoom in Stellar changes its real key, the module
 			// stays on while you use it, and Hold / Toggle both work.
-			ctx.runOnClient(mc -> Modules.ZOOM.bind().setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_V)));
+			ctx.runOnClient(mc -> Modules.ZOOM.bind().setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_V)));
 			ctx.getInput().holdKey(InputConstants.KEY_V);
 			ctx.waitTicks(20);
 			String zoomHeld = ctx.computeOnClient(mc -> Modules.ZOOM.current() + " " + Modules.ZOOM.enabled
@@ -1281,7 +1281,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			// configs keep their key (except Zoom/Freelook, whose old module key clashed with the real one).
 			ctx.runOnClient(mc -> {
 				Modules.byId("fullbright").setEnabled(false);
-				Modules.byId("fullbright").bind().setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_J));
+				Modules.byId("fullbright").bind().setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_J));
 			});
 			ctx.getInput().pressKey(InputConstants.KEY_J);
 			ctx.waitTicks(2);
@@ -2008,7 +2008,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		});
 		animate(ctx, 150);
 		ctx.takeScreenshot("stellar-95-serverhud-hidden");
-		ctx.runOnClient(mc -> sb.bind().setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_NUMPAD7)));
+		ctx.runOnClient(mc -> sb.bind().setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_NUMPAD7)));
 		ctx.getInput().pressKey(InputConstants.KEY_NUMPAD7);
 		ctx.waitTicks(3);
 		if (!ctx.computeOnClient(mc -> sb.enabled)) throw new AssertionError("The scoreboard key didn't show it again");

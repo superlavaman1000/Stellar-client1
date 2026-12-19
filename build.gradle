@@ -186,7 +186,7 @@ r1219('<1.21.11', 'forwardVector()', 'getLookVector()')
 r1219('<1.21.11', 'isOverlayVisible()', 'isF3Visible()')
 r1219('<1.21.11', 'KeyMapping.Category.DEBUG', '((KeyMapping.Category) null)')
 r1219('<1.21.11', '.identifier()', '.location()', [esc: 1])
-r1219('<1.21.11', 'ARGB.multiplyAlpha(', 'com.stellarclient.compat.Argb.multiplyAlpha(')
+r1219('<1.21.11', 'ARGB.multiplyAlpha(', 'com.stellarclient.compat.Colors.multiplyAlpha(')
 r1219('<26.1', 'entityTags()', 'getTags()')
 r1219('<26.1', 'chunkPosition().x()', 'chunkPosition().x', [after: '(?!\\()'])
 r1219('<26.1', 'chunkPosition().z()', 'chunkPosition().z', [after: '(?!\\()'])
@@ -195,9 +195,11 @@ r1219('<26.3', 'InputConstants.Type.KEYBOARD', 'InputConstants.Type.KEYSYM')
 r1219('<26.3', 'InputConstants.isKeyDown(', 'InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow(), ')
 // GuiGraphics (GuiGraphicsExtractor in 26.1+) drawing calls, on the usual variable names g / graphics
 [text: 'drawString', centeredText: 'drawCenteredString', item: 'renderItem', fakeItem: 'renderFakeItem',
-	itemDecorations: 'renderItemDecorations', outline: 'submitOutline', textWithWordWrap: 'drawWordWrap',
+	itemDecorations: 'renderItemDecorations', textWithWordWrap: 'drawWordWrap',
 	textWithBackdrop: 'drawStringWithBackdrop', entity: 'submitEntityRenderState', horizontalLine: 'hLine',
 	verticalLine: 'vLine'].each { now, old -> r1219('<26.1', now, old, [before: '(?<=\\b(?:g|graphics)\\.)', after: '(?=\\()']) }
+// 1.21.9 and 1.21.10 only: outline was submitOutline (1.21.11: renderOutline, the 1.21.11 block)
+r1219('>=1.21.9 <1.21.11', 'outline', 'submitOutline', [before: '(?<=\\b(?:g|graphics)\\.)', after: '(?=\\()'])
 // extract* (26.1+) -> render* overrides and mixin targets
 r1219('<26.1', 'extractRenderStateWithTooltipAndSubtitles', 'renderWithTooltipAndSubtitles')
 r1219('<26.1', 'extractRenderState', 'render', [esc: 0])
@@ -227,3 +229,92 @@ if (family == '1.21.9') tasks.register('checkRenames1219') {
 		println "renames1219: ${rules.size()} rules, src/ is clean"
 	}
 }
+
+// ==== Renames for the 1.21.11 port (and the families below it) ====================================
+// Pure renames between 26.3 (what src/ is written in) and older Minecraft. The first argument is the first
+// Minecraft that has the 26.3 name; every family built against an older one gets the old name.
+// Each rule's "back" pattern turns the old name back into the 26.3 one: it must never match anything in src/
+// (it also runs on the newer families). Where the old name is a common word, the old name is written with a
+// marker comment (render/*eRS*/) so the way back is exact. Full list and reasons: docs/port/1.21.11.md.
+def mcBelow = { String v -> sc.current.parsed.matches('<' + v) }
+def rename1211 = { String since, String from, String to, String back, String backTo ->
+	sc.replacements.regex(mcBelow(since)) { it.replace(from, to, back, backTo) }
+}
+// GuiGraphicsExtractor was GuiGraphics, and its methods had the older names.
+rename1211('26.1', /\bGuiGraphicsExtractor\b/, 'GuiGraphics', /\bGuiGraphics\b/, 'GuiGraphicsExtractor')
+rename1211('26.1', /\bg\.text\(/, 'g.drawString(', /\bg\.drawString\(/, 'g.text(')
+rename1211('26.1', /\bg\.centeredText\(/, 'g.drawCenteredString(', /\bg\.drawCenteredString\(/, 'g.centeredText(')
+rename1211('26.1', /\bg\.outline\(/, 'g.renderOutline(', /\bg\.renderOutline\(/, 'g.outline(')
+rename1211('26.1', /\bg\.item\(/, 'g.renderItem(', /\bg\.renderItem\(/, 'g.item(')
+rename1211('26.1', /\bg\.itemDecorations\(/, 'g.renderItemDecorations(', /\bg\.renderItemDecorations\(/, 'g.itemDecorations(')
+// Screen and widget drawing: extractRenderState/extractBackground were render/renderBackground.
+rename1211('26.1', /\bvoid extractRenderState\((?=(?:final )?(?:net\.minecraft\.client\.gui\.)?GuiGraphics(?:Extractor)? \w+, (?:final )?int )/, 'void render/*eRS*/(', /\bvoid render\/\*eRS\*\/\(/, 'void extractRenderState(')
+rename1211('26.1', /\bsuper\.extractRenderState\(/, 'super.render/*eRS*/(', /\bsuper\.render\/\*eRS\*\/\(/, 'super.extractRenderState(')
+rename1211('26.1', /\bextractBackground\(/, 'renderBackground(', /\brenderBackground\(/, 'extractBackground(')
+// 26.2 split Minecraft's screen handling into Gui (screens) and Hud (the old Gui, the in-game overlay).
+rename1211('26.2', /\.gui\.screen\(\)/, '.screen/*gui*/', /\.screen\/\*gui\*\//, '.gui.screen()')
+rename1211('26.2', /\.gui\.setScreen\(/, '.setScreen/*gui*/(', /\.setScreen\/\*gui\*\/\(/, '.gui.setScreen(')
+rename1211('26.2', /\.gui\.overlay\(\)/, '.getOverlay()', /\.getOverlay\(\)/, '.gui.overlay()')
+rename1211('26.2', /\.gui\.toastManager\(\)/, '.getToastManager()', /\.getToastManager\(\)/, '.gui.toastManager()')
+rename1211('26.2', /\.gui\.hud\b/, '.gui/*hud*/', /\.gui\/\*hud\*\//, '.gui.hud')
+rename1211('26.2', /\bimport net\.minecraft\.client\.gui\.Hud;/, 'import net.minecraft.client.gui.Gui/*Hud*/;', /\bimport net\.minecraft\.client\.gui\.Gui\/\*Hud\*\/;/, 'import net.minecraft.client.gui.Hud;')
+// Fabric API: client commands and key mappings had other class names.
+rename1211('26.1', /\bClientCommands\b/, 'ClientCommandManager', /\bClientCommandManager\b/, 'ClientCommands')
+rename1211('26.1', /\bfabric\.api\.client\.keymapping\.v1\.KeyMappingHelper\b/, 'fabric.api.client.keybinding.v1.KeyBindingHelper', /\bfabric\.api\.client\.keybinding\.v1\.KeyBindingHelper\b/, 'fabric.api.client.keymapping.v1.KeyMappingHelper')
+rename1211('26.1', /\bKeyMappingHelper\.registerKeyMapping\(/, 'KeyBindingHelper.registerKeyBinding(', /\bKeyBindingHelper\.registerKeyBinding\(/, 'KeyMappingHelper.registerKeyMapping(')
+rename1211('26.1', /\bKeyMappingHelper\b/, 'KeyBindingHelper', /\bKeyBindingHelper\b/, 'KeyMappingHelper')
+// Chat messages: GuiMessage and GuiMessageTag were in net.minecraft.client.
+rename1211('26.1', /\bnet([.\/])minecraft\1client\1multiplayer\1chat\1(GuiMessage(?:Tag)?)\b/, 'net$1minecraft$1client$1$2', /\bnet([.\/])minecraft\1client\1(GuiMessage(?:Tag)?)\b/, 'net$1minecraft$1client$1multiplayer$1chat$1$2')
+// Chat, camera, time, items and other small renames.
+rename1211('26.1', /\.addClientSystemMessage\(/, '.addMessage/*client*/(', /\.addMessage\/\*client\*\/\(/, '.addClientSystemMessage(')
+rename1211('26.2', /\.mainCamera\(\)/, '.getMainCamera()', /\.getMainCamera\(\)/, '.mainCamera()')
+rename1211('26.1', /\bimport net\.minecraft\.util\.LightCoordsUtil;/, 'import net.minecraft.client.renderer.LightTexture/*LightCoordsUtil*/;', /\bimport net\.minecraft\.client\.renderer\.LightTexture\/\*LightCoordsUtil\*\/;/, 'import net.minecraft.util.LightCoordsUtil;')
+rename1211('26.1', /\bLightCoordsUtil\.FULL_BRIGHT\b/, 'LightTexture.FULL_BRIGHT/*util*/', /\bLightTexture\.FULL_BRIGHT\/\*util\*\//, 'LightCoordsUtil.FULL_BRIGHT')
+rename1211('26.2', /\bEntityTypes\b(?=\.|;)/, 'EntityType/*s*/', /\bEntityType\/\*s\*\//, 'EntityTypes')
+rename1211('26.1', /\.getOverworldClockTime\(\)/, '.getDayTime()', /\.getDayTime\(\)/, '.getOverworldClockTime()')
+rename1211('26.1', /\.nonEmptyItemCopyStream\(\)/, '.nonEmptyStream()/*copy*/.map(net.minecraft.world.item.ItemStack::copy)', /\.nonEmptyStream\(\)\/\*copy\*\/\.map\(net\.minecraft\.world\.item\.ItemStack::copy\)/, '.nonEmptyItemCopyStream()')
+rename1211('26.1', /\bchunkPosition\(\)\.([xz])\(\)/, 'chunkPosition().$1/*()*/', /\bchunkPosition\(\)\.([xz])\/\*\(\)\*\//, 'chunkPosition().$1()')
+rename1211('26.1', /\.isSwinging\(\)/, '.swinging/*()*/', /\.swinging\/\*\(\)\*\//, '.isSwinging()')
+rename1211('26.1', /\.getWindow\(\)\.isFocused\(\)/, '.isWindowActive()/*isFocused*/', /\.isWindowActive\(\)\/\*isFocused\*\//, '.getWindow().isFocused()')
+rename1211('26.1', /\bPlayerFaceExtractor\.extractRenderState\(/, 'PlayerFaceRenderer.draw(', /\bPlayerFaceRenderer\.draw\(/, 'PlayerFaceExtractor.extractRenderState(')
+rename1211('26.1', /\bPlayerFaceExtractor\b/, 'PlayerFaceRenderer', /\bPlayerFaceRenderer\b/, 'PlayerFaceExtractor')
+// Fabric API: HUD elements and screen events drew with render().
+rename1211('26.1', /\bvanilla\.extractRenderState\(/, 'vanilla.render/*eRS*/(', /\bvanilla\.render\/\*eRS\*\/\(/, 'vanilla.extractRenderState(')
+rename1211('26.1', /\boverlay\.extractRenderState\(g\)/, 'overlay.render/*eRS*/(g)', /\boverlay\.render\/\*eRS\*\/\(g\)/, 'overlay.extractRenderState(g)')
+rename1211('26.1', /\bScreenEvents\.afterExtract\(/, 'ScreenEvents.afterRender(', /\bScreenEvents\.afterRender\(/, 'ScreenEvents.afterExtract(')
+rename1211('26.1', /\bScreenEvents\.beforeExtract\(/, 'ScreenEvents.beforeRender(', /\bScreenEvents\.beforeRender\(/, 'ScreenEvents.beforeExtract(')
+rename1211('26.1', /\bScreens\.getWidgets\(/, 'Screens.getButtons(', /\bScreens\.getButtons\(/, 'Screens.getWidgets(')
+// The in-game HUD (26.2: Hud) was Gui, and hiding it was options.hideGui.
+rename1211('26.2', /\bmc\.gui(?:\.hud|\/\*hud\*\/)\.toggle\(\)/, 'mc.options.hideGui ^= true/*toggle*/', /\bmc\.options\.hideGui \^= true\/\*toggle\*\//, 'mc.gui.hud.toggle()')
+rename1211('26.2', /\.gui(?:\.hud|\/\*hud\*\/)\.isHidden\(\)/, '.options.hideGui/*isHidden*/', /\.options\.hideGui\/\*isHidden\*\//, '.gui.hud.isHidden()')
+rename1211('26.2', /\bHud\.(?=[a-z])/, 'Gui/*Hud*/.', /\bGui\/\*Hud\*\/\./, 'Hud.')
+// Fabric API world rendering: 26.1's LevelRenderEvents were WorldRenderEvents (submits collected before entities).
+rename1211('26.1', /\bfabric\.api\.client\.rendering\.v1\.level\.LevelRender(Events|Context)\b/, 'fabric.api.client.rendering.v1.world.WorldRender$1', /\bfabric\.api\.client\.rendering\.v1\.world\.WorldRender(Events|Context)\b/, 'fabric.api.client.rendering.v1.level.LevelRender$1')
+rename1211('26.1', /\bLevelRenderEvents\.COLLECT_SUBMITS\b/, 'WorldRenderEvents.BEFORE_ENTITIES', /\bWorldRenderEvents\.BEFORE_ENTITIES\b/, 'LevelRenderEvents.COLLECT_SUBMITS')
+rename1211('26.1', /\bLevelRender(Events|Context)\b/, 'WorldRender$1', /\bWorldRender(Events|Context)\b/, 'LevelRender$1')
+rename1211('26.1', /\bcontext\.poseStack\(\)/, 'context.matrices()', /\bcontext\.matrices\(\)/, 'context.poseStack()')
+rename1211('26.1', /\bcontext\.submitNodeCollector\(\)/, 'context.commandQueue()', /\bcontext\.commandQueue\(\)/, 'context.submitNodeCollector()')
+rename1211('26.1', /\bnet([.\/])minecraft\1client\1renderer\1state\1level\1(BlockOutlineRenderState|CameraRenderState)\b/, 'net$1minecraft$1client$1renderer$1state$1$2', /\bnet([.\/])minecraft\1client\1renderer\1state\1(BlockOutlineRenderState|CameraRenderState)\b/, 'net$1minecraft$1client$1renderer$1state$1level$1$2')
+// Mixin targets: vanilla's extract* drawing methods were render* (method names in mixin annotations).
+rename1211('26.1', /"extractRenderState"/, '"render"/*eRS*/', /"render"\/\*eRS\*\//, '"extractRenderState"')
+rename1211('26.1', /"extractRenderStateWithTooltipAndSubtitles"/, '"renderWithTooltipAndSubtitles"', /"renderWithTooltipAndSubtitles"/, '"extractRenderStateWithTooltipAndSubtitles"')
+rename1211('26.1', /"extract(Slots|Contents|SlotHighlightBack|SlotHighlightFront|TransparentBackground|Panorama|PingIcon|Content)"/, '"render$1"', /"render(Slots|Contents|SlotHighlightBack|SlotHighlightFront|TransparentBackground|Panorama|PingIcon|Content)"/, '"extract$1"')
+rename1211('26.1', /"extractProgressBar"/, '"drawProgressBar"', /"drawProgressBar"/, '"extractProgressBar"')
+// The GPU API lived in com.mojang.blaze3d before 26.3 moved it to com.mojang.renderpearl.api.
+rename1211('26.3', /\bcom([.\/])mojang\1renderpearl\1api\1(pipeline\1RenderPipeline|pipeline\1BlendFunction|pipeline\1ColorTargetState|textures\1GpuSampler|textures\1GpuTextureView|textures\1FilterMode|vertex\1VertexFormat)\b/, 'com$1mojang$1blaze3d$1$2', /\bcom([.\/])mojang\1blaze3d\1(pipeline\1RenderPipeline|pipeline\1BlendFunction|pipeline\1ColorTargetState|textures\1GpuSampler|textures\1GpuTextureView|textures\1FilterMode|vertex\1VertexFormat)\b/, 'com$1mojang$1renderpearl$1api$1$2')
+rename1211('26.1', /\bnet([.\/])minecraft\1client\1renderer\1state\1gui\1(BlitRenderState|GuiElementRenderState)\b/, 'net$1minecraft$1client$1gui$1render$1state$1$2', /\bnet([.\/])minecraft\1client\1gui\1render\1state\1(BlitRenderState|GuiElementRenderState)\b/, 'net$1minecraft$1client$1renderer$1state$1gui$1$2')
+// Before 26.1 a pipeline took its blend function directly (no ColorTargetState) and tested depth unless told not to.
+rename1211('26.1', /import com\.mojang\.(?:renderpearl\.api|blaze3d)\.pipeline\.ColorTargetState;/, '/*no ColorTargetState before 26.1*/', /\/\*no ColorTargetState before 26\.1\*\//, 'import com.mojang.renderpearl.api.pipeline.ColorTargetState;')
+rename1211('26.1', /\.withColorTargetState\(new ColorTargetState\(BlendFunction\.(\w+)\)\)/, '.withBlend(BlendFunction.$1).withDepthTestFunction(com.mojang.blaze3d.platform.DepthTestFunction.NO_DEPTH_TEST)/*cts*/', /\.withBlend\(BlendFunction\.(\w+)\)\.withDepthTestFunction\(com\.mojang\.blaze3d\.platform\.DepthTestFunction\.NO_DEPTH_TEST\)\/\*cts\*\//, '.withColorTargetState(new ColorTargetState(BlendFunction.$1))')
+rename1211('26.1', /\bposeStack\.rotate\(camera\.rotation\(\)\)/, 'poseStack.mulPose(camera.rotation())', /\bposeStack\.mulPose\(camera\.rotation\(\)\)/, 'poseStack.rotate(camera.rotation())')
+rename1211('26.1', /\bLivingEntityRenderLayerRegistrationCallback\b/, 'LivingEntityFeatureRendererRegistrationCallback', /\bLivingEntityFeatureRendererRegistrationCallback\b/, 'LivingEntityRenderLayerRegistrationCallback')
+rename1211('26.1', /\bClientTooltipComponentCallback\b/, 'TooltipComponentCallback', /\bTooltipComponentCallback\b/, 'ClientTooltipComponentCallback')
+rename1211('26.1', /\bvoid extractImage\(Font\b/, 'void renderImage(Font', /\bvoid renderImage\(Font\b/, 'void extractImage(Font')
+rename1211('26.1', /\.registerReloadListener\(Identifier\b/, '.registerReloader(Identifier', /\.registerReloader\(Identifier\b/, '.registerReloadListener(Identifier')
+rename1211('26.1', /\bcamera\.getFov\(\)/, 'com.stellarclient.compat.Cameras.fov(camera)', /\bcom\.stellarclient\.compat\.Cameras\.fov\(camera\)/, 'camera.getFov()')
+rename1211('26.1', /\bVanillaHudElements\.MOB_EFFECTS\b/, 'VanillaHudElements.STATUS_EFFECTS', /\bVanillaHudElements\.STATUS_EFFECTS\b/, 'VanillaHudElements.MOB_EFFECTS')
+rename1211('26.1', /\b((?:c\.)?g)\.entity\(/, '$1.submitEntityRenderState(', /\b((?:c\.)?g)\.submitEntityRenderState\(/, '$1.entity(')
+// Textures: writeToTexture also took the size and source corner; NativeImage had no getPixelBytes (compat/Images).
+rename1211('26.1', /\.writeToTexture\(([^,()]+(?:\(\))?), ([\w.]+), (\w+), (\w+), ([\w.]+), ([\w.]+)\);/, '.writeToTexture($1, $2, $3, $4, $5, $6, $2.getWidth(), $2.getHeight(), 0, 0)/*size*/;', /\.writeToTexture\(([^,()]+(?:\(\))?), ([\w.]+), (\w+), (\w+), ([\w.]+), ([\w.]+), [\w.]+\.getWidth\(\), [\w.]+\.getHeight\(\), 0, 0\)\/\*size\*\/;/, '.writeToTexture($1, $2, $3, $4, $5, $6);')
+rename1211('26.1', /\b((?:\w+\.)*\w+(?:\(\))?)\.getPixelBytes\(\)/, 'com.stellarclient.compat.Images.bytes($1)', /\bcom\.stellarclient\.compat\.Images\.bytes\(((?:\w+\.)*\w+(?:\(\))?)\)/, '$1.getPixelBytes()')
+// ==== end of the 1.21.11 renames ====================================================================

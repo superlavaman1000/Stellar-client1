@@ -1155,7 +1155,7 @@ final class OrbitTests {
 
 	private static String signLine(ServerPlayer p, BlockPos pos, int line) {
 		return p.level().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.SignBlockEntity s
-			? s.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false).get(line).getString() : "no sign at " + pos.toShortString();
+			? com.stellarclient.compat.Signs.lines(com.stellarclient.compat.Signs.get(s, true), false).get(line).getString() : "no sign at " + pos.toShortString();
 	}
 
 	/** Adds the stack (and what a shulker box holds) to found when the table says it is newer than the target. */

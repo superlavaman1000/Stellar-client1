@@ -51,16 +51,25 @@ public class BlockOutlineModule extends Module {
 		Vec3 cam = mc.gameRenderer.mainCamera().position();
 		BlockPos pos = outline.pos();
 		PoseStack poseStack = context.poseStack();
+		//? if >=26.1 {
 		SubmitNodeCollector collector = context.submitNodeCollector();
+		//?} else
+		/*net.minecraft.client.renderer.MultiBufferSource buffers = context.consumers(); // 1.21.11 draws outlines straight to the buffers*/
 		poseStack.pushPose();
 		poseStack.translate(pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z);
 
 		if (fill.get()) {
 			int fillArgb = ((int) Math.round(fillOpacity.get() * 2.55) << 24) | (fillColor.get() & 0xFFFFFF);
+			//? if >=26.1 {
 			collector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
 				Matrix4f m = pose.pose();
 				for (AABB box : shape.toAabbs()) cube(buffer, m, box.inflate(0.002), fillArgb);
 			});
+			//?} else {
+			/*VertexConsumer buffer = buffers.getBuffer(RenderTypes.debugQuads());
+			Matrix4f m = poseStack.last().pose();
+			for (AABB box : shape.toAabbs()) cube(buffer, m, box.inflate(0.002), fillArgb);
+			*///?}
 		}
 
 		// Pushed out a hair past the fill so the fill never covers the lines.
@@ -71,8 +80,11 @@ public class BlockOutlineModule extends Module {
 		poseStack.translate(-cx, -cy, -cz);
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
+		//? if >=26.1 {
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
+		//?} else
+		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb, width);*/
 		poseStack.popPose();
 		lastDrawn = pos.immutable();
 		return false;
