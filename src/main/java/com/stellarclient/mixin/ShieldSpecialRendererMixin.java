@@ -1,7 +1,8 @@
 package com.stellarclient.mixin;
 
-// Not on 1.21.2 or 1.21.4 (their Minecraft classes are newer): see docs/port/1.21.2.md and 1.21.4.md.
-//? if >=1.21.5 {
+// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
+//? if >1.21.2 {
+//? if !=1.21.4 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.special.ShieldSpecialRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -52,4 +53,5 @@ public abstract class ShieldSpecialRendererMixin {
 		return tint == -1 ? color : tint;
 	}
 }
+//?}
 //?}

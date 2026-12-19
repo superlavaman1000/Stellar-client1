@@ -1,4 +1,4 @@
-//? if <1.21.9 && !=1.21.2 {
+//? if =1.21.4 {
 /*package com.stellarclient.compat.resource.pack;
 
 // Fabric's resource loader v1 PackActivationType for older Minecraft.

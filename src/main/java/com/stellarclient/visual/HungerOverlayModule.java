@@ -59,10 +59,11 @@ public class HungerOverlayModule extends Module {
 				if (now <= was) continue;
 				int xo = xRight - i * 8 - 9;
 				Identifier sprite = now == 2 ? (hunger ? FOOD_FULL_HUNGER : FOOD_FULL) : (hunger ? FOOD_HALF_HUNGER : FOOD_HALF);
-				//? if >=1.21.5 || =1.21.2 {
+				//? if !=1.21.4 {
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, xo, yLineBase, 9, 9, flash);
-				//?} else
-				/*g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, xo, yLineBase, 9, 9, net.minecraft.util.ARGB.white(flash));*/
+				//?} else {
+				/*g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, xo, yLineBase, 9, 9, net.minecraft.util.ARGB.white(flash));
+				*///?}
 			}
 		}
 

@@ -19,7 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-//? if >=1.21.5 || =1.21.2 {
+//? if !=1.21.4 {
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.Weapon;
 //?}
@@ -121,19 +121,19 @@ public class PvpOptimizerModule extends Module {
 			double d = e.distanceToSqr(x, y, z);
 			if (d >= bestDistance) continue;
 			for (InteractionHand hand : InteractionHand.values()) {
-				//? if >=1.21.5 || =1.21.2 {
+				//? if !=1.21.4 {
 				BlocksAttacks blocks = e.getItemInHand(hand).get(DataComponents.BLOCKS_ATTACKS);
 				if (blocks == null || !blocks.disableSound().map(h -> h.value().location().equals(played)).orElse(false)) continue;
+				//?} else {
+				/*if (!(e.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.ShieldItem)
+					|| !net.minecraft.sounds.SoundEvents.SHIELD_BREAK.value().location().equals(played)) continue;
+				*///?}
 				best = e;
 				bestDistance = d;
+				//? if !=1.21.4 {
 				ticks = Math.round(Weapon.AXE_DISABLES_BLOCKING_FOR_SECONDS * blocks.disableCooldownScale() * 20);
 				//?} else {
-				/*// 1.21.4: only shields block, an axe always disables them for 5 seconds.
-				if (!(e.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.ShieldItem)
-					|| !net.minecraft.sounds.SoundEvents.SHIELD_BREAK.value().location().equals(played)) continue;
-				best = e;
-				bestDistance = d;
-				ticks = 100;
+				/*ticks = 100;
 				*///?}
 			}
 		}

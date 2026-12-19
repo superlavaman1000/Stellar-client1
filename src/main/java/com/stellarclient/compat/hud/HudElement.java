@@ -1,4 +1,4 @@
-//? if <1.21.6 && !=1.21.2 {
+//? if =1.21.4 {
 /*package com.stellarclient.compat.hud;
 
 import net.minecraft.client.DeltaTracker;

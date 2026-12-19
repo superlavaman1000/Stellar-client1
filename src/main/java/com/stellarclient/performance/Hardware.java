@@ -12,17 +12,19 @@ public record Hardware(String gpu, String gpuVendor, int cores, long systemRamMb
 		String gpu = "Unknown GPU";
 		String vendor = "";
 		try {
-			//? if >=1.21.5 || =1.21.2 {
+			//? if !=1.21.4 {
 			var info = RenderSystem.getDevice().getDeviceInfo();
 			gpu = info.name();
-			//?} else
-			/*gpu = com.mojang.blaze3d.platform.GlUtil.getRenderer();*/
+			//?} else {
+			/*gpu = com.mojang.blaze3d.platform.GlUtil.getRenderer();
+			*///?}
 			int slash = gpu.indexOf("/");
 			if (slash > 0) gpu = gpu.substring(0, slash); // "RTX 3080 Ti/PCIe/SSE2" -> "RTX 3080 Ti"
-			//? if >=1.21.5 || =1.21.2 {
+			//? if !=1.21.4 {
 			vendor = info.vendorName();
-			//?} else
-			/*vendor = com.mojang.blaze3d.platform.GlUtil.getVendor();*/
+			//?} else {
+			/*vendor = com.mojang.blaze3d.platform.GlUtil.getVendor();
+			*///?}
 		} catch (Exception ignored) {
 			// no device yet
 		}

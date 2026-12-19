@@ -1,4 +1,4 @@
-//? if <1.21.5 && !=1.21.2 {
+//? if =1.21.4 {
 /*package com.stellarclient.compat.chat;
 
 // Where a chat line came from (26.1's GuiMessageSource) for older Minecraft; ChatComponentMixin works it out.

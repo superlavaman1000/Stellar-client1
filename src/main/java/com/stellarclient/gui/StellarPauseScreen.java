@@ -28,7 +28,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
-//? if >=1.21.5 {
+//? if >1.21.2 {
+//? if !=1.21.4 {
 import net.minecraft.client.gui.screens.WorldOptionsScreen;
 import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
 import net.minecraft.core.Holder;
@@ -38,6 +39,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.Dialogs;
 import net.minecraft.tags.DialogTags;
+//?}
 //?}
 
 /**
@@ -72,8 +74,8 @@ public class StellarPauseScreen extends UiScreen {
 		com.stellarclient.settings.CustomizeModule cm = com.stellarclient.module.Modules.CUSTOMIZE;
 		if (cm.pauseEditHud.get()) row(Button.ghost("Edit HUD", () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))).icon(Icons.EDIT_HUD).large());
 		row(Button.ghost("Options", () -> minecraft.gui.setScreen(com.stellarclient.compat.Screens.options(this))).icon(Icons.SETTINGS).large());
-		//? if <1.21.5 {
-		/*// 1.21.2 and 1.21.4 have no server dialogs; a server's links get their own page, as in its pause menu.
+		//? if <=1.21.2 {
+		/*// 1.21.2 has no server dialogs; a server's links get their own page, as in its pause menu.
 		if (minecraft.player != null && !minecraft.player.connection.serverLinks().isEmpty()) {
 			row(Button.ghost(Component.translatable("menu.server_links").getString(), () -> minecraft.gui.setScreen(
 				new net.minecraft.client.gui.screens.multiplayer.ServerLinksScreen(this, minecraft.player.connection.serverLinks()))).icon(Icons.EXTERNAL).large());
@@ -81,18 +83,26 @@ public class StellarPauseScreen extends UiScreen {
 		disconnect = row(Button.ghost((minecraft.isLocalServer() ? Component.translatable("menu.returnToMenu") : CommonComponents.GUI_DISCONNECT).getString(), this::leave)
 			.icon(Icons.ARROW_LEFT).large());
 		*///?} else {
+		//? if !=1.21.4 {
 		customDialog().ifPresent(dialog -> row(Button.ghost(dialog.value().common().computeExternalTitle().getString(),
 			() -> minecraft.player.connection.showDialog(dialog, this)).icon(Icons.EXTERNAL).large())
 			.tooltip(Component.translatable("menu.custom_options.tooltip").getString()));
 		disconnect = row(Button.ghost(CommonComponents.disconnectButtonLabel(minecraft.isLocalServer()).getString(), this::leave)
+		//?} else {
+		/*if (minecraft.player != null && !minecraft.player.connection.serverLinks().isEmpty()) {
+			row(Button.ghost(Component.translatable("menu.server_links").getString(), () -> minecraft.gui.setScreen(
+				new net.minecraft.client.gui.screens.multiplayer.ServerLinksScreen(this, minecraft.player.connection.serverLinks()))).icon(Icons.EXTERNAL).large());
+		}
+		disconnect = row(Button.ghost((minecraft.isLocalServer() ? Component.translatable("menu.returnToMenu") : CommonComponents.GUI_DISCONNECT).getString(), this::leave)
+		*///?}
 			.icon(Icons.ARROW_LEFT).large());
 		//?}
 
 		if (cm.pauseLinks.get()) {
 		link("gui.advancements", () -> minecraft.gui.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this)));
 		link("gui.stats", () -> minecraft.gui.setScreen(new StatsScreen(this, minecraft.player.getStats())));
-		//? if <1.21.5 {
-		/*// 1.21.2 and 1.21.4: no World Options page or Friends list; singleplayer offers Open to LAN instead of Player Reporting.
+		//? if <=1.21.2 {
+		/*// 1.21.2: no World Options page or Friends list; singleplayer offers Open to LAN instead of Player Reporting.
 		if (minecraft.hasSingleplayerServer() && !minecraft.getSingleplayerServer().isPublished()) {
 			link("menu.shareToLan", () -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this)));
 		} else {
@@ -102,6 +112,7 @@ public class StellarPauseScreen extends UiScreen {
 			SharedConstants.getCurrentVersion().isStable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
 		if (!SharedConstants.getCurrentVersion().getDataVersion().isSideSeries()) {
 		*///?} else {
+		//? if !=1.21.4 {
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
 		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
 			link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
@@ -121,10 +132,21 @@ public class StellarPauseScreen extends UiScreen {
 			/*report.tooltip(Component.translatable("menu.other_players.no_players").getString());
 			*///?} else
 			report.tooltip(Component.translatable("menu.playerReporting.no_players").getString());
+		//?} else {
+		/*if (minecraft.hasSingleplayerServer() && !minecraft.getSingleplayerServer().isPublished()) {
+			link("menu.shareToLan", () -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this)));
+		} else {
+			link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
+		*///?}
 		}
 		link("menu.sendFeedback", () -> ConfirmLinkScreen.confirmLinkNow(this,
+			//? if !=1.21.4 {
 			SharedConstants.getCurrentVersion().stable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
 		if (!SharedConstants.getCurrentVersion().dataVersion().isSideSeries()) {
+			//?} else {
+			/*SharedConstants.getCurrentVersion().isStable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
+		if (!SharedConstants.getCurrentVersion().getDataVersion().isSideSeries()) {
+			*///?}
 		//?}
 			link("menu.reportBugs", () -> ConfirmLinkScreen.confirmLinkNow(this, CommonLinks.SNAPSHOT_BUGS_FEEDBACK));
 		}
@@ -159,9 +181,10 @@ public class StellarPauseScreen extends UiScreen {
 
 	private static IconButton icon(String name, String tip, Runnable onClick) {
 		return new IconButton(name, onClick).style(IconButton.Style.GHOST).weight(Icons.Weight.REGULAR).iconScale(0.62f).tooltip(tip);
+	//? if !=1.21.4 {
 	}
 
-	//? if >=1.21.5 {
+	//? if >1.21.2 {
 	/** The server's extra pause-menu page (a custom dialog or its links), exactly as vanilla picks it. */
 	private Optional<? extends Holder<Dialog>> customDialog() {
 		if (minecraft.player == null) return Optional.empty();
@@ -173,6 +196,9 @@ public class StellarPauseScreen extends UiScreen {
 		return minecraft.player.connection.serverLinks().isEmpty() ? Optional.empty() : dialogs.get(Dialogs.SERVER_LINKS);
 	}
 	//?}
+	//?} else {
+	/*}
+	*///?}
 
 	/** Save and Quit / Disconnect, through vanilla's draft-report check; on a server, Smart Disconnect asks first. */
 	private void leave() {

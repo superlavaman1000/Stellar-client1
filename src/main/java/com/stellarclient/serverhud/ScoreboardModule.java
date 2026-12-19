@@ -15,8 +15,10 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
-//? if >=1.21.5
+//? if !=1.21.4 {
+//? if >1.21.2
 import net.minecraft.world.scores.TeamColor;
+//?}
 
 /**
  * The server's sidebar scoreboard, drawn the way Minecraft draws it (same order, colours and 15-line limit)
@@ -49,16 +51,22 @@ public class ScoreboardModule extends VanillaHudElement {
 		Scoreboard scoreboard = mc.level.getScoreboard();
 		PlayerTeam team = scoreboard.getPlayersTeam(mc.player.getScoreboardName());
 		if (team != null) {
-			//? if <1.21.5 {
+			//? if <=1.21.2 {
 			/*DisplaySlot slot = DisplaySlot.teamColorToSlot(team.getColor());
 			if (slot != null) {
 				Objective teamObjective = scoreboard.getDisplayObjective(slot);
 				if (teamObjective != null) return teamObjective;
 			}
 			*///?} else {
+			//? if !=1.21.4 {
 			java.util.Optional<TeamColor> color = team.getColor();
 			if (color.isPresent()) {
 				Objective teamObjective = scoreboard.getDisplayObjective(color.get().displaySlot());
+			//?} else {
+			/*DisplaySlot slot = DisplaySlot.teamColorToSlot(team.getColor());
+			if (slot != null) {
+				Objective teamObjective = scoreboard.getDisplayObjective(slot);
+			*///?}
 				if (teamObjective != null) return teamObjective;
 			}
 			//?}

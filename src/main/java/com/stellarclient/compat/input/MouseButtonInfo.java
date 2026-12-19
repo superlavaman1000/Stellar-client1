@@ -1,4 +1,4 @@
-//? if <1.21.9 && !=1.21.2 {
+//? if =1.21.4 {
 /*package com.stellarclient.compat.input;
 
 // 1.21.9's MouseButtonInfo for older Minecraft.

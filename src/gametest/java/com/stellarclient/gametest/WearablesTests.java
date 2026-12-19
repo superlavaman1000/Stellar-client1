@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.Wardrobe;
@@ -229,3 +230,4 @@ final class WearablesTests {
 		ctx.waitTicks(4);
 	}
 }
+//?}

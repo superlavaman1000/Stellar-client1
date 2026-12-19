@@ -1,4 +1,4 @@
-//? if <1.21.5 && !=1.21.2 {
+//? if =1.21.4 {
 /*package com.stellarclient.compat;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;

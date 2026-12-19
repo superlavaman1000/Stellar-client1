@@ -1,4 +1,3 @@
-//? if >=1.21.5 || =1.21.2 {
 package com.stellarclient.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -17,14 +16,49 @@ public abstract class HurtCameraMixin {
 	private Object stellar$hurtTilt(Object vanilla) {
 		return Modules.HURT_CAMERA.tilt((Double) vanilla);
 	}
+	*///?} elif <1.21.2 {
+	/*@ModifyExpressionValue(method = "bobHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+	private Object stellar$hurtTilt(Object vanilla) {
+		return Modules.HURT_CAMERA.tilt((Double) vanilla);
+	}
+
+	// The first rotation in bobHurt is the death roll.
+	@ModifyArg(method = "bobHurt", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 0))
+	private float stellar$deathRoll(float degrees) {
+		return Modules.HURT_CAMERA.deathRoll(degrees);
+	}
+
+	// 1.21 works out the field of view here (26.3: Camera.calculateFov and calculateHudFov, see CameraMixin).
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getFov", at = @At("RETURN"))
+	private double stellar$zoom(double fov, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) boolean world) {
+		if (!world) {
+			double zoom = Modules.ZOOM.current();
+			return zoom <= 1.0001 || !Modules.ZOOM.zoomHand.get() ? fov : fov / zoom;
+		}
+		float custom = Modules.CAMERA.customFov();
+		if (custom > 0) {
+			int base = net.minecraft.client.Minecraft.getInstance().options.fov().get();
+			if (base > 0) fov = fov * custom / base;
+		}
+		double zoom = Modules.ZOOM.frameZoom();
+		return zoom <= 1.0001 ? fov : fov / zoom;
+	}
 	*///?} else {
+	//? if !=1.21.4 {
 	@ModifyExpressionValue(method = "bobHurt", at = @At(value = "FIELD",
 		target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;damageTiltStrength:D"))
 	private double stellar$hurtTilt(double vanilla) {
 		return Modules.HURT_CAMERA.tilt(vanilla);
+	//?} else {
+	/*@ModifyExpressionValue(method = "bobHurt", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+	private Object stellar$hurtTilt(Object vanilla) {
+		return Modules.HURT_CAMERA.tilt(((Number) vanilla).doubleValue());
+	*///?}
 	}
 	//?}
 
+	//? if >=1.21.2 {
 	/** The first rotation in bobHurt is the death roll. */
 	@ModifyArg(method = "bobHurt", at = @At(value = "INVOKE",
 		//? if >=26.3 {
@@ -34,30 +68,5 @@ public abstract class HurtCameraMixin {
 	private float stellar$deathRoll(float degrees) {
 		return Modules.HURT_CAMERA.deathRoll(degrees);
 	}
+	//?}
 }
-//?} else {
-/*package com.stellarclient.mixin;
-
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.stellarclient.module.Modules;
-import net.minecraft.client.renderer.GameRenderer;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-
-// 1.21.4: bobHurt reads the option directly and rotates with mulPose(Axis.rotationDegrees).
-@Mixin(GameRenderer.class)
-public abstract class HurtCameraMixin {
-	@ModifyExpressionValue(method = "bobHurt", at = @At(value = "INVOKE",
-		target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
-	private Object stellar$hurtTilt(Object vanilla) {
-		return Modules.HURT_CAMERA.tilt(((Number) vanilla).doubleValue());
-	}
-
-	@ModifyArg(method = "bobHurt", at = @At(value = "INVOKE",
-		target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 0), index = 0)
-	private float stellar$deathRoll(float degrees) {
-		return Modules.HURT_CAMERA.deathRoll(degrees);
-	}
-}
-*///?}

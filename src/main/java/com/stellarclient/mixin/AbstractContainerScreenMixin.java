@@ -47,16 +47,29 @@ public abstract class AbstractContainerScreenMixin {
 		return (Screen) (Object) this;
 	}
 
-	//? if >=26.4 {
-	/*@Inject(method = "extractSlots", at = @At("TAIL"))
+	//? if <1.21.2 {
+	/*@Inject(method = "render", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V"))
+	private void stellar$dim(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float a, CallbackInfo ci) {
+		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
+	*///?} else {
+	//? if =1.21.2 {
+	/*@Inject(method = "renderSlots", at = @At("TAIL"))
 	private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?} else if >=1.21.5 {
+	*///?}
+	//? if !=1.21.4 {
+	//? if !=1.21.2
 	@Inject(method = "extractSlots", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?}
+	//? if !=1.21.2 <26.4
 	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
 	//?} else {
 	/*@Inject(method = "renderSlots", at = @At("TAIL"))
 	private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
 	*///?}
+	//?}
 		if (stellar$self() instanceof CreativeModeInventoryScreen || !InventorySearch.filtering(stellar$self())) return;
 		for (Slot slot : menu.slots) {
 			if (slot.isActive() && !InventorySearch.matches(slot.getItem())) {
@@ -65,24 +78,35 @@ public abstract class AbstractContainerScreenMixin {
 		}
 	}
 
-	//? if >=26.4 {
-	/*@Inject(method = "extractContents", at = @At("TAIL"))
-	private void stellar$searchBox(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?} else if >=1.21.5 {
+	//? if <1.21.2 {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$searchBox(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float a, CallbackInfo ci) {
+		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
+	*///?} else {
+	//? if !=1.21.4 {
+	//? if =1.21.2
+	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
 	@Inject(method = "extractContents", at = @At("TAIL"))
-	private void stellar$searchBox(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 	//?} else {
-	/*// 1.21.4: after the whole panel (render), outside its slot translation.
-	@Inject(method = "render", at = @At("TAIL"))
-	private void stellar$searchBox(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	/*@Inject(method = "render", at = @At("TAIL"))
 	*///?}
+	//? if >=26.4 {
+	/*private void stellar$searchBox(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
+	private void stellar$searchBox(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	//?}
 		ContainerWatermark.render((AbstractContainerScreen<?>) (Object) this, g, leftPos, topPos, imageWidth, imageHeight);
 		if (stellar$self() instanceof CreativeModeInventoryScreen) return;
 		InventorySearch.renderBox(stellar$self(), g, Minecraft.getInstance().font, leftPos, topPos, imageWidth);
 	}
 
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-	//? if >=1.21.9 {
+	//? if !=1.21.4 {
+	//? if <1.21.2 {
+	/*private void stellar$searchKeys(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+		KeyEvent event = new KeyEvent(key, scancode, modifiers);
+	*///?} else
 	private void stellar$searchKeys(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
 	//?} else {
 	/*private void stellar$searchKeys(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
@@ -99,7 +123,11 @@ public abstract class AbstractContainerScreenMixin {
 
 	/** Drop protection also covers the drop key over a slot, the usual way gear gets thrown from a container. */
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-	//? if >=1.21.9 {
+	//? if !=1.21.4 {
+	//? if <1.21.2 {
+	/*private void stellar$confirmSlotDrop(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+		KeyEvent event = new KeyEvent(key, scancode, modifiers);
+	*///?} else
 	private void stellar$confirmSlotDrop(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
 	//?} else {
 	/*private void stellar$confirmSlotDrop(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {

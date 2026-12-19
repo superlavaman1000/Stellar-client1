@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.platform.FramerateLimitTracker;
 import com.stellarclient.module.Modules;
@@ -15,3 +16,4 @@ public abstract class FramerateLimitTrackerMixin {
 		return Modules.BACKGROUND_FPS.limit(limit, Minecraft.getInstance().getWindow().isFocused());
 	}
 }
+//?}

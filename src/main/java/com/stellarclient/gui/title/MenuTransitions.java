@@ -48,6 +48,8 @@ public final class MenuTransitions {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			//? if >=26.4 {
 			/*if (screen == veilScreen) ScreenEvents.afterExtract(screen).register((s, g) -> drawVeil(s, g));
+			*///?} elif <1.21.2 {
+			/*if (screen == veilScreen) ScreenEvents.afterRender(screen).register((s, g, mx, my, pt) -> drawVeil(s, GuiGraphicsExtractor.of(g)));
 			*///?} else
 			if (screen == veilScreen) ScreenEvents.afterExtract(screen).register((s, g, mx, my, pt) -> drawVeil(s, g));
 		});
@@ -89,13 +91,18 @@ public final class MenuTransitions {
 		if (vanillaForTests || mc.level != null || screen instanceof TitleScreen) return false;
 		CLOCK.tick();
 		var window = mc.getWindow();
-		//? if >=1.21.5 || =1.21.2 {
+		//? if <1.21.2 {
+		/*float mx = (float) (mc.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
+		float my = (float) (mc.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+		*///?} else {
+		//? if !=1.21.4 {
 		float mx = (float) mc.mouseHandler.getScaledXPos(window);
 		float my = (float) mc.mouseHandler.getScaledYPos(window);
 		//?} else {
 		/*float mx = (float) (mc.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
 		float my = (float) (mc.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
 		*///?}
+		//?}
 		Backdrop.shared().draw(g, mx, my, screen.width, screen.height, CLOCK.dt);
 		return true;
 	}

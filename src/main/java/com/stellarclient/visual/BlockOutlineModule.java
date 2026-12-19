@@ -70,19 +70,20 @@ public class BlockOutlineModule extends Module {
 		poseStack.scale(1.006f, 1.006f, 1.006f);
 		poseStack.translate(-cx, -cy, -cz);
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
-		//? if >=26.3 {
-		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
-		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
-		//?} else if >=1.21.5 {
-		/*float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
-		var type = RenderTypes.linesTranslucent();
-		*///?} else if =1.21.2 {
+		//? if !=1.21.4 {
+		//? if =1.21.2 {
 		/*// 1.21.2 lines have the game's width (thickness is not applied).
 		float width = 1f;
 		var type = net.minecraft.client.renderer.RenderType.lines();
 		*///?} else {
-		/*// 1.21.4: line width is GL state (RenderSystem.lineWidth); the lines type takes it from there.
-		float width = Math.max(2.5F, mc.getWindow().getWidth() / 1920.0F * 2.5F) * thickness.get().floatValue();
+		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
+		//?}
+		//? if >=26.3
+		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
+		//? if !=1.21.2 <26.3
+		/*var type = RenderTypes.linesTranslucent();*/
+		//?} else {
+		/*float width = Math.max(2.5F, mc.getWindow().getWidth() / 1920.0F * 2.5F) * thickness.get().floatValue();
 		var type = RenderTypes.lines();
 		*///?}
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());

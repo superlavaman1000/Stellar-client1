@@ -49,6 +49,8 @@ final class OrbitStock {
   void row(int n){at=9*n;}
   ItemStack ench(Item item,Object... pairs){
    var s=new ItemStack(item);
+   //? if <1.21.2
+   /*if(s.isEmpty())return s;*/
    var lookup=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
    for(int j=0;j<pairs.length;j+=2){
     @SuppressWarnings("unchecked") var key=(ResourceKey<Enchantment>)pairs[j];

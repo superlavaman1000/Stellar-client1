@@ -1,4 +1,4 @@
-//? if <1.21.9 && !=1.21.2 {
+//? if =1.21.4 {
 /*package com.stellarclient.compat.cursor;
 
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;

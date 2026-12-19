@@ -21,29 +21,42 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** The Stellar death card: where you died, how long you lived and what you lost. */
 @Mixin(DeathScreen.class)
 public abstract class DeathScreenMixin {
-	//? if >=1.21.5 {
+	//? if <1.21.2 {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$card(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float a, CallbackInfo ci) {
+		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null) return;
+	*///?} else {
+	//? if !=1.21.4 {
+	//? if !=1.21.2 {
 	@Shadow
 	@Final
 	private LocalPlayer player;
 	//?}
 
-	//? if >=1.21.5 {
-	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	//?} else
+	//? if =1.21.2
 	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	//?} else {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	*///?}
 	//? if >=26.4 {
 	/*private void stellar$card(GuiGraphicsExtractor g, CallbackInfo ci) {
 		int mouseX = g.mouseX(), mouseY = g.mouseY();
 	*///?} else
 	private void stellar$card(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	//?}
 		if (!Modules.DEATH_WAYPOINTS.enabled || !Modules.DEATH_WAYPOINTS.card.get()) return;
 		Screen self = (Screen) (Object) this;
 		Minecraft mc = Minecraft.getInstance();
-		//? if <1.21.5 {
-		/*// 1.21.2 and 1.21.4: the death screen keeps no player: it is still the local player.
-		LocalPlayer player = mc.player;
+		//? if =1.21.4 {
+		/*LocalPlayer player = mc.player;
 		if (player == null) return;
 		*///?}
+		//? if =1.21.2
+		/*LocalPlayer player = mc.player; if (player == null) return;*/
 		List<String[]> rows = new ArrayList<>();
 		String where = com.stellarclient.data.ServerRules.hidesCoordinates(mc) ? "Hidden by server" : Modules.STREAMER.hidesCoords() ? "Hidden"
 			: player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ();

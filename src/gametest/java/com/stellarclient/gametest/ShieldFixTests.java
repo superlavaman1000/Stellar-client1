@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.mojang.authlib.GameProfile;
 import com.stellarclient.module.ModuleGroups;
 import com.stellarclient.module.Modules;
@@ -59,23 +60,22 @@ final class ShieldFixTests {
 				public void send(Packet<?> packet) {
 				}
 
-				//? if >=1.21.5 {
 				@Override
+				//? if !=1.21.4 {
 				public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener) {
 				}
 
 				@Override
 				public boolean hasClientLoaded() {
 					return true;
-				}
 				//?} else {
-				/*@Override
-				public void send(Packet<?> packet, net.minecraft.network.PacketSendListener listener) {
-				}
+				/*public void send(Packet<?> packet, net.minecraft.network.PacketSendListener listener) {
 				*///?}
+				}
 			};
-			//? if <1.21.5
-			/*setClientLoaded(true);*/
+			//? if =1.21.4 {
+			/*setClientLoaded(true);
+			*///?}
 			snapTo(pos, yaw, 0);
 			setYHeadRot(yaw);
 			setYBodyRot(yaw);
@@ -303,3 +303,4 @@ final class ShieldFixTests {
 		bot = null;
 	}
 }
+//?}

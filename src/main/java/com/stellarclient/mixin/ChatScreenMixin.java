@@ -21,7 +21,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-	//? if >=1.21.9 {
+	//? if !=1.21.4 {
+	//? if <1.21.2 {
+	/*private void stellar$search(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+		KeyEvent event = new KeyEvent(key, scancode, modifiers);
+	*///?} else
 	private void stellar$search(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
 	//?} else {
 	/*private void stellar$search(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
@@ -33,20 +37,34 @@ public abstract class ChatScreenMixin {
 		}
 	}
 
-	//? if >=1.21.5 {
-	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	//?} else
+	//? if <1.21.2 {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$tabs(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float a, CallbackInfo ci) {
+		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
+	*///?} else {
+	//? if !=1.21.4 {
+	//? if =1.21.2
 	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	//?} else {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	*///?}
 	//? if >=26.4 {
 	/*private void stellar$tabs(GuiGraphicsExtractor g, CallbackInfo ci) {
 		int mouseX = g.mouseX(), mouseY = g.mouseY();
 	*///?} else
 	private void stellar$tabs(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	//?}
 		ChatTabs.render(g, Minecraft.getInstance().font, g.guiHeight(), mouseX, mouseY);
 	}
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-	//? if >=1.21.9 {
+	//? if !=1.21.4 {
+	//? if <1.21.2 {
+	/*private void stellar$clickTab(double mx, double my, int button, CallbackInfoReturnable<Boolean> cir) {
+		MouseButtonEvent event = new MouseButtonEvent(mx, my, button);
+	*///?} else
 	private void stellar$clickTab(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
 	//?} else {
 	/*private void stellar$clickTab(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {

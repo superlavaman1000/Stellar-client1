@@ -1,7 +1,8 @@
 package com.stellarclient.mixin;
 
-// Not on 1.21.2 or 1.21.4 (their Minecraft classes are newer): see docs/port/1.21.2.md and 1.21.4.md.
-//? if >=1.21.5 {
+// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
+//? if >1.21.2 {
+//? if !=1.21.4 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.trim.ArmorTrims;
 import java.util.ArrayList;
@@ -61,4 +62,5 @@ public abstract class EquipmentLayerRendererMixin {
 		/*collector.order(order + layers.size() + 1).submitModel(model, state, poseStack, RenderTypes.armorCutoutNoCull(trim), light, OverlayTexture.NO_OVERLAY, -1, null, outline, null);*/
 	}
 }
+//?}
 //?}

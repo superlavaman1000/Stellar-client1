@@ -52,7 +52,11 @@ public class Overlay extends Node {
 	@Override
 	public void render(Ctx c) {
 		float t = show.update(c.dt);
-		if (modal) Paint.rect(c.g, 0, 0, c.width, c.height, 0, Paint.alphaTimes(Tokens.SCRIM, t));
+		//? if !=1.21.4 {
+		if (modal) Paint.rect(c.g, 0, 0, c.width, c.height, 0, ARGB.multiplyAlpha(Tokens.SCRIM, t));
+		//?} else {
+		/*if (modal) Paint.rect(c.g, 0, 0, c.width, c.height, 0, Paint.alphaTimes(Tokens.SCRIM, t));
+		*///?}
 		Paint.pushAlpha(t);
 		float saved = offsetY;
 		offsetY = saved + (1f - t) * (closing ? 2f : Tokens.RISE * 0.5f);

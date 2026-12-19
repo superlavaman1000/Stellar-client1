@@ -50,6 +50,9 @@ public final class PublicConfigs {
 				// your own binds clashes with theirs. Stellar's and other mods' keys stay as they are.
 				JsonObject all = new JsonObject();
 				for (net.minecraft.client.KeyMapping k : net.minecraft.client.Minecraft.getInstance().options.keyMappings) {
+					//? if <1.21.2 {
+					/*if (k.getCategory().startsWith("key.categories.")) all.addProperty(k.getName(), k.getDefaultKey().getName());
+					*///?} else
 					if ("minecraft".equals(k.getCategory().id().getNamespace())) all.addProperty(k.getName(), k.getDefaultKey().getName());
 				}
 				keybinds.entrySet().forEach(e -> all.add(e.getKey(), e.getValue()));

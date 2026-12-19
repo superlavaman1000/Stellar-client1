@@ -1,8 +1,9 @@
 package com.stellarclient.ui.render;
 
-//? if >=1.21.5 {
+//? if >1.21.2 {
 //? if >=26.3
 import com.mojang.blaze3d.pipeline.PipelineCache;
+//? if !=1.21.4 {
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
@@ -29,6 +30,7 @@ import net.minecraft.client.renderer.BindGroupLayouts;
 //? if <26.4
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+//?}
 
 /**
  * The signed-distance-field shape pipelines (shaders/core/ui_shape.vsh/.fsh). They are registered as
@@ -40,6 +42,7 @@ public final class UiPipelines {
 	 * loc0 Position, loc1 Color, loc2 UV0 = texture uv, loc3 UV1 = (radius*16, param*16),
 	 * loc4 UV2 = (halfW*16, halfH*16), loc5 UV3 = position relative to the shape's centre (GUI px).
 	 */
+	//? if !=1.21.4 {
 	public static final VertexFormat FORMAT = VertexFormat.builder(0)
 		.addAttribute(DefaultVertexFormat.POSITION_SEMANTIC_NAME, GpuFormat.RGB32_FLOAT)
 		.addAttribute(DefaultVertexFormat.COLOR_SEMANTIC_NAME, GpuFormat.RGBA8_UNORM)
@@ -76,6 +79,7 @@ public final class UiPipelines {
 	//?} else
 	/*private static boolean warned;*/
 	private static boolean ok;
+	//?}
 
 	private UiPipelines() {
 	}
@@ -84,6 +88,7 @@ public final class UiPipelines {
 	 * 26.3: an optional pipeline only logs when it fails to compile. 26.2 has no optional pipelines (a failing
 	 * registered one stops the resource reload), so there it stays unregistered and {@link #ready()} compiles it.
 	 */
+	//? if !=1.21.4 {
 	private static RenderPipeline optional(RenderPipeline pipeline) {
 		//? if >=26.4 {
 		/*return pipeline; // unused: 26.4 builds GuiPipelines above
@@ -111,6 +116,7 @@ public final class UiPipelines {
 			.withVertexBinding(0, FORMAT)
 			.withPrimitiveTopology(PrimitiveTopology.QUADS);
 	}
+	//?}
 
 	/** Loads this class so the pipelines are registered before the first resource reload. */
 	public static void init() {
@@ -121,6 +127,7 @@ public final class UiPipelines {
 	 * reload (the pipeline cache object changes on every reload). Render thread only.
 	 */
 	public static boolean ready() {
+		//? if !=1.21.4 {
 		//? if <26.3 {
 		/*// The device caches each compiled pipeline (cleared on every resource reload), so this is a map lookup.
 		boolean now = true;
@@ -160,9 +167,12 @@ public final class UiPipelines {
 
 	private static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, path);
+		//?} else {
+		/*return false;
+		*///?}
 	}
 }
-//?} else if =1.21.2 {
+//?} elif =1.21.2 {
 /*import com.stellarclient.compat.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -187,8 +197,13 @@ public final class UiPipelines {
 	}
 }
 *///?} else {
-/*// Before 1.21.5 there are no render pipelines: Paint draws with vanilla fills (its fallback).
+/*// Minecraft 1.21 has no RenderPipeline: the SDF shapes are not ported yet, so Paint draws its fallback shapes.
 public final class UiPipelines {
+	public static final com.stellarclient.compat.mc121.RenderPipeline FILL = new com.stellarclient.compat.mc121.RenderPipeline("stellar/ui_fill");
+	public static final com.stellarclient.compat.mc121.RenderPipeline OUTLINE = new com.stellarclient.compat.mc121.RenderPipeline("stellar/ui_outline");
+	public static final com.stellarclient.compat.mc121.RenderPipeline SHADOW = new com.stellarclient.compat.mc121.RenderPipeline("stellar/ui_shadow");
+	public static final com.stellarclient.compat.mc121.RenderPipeline TEXTURED = new com.stellarclient.compat.mc121.RenderPipeline("stellar/ui_textured");
+
 	private UiPipelines() {
 	}
 
