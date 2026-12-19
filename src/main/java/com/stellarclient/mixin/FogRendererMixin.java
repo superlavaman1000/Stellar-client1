@@ -21,20 +21,38 @@ public abstract class FogRendererMixin {
 	/** Far enough that fog never shows; the render distance fade at the edge of the world stays. */
 	private static final float FAR = 100_000f;
 
-	// Before 26.1 setupFog returned the fog colour and wrote its local FogData straight into the fog buffer: change
-	// the FogData just before that (the buffer is mapped right after the only RenderSystem.getDevice() call).
-	//? if >=26.1 {
+	//? if =1.21.2 {
+	/*// 1.21.2 works fog out once for the sky and once for the terrain, as an immutable FogParameters.
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "setupFog", at = @At("RETURN"))
+	private static net.minecraft.client.renderer.FogParameters stellar$clearFog(net.minecraft.client.renderer.FogParameters params,
+		@com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Camera camera,
+		@com.llamalad7.mixinextras.sugar.Local(argsOnly = true) FogRenderer.FogMode mode) {
+		if (params == net.minecraft.client.renderer.FogParameters.NO_FOG) return params;
+		FogData fog = new FogData(params.start(), params.end());
+		stellar$apply(camera, fog);
+		boolean sky = mode == FogRenderer.FogMode.FOG_SKY;
+		return new net.minecraft.client.renderer.FogParameters(sky ? params.start() : fog.environmentalStart, sky ? fog.skyEnd : fog.environmentalEnd,
+			params.shape(), params.red(), params.green(), params.blue(), params.alpha());
+	}
+	*///?} else if >=26.1 {
 	@Inject(method = "setupFog", at = @At("RETURN"))
-	//?} else
-	/*@Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;"))*/
 	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
 		//? if >=26.4
 		/*boolean bossFog,*/
-		//? if >=26.1 {
 		CallbackInfoReturnable<FogData> cir) {
-		FogData fog = cir.getReturnValue();
-		//?} else
-		/*CallbackInfoReturnable<org.joml.Vector4f> cir, @com.llamalad7.mixinextras.sugar.Local FogData fog) {*/
+		stellar$apply(camera, cir.getReturnValue());
+	}
+	//?} else {
+	/*// Before 26.1 (checked on 1.21.11): setupFog returns the fog colour and writes its local FogData straight into the fog buffer:
+	// change the FogData just before that (the buffer is mapped right after the only RenderSystem.getDevice() call).
+	@Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;"))
+	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
+		CallbackInfoReturnable<org.joml.Vector4f> cir, @com.llamalad7.mixinextras.sugar.Local FogData fog) {
+		stellar$apply(camera, fog);
+	}
+	*///?}
+
+	private static void stellar$apply(Camera camera, FogData fog) {
 		// Blindness and Darkness keep their fog: seeing through them would be an unfair advantage.
 		if (camera.entity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS))) return;
 		//? if >=26.4 {

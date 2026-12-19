@@ -37,12 +37,19 @@ public abstract class ServerEntryVersionMixin {
 		}
 	}
 
+	//? if =1.21.2 {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$versionTag(GuiGraphicsExtractor g, int index, int top, int left, int width, int height, int mouseX, int mouseY,
+		boolean hovered, float a, CallbackInfo ci) {
+		int contentRight = left + width, contentY = top, contentX = left; // what 26.x's getContent* give
+	*///?} else {
 	@Inject(method = "extractContent", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$versionTag(GuiGraphicsExtractor g, boolean hovered, CallbackInfo ci) {
 		int mouseX = g.mouseX(), mouseY = g.mouseY();
 	*///?} else
 	private void stellar$versionTag(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+	//?}
 		String label = ServerVersions.rowLabel(serverData);
 		if (label == null) return;
 		ServerSelectionList.OnlineServerEntry self = (ServerSelectionList.OnlineServerEntry) (Object) this;

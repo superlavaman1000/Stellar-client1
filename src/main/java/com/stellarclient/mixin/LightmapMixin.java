@@ -24,10 +24,17 @@ public abstract class LightmapMixin {
 			state.nightVisionEffectIntensity = Math.max(state.nightVisionEffectIntensity, strength);
 		}
 	}
-	//?} else {
+	//?} else if >=1.21.4 {
 	/*// 1.21.11 builds the lightmap uniform in updateLightTexture; the fourth float is the night vision scale.
 	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "updateLightTexture", at = @At(value = "INVOKE",
 		target = "Lcom/mojang/blaze3d/buffers/Std140Builder;putFloat(F)Lcom/mojang/blaze3d/buffers/Std140Builder;", ordinal = 3))
+	private float stellar$fullbright(float nightVision) {
+		if (!Modules.FULLBRIGHT.enabled) return nightVision;
+		return Math.max(nightVision, Modules.FULLBRIGHT.strength.get().floatValue() / 100f);
+	}
+	*///?} else {
+	/*// Fullbright: the lightmap shader's night vision factor (the 4th float uniform updateLightTexture sets).
+	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/shaders/AbstractUniform;set(F)V", ordinal = 3))
 	private float stellar$fullbright(float nightVision) {
 		if (!Modules.FULLBRIGHT.enabled) return nightVision;
 		return Math.max(nightVision, Modules.FULLBRIGHT.strength.get().floatValue() / 100f);

@@ -1,5 +1,7 @@
 package com.stellarclient.mixin;
 
+// Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md.
+//? if !=1.21.2 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -59,3 +61,4 @@ public class LocatorBarMixin {
 		return null;
 	}
 }
+//?}

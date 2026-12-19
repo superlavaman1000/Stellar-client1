@@ -8,6 +8,35 @@ import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+//? if =1.21.2 {
+/*@Mixin(net.minecraft.client.gui.Gui.class)
+public abstract class HudMixin {
+	@WrapWithCondition(method = "renderCameraOverlays", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/ResourceLocation;F)V"))
+	private boolean stellar$pumpkin(net.minecraft.client.gui.Gui hud, GuiGraphicsExtractor graphics, Identifier texture, float alpha) {
+		return !(Modules.OVERLAYS.enabled && Modules.OVERLAYS.hidePumpkin.get() && texture.getPath().contains("pumpkin"));
+	}
+
+	@WrapWithCondition(method = "renderCrosshair", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIII)V"))
+	private boolean stellar$crosshairSprites(GuiGraphicsExtractor graphics, java.util.function.Function<Identifier, net.minecraft.client.renderer.rendertype.RenderType> pipeline, Identifier sprite, int x, int y, int w, int h) {
+		if (sprite.getPath().contains("attack_indicator")) return !Modules.CROSSHAIR_INDICATORS.drawsCharge();
+		return !Modules.CROSSHAIR_INDICATORS.hidesCrosshair(net.minecraft.client.Minecraft.getInstance());
+	}
+
+	@WrapWithCondition(method = "renderCrosshair", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIIIIIII)V"))
+	private boolean stellar$crosshairProgress(GuiGraphicsExtractor graphics, java.util.function.Function<Identifier, net.minecraft.client.renderer.rendertype.RenderType> pipeline, Identifier sprite, int sw, int sh, int tx, int ty, int x, int y, int w, int h) {
+		return !Modules.CROSSHAIR_INDICATORS.drawsCharge();
+	}
+
+	@org.spongepowered.asm.mixin.injection.Inject(method = "renderFood", at = @At("TAIL"))
+	private void stellar$hunger(GuiGraphicsExtractor graphics, net.minecraft.world.entity.player.Player player, int yLineBase, int xRight,
+		org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+		Modules.HUNGER_OVERLAY.draw(graphics, player, yLineBase, xRight);
+	}
+}
+*///?} else {
 @Mixin(Hud.class)
 public abstract class HudMixin {
 	/** Skips the carved-pumpkin blur when Clear Overlays asks for it. */
@@ -53,3 +82,4 @@ public abstract class HudMixin {
 		Modules.HUNGER_OVERLAY.draw(graphics, player, yLineBase, xRight);
 	}
 }
+//?}

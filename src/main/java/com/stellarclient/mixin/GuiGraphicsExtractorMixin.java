@@ -14,8 +14,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class GuiGraphicsExtractorMixin {
 	//? if >=26.1 {
 	@ModifyVariable(method = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V",
-	//?} else
-	/*@ModifyVariable(method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V",*/
+	//?} else if >=1.21.4 {
+	/*@ModifyVariable(method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V",
+	*///?} else
+	/*@ModifyVariable(method = "drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)I",*/
 		at = @At("HEAD"), argsOnly = true)
 	private boolean stellar$hudTextShadow(boolean dropShadow) {
 		return HudStyle.shadow(dropShadow);

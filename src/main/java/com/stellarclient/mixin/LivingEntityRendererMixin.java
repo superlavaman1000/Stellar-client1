@@ -2,11 +2,13 @@ package com.stellarclient.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.CosmeticsLayer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+//? if !=1.21.2 {
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+//?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,9 +20,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(LivingEntityRenderer.class)
 public class LivingEntityRendererMixin {
+	//? if =1.21.2 {
+	/*@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+		at = @At("HEAD"))
+	private void stellar$petOrigin(LivingEntityRenderState state, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
+		if (state instanceof AvatarRenderState) CosmeticsLayer.origin(state, poseStack);
+	}
+
+	// Badges: your own nametag in third person (AvatarRendererMixin on newer versions, where the player renderer has its own).
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At("RETURN"))
+	private boolean stellar$ownName(boolean shown, net.minecraft.world.entity.LivingEntity entity, double distanceSq) {
+		if (shown) return true;
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		return entity == mc.player && com.stellarclient.module.Modules.BADGES.enabled && com.stellarclient.module.Modules.BADGES.ownNametag.get()
+			&& !mc.options.getCameraType().isFirstPerson() && !mc.gui.hud.isHidden() && !entity.isInvisible() && !entity.isVehicle();
+	}
+	*///?} else {
 	@Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
 		at = @At("HEAD"))
 	private void stellar$petOrigin(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo ci) {
 		if (state instanceof AvatarRenderState) CosmeticsLayer.origin(state, poseStack);
 	}
+	//?}
 }

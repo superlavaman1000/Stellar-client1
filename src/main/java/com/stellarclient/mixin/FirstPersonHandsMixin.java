@@ -49,6 +49,12 @@ public abstract class FirstPersonHandsMixin {
 		}
 	}
 
+	//? if =1.21.2 {
+	/*@Inject(method = "renderArmWithItem", at = @At("HEAD"))
+	private void stellar$drawing(net.minecraft.client.player.AbstractClientPlayer player, float partialTicks, float xRot,
+		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
+		PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
+	*///?} else {
 	// 26.1 and older (1.21.11 too) call it renderArmWithItem.
 	//? if >=26.2 {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"))
@@ -61,12 +67,19 @@ public abstract class FirstPersonHandsMixin {
 	/*private void stellar$drawing(net.minecraft.client.player.AbstractClientPlayer player, float partialTicks, float xRot,*/
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
+	//?}
 		Modules.ITEM_VIEW.drawing = itemStack;
 		Modules.ITEM_VIEW.drawingHand = hand;
 		com.stellarclient.pvp.PvpOptimizerModule.beginHand(itemStack);
 		com.stellarclient.cosmetics.shield.ShieldSkins.beginHand(itemStack);
 	}
 
+	//? if =1.21.2 {
+	/*@Inject(method = "renderArmWithItem", at = @At("TAIL"))
+	private void stellar$drawn(net.minecraft.client.player.AbstractClientPlayer player, float partialTicks, float xRot,
+		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
+		PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
+	*///?} else {
 	// 26.1 and older (1.21.11 too) call it renderArmWithItem.
 	//? if >=26.2 {
 	@Inject(method = "submitArmWithItem", at = @At("TAIL"))
@@ -79,6 +92,7 @@ public abstract class FirstPersonHandsMixin {
 	/*private void stellar$drawn(net.minecraft.client.player.AbstractClientPlayer player, float partialTicks, float xRot,*/
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light, CallbackInfo ci) {
+	//?}
 		com.stellarclient.pvp.PvpOptimizerModule.endHand();
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHand();
 	}

@@ -1,5 +1,7 @@
 package com.stellarclient.mixin;
 
+// Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md.
+//? if !=1.21.2 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer;
@@ -17,3 +19,4 @@ public class EntityHitboxDebugRendererMixin {
 		if (Modules.HITBOXES.enabled) ci.cancel();
 	}
 }
+//?}

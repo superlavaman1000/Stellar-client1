@@ -7,6 +7,7 @@ import com.stellarclient.ui.demo.UiDemoScreen;
 import com.stellarclient.ui.render.UiPipelines;
 import com.stellarclient.ui.text.Text;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+//? if !=1.21.2
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -25,8 +26,23 @@ public final class StellarUi {
 			Text.clearCaches();
 			Icons.reload(manager);
 		};
+		//? if =1.21.2 {
+		/*net.fabricmc.fabric.api.resource.ResourceManagerHelper.get(PackType.CLIENT_RESOURCES)
+			.registerReloadListener(new net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener() {
+				@Override
+				public Identifier getFabricId() {
+					return Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "ui_toolkit");
+				}
+
+				@Override
+				public void onResourceManagerReload(net.minecraft.server.packs.resources.ResourceManager manager) {
+					reload.onResourceManagerReload(manager);
+				}
+			});
+		*///?} else {
 		ResourceLoader.get(PackType.CLIENT_RESOURCES)
 			.registerReloadListener(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "ui_toolkit"), reload);
+		//?}
 		// The widget demo is a developer tool: players never get the command.
 		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment()) return;
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(literal("stellar")
