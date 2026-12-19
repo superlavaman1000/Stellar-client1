@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.ui.render;
 
 import com.mojang.blaze3d.pipeline.PipelineCache;
@@ -92,3 +93,19 @@ public final class UiPipelines {
 		return Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, path);
 	}
 }
+//?} else {
+/*package com.stellarclient.ui.render;
+
+// Before 1.21.5 there are no render pipelines: Paint draws with vanilla fills (its fallback).
+public final class UiPipelines {
+	private UiPipelines() {
+	}
+
+	public static void init() {
+	}
+
+	public static boolean ready() {
+		return false;
+	}
+}
+*///?}

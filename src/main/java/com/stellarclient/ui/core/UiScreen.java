@@ -145,7 +145,10 @@ public abstract class UiScreen extends Screen {
 		beginFrame();
 		clock.tick();
 		if (inWorld()) {
+			//? if >=1.21.5 {
 			if (Tokens.menuBlur()) g.blurBeforeThisStratum();
+			//?} else
+			/*if (Tokens.menuBlur()) com.stellarclient.compat.MenuBlur.blur(g);*/
 			float dim = Math.min(0.9f, worldDim * UiTheme.dimScale());
 			if (dim > 0) Paint.rect(g, 0, 0, width, height, (Math.round(dim * 255) << 24));
 		} else {

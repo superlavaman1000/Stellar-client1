@@ -18,7 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Screen.class)
 public abstract class ScreenBackdropMixin {
+	//? if >=1.21.5 {
 	@Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
+	//?} else
+	/*@Inject(method = "renderPanorama", at = @At("HEAD"), cancellable = true)*/
 	private void stellar$backdrop(GuiGraphicsExtractor g, float partialTick, CallbackInfo ci) {
 		if (MenuTransitions.drawVanillaBackdrop((Screen) (Object) this, g)) ci.cancel();
 	}
@@ -27,8 +30,11 @@ public abstract class ScreenBackdropMixin {
 	 * Stellar's in-game toasts go above the open screen but under tooltips: first the toasts, then a toolkit
 	 * screen's own tooltip, then vanilla's deferred item tooltips.
 	 */
+	//? if >=1.21.5 {
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements(IIF)V"))
+	//?} else
+	/*@Inject(method = "renderWithTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = At.Shift.AFTER))*/
 	private void stellar$toastsUnderTooltips(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		Screen self = (Screen) (Object) this;
 		// The screen itself is done: back to Minecraft's own scale and the dark scheme for the toasts...
@@ -52,8 +58,14 @@ public abstract class ScreenBackdropMixin {
 	}
 
 	/** "Stellar menu size": a toolkit screen draws (and is laid out) at its own scale, see {@link UiScale}. */
+	//? if >=1.21.5 {
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"))
+	//?} else
+	/*@Inject(method = "renderWithTooltip", at = @At("HEAD"))*/
 	private void stellar$uiScale(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		UiScale.push(g, (Screen) (Object) this);
+		// Older Minecraft draws a screen's background inside render(); Stellar's screens draw it first (CompatScreen).
+		//? if <1.21.5
+		/*if ((Object) this instanceof com.stellarclient.compat.CompatScreen s) s.extractBackground(g, mouseX, mouseY, partialTick);*/
 	}
 }

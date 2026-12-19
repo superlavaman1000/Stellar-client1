@@ -1,0 +1,56 @@
+//? if <1.21.9 {
+/*package com.stellarclient.compat.cursor;
+
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.Minecraft;
+import org.lwjgl.glfw.GLFW;
+
+// Minecraft before 1.21.9 has no cursor shapes: this stands in for 1.21.9's CursorType with GLFW's standard
+// cursors. A screen requests a shape while it draws; after the screen is drawn the shape is set (the arrow
+// when nothing asked for one), the same per-frame behaviour as GuiGraphics.requestCursor on 1.21.9.
+public final class CursorType {
+	private static CursorType requested;
+	private static CursorType shown;
+	private static boolean hooked;
+
+	private final int shape;
+	private long handle;
+	private boolean created;
+
+	CursorType(int shape) {
+		this.shape = shape;
+	}
+
+	// Stands in for GuiGraphics.requestCursor.
+	public static void request(CursorType type) {
+		requested = type;
+		if (!hooked) {
+			hooked = true;
+			var current = Minecraft.getInstance().gui.screen();
+			if (current != null) ScreenEvents.afterRender(current).register((s, g, mx, my, a) -> endFrame());
+			ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> ScreenEvents.afterRender(screen).register((s, g, mx, my, a) -> endFrame()));
+			ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> ScreenEvents.remove(screen).register(s -> {
+				requested = null;
+				endFrame();
+			}));
+		}
+	}
+
+	private static void endFrame() {
+		CursorType want = requested != null ? requested : CursorTypes.ARROW;
+		requested = null;
+		if (want == shown) return;
+		shown = want;
+		long window = Minecraft.getInstance().getWindow().getWindow();
+		GLFW.glfwSetCursor(window, want == CursorTypes.ARROW ? 0L : want.handle());
+	}
+
+	private long handle() {
+		if (!created) {
+			created = true;
+			handle = GLFW.glfwCreateStandardCursor(shape);
+		}
+		return handle;
+	}
+}
+*///?}

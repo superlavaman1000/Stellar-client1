@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.ui.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -60,3 +61,4 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 		return Math.max(0, Math.min(32767, Math.round(px * 16f)));
 	}
 }
+//?}

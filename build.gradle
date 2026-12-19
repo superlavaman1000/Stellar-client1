@@ -115,3 +115,69 @@ java {
 	sourceCompatibility = JavaVersion.toVersion(javaRelease)
 	targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
+
+// ---- 1.21.4 family: renames (26.3 text -> 1.21.4 text), see docs/port/1.21.4.md ----
+// One-way: the way back ('(?!)') never matches, so these never touch another family's sources. src/ stays
+// 26.3; switching the active project to 1.21.4 is not supported (edit src/ in its 26.3 form).
+sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
+	// Classes renamed since 1.21.4.
+	replace '\\bIdentifier\\b', 'ResourceLocation', '(?!)', ''
+	replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '(?!)', ''
+	replace '\\bClientCommands\\b', 'ClientCommandManager', '(?!)', ''
+	// Minecraft.screen / setScreen moved to Gui in 26.1.
+	replace '\\b(mc|minecraft|getInstance\\(\\)|Minecraft\\(\\))\\.gui\\.setScreen\\(', '$1.setScreen(', '(?!)', ''
+	replace '\\b(mc|minecraft|getInstance\\(\\)|Minecraft\\(\\))\\.gui\\.screen\\(\\)', '$1.screen', '(?!)', ''
+	// GuiGraphics drawing calls (Stellar always names the GuiGraphics "g").
+	replace '\\bg\\.text\\(', 'g.drawString(', '(?!)', ''
+	replace '\\bg\\.centeredText\\(', 'g.drawCenteredString(', '(?!)', ''
+	replace '\\bg\\.item\\(', 'g.renderItem(', '(?!)', ''
+	replace '\\bg\\.fakeItem\\(', 'g.renderFakeItem(', '(?!)', ''
+	replace '\\bg\\.itemDecorations\\(', 'g.renderItemDecorations(', '(?!)', ''
+	replace '\\bg\\.outline\\(', 'g.renderOutline(', '(?!)', ''
+	replace '\\bg\\.nextStratum\\(\\)', 'g.flush()', '(?!)', ''
+	replace '\\bg\\.requestCursor\\(', 'com.stellarclient.compat.cursor.CursorType.request(', '(?!)', ''
+	// The GUI pose is a PoseStack before 1.21.6 (compat/GuiPose).
+	replace '\\b((?:c\\.)?g)\\.pose\\(\\)', 'com.stellarclient.compat.GuiPose.of($1)', '(?!)', ''
+	// GUI texture draws take a RenderType function before 1.21.5.
+	replace 'import net\\.minecraft\\.client\\.renderer\\.RenderPipelines;', 'import net.minecraft.client.renderer.RenderType;', '(?!)', ''
+	replace '\\bRenderPipelines\\.GUI_TEXTURED\\b', 'RenderType::guiTextured', '(?!)', ''
+	// Screens: input events, background order and resize (compat/CompatScreen), and the render method's name.
+	replace '\\bextends Screen\\b', 'extends com.stellarclient.compat.CompatScreen', '(?!)', ''
+	replace '\\bvoid extractRenderState\\(((?:net\\.minecraft\\.client\\.gui\\.)?)GuiGraphicsExtractor g, int', 'void render($1GuiGraphics g, int', '(?!)', ''
+	replace '\\bsuper\\.extractRenderState\\(g, ', 'super.render(g, ', '(?!)', ''
+	replace '"extractRenderStateWithTooltipAndSubtitles"', '"renderWithTooltip"', '(?!)', ''
+	replace '\\bPlayerFace(?:Extractor|Renderer)\\.extractRenderState\\(', 'PlayerFaceRenderer.draw(', '(?!)', ''
+	replace '\\bPlayerFaceExtractor\\b', 'PlayerFaceRenderer', '(?!)', ''
+	replace '\\bnet\\.minecraft\\.world\\.entity\\.player\\.PlayerSkin\\b', 'net.minecraft.client.resources.PlayerSkin', '(?!)', ''
+	// Rendering: entity/world render submission and render types (compat/render, compat/level).
+	replace '\\bnet\\.minecraft\\.client\\.renderer\\.SubmitNodeCollector\\b', 'com.stellarclient.compat.render.SubmitNodeCollector', '(?!)', ''
+	replace '\\bnet\\.minecraft\\.client\\.renderer\\.state\\.level\\.BlockOutlineRenderState\\b', 'com.stellarclient.compat.state.BlockOutlineRenderState', '(?!)', ''
+	replace '\\bnet\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.level\\.', 'com.stellarclient.compat.level.', '(?!)', ''
+	replace '\\bimport net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderTypes?;', 'import net.minecraft.client.renderer.RenderType;', '(?!)', ''
+	replace '\\bRenderTypes\\.', 'RenderType.', '(?!)', ''
+	replace '\\bnet\\.minecraft\\.util\\.LightCoordsUtil\\b', 'net.minecraft.client.renderer.LightTexture', '(?!)', ''
+	replace '\\bLightCoordsUtil\\b', 'LightTexture', '(?!)', ''
+	replace '\\bimport net\\.minecraft\\.world\\.entity\\.EntityTypes;', 'import net.minecraft.world.entity.EntityType;', '(?!)', ''
+	replace '\\bEntityTypes\\.', 'EntityType.', '(?!)', ''
+	replace '\\bAvatarRenderState\\b', 'PlayerRenderState', '(?!)', ''
+	replace '\\bAvatarRenderer\\b', 'PlayerRenderer', '(?!)', ''
+	replace '\\bnet\\.minecraft\\.client\\.model\\.player\\.PlayerModel\\b', 'net.minecraft.client.model.PlayerModel', '(?!)', ''
+	replace '\\bLivingEntityRenderLayerRegistrationCallback\\b', 'LivingEntityFeatureRendererRegistrationCallback', '(?!)', ''
+	replace '\\.mainCamera\\(\\)', '.getMainCamera()', '(?!)', ''
+	replace '\\bcamera\\.position\\(\\)', 'camera.getPosition()', '(?!)', ''
+	replace '\\bcamera\\.entity\\(\\)', 'camera.getEntity()', '(?!)', ''
+	replace '\\bcamera\\.leftVector\\(\\)', 'camera.getLeftVector()', '(?!)', ''
+	replace '\\bcamera\\.upVector\\(\\)', 'camera.getUpVector()', '(?!)', ''
+	replace '\\bcamera\\.forwardVector\\(\\)', 'camera.getLookVector()', '(?!)', ''
+	replace '\\bnew DynamicTexture\\(', 'com.stellarclient.compat.Textures.dynamic(', '(?!)', ''
+	// APIs that don't exist yet on 1.21.4, provided by com.stellarclient.compat.
+	replace '\\bnet\\.minecraft\\.client\\.input\\.', 'com.stellarclient.compat.input.', '(?!)', ''
+	replace '\\bcom\\.mojang\\.blaze3d\\.platform\\.cursor\\.', 'com.stellarclient.compat.cursor.', '(?!)', ''
+	replace '\\bnet\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.hud\\.', 'com.stellarclient.compat.hud.', '(?!)', ''
+	replace '\\bnet\\.fabricmc\\.fabric\\.api\\.client\\.keymapping\\.v1\\.KeyMappingHelper\\b', 'com.stellarclient.compat.KeyMappingHelper', '(?!)', ''
+	replace '\\bnet\\.fabricmc\\.fabric\\.api\\.resource\\.v1\\.', 'com.stellarclient.compat.resource.', '(?!)', ''
+	replace '(?<!platform\\.)\\bInputConstants\\.isKeyDown\\(', 'com.stellarclient.compat.Keys.isKeyDown(', '(?!)', ''
+	replace '\\b(mc|Minecraft\\.getInstance\\(\\))\\.textInputManager\\(\\)', 'com.stellarclient.compat.TextInput.INSTANCE', '(?!)', ''
+	replace '\\bInputConstants\\.getKey\\((e|event)\\)', 'InputConstants.getKey($1.key(), $1.scancode())', '(?!)', ''
+}
+// ---- end 1.21.4 family ----

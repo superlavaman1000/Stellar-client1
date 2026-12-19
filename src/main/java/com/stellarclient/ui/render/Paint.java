@@ -1,14 +1,18 @@
 package com.stellarclient.ui.render;
 
+//? if >=1.21.5 {
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+//?}
 import com.stellarclient.ui.Tokens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=1.21.5 {
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
+//?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.joml.Matrix3x2f;
@@ -65,7 +69,15 @@ public final class Paint {
 	/** The colour with the current group opacity applied. */
 	public static int fade(int argb) {
 		float a = ALPHA[depth];
-		return a >= 1f ? argb : ARGB.multiplyAlpha(argb, a);
+		return a >= 1f ? argb : alphaTimes(argb, a);
+	}
+
+	/** The colour with its alpha multiplied by {@code a} (0..1). */
+	public static int alphaTimes(int argb, float a) {
+		//? if >=1.21.5 {
+		return ARGB.multiplyAlpha(argb, a);
+		//?} else
+		/*return ARGB.color(Math.round(ARGB.alpha(argb) * a), argb);*/
 	}
 
 	/** True when the shader path is in use this frame. */
@@ -105,8 +117,10 @@ public final class Paint {
 		tr = fade(tr);
 		if (ARGB.alpha(tl) == 0 && ARGB.alpha(bl) == 0 && ARGB.alpha(br) == 0 && ARGB.alpha(tr) == 0) return;
 		if (smooth()) {
+			//? if >=1.21.5 {
 			submit(g, ShapeState.of(g, UiPipelines.FILL, TextureSetup.noTexture(), x, y, x + w, y + h, r, 0, 0,
 				tl, bl, br, tr, 0, 0, 0, 0));
+			//?}
 		} else {
 			Fallback.rect(g, x, y, w, h, r, tl, bl, br, tr);
 		}
@@ -139,8 +153,10 @@ public final class Paint {
 		argb = fade(argb);
 		if (ARGB.alpha(argb) == 0) return;
 		if (smooth()) {
+			//? if >=1.21.5 {
 			submit(g, ShapeState.of(g, UiPipelines.OUTLINE, TextureSetup.noTexture(), x, y, x + w, y + h, r, width, 0,
 				argb, argb, argb, argb, 0, 0, 0, 0));
+			//?}
 		} else {
 			Fallback.outline(g, x, y, w, h, r, width, argb);
 		}
@@ -162,8 +178,10 @@ public final class Paint {
 		if (ARGB.alpha(argb) == 0 || w <= 0 || h <= 0) return;
 		if (smooth()) {
 			float b = Math.max(0.5f, blur);
+			//? if >=1.21.5 {
 			submit(g, ShapeState.of(g, UiPipelines.SHADOW, TextureSetup.noTexture(), x, y + dy, x + w, y + h + dy, r, b, b,
 				argb, argb, argb, argb, 0, 0, 0, 0));
+			//?}
 		} else {
 			Fallback.shadow(g, x, y + dy, w, h, r, blur, argb);
 		}
@@ -187,9 +205,17 @@ public final class Paint {
 	 */
 	public static void image(GuiGraphicsExtractor g, Identifier texture, float x, float y, float w, float h, float r,
 			float u0, float v0, float u1, float v1, int tint) {
+		//? if >=1.21.5 {
 		AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
 		image(g, tex.getTextureView(), tex.getSampler(), x, y, w, h, r, u0, v0, u1, v1, tint);
+		//?} else {
+		/*tint = fade(tint);
+		if (ARGB.alpha(tint) == 0 || w <= 0 || h <= 0) return;
+		com.stellarclient.compat.GuiDraw.image(g, texture, x, y, w, h, u0, v0, u1, v1, tint);
+		*///?}
 	}
+
+	//? if >=1.21.5 {
 
 	/** Same, from a texture view and sampler (e.g. a {@code DynamicTexture}). */
 	public static void image(GuiGraphicsExtractor g, GpuTextureView view, GpuSampler sampler, float x, float y, float w, float h,
@@ -210,6 +236,7 @@ public final class Paint {
 	private static void submit(GuiGraphicsExtractor g, ShapeState s) {
 		if (s != null) g.guiRenderState.addGuiElement(s);
 	}
+	//?}
 
 	/** Vanilla-fill versions of the shapes, used when the shader can't be used. */
 	private static final class Fallback {
