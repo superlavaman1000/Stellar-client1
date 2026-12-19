@@ -1070,7 +1070,7 @@ window.STELLAR_SHOP = {
       "name": "Constellation",
       "slot": "trim",
       "rarity": "LEGENDARY",
-      "description": "Bright stars joined by faint lines, scattered over every plate.",
+      "description": "Twinkling stars over every plate, and whole constellations traced in fine lines down the legs and across the boots.",
       "festive": false,
       "price": 500
     },

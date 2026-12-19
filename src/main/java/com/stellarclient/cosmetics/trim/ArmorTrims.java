@@ -78,8 +78,10 @@ public final class ArmorTrims {
 		Identifier id = null;
 		int[] px = pixels(worn, armorTextures);
 		if (px != null) {
-			NativeImage image = new NativeImage(TrimPatterns.W, TrimPatterns.H, true);
-			for (int y = 0; y < TrimPatterns.H; y++) for (int x = 0; x < TrimPatterns.W; x++) image.setPixel(x, y, px[y * TrimPatterns.W + x]);
+			// some patterns are finer than the armor's texels (the model's texture coordinates don't mind)
+			int s = TrimPatterns.scale(TrimPatterns.index(worn.trim().name())), w = TrimPatterns.W * s, h = TrimPatterns.H * s;
+			NativeImage image = new NativeImage(w, h, true);
+			for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) image.setPixel(x, y, px[y * w + x]);
 			id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "armor_trims/" + worn.trim().name().toLowerCase() + "_" + worn.color().name().toLowerCase() + "_" + serial++);
 			String label = "stellar trim " + key;
 			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> label, image));
@@ -141,21 +143,34 @@ public final class ArmorTrims {
 		int[] armor = new int[TrimPatterns.W * TrimPatterns.H], legs = new int[TrimPatterns.W * TrimPatterns.H];
 		boolean[] armorMask = mask(List.of(ICON_ARMOR), armor), legsMask = mask(List.of(ICON_LEGS), legs);
 		if (armorMask == null || legsMask == null) return null;
-		int pattern = TrimPatterns.index(trim.name());
+		int pattern = TrimPatterns.index(trim.name()), s = TrimPatterns.scale(pattern);
 		byte[] onArmor = TrimPatterns.paint(pattern, armorMask), onLegs = TrimPatterns.paint(pattern, legsMask);
 		// A paper doll 16 wide and 32 tall: head, body between the arms, legs. Each entry: texture x, y, w, h, doll x, y, mirrored.
 		int[][] legParts = {{4, 20, 4, 12, 4, 20, 0}, {4, 20, 4, 12, 8, 20, 1}, {20, 20, 8, 12, 4, 8, 0}};
 		int[][] armorParts = {{4, 20, 4, 12, 4, 20, 0}, {4, 20, 4, 12, 8, 20, 1}, {20, 20, 8, 12, 4, 8, 0}, {44, 20, 4, 12, 0, 8, 0}, {44, 20, 4, 12, 12, 8, 1},
 			{8, 8, 8, 8, 4, 0, 0}, {40, 8, 8, 8, 4, 0, 0}};
-		int[] doll = new int[16 * 32];
-		stamp(doll, legs, onLegs, color, legParts);
-		stamp(doll, armor, onArmor, color, armorParts);
+		// The doll is drawn at the pattern's own fineness (s pixels to the texel), then fitted to the card.
+		int dw = 16 * s, dh = 32 * s;
+		int[] doll = new int[dw * dh];
+		byte[] lit = new byte[dw * dh];
+		stamp(doll, lit, legs, onLegs, color, legParts, s);
+		stamp(doll, lit, armor, onArmor, color, armorParts, s);
 		int scale = Math.max(1, (size - size / 8) / 32);
 		int ox = (size - 16 * scale) / 2, oy = (size - 32 * scale) / 2;
 		int[] out = new int[size * size];
 		for (int y = 0; y < 32 * scale; y++) {
 			for (int x = 0; x < 16 * scale; x++) {
-				int p = doll[(y / scale) * 16 + x / scale];
+				// the doll pixels under this card pixel: the brightest trim among them, else the armor
+				int ax = x * s / scale, bx = Math.max(ax + 1, (x + 1) * s / scale), ay = y * s / scale, by = Math.max(ay + 1, (y + 1) * s / scale);
+				int p = doll[ay * dw + ax], best = 0;
+				for (int yy = ay; yy < by; yy++) {
+					for (int xx = ax; xx < bx; xx++) {
+						if (lit[yy * dw + xx] > best) {
+							best = lit[yy * dw + xx];
+							p = doll[yy * dw + xx];
+						}
+					}
+				}
 				if (p != 0) out[(oy + y) * size + ox + x] = p;
 			}
 		}
@@ -170,13 +185,19 @@ public final class ArmorTrims {
 		return rimmed;
 	}
 
-	private static void stamp(int[] doll, int[] armor, byte[] trim, TrimColor color, int[][] parts) {
+	/** Copies plates onto the doll (16 x 32 texels, s pixels each); lit keeps the trim's shade where there is trim. */
+	private static void stamp(int[] doll, byte[] lit, int[] armor, byte[] trim, TrimColor color, int[][] parts, int s) {
+		int tw = TrimPatterns.W * s, dw = 16 * s;
 		for (int[] p : parts) {
-			for (int y = 0; y < p[3]; y++) {
-				for (int x = 0; x < p[2]; x++) {
-					int i = (p[1] + y) * TrimPatterns.W + p[0] + (p[6] == 1 ? p[2] - 1 - x : x);
-					int c = trim[i] > 0 ? color.shade(trim[i] - 1) : armor[i];
-					if (c != 0) doll[(p[5] + y) * 16 + p[4] + x] = c;
+			for (int y = 0; y < p[3] * s; y++) {
+				for (int x = 0; x < p[2] * s; x++) {
+					int tx = p[0] * s + (p[6] == 1 ? p[2] * s - 1 - x : x), ty = p[1] * s + y;
+					int a = armor[(ty / s) * TrimPatterns.W + tx / s];
+					if (a == 0) continue;
+					byte t = trim[ty * tw + tx];
+					int d = (p[5] * s + y) * dw + p[4] * s + x;
+					doll[d] = t > 0 ? color.shade(t - 1) : a;
+					lit[d] = t;
 				}
 			}
 		}

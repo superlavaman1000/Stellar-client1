@@ -346,6 +346,115 @@ final class SkinsCloseups {
 		ctx.waitTicks(2);
 	}
 
+	/**
+	 * STELLAR_GAMETEST_ONLY=constellation: the Constellation trim on another Stellar player (a mannequin in a full
+	 * suit) in two materials and colours, seen from the front, the side and the back, whole and up close on the
+	 * legs and boots; then its leggings without boots (the part boots hide), and the card pictures.
+	 * Screenshots: skin-con-*.
+	 */
+	static void constellation(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("time set noon");
+		server.runCommand("weather clear");
+		server.runCommand("gamemode creative @a");
+		server.runCommand("fill -12 99 -40 12 99 12 minecraft:smooth_stone");
+		server.runCommand("fill -12 100 -40 12 112 12 minecraft:air");
+		server.runCommand("clear @a");
+		ctx.runOnClient(mc -> {
+			if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+			Modules.FREELOOK.setEnabled(false);
+			Modules.COSMETICS.setEnabledQuietly(true);
+			Modules.COSMETICS.showOthers.set(true);
+			mc.options.setCameraType(CameraType.FIRST_PERSON);
+			mc.options.fov().set(30);
+			Wardrobe.clear();
+		});
+		String[][] suits = {{"netherite", "AQUA"}, {"diamond", "GOLD"}};
+		for (String[] suit : suits) {
+			String m = suit[0];
+			server.runCommand("kill @e[tag=stellar_con]");
+			// let the last one's puff of smoke clear
+			ctx.waitTicks(40);
+			server.runCommand("summon minecraft:mannequin 0.5 100 -3.5 {Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{"
+				+ "head:{id:\"minecraft:" + m + "_helmet\",count:1},chest:{id:\"minecraft:" + m + "_chestplate\",count:1},"
+				+ "legs:{id:\"minecraft:" + m + "_leggings\",count:1},feet:{id:\"minecraft:" + m + "_boots\",count:1}}}");
+			ctx.waitTicks(20);
+			wearConstellation(ctx, suit[1]);
+			String id = "con-" + m + "-" + suit[1].toLowerCase();
+			String[][] sides = {{"0", "front"}, {"-60", "frontleft"}, {"90", "side"}, {"180", "back"}};
+			for (String[] side : sides) {
+				server.runCommand("data merge entity @e[tag=stellar_con,limit=1] {Rotation:[" + side[0] + "f,0f]}");
+				lookFrom(ctx, world, 0.5, 10);
+				snap(ctx, id + "-" + side[1]);
+				if (!side[1].equals("frontleft")) {
+					lookFrom(ctx, world, -1.4, 32);
+					snap(ctx, id + "-" + side[1] + "-legs");
+				}
+			}
+		}
+		// Leggings without boots: the part of the hunter the boots cover.
+		server.runCommand("data merge entity @e[tag=stellar_con,limit=1] {Rotation:[0f,0f]}");
+		server.runCommand("item replace entity @e[tag=stellar_con] armor.feet with minecraft:air");
+		lookFrom(ctx, world, -1.4, 32);
+		snap(ctx, "con-no-boots-legs");
+		server.runCommand("kill @e[tag=stellar_con]");
+		ctx.runOnClient(mc -> RemoteCosmetics.clear());
+		Cosmetic c = Cosmetic.TRIM_CONSTELLATION;
+		ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(c));
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("skin-con-shop");
+		ctx.setScreen(() -> new com.stellarclient.gui.WardrobeScreen(null).slot(c.slot));
+		ctx.waitTicks(4);
+		ctx.runOnClient(mc -> ((com.stellarclient.gui.WardrobeScreen) mc.gui.screen()).previewForTest(c));
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("skin-con-wardrobe");
+		ctx.setScreen(() -> null);
+		ctx.waitTicks(4);
+		int exported = ctx.computeOnClient(mc -> {
+			try {
+				return com.stellarclient.cosmetics.CosmeticIcons.export(java.nio.file.Path.of("../../shop-export"));
+			} catch (Exception ex) {
+				throw new RuntimeException(ex);
+			}
+		});
+		if (exported != Cosmetic.values().length) throw new AssertionError("Exported " + exported + " shop pictures");
+		ctx.runOnClient(mc -> {
+			mc.options.fov().set(70);
+			Wardrobe.clear();
+			if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+		});
+		ctx.waitTicks(2);
+	}
+
+	/** Tells the game the mannequin is a Stellar player wearing the Constellation trim in this colour. */
+	private static void wearConstellation(ClientGameTestContext ctx, String color) {
+		ctx.runOnClient(mc -> {
+			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+				if (e.getType() != net.minecraft.world.entity.EntityTypes.MANNEQUIN) continue;
+				com.google.gson.JsonObject worn = new com.google.gson.JsonObject();
+				worn.addProperty("trim", "TRIM_CONSTELLATION");
+				worn.addProperty("trim_color", color);
+				com.google.gson.JsonObject players = new com.google.gson.JsonObject();
+				players.add(e.getUUID().toString(), worn);
+				RemoteCosmetics.receive(players);
+			}
+		});
+		ctx.waitTicks(4);
+	}
+
+	/** Stands you at z (the mannequin stands at z -3.5, facing you), looking down by pitch. */
+	private static void lookFrom(ClientGameTestContext ctx, TestSingleplayerContext world, double z, float pitch) {
+		world.getServer().runCommand("tp @a 0.5 100 " + z + " 180 " + pitch);
+		ctx.waitTicks(3);
+		ctx.runOnClient(mc -> {
+			mc.player.setYRot(180);
+			mc.player.yRotO = 180;
+			mc.player.setXRot(pitch);
+			mc.player.xRotO = pitch;
+		});
+		ctx.waitTicks(4);
+	}
+
 	private static void armor(TestSingleplayerContext world, String material) {
 		var server = world.getServer();
 		server.runCommand("item replace entity @a armor.head with minecraft:" + material + "_helmet");

@@ -258,6 +258,18 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("constellation".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The Constellation trim on full suits from the front, side and back, and close on the legs and boots (SkinsCloseups).
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				SkinsCloseups.constellation(ctx, world);
+			}
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("shieldanim".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Every shield skin moves: third person shots at several moments, frames change, and stay still when turned off.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
