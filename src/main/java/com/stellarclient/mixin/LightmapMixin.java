@@ -1,6 +1,9 @@
 package com.stellarclient.mixin;
 
 import com.stellarclient.module.Modules;
+//? if =1.21.4 {
+/*import net.minecraft.client.renderer.LightTexture;
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 //? if =1.21.2 {
@@ -15,7 +18,16 @@ public abstract class LightmapMixin {
 		return Math.max(nightVision, Modules.FULLBRIGHT.strength.get().floatValue() / 100f);
 	}
 }
-*///?} elif <1.21.2 {
+*///?} else {
+//? if >=26.1 {
+import net.minecraft.client.renderer.LightmapRenderStateExtractor;
+import net.minecraft.client.renderer.state.LightmapRenderState;
+//?}
+//? if !=1.21.4 {
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+//? if <1.21.2 {
 /*@Mixin(net.minecraft.client.renderer.LightTexture.class)
 public abstract class LightmapMixin {
 	// Fullbright: light the world as night vision does.
@@ -34,12 +46,7 @@ public abstract class LightmapMixin {
 		return Math.max(vision, Modules.FULLBRIGHT.strength.get().floatValue() / 100f);
 	}
 }
-*///?} elif >=26.1 {
-import net.minecraft.client.renderer.LightmapRenderStateExtractor;
-import net.minecraft.client.renderer.state.LightmapRenderState;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
+*///?} else if >=26.1 {
 @Mixin(LightmapRenderStateExtractor.class)
 public abstract class LightmapMixin {
 	/** Fullbright: light the world as night vision does. */
@@ -54,7 +61,7 @@ public abstract class LightmapMixin {
 //?} else {
 /*@Mixin(net.minecraft.client.renderer.LightTexture.class)
 public abstract class LightmapMixin {
-	// 1.21.x builds the lightmap uniform in updateLightTexture; the fourth float is the night vision scale.
+	// 1.21.11 builds the lightmap uniform in updateLightTexture; the fourth float is the night vision scale.
 	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "updateLightTexture", at = @At(value = "INVOKE",
 		target = "Lcom/mojang/blaze3d/buffers/Std140Builder;putFloat(F)Lcom/mojang/blaze3d/buffers/Std140Builder;", ordinal = 3))
 	private float stellar$fullbright(float nightVision) {
@@ -63,3 +70,19 @@ public abstract class LightmapMixin {
 	}
 }
 *///?}
+//?} else {
+/*import org.spongepowered.asm.mixin.injection.ModifyArg;
+@Mixin(LightTexture.class)
+public abstract class LightmapMixin {
+	@ModifyArg(method = "updateLightTexture", at = @At(value = "INVOKE",
+		target = "Lcom/mojang/blaze3d/shaders/AbstractUniform;set(F)V", ordinal = 3))
+	private float stellar$fullbright(float nightVision) {
+		if (Modules.FULLBRIGHT.enabled) {
+			float strength = Modules.FULLBRIGHT.strength.get().floatValue() / 100f;
+			return Math.max(nightVision, strength);
+		}
+		return nightVision;
+	}
+}
+*///?}
+//?}

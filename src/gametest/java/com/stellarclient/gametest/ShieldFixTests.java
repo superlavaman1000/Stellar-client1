@@ -61,16 +61,25 @@ final class ShieldFixTests {
 				}
 
 				@Override
+				//? if !=1.21.4 {
 				public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener) {
 				}
+				//?} else {
+				/*public void send(Packet<?> packet, net.minecraft.network.PacketSendListener listener) {
+				}
+				*///?}
 
-				//? if >=1.21.11 {
+				// 1.21.4, 1.21.9 and 1.21.10 keep "loaded" on the player instead (setClientLoaded below).
+				//? if !=1.21.4 && !=1.21.9 {
 				@Override
 				public boolean hasClientLoaded() {
 					return true;
 				}
 				//?}
 			};
+			//? if =1.21.4 || =1.21.9 {
+			/*setClientLoaded(true);
+			*///?}
 			snapTo(pos, yaw, 0);
 			setYHeadRot(yaw);
 			setYBodyRot(yaw);

@@ -1,15 +1,21 @@
 package com.stellarclient.mixin;
 
-// 1.21 and 1.21.11 and newer. Not on 1.21.2 to 1.21.10 (left out there: stellar.mixins.exclude); 1.21.9 uses HitboxesLegacyMixin.
-//? if >=1.21.11 || <1.21.2 {
+// Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md. Not on 1.21.9 and 1.21.10 either
+// (no debug gizmos there; HitboxesLegacyMixin does this). Both leave it out (stellar.mixins.exclude).
+//? if !=1.21.2 && !=1.21.9 {
 import com.stellarclient.module.Modules;
+//? if !=1.21.4 {
 import net.minecraft.client.renderer.culling.Frustum;
 //? if >=1.21.2 {
 import net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer;
 import net.minecraft.util.debug.DebugValueAccess;
 //?}
+//?} else {
+/*import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+*///?}
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+//? if !=1.21.4 {
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -18,6 +24,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /*@Mixin(net.minecraft.client.renderer.entity.EntityRenderDispatcher.class)
 *///?} else
 @Mixin(EntityHitboxDebugRenderer.class)
+//?} else {
+/*import org.spongepowered.asm.mixin.injection.Redirect;
+@Mixin(EntityRenderDispatcher.class)
+*///?}
 public class EntityHitboxDebugRendererMixin {
 	//? if <1.21.2 {
 	/*@Inject(method = "renderHitbox", at = @At("HEAD"), cancellable = true)
@@ -26,9 +36,16 @@ public class EntityHitboxDebugRendererMixin {
 		if (Modules.HITBOXES.enabled) ci.cancel();
 	}
 	*///?} else {
+	//? if !=1.21.4 {
 	@Inject(method = "emitGizmos", at = @At("HEAD"), cancellable = true)
 	private void stellar$ownHitboxes(double camX, double camY, double camZ, DebugValueAccess debugValues, Frustum frustum, float partialTicks, CallbackInfo ci) {
 		if (Modules.HITBOXES.enabled) ci.cancel();
+	//?} else {
+	/*@Redirect(method = "render(Lnet/minecraft/world/entity/Entity;DDDFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/renderer/entity/EntityRenderer;)V",
+		at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;renderHitBoxes:Z"))
+	private boolean stellar$ownHitboxes(EntityRenderDispatcher dispatcher) {
+		return dispatcher.shouldRenderHitBoxes() && !Modules.HITBOXES.enabled;
+	*///?}
 	}
 	//?}
 }

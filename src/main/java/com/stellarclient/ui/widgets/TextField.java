@@ -215,7 +215,8 @@ public class TextField extends Node {
 	@Override
 	public boolean keyDown(KeyEvent e) {
 		boolean shift = e.hasShiftDown();
-		boolean ctrl = /*? if >=1.21.11 || <=1.21.2 {*/e.hasControlDownWithQuirk()/*?} else {*//*e.hasControlDown()*//*?}*/;
+		// 1.21.9 and 1.21.10 have no hasControlDownWithQuirk.
+		boolean ctrl = /*? if <=1.21.4 || >=1.21.11 {*/e.hasControlDownWithQuirk()/*?} else {*//*e.hasControlDown()*//*?}*/;
 		int k = e.key();
 		blinkFrom = System.currentTimeMillis();
 		if (e.isSelectAll()) {
@@ -335,6 +336,9 @@ public class TextField extends Node {
 		float cx = tx + widthTo(Math.min(cursor, value.length())) - scrollX;
 		// Keep text input on while focused (a screen change turns it off) and put IME pop-ups at the caret.
 		Minecraft mc = Minecraft.getInstance();
+		//? if =1.21.4 {
+		/*mc.textInputManager().setTextInputArea(Math.round(cx), Math.round(midY - 5), Math.round(cx) + 1, Math.round(midY + 5));
+		*///?}
 		//? if >=26.1 || =1.21.2
 		mc.textInputManager().setTextInputArea(Math.round(cx), Math.round(midY - 5), Math.round(cx) + 1, Math.round(midY + 5));
 		textInput(this, true);

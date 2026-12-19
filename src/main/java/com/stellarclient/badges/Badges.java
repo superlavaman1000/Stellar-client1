@@ -13,7 +13,9 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+//? if !=1.21.4 {
 import net.minecraft.network.chat.FontDescription;
+//?}
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 
@@ -74,7 +76,11 @@ public final class Badges {
 	public record Entry(Rank rank, List<Badge> badges) {
 	}
 
+	//? if !=1.21.4 {
 	public static final FontDescription FONT = new FontDescription.Resource(Identifier.fromNamespaceAndPath("stellar", "badges"));
+	//?} else {
+	/*public static final Identifier FONT = Identifier.fromNamespaceAndPath("stellar", "badges");
+	*///?}
 	private static final Entry MEMBER = new Entry(Rank.MEMBER, List.of());
 	/** Keyed by lower-case UUID or player name. */
 	private static Map<String, Entry> players = Map.of();

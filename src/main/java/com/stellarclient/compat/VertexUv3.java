@@ -1,6 +1,6 @@
 package com.stellarclient.compat;
 
-//? if >=26.1 && <26.3 {
+//? if <26.3 && >=26.2 {
 /*import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stellarclient.ui.render.UiPipelines;

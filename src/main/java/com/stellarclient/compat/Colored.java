@@ -1,6 +1,6 @@
 package com.stellarclient.compat;
 
-//? if <26.2 {
+//? if <26.2 && !=1.21.4 {
 /*import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;

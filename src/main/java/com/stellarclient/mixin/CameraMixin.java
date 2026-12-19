@@ -8,7 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Camera.class)
 public abstract class CameraMixin {
-	// Before 26.1 GameRenderer.getFov worked out both fields of view: GameRendererMixin zooms them there.
+	// Before 26.1 GameRenderer.getFov worked out both fields of view: GameRendererMixin zooms them there
+	// (HurtCameraMixin on 1.21). Freelook below hooks setup on every 1.21 version.
 	//? if >=26.1 {
 	/** Custom FOV, then zoom divides the field of view. Runs once per frame. */
 	@ModifyReturnValue(method = "calculateFov", at = @At("RETURN"))
@@ -22,6 +23,7 @@ public abstract class CameraMixin {
 		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
 	}
 	//?}
+//? if !=1.21.4 {
 
 	/** Freelook: the camera takes its own direction instead of the player's. */
 	//? if >=26.1 {
@@ -29,16 +31,23 @@ public abstract class CameraMixin {
 	//?} else
 	/*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setup", at = @At(value = "INVOKE",*/
 		target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"))
+//?} else {
+	/*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"))
+*///?}
 	private float stellar$freelookYaw(net.minecraft.world.entity.Entity entity, float a,
 		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original) {
 		return Modules.FREELOOK.active() ? Modules.FREELOOK.yaw() : original.call(entity, a);
 	}
 
+	//? if !=1.21.4 {
 	//? if >=26.1 {
 	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "alignWithEntity", at = @At(value = "INVOKE",
 	//?} else
 	/*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setup", at = @At(value = "INVOKE",*/
 		target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"))
+	//?} else {
+	/*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"))
+	*///?}
 	private float stellar$freelookPitch(net.minecraft.world.entity.Entity entity, float a,
 		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original) {
 		return Modules.FREELOOK.active() ? Modules.FREELOOK.pitch() : original.call(entity, a);

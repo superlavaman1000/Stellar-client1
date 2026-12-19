@@ -5,6 +5,7 @@ import com.stellarclient.StellarClient;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+// MipmapStrategy and the four-argument TextureMetadataSection came in 1.21.11.
 //? if >=1.21.11
 import net.minecraft.client.renderer.texture.MipmapStrategy;
 //? if >=26.4
@@ -94,7 +95,11 @@ public final class StellarLoading {
 	//?}
 	//? if >1.21.2 {
 			try (InputStream in = open(WORDMARK_FILE)) {
-				return new TextureContents(NativeImage.read(in), /*? if >=1.21.11 {*/new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0f)/*?} else {*//*new TextureMetadataSection(true, true)*//*?}*/);
+				//? if >=1.21.11 {
+				return new TextureContents(NativeImage.read(in), new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0f));
+				//?} else {
+				/*return new TextureContents(NativeImage.read(in), new TextureMetadataSection(true, true));
+				*///?}
 			}
 		}
 	}

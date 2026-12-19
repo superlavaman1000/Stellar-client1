@@ -59,24 +59,36 @@ public class BlockOutlineModule extends Module {
 		Vec3 cam = mc.gameRenderer.mainCamera().position();
 		BlockPos pos = outline.pos();
 		PoseStack poseStack = context.poseStack();
-		//? if >=26.1 || <=1.21.2 {
+		// 1.21.4 to 1.21.11 draw outlines straight to the buffers; 1.21.2 has Stellar's stand-in collector.
+		//? if !=1.21.4 {
+		//? if >=1.21.4 <26.1 {
+		/*net.minecraft.client.renderer.MultiBufferSource buffers = context.consumers();
+		*///?} else
 		SubmitNodeCollector collector = context.submitNodeCollector();
-		//?} else
-		/*net.minecraft.client.renderer.MultiBufferSource buffers = context.consumers(); // 1.21.11 draws outlines straight to the buffers*/
+		//?} else {
+		/*SubmitNodeCollector collector = context.submitNodeCollector();
+		*///?}
 		poseStack.pushPose();
 		poseStack.translate(pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z);
 
 		if (fill.get()) {
 			int fillArgb = ((int) Math.round(fillOpacity.get() * 2.55) << 24) | (fillColor.get() & 0xFFFFFF);
-			//? if >=26.1 || <=1.21.2 {
+			//? if !=1.21.4 {
+			//? if >=1.21.4 <26.1 {
+			/*VertexConsumer buffer = buffers.getBuffer(RenderTypes.debugQuads());
+			Matrix4f m = poseStack.last().pose();
+			for (AABB box : shape.toAabbs()) cube(buffer, m, box.inflate(0.002), fillArgb);
+			*///?} else {
 			collector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
 				Matrix4f m = pose.pose();
 				for (AABB box : shape.toAabbs()) cube(buffer, m, box.inflate(0.002), fillArgb);
 			});
+			//?}
 			//?} else {
-			/*VertexConsumer buffer = buffers.getBuffer(RenderTypes.debugQuads());
-			Matrix4f m = poseStack.last().pose();
-			for (AABB box : shape.toAabbs()) cube(buffer, m, box.inflate(0.002), fillArgb);
+			/*collector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, buffer) -> {
+				Matrix4f m = pose.pose();
+				for (AABB box : shape.toAabbs()) cube(buffer, m, box.inflate(0.002), fillArgb);
+			});
 			*///?}
 		}
 
@@ -89,21 +101,26 @@ public class BlockOutlineModule extends Module {
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
 		//? if =1.21.2 {
 		/*// 1.21.2 lines have the game's width (thickness is not applied).
-		float width = 1f;
-		var type = net.minecraft.client.renderer.RenderType.lines();
-		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
-		*///?} elif >=26.3 {
+		collector.submitShapeOutline(poseStack, shape, net.minecraft.client.renderer.RenderType.lines(), lineArgb, 1f, outline.isTranslucent());
+		*///?} else {
+		//? if !=1.21.4 {
+		//? if !=1.21.9
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
+		//? if >=26.3 {
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
-		//?} elif >=26.1 || <1.21.2 {
-		/*float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
-		collector.submitShapeOutline(poseStack, shape, RenderTypes.linesTranslucent(), lineArgb, width, outline.isTranslucent());
-		*///?} elif >=1.21.11 {
-		/*float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
-		net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb, width);
+		//?} else if >=26.1 || <1.21.2 {
+		/*collector.submitShapeOutline(poseStack, shape, RenderTypes.linesTranslucent(), lineArgb, width, outline.isTranslucent());
+		*///?} else if >=1.21.11 {
+		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb, width);
 		*///?} else
 		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb); // 1.21.10 and older: vanilla line width (no Thickness)*/
+		//?} else {
+		/*float width = Math.max(2.5F, mc.getWindow().getWidth() / 1920.0F * 2.5F) * thickness.get().floatValue();
+		var type = RenderTypes.lines();
+		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
+		*///?}
+		//?}
 		poseStack.popPose();
 		lastDrawn = pos.immutable();
 		return false;

@@ -10,7 +10,14 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 /** Hurt Camera: the damage tilt strength, and the roll when you die. Purely visual. */
 @Mixin(GameRenderer.class)
 public abstract class HurtCameraMixin {
-	//? if <1.21.2 {
+	//? if !=1.21.4 {
+	//? if =1.21.2 {
+	/*// 1.21.2 reads the option itself (the only OptionInstance.get in bobHurt).
+	@ModifyExpressionValue(method = "bobHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+	private Object stellar$hurtTilt(Object vanilla) {
+		return Modules.HURT_CAMERA.tilt((Double) vanilla);
+	}
+	*///?} elif <1.21.2 {
 	/*@ModifyExpressionValue(method = "bobHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
 	private Object stellar$hurtTilt(Object vanilla) {
 		return Modules.HURT_CAMERA.tilt((Double) vanilla);
@@ -44,7 +51,7 @@ public abstract class HurtCameraMixin {
 		return Modules.HURT_CAMERA.tilt(vanilla);
 	}
 	//?} else {
-	/*// Before 26.1 bobHurt read the option itself: options.damageTiltStrength().get(), its only get() call.
+	/*// 1.21.11 (before 26.1): bobHurt reads the option itself: options.damageTiltStrength().get(), its only get() call.
 	@ModifyExpressionValue(method = "bobHurt", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
 	private Object stellar$hurtTilt(Object vanilla) {
@@ -52,6 +59,13 @@ public abstract class HurtCameraMixin {
 	}
 	*///?}
 
+	//?} else {
+	/*@ModifyExpressionValue(method = "bobHurt", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+	private Object stellar$hurtTilt(Object vanilla) {
+		return Modules.HURT_CAMERA.tilt(((Number) vanilla).doubleValue());
+	}
+	*///?}
 	//? if >=1.21.2 {
 	/** The first rotation in bobHurt is the death roll. */
 	@ModifyArg(method = "bobHurt", at = @At(value = "INVOKE",

@@ -227,7 +227,12 @@ final class OrbitBuildTool {
 				Files.copy(f, z);
 				z.closeEntry();
 			}
-			String region = "dimensions/minecraft/overworld/region/";
+			// 1.21.11 and older keep the overworld's region files at the top of the world folder.
+			//? if !=1.21.4 {
+			String region = Files.isDirectory(dir.resolve("dimensions/minecraft/overworld/region")) ? "dimensions/minecraft/overworld/region/" : "region/";
+			//?} else {
+			/*String region = "dimensions/minecraft/overworld/region/";
+			*///?}
 			try (var list = Files.newDirectoryStream(dir.resolve(region), "r.*.*.mca")) {
 				for (Path r : list) {
 					z.putNextEntry(new ZipEntry(region + r.getFileName()));

@@ -39,10 +39,14 @@ public abstract class ScreenBackdropMixin {
 	}
 	*///?}
 
+	//? if !=1.21.4 {
 	//? if =1.21.2
 	/*@Inject(method = "renderPanorama", at = @At("HEAD"), cancellable = true)*/
 	//? if >1.21.2
 	@Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
+	//?} else {
+	/*@Inject(method = "renderPanorama", at = @At("HEAD"), cancellable = true)
+	*///?}
 	//? if >=26.4 {
 	/*private void stellar$backdrop(GuiGraphicsExtractor g, CallbackInfo ci) {
 	*///?} else
@@ -60,6 +64,7 @@ public abstract class ScreenBackdropMixin {
 	@Inject(method = "renderWithTooltip", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
 		target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
 	*///?}
+	//? if !=1.21.4 {
 	//? if !=1.21.2
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
 		//? if >=26.4 {
@@ -67,6 +72,9 @@ public abstract class ScreenBackdropMixin {
 		*///?}
 		//? if !=1.21.2 <26.4
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements(IIF)V"))
+	//?} else {
+	/*@Inject(method = "renderWithTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = At.Shift.AFTER))
+	*///?}
 	//?}
 	//? if >=26.4 {
 	/*private void stellar$toastsUnderTooltips(GuiGraphicsExtractor g, CallbackInfo ci) {
@@ -95,14 +103,21 @@ public abstract class ScreenBackdropMixin {
 	}
 
 	/** "Stellar menu size": a toolkit screen draws (and is laid out) at its own scale, see {@link UiScale}. */
+	//? if !=1.21.4 {
 	//? if =1.21.2
 	/*@Inject(method = "renderWithTooltip", at = @At("HEAD"))*/
 	//? if >1.21.2
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"))
+	//?} else {
+	/*@Inject(method = "renderWithTooltip", at = @At("HEAD"))
+	*///?}
 	//? if >=26.4 {
 	/*private void stellar$uiScale(GuiGraphicsExtractor g, CallbackInfo ci) {
 	*///?} else
 	private void stellar$uiScale(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		UiScale.push(g, (Screen) (Object) this);
+		//? if =1.21.4 {
+		/*if ((Object) this instanceof com.stellarclient.compat.CompatScreen s) s.extractBackground(g, mouseX, mouseY, partialTick);
+		*///?}
 	}
 }

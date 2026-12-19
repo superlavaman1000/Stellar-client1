@@ -1,7 +1,6 @@
 package com.stellarclient.compat;
 
-// Not on 1.21 (compat/mc121/Images there).
-//? if >=1.21.2 <26.1 {
+//? if >1.21.2 && <26.1 && !=1.21.4 {
 /*import com.mojang.blaze3d.platform.NativeImage;
 import java.nio.ByteBuffer;
 

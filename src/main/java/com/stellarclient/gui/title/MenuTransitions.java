@@ -95,8 +95,13 @@ public final class MenuTransitions {
 		/*float mx = (float) (mc.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
 		float my = (float) (mc.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
 		*///?} else {
+		//? if !=1.21.4 {
 		float mx = (float) mc.mouseHandler.getScaledXPos(window);
 		float my = (float) mc.mouseHandler.getScaledYPos(window);
+		//?} else {
+		/*float mx = (float) (mc.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
+		float my = (float) (mc.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+		*///?}
 		//?}
 		Backdrop.shared().draw(g, mx, my, screen.width, screen.height, CLOCK.dt);
 		return true;

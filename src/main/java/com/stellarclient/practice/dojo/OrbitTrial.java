@@ -50,11 +50,15 @@ final class OrbitTrial {
  void start(int game){
   t.travel(-1);mode=game;gate=0;ticks=retries=0;running=finished=false;
   t.p.removeAllEffects();t.resist();
-  //? if >=26.1 || =1.21.2 {
+  //? if !=1.21.4 {
+  //? if >=26.1 {
   bossbar=new ServerBossEvent(UUID.randomUUID(),Component.literal(course()),
   //?} else
   /*bossbar=new ServerBossEvent(Component.literal(course()),*/
    game==1?BossEvent.BossBarColor.BLUE:BossEvent.BossBarColor.PURPLE,
+  //?} else {
+  /*bossbar=new ServerBossEvent(UUID.randomUUID(),Component.literal(course()),game==1?BossEvent.BossBarColor.BLUE:BossEvent.BossBarColor.PURPLE,
+  *///?}
     game==1?BossEvent.BossBarOverlay.PROGRESS:BossEvent.BossBarOverlay.NOTCHED_6);
   bossbar.setProgress(0);bossbar.addPlayer(t.p);
   respawn();
