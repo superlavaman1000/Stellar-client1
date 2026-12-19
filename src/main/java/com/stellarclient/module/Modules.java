@@ -58,6 +58,7 @@ public final class Modules {
 	public static final com.stellarclient.connection.AutoReconnectModule AUTO_RECONNECT = new com.stellarclient.connection.AutoReconnectModule();
 	public static final com.stellarclient.connection.SmartDisconnectModule SMART_DISCONNECT = new com.stellarclient.connection.SmartDisconnectModule();
 	public static final com.stellarclient.pvp.PvpOptimizerModule PVP_OPTIMIZER = new com.stellarclient.pvp.PvpOptimizerModule();
+	public static final com.stellarclient.pvp.ShieldFixesModule SHIELD_FIXES = new com.stellarclient.pvp.ShieldFixesModule();
 	public static final com.stellarclient.pvp.PvpEngineModule PVP_ENGINE = new com.stellarclient.pvp.PvpEngineModule();
 	public static final com.stellarclient.pvp.HitColorModule HIT_COLOR = new com.stellarclient.pvp.HitColorModule();
 	public static final com.stellarclient.pvp.DamageIndicatorsModule DAMAGE_INDICATORS = new com.stellarclient.pvp.DamageIndicatorsModule();
@@ -94,6 +95,7 @@ public final class Modules {
 		ALL.add(HITBOXES);
 		ALL.add(PVP_ENGINE);
 		ALL.add(PVP_OPTIMIZER);
+		ALL.add(SHIELD_FIXES);
 		ALL.add(HIT_COLOR);
 		ALL.add(HIT_EFFECTS);
 		ALL.add(DAMAGE_INDICATORS);
