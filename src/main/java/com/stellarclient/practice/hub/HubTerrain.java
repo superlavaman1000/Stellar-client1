@@ -33,7 +33,10 @@ public final class HubTerrain {
 		HubBuilder.Session s = HubBuilder.session;
 		if (s == null || level.dimension() != Level.OVERWORLD || !s.serves(level.getServer())) return false;
 		var pos = chunk.getPos();
+		//? if >=26.1 {
 		HubData.Chunk c = s.data.chunk(pos.x(), pos.z());
+		//?} else
+		/*HubData.Chunk c = s.data.chunk(pos.x, pos.z);*/
 		if (c == null) return false;
 		BlockState[] states = s.states();
 		@SuppressWarnings("unchecked") Holder<Biome>[] biomes = (Holder<Biome>[]) s.biomes(level);

@@ -15,11 +15,17 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * one-frame flash of the vanilla screen. Covers both an explicit {@code new TitleScreen()} and
  * {@code setScreen(null)} outside a world (which vanilla turns into a title screen further down).
  */
+// The screens moved from Minecraft to Gui in 26.2.
+//? if >=26.2 {
 @Mixin(Gui.class)
+//?} else
+/*@Mixin(Minecraft.class)*/
 public abstract class GuiSetScreenMixin {
+	//? if >=26.2 {
 	@Shadow
 	@Final
 	private Minecraft minecraft;
+	//?}
 
 	@Shadow
 	private Screen screen;
@@ -29,7 +35,10 @@ public abstract class GuiSetScreenMixin {
 
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private Screen stellar$replace(Screen next) {
+		//? if >=26.2 {
 		Screen replaced = MenuTransitions.replace(minecraft, next, clientLevelTeardownInProgress);
+		//?} else
+		/*Screen replaced = MenuTransitions.replace((Minecraft) (Object) this, next, clientLevelTeardownInProgress);*/
 		MenuTransitions.onScreenChange(screen, replaced);
 		return replaced;
 	}
