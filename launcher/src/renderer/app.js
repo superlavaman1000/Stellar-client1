@@ -960,7 +960,10 @@ async function loadStellarVersions() {
     state.pickerOpen = false;
     toast(`Couldn't load the Minecraft versions: ${cleanError(err)}`, 'error');
   }
-  if (state.view === 'home') render();
+  if (state.view === 'home') {
+    render();
+    document.querySelector('.picker-menu [aria-checked="true"]')?.scrollIntoView({ block: 'center' });
+  }
 }
 
 /** Picking a version: asks first (worlds don't go back to older versions), then switches the profile. */

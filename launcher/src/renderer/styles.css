@@ -659,8 +659,8 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); box-sh
 .picker-menu { top: auto; bottom: 58px; left: 0; width: 300px; max-height: 236px; overflow-y: auto; transform-origin: bottom left; }
 .version-pick > .chev { flex: none; }
 .version-pick:disabled { cursor: default; opacity: 0.7; }
-/* The Minecraft version picker: taller (it lists every version), versions without a Stellar jar yet greyed. */
-.picker-menu[role="listbox"] { width: 280px; max-height: min(420px, calc(100vh - 220px)); }
+/* The Minecraft version picker: it scrolls (it lists every version); versions without a Stellar jar yet greyed. */
+.picker-menu[role="listbox"] { width: 280px; scrollbar-width: thin; scrollbar-color: var(--line-3) transparent; }
 .menu-row .grow { flex: 1; min-width: 0; }
 .menu-row.is-soon { cursor: default; opacity: 0.45; }
 .menu-row.is-soon:hover { background: transparent; }

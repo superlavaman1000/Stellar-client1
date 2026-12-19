@@ -175,3 +175,39 @@ What changed from 26.3 to 26.4, and where it is handled (examples for the other 
   slot highlight is drawn by slot widgets (Inventory Style keeps vanilla's highlight on 26.4).
 - The Orbit hub world (a 26.3 save) opens on 26.4: Minecraft upgrades it. The Orbit add-on jars are built for 26.3
   and are not part of 26.4 runs.
+
+## Survey of the unported families
+
+A first compile of every family with the 26.4 port in (`gradlew :<family>:compileJava -Pstellar.families=<family>`).
+Counts are unique javac errors; they are a floor, because javac reports type errors only after the missing
+packages are fixed. The busiest packages are in brackets.
+
+| Family | Errors | Files | Main breakage |
+|---|---|---|---|
+| `26.2` | 107 | 39 | ui 36, mixin 26, gui 10. Rendering API one step older: `com.mojang.renderpearl.api.*` (pipelines, textures, vertex formats) is not there yet, `InputConstants.isKeyDown`, `OptionsScreen` constructor, `submitModel` arguments. Closest to 26.3: mostly replacements plus compat helpers. |
+| `26.1` | 292 | 108 | gui 49, ui 44, practice 36, mixin 34. As 26.2, plus no `gui.screens.friends` (the friends overlay in the pause screen), older `PlayerRenderState`, `EntityTypes`. |
+| `1.21.11` | 850 | 179 | ui 121, mixin 93, gui 87, hud 73, practice 65, social 50. Obfuscated (remap Loom). No `keymapping.v1` Fabric module, no `renderer.state.level`/`state.gui` packages, no `LevelRenderEvents`, older texture upload. Spears exist. |
+| `1.21.9` | 1126 | 204 | ui 144, mixin 114, gui 101, cosmetics 90. As 1.21.11, plus no `renderer.rendertype`, `client.model.player`, `gizmos`, vehicle packages split differently. No spears. |
+| `1.21.6` | 1456 | 232 | ui 214, mixin 191, cosmetics 131. As 1.21.9 with older entity/model rendering (cosmetics, pets, hats). |
+| `1.21.5` | 1524 | 233 | as 1.21.6; the GUI is not yet render-state based (immediate drawing). |
+| `1.21.4` | 1629 | 238 | as 1.21.5; item models and equipment assets differ. |
+| `1.21.2` | 1662 | 239 | as 1.21.4; `EquipmentClientInfo`/`ClientAsset` missing. |
+| `1.21` | 1794 | 248 | as 1.21.2, plus no `net.minecraft.client.input` (key and mouse events are raw ints) and no `renderer.entity.state`. |
+
+What that means per subsystem, for every 1.21.x family:
+
+- **UI toolkit** (`ui/`, `gui/`): drawing goes through `GuiGraphicsExtractor` and render states from 26.x; 1.21.x
+  needs a compat layer for `Paint`/`UiPipelines` (plain `GuiGraphics` draws, no custom shape pipeline before
+  the pipeline API: fall back to `Paint`'s rectangle path, which exists for drivers without the shaders).
+- **Mixins**: most screen and HUD mixins target methods whose names and arguments differ; expect a condition on
+  almost every `method =`/`@At`. Some need `stellar.mixins.exclude`.
+- **Cosmetics, pets, hats, emotes**: built on the 26.x submit/render-state pipeline; older families need their
+  own rendering path or are left out (a feature check in one place, like `PracticeWorld.available()`).
+- **Input**: 1.21 to 1.21.8 have no `KeyEvent`/`MouseButtonEvent`; key bindings need the older Fabric API.
+- **Practice / Orbit**: the bundled hub map is a 26.3 save. Minecraft can't load a world from a newer version,
+  so families before 26.3 need their own export of the map (or `PracticeWorld.available()` false there). Spears
+  (1.21.11 and newer) must not be in the kits before 1.21.11.
+- **Social, launcher bridge, settings**: mostly plain Java; their errors come from the UI they draw.
+
+Order that keeps the work smallest: 26.2, then 26.1 (shared with 26.2), then 1.21.11, then down the 1.21 line,
+each family reusing the previous one's conditions (`//? if <1.21.11`, `//? if <1.21.9` ...).
