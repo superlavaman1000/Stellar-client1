@@ -454,7 +454,12 @@ public class MinimapModule extends HudModule {
 				out[row + i] = c;
 			}
 		}
+		//? if >=1.21.5 {
 		texture.getPixels().getPixelBytes().order(ByteOrder.nativeOrder()).asIntBuffer().put(out, 0, tn * tn);
+		//?} else {
+		/*com.mojang.blaze3d.platform.NativeImage pixels = texture.getPixels();
+		for (int p = 0; p < tn * tn; p++) pixels.setPixel(p % tn, p / tn, net.minecraft.util.ARGB.fromABGR(out[p]));
+		*///?}
 		texture.upload();
 	}
 

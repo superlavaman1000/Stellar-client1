@@ -151,7 +151,10 @@ public class KeybindsScreen extends UiScreen {
 			out.add(new Entry(k.getCategory().label().getString(), Component.translatable(k.getName()).getString(), k,
 				Keybinds.actionFor(k), toggleOption(minecraft.options, k)));
 		}
+		//? if >=1.21.5 {
 		String modules = Keybinds.MODULES.label().getString();
+		//?} else
+		/*String modules = com.stellarclient.compat.KeyCategory.label(Keybinds.MODULES).getString();*/
 		for (Module m : Keybinds.bindableModules()) out.add(new Entry(modules, m.name(), m.bind().mapping, m.bind(), null));
 		return out;
 	}

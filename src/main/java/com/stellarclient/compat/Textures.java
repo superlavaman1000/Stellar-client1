@@ -12,11 +12,11 @@ public final class Textures {
 	}
 
 	public static DynamicTexture dynamic(Supplier<String> label, NativeImage image) {
-		return new DynamicTexture(image);
+		return new net.minecraft.client.renderer.texture.DynamicTexture(image);
 	}
 
 	public static DynamicTexture dynamic(Supplier<String> label, int width, int height, boolean clear) {
-		return new DynamicTexture(width, height, clear);
+		return new net.minecraft.client.renderer.texture.DynamicTexture(width, height, clear);
 	}
 
 	// Replaces the part of the texture at (x, y) with the image (CommandEncoder.writeToTexture on 1.21.5+).

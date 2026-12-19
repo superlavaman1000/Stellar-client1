@@ -246,5 +246,15 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	replace '(?<![.\\w])(\\w+)\\.getMusicManager\\(\\)\\.getCurrentMusicTranslationKey\\(\\)', 'com.stellarclient.compat.Music.currentKey($1)', '(?!)', ''
 	// ClientTooltipComponent.extractImage was renderImage
 	replace '\\bvoid extractImage\\(', 'void renderImage(', '(?!)', ''
+	// minecarts moved to vehicle.minecart in 1.21.5+
+	replace '\\bnet\\.minecraft\\.world\\.entity\\.vehicle\\.minecart\\.', 'net.minecraft.world.entity.vehicle.', '(?!)', ''
+	replace '\\.rotate\\((\\w+)\\.rotation\\(\\)\\)', '.mulPose($1.rotation())', '(?!)', ''
+	replace '(?<![.\\w])Hud\\.getMobEffectSprite\\(', 'net.minecraft.client.Minecraft.getInstance().getMobEffectTextures().get(', '(?!)', ''
+	replace '\\bimport net\\.minecraft\\.client\\.gui\\.Hud;', 'import net.minecraft.client.gui.Gui;', '(?!)', ''
+	// GuiGraphicsExtractor.entity(state...) -> compat/GuiDraw
+	replace '(?<![.\\w])((?:c\\.)?g)\\.entity\\(', 'com.stellarclient.compat.GuiDraw.entity($1, ', '(?!)', ''
+	replace '\\.createLookup\\(([\\w.()]+), false\\)', '.lookupInsecure($1)', '(?!)', ''
+	replace '\\.properties\\(\\)\\.containsKey\\(', '.getProperties().containsKey(', '(?!)', ''
+	replace '(?<![.\\w])(skin|base)\\.cape\\(\\)', '$1.capeTexture()', '(?!)', ''
 }
 // ---- end 1.21.4 family ----

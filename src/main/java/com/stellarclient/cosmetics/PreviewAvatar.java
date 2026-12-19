@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+//? if >=1.21.5
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypes;
@@ -143,6 +144,7 @@ public final class PreviewAvatar {
 	 */
 	public static AvatarRenderState state(float spin, float ageTicks, Cosmetic tryOn, float spinSpeed) {
 		AvatarRenderState state = new AvatarRenderState();
+		//? if >=1.21.5
 		state.entityType = EntityTypes.PLAYER;
 		state.id = ID;
 		state.ageInTicks = ageTicks;
@@ -166,9 +168,14 @@ public final class PreviewAvatar {
 		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
 		if (show == Cosmetic.Slot.SHIELD && wearing(Cosmetic.Slot.SHIELD) != null && canHoldItems()) {
 			// a shield on the off arm, so the skin has something to be drawn on
+			//? if >=1.21.5 {
 			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
 			state.leftHandItemStack = shieldStack;
+			//?} else {
+			/*Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItem, shieldStack,
+				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, true, null, null, 0);
+			*///?}
 			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
 		}
 		if (show == Cosmetic.Slot.TRIM && wearing(Cosmetic.Slot.TRIM) != null && canHoldItems()) {
@@ -190,7 +197,10 @@ public final class PreviewAvatar {
 		if (id == null) return;
 		PlayerSkin base = state.skin;
 		// The cape's picture goes on elytra wings too.
+		//? if >=1.21.5 {
 		state.skin = new PlayerSkin(base.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), base.model(), base.secure());
+		//?} else
+		/*state.skin = new PlayerSkin(base.texture(), base.textureUrl(), id, id, base.model(), base.secure());*/
 		state.showCape = true;
 	}
 

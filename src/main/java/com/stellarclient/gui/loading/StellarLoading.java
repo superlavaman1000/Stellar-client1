@@ -5,6 +5,7 @@ import com.stellarclient.StellarClient;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+//? if >=1.21.5
 import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
@@ -65,7 +66,10 @@ public final class StellarLoading {
 		@Override
 		public TextureContents loadContents(ResourceManager resources) throws IOException {
 			try (InputStream in = open(WORDMARK_FILE)) {
+				//? if >=1.21.5 {
 				return new TextureContents(NativeImage.read(in), new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0f));
+				//?} else
+				/*return new TextureContents(NativeImage.read(in), new TextureMetadataSection(true, true));*/
 			}
 		}
 	}

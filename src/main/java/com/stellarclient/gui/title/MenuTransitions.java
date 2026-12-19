@@ -86,8 +86,13 @@ public final class MenuTransitions {
 		if (vanillaForTests || mc.level != null || screen instanceof TitleScreen) return false;
 		CLOCK.tick();
 		var window = mc.getWindow();
+		//? if >=1.21.5 {
 		float mx = (float) mc.mouseHandler.getScaledXPos(window);
 		float my = (float) mc.mouseHandler.getScaledYPos(window);
+		//?} else {
+		/*float mx = (float) (mc.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
+		float my = (float) (mc.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+		*///?}
 		Backdrop.shared().draw(g, mx, my, screen.width, screen.height, CLOCK.dt);
 		return true;
 	}
