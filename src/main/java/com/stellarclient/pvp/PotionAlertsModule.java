@@ -53,7 +53,12 @@ public class PotionAlertsModule extends Module {
 		String name = type.getDisplayName().getString() + (effect.getAmplifier() > 0 ? " " + roman(effect.getAmplifier() + 1) : "");
 		int secondsLeft = Math.max(1, (effect.getDuration() + 19) / 20);
 		Notifications.toast(name + " is ending", secondsLeft + (secondsLeft == 1 ? " second" : " seconds") + " left", type.isBeneficial() ? Theme.CYAN : 0xFFF87171);
-		if (sound.get()) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL, 0.8f));
+		if (sound.get()) playSound();
+	}
+
+	/** The alert's bell (also the Sounds page's preview). */
+	public static void playSound() {
+		com.stellarclient.sound.StellarAudio.play(com.stellarclient.sound.StellarAudio.Kind.ALERTS, SoundEvents.NOTE_BLOCK_BELL.value(), 0.8f, 0.25f);
 	}
 
 	static String roman(int n) {

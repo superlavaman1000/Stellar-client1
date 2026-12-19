@@ -105,6 +105,9 @@ public class StellarClient implements ClientModInitializer {
 		KeyMappingHelper.registerKeyMapping(Keybinds.MINIMAP_ZOOM_OUT);
 		KeyMappingHelper.registerKeyMapping(Modules.FREELOOK.key);
 		KeyMappingHelper.registerKeyMapping(com.stellarclient.pvp.NametagPopsModule.RESET);
+		KeyMappingHelper.registerKeyMapping(com.stellarclient.music.CustomMusicModule.PLAY_PAUSE);
+		KeyMappingHelper.registerKeyMapping(com.stellarclient.music.CustomMusicModule.NEXT);
+		KeyMappingHelper.registerKeyMapping(com.stellarclient.music.CustomMusicModule.PREVIOUS);
 		com.stellarclient.map.MapScanner.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {

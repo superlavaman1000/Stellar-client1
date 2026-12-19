@@ -160,10 +160,9 @@ public final class Tokens {
 		return Modules.SETTINGS.menuBlur.get();
 	}
 
-	/** Interface sound volume 0..1 (0 when Stellar interface sounds are off). */
+	/** Interface sound volume 0..1 (0 when Stellar interface sounds are off), Stellar volume included. */
 	public static float uiVolume() {
-		if (!Modules.SETTINGS.uiSounds.get()) return 0f;
-		return (float) (Modules.SETTINGS.uiVolume.get() / 100.0);
+		return com.stellarclient.sound.StellarAudio.gain(com.stellarclient.sound.StellarAudio.Kind.INTERFACE);
 	}
 
 	/** "Smooth shapes" setting (the SDF shader). */

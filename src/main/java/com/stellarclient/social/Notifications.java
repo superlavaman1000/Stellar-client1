@@ -142,17 +142,24 @@ public final class Notifications {
 
 	/**
 	 * Social toasts chime (a friend coming online gets the friend tone, the rest the notify sound); everything
-	 * else stays silent mid-fight. Both follow the interface sound volume.
+	 * else stays silent mid-fight. Both follow the "Chat and notifications" volume on the Sounds page.
 	 */
 	private static void sound(int color) {
 		if (!social) return;
 		long now = System.currentTimeMillis();
 		if (now - lastSound < 250) return;
 		lastSound = now;
-		if (color == Theme.GOOD) {
-			com.stellarclient.gui.StellarSounds.play(com.stellarclient.gui.StellarSounds.FRIEND, 0.97f + (float) Math.random() * 0.06f, 0.55f);
+		chime(color == Theme.GOOD);
+	}
+
+	/** The friend tone or the notify sound, at the "Chat and notifications" volume (also the Sounds page's previews). */
+	public static void chime(boolean friend) {
+		com.stellarclient.sound.StellarAudio.Kind kind = com.stellarclient.sound.StellarAudio.Kind.NOTIFICATIONS;
+		if (friend) {
+			com.stellarclient.sound.StellarAudio.play(kind, com.stellarclient.gui.StellarSounds.inPack(com.stellarclient.gui.StellarSounds.FRIEND),
+				0.97f + (float) Math.random() * 0.06f, 0.55f * 0.5f);
 		} else {
-			com.stellarclient.ui.Sfx.notifySound();
+			com.stellarclient.sound.StellarAudio.play(kind, com.stellarclient.gui.StellarSounds.inPack(com.stellarclient.gui.StellarSounds.NOTIFY), 1f, 0.5f);
 		}
 	}
 

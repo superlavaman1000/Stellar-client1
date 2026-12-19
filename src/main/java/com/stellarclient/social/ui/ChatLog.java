@@ -139,7 +139,7 @@ public final class ChatLog extends Node {
 		backTarget = Math.min(backTarget, maxBack);
 		// Older messages fade under the top edge instead of being cut off hard.
 		if (total > h || back > 0.5f) Paint.gradientV(c.g, x, y, w, 16, 0, Tokens.SURFACE, Tokens.SURFACE & 0x00FFFFFF);
-		if (newFromOthers && !com.stellarclient.module.Modules.SOCIAL.doNotDisturb()) Sfx.notifySound();
+		if (newFromOthers && !com.stellarclient.module.Modules.SOCIAL.doNotDisturb()) com.stellarclient.social.Notifications.chime(false);
 		if (seen.size() > 3000) {
 			seen.clear();
 			for (SocialClient.ChatLine l : lines) seen.put(l, 0L);

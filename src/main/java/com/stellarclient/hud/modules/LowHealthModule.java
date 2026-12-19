@@ -13,9 +13,28 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 public class LowHealthModule extends HudModule {
 	private final NumberSetting threshold = add(new NumberSetting("threshold", "Warn at hearts", 3, 0.5, 10, 0.5, " ♥"));
 	private final BooleanSetting edgeGlow = add(new BooleanSetting("edge_glow", "Red screen edges", true));
+	/** One low note as your health drops below the line; off unless you turn it on. Also on the Sounds page. */
+	public final BooleanSetting sound = add(new BooleanSetting("sound", "Warning sound", false));
+	/** The setting above, for the Sounds page (set when the module is made). */
+	public static BooleanSetting SOUND;
+	private boolean wasLow;
 
 	public LowHealthModule() {
 		super("low_health", "Low Health Warning", "A flashing alert when your health is low.", Category.PVP, false, 0, 60, false, true);
+		SOUND = sound;
+	}
+
+	@Override
+	public void tick(Minecraft mc) {
+		boolean low = enabled && low(mc);
+		if (low && !wasLow && sound.get()) playSound();
+		wasLow = low;
+	}
+
+	/** The warning note (also the Sounds page's preview). */
+	public static void playSound() {
+		com.stellarclient.sound.StellarAudio.play(com.stellarclient.sound.StellarAudio.Kind.ALERTS,
+			net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS.value(), 0.7f, 0.6f);
 	}
 
 	private float health(Minecraft mc) {

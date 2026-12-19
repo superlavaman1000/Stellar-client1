@@ -58,7 +58,8 @@ public final class ModuleGroups {
 	/** Recently added modules: their cards wear a NEW! badge and the menu's "New" filter lists them. */
 	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators", "bow_charge", "tier_tagger",
 		"auto_text", "auto_gg", "auto_reconnect", "smart_disconnect", "scoreboard", "boss_bar", "titles", "tab_list", "toasts",
-		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset");
+		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset",
+		"custom_music", "sounds", "now_playing");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -80,6 +81,9 @@ public final class ModuleGroups {
 	 */
 	public static final Map<String, String> ALIASES = Map.ofEntries(
 		Map.entry("toggle_sprint", "togglesprint auto sprint ts"),
+		Map.entry("custom_music", "music songs mp3 ogg wav playlist background soundtrack player audio spotify"),
+		Map.entry("sounds", "sound audio volume hit sounds click ui sound pack mute notification"),
+		Map.entry("now_playing", "music track song display player"),
 		Map.entry("toggle_sneak", "togglesneak auto sneak crouch shift"),
 		Map.entry("fullbright", "gamma brightness night vision light"),
 		Map.entry("zoom", "optifine zoom spyglass"),

@@ -184,6 +184,9 @@ public final class Icons {
 		m.put("workshop", "storefront");
 		m.put("sync", "cloud-arrow-up");
 		m.put("stellar_settings", "gear-six");
+		m.put("custom_music", "music-notes");
+		m.put("now_playing", "music-notes");
+		m.put("sounds", "bell");
 		m = GROUPS;
 		m.put("info", "info");
 		m.put("counters", "stack-simple");

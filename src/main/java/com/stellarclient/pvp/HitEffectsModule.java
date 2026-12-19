@@ -6,7 +6,7 @@ import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
 import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import com.stellarclient.sound.StellarAudio;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
@@ -39,7 +39,7 @@ public class HitEffectsModule extends Module {
 		SoundEvent event = sound(kind);
 		if (event != null) {
 			float pitch = comboPitch.get() ? Math.min(2.0f, 0.9f + Math.max(0, combo - 1) * 0.08f) : 1.0f;
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(event, pitch, volume.get().floatValue() / 100f));
+			StellarAudio.play(StellarAudio.Kind.COMBAT, event, pitch, volume.get().floatValue() / 100f);
 		}
 		Vec3 at = target.position().add(0, target.getBbHeight() * 0.6, 0);
 		RandomSource r = mc.level.getRandom();
@@ -61,6 +61,12 @@ public class HitEffectsModule extends Module {
 			mc.level.addParticle(p, at.x + (r.nextDouble() - 0.5) * 0.5, at.y + (r.nextDouble() - 0.5) * 0.6, at.z + (r.nextDouble() - 0.5) * 0.5,
 				(r.nextDouble() - 0.5) * 0.4, r.nextDouble() * 0.25, (r.nextDouble() - 0.5) * 0.4);
 		}
+	}
+
+	/** Plays one of {@link #SOUNDS} as a hit would sound (the Sounds page's preview buttons). */
+	public void preview(String kind) {
+		SoundEvent event = sound(kind);
+		if (event != null) StellarAudio.play(StellarAudio.Kind.COMBAT, event, 1.0f, volume.get().floatValue() / 100f);
 	}
 
 	private static SoundEvent sound(String kind) {

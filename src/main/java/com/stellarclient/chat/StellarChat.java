@@ -70,15 +70,15 @@ public final class StellarChat {
 
 	/** Plays one of {@link #SOUNDS} for a chat notification. */
 	public static void play(String sound) {
-		SimpleSoundInstance instance = switch (sound) {
-			case "Pling" -> SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.6f);
-			case "Bell" -> SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL, 1.2f);
-			case "Chime" -> SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.4f);
-			case "Amethyst" -> SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.0f);
-			case "Click" -> SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.6f);
-			default -> SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2f);
-		};
-		Minecraft.getInstance().getSoundManager().play(instance);
+		com.stellarclient.sound.StellarAudio.Kind kind = com.stellarclient.sound.StellarAudio.Kind.NOTIFICATIONS;
+		switch (sound) {
+			case "Pling" -> com.stellarclient.sound.StellarAudio.play(kind, SoundEvents.NOTE_BLOCK_PLING.value(), 1.6f, 0.25f);
+			case "Bell" -> com.stellarclient.sound.StellarAudio.play(kind, SoundEvents.NOTE_BLOCK_BELL.value(), 1.2f, 0.25f);
+			case "Chime" -> com.stellarclient.sound.StellarAudio.play(kind, SoundEvents.NOTE_BLOCK_CHIME.value(), 1.4f, 0.25f);
+			case "Amethyst" -> com.stellarclient.sound.StellarAudio.play(kind, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.0f);
+			case "Click" -> com.stellarclient.sound.StellarAudio.play(kind, SoundEvents.UI_BUTTON_CLICK.value(), 1.6f, 0.25f);
+			default -> com.stellarclient.sound.StellarAudio.play(kind, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2f, 0.25f);
+		}
 	}
 
 	/** How far (in chat pixels) the chat is still sliding up after a new message. */
