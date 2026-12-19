@@ -209,5 +209,8 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	// Avatar (26.1: common parent of Player and Mannequin) -> Player
 	replace '\\bnet\\.minecraft\\.world\\.entity\\.Avatar\\b', 'net.minecraft.world.entity.player.Player', '(?!)', ''
 	replace '(?<![./\\w"])Avatar\\b', 'Player', '(?!)', ''
+	// ManageServerScreen was EditServerScreen
+	replace '\\bnet\\.minecraft\\.client\\.gui\\.screens\\.ManageServerScreen\\b', 'net.minecraft.client.gui.screens.EditServerScreen', '(?!)', ''
+	replace '(?<![./\\w])ManageServerScreen\\b', 'EditServerScreen', '(?!)', ''
 }
 // ---- end 1.21.4 family ----

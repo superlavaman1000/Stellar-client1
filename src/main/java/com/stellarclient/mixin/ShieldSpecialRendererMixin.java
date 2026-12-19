@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import com.stellarclient.module.Modules;
@@ -44,3 +45,4 @@ public abstract class ShieldSpecialRendererMixin {
 		return tint == -1 ? color : tint;
 	}
 }
+//?}

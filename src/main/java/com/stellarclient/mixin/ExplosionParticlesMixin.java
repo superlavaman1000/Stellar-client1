@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import com.stellarclient.module.Modules;
@@ -18,3 +19,4 @@ public abstract class ExplosionParticlesMixin {
 		if (Modules.PVP_OPTIMIZER.hidesExplosions()) ci.cancel();
 	}
 }
+//?}

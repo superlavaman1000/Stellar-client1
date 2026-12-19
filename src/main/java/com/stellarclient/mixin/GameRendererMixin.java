@@ -71,5 +71,16 @@ public abstract class GameRendererMixin {
 		if (com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return com.stellarclient.ui.UiTheme.blurRadius((int) radius);
 		return radius;
 	}
+
+	// Totem pop size (ScreenEffectRenderer draws it from 1.21.5 on).
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphics;drawSpecial(Ljava/util/function/Consumer;)V"))
+	private void stellar$totemSize(net.minecraft.client.gui.GuiGraphics graphics, java.util.function.Consumer<net.minecraft.client.renderer.MultiBufferSource> draw,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+		float s = Modules.PVP_OPTIMIZER.totemScale();
+		if (s <= 0) return;
+		if (s < 0.999f) graphics.pose().scale(s, s, s);
+		original.call(graphics, draw);
+	}
 }
 *///?}

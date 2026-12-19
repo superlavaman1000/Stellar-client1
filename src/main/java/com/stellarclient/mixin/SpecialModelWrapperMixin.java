@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import com.stellarclient.cosmetics.Cosmetic;
@@ -39,3 +40,4 @@ public abstract class SpecialModelWrapperMixin {
 		if (ShieldSkins.animated(skin)) output.setAnimated();
 	}
 }
+//?}

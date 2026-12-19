@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import com.stellarclient.module.Modules;
@@ -71,3 +72,59 @@ public abstract class FogRendererMixin {
 		}
 	}
 }
+//?} else {
+/*package com.stellarclient.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.Camera;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.FogParameters;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.material.FogType;
+import org.joml.Vector4f;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+// 1.21.4: FogRenderer.setupFog is static and returns a FogParameters record, once for the sky and once for terrain.
+// Normal terrain fog is only the fade at the edge of the render distance, so it stays; "thick" fog (the Nether) is world fog.
+@Mixin(FogRenderer.class)
+public abstract class FogRendererMixin {
+	private static final float FAR = 100_000f;
+
+	@ModifyReturnValue(method = "setupFog", at = @At("RETURN"))
+	private static FogParameters stellar$clearFog(FogParameters fog, Camera camera, FogRenderer.FogMode mode, Vector4f color, float renderDistance,
+		boolean thick, float partialTick) {
+		if (fog == FogParameters.NO_FOG) return fog;
+		if (camera.getEntity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS))) return fog;
+		FogType type = camera.getFluidInCamera();
+		if (type == FogType.WATER) {
+			if (!Modules.CLEAR_WATER.enabled) return fog;
+			float times = Modules.CLEAR_WATER.multiplier();
+			if (times == 0) return stellar$with(fog, FAR, FAR);
+			float end = fog.end();
+			if (Modules.CLEAR_WATER.instant.get() && camera.getEntity() instanceof LocalPlayer player) {
+				end /= Math.max(0.25f, player.getWaterVision());
+			}
+			return stellar$with(fog, fog.start(), end * times);
+		}
+		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !(Modules.NO_FOG.enabled && Modules.NO_FOG.lava.get())) {
+			if (Modules.CLEAR_LAVA.noFog()) return stellar$with(fog, FAR, FAR);
+			return stellar$with(fog, 0, com.stellarclient.visual.ClearLavaModule.HAZE_END);
+		}
+		if (!Modules.NO_FOG.enabled) return fog;
+		if (type == FogType.LAVA && Modules.NO_FOG.lava.get()) return stellar$with(fog, FAR, FAR);
+		if (type == FogType.POWDER_SNOW && Modules.NO_FOG.snow.get()) return stellar$with(fog, FAR, FAR);
+		if (type == FogType.NONE && thick && Modules.NO_FOG.world.get() && mode == FogRenderer.FogMode.FOG_TERRAIN) {
+			return stellar$with(fog, FAR, FAR);
+		}
+		return fog;
+	}
+
+	private static FogParameters stellar$with(FogParameters fog, float start, float end) {
+		return new FogParameters(start, end, fog.shape(), fog.red(), fog.green(), fog.blue(), fog.alpha());
+	}
+}
+*///?}

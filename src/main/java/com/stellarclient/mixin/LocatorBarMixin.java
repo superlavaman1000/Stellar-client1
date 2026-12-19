@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -50,3 +51,4 @@ public class LocatorBarMixin {
 		return null;
 	}
 }
+//?}
