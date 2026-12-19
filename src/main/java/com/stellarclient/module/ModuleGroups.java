@@ -42,8 +42,8 @@ public final class ModuleGroups {
 			List.of("crosshair_indicators", "hit_color", "hit_effects", "damage_indicators", "kill_effects")),
 		new Group("alerts", "Alerts", "Warnings for low health, breaking gear and running-out potions.",
 			List.of("low_health", "durability_warning", "potion_alerts")),
-		new Group("chat_macros", "Auto Text & GG", "Hotkeys that send one message each, and gg when a game ends.",
-			List.of("auto_text", "auto_gg")),
+		new Group("chat_macros", "Auto Text", "Hotkeys that send one message each.",
+			List.of("auto_text")),
 		new Group("reconnect", "Reconnect & Disconnect", "Reconnect after losing connection, and a check before you disconnect.",
 			List.of("auto_reconnect", "smart_disconnect")),
 		new Group("server_hud", "Server HUD", "The scoreboard, boss bars, titles, Tab list and toasts servers show.",
@@ -57,9 +57,9 @@ public final class ModuleGroups {
 
 	/** Recently added modules: their cards wear a NEW! badge and the menu's "New" filter lists them. */
 	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators", "bow_charge", "tier_tagger",
-		"auto_text", "auto_gg", "auto_reconnect", "smart_disconnect", "scoreboard", "boss_bar", "titles", "tab_list", "toasts",
+		"auto_text", "auto_reconnect", "smart_disconnect", "scoreboard", "boss_bar", "titles", "tab_list", "toasts",
 		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset",
-		"kits", "emotes", "custom_music", "sounds", "now_playing");
+		"kits", "emotes", "sounds");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -81,9 +81,7 @@ public final class ModuleGroups {
 	 */
 	public static final Map<String, String> ALIASES = Map.ofEntries(
 		Map.entry("toggle_sprint", "togglesprint auto sprint ts"),
-		Map.entry("custom_music", "music songs mp3 ogg wav playlist background soundtrack player audio spotify"),
 		Map.entry("sounds", "sound audio volume hit sounds click ui sound pack mute notification"),
-		Map.entry("now_playing", "music track song display player"),
 		Map.entry("toggle_sneak", "togglesneak auto sneak crouch shift"),
 		Map.entry("fullbright", "gamma brightness night vision light"),
 		Map.entry("zoom", "optifine zoom spyglass"),
@@ -125,7 +123,6 @@ public final class ModuleGroups {
 		Map.entry("item_view", "held item size item position"),
 		Map.entry("overlays", "fire overlay pumpkin"),
 		Map.entry("auto_text", "autotext hotkey macro chat key bind message command rq requeue duel"),
-		Map.entry("auto_gg", "autogg good game gg wp end of game"),
 		Map.entry("auto_reconnect", "reconnect rejoin disconnected kicked timed out"),
 		Map.entry("smart_disconnect", "confirm disconnect quit leave server"),
 		Map.entry("camera", "fov bobbing shake"),

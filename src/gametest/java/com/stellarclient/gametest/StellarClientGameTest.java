@@ -87,14 +87,6 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
-		if ("music".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
-			// Custom Music and the Sounds page (MusicTests).
-			MusicTests.run(ctx);
-			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
-			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
-			ctx.waitTicks(2);
-			return;
-		}
 		if ("hudqa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// HUD and menu search checks (QaHudTests); STELLAR_QA=user,search,potions,modules picks parts.
 			QaHudTests.run(ctx);
@@ -3073,7 +3065,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 
 	/**
 	 * Chat and connection quality of life (STELLAR_SCREENS=chatqol): an Auto Text key sends exactly one message
-	 * per press with a cooldown and never repeats while held; Auto GG answers a fake end-of-game line once; the
+	 * per press with a cooldown and never repeats while held; the
 	 * disconnected screen shows Reconnect and a cancellable countdown; Disconnect on a server asks first, in
 	 * Stellar's Esc menu and in Minecraft's. Screenshots: stellar-96-chatqol-*.
 	 */
@@ -3118,48 +3110,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		// A server whose rules forbid it switches it off.
 		boolean blocked = ctx.computeOnClient(mc -> {
 			com.stellarclient.data.ServerRules.read(com.google.gson.JsonParser.parseString(
-				"{\"servers\":[{\"name\":\"Strict\",\"match\":[\"strict.example\"],\"off\":[\"auto_text\",\"auto_gg\"]}]}").getAsJsonObject());
+				"{\"servers\":[{\"name\":\"Strict\",\"match\":[\"strict.example\"],\"off\":[\"auto_text\"]}]}").getAsJsonObject());
 			com.stellarclient.data.ServerRules.apply("strict.example", false);
-			boolean off = !Modules.AUTO_TEXT.enabled && !com.stellarclient.data.ServerRules.allows("auto_text") && !com.stellarclient.data.ServerRules.allows("auto_gg");
+			boolean off = !Modules.AUTO_TEXT.enabled && !com.stellarclient.data.ServerRules.allows("auto_text");
 			com.stellarclient.data.ServerRules.apply("", false);
 			com.stellarclient.data.ServerRules.load();
 			return off && Modules.AUTO_TEXT.enabled;
 		});
 		if (!blocked) throw new AssertionError("Server rules should switch Auto Text off and back on");
-
-		// ---- Auto GG
-		ctx.runOnClient(mc -> {
-			Modules.AUTO_GG.resetToDefaults();
-			Modules.AUTO_GG.setEnabled(true);
-			Modules.AUTO_GG.delay.set(0.0);
-			Modules.AUTO_GG.resetCooldown();
-		});
-		int gg0 = ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount());
-		ctx.runOnClient(mc -> {
-			mc.gui.chatListener().handleSystemMessage(Component.literal("Orion: you won that fight last time"), false);
-			mc.gui.chatListener().handleSystemMessage(Component.literal("You won 50 coins!"), false);
-		});
-		ctx.waitTicks(3);
-		if (ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount()) != gg0) throw new AssertionError("Auto GG fired on a line that isn't a game end");
-		ctx.runOnClient(mc -> mc.gui.chatListener().handleSystemMessage(Component.literal("                    1st Killer - [MVP+] Orion - 7"), false));
-		ctx.waitTicks(3);
-		ctx.runOnClient(mc -> mc.gui.chatListener().handleSystemMessage(Component.literal("                    WINNER! Nova_PvP"), false));
-		ctx.waitTicks(3);
-		int ggSent = ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.sentCount()) - gg0;
-		if (ggSent != 1 || !"gg".equals(ctx.computeOnClient(mc -> com.stellarclient.chat.ChatMacros.lastSent()))) throw new AssertionError("Auto GG should say gg exactly once per game, sent " + ggSent);
-		animate(ctx, 200);
-		ctx.takeScreenshot(p + "autogg-chat");
-		ctx.runOnClient(mc -> {
-			java.util.List<String> lines = new java.util.ArrayList<>(Modules.AUTO_GG.patterns.get());
-			lines.add("([unclosed");
-			Modules.AUTO_GG.patterns.set(lines);
-		});
-		ctx.setScreen(() -> new com.stellarclient.chat.AutoGgScreen(null));
-		animate(ctx, 400);
-		ctx.takeScreenshot(p + "autogg");
-		ctx.runOnClient(mc -> ((com.stellarclient.chat.AutoGgScreen) mc.gui.screen()).testScrollToEnd());
-		animate(ctx, 200);
-		ctx.takeScreenshot(p + "autogg-bad-line");
 
 		// ---- Auto Reconnect
 		ctx.runOnClient(mc -> {
@@ -3252,7 +3210,6 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			Modules.SETTINGS.pauseScreen.set(true);
 			com.stellarclient.connection.SmartDisconnectModule.testAsMultiplayer = false;
 			Modules.AUTO_TEXT.resetToDefaults();
-			Modules.AUTO_GG.resetToDefaults();
 			Modules.SMART_DISCONNECT.resetToDefaults();
 		});
 		ctx.setScreen(() -> null);

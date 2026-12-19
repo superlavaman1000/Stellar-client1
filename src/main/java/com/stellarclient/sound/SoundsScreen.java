@@ -95,13 +95,6 @@ public class SoundsScreen extends UiScreen {
 			preview(() -> com.stellarclient.chat.StellarChat.play(Modules.CHAT.messageSoundType.get()))));
 		chat.row("Friend comes online", preview(() -> com.stellarclient.social.Notifications.chime(true)));
 		chat.row("Message and party toasts", preview(() -> com.stellarclient.social.Notifications.chime(false)));
-
-		CollapsibleSection music = stack.add(new CollapsibleSection("Music"));
-		music.row("Custom Music", new Toggle(() -> Modules.CUSTOM_MUSIC.enabled, v -> Modules.CUSTOM_MUSIC.setEnabled(v)))
-			.tooltip("Your own music files in place of Minecraft's background music");
-		music.row("Volume", Slider.of(Modules.CUSTOM_MUSIC.volume));
-		music.row("Tracks, playlists and keys", Button.secondary("Open", () -> minecraft.gui.setScreen(new com.stellarclient.music.MusicScreen(this)))
-			.icon("music-notes"));
 	}
 
 	private Button try_(String label, Sfx.Event event) {

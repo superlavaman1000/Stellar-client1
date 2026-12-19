@@ -59,7 +59,7 @@ public final class InfoModules {
 			new SimpleText("resource_packs", "Resource Pack Display", "The resource packs you have turned on.", Category.HUD, 4, row(14), true,
 				InfoModules::packs, mc -> "Packs", mc -> InfoModules.packs(mc) != null),
 			new SimpleText("music", "Music Display", "The name of the music track that's playing.", Category.HUD, 4, row(15), true,
-				InfoModules::music, mc -> "♪", mc -> mc.getMusicManager().getCurrentMusicTranslationKey() != null || customTrack() != null),
+				InfoModules::music, mc -> "♪", mc -> mc.getMusicManager().getCurrentMusicTranslationKey() != null),
 			connection(row(16))
 		);
 	}
@@ -197,17 +197,8 @@ public final class InfoModules {
 		return text.length() > 48 ? text.substring(0, 47) + "…" : text;
 	}
 
-	/** The Custom Music track that's playing, if that mod is on. */
-	private static String customTrack() {
-		com.stellarclient.music.Track t = com.stellarclient.module.Modules.CUSTOM_MUSIC.enabled ? com.stellarclient.music.CustomMusic.nowPlaying() : null;
-		if (t == null) return null;
-		return t.title().length() > 40 ? t.title().substring(0, 39) + "…" : t.title();
-	}
-
 	/** The playing track's name, as the "Now playing" toast shows it. */
 	static String music(Minecraft mc) {
-		String custom = customTrack();
-		if (custom != null) return custom;
 		String key = mc.getMusicManager().getCurrentMusicTranslationKey();
 		return key == null ? "" : net.minecraft.network.chat.Component.translatable(key.replace("/", ".")).getString();
 	}

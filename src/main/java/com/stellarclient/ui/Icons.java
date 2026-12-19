@@ -123,7 +123,6 @@ public final class Icons {
 		m.put("practice", "target");
 		m.put("zoom", "magnifying-glass-plus");
 		m.put("auto_text", "keyboard");
-		m.put("auto_gg", "hand");
 		m.put("auto_reconnect", "arrow-counter-clockwise");
 		m.put("smart_disconnect", "shield-warning");
 		m.put("freelook", "arrows-out-cardinal");
@@ -185,8 +184,6 @@ public final class Icons {
 		m.put("workshop", "storefront");
 		m.put("sync", "cloud-arrow-up");
 		m.put("stellar_settings", "gear-six");
-		m.put("custom_music", "music-notes");
-		m.put("now_playing", "music-notes");
 		m.put("sounds", "bell");
 		m = GROUPS;
 		m.put("info", "info");

@@ -53,7 +53,6 @@ public final class Modules {
 	public static final com.stellarclient.performance.BackgroundFpsModule BACKGROUND_FPS = new com.stellarclient.performance.BackgroundFpsModule();
 	public static final com.stellarclient.chat.ChatModule CHAT = new com.stellarclient.chat.ChatModule();
 	public static final com.stellarclient.chat.AutoTextModule AUTO_TEXT = new com.stellarclient.chat.AutoTextModule();
-	public static final com.stellarclient.chat.AutoGgModule AUTO_GG = new com.stellarclient.chat.AutoGgModule();
 	public static final com.stellarclient.connection.AutoReconnectModule AUTO_RECONNECT = new com.stellarclient.connection.AutoReconnectModule();
 	public static final com.stellarclient.connection.SmartDisconnectModule SMART_DISCONNECT = new com.stellarclient.connection.SmartDisconnectModule();
 	public static final com.stellarclient.pvp.PvpOptimizerModule PVP_OPTIMIZER = new com.stellarclient.pvp.PvpOptimizerModule();
@@ -78,7 +77,6 @@ public final class Modules {
 	public static final com.stellarclient.visual.TntTimerModule TNT_TIMER = new com.stellarclient.visual.TntTimerModule();
 
 	public static final com.stellarclient.sound.SoundsModule SOUNDS = new com.stellarclient.sound.SoundsModule();
-	public static final com.stellarclient.music.CustomMusicModule CUSTOM_MUSIC = new com.stellarclient.music.CustomMusicModule();
 
 	private static final List<Module> ALL = new ArrayList<>();
 
@@ -129,7 +127,6 @@ public final class Modules {
 		ALL.add(BADGES);
 		ALL.add(CHAT);
 		ALL.add(AUTO_TEXT);
-		ALL.add(AUTO_GG);
 		ALL.add(AUTO_RECONNECT);
 		ALL.add(SMART_DISCONNECT);
 		ALL.add(SOCIAL);
@@ -139,7 +136,6 @@ public final class Modules {
 		ALL.add(INSIGHTS);
 		ALL.add(WORKSHOP);
 		ALL.add(SYNC);
-		ALL.add(CUSTOM_MUSIC);
 		ALL.add(SOUNDS);
 		ALL.add(SETTINGS);
 		ALL.add(CUSTOMIZE);

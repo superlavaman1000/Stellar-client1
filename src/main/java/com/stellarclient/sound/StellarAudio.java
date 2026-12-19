@@ -19,9 +19,7 @@ public final class StellarAudio {
 		/** Potion, low health and totem alerts. */
 		ALERTS,
 		/** Chat mentions, private messages, friend and party toasts. */
-		NOTIFICATIONS,
-		/** Custom Music. */
-		MUSIC
+		NOTIFICATIONS
 	}
 
 	private StellarAudio() {
@@ -40,7 +38,6 @@ public final class StellarAudio {
 			case COMBAT -> s.combat.get();
 			case ALERTS -> s.alerts.get();
 			case NOTIFICATIONS -> s.notifications.get();
-			case MUSIC -> Modules.CUSTOM_MUSIC.enabled;
 		};
 	}
 
@@ -53,7 +50,6 @@ public final class StellarAudio {
 			case COMBAT -> s.combatVolume.get();
 			case ALERTS -> s.alertsVolume.get();
 			case NOTIFICATIONS -> s.notificationsVolume.get();
-			case MUSIC -> Modules.CUSTOM_MUSIC.volume.get();
 		};
 		return (float) (v / 100.0) * master();
 	}

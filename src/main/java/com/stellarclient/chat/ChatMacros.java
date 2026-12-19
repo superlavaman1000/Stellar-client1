@@ -3,11 +3,10 @@ package com.stellarclient.chat;
 import com.stellarclient.module.Modules;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 
 /**
- * Sends the messages of Auto Text and Auto GG. Everything goes through {@link #send}: exactly one chat
+ * Sends the messages of Auto Text. Everything goes through {@link #send}: exactly one chat
  * line or one command per call, never a sequence.
  */
 public final class ChatMacros {
@@ -18,12 +17,6 @@ public final class ChatMacros {
 	private static int sentCount;
 
 	private ChatMacros() {
-	}
-
-	public static void register() {
-		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-			if (!overlay) Modules.AUTO_GG.onSystemMessage(message.getString());
-		});
 	}
 
 	/** A message as it will be sent: one line, trimmed, at most {@link #MAX_LENGTH} characters. */
