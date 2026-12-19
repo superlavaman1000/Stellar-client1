@@ -1,9 +1,9 @@
-package com.stellarclient.compat.cursor;
+//? if >=1.21.6 && <1.21.9 {
+/*package com.stellarclient.compat.cursor;
 
 // The cursor shapes Stellar uses, before 1.21.9 (see CursorType). 1.21.9's requestCursor picks the
 // cursor for one frame; here a screen calls beginFrame / request / endFrame itself (UiScreen does).
-//? if <1.21.9 {
-/*import org.lwjgl.glfw.GLFW;
+import org.lwjgl.glfw.GLFW;
 
 public final class CursorTypes {
 	public static final CursorType ARROW = new CursorType("arrow", GLFW.GLFW_ARROW_CURSOR);
@@ -40,6 +40,23 @@ public final class CursorTypes {
 	public static void reset() {
 		pending = CursorType.DEFAULT;
 		endFrame();
+	}
+}
+*///?} else if =1.21.4 {
+/*package com.stellarclient.compat.cursor;
+
+// 1.21.9's CursorTypes for older Minecraft (GLFW standard cursor shapes).
+public final class CursorTypes {
+	public static final CursorType ARROW = new CursorType(0x00036001);
+	public static final CursorType IBEAM = new CursorType(0x00036002);
+	public static final CursorType CROSSHAIR = new CursorType(0x00036003);
+	public static final CursorType POINTING_HAND = new CursorType(0x00036004);
+	public static final CursorType RESIZE_EW = new CursorType(0x00036005);
+	public static final CursorType RESIZE_NS = new CursorType(0x00036006);
+	public static final CursorType RESIZE_ALL = new CursorType(0x00036009);
+	public static final CursorType NOT_ALLOWED = new CursorType(0x0003600A);
+
+	private CursorTypes() {
 	}
 }
 *///?}

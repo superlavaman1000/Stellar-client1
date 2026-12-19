@@ -262,23 +262,39 @@ public final class HubExport {
 		throw new UnsupportedOperationException("The Combat Hub is exported on the newest Minecraft version only");
 		*///?} else {
 		JsonObject w = new JsonObject();
-		//? if >=26.1 {
-		var spawn = level.getRespawnData();
-		JsonArray pos = new JsonArray();
-		pos.add(spawn.pos().getX());
-		pos.add(spawn.pos().getY());
-		pos.add(spawn.pos().getZ());
-		w.add("spawn", pos);
-		w.addProperty("yaw", spawn.yaw());
-		//?} else {
+		//? if <1.21.2 {
 		/*JsonArray pos = new JsonArray();
 		pos.add(level.getSharedSpawnPos().getX());
 		pos.add(level.getSharedSpawnPos().getY());
 		pos.add(level.getSharedSpawnPos().getZ());
 		w.add("spawn", pos);
 		w.addProperty("yaw", level.getSharedSpawnAngle());
+		w.addProperty("time", level.getDayTime() % 24000);
+		*///?} else {
+		//? if !=1.21.4 && !=1.21.6 {
+		var spawn = level.getRespawnData();
+		//?} else {
+		/*var spawnPos = level.getSharedSpawnPos();
+		float spawnYaw = level.getSharedSpawnAngle();
+		*///?}
+		JsonArray pos = new JsonArray();
+		//? if !=1.21.4 && !=1.21.6 {
+		pos.add(spawn.pos().getX());
+		pos.add(spawn.pos().getY());
+		pos.add(spawn.pos().getZ());
+		//?} else {
+		/*pos.add(spawnPos.getX());
+		pos.add(spawnPos.getY());
+		pos.add(spawnPos.getZ());
+		*///?}
+		w.add("spawn", pos);
+		//? if !=1.21.4 && !=1.21.6 {
+		w.addProperty("yaw", spawn.yaw());
+		//?} else {
+		/*w.addProperty("yaw", spawnYaw);
 		*///?}
 		w.addProperty("time", level.getOverworldClockTime() % 24000);
+		//?}
 		w.addProperty("difficulty", level.getDifficulty().getSerializedName());
 		w.addProperty("gameType", "adventure");
 		// The land beyond the hub's chunks: the source world's flat layers (a world on another generator gets a
@@ -305,19 +321,31 @@ public final class HubExport {
 		flat.add("layers", layers);
 		w.add("flat", flat);
 		JsonObject rules = new JsonObject();
-		//? if >=1.21.11 {
+		//? if <1.21.2 {
+		/*// The data keeps 26.x game rule ids; 1.21 names them differently, so a 1.21 export has none.
+		*///?} else {
 		var now = level.getGameRules();
+		//? if !=1.21.4 && !=1.21.6 {
 		var fresh = new net.minecraft.world.level.gamerules.GameRules(level.enabledFeatures());
 		now.visitGameRuleTypes(new net.minecraft.world.level.gamerules.GameRuleTypeVisitor() {
+		//?} else {
+		/*var fresh = new net.minecraft.world.level.GameRules(level.enabledFeatures());
+		now.visitGameRuleTypes(new net.minecraft.world.level.GameRules.GameRuleTypeVisitor() {
+		*///?}
 			@Override
+			//? if !=1.21.4 && !=1.21.6 {
 			public <T> void visit(net.minecraft.world.level.gamerules.GameRule<T> rule) {
 				String v = rule.serialize(now.get(rule));
 				if (!v.equals(rule.serialize(fresh.get(rule)))) rules.addProperty(rule.id(), v);
+			//?} else {
+			/*public <T extends net.minecraft.world.level.GameRules.Value<T>> void visit(net.minecraft.world.level.GameRules.Key<T> key,
+					net.minecraft.world.level.GameRules.Type<T> type) {
+				String v = now.getRule(key).serialize();
+				if (!v.equals(fresh.getRule(key).serialize())) rules.addProperty(key.getId(), v);
+			*///?}
 			}
 		});
-		//?} else {
-		/*// (game rules are exported by their 26.x ids, so only from 26.x)
-		*///?}
+		//?}
 		w.add("gamerules", rules);
 		return w;
 		//?}

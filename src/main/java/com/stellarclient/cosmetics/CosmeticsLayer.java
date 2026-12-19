@@ -30,6 +30,9 @@ import org.joml.Vector3f;
  * Model space: y points down and the back is +z, so parts are turned from the author frame (y up, +z
  * forward) with a half-turn about x, and scaled from skin pixels to blocks.
  */
+//? if <1.21.2 {
+/*public class CosmeticsLayer extends RenderLayer<net.minecraft.client.player.AbstractClientPlayer, PlayerModel<net.minecraft.client.player.AbstractClientPlayer>> {
+*///?} else
 public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public static final Identifier WHITE = Identifier.fromNamespaceAndPath("stellar", "textures/cosmetics/white.png");
 	/** Blocks from the camera beyond which models are drawn from their coarser copies (see Model.Part.far). */
@@ -43,14 +46,26 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	private static AvatarRenderState originState;
 	private final Model.Pose pose = new Model.Pose();
 
+	//? if <1.21.2 {
+	/*public CosmeticsLayer(RenderLayerParent<net.minecraft.client.player.AbstractClientPlayer, PlayerModel<net.minecraft.client.player.AbstractClientPlayer>> parent) {
+		super(parent);
+	}
+
+	@Override
+	public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, net.minecraft.client.player.AbstractClientPlayer player,
+		float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+		submit(poseStack, SubmitNodeCollector.of(buffers), light, AvatarRenderState.of(player, partialTick), netHeadYaw, headPitch);
+	}
+	*///?} else {
 	public CosmeticsLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
 		super(parent);
 	}
+	//?}
 
 	/** Called as a player starts to be drawn, with the pose at its feet: following pets are drawn from there. */
 	public static void origin(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state, PoseStack poseStack) {
 		originState = state instanceof AvatarRenderState a ? a : null;
-		//? if >=1.21.9
+		//? if !=1.21.6
 		ORIGIN.last().set(poseStack.last());
 		//? else
 		//ORIGIN.setIdentity(); ORIGIN.last().pose().set(poseStack.last().pose()); ORIGIN.last().normal().set(poseStack.last().normal());
@@ -74,15 +89,14 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		submit(poseStack, new SubmitNodeCollector(buffers), lightCoords, state, yRot, xRot);
 	}
 
-	*///?} else if <1.21.9 {
-	/*@Override
-	public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
-		submit(poseStack, SubmitNodeCollector.of(buffers), lightCoords, state, yRot, xRot);
-	}
-
 	*///?}
-	//? if >=1.21.9
+	//? if >1.21.2
 	@Override
+	//? if =1.21.4 || =1.21.6 {
+	/*public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+		submit(poseStack, net.minecraft.client.renderer.SubmitNodeCollector.of(buffers), lightCoords, state, yRot, xRot);
+	}
+	*///?}
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 		boolean preview = state.id == PreviewAvatar.ID;
 		boolean cape = cape(poseStack, collector, lightCoords, state, preview);
@@ -161,7 +175,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	private void follower(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, Entity wearer, Cosmetic c, Model model) {
 		PetFollowers.Pet pet = PetFollowers.update(wearer, c, model, state);
 		poseStack.pushPose();
-		//? if >=1.21.9
+		//? if !=1.21.6
 		poseStack.last().set(ORIGIN.last());
 		//? else
 		//poseStack.last().pose().set(ORIGIN.last().pose()); poseStack.last().normal().set(ORIGIN.last().normal());
@@ -299,7 +313,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		}
 		// wings hang close behind the cape: it stays near the back instead of swinging through them
 		float room = back != null && CosmeticModels.get(back) != null ? 12.0F : 100.0F;
-		//? if >=1.21.9
+		//? if !=1.21.6
 		ClothCape.submit(poseStack, collector, light, state, getParentModel(), state.skin.cape().texturePath(), armor, room);
 		//? else
 		//ClothCape.submit(poseStack, collector, light, state, getParentModel(), state.skin.capeTexture(), armor, room);

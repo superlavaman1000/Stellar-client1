@@ -1,5 +1,10 @@
 package com.stellarclient.mixin;
-//? if >=1.21.9 {
+// Left out of the 1.21.6 family (stellar.mixins.exclude there): its target is 1.21.9+ or works differently.
+//? if !=1.21.6 {
+
+// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
+//? if >1.21.2 {
+//? if !=1.21.4 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.trim.ArmorTrims;
 import java.util.ArrayList;
@@ -24,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Cosmetic armor trims: draws the wearer's Stellar trim over each armor piece that has no real trim.
+/** Cosmetic armor trims: draws the wearer's Stellar trim over each armor piece that has no real trim. */
 @Mixin(EquipmentLayerRenderer.class)
 public abstract class EquipmentLayerRendererMixin {
 	@Shadow
@@ -32,22 +37,16 @@ public abstract class EquipmentLayerRendererMixin {
 	private EquipmentAssetManager equipmentAssets;
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
-//?}
 	//? if >=26.4 {
 	/*@Inject(method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)I",
-	*///?}
-//? if >=1.21.9 && <26.4
+	*///?} else
 	@Inject(method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V",
-//? if >=1.21.9 {
 		at = @At("TAIL"))
 	private void stellar$cosmeticTrim(EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> assetId, Model model, Object state, ItemStack stack,
-//?}
 		//? if >=26.4 {
 		/*PoseStack poseStack, SubmitNodeCollector collector, int light, Identifier playerTexture, int outline, int order, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Integer> ci) {
-		*///?}
-//? if >=1.21.9 && <26.4
+		*///?} else
 		PoseStack poseStack, SubmitNodeCollector collector, int light, Identifier playerTexture, int outline, int order, CallbackInfo ci) {
-//? if >=1.21.9 {
 		if (!(state instanceof AvatarRenderState avatar)) return;
 		if (layerType != EquipmentClientInfo.LayerType.HUMANOID && layerType != EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS) return;
 		if (stack.get(DataComponents.TRIM) != null) return;
@@ -65,4 +64,6 @@ public abstract class EquipmentLayerRendererMixin {
 		/*collector.order(order + layers.size() + 1).submitModel(model, state, poseStack, RenderTypes.armorCutoutNoCull(trim), light, OverlayTexture.NO_OVERLAY, -1, null, outline, null);*/
 	}
 }
+//?}
+//?}
 //?}

@@ -1,8 +1,9 @@
 package com.stellarclient.ui.text;
 
 import com.stellarclient.StellarClient;
-//? if >=1.21.9
+//? if !=1.21.4 && !=1.21.6 {
 import net.minecraft.network.chat.FontDescription;
+//?}
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 
@@ -48,12 +49,11 @@ public enum TextRole {
 		this.id = id;
 		this.size = size;
 		for (int s = 1; s <= MAX_SCALE; s++) {
-			//? if >=1.21.9 {
+			//? if !=1.21.4 && !=1.21.6 {
 			styles[s] = Style.EMPTY.withFont(new FontDescription.Resource(
 				Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "ui_" + id + "_" + s)));
 			//?} else {
-			/*styles[s] = Style.EMPTY.withFont(
-				Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "ui_" + id + "_" + s));
+			/*styles[s] = Style.EMPTY.withFont(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "ui_" + id + "_" + s));
 			*///?}
 		}
 	}

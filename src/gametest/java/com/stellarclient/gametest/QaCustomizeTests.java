@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.gui.HudEditorScreen;
 import com.stellarclient.gui.ProfilesScreen;
@@ -403,3 +404,4 @@ final class QaCustomizeTests {
 		animate(ctx, 300);
 	}
 }
+//?}

@@ -51,6 +51,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
+//? if >=1.21.2
 import net.minecraft.world.level.storage.TagValueInput;
 
 /**
@@ -123,9 +124,20 @@ public final class HubBuilder {
 			if (Files.isRegularFile(dir.resolve("level.dat"))) {
 				mc.createWorldOpenFlows().openWorld(id, () -> fail(mc, "opening was cancelled"));
 			} else {
+				//? if !=1.21.4 && !=1.21.6 {
 				//? if >=26.1 {
 				LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,
 					WorldDataConfiguration.DEFAULT);
+				//?} else if >=1.21.4 {
+				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
+					new net.minecraft.world.level.gamerules.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
+				*///?} else if =1.21.2 {
+				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
+					new net.minecraft.world.level.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
+				*///?} else {
+				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
+					new net.minecraft.world.level.GameRules(), WorldDataConfiguration.DEFAULT);
+				*///?}
 				//?} else {
 				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
 					new net.minecraft.world.level.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
@@ -162,6 +174,10 @@ public final class HubBuilder {
 			settings.getLayersInfo().add(new FlatLayerInfo(l.get(1).getAsInt(), block));
 		}
 		settings.updateLayers();
+		//? if <1.21.2 {
+		/*var access = (net.minecraft.core.RegistryAccess) registries; // 1.21 hands createFreshLevel's function a RegistryAccess
+		return WorldPresets.createNormalWorldDimensions(access).replaceOverworldGenerator(access, new FlatLevelSource(settings));
+		*///?} else
 		return WorldPresets.createNormalWorldDimensions(registries).replaceOverworldGenerator(registries, new FlatLevelSource(settings));
 	}
 
@@ -324,6 +340,9 @@ public final class HubBuilder {
 		if (o.has("nbt")) {
 			try {
 				var tag = TagParser.parseCompoundFully(o.get("nbt").getAsString());
+				//? if <1.21.2 {
+				/*be.loadCustomOnly(tag, registries);
+				*///?} else
 				be.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
 			} catch (Exception e) {
 				removed.add(new HubItems.Removed(where, "block entity data " + o.get("type").getAsString(), null));

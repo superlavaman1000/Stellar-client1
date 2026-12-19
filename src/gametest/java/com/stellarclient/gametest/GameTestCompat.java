@@ -18,7 +18,7 @@ final class GameTestCompat {
 
 	/** The camera's field of view this frame, zoom and FOV effects included. */
 	static float fov(Minecraft mc) {
-		//? if >=26.1 {
+		//? if !=1.21.6 {
 		return mc.gameRenderer.mainCamera().getFov();
 		//?} else {
 		/*try {
@@ -34,7 +34,7 @@ final class GameTestCompat {
 
 	/** Shows or hides the F3 debug screen. */
 	static void debugScreen(Minecraft mc, boolean on) {
-		//? if >=1.21.9 {
+		//? if !=1.21.6 {
 		mc.debugEntries.setOverlayVisible(on);
 		//?} else {
 		/*if (mc.getDebugOverlay().showDebugScreen() != on) mc.getDebugOverlay().toggleOverlay();
@@ -43,7 +43,7 @@ final class GameTestCompat {
 
 	/** Turns vanilla's entity hitboxes (F3+B) on or off. */
 	static void hitboxes(Minecraft mc, boolean on) {
-		//? if >=1.21.9 {
+		//? if !=1.21.6 {
 		mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES, on
 			? net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.ALWAYS_ON
 			: net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.NEVER);
@@ -54,7 +54,7 @@ final class GameTestCompat {
 
 	/** Whether the window's (SDL) text input is on; on 26.x typed letters only arrive while it is. Always on before. */
 	static boolean textInputOn(Minecraft mc) {
-		//? if >=26.1 {
+		//? if !=1.21.6 {
 		try {
 			java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
 			f.setAccessible(true);
@@ -69,7 +69,7 @@ final class GameTestCompat {
 
 	/** Removes every particle. */
 	static void clearParticles(Minecraft mc) {
-		//? if >=26.1 {
+		//? if !=1.21.6 {
 		mc.particleEngine.clearParticles();
 		//?} else {
 		/*try {
@@ -84,7 +84,7 @@ final class GameTestCompat {
 
 	/** The render state an entity will be drawn with this frame. */
 	static EntityRenderState renderState(Minecraft mc, Entity e) {
-		//? if >=1.21.9 {
+		//? if !=1.21.6 {
 		return mc.getEntityRenderDispatcher().extractEntity(e, 1.0f);
 		//?} else {
 		/*return mc.getEntityRenderDispatcher().getRenderer(e).createRenderState(e, 1.0f);
@@ -93,7 +93,7 @@ final class GameTestCompat {
 
 	/** Whether an entity is a mannequin (a player-shaped dummy; there are none before 1.21.9). */
 	static boolean isMannequin(Entity e) {
-		//? if >=1.21.9 {
+		//? if !=1.21.6 {
 		return e.getType() == net.minecraft.world.entity.EntityTypes.MANNEQUIN;
 		//?} else {
 		/*return false;
@@ -102,7 +102,7 @@ final class GameTestCompat {
 
 	/** Puts a parrot of this variant on a player's shoulder, or takes it off (empty). */
 	static void shoulderParrot(Player p, boolean left, Optional<Parrot.Variant> variant) {
-		//? if >=1.21.9 {
+		//? if !=1.21.6 {
 		if (left) p.setShoulderParrotLeft(variant);
 		else p.setShoulderParrotRight(variant);
 		//?} else {

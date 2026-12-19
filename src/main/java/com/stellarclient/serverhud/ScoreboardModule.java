@@ -15,7 +15,7 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
-//? if >=26.2
+//? if >=26.1
 import net.minecraft.world.scores.TeamColor;
 
 /**
@@ -49,17 +49,19 @@ public class ScoreboardModule extends VanillaHudElement {
 		Scoreboard scoreboard = mc.level.getScoreboard();
 		PlayerTeam team = scoreboard.getPlayersTeam(mc.player.getScoreboardName());
 		if (team != null) {
-			//? if >=26.2 {
+			//? if >=26.1 {
 			java.util.Optional<TeamColor> color = team.getColor();
 			if (color.isPresent()) {
 				Objective teamObjective = scoreboard.getDisplayObjective(color.get().displaySlot());
-			//?} else {
-			/*net.minecraft.ChatFormatting color = team.getColor();
-			if (color.isColor()) {
-				Objective teamObjective = scoreboard.getDisplayObjective(DisplaySlot.teamColorToSlot(color));
-			*///?}
 				if (teamObjective != null) return teamObjective;
 			}
+			//?} else {
+			/*DisplaySlot slot = DisplaySlot.teamColorToSlot(team.getColor());
+			if (slot != null) {
+				Objective teamObjective = scoreboard.getDisplayObjective(slot);
+				if (teamObjective != null) return teamObjective;
+			}
+			*///?}
 		}
 		return scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
 	}

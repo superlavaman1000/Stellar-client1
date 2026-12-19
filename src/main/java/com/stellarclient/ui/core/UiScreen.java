@@ -55,9 +55,13 @@ public abstract class UiScreen extends Screen {
 
 	protected UiScreen(Component title) {
 		super(title);
-		//? if <1.21.9
-		/*minecraft = Minecraft.getInstance(); font = minecraft.font; // 26.x screens get these in the constructor, 1.21.2 to 1.21.8 ones in init()*/
+		//? if <=1.21.2 || =1.21.6
+		/*minecraft = net.minecraft.client.Minecraft.getInstance(); font = minecraft.font; // 26.x screens get these in the constructor, 1.21 to 1.21.8 ones in init()*/
 		root.deferTooltip = true;
+		//? if =1.21.4 {
+		/*this.minecraft = Minecraft.getInstance();
+		this.font = this.minecraft.font;
+		*///?}
 	}
 
 	/** True while a modal dialog is open on this screen; Stellar's in-game toasts wait until it closes. */
@@ -101,11 +105,10 @@ public abstract class UiScreen extends Screen {
 	private void beginFrame() {
 		UiTheme.use(themeAware());
 		if (minecraft != null && laidOutFor != UiScale.factorFor(this)) {
-			//? if >=1.21.9 {
-			resize(minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
-			//?} else {
+			//? if <=1.21.2 || =1.21.6 {
 			/*resize(minecraft, minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
-			*///?}
+			*///?} else
+			resize(minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
 		}
 	}
 
@@ -159,16 +162,20 @@ public abstract class UiScreen extends Screen {
 	}
 
 	*///?}
-	//? if !=1.21.2 <26.4
+	//? if >1.21.2 <26.4
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		beginFrame();
 		clock.tick();
 		if (inWorld()) {
+			//? if !=1.21.4 {
 			//? if =1.21.2 {
 			/*if (Tokens.menuBlur()) renderBlurredBackground();
 			*///?} else
 			if (Tokens.menuBlur()) g.blurBeforeThisStratum();
+			//?} else {
+			/*if (Tokens.menuBlur()) com.stellarclient.compat.MenuBlur.blur(g);
+			*///?}
 			float dim = Math.min(0.9f, worldDim * UiTheme.dimScale());
 			if (dim > 0) Paint.rect(g, 0, 0, width, height, (Math.round(dim * 255) << 24));
 		} else {
@@ -190,10 +197,10 @@ public abstract class UiScreen extends Screen {
 		return false;
 	}
 
-	//? if !=1.21.2 <26.4
+	//? if >1.21.2 <26.4
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		//? if <1.21.9
+		//? if =1.21.6
 		//com.stellarclient.compat.cursor.CursorTypes.beginFrame();
 		if (typeAnywhere()) com.stellarclient.ui.widgets.TextField.textInput(this, true);
 		else com.stellarclient.ui.widgets.TextField.textInput(this, false);
@@ -211,12 +218,73 @@ public abstract class UiScreen extends Screen {
 		*///?}
 		//? if >=26.4 {
 		/*super.extractRenderState(g); // vanilla widgets, if a screen adds any
+		*///?} elif <1.21.2 {
+		/*super.render(g.raw(), mouseX, mouseY, partialTick); // vanilla widgets (renderBackground is empty below)
 		*///?}
-		//? if !=1.21.2 <26.4
+		//? if >1.21.2 <26.4
 		super.extractRenderState(g, mouseX, mouseY, partialTick); // vanilla widgets, if a screen adds any
-		//? if <1.21.9
+		//? if =1.21.6
 		//com.stellarclient.compat.cursor.CursorTypes.endFrame();
 	}
+
+	//? if <1.21.2 {
+	/*// Minecraft 1.21: a frame is render(GuiGraphics) and input arrives as plain numbers; turn them into the
+	// 26.3 calls the toolkit is written for.
+	private long lastClickMs;
+	private int lastClickButton = -1;
+	private double lastClickX, lastClickY;
+
+	@Override
+	public void render(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float partialTick) {
+		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
+		GuiGraphicsExtractor.requestedCursor = null;
+		extractBackground(g, mouseX, mouseY, partialTick);
+		extractRenderState(g, mouseX, mouseY, partialTick);
+		g.nextStratum(); // the top layer and tooltips follow in ScreenBackdropMixin (renderWithTooltip)
+		com.stellarclient.compat.mc121.cursor.CursorType.apply(GuiGraphicsExtractor.requestedCursor);
+	}
+
+	@Override
+	public void renderBackground(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float partialTick) {
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		com.stellarclient.compat.mc121.cursor.CursorType.apply(null);
+	}
+
+	@Override
+	public boolean mouseClicked(double x, double y, int button) {
+		long now = net.minecraft.Util.getMillis();
+		boolean doubleClick = button == lastClickButton && now - lastClickMs < 250 && Math.abs(x - lastClickX) < 3 && Math.abs(y - lastClickY) < 3;
+		lastClickMs = doubleClick ? 0 : now;
+		lastClickButton = button;
+		lastClickX = x;
+		lastClickY = y;
+		return mouseClicked(new MouseButtonEvent(x, y, button), doubleClick);
+	}
+
+	@Override
+	public boolean mouseReleased(double x, double y, int button) {
+		return mouseReleased(new MouseButtonEvent(x, y, button));
+	}
+
+	@Override
+	public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+		return mouseDragged(new MouseButtonEvent(x, y, button), dx, dy);
+	}
+
+	@Override
+	public boolean keyPressed(int key, int scancode, int modifiers) {
+		return keyPressed(new KeyEvent(key, scancode, modifiers));
+	}
+
+	@Override
+	public boolean charTyped(char c, int modifiers) {
+		return charTyped(new CharacterEvent(c));
+	}
+	*///?}
 
 	//? if =1.21.2 {
 	/*// 1.21.2's Screen draws with render() and passes plain numbers for input: route both into the 26.3-style
@@ -257,71 +325,8 @@ public abstract class UiScreen extends Screen {
 	}
 	*///?}
 
-	//? if >=1.21.9
-	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (root.mouseClicked(event.x(), event.y(), event.button())) return true;
-		//? if >=1.21.9 {
-		return super.mouseClicked(event, doubleClick);
-		//?} else {
-		/*return super.mouseClicked(event.x(), event.y(), event.button());
-		*///?}
-	}
-
-	//? if >=1.21.9
-	@Override
-	public boolean mouseReleased(MouseButtonEvent event) {
-		if (root.mouseReleased(event.x(), event.y(), event.button())) return true;
-		//? if >=1.21.9 {
-		return super.mouseReleased(event);
-		//?} else {
-		/*return super.mouseReleased(event.x(), event.y(), event.button());
-		*///?}
-	}
-
-	//? if >=1.21.9
-	@Override
-	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-		if (root.mouseDragged(event.x(), event.y(), event.button(), dx, dy)) return true;
-		//? if >=1.21.9 {
-		return super.mouseDragged(event, dx, dy);
-		//?} else {
-		/*return super.mouseDragged(event.x(), event.y(), event.button(), dx, dy);
-		*///?}
-	}
-
-	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		if (root.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
-		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
-	}
-
-	//? if >=1.21.9
-	@Override
-	public boolean keyPressed(KeyEvent event) {
-		if (root.keyPressed(event)) return true;
-		//? if =1.21.2 {
-		/*return super.keyPressed(event.key(), event.keycode(), event.modifiers());
-		*///?} else if >=1.21.9 {
-		return super.keyPressed(event);
-		//?} else {
-		/*return super.keyPressed(event.key(), event.scancode(), event.modifiers());
-		*///?}
-	}
-
-	//? if >=1.21.9
-	@Override
-	public boolean charTyped(CharacterEvent event) {
-		if (root.charTyped(event)) return true;
-		//? if >=1.21.9 {
-		return super.charTyped(event);
-		//?} else {
-		/*return super.charTyped((char) event.codepoint(), event.modifiers());
-		*///?}
-	}
-
-	//? if <1.21.9 && !=1.21.2 {
-	/*// Before 1.21.9 vanilla hands screens plain numbers: turn them into the event objects the methods above take,
+	//? if =1.21.6 {
+	/*// 1.21.6 to 1.21.8 hand screens plain numbers: turn them into the event objects the methods below take,
 	// so Stellar's screens override one set of methods on every version.
 	@Override
 	public void removed() {
@@ -354,6 +359,66 @@ public abstract class UiScreen extends Screen {
 		return charTyped(new CharacterEvent(c, modifiers));
 	}
 	*///?}
+
+	//? if >1.21.2 && !=1.21.6
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (root.mouseClicked(event.x(), event.y(), event.button())) return true;
+		//? if <=1.21.2 || =1.21.6 {
+		/*return super.mouseClicked(event.x(), event.y(), event.button());
+		*///?} else
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	//? if >1.21.2 && !=1.21.6
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (root.mouseReleased(event.x(), event.y(), event.button())) return true;
+		//? if <=1.21.2 || =1.21.6 {
+		/*return super.mouseReleased(event.x(), event.y(), event.button());
+		*///?} else
+		return super.mouseReleased(event);
+	}
+
+	//? if >1.21.2 && !=1.21.6
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (root.mouseDragged(event.x(), event.y(), event.button(), dx, dy)) return true;
+		//? if <=1.21.2 || =1.21.6 {
+		/*return super.mouseDragged(event.x(), event.y(), event.button(), dx, dy);
+		*///?} else
+		return super.mouseDragged(event, dx, dy);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		if (root.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
+		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+	}
+
+	//? if >1.21.2 && !=1.21.6
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (root.keyPressed(event)) return true;
+		//? if =1.21.2 {
+		/*return super.keyPressed(event.key(), event.keycode(), event.modifiers());
+		*///?} elif <1.21.2 || =1.21.6 {
+		/*return super.keyPressed(event.key(), event.scancode(), event.modifiers());
+		*///?} else
+		return super.keyPressed(event);
+	}
+
+	//? if >1.21.2 && !=1.21.6
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		if (root.charTyped(event)) return true;
+		//? if =1.21.2 || =1.21.6 {
+		/*return super.charTyped((char) event.codepoint(), event.modifiers());
+		*///?} elif <1.21.2 {
+		/*return super.charTyped((char) event.codepoint(), 0);
+		*///?} else
+		return super.charTyped(event);
+	}
 
 	@Override
 	public void onClose() {

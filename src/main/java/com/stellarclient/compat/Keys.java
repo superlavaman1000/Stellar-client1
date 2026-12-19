@@ -8,7 +8,8 @@ import net.minecraft.client.input.KeyEvent;
 /**
  * Keyboard and text input calls that changed between Minecraft versions.
  * 26.3: InputConstants.Type.KEYBOARD, isKeyDown(key), owner-tracked text input, Fabric isActiveAndMatches.
- * 26.2: InputConstants.Type.KEYSYM, isKeyDown(window, key), plain start/stopTextInput, KeyMapping.matches.
+ * 26.2 and older: InputConstants.Type.KEYSYM, isKeyDown(window, key), KeyMapping.matches.
+ * 26.1 and 26.2: plain start/stopTextInput. 1.21.11 and older: no text input manager (nothing to do).
  */
 public final class Keys {
 	private Keys() {}
@@ -22,13 +23,20 @@ public final class Keys {
 
 	/** Whether a keyboard key is held right now. */
 	public static boolean isDown(int key) {
+		//? if !=1.21.4 {
 		//? if >=26.3 {
 		return InputConstants.isKeyDown(key);
-		//?} else if >=1.21.9 {
+		//?} elif <1.21.2 {
+		/*return InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), key);
+		*///?} elif =1.21.6 {
+		/*return InputConstants.isKeyDown(key); // the 1.21.6 renames add the window handle
+		*///?} else {
 		/*Minecraft mc = Minecraft.getInstance();
 		return mc != null && mc.getWindow() != null && InputConstants.isKeyDown(mc.getWindow(), key);
-		*///?} else {
-		/*return InputConstants.isKeyDown(key); // the 1.21.6 renames add the window handle
+		*///?}
+		//?} else {
+		/*Minecraft mc = Minecraft.getInstance();
+		return mc != null && mc.getWindow() != null && com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().getWindow(), key);
 		*///?}
 	}
 
@@ -36,23 +44,37 @@ public final class Keys {
 	public static boolean matches(KeyMapping mapping, KeyEvent event) {
 		//? if >=26.3 {
 		return net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.isActiveAndMatches(mapping, event);
-		//?} else if >=1.21.9 {
-		/*return mapping.matches(event);
-		*///?} else {
+		//?} elif <1.21.2 {
 		/*return mapping.matches(event.key(), event.scancode());
+		*///?} elif =1.21.6 {
+		/*return mapping.matches(event.key(), event.scancode());
+		*///?} else {
+		/*return mapping.matches(event);
 		*///?}
 	}
+	//? if =1.21.4 {
+	/*private static Object textOwner;
+	*///?}
 
-	//? if <26.3 {
+	//? if >=26.1 <26.3 || =1.21.2 {
 	/*private static Object textOwner;
 	*///?}
 
 	/** Turns the window's text input on for {@code owner}, or off if {@code owner} turned it on. */
 	public static void textInput(Minecraft mc, Object owner, boolean on) {
+		//? if =1.21.4 {
+		/*if (on) {
+			textOwner = owner;
+			mc.textInputManager().startTextInput();
+		} else if (textOwner == owner) {
+			textOwner = null;
+			mc.textInputManager().stopTextInput();
+		}
+		*///?}
 		//? if >=26.3 {
 		if (on) mc.textInputManager().startTextInput(owner);
 		else mc.textInputManager().stopTextInput(owner);
-		//?} else if >=26.1 {
+		//?} elif >=26.1 || =1.21.2 {
 		/*if (on) {
 			textOwner = owner;
 			mc.textInputManager().startTextInput();
@@ -61,9 +83,8 @@ public final class Keys {
 			mc.textInputManager().stopTextInput();
 		}
 		*///?} else {
-		/*// (no SDL text input before 26.1: GLFW always sends characters)
-		*/
-		//?}
+		/*// 1.21: no text input switch, characters always arrive.
+		*///?}
 	}
 
 	//? if =1.21.2 {

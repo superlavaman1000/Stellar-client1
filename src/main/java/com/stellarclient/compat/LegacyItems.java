@@ -4,7 +4,7 @@ package com.stellarclient.compat;
 // A missing item is AIR (an empty stack) and a missing enchantment is skipped, so kits keep everything else
 // (practice/hub/HubVersions and OrbitHubFilter decide what a kit that lost its main item shows).
 // The kit files import these statically on those versions only.
-//? if <1.21.9 {
+//? if =1.21.6 {
 /*import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;

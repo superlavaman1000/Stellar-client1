@@ -13,7 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(EnderpearlItem.class)
 abstract class PearlHook {
  @Inject(method="use",at=@At("RETURN"))
+ //? if <1.21.2 {
+ /*private void dojo$pearl(Level level,Player user,InteractionHand hand,CallbackInfoReturnable<net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack>> r){
+  if(user instanceof ServerPlayer p&&r.getReturnValue().getResult().consumesAction())OrbitHub.pearl(p);
+ *///?} else {
  private void dojo$pearl(Level level,Player user,InteractionHand hand,CallbackInfoReturnable<InteractionResult> r){
   if(user instanceof ServerPlayer p&&r.getReturnValue() instanceof InteractionResult.Success)OrbitHub.pearl(p);
+ //?}
  }
 }

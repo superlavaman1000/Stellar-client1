@@ -8,10 +8,12 @@ import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
-//? if >=1.21.11
+//? if !=1.21.2 {
+//? if !=1.21.4 && !=1.21.6 {
 import net.minecraft.gizmos.GizmoStyle;
-//? if >=1.21.11
 import net.minecraft.gizmos.Gizmos;
+//?}
+//?}
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -54,32 +56,13 @@ public class HitboxesModule extends Module {
 	/** Test hook: keeps each box alive this long, so a frame drawn twice for a screenshot still has them. */
 	public static int persistForTest;
 
-	//? if >=1.21.11 {
+	//? if !=1.21.2 {
+	//? if !=1.21.4 && !=1.21.6 {
 	private static void keep(net.minecraft.gizmos.GizmoProperties gizmo) {
 		if (persistForTest > 0) gizmo.persistForMillis(persistForTest);
 	}
-	//?} else if !=1.21.2 {
-	/*// Before 1.21.11 there are no gizmos: the boxes are drawn as lines (fixed width) into the debug renderer's buffers.
-	private static void cuboid(com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, AABB box,
-		double camX, double camY, double camZ, int color, int fillArgb) {
-		AABB b = box.move(-camX, -camY, -camZ);
-		if ((fillArgb >>> 24) != 0) {
-			net.minecraft.client.renderer.ShapeRenderer.addChainedFilledBoxVertices(poseStack, buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.debugFilledBox()),
-				b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, (fillArgb >> 16 & 255) / 255f, (fillArgb >> 8 & 255) / 255f, (fillArgb & 255) / 255f, (fillArgb >>> 24) / 255f);
-		}
-		net.minecraft.client.renderer.ShapeRenderer.renderLineBox(poseStack, buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines()), b,
-			(color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, Math.max(1, color >>> 24) / 255f);
-	}
-
-	private static void line(com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, Vec3 from, Vec3 to,
-		double camX, double camY, double camZ, int color) {
-		var buf = buffers.getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.lines());
-		var pose = poseStack.last();
-		Vec3 n = to.subtract(from).normalize();
-		buf.addVertex(pose, (float) (from.x - camX), (float) (from.y - camY), (float) (from.z - camZ)).setColor(color).setNormal(pose, (float) n.x, (float) n.y, (float) n.z);
-		buf.addVertex(pose, (float) (to.x - camX), (float) (to.y - camY), (float) (to.z - camZ)).setColor(color).setNormal(pose, (float) n.x, (float) n.y, (float) n.z);
-	}
-	*///?}
+	//?}
+	//?}
 
 	/** Whether this entity gets a box under the current settings. */
 	public boolean shows(Entity entity) {
@@ -131,57 +114,82 @@ public class HitboxesModule extends Module {
 		}
 	}
 	*///?} else {
+	//? if !=1.21.4 && !=1.21.6 {
 	/** Draws the boxes. Called from the debug renderer, where gizmos are being collected. */
-	//? if >=1.21.11
 	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
-	//? else
-	//public void emit(Minecraft mc, Frustum frustum, com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, double camX, double camY, double camZ) {
+	//?} else {
+	/*public void render(Minecraft mc, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, Frustum frustum,
+			double camX, double camY, double camZ) {
+	*///?}
 		if (mc.level == null || mc.player == null) return;
 		//? if >=26.3
 		long fade = Util.toMillis(mc.options.chunkSectionFadeInTime().get());
-		//? else
-		//long fade = 0;
 		double maxSq = range.get() * range.get();
+		//? if !=1.21.4 && !=1.21.6 {
 		float w = width.get().floatValue();
+		//?} else {
+		/*com.mojang.blaze3d.vertex.VertexConsumer lines = buffers.getBuffer(net.minecraft.client.renderer.RenderType.lines());
+		*///?}
 		for (Entity entity : mc.level.entitiesForRendering()) {
 			if (entity.isInvisible() || !shows(entity)) continue;
 			if (entity == mc.getCameraEntity() && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
 			if (entity.distanceToSqr(camX, camY, camZ) > maxSq) continue;
+			//? if !=1.21.4 && !=1.21.6 {
 			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
 			//? if >=26.3 {
 			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
-			//?} else if >=26.1 {
+			//?} else if >=26.2 {
 			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
-			*///?} else {
+			*///?} else if >=1.21.2 {
 			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;
+			*///?} else {
+			/*if (frustum != null && !frustum.isVisible(entity.getBoundingBoxForCulling())) continue;
+			*///?}
+			//?} else {
+			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;
+			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
 			*///?}
 			Vec3 now = entity.getPosition(partial);
+			//? if !=1.21.4 && !=1.21.6 {
 			AABB box = entity.getBoundingBox().move(now.subtract(entity.position()));
+			//?} else {
+			/*AABB box = entity.getBoundingBox().move(now.subtract(entity.position())).move(-camX, -camY, -camZ);
+			*///?}
 			int c = colorFor(mc, entity);
+			//? if =1.21.4 || =1.21.6 {
+			/*float r = (c >> 16 & 0xFF) / 255f, g = (c >> 8 & 0xFF) / 255f, b = (c & 0xFF) / 255f;
+			*///?}
 			if (fill.get()) {
+				//? if !=1.21.4 && !=1.21.6 {
 				int a = Math.round(fillOpacity.get().floatValue() / 100f * 255);
-				//? if >=1.21.11
 				keep(Gizmos.cuboid(box, GizmoStyle.strokeAndFill(c, w, (a << 24) | (c & 0xFFFFFF))));
-				//? else
-				//cuboid(poseStack, buffers, box, camX, camY, camZ, c, (a << 24) | (c & 0xFFFFFF));
 			} else {
-				//? if >=1.21.11
 				keep(Gizmos.cuboid(box, GizmoStyle.stroke(c, w)));
-				//? else
-				//cuboid(poseStack, buffers, box, camX, camY, camZ, c, 0);
+				//?} else {
+				/*float a = fillOpacity.get().floatValue() / 100f;
+				net.minecraft.client.renderer.debug.DebugRenderer.renderFilledBox(pose, buffers, box, r, g, b, a);
+				lines = buffers.getBuffer(net.minecraft.client.renderer.RenderType.lines());
+				*///?}
 			}
+			//? if =1.21.4 || =1.21.6 {
+			/*net.minecraft.client.renderer.ShapeRenderer.renderLineBox(pose, lines, box, r, g, b, 1f);
+			*///?}
 			if (entity instanceof LivingEntity) {
 				double eyeY = box.minY + entity.getEyeHeight();
-				//? if >=1.21.11
+				//? if !=1.21.4 && !=1.21.6 {
 				if (eyeLine.get()) keep(Gizmos.cuboid(new AABB(box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ), GizmoStyle.stroke(EYE, w)));
-				//? else
-				//if (eyeLine.get()) cuboid(poseStack, buffers, new AABB(box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ), camX, camY, camZ, EYE, 0);
+				//?} else {
+				/*if (eyeLine.get()) net.minecraft.client.renderer.ShapeRenderer.renderLineBox(pose, lines,
+					new AABB(box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ), 1f, 0.29f, 0.29f, 1f);
+				*///?}
 				if (lookDirection.get()) {
+					//? if !=1.21.4 && !=1.21.6 {
 					Vec3 eye = now.add(0, entity.getEyeHeight(), 0);
-					//? if >=1.21.11
 					keep(Gizmos.arrow(eye, eye.add(entity.getViewVector(partial).scale(2)), LOOK, w));
-					//? else
-					//line(poseStack, buffers, eye, eye.add(entity.getViewVector(partial).scale(2)), camX, camY, camZ, LOOK);
+					//?} else {
+					/*Vec3 eye = now.add(-camX, entity.getEyeHeight() - camY, -camZ);
+					net.minecraft.client.renderer.ShapeRenderer.renderVector(pose, lines, eye.toVector3f(), entity.getViewVector(partial).scale(2), LOOK);
+					*///?}
 				}
 			}
 		}

@@ -10,7 +10,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemLore;
 import static net.minecraft.ChatFormatting.*;
 import static net.minecraft.world.item.Items.*;
-//? if <1.21.9
+//? if =1.21.6
 //import static com.stellarclient.compat.LegacyItems.*;
 
 final class Library extends ChestMenu {
@@ -54,6 +54,9 @@ final class Library extends ChestMenu {
    String name=(i<26||i>=31?String.format(Locale.ROOT,"%02d  ",i+1):"+  ")+Loadout.NAMES[i];
    // Orbit kits are whatever is in their chest, so describe that rather than the old defaults.
    String about=t.orbit!=null?t.orbit.summary(i+1):"Default: "+NOTES[i];
+   //? if <1.21.2 {
+   /*var s=tile(Loadout.ICON[i]==AIR?BARRIER:Loadout.ICON[i],name,color,about,"/kit "+(i+1)+"   /kit "+Loadout.key(i+1),"Left click to equip","Right click to edit the chest");
+   *///?} else
    var s=tile(Loadout.ICON[i],name,color,about,"/kit "+(i+1)+"   /kit "+Loadout.key(i+1),"Left click to equip","Right click to edit the chest");
    if(t.p.entityTags().contains("dojo.kit."+(i+1)))s.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE,true);
    grid.setItem(SLOTS[i],s);

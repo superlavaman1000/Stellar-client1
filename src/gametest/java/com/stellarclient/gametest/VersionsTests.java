@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.stellarclient.connection.ServerVersionScreen;
 import com.stellarclient.connection.ServerVersions;
 import com.stellarclient.module.Modules;
@@ -440,3 +441,4 @@ final class VersionsTests {
 		}
 	}
 }
+//?}

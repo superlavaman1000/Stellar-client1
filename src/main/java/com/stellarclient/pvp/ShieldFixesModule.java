@@ -23,7 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
-//? if >=1.21.9
+//? if !=1.21.6
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -170,10 +170,10 @@ public class ShieldFixesModule extends Module {
 	}
 
 	/** The arm pose for one hand (from the player renderer), given the game's own choice. */
-	//? if >=1.21.9
+	//? if !=1.21.6
 	public static HumanoidModel.ArmPose armPose(Avatar avatar, ItemStack stack, InteractionHand hand, HumanoidModel.ArmPose pose) {
 	//? else
-	//public static HumanoidModel.ArmPose armPose(net.minecraft.world.entity.LivingEntity avatar, ItemStack stack, InteractionHand hand, HumanoidModel.ArmPose pose) {
+	//public static HumanoidModel.ArmPose armPose(LivingEntity avatar, ItemStack stack, InteractionHand hand, HumanoidModel.ArmPose pose) {
 		ShieldFixesModule m = instance;
 		if (m == null || !m.active() || !m.animationFix.get() || !(avatar instanceof Player p) || stack.isEmpty()) return pose;
 		Boolean raised = m.showRaised(p);
@@ -277,10 +277,14 @@ public class ShieldFixesModule extends Module {
 
 	/** The server's own test: does this shield, facing where the player looks, stop damage coming from there? */
 	private static boolean blocksFrom(Player p, BlocksAttacks blocks, DamageSource source, Vec3 from) {
-		//? if >=1.21.9 || =1.21.2
+		//? if !=1.21.4 {
+		//? if >=26.1 || <=1.21.2 {
 		if (blocks.bypassedBy().map(set -> set.contains(source.typeHolder())).orElse(false)) return false;
-		//? else
-		//if (blocks.bypassedBy().map(source::is).orElse(false)) return false;
+		//?} else
+		/*if (blocks.bypassedBy().map(source::is).orElse(false)) return false;*/
+		//?} else {
+		/*if (blocks.bypassedBy().map(set -> set.contains(source.typeHolder())).orElse(false)) return false;
+		*///?}
 		Vec3 to = from.subtract(p.position());
 		to = new Vec3(to.x, 0, to.z).normalize();
 		float yaw = p.getYHeadRot() * Mth.DEG_TO_RAD;

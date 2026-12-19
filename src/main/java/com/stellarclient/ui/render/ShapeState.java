@@ -1,6 +1,7 @@
 package com.stellarclient.ui.render;
 
-//? if !=1.21.2 {
+//? if >1.21.2 {
+//? if !=1.21.4 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -35,10 +36,10 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 	}
 
 	@Override
-//? if >=1.21.9
+	//? if !=1.21.6
 	public void buildVertices(VertexConsumer v) {
-//? else
-//public void buildVertices(VertexConsumer v, float z) {
+	//? else
+	//public void buildVertices(VertexConsumer v, float z) {
 		float hw = (x1 - x0) / 2f;
 		float hh = (y1 - y0) / 2f;
 		float s = spread;
@@ -59,11 +60,17 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 			int r16, int p16, int hw16, int hh16) {
 		//? if >=26.3 {
 		v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16).setUv3(lx, ly);
-		//?} else if >=1.21.9 {
+		//?} else if >=26.2 {
 		/*v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16);
 		com.stellarclient.compat.VertexUv3.put(v, lx, ly);
+		*///?} else if =1.21.6 {
+		/*// 1.21.6 to 1.21.8: GUI vertices still take a z.
+		v.addVertexWith2DPose(pose, x, y, 0).setColor(c).setUv(u, w).setUv1(r16, p16)
+			.setUv2((lx < 0 ? -1 : 1) * (Math.min(hw16, 32766) + 1), (ly < 0 ? -1 : 1) * (Math.min(hh16, 32766) + 1));
 		*///?} else {
-		/*v.addVertexWith2DPose(pose, x, y, 0).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16);
+		/*// No UV3 before 26.2: UV2 carries the half size + 1, signed by the corner (see ui_shape.vsh, STELLAR_SIGNED_UV2).
+		v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16)
+			.setUv2((lx < 0 ? -1 : 1) * (Math.min(hw16, 32766) + 1), (ly < 0 ? -1 : 1) * (Math.min(hh16, 32766) + 1));
 		*///?}
 	}
 
@@ -71,7 +78,8 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 		return Math.max(0, Math.min(32767, Math.round(px * 16f)));
 	}
 }
-//?} else {
+//?}
+//?} elif =1.21.2 {
 /*import com.stellarclient.compat.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;

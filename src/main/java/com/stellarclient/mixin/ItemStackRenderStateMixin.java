@@ -1,5 +1,9 @@
 package com.stellarclient.mixin;
-//? if >=1.21.9 {
+// Left out of the 1.21.6 family (stellar.mixins.exclude there): its target is 1.21.9+ or works differently.
+//? if !=1.21.6 {
+
+// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
+//? if >1.21.2 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.shield.ShieldSkins;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -12,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Shield skins: tells the shield renderer where the item it is drawing is shown (an item slot, a hand, the ground).
+/** Shield skins: tells the shield renderer where the item it is drawing is shown (an item slot, a hand, the ground). */
 @Mixin(ItemStackRenderState.class)
 public abstract class ItemStackRenderStateMixin {
 	@Shadow
@@ -30,4 +34,5 @@ public abstract class ItemStackRenderStateMixin {
 		ShieldSkins.display(stellar$before == null ? ItemDisplayContext.NONE : stellar$before);
 	}
 }
+//?}
 //?}

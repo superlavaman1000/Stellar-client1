@@ -1,5 +1,10 @@
 package com.stellarclient.mixin;
-//? if >=1.21.9 {
+// Left out of the 1.21.6 family (stellar.mixins.exclude there): its target is 1.21.9+ or works differently.
+//? if !=1.21.6 {
+
+// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
+//? if >1.21.2 {
+//? if !=1.21.4 {
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.shield.ShieldSkins;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -18,9 +23,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Shield skins in item slots: the game keeps a picture of each item for its slots and only redraws it when
-// the item changes, so the skin you wear is made part of what a shield is there (and a moving skin is
-// redrawn every frame, like an enchanted item).
+/**
+ * Shield skins in item slots: the game keeps a picture of each item for its slots and only redraws it when
+ * the item changes, so the skin you wear is made part of what a shield is there (and a moving skin is
+ * redrawn every frame, like an enchanted item).
+ */
 @Mixin(SpecialModelWrapper.class)
 public abstract class SpecialModelWrapperMixin {
 	@Shadow
@@ -37,4 +44,6 @@ public abstract class SpecialModelWrapperMixin {
 		if (ShieldSkins.animated(skin)) output.setAnimated();
 	}
 }
+//?}
+//?}
 //?}

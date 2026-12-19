@@ -1,5 +1,10 @@
 package com.stellarclient.mixin;
-//? if >=1.21.9 {
+// Left out of the 1.21.6 family (stellar.mixins.exclude there): its target is 1.21.9+ or works differently.
+//? if !=1.21.6 {
+
+// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
+//? if >1.21.2 {
+//? if !=1.21.4 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -10,7 +15,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
+//? if >=26.2 {
 import net.minecraft.client.gui.contextualbar.LocatorBar;
+//?} else
+/*import net.minecraft.client.gui.contextualbar.LocatorBarRenderer;*/
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -19,11 +27,17 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-// Locator Heads: a player's face in place of their coloured locator bar dot (see LocatorHeadsModule).
+/** Locator Heads: a player's face in place of their coloured locator bar dot (see LocatorHeadsModule). */
+//? if >=26.2 {
 @Mixin(LocatorBar.class)
+//?} else
+/*@Mixin(LocatorBarRenderer.class)*/
 public class LocatorBarMixin {
-	// The dot: the only coloured sprite the bar draws per waypoint (the arrows and background have no colour).
+	/** The dot: the only coloured sprite the bar draws per waypoint (the arrows and background have no colour). */
+	//? if >=26.1 {
 	@WrapOperation(method = "lambda$extractRenderState$1", at = @At(value = "INVOKE",
+	//?} else
+	/*@WrapOperation(method = "method_70870", at = @At(value = "INVOKE", // the per-waypoint lambda in render*/
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V"))
 	private void stellar$head(GuiGraphicsExtractor g, RenderPipeline pipeline, Identifier sprite, int x, int y, int w, int h, int color,
 		Operation<Void> original, @Local(argsOnly = true) TrackedWaypoint waypoint) {
@@ -38,7 +52,7 @@ public class LocatorBarMixin {
 		PlayerFaceExtractor.extractRenderState(g, skin, x, y, w);
 	}
 
-	// The skin of the player (or mannequin) a waypoint stands for, or null for anything else (a dot as usual).
+	/** The skin of the player (or mannequin) a waypoint stands for, or null for anything else (a dot as usual). */
 	@Unique
 	private static PlayerSkin stellar$skin(TrackedWaypoint waypoint) {
 		UUID uuid = waypoint.id().left().orElse(null);
@@ -50,4 +64,6 @@ public class LocatorBarMixin {
 		return null;
 	}
 }
+//?}
+//?}
 //?}

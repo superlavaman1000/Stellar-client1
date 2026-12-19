@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.Presets;
 import com.stellarclient.config.Profiles;
@@ -5088,3 +5089,4 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		throw new AssertionError("Timed out waiting for " + what);
 	}
 }
+//?}

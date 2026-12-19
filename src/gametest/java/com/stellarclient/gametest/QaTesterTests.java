@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.config.StellarConfig;
@@ -638,3 +639,4 @@ final class QaTesterTests {
 		ctx.waitTicks(5);
 	}
 }
+//?}

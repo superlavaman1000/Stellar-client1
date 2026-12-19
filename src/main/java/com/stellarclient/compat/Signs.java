@@ -28,10 +28,16 @@ public final class Signs {
 
 	/** A sign text with the same lines shown and filtered. */
 	public static SignText of(List<Component> lines, DyeColor color, boolean glow) {
+		//? if !=1.21.4 {
 		//? if >=26.3 {
 		return new SignText(lines, lines, color, glow);
 		//?} else {
 		/*Component[] a = lines.toArray(new Component[0]);
+		return new SignText(a, a.clone(), color, glow);
+		*///?}
+		//?} else {
+		/*Component[] a = new Component[4];
+		for (int i = 0; i < 4; i++) a[i] = i < lines.size() && lines.get(i) != null ? lines.get(i) : Component.empty();
 		return new SignText(a, a.clone(), color, glow);
 		*///?}
 	}

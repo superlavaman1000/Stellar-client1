@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.gui.StellarMenuScreen;
 import com.stellarclient.module.Modules;
@@ -112,3 +113,4 @@ final class LooksShots {
 		ctx.waitTicks(2);
 	}
 }
+//?}

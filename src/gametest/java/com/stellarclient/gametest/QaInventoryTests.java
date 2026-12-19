@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.inventory.ContainerWatermark;
 import com.stellarclient.inventory.InventorySearch;
@@ -571,7 +572,26 @@ final class QaInventoryTests {
 
 	/** Whether the window's (SDL) text input is on; in 26.x typed letters only arrive while it is. */
 	private static boolean textInputOn(Minecraft mc) {
-		return GameTestCompat.textInputOn(mc);
+		//? if !=1.21.4 {
+		//? if >=26.1 {
+		try {
+			java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
+			f.setAccessible(true);
+			return f.getBoolean(mc.textInputManager());
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
+		//?} else
+		/*return true; // no text input switch before 26.1: the window always sends characters*/
+		//?} else {
+		/*try {
+			java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
+			f.setAccessible(true);
+			return f.getBoolean(mc.textInputManager());
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
+		*///?}
 	}
 
 	/**
@@ -622,3 +642,4 @@ final class QaInventoryTests {
 		throw new AssertionError("No field " + name + " on " + o.getClass().getName());
 	}
 }
+//?}

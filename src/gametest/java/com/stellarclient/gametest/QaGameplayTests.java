@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stellarclient.module.Module;
 import com.stellarclient.module.Modules;
@@ -892,3 +893,4 @@ final class QaGameplayTests {
 		ctx.waitTicks(2);
 	}
 }
+//?}

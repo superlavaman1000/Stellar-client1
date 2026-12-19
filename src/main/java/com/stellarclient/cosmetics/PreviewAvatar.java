@@ -5,8 +5,10 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-//? if >=1.21.9
+//? if !=1.21.4 && !=1.21.6 {
+//? if >=1.21.2
 import net.minecraft.core.ClientAsset;
+//?}
 import net.minecraft.resources.Identifier;
 //? if !=1.21.2
 import net.minecraft.world.entity.EntityTypes;
@@ -96,7 +98,7 @@ public final class PreviewAvatar {
 		if (mc.player != null) return mc.player.getSkin();
 		if (skin == null) {
 			com.mojang.authlib.GameProfile profile = mc.getGameProfile();
-			//? if >=1.21.9
+			//? if !=1.21.6
 			skin = mc.getSkinManager().createLookup(profile, false);
 			//? else
 			//skin = mc.getSkinManager().lookupInsecure(profile);
@@ -109,7 +111,7 @@ public final class PreviewAvatar {
 					.supplyAsync(() -> mc.services().sessionService().fetchProfile(id, false), net.minecraft.util.Util.nonCriticalIoPool())
 					.thenAccept(result -> {
 						if (result != null && result.profile().properties().containsKey("textures")) {
-							//? if >=1.21.9
+							//? if !=1.21.6
 							mc.execute(() -> skin = mc.getSkinManager().createLookup(result.profile(), false));
 							//? else
 							//mc.execute(() -> skin = mc.getSkinManager().lookupInsecure(result.profile()));
@@ -151,8 +153,10 @@ public final class PreviewAvatar {
 	 */
 	public static AvatarRenderState state(float spin, float ageTicks, Cosmetic tryOn, float spinSpeed) {
 		AvatarRenderState state = new AvatarRenderState();
+		//? if !=1.21.4 {
 		//? if !=1.21.2
 		state.entityType = EntityTypes.PLAYER;
+		//?}
 		state.id = ID;
 		state.ageInTicks = ageTicks;
 		state.boundingBoxWidth = 0.6F;
@@ -169,7 +173,7 @@ public final class PreviewAvatar {
 		swing(state, spinSpeed);
 		PlayerSkin base = skin();
 		state.skin = base;
-		//? if >=1.21.9
+		//? if !=1.21.6
 		state.showCape = base.cape() != null;
 		//? else
 		//state.showCape = base.capeTexture() != null;
@@ -178,17 +182,25 @@ public final class PreviewAvatar {
 		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
 		if (show == Cosmetic.Slot.SHIELD && wearing(Cosmetic.Slot.SHIELD) != null && canHoldItems()) {
 			// a shield on the off arm, so the skin has something to be drawn on
+			//? if !=1.21.4 && !=1.21.6 {
 			//? if =1.21.2 {
 			/*state.leftHandItem = shieldStack;
 			state.leftHandItemModel = Minecraft.getInstance().getItemRenderer().getModel(shieldStack, null, null, 0);
-			*///?} else if >=1.21.9 {
+			*///?} elif >1.21.2 {
 			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
+			//?}
+			//? if !=1.21.2 {
 			state.leftHandItemStack = shieldStack;
 			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
-			//?} else {
+			//?}
+			//?} elif =1.21.6 {
 			/*Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItem, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
+			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
+			*///?} else {
+			/*Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItem, shieldStack,
+				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, true, null, null, 0);
 			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
 			*///?}
 		}
@@ -211,10 +223,11 @@ public final class PreviewAvatar {
 		if (id == null) return;
 		PlayerSkin base = state.skin;
 		// The cape's picture goes on elytra wings too.
-		//? if >=1.21.9
+		//? if !=1.21.4 && !=1.21.6 {
 		state.skin = new PlayerSkin(base.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), base.model(), base.secure());
-		//? else
-		//state.skin = new PlayerSkin(base.texture(), base.textureUrl(), id, id, base.model(), base.secure());
+		//?} else {
+		/*state.skin = new PlayerSkin(base.texture(), base.textureUrl(), id, id, base.model(), base.secure());
+		*///?}
 		state.showCape = true;
 	}
 

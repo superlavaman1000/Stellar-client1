@@ -32,6 +32,19 @@ public class ClientShulkerPreview implements ClientTooltipComponent {
 		return Math.max(1, (data.items().size() + COLUMNS - 1) / COLUMNS);
 	}
 
+	//? if <1.21.2 {
+	/*@Override
+	public int getHeight() {
+		return getHeight(null);
+	}
+
+	@Override
+	public void renderImage(Font font, int x, int y, net.minecraft.client.gui.GuiGraphics raw) {
+		extractImage(font, x, y, 0, 0, GuiGraphicsExtractor.of(raw));
+	}
+	*///?}
+
+	//? if >=1.21.2
 	@Override
 	public int getHeight(Font font) {
 		return rows() * SLOT + 2 * PAD + 2 * MARGIN;
@@ -42,6 +55,7 @@ public class ClientShulkerPreview implements ClientTooltipComponent {
 		return COLUMNS * SLOT + 2 * PAD;
 	}
 
+	//? if >=1.21.2
 	@Override
 	public void extractImage(Font font, int x, int y, int w, int h, GuiGraphicsExtractor g) {
 		int rows = rows();
