@@ -89,14 +89,19 @@ processResources {
 	// versions/<family>/gradle.properties leaves them out of that family's stellar.mixins.json.
 	def mixinExcludes = (project.findProperty('stellar.mixins.exclude') ?: '').toString().split(',')*.trim().findAll { it }
 	inputs.property "mixinExcludes", mixinExcludes.join(',')
+	// Mixins only some families have (compat shims, com.stellarclient.compat): stellar.mixins.extra=A,B in
+	// versions/<family>/gradle.properties adds them (names relative to com.stellarclient.mixin) to its stellar.mixins.json.
+	def mixinExtras = (project.findProperty('stellar.mixins.extra') ?: '').toString().split(',')*.trim().findAll { it }
+	inputs.property "mixinExtras", mixinExtras.join(',')
 	// The mixin compatibility level follows the family's Java (JAVA_21 on 1.21.x).
 	def mixinLevel = "JAVA_${javaVersion}".toString()
 	def resourcesOut = destinationDir
 	doLast {
 		def file = new File(resourcesOut, 'stellar.mixins.json')
 		def json = new groovy.json.JsonSlurper().parse(file)
-		if (mixinExcludes || json.compatibilityLevel != mixinLevel) {
+		if (mixinExcludes || mixinExtras || json.compatibilityLevel != mixinLevel) {
 			['mixins', 'client', 'server'].each { key -> if (json[key]) json[key] = json[key].findAll { !(it in mixinExcludes) } }
+			if (mixinExtras) json.client = (json.client ?: []) + mixinExtras
 			json.compatibilityLevel = mixinLevel
 			file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
 		}
@@ -114,4 +119,72 @@ tasks.withType(JavaCompile).configureEach {
 java {
 	sourceCompatibility = JavaVersion.toVersion(javaRelease)
 	targetCompatibility = JavaVersion.toVersion(javaRelease)
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 1.21.5 family port (docs/port/1.21.5.md). Only for the 1.21.5 family; other families have their own blocks.
+// Renames between 26.3 and 1.21.5 that are pure name changes. Regex with word boundaries so a name that contains
+// another (GuiGraphicsExtractor / GuiGraphics) is never touched twice. Several renames are one-way (the 1.21.5 name
+// already appears in src/, e.g. Player, Gui): don't "Set active project" to 1.21.5, build it from the generated copy.
+if (family == '1.21.5') {
+	stonecutter {
+		replacements.regex(true) {
+			// the compat stand-ins are written for 1.21.5 already
+			exclude 'com/stellarclient/compat/**', 'com/stellarclient/mixin/compat/**'
+			// import lines first (they match before and after the word renames below)
+			replace 'import net\\.minecraft\\.util\\.Util;', 'import net.minecraft.Util;', 'import net\\.minecraft\\.Util;', 'import net.minecraft.util.Util;'
+			replace 'import net\\.minecraft\\.util\\.(?:LightCoordsUtil|LightTexture);', 'import net.minecraft.client.renderer.LightTexture;', 'import net\\.minecraft\\.client\\.renderer\\.LightTexture;', 'import net.minecraft.util.LightCoordsUtil;'
+			replace 'net\\.minecraft\\.client\\.renderer\\.rendertype\\.', 'net.minecraft.client.renderer.', '(?!)', ''
+			replace 'import net\\.minecraft\\.world\\.entity\\.player\\.PlayerSkin;', 'import net.minecraft.client.resources.PlayerSkin;', 'import net\\.minecraft\\.client\\.resources\\.PlayerSkin;', 'import net.minecraft.world.entity.player.PlayerSkin;'
+			replace 'net\\.minecraft\\.client\\.model\\.player\\.PlayerModel', 'net.minecraft.client.model.PlayerModel', '(?!)', ''
+			replace 'net\\.minecraft\\.client\\.multiplayer\\.chat\\.GuiMessage', 'net.minecraft.client.GuiMessage', '(?!)', ''
+			replace 'import net\\.minecraft\\.world\\.entity\\.(?:Avatar|player\\.Player);', 'import net.minecraft.world.entity.player.Player;', '(?!)', ''
+			replace 'import net\\.minecraft\\.client\\.gui\\.(?:Hud|Gui);', 'import net.minecraft.client.gui.Gui;', '(?!)', ''
+			// 26.3 classes that 1.21.5 doesn't have: same-named stand-ins in com.stellarclient.compat
+			replace 'com\\.mojang\\.blaze3d\\.platform\\.cursor\\.', 'com.stellarclient.compat.cursor.', 'com\\.stellarclient\\.compat\\.cursor\\.', 'com.mojang.blaze3d.platform.cursor.'
+			replace 'net\\.minecraft\\.client\\.input\\.', 'com.stellarclient.compat.input.', 'com\\.stellarclient\\.compat\\.input\\.', 'net.minecraft.client.input.'
+			replace 'net\\.fabricmc\\.fabric\\.api\\.client\\.keymapping\\.v1\\.KeyMappingHelper', 'com.stellarclient.compat.KeyMappingHelper', 'com\\.stellarclient\\.compat\\.KeyMappingHelper', 'net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper'
+			replace 'net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.hud\\.', 'com.stellarclient.compat.hud.', 'com\\.stellarclient\\.compat\\.hud\\.', 'net.fabricmc.fabric.api.client.rendering.v1.hud.'
+			replace 'net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.level\\.', 'com.stellarclient.compat.level.', 'com\\.stellarclient\\.compat\\.level\\.', 'net.fabricmc.fabric.api.client.rendering.v1.level.'
+			replace 'net\\.minecraft\\.client\\.renderer\\.SubmitNodeCollector\\b', 'com.stellarclient.compat.SubmitNodeCollector', 'com\\.stellarclient\\.compat\\.SubmitNodeCollector\\b', 'net.minecraft.client.renderer.SubmitNodeCollector'
+			// small 26.3 API additions, pointed at stand-ins
+			replace '(?:net\\.minecraft\\.client\\.multiplayer\\.)?ClientLevel\\.DEFAULT_QUIT_MESSAGE', 'com.stellarclient.compat.MinecraftCompat.DEFAULT_QUIT_MESSAGE', '(?!)', ''
+			replace '(?:com\\.mojang\\.blaze3d\\.)?Blaze3D\\.openPath\\(', 'net.minecraft.Util.getPlatform().openPath(', '(?!)', ''
+			replace '(?:net\\.minecraft\\.client\\.)?\\bMinecraft\\.has(Shift|Control|Alt)Down\\(\\)', 'net.minecraft.client.gui.screens.Screen.has$1Down()', '(?!)', ''
+			replace '(?:com\\.mojang\\.blaze3d\\.platform\\.)?\\bInputConstants\\.isKeyDown\\(', 'com.stellarclient.compat.Input.isKeyDown(', '(?!)', ''
+			replace '\\bType\\.KEYBOARD\\b', 'Type.KEYSYM', '(?!)', ''
+			replace '(?:net\\.minecraft\\.util\\.)?\\bARGB\\.(multiplyAlpha|white|black)\\(', 'com.stellarclient.compat.Argb.$1(', '(?!)', ''
+			// word renames
+			replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
+			replace '\\bIdentifier\\b', 'ResourceLocation', '\\bResourceLocation\\b', 'Identifier'
+			replace '\\bLightCoordsUtil\\b', 'LightTexture', '\\bLightTexture\\b', 'LightCoordsUtil'
+			replace '\\bRenderTypes\\b', 'RenderType', '(?!)', ''
+			replace '\\bContainerInput\\b', 'ClickType', '\\bClickType\\b', 'ContainerInput'
+			replace '\\bAvatarRenderState\\b', 'PlayerRenderState', '\\bPlayerRenderState\\b', 'AvatarRenderState'
+			replace '\\bAvatarRenderer\\b', 'PlayerRenderer', '\\bPlayerRenderer\\b', 'AvatarRenderer'
+			replace '\\bAvatar\\b', 'Player', '(?!)', ''
+			replace '\\bClientCommands\\b', 'ClientCommandManager', '\\bClientCommandManager\\b', 'ClientCommands'
+			// 26.1 renamed the GUI's render* methods to extract* (Screen.render -> extractRenderState, renderBackground ->
+			// extractBackground, Gui.renderCrosshair -> extractCrosshair, ...), and Stellar's own methods follow that naming.
+			replace '\\bextractRenderStateWithTooltipAndSubtitles\\b', 'renderWithTooltip', '(?!)', ''
+			replace '\\bextractRenderState\\b', 'render', '(?!)', ''
+			replace '\\bextract(?!RenderState\\b)([A-Z]\\w*)', 'render$1', '(?!)', ''
+			replace '\\bgui\\.hud\\.', 'gui.', '(?!)', ''
+			replace '\\bHud\\b', 'Gui', '(?!)', ''
+		}
+	}
+	// Interface injection (stand-in methods with 26.3's names on 1.21.5 classes, see com.stellarclient.compat):
+	// stellar.injected_interfaces=<intermediary class>:<interface>,... in versions/1.21.5/gradle.properties.
+	def injected = [:]
+	(project.findProperty('stellar.injected_interfaces') ?: '').toString().split(',')*.trim().findAll { it }.each {
+		def (target, iface) = it.split(':')*.trim()
+		injected.computeIfAbsent(target) { [] } << iface
+	}
+	if (injected) {
+		def fmj = layout.buildDirectory.file('stellar-injected/fabric.mod.json').get().asFile
+		fmj.parentFile.mkdirs()
+		fmj.text = groovy.json.JsonOutput.toJson([schemaVersion: 1, id: 'stellar', version: project.mod_version,
+			custom: ['loom:injected_interfaces': injected]])
+		loom.fabricModJsonPath = fmj
+	}
 }

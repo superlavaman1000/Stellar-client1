@@ -1,5 +1,7 @@
 package com.stellarclient.ui.render;
 
+// The GUI render-state system this needs exists from 1.21.6 on; older families draw Paint's fallback shapes.
+//? if >=1.21.6 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -60,3 +62,4 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 		return Math.max(0, Math.min(32767, Math.round(px * 16f)));
 	}
 }
+//?}

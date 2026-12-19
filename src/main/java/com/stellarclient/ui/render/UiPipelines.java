@@ -1,5 +1,6 @@
 package com.stellarclient.ui.render;
 
+//? if >=1.21.6 {
 import com.mojang.blaze3d.pipeline.PipelineCache;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -92,3 +93,17 @@ public final class UiPipelines {
 		return Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, path);
 	}
 }
+//?} else {
+/*// 1.21.5: no GUI render states, so no SDF shape pipelines; Paint draws its simple fallback shapes.
+public final class UiPipelines {
+	private UiPipelines() {
+	}
+
+	public static void init() {
+	}
+
+	public static boolean ready() {
+		return false;
+	}
+}
+*///?}

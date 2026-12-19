@@ -1,0 +1,33 @@
+package com.stellarclient.compat;
+
+//? if =1.21.5 {
+/*import net.minecraft.util.ARGB;
+
+// ARGB helpers 26.3 has and 1.21.5's ARGB doesn't (the build points ARGB.multiplyAlpha/white/black calls here).
+public final class Argb {
+	private Argb() {
+	}
+
+	public static int multiplyAlpha(int color, float alphaMultiplier) {
+		if (color == 0 || alphaMultiplier <= 0f) return 0;
+		if (alphaMultiplier >= 1f) return color;
+		return ARGB.color(Math.round(ARGB.alpha(color) * alphaMultiplier), color);
+	}
+
+	public static int white(float alpha) {
+		return ARGB.as8BitChannel(alpha) << 24 | 0xFFFFFF;
+	}
+
+	public static int white(int alpha) {
+		return alpha << 24 | 0xFFFFFF;
+	}
+
+	public static int black(float alpha) {
+		return ARGB.as8BitChannel(alpha) << 24;
+	}
+
+	public static int black(int alpha) {
+		return alpha << 24;
+	}
+}
+*///?}

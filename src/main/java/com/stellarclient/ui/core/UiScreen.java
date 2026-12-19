@@ -180,9 +180,18 @@ public abstract class UiScreen extends Screen {
 		root.render(g, mouseX, mouseY - (1f - a) * Tokens.RISE, clock.dt, clock.time, width, height);
 		Paint.resetAlpha();
 		g.pose().popMatrix();
+		//? if >=1.21.6 {
 		super.extractRenderState(g, mouseX, mouseY, partialTick); // vanilla widgets, if a screen adds any
+		//?} else {
+		/*// 1.21.5's Screen.render would draw the background again on top: draw only the widgets (the background is
+		// drawn first, by mixin.compat.ScreenRenderOrderMixin, as 26.3 does).
+		for (var widget : ((com.stellarclient.mixin.compat.ScreenRenderablesAccessor) this).stellar$renderables()) {
+			widget.extractRenderState(g, mouseX, mouseY, partialTick);
+		}
+		*///?}
 	}
 
+	//? if >=1.21.9 {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (root.mouseClicked(event.x(), event.y(), event.button())) return true;
@@ -200,6 +209,39 @@ public abstract class UiScreen extends Screen {
 		if (root.mouseDragged(event.x(), event.y(), event.button(), dx, dy)) return true;
 		return super.mouseDragged(event, dx, dy);
 	}
+	//?} else {
+	/*// Before 1.21.9 vanilla passes plain numbers: turn them into the event objects the screens are written for
+	// (com.stellarclient.compat.input), and the screens' super calls back into vanilla's number methods.
+	@Override
+	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		return mouseClicked(new MouseButtonEvent(mouseX, mouseY, button), false);
+	}
+
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (root.mouseClicked(event.x(), event.y(), event.button())) return true;
+		return super.mouseClicked(event.x(), event.y(), event.button());
+	}
+
+	@Override
+	public boolean mouseReleased(double mouseX, double mouseY, int button) {
+		return mouseReleased(new MouseButtonEvent(mouseX, mouseY, button));
+	}
+
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (root.mouseReleased(event.x(), event.y(), event.button())) return true;
+		return super.mouseReleased(event.x(), event.y(), event.button());
+	}
+
+	@Override
+	public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+		return mouseDragged(new MouseButtonEvent(mouseX, mouseY, button), dx, dy);
+	}
+
+	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (root.mouseDragged(event.x(), event.y(), event.button(), dx, dy)) return true;
+		return super.mouseDragged(event.x(), event.y(), event.button(), dx, dy);
+	}
+	*///?}
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
@@ -207,6 +249,7 @@ public abstract class UiScreen extends Screen {
 		return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
 	}
 
+	//? if >=1.21.9 {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		if (root.keyPressed(event)) return true;
@@ -218,6 +261,27 @@ public abstract class UiScreen extends Screen {
 		if (root.charTyped(event)) return true;
 		return super.charTyped(event);
 	}
+	//?} else {
+	/*@Override
+	public boolean keyPressed(int key, int scancode, int modifiers) {
+		return keyPressed(new KeyEvent(key, scancode, modifiers));
+	}
+
+	public boolean keyPressed(KeyEvent event) {
+		if (root.keyPressed(event)) return true;
+		return super.keyPressed(event.key(), event.keycode(), event.modifiers());
+	}
+
+	@Override
+	public boolean charTyped(char codePoint, int modifiers) {
+		return charTyped(new CharacterEvent(codePoint, modifiers));
+	}
+
+	public boolean charTyped(CharacterEvent event) {
+		if (root.charTyped(event)) return true;
+		return event.codepoint() <= 0xFFFF && super.charTyped((char) event.codepoint(), 0);
+	}
+	*///?}
 
 	@Override
 	public void onClose() {
