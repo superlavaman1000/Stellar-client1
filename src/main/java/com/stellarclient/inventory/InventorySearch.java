@@ -136,6 +136,7 @@ public final class InventorySearch {
 		if (typing) {
 			// Keep text input on while typing, with IME pop-ups at the caret.
 			int cx = left + 4 + font.width("⌕ " + query);
+			//? if >=1.21.2
 			Minecraft.getInstance().textInputManager().setTextInputArea(cx, y + 2, cx + 1, y + h - 2);
 			TextField.textInput(InventorySearch.class, true);
 		}

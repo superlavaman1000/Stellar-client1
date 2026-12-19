@@ -41,7 +41,17 @@ public abstract class ServerEntryVersionMixin {
 	/*@Inject(method = "render", at = @At("TAIL"))
 	private void stellar$versionTag(GuiGraphicsExtractor g, int index, int top, int left, int width, int height, int mouseX, int mouseY,
 		boolean hovered, float a, CallbackInfo ci) {
+		String label = ServerVersions.rowLabel(serverData);
+		if (label == null) return;
 		int contentRight = left + width, contentY = top, contentX = left; // what 26.x's getContent* give
+	*///?} elif <1.21.2 {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$versionTag(net.minecraft.client.gui.GuiGraphics raw, int index, int top, int left, int rowWidth, int rowHeight, int mouseX, int mouseY,
+		boolean hovered, float a, CallbackInfo ci) {
+		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
+		String label = ServerVersions.rowLabel(serverData);
+		if (label == null) return;
+		int contentX = left, contentY = top, contentRight = left + rowWidth;
 	*///?} else {
 	@Inject(method = "extractContent", at = @At("TAIL"))
 	//? if >=26.4 {
@@ -49,23 +59,24 @@ public abstract class ServerEntryVersionMixin {
 		int mouseX = g.mouseX(), mouseY = g.mouseY();
 	*///?} else
 	private void stellar$versionTag(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
-	//?}
 		String label = ServerVersions.rowLabel(serverData);
 		if (label == null) return;
 		ServerSelectionList.OnlineServerEntry self = (ServerSelectionList.OnlineServerEntry) (Object) this;
+		int contentX = self.getContentX(), contentY = self.getContentY(), contentRight = self.getContentRight();
+	//?}
 		Minecraft mc = Minecraft.getInstance();
 		// Where Minecraft put the player count (or the version when incompatible), as in extractContent.
 		Component status = serverData.state() == ServerData.State.INCOMPATIBLE
 			? serverData.version.copy().withStyle(ChatFormatting.RED) : serverData.status;
-		int statusX = self.getContentRight() - 10 - 5 - mc.font.width(status) - 5;
+		int statusX = contentRight - 10 - 5 - mc.font.width(status) - 5;
 		boolean forced = !label.startsWith(ServerVersions.AUTO);
 		float tw = Text.width(TextRole.CAPTION, label) + 8;
 		float right = statusX - (mc.font.width(status) > 0 ? 5 : 0);
 		float x = right - tw;
-		float y = self.getContentY();
+		float y = contentY;
 		float h = 9;
 		// Keep clear of the server's name.
-		float nameRight = self.getContentX() + 35 + mc.font.width(serverData.name) + 6;
+		float nameRight = contentX + 35 + mc.font.width(serverData.name) + 6;
 		if (x < nameRight) return;
 		int accent = Tokens.accent();
 		Paint.rect(g, x, y, tw, h, Tokens.R_CONTROL, forced ? Theme.withAlpha(accent, 0x40) : 0x50101418);

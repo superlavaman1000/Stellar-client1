@@ -5,6 +5,9 @@ import java.util.*;
 import net.minecraft.world.BossEvent;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.world.entity.*;
+//? if <1.21.2 {
+/*import net.minecraft.world.entity.vehicle.Boat;
+*///?} else
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.effect.MobEffects;
@@ -47,6 +50,9 @@ final class OrbitTrial {
  void start(int game){
   t.travel(-1);mode=game;gate=0;ticks=retries=0;running=finished=false;
   t.p.removeAllEffects();t.resist();
+  //? if <1.21.2 {
+  /*bossbar=new ServerBossEvent(Component.literal(course()),game==1?BossEvent.BossBarColor.BLUE:BossEvent.BossBarColor.PURPLE,
+  *///?} else
   bossbar=new ServerBossEvent(UUID.randomUUID(),Component.literal(course()),game==1?BossEvent.BossBarColor.BLUE:BossEvent.BossBarColor.PURPLE,
     game==1?BossEvent.BossBarOverlay.PROGRESS:BossEvent.BossBarOverlay.NOTCHED_6);
   bossbar.setProgress(0);bossbar.addPlayer(t.p);
@@ -61,9 +67,15 @@ final class OrbitTrial {
   s.warp(q[0],q[1]+(mode==2?1:0),q[2],q[3]);hold=8;
   if(mode==1){
    t.w.getChunk(q[0]>>4,q[2]>>4);cleanBoats();
+   //? if <1.21.2 {
+   /*boat=EntityTypes.BOAT.create(t.w);
+   *///?} else
    boat=EntityTypes.OAK_BOAT.create(t.w,EntitySpawnReason.COMMAND);
    boat.snapTo(q[0]+.5,q[1]+.04,q[2]+.5,q[3],0);boat.addTag(TAG);
    t.w.addFreshEntity(boat);
+   //? if <1.21.2 {
+   /*t.p.startRiding(boat,true);
+   *///?} else
    t.p.startRiding(boat,true,false);
   }
  }

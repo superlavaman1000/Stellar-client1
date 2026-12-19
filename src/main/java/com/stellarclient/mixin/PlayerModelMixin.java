@@ -14,8 +14,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(PlayerModel.class)
 public class PlayerModelMixin {
+	//? if <1.21.2 {
+	/*@Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
+	private void stellar$emote(net.minecraft.world.entity.LivingEntity entity, float limbSwing, float limbSwingAmount, float age, float yRot, float xRot,
+		CallbackInfo ci) {
+		if (!(entity instanceof net.minecraft.client.player.AbstractClientPlayer player)) return;
+		AvatarRenderState state = AvatarRenderState.current(player);
+		if (state != null) Emotes.pose((PlayerModel) (Object) this, state);
+	}
+	*///?} else {
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))
 	private void stellar$emote(AvatarRenderState state, CallbackInfo ci) {
 		Emotes.pose((PlayerModel) (Object) this, state);
 	}
+	//?}
 }

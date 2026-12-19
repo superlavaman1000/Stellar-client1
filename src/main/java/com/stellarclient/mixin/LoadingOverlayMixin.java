@@ -53,6 +53,39 @@ public abstract class LoadingOverlayMixin {
 	private int stellar$barColor(int alpha, int red, int green, int blue) {
 		return ARGB.color(alpha, StellarLoading.ACCENT_RED, StellarLoading.ACCENT_GREEN, StellarLoading.ACCENT_BLUE);
 	}
+	*///?} elif <1.21.2 {
+	/*@Inject(method = "registerTextures", at = @At("TAIL"))
+	private static void stellar$registerWordmark(net.minecraft.client.Minecraft mc, CallbackInfo ci) {
+		mc.getTextureManager().register(StellarLoading.WORDMARK, new StellarLoading.WordmarkTexture());
+	}
+
+	@Redirect(method = "render", at = @At(value = "INVOKE", target = "Ljava/util/function/IntSupplier;getAsInt()I"))
+	private int stellar$background(IntSupplier brand) {
+		return StellarLoading.BACKGROUND;
+	}
+
+	// Vanilla draws the Mojang logo in two halves; the first call draws the whole Stellar wordmark instead.
+	@WrapOperation(method = "render", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIFFIIII)V", ordinal = 0))
+	private void stellar$wordmark(net.minecraft.client.gui.GuiGraphics g, net.minecraft.resources.ResourceLocation texture, int x, int y, int width, int height,
+		float u, float v, int regionWidth, int regionHeight, int textureWidth, int textureHeight, Operation<Void> original) {
+		int w = g.guiWidth(), h = g.guiHeight();
+		int drawW = (int) (Math.min(w * 0.75, h) * 0.25 * 4 * 0.9);
+		int drawH = drawW * StellarLoading.WORDMARK_HEIGHT / StellarLoading.WORDMARK_WIDTH;
+		g.blit(StellarLoading.WORDMARK, (w - drawW) / 2, (h - drawH) / 2, drawW, drawH, 0f, 0f, StellarLoading.WORDMARK_WIDTH, StellarLoading.WORDMARK_HEIGHT,
+			StellarLoading.WORDMARK_WIDTH, StellarLoading.WORDMARK_HEIGHT);
+	}
+
+	@WrapOperation(method = "render", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIFFIIII)V", ordinal = 1))
+	private void stellar$skipSecondHalf(net.minecraft.client.gui.GuiGraphics g, net.minecraft.resources.ResourceLocation texture, int x, int y, int width,
+		int height, float u, float v, int regionWidth, int regionHeight, int textureWidth, int textureHeight, Operation<Void> original) {
+	}
+
+	@Redirect(method = "drawProgressBar", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/FastColor$ARGB32;color(IIII)I"))
+	private int stellar$barColor(int alpha, int red, int green, int blue) {
+		return ARGB.color(alpha, StellarLoading.ACCENT_RED, StellarLoading.ACCENT_GREEN, StellarLoading.ACCENT_BLUE);
+	}
 	*///?} else {
 	@Inject(method = "registerTextures", at = @At("TAIL"))
 	private static void stellar$registerWordmark(TextureManager textures, CallbackInfo ci) {

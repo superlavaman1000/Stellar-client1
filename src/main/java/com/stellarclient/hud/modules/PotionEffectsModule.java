@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-//? if >=26.2 {
+//? if !=26.1 {
 import net.minecraft.client.gui.Hud;
 //?} else
 /*import net.minecraft.client.gui.Gui;*/
@@ -158,7 +158,7 @@ public class PotionEffectsModule extends HudModule {
 	/** One effect as an advancement toast, laid out like vanilla's: icon at 8,8, title at 30,7, line at 30,18. */
 	private void renderToast(GuiGraphicsExtractor g, Minecraft mc, MobEffectInstance effect, int x, int y) {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, TOAST, x, y, TOAST_W, TOAST_H);
-		//? if >=26.2 {
+		//? if !=26.1 {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(effect.getEffect()), x + 7, y + 7, 18, 18, ARGB.white(iconAlpha(effect)));
 		//?} else
 		/*g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effect.getEffect()), x + 7, y + 7, 18, 18, ARGB.white(iconAlpha(effect)));*/
@@ -185,7 +185,7 @@ public class PotionEffectsModule extends HudModule {
 		int ix = x + 7;
 		for (MobEffectInstance effect : rest) {
 			if (ix + 18 > textX - 4) break;
-			//? if >=26.2 {
+			//? if !=26.1 {
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(effect.getEffect()), ix, y + 7, 18, 18, ARGB.white(iconAlpha(effect)));
 			//?} else
 			/*g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effect.getEffect()), ix, y + 7, 18, 18, ARGB.white(iconAlpha(effect)));*/

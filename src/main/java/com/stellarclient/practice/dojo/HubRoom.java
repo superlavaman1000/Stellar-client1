@@ -67,6 +67,9 @@ final class HubRoom {
   double[] dx={.5,14.85,.5,-13.85},dz={-13.85,.5,14.85,.5};
   for(int i=0;i<4;i++){
    String tag="dojo.header"+i;
+   //? if <1.21.2 {
+   /*String nbt="{Tags:['"+tag+"'],Rotation:["+90*i+"f,0f],alignment:'center',text:'{\"text\":\""+labels[i]+"\",\"bold\":true,\"color\":\""+colors[i]+"\"}',"
+   *///?} else
    String nbt="{Tags:['"+tag+"'],Rotation:["+90*i+"f,0f],text:{text:'"+labels[i]+"',bold:true,color:'"+colors[i]+"'},"
      +"background:-15655650,shadow:1b,brightness:{block:15,sky:15},line_width:300,transformation:{translation:[0f,0f,0f],scale:[4.8f,4.8f,4.8f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}";
    String cmd="execute unless entity @e[type=text_display,tag="+tag+"] run summon text_display "+dx[i]+" 69.4 "+dz[i]+" "+nbt;

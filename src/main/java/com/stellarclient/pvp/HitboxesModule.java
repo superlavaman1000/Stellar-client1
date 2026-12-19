@@ -126,8 +126,13 @@ public class HitboxesModule extends Module {
 			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
 			//?} elif >=26.2 {
 			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
-			*///?} else
-			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;*/
+			*///?} elif =26.1 {
+			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;
+			*///?} elif >=1.21.2 {
+			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
+			*///?} else {
+			/*if (frustum != null && !frustum.isVisible(entity.getBoundingBoxForCulling())) continue;
+			*///?}
 			Vec3 now = entity.getPosition(partial);
 			AABB box = entity.getBoundingBox().move(now.subtract(entity.position()));
 			int c = colorFor(mc, entity);

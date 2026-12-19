@@ -11,11 +11,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * skipped (its options stay under Options > Accessibility, and Ctrl+B still toggles the narrator). Ban notices
  * and forced name changes still show, since those matter.
  */
-// Before 26.2 the start-up screens are Minecraft's, not Gui's.
-//? if >=26.2 {
+// Up to 1.21.2 and on 26.1 the start-up screens are Minecraft's, not Gui's.
+//? if <=1.21.2 {
+/*@Mixin(net.minecraft.client.Minecraft.class)
+*///?} elif =26.1 {
+/*@Mixin(net.minecraft.client.Minecraft.class)
+*///?} else
 @Mixin(Gui.class)
-//?} else
-/*@Mixin(net.minecraft.client.Minecraft.class)*/
 public abstract class GuiInitialScreensMixin {
 	@Redirect(method = "addInitialScreens", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;onboardAccessibility:Z"))
 	private boolean stellar$skipOnboarding(Options options) {

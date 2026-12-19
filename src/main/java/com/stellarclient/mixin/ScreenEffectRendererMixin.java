@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -89,4 +90,5 @@ public abstract class ScreenEffectRendererMixin {
 		original.call(item, poseStack, collector, light, overlay, outline);
 	}
 }
+//?}
 //?}
