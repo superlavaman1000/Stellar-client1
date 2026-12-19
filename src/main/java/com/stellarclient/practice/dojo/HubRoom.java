@@ -67,7 +67,7 @@ final class HubRoom {
   double[] dx={.5,14.85,.5,-13.85},dz={-13.85,.5,14.85,.5};
   for(int i=0;i<4;i++){
    String tag="dojo.header"+i;
-   //? if <1.21.2 {
+   //? if <1.21.2 || =1.21.4 {
    /*String nbt="{Tags:['"+tag+"'],Rotation:["+90*i+"f,0f],alignment:'center',text:'{\"text\":\""+labels[i]+"\",\"bold\":true,\"color\":\""+colors[i]+"\"}',"
    *///?} else
    String nbt="{Tags:['"+tag+"'],Rotation:["+90*i+"f,0f],text:{text:'"+labels[i]+"',bold:true,color:'"+colors[i]+"'},"
