@@ -128,6 +128,9 @@ public final class ModSettingsPage extends Node {
 			if (blocked) r.tooltip(note);
 		}
 		Keybind bind = m.bind();
+		// A page of options only (Customize) has nothing for a key to do.
+		boolean keyed = m != com.stellarclient.module.Modules.CUSTOMIZE;
+		general.visible = keyed;
 		KeybindField key = new KeybindField(bind::key, k -> {
 			bind.setKey(k);
 			StellarConfig.save();
@@ -145,21 +148,31 @@ public final class ModSettingsPage extends Node {
 		conflictRow.visible = false;
 
 		// The mod's own settings, then (for HUD mods) the look shared by every HUD element.
-		List<Setting<?>> own = new ArrayList<>(m.settings());
+		List<Setting<?>> own = new ArrayList<>(m.pageSettings());
 		List<Setting<?>> look = new ArrayList<>();
 		if (m instanceof HudModule hud) {
 			Set<Setting<?>> base = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
-			base.addAll(List.of(hud.scale, hud.background, hud.backgroundOpacity, hud.textColor, hud.accentColor, hud.locked));
+			List<Setting<?>> order = List.of(hud.scale, hud.accentColor, hud.locked, hud.ownStyle, hud.background, hud.backgroundColor,
+				hud.backgroundOpacity, hud.border, hud.cornerRadius, hud.textColor, hud.textShadow);
+			base.addAll(order);
 			own.removeIf(base::contains);
-			for (Setting<?> s : m.settings()) if (base.contains(s)) look.add(s);
+			List<Setting<?>> has = m.settings();
+			for (Setting<?> s : order) if (has.contains(s)) look.add(s);
 		}
 		// Settings with a group of their own (Item View's per-hand shield settings) get a section each, after the main one.
 		List<Setting<?>> grouped = new ArrayList<>();
 		for (Setting<?> s : own) if (s.group() != null) grouped.add(s);
 		own.removeAll(grouped);
 		if (!own.isEmpty()) {
-			CollapsibleSection options = section(m instanceof HudModule ? "Options" : "Settings");
-			for (Setting<?> s : own) addRow(options, s);
+			// Settings that name a heading get their own section, in the order the headings first appear.
+			Map<String, CollapsibleSection> byTitle = new java.util.LinkedHashMap<>();
+			String usual = m instanceof HudModule ? "Options" : "Settings";
+			for (Setting<?> s : own) {
+				String title = s.section() != null ? s.section() : usual;
+				CollapsibleSection sec = byTitle.get(title);
+				if (sec == null) byTitle.put(title, sec = section(title));
+				addRow(sec, s);
+			}
 		}
 		Map<String, CollapsibleSection> groups = new java.util.LinkedHashMap<>();
 		for (Setting<?> s : grouped) addRow(groups.computeIfAbsent(s.group(), this::section), s);
@@ -195,7 +208,8 @@ public final class ModSettingsPage extends Node {
 		Node control = control(s);
 		if (control == null) return;
 		SettingRow r = section.row(s.name(), control);
-		if (s.name().length() > 22) r.tooltip(s.name());
+		if (s.hint() != null) r.tooltip(s.hint());
+		else if (s.name().length() > 22) r.tooltip(s.name());
 		if (ServerRules.caution(s)) r.caution(ServerRules.CAUTION + ".");
 		rows.put(s, r);
 	}
@@ -316,6 +330,7 @@ public final class ModSettingsPage extends Node {
 		Minecraft mc = Minecraft.getInstance();
 		List<String> clash = Keybinds.conflicts(mc, module.bind().mapping);
 		boolean showClash = !clash.isEmpty();
+		for (Map.Entry<Setting<?>, SettingRow> e : rows.entrySet()) e.getValue().control().enabled = e.getKey().usable();
 		if (showClash) conflictText.set("Also used by " + clash.getFirst() + (clash.size() > 1 ? " +" + (clash.size() - 1) : ""));
 		if (conflictRow.visible != showClash) conflictRow.visible = showClash;
 		if (revealPending && highlight != null && highlight.h > 0) {
@@ -331,7 +346,7 @@ public final class ModSettingsPage extends Node {
 	protected void draw(Ctx c) {
 		float mid = y + Tokens.H_CONTROL / 2f;
 		float tx = x + Tokens.H_CONTROL + 8;
-		Icons.drawCentered(c.g, Icons.module(module), Icons.Weight.FILL, tx + 6, mid, 12, module.enabled || !module.hasToggle() ? Tokens.TEXT : 0xFF8A8D90);
+		Icons.drawCentered(c.g, Icons.module(module), Icons.Weight.FILL, tx + 6, mid, 12, module.enabled || !module.hasToggle() ? Tokens.TEXT : Tokens.g(0xFF8A8D90));
 		float nameX = tx + 16;
 		float maxName = actionsLeft() - 8 - nameX;
 		name.drawEllipsized(c.g, nameX, mid, maxName, Tokens.TEXT);

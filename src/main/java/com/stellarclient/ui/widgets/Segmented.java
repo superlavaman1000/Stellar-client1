@@ -128,8 +128,8 @@ public class Segmented extends Node {
 		for (int i = 0; i < options.size(); i++) {
 			float cx = x + 1 + i * cw;
 			float near = Math.max(0, 1 - Math.abs(pos - i));
-			if (i == hot && i != sel) Paint.rect(c.g, cx, y + 1, cw, h - 2, Math.max(0, r - 0.5f), 0x14FFFFFF);
-			int col = Theme.mix(i == hot ? Tokens.TEXT_BODY : Tokens.TEXT_MUTED, Tokens.TEXT, near);
+			if (i == hot && i != sel) Paint.rect(c.g, cx, y + 1, cw, h - 2, Math.max(0, r - 0.5f), Tokens.g(0x14FFFFFF));
+			int col = Theme.mix(i == hot ? Tokens.TEXT_BODY : Tokens.TEXT_MUTED, Tokens.onAccent(), near);
 			labels.get(i).drawCentered(c.g, cx + cw / 2f, y + h / 2f, col);
 		}
 		if (showFocusRing()) Paint.outline(c.g, x - 1.5f, y - 1.5f, w + 3, h + 3, r + 1.5f, 1, Tokens.accent());

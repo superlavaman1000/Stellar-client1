@@ -38,6 +38,25 @@ public abstract class Module {
 		return setting;
 	}
 
+	/** Adds a setting under its own heading on the settings page (and, optionally, a tooltip for its row). */
+	protected <S extends Setting<?>> S add(String section, S setting) {
+		setting.setSection(section);
+		return add(setting);
+	}
+
+	protected <S extends Setting<?>> S add(String section, S setting, String hint) {
+		setting.setHint(hint);
+		return add(section, setting);
+	}
+
+	/**
+	 * The settings its page lists, in order. Usually {@link #settings()}; a page that gathers options from
+	 * several modules (Customize) adds theirs here. Each setting is still saved by the module that owns it.
+	 */
+	public List<Setting<?>> pageSettings() {
+		return settings();
+	}
+
 	public String id() {
 		return id;
 	}

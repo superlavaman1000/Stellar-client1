@@ -5,6 +5,7 @@ import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ColorSetting;
 import com.stellarclient.setting.NumberSetting;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -33,6 +34,18 @@ public abstract class HudModule extends Module {
 	public final ColorSetting accentColor = add(new ColorSetting("accent_color", "Accent color", DEFAULT_ACCENT));
 	/** Locked elements can't be moved or resized in the HUD editor. */
 	public final BooleanSetting locked = add(new BooleanSetting("locked", "Lock position", false));
+	// The rest of an element's own look. Like the three above, they only count while "Own style" is on;
+	// otherwise the element wears the global HUD style from the Customize page.
+	public final ColorSetting backgroundColor = add(new ColorSetting("background_color", "Background color", Theme.BACKGROUND));
+	public final BooleanSetting border = add(new BooleanSetting("border", "Border", false));
+	public final NumberSetting cornerRadius = add(new NumberSetting("corner_radius", "Corner roundness", 1, 0, 8, 1, "px"));
+	public final BooleanSetting textShadow = add(new BooleanSetting("text_shadow", "Text shadow", true));
+	/**
+	 * Off: the element follows the global HUD style. On: it uses its own Appearance settings. Changing one of
+	 * those switches it on (so does loading a config from before the global style, where they differ from the
+	 * defaults). Added last on purpose: a reset or a loaded value for it has the final word.
+	 */
+	public final BooleanSetting ownStyle = new BooleanSetting("own_style", "Own style", false);
 
 	protected HudModule(String id, String name, String description, int x, int y, boolean right, boolean bottom) {
 		this(id, name, description, Category.HUD, true, x, y, right, bottom);
@@ -46,6 +59,22 @@ public abstract class HudModule extends Module {
 		this.defaultRight = right;
 		this.defaultBottom = bottom;
 		resetPosition();
+		for (com.stellarclient.setting.Setting<?> look : ownLook()) look.onChange(() -> ownStyle.set(true));
+		ownStyle.setHint("On: this element keeps its own background, border, corners and text colour. Off: it follows the HUD style on the Customize page.");
+		add(ownStyle);
+	}
+
+	/** The settings that make up an element's own look (they switch "Own style" on when changed). */
+	public List<com.stellarclient.setting.Setting<?>> ownLook() {
+		return List.of(background, backgroundOpacity, textColor, backgroundColor, border, cornerRadius, textShadow);
+	}
+
+	/** The look to draw with: the element's own while "Own style" is on, else the global HUD style. */
+	public HudStyle.Look look() {
+		if (!ownStyle.get() || HudStyle.forceGlobal) return HudStyle.global();
+		int alpha = (int) Math.round(backgroundOpacity.get() * 2.55);
+		return new HudStyle.Look(background.get(), (alpha << 24) | (backgroundColor.get() & 0xFFFFFF), border.get(), accent(), 1f, true,
+			cornerRadius.get().floatValue(), textShadow.get(), textColor.get(), 0);
 	}
 
 	@Override
@@ -104,8 +133,9 @@ public abstract class HudModule extends Module {
 		return contentHeight(mc);
 	}
 
+	/** The element's size on screen: its own scale times the global HUD size. */
 	public float scaleFactor() {
-		return scale.get().floatValue();
+		return scale.get().floatValue() * HudStyle.scale();
 	}
 
 	public int screenWidth(Minecraft mc) {
@@ -166,7 +196,12 @@ public abstract class HudModule extends Module {
 		g.pose().translate(left, top);
 		g.pose().scale(s, s);
 		if (shouldRender(mc)) {
-			render(g, mc, 0, 0);
+			HudStyle.Look before = HudStyle.begin(look());
+			try {
+				render(g, mc, 0, 0);
+			} finally {
+				HudStyle.end(before);
+			}
 		} else {
 			// Placeholder shown in the HUD editor when there's nothing to display yet.
 			int w = contentWidth(mc);
@@ -181,13 +216,23 @@ public abstract class HudModule extends Module {
 
 	/** Panel color from the background settings (fully transparent when the background is off). */
 	public int panelColor() {
-		if (!background.get()) return 0;
-		int alpha = (int) Math.round(backgroundOpacity.get() * 2.55);
-		return (alpha << 24) | (Theme.BACKGROUND & 0xFFFFFF);
+		HudStyle.Look l = currentLook();
+		return l.background() ? l.fill() : 0;
 	}
 
 	public int text() {
-		return textColor.get();
+		return currentLook().text();
+	}
+
+	/** The look in force while this element draws; outside drawing (size questions), worked out afresh. */
+	protected HudStyle.Look currentLook() {
+		HudStyle.Look l = HudStyle.active();
+		return l != null ? l : look();
+	}
+
+	/** Extra padding (GUI px, may be negative) the look asks for around text. */
+	protected int extraPadding() {
+		return Math.max(-2, currentLook().padding());
 	}
 
 	public int accent() {
@@ -198,8 +243,11 @@ public abstract class HudModule extends Module {
 
 	/** Panel plus a thin accent strip on its left edge. */
 	protected void accentPanel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		HudStyle.Look l = currentLook();
 		int panel = panelColor();
-		if ((panel >>> 24) > 0) Theme.panel(g, x, y, w, h, panel);
-		if (background.get()) g.fill(x, y + 1, x + 1, y + h - 1, accent());
+		if ((panel >>> 24) > 0 || (l.background() && l.border())) Theme.panel(g, x, y, w, h, panel);
+		// With rounded corners the strip stops short of them, so it never pokes out of the curve.
+		int inset = Math.max(1, Math.round(Math.min(l.radius(), h / 2f - 1)));
+		if (l.background() && l.strip()) g.fill(x, y + inset, x + 1, y + h - inset, accent());
 	}
 }

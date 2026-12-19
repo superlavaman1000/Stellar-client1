@@ -31,6 +31,9 @@ import java.util.function.Supplier;
 public class ModCard extends Node {
 	public static final float WIDTH = 150;
 	public static final float HEIGHT = 102;
+	/** Height of a card in the mod menu's Compact density. */
+	public static final float COMPACT_HEIGHT = 70;
+	protected boolean compact;
 	private static final float PAD = 10;
 
 	private final Label name;
@@ -62,7 +65,7 @@ public class ModCard extends Node {
 		this.toggle = toggle;
 		this.open = open;
 		this.heart = add(new IconButton(Icons.HEART, null).weight(Icons.Weight.BOLD).iconScale(0.6f));
-		this.heart.color(0xFF777777);
+		this.heart.color(Tokens.g(0xFF777777));
 		this.gear = add(new IconButton(Icons.GEAR, open).iconScale(0.55f)).tooltip("Settings");
 		this.gear.visible = open != null;
 		this.state = add(new StateButton());
@@ -80,8 +83,15 @@ public class ModCard extends Node {
 
 	/** Wires the heart: {@code on} read every frame, {@code flip} called on click. */
 	public ModCard favorite(BooleanSupplier on, Runnable flip) {
-		heart.toggleIcon(Icons.HEART, 0xFFF2F2F2, on);
+		heart.toggleIcon(Icons.HEART, Tokens.g(0xFFF2F2F2), on);
 		heart.onClick = flip;
+		return this;
+	}
+
+	/** The smaller card of the Compact density: a 20 px icon and a 16 px bottom row. */
+	public ModCard compact(boolean on) {
+		this.compact = on;
+		this.h = on ? COMPACT_HEIGHT : HEIGHT;
 		return this;
 	}
 
@@ -118,13 +128,15 @@ public class ModCard extends Node {
 	protected void layout() {
 		float hb = 17;
 		heart.bounds(x + w - PAD - hb + 3, y + PAD - 3, hb, hb);
-		float by = y + h - PAD - 20;
-		float gx = x + PAD;
+		float bh = compact ? 16 : 20;
+		float pad = compact ? 7 : PAD;
+		float by = y + h - pad - bh;
+		float gx = x + pad;
 		if (gear.visible) {
-			gear.bounds(gx, by, 20, 20);
-			gx += 24;
+			gear.bounds(gx, by, bh, bh);
+			gx += bh + 4;
 		}
-		state.bounds(gx, by, x + w - PAD - gx, 20);
+		state.bounds(gx, by, x + w - pad - gx, bh);
 	}
 
 	@Override
@@ -152,13 +164,13 @@ public class ModCard extends Node {
 		float r = Tokens.R_PANEL;
 		Paint.rect(c.g, x, y, w, h, r, Theme.mix(Tokens.SURFACE, Tokens.CARD_HOVER, hv));
 		Paint.outline(c.g, x, y, w, h, r, 1, Theme.mix(Tokens.CARD_OUTLINE, Tokens.CARD_OUTLINE_HOVER, hv));
-		int nameColor = on ? Tokens.TEXT : 0xFF6F7275;
+		int nameColor = on ? Tokens.TEXT : Tokens.g(0xFF6F7275);
 		name.drawEllipsized(c.g, x + PAD, y + PAD + 4, w - PAD * 2 - 18, nameColor);
-		float iy = y + 47;
+		float iy = compact ? y + 33 : y + 47;
 		if (preview != null) {
-			preview.accept(new PreviewArea(c, x + PAD, y + 24, w - PAD * 2, 38, on));
+			preview.accept(new PreviewArea(c, x + PAD, y + 24, w - PAD * 2, compact ? 18 : 38, on));
 		} else {
-			Icons.drawCentered(c.g, icon, Icons.Weight.FILL, x + w / 2f, iy, 30, on ? 0xFFE3E3E3 : 0xFF7A7A7A);
+			Icons.drawCentered(c.g, icon, Icons.Weight.FILL, x + w / 2f, iy, compact ? 18 : 30, Tokens.g(on ? 0xFFE3E3E3 : 0xFF7A7A7A));
 		}
 	}
 
@@ -170,7 +182,7 @@ public class ModCard extends Node {
 		float bx = x - 4;
 		float by = y - 4;
 		Paint.pill(c.g, bx, by, bw, 9, Tokens.NEW_BADGE);
-		Text.drawCentered(c.g, TextRole.CAPTION, t, bx + bw / 2f, by + 4.5f, Tokens.TEXT);
+		Text.drawCentered(c.g, TextRole.CAPTION, t, bx + bw / 2f, by + 4.5f, 0xFFFFFFFF);
 	}
 
 	/** The wide Enabled / Disabled button. */
@@ -218,11 +230,11 @@ public class ModCard extends Node {
 				if (showFocusRing()) Paint.outline(c.g, x - 1.5f, y - 1.5f, w + 3, h + 3, Tokens.R_CONTROL + 1.5f, 1, Tokens.accent());
 				return;
 			}
-			int fill = on ? Tokens.ENABLED_FILL : 0xFF181B1E;
-			fill = Theme.mix(fill, 0xFFFFFFFF, 0.06f * hv);
+			int fill = on ? Tokens.ENABLED_FILL : Tokens.g(0xFF181B1E);
+			fill = Theme.mix(fill, Tokens.TEXT, 0.06f * hv);
 			fill = Theme.mix(fill, 0xFF000000, 0.2f * pr);
 			Paint.rect(c.g, x, y, w, h, Tokens.R_CONTROL, fill);
-			int text = on ? Tokens.ENABLED_TEXT : 0xFF5A5C5E;
+			int text = on ? Tokens.ENABLED_TEXT : Tokens.g(0xFF5A5C5E);
 			Text.drawCentered(c.g, TextRole.LABEL, on ? "Enabled" : "Disabled", x + w / 2f, y + h / 2f, Theme.mix(text, Tokens.TEXT, 0.15f * hv));
 			if (showFocusRing()) Paint.outline(c.g, x - 1.5f, y - 1.5f, w + 3, h + 3, Tokens.R_CONTROL + 1.5f, 1, Tokens.accent());
 		}

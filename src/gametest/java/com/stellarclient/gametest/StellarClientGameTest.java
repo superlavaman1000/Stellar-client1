@@ -207,8 +207,17 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
-		if ("qa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+		if ("customize".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The Customize page: colour schemes, densities, HUD presets, Stellar menu size, title and pause options (QaCustomizeTests).
+			QaCustomizeTests.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		if ("qascreens".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Layout and keyboard sweep of every Stellar screen at several sizes (QaScreensTests); STELLAR_QA=a,b picks cases.
+			// (This used to be a second "qa" branch that the gameplay QA above always took first, so it never ran.)
 			QaScreensTests.run(ctx);
 			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);

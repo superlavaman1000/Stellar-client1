@@ -67,7 +67,8 @@ public class StellarPauseScreen extends UiScreen {
 
 		row(Button.ghost("Back to Game", this::onClose).icon("person-simple-run").large());
 		row(MenuLinks.featherPrimary("Stellar Settings", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))).icon(Icons.GRID).large());
-		row(Button.ghost("Edit HUD", () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))).icon(Icons.EDIT_HUD).large());
+		com.stellarclient.settings.CustomizeModule cm = com.stellarclient.module.Modules.CUSTOMIZE;
+		if (cm.pauseEditHud.get()) row(Button.ghost("Edit HUD", () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))).icon(Icons.EDIT_HUD).large());
 		row(Button.ghost("Options", () -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options))).icon(Icons.SETTINGS).large());
 		customDialog().ifPresent(dialog -> row(Button.ghost(dialog.value().common().computeExternalTitle().getString(),
 			() -> minecraft.player.connection.showDialog(dialog, this)).icon(Icons.EXTERNAL).large())
@@ -75,6 +76,7 @@ public class StellarPauseScreen extends UiScreen {
 		disconnect = row(Button.ghost(CommonComponents.disconnectButtonLabel(minecraft.isLocalServer()).getString(), this::leave)
 			.icon(Icons.ARROW_LEFT).large());
 
+		if (cm.pauseLinks.get()) {
 		link("gui.advancements", () -> minecraft.gui.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this)));
 		link("gui.stats", () -> minecraft.gui.setScreen(new StatsScreen(this, minecraft.player.getStats())));
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
@@ -93,13 +95,16 @@ public class StellarPauseScreen extends UiScreen {
 		if (!SharedConstants.getCurrentVersion().dataVersion().isSideSeries()) {
 			link("menu.reportBugs", () -> ConfirmLinkScreen.confirmLinkNow(this, CommonLinks.SNAPSHOT_BUGS_FEEDBACK));
 		}
+		}
 
 		account = tool(new AccountChip(() -> minecraft.gui.setScreen(new SocialScreen(this))));
+		if (cm.pauseQuick.get()) {
 		tool(icon(Icons.COSMETICS, "Cosmetics", () -> minecraft.gui.setScreen(new WardrobeScreen(this))));
 		tool(icon(Icons.FRIENDS, "Stellar friends", () -> minecraft.gui.setScreen(new SocialScreen(this))));
 		tool(icon(Icons.PROFILES, "Profiles", () -> minecraft.gui.setScreen(new ProfilesScreen(this))));
 		tool(icon("sliders-horizontal", "Configs", () -> minecraft.gui.setScreen(new com.stellarclient.configs.ConfigsScreen(this))));
 		tool(icon("sword", "PvP Styles", () -> minecraft.gui.setScreen(new com.stellarclient.pvpstyles.PvpStylesScreen(this))));
+		}
 	}
 
 	private Button row(Button b) {
@@ -214,7 +219,7 @@ public class StellarPauseScreen extends UiScreen {
 		// The watermark: a giant, faint, tilted mark on the left (x 13-38%, y 13-60%).
 		float size = Math.min(w * 0.27f, h * 0.5f);
 		watermark.bounds(w * 0.255f - size / 2f, h * 0.365f - size / 2f, size, size);
-		watermark.visible = size > 40;
+		watermark.visible = size > 40 && com.stellarclient.module.Modules.CUSTOMIZE.pauseMark.get();
 	}
 
 	private float linkRowsHeight(float maxW, float linkH) {
@@ -263,7 +268,8 @@ public class StellarPauseScreen extends UiScreen {
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		super.extractBackground(g, mouseX, mouseY, partialTick);
 		// Near-black over the blurred world, a little deeper on the left where the watermark sits.
-		Paint.rect(g, 0, 0, width, height, DIM);
+		int dim = (int) Math.round(com.stellarclient.module.Modules.CUSTOMIZE.pauseDim.get() * 2.55);
+		Paint.rect(g, 0, 0, width, height, (dim << 24) | (DIM & 0xFFFFFF));
 		Paint.gradientH(g, 0, 0, width * 0.45f, height, 0, 0x66000000, 0x00000000);
 		Paint.gradientV(g, 0, height * 0.7f, width, height * 0.3f, 0, 0x00000000, 0x4D000000);
 	}

@@ -134,13 +134,13 @@ public class IconButton extends Node {
 			}
 			case GHOST -> {
 				if (on && iconOn == null) Paint.rect(c.g, x, y, w, h, r, Tokens.accent());
-				else if (hv > 0.01f) Paint.rect(c.g, x, y, w, h, r, Theme.withAlpha(0xFFFFFF, Math.round(0x1C * hv)));
-				fg = Theme.mix(0xFFC9CBCE, Tokens.TEXT, Math.max(hv, on ? 1 : 0));
+				else if (hv > 0.01f) Paint.rect(c.g, x, y, w, h, r, Theme.withAlpha(Tokens.TEXT, Math.round(0x1C * hv)));
+				fg = Theme.mix(Tokens.g(0xFFC9CBCE), Tokens.TEXT, Math.max(hv, on ? 1 : 0));
 			}
 			default -> {
 				int base = on && iconOn == null ? Tokens.accent() : Theme.mix(Tokens.RAISED, Tokens.RAISED_HOVER, hv);
 				Paint.rect(c.g, x, y, w, h, r, Theme.mix(base, 0xFF000000, pr * 0.25f));
-				fg = on && iconOn == null ? Tokens.TEXT : Theme.mix(0xFF8E9194, Tokens.TEXT_BODY, hv);
+				fg = on && iconOn == null ? Tokens.TEXT : Theme.mix(Tokens.g(0xFF8E9194), Tokens.TEXT_BODY, hv);
 			}
 		}
 		if (iconColor != 0) fg = iconColor;

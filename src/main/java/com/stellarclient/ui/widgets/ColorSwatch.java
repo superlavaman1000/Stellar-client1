@@ -108,7 +108,7 @@ public class ColorSwatch extends Node {
 		float r = Tokens.R_CONTROL;
 		if ((col >>> 24) < 0xF8) ColorPicker.checker(c.g, sx, sy, sw, sh);
 		Paint.rect(c.g, sx, sy, sw, sh, r, col);
-		int rim = isOpen() ? Tokens.accent() : Theme.mix(0x33FFFFFF, 0x80FFFFFF, hv);
+		int rim = isOpen() ? Tokens.accent() : Theme.mix(Tokens.g(0x33FFFFFF), Tokens.g(0x80FFFFFF), hv);
 		Paint.outline(c.g, sx, sy, sw, sh, r, 1, rim);
 		if (showFocusRing()) Paint.outline(c.g, sx - 1.5f, sy - 1.5f, sw + 3, sh + 3, r + 1.5f, 1, Tokens.accent());
 		if (!enabled) Paint.popAlpha();

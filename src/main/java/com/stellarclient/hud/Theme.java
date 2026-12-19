@@ -25,6 +25,12 @@ public final class Theme {
 
 	/** A panel with softened (1px-cut) corners so it reads as rounded at GUI scale. */
 	public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+		// A HUD element drawing with rounded corners or a border (the HUD style): see HudStyle.
+		HudStyle.Look look = HudStyle.active();
+		if (look != null && look.shaped()) {
+			HudStyle.panel(g, x, y, w, h, color, look);
+			return;
+		}
 		g.fill(x + 1, y, x + w - 1, y + h, color);
 		g.fill(x, y + 1, x + 1, y + h - 1, color);
 		g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);

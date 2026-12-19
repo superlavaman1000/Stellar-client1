@@ -30,6 +30,7 @@
 		"FirstPersonHandsMixin",
 		"FramerateLimitTrackerMixin",
 		"GameRendererMixin",
+		"GuiGraphicsExtractorMixin",
 		"GuiSetScreenMixin",
 		"HudMixin",
 		"ItemInHandLayerMixin",

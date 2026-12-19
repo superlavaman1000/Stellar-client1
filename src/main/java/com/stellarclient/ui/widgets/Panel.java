@@ -21,7 +21,8 @@ public class Panel extends Node {
 	public enum Style { PANEL, GLASS, CARD, NONE }
 
 	public Style style;
-	public float radius = Tokens.R_PANEL;
+	/** Corner radius; negative (the default) follows {@link Tokens#R_PANEL}. */
+	public float radius = -1;
 	public boolean shadow = true;
 	/**
 	 * Fully opaque fill in a world: for panels over content the screen draws itself (a map, a preview),
@@ -35,6 +36,7 @@ public class Panel extends Node {
 
 	@Override
 	protected void draw(Ctx c) {
+		float radius = this.radius < 0 ? Tokens.R_PANEL : this.radius;
 		switch (style) {
 			case PANEL -> {
 				if (shadow) Paint.shadow(c.g, x, y, w, h, radius, 14, 4, Tokens.SHADOW);

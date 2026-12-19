@@ -153,16 +153,16 @@ public final class MenuTabs extends Node {
 			int idle = Theme.mix(Tokens.SURFACE, Tokens.RAISED_HOVER, hv);
 			int on = Theme.mix(Tokens.accent(), Tokens.accentHover(), hv);
 			Paint.rect(c.g, x, y, w, h, r, Theme.mix(idle, on, g));
-			if (g < 0.99f) Paint.outline(c.g, x, y, w, h, r, 1, Theme.withAlpha(0xFFFFFF, Math.round(0x14 * (1 - g))));
+			if (g < 0.99f) Paint.outline(c.g, x, y, w, h, r, 1, Theme.withAlpha(Tokens.TEXT, Math.round(0x14 * (1 - g))));
 			float iconX = x + (H - Tokens.ICON_MD) / 2f + (8 - (H - Tokens.ICON_MD) / 2f) * g;
-			int fg = Theme.mix(Theme.mix(0xFFC9CBCE, Tokens.TEXT, hv), Tokens.TEXT, g);
+			int fg = Theme.mix(Theme.mix(Tokens.g(0xFFC9CBCE), Tokens.TEXT, hv), Tokens.onAccent(), g);
 			Icons.draw(c.g, icon, g > 0.5f ? Icons.Weight.FILL : Icons.Weight.BOLD, iconX, y + (h - Tokens.ICON_MD) / 2f, Tokens.ICON_MD, fg);
 			if (g > 0.05f) {
 				float tx = iconX + Tokens.ICON_MD + 5;
 				float room = x + w - 6 - tx;
 				if (room > 4) {
 					c.g.enableScissor((int) Math.floor(tx), (int) Math.floor(y), (int) Math.ceil(x + w - 4), (int) Math.ceil(y + h));
-					Text.drawTracked(c.g, TextRole.STRONG, label, tx, y + h / 2f, TRACKING, Theme.withAlpha(0xFFFFFF, Math.round(255 * g)));
+					Text.drawTracked(c.g, TextRole.STRONG, label, tx, y + h / 2f, TRACKING, Theme.withAlpha(Tokens.onAccent(), Math.round(255 * g)));
 					c.g.disableScissor();
 				}
 			}
@@ -171,7 +171,7 @@ public final class MenuTabs extends Node {
 				String s = n > 9 ? "9+" : Integer.toString(n);
 				float bw = Math.max(9, Text.width(TextRole.CAPTION, s) + 5);
 				Paint.pill(c.g, x + w - bw + 3, y - 3, bw, 9, Tokens.DANGER);
-				Text.drawCentered(c.g, TextRole.CAPTION, s, x + w - bw / 2f + 3, y + 1.5f, Tokens.TEXT);
+				Text.drawCentered(c.g, TextRole.CAPTION, s, x + w - bw / 2f + 3, y + 1.5f, 0xFFFFFFFF);
 			}
 			if (showFocusRing()) Paint.outline(c.g, x - 1.5f, y - 1.5f, w + 3, h + 3, r + 1.5f, 1, Tokens.accent());
 		}

@@ -20,6 +20,7 @@ import java.util.List;
 /** Every module in Stellar Client, in menu order. New feature modules get added here. */
 public final class Modules {
 	public static final StellarSettingsModule SETTINGS = new StellarSettingsModule();
+	public static final com.stellarclient.settings.CustomizeModule CUSTOMIZE = new com.stellarclient.settings.CustomizeModule();
 	public static final CrosshairModule CROSSHAIR = new CrosshairModule();
 	public static final com.stellarclient.pvp.CrosshairIndicatorsModule CROSSHAIR_INDICATORS = new com.stellarclient.pvp.CrosshairIndicatorsModule();
 	public static final com.stellarclient.pvp.BowChargeModule BOW_CHARGE = new com.stellarclient.pvp.BowChargeModule();
@@ -141,6 +142,7 @@ public final class Modules {
 		ALL.add(CUSTOM_MUSIC);
 		ALL.add(SOUNDS);
 		ALL.add(SETTINGS);
+		ALL.add(CUSTOMIZE);
 	}
 
 	private Modules() {

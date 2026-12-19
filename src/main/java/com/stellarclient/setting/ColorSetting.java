@@ -50,7 +50,9 @@ public class ColorSetting extends Setting<Integer> {
 	}
 
 	public void setChroma(boolean on) {
+		boolean was = chroma;
 		chroma = on;
+		if (was != on) changed();
 	}
 
 	@Override

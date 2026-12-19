@@ -34,19 +34,20 @@ public class IconText extends HudModule {
 	@Override
 	public int width(Minecraft mc) {
 		String t = current(mc);
-		return 4 + 16 + 3 + (t == null ? 0 : mc.font.width(t)) + 5;
+		return 4 + 16 + 3 + (t == null ? 0 : mc.font.width(t)) + 5 + extraPadding() * 2;
 	}
 
 	@Override
 	public int height(Minecraft mc) {
-		return 20;
+		return 20 + extraPadding() * 2;
 	}
 
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
 		String t = current(mc);
 		accentPanel(g, left, top, width(mc), height(mc));
-		g.item(icon.apply(mc), left + 4, top + 2);
-		g.text(mc.font, t, left + 23, top + 6, text(), true);
+		int pad = extraPadding();
+		g.item(icon.apply(mc), left + 4 + pad, top + 2 + pad);
+		g.text(mc.font, t, left + 23 + pad, top + 6 + pad, text(), true);
 	}
 }

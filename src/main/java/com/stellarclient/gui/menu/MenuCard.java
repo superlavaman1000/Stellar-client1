@@ -110,8 +110,8 @@ public final class MenuCard extends ModCard {
 		if (hv > 0.01f) Paint.shadow(c.g, x, y, w, h, Tokens.R_PANEL, 10, 3, Theme.withAlpha(0x000000, Math.round(0x70 * hv)));
 		if (group != null) {
 			// Two card edges peeking out above: this card is a stack of mods.
-			Paint.rect(c.g, x + 8, y - 4, w - 16, 6, Tokens.R_PANEL, Theme.mix(0xFF15181C, 0xFF1E2329, hv));
-			Paint.rect(c.g, x + 4, y - 2, w - 8, 6, Tokens.R_PANEL, Theme.mix(0xFF191C21, 0xFF232931, hv));
+			Paint.rect(c.g, x + 8, y - 4, w - 16, 6, Tokens.R_PANEL, Theme.mix(Tokens.g(0xFF15181C), Tokens.g(0xFF1E2329), hv));
+			Paint.rect(c.g, x + 4, y - 2, w - 8, 6, Tokens.R_PANEL, Theme.mix(Tokens.g(0xFF191C21), Tokens.g(0xFF232931), hv));
 		}
 		super.draw(c);
 	}
@@ -120,15 +120,15 @@ public final class MenuCard extends ModCard {
 	protected void drawOver(Ctx c) {
 		super.drawOver(c);
 		if (matched != null) {
-			float ty = y + 26;
-			Icons.draw(c.g, Icons.GEAR, Icons.Weight.BOLD, x + 10, ty - 3.5f, 7, Tokens.accentHover());
-			Text.drawEllipsized(c.g, TextRole.CAPTION, matched, x + 20, ty, w - 30, Tokens.accentHover());
+			float ty = compact ? y + 21 : y + 26;
+			Icons.draw(c.g, Icons.GEAR, Icons.Weight.BOLD, x + 10, ty - 3.5f, 7, Tokens.accentText());
+			Text.drawEllipsized(c.g, TextRole.CAPTION, matched, x + 20, ty, w - 30, Tokens.accentText());
 		}
 		if (module != null && ServerRules.blockedNote(module) != null) {
-			Icons.drawCentered(c.g, Icons.WARNING, Icons.Weight.FILL, x + w - 32, y + 15, 8, Tokens.WARNING);
+			Icons.drawCentered(c.g, Icons.WARNING, Icons.Weight.FILL, x + w - 32, y + (compact ? 12 : 15), 8, Tokens.WARNING);
 		} else if (module != null && ServerRules.caution(module)) {
 			// May not be allowed on some servers: the same sign, outlined (the tooltip says why).
-			Icons.drawCentered(c.g, Icons.WARNING, Icons.Weight.BOLD, x + w - 32, y + 15, 8, Tokens.WARNING);
+			Icons.drawCentered(c.g, Icons.WARNING, Icons.Weight.BOLD, x + w - 32, y + (compact ? 12 : 15), 8, Tokens.WARNING);
 		}
 	}
 }

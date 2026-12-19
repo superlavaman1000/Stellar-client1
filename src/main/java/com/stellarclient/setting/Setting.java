@@ -9,6 +9,10 @@ public abstract class Setting<T> {
 	private final T defaultValue;
 	protected T value;
 	private String group;
+	private String section;
+	private String hint;
+	private java.util.function.BooleanSupplier usable;
+	private Runnable onChange;
 
 	protected Setting(String id, String name, T defaultValue) {
 		this.id = id;
@@ -42,11 +46,54 @@ public abstract class Setting<T> {
 	}
 
 	public void set(T value) {
+		boolean changed = !java.util.Objects.equals(this.value, value);
 		this.value = value;
+		if (changed) changed();
+	}
+
+	/** Runs whenever the value really changes (by the player, a reset or a loaded config). */
+	public void onChange(Runnable onChange) {
+		this.onChange = onChange;
+	}
+
+	protected void changed() {
+		if (onChange != null) onChange.run();
 	}
 
 	public void reset() {
 		set(defaultValue);
+	}
+
+	/** The value a reset puts back. */
+	public T defaultValue() {
+		return defaultValue;
+	}
+
+	/** Heading this setting sits under on the settings page, or null for the page's usual section. */
+	public String section() {
+		return section;
+	}
+
+	public void setSection(String section) {
+		this.section = section;
+	}
+
+	/** A sentence about the option, shown as the row's tooltip; null for none. */
+	public String hint() {
+		return hint;
+	}
+
+	public void setHint(String hint) {
+		this.hint = hint;
+	}
+
+	/** False while another option makes this one do nothing: its row is greyed out. */
+	public boolean usable() {
+		return usable == null || usable.getAsBoolean();
+	}
+
+	public void setUsable(java.util.function.BooleanSupplier usable) {
+		this.usable = usable;
 	}
 
 	public abstract JsonElement toJson();

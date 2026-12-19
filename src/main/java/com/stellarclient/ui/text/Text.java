@@ -78,7 +78,7 @@ public final class Text {
 
 	/** The current GUI scale (1, 2, 3...). Read every frame; "Auto" changes with the window size. */
 	public static int guiScale() {
-		return Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+		return com.stellarclient.ui.UiScale.textScale();
 	}
 
 	/** The style for a role at the current GUI scale: use it to build your own Components. */
@@ -207,11 +207,13 @@ public final class Text {
 		if (ARGB.alpha(color) == 0) return;
 		float y = baseline - MC_BASELINE;
 		Matrix3x2f m = g.pose();
-		if (m.m00() == 1f && m.m11() == 1f && m.m01() == 0f && m.m10() == 0f) {
-			// Snap to the physical pixel grid (in screen space) so the 1:1 glyph bitmaps stay sharp.
-			float s = guiScale();
-			x = Math.round((m.m20() + x) * s) / s - m.m20();
-			y = Math.round((m.m21() + y) * s) / s - m.m21();
+		float sx = m.m00();
+		if (m.m01() == 0f && m.m10() == 0f && ((sx == 1f && m.m11() == 1f) || com.stellarclient.ui.UiScale.isFactor(sx, m.m11()))) {
+			// Snap to the physical pixel grid (in screen space) so the 1:1 glyph bitmaps stay sharp. The pose
+			// is either plain or scaled by the "Stellar menu size" factor; the window's real scale gives pixels.
+			float s = com.stellarclient.ui.UiScale.real();
+			x = (Math.round((m.m20() + x * sx) * s) / s - m.m20()) / sx;
+			y = (Math.round((m.m21() + y * sx) * s) / s - m.m21()) / sx;
 		}
 		if (probe != null) probe(g, seq, x, y, color);
 		g.pose().pushMatrix();

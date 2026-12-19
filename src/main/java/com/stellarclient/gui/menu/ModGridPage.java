@@ -55,6 +55,45 @@ public final class ModGridPage extends Node {
 	static boolean favoritesOnly;
 	static View view = View.GRID;
 
+	private static com.stellarclient.settings.CustomizeModule custom() {
+		return Modules.CUSTOMIZE;
+	}
+
+	private static boolean compact() {
+		return custom().menuDensity.is(com.stellarclient.settings.CustomizeModule.COMPACT);
+	}
+
+	private static float cardH() {
+		return compact() ? ModCard.COMPACT_HEIGHT : ModCard.HEIGHT;
+	}
+
+	private static float rowH() {
+		return compact() ? ModListRow.COMPACT_HEIGHT : ModListRow.HEIGHT;
+	}
+
+	/** Every mod in the order the Customize page asks for: favourites first, then A to Z or enabled first. */
+	private static List<Module> ordered() {
+		com.stellarclient.settings.CustomizeModule c = custom();
+		boolean az = c.menuSort.is(com.stellarclient.settings.CustomizeModule.SORT_AZ);
+		boolean on = c.menuSort.is(com.stellarclient.settings.CustomizeModule.SORT_ENABLED);
+		boolean favs = c.favoritesFirst.get();
+		if (!az && !on && !favs) return Modules.all();
+		List<Module> list = new ArrayList<>(Modules.all());
+		Comparator<Module> order = Comparator.comparingInt(m -> favs && m.favorite ? 0 : 1);
+		if (on) order = order.thenComparingInt(m -> m.enabled && m.hasToggle() ? 0 : 1);
+		if (az) order = order.thenComparing(m -> m.name().toLowerCase(Locale.ROOT));
+		list.sort(order); // stable: the usual menu order breaks ties
+		return list;
+	}
+
+	/** What decides the layout, so a change on the Customize page rebuilds the page. */
+	private static String layoutKey() {
+		com.stellarclient.settings.CustomizeModule c = custom();
+		return c.menuView.get() + c.menuDensity.get() + c.menuSort.get() + c.favoritesFirst.get();
+	}
+
+	private String builtFor = "";
+
 	private final BiConsumer<Module, String> openSettings;
 	private final Consumer<Module> openPage;
 	private final Map<String, String> filterNames = new LinkedHashMap<>();
@@ -72,6 +111,14 @@ public final class ModGridPage extends Node {
 	private int favoriteCount = -1;
 
 	public ModGridPage(BiConsumer<Module, String> openSettings, Consumer<Module> openPage) {
+		com.stellarclient.settings.CustomizeModule cm = custom();
+		view = cm.menuView.is(com.stellarclient.settings.CustomizeModule.VIEW_LIST) ? View.LIST : View.GRID;
+		if (cm.menuOpenOn.is(com.stellarclient.settings.CustomizeModule.OPEN_ALL)) {
+			filter = ALL;
+			favoritesOnly = false;
+		} else if (cm.menuOpenOn.is(com.stellarclient.settings.CustomizeModule.OPEN_SAVED)) {
+			filter = cm.menuLast.get();
+		}
 		this.openSettings = openSettings;
 		this.openPage = openPage;
 		filterNames.put("All", ALL);
@@ -111,6 +158,7 @@ public final class ModGridPage extends Node {
 	private void setFilter(String id) {
 		if (id == null) return;
 		filter = id;
+		custom().menuLast.set(id);
 		favoritesOnly = false;
 		search.setValue("");
 		openGroup = null;
@@ -123,6 +171,7 @@ public final class ModGridPage extends Node {
 	}
 
 	public void view(View v) {
+		custom().menuView.set(v == View.LIST ? com.stellarclient.settings.CustomizeModule.VIEW_LIST : com.stellarclient.settings.CustomizeModule.VIEW_GRID);
 		if (view == v) return;
 		view = v;
 		markDirty(true);
@@ -164,7 +213,7 @@ public final class ModGridPage extends Node {
 
 	/** Moves the list one row of cards up or down (arrow keys). */
 	public void scrollRows(int dir) {
-		float pitch = view == View.GRID ? ModCard.HEIGHT + ROW_GAP : ModListRow.HEIGHT + 6;
+		float pitch = view == View.GRID ? cardH() + ROW_GAP : rowH() + 6;
 		scroll.scrollTo(scroll.scrollY() + dir * pitch, false);
 	}
 
@@ -199,15 +248,31 @@ public final class ModGridPage extends Node {
 	/** Cards of one section: groups fold their members, rarely used mods wait behind "Show more". */
 	private List<Node> sectionItems(String sectionId, Set<ModuleGroups.Group> seen) {
 		List<Node> items = new ArrayList<>();
-		for (Module m : Modules.all()) {
+		// A to Z: a group sorts by its own name, not by the name of its first member.
+		boolean az = custom().menuSort.is(com.stellarclient.settings.CustomizeModule.SORT_AZ);
+		boolean favs = custom().favoritesFirst.get();
+		List<String> keys = new ArrayList<>();
+		for (Module m : ordered()) {
 			if (!inSection(m, sectionId)) continue;
 			ModuleGroups.Group g = ModuleGroups.groupOf(m);
 			if (g != null) {
-				if (seen.add(g)) items.add(groupItem(g));
+				if (seen.add(g)) {
+					items.add(groupItem(g));
+					keys.add("1" + g.name().toLowerCase(Locale.ROOT));
+				}
 				continue;
 			}
 			if (!StellarConfig.menuShowAll && ModuleGroups.advanced(m)) continue;
 			items.add(moduleItem(m, null));
+			keys.add((favs && m.favorite ? "0" : "1") + m.name().toLowerCase(Locale.ROOT));
+		}
+		if (az) {
+			List<Integer> idx = new ArrayList<>();
+			for (int i = 0; i < items.size(); i++) idx.add(i);
+			idx.sort(Comparator.comparing(keys::get));
+			List<Node> sorted = new ArrayList<>();
+			for (int i : idx) sorted.add(items.get(i));
+			return sorted;
 		}
 		return items;
 	}
@@ -221,12 +286,13 @@ public final class ModGridPage extends Node {
 	private Node moduleItem(Module m, String matchedSetting) {
 		Runnable settings = () -> openSettings.accept(m, matchedSetting);
 		Runnable page = () -> openPage.accept(m);
-		return view == View.GRID ? MenuCard.of(m, settings, page, matchedSetting) : ModListRow.of(m, settings, page, matchedSetting);
+		return view == View.GRID ? MenuCard.of(m, settings, page, matchedSetting).compact(compact())
+			: ModListRow.of(m, settings, page, matchedSetting).compact(compact());
 	}
 
 	private Node groupItem(ModuleGroups.Group g) {
 		Runnable open = () -> openGroup(g);
-		return view == View.GRID ? MenuCard.group(g, open) : ModListRow.group(g, open);
+		return view == View.GRID ? MenuCard.group(g, open).compact(compact()) : ModListRow.group(g, open).compact(compact());
 	}
 
 	private void rebuild() {
@@ -256,12 +322,12 @@ public final class ModGridPage extends Node {
 			content.add(new GroupHeading(g), items);
 		} else if (favoritesOnly) {
 			List<Node> items = new ArrayList<>();
-			for (Module m : Modules.all()) if (m.favorite) items.add(moduleItem(m, null));
+			for (Module m : ordered()) if (m.favorite) items.add(moduleItem(m, null));
 			if (items.isEmpty()) emptyText = "Click the heart on a mod to keep it here.";
 			else content.add(new Heading(Icons.HEART, "FAVOURITES", items.size() + (items.size() == 1 ? " mod" : " mods"), null), items);
 		} else if (filter.equals(NEW)) {
 			List<Node> items = new ArrayList<>();
-			for (Module m : Modules.all()) if (ModuleGroups.isNew(m)) items.add(moduleItem(m, null));
+			for (Module m : ordered()) if (ModuleGroups.isNew(m)) items.add(moduleItem(m, null));
 			if (items.isEmpty()) emptyText = "Nothing new right now.";
 			else content.add(new Heading(Icons.SPARKLE, "NEW IN STELLAR", items.size() + (items.size() == 1 ? " mod" : " mods"), null), items);
 		} else if (filter.equals(ALL)) {
@@ -361,6 +427,12 @@ public final class ModGridPage extends Node {
 		} else {
 			favoriteCount = -1;
 		}
+		String key = layoutKey();
+		if (!key.equals(builtFor)) {
+			builtFor = key;
+			view = custom().menuView.is(com.stellarclient.settings.CustomizeModule.VIEW_LIST) ? View.LIST : View.GRID;
+			markDirty(true);
+		}
 		if (dirty) rebuild();
 		super.render(c);
 	}
@@ -410,11 +482,13 @@ public final class ModGridPage extends Node {
 		private float place(float width, boolean apply) {
 			float cy = y;
 			boolean grid = view == View.GRID;
-			int cols = grid ? Math.min(4, Math.max(2, (int) ((width + ROW_GAP) / (MIN_CARD_W + ROW_GAP))))
+			boolean tight = compact();
+			float gap = grid ? (tight ? 6 : ROW_GAP) : (tight ? 3 : 6);
+			// Compact: narrower cards, so up to six fit across.
+			int cols = grid ? Math.min(tight ? 6 : 4, Math.max(2, (int) ((width + gap) / ((tight ? 96 : MIN_CARD_W) + gap))))
 				: width >= LIST_TWO_COLUMNS ? 2 : 1;
-			float gap = grid ? ROW_GAP : 6;
 			float cellW = (width - gap * (cols - 1)) / cols;
-			float cellH = grid ? ModCard.HEIGHT : ModListRow.HEIGHT;
+			float cellH = grid ? cardH() : rowH();
 			for (int b = 0; b < blocks.size(); b++) {
 				Block block = blocks.get(b);
 				if (block.head != null) {
@@ -431,7 +505,7 @@ public final class ModGridPage extends Node {
 				}
 				int rows = (block.items.size() + cols - 1) / cols;
 				cy += rows * (cellH + gap) - gap;
-				if (b < blocks.size() - 1) cy += 14;
+				if (b < blocks.size() - 1) cy += tight ? 9 : 14;
 			}
 			if (showMore != null) {
 				cy += 10;
@@ -489,10 +563,10 @@ public final class ModGridPage extends Node {
 				Icons.draw(c.g, icon, Icons.Weight.FILL, x, mid - 4.5f, 9, Theme.mix(Tokens.accent(), Tokens.accentHover(), hv));
 				tx += 13;
 			}
-			Text.drawTracked(c.g, TextRole.STRONG, title, tx, mid, 0.8f, Theme.mix(0xFFD5D7DA, Tokens.TEXT, hv));
+			Text.drawTracked(c.g, TextRole.STRONG, title, tx, mid, 0.8f, Theme.mix(Tokens.g(0xFFD5D7DA), Tokens.TEXT, hv));
 			float after = x + titleRight() + 8;
 			if (hv > 0.02f) {
-				Text.drawMid(c.g, TextRole.CAPTION, "See all  ›", after, mid, Theme.withAlpha(Tokens.accentHover() & 0xFFFFFF, Math.round(255 * hv)));
+				Text.drawMid(c.g, TextRole.CAPTION, "See all  ›", after, mid, Theme.withAlpha(Tokens.accentText() & 0xFFFFFF, Math.round(255 * hv)));
 				after += Text.width(TextRole.CAPTION, "See all  ›") + 8;
 			}
 			float right = x + w;
@@ -600,8 +674,8 @@ public final class ModGridPage extends Node {
 			float half = w / 2f;
 			float selX = view == View.GRID ? x : x + half;
 			Paint.rect(c.g, selX + 1, y + 1, half - 2, h - 2, r - 0.5f, Tokens.accent());
-			int gridCol = view == View.GRID ? Tokens.TEXT : 0xFF8E9194;
-			int listCol = view == View.LIST ? Tokens.TEXT : 0xFF8E9194;
+			int gridCol = view == View.GRID ? Tokens.onAccent() : Tokens.g(0xFF8E9194);
+			int listCol = view == View.LIST ? Tokens.onAccent() : Tokens.g(0xFF8E9194);
 			Icons.drawCentered(c.g, Icons.GRID, Icons.Weight.FILL, x + half / 2f, y + h / 2f, 10, gridCol);
 			// A list glyph: three rows of a dot and a line.
 			float lx = x + half + half / 2f - 4.5f;

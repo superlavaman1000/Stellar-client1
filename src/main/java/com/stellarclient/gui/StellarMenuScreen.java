@@ -64,8 +64,9 @@ public class StellarMenuScreen extends UiScreen {
 		panel = root.tree.add(new Panel(Panel.Style.GLASS));
 		grid = panel.add(new ModGridPage(this::openSettings, this::openPage));
 		tabs = root.tree.add(new MenuTabs());
-		tabs.add(Icons.GRID, "Mod Menu", this::showGrid, () -> settings == null || settings.module != Modules.SETTINGS);
+		tabs.add(Icons.GRID, "Mod Menu", this::showGrid, () -> settings == null || (settings.module != Modules.SETTINGS && settings.module != Modules.CUSTOMIZE));
 		tabs.add(Icons.SETTINGS, "Settings", () -> openSettings(Modules.SETTINGS, null), () -> settings != null && settings.module == Modules.SETTINGS);
+		tabs.add("palette", "Customize", () -> openSettings(Modules.CUSTOMIZE, null), () -> settings != null && settings.module == Modules.CUSTOMIZE);
 		tabs.add(Icons.EDIT_HUD, "Edit HUD", () -> go(new HudEditorScreen(this, null)), null);
 		tabs.add(Icons.STORE, "Store", () -> go(new ShopScreen(this)), null);
 		tabs.add(Icons.COSMETICS, "Wardrobe", () -> go(new WardrobeScreen(this)), null);
@@ -157,8 +158,12 @@ public class StellarMenuScreen extends UiScreen {
 
 	@Override
 	protected void layout(int w, int h) {
-		roomy = h >= 400 && w >= 640;
+		com.stellarclient.settings.CustomizeModule cm = Modules.CUSTOMIZE;
+		layoutKey = cm.menuWidth.get() + cm.menuHeader.get();
+		roomy = h >= 400 && w >= 640 && cm.menuHeader.get();
 		float pw = w < 600 ? w - 12 : Math.min(w - 12, Math.max(560, Math.min(880, Math.round(w * 0.68f))));
+		if (cm.menuWidth.is(com.stellarclient.settings.CustomizeModule.WIDTH_WIDE)) pw = Math.round((pw + Math.max(pw, w - 12)) / 2f);
+		else if (cm.menuWidth.is(com.stellarclient.settings.CustomizeModule.WIDTH_FULL)) pw = w - 12;
 		float px = Math.round((w - pw) / 2f);
 		float tabsY;
 		float panelY;
@@ -181,6 +186,21 @@ public class StellarMenuScreen extends UiScreen {
 		panel.bounds(px, panelY, pw, bottom - panelY);
 		pad = pw >= 560 ? 14 : 10;
 		placePages();
+	}
+
+	private String layoutKey = "";
+
+	@Override
+	public boolean themeAware() {
+		return true;
+	}
+
+	@Override
+	public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		// Menu width and the header are changed from this very screen: lay out again when they do.
+		com.stellarclient.settings.CustomizeModule cm = Modules.CUSTOMIZE;
+		if (!layoutKey.equals(cm.menuWidth.get() + cm.menuHeader.get())) layout(width, height);
+		super.extractRenderState(g, mouseX, mouseY, partialTick);
 	}
 
 	private void placePages() {
@@ -268,9 +288,10 @@ public class StellarMenuScreen extends UiScreen {
 			else title = "Mod Menu";
 			float tx = x + ww + 8;
 			Paint.vline(c.g, tx, y + 5, wh - 10, 1, 0x33FFFFFF);
-			Text.drawTracked(c.g, TextRole.HEADING, title.toUpperCase(Locale.ROOT), tx + 9, y + wh / 2f + 1, 0.9f, Tokens.TEXT);
+			// The header and version line sit on the game or the backdrop, not on a panel: always light text.
+			Text.drawTracked(c.g, TextRole.HEADING, title.toUpperCase(Locale.ROOT), tx + 9, y + wh / 2f + 1, 0.9f, 0xFFFFFFFF);
 			String version = "Stellar Client " + StellarClient.VERSION;
-			Text.drawCentered(c.g, TextRole.CAPTION, version, x + w / 2f, panel.bottom() + 10, Tokens.TEXT_FAINT);
+			Text.drawCentered(c.g, TextRole.CAPTION, version, x + w / 2f, panel.bottom() + 10, 0xFF5A5C5E);
 		}
 	}
 }

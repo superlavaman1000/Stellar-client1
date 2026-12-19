@@ -192,7 +192,7 @@ public class Dropdown extends Node {
 		@Override
 		protected void draw(Ctx c) {
 			Paint.shadow(c.g, x, y, w, h, Tokens.R_PANEL, 8, 3, Tokens.SHADOW);
-			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, 0xFA14171B);
+			Paint.rect(c.g, x, y, w, h, Tokens.R_PANEL, Tokens.POPOVER);
 			Paint.outline(c.g, x, y, w, h, Tokens.R_PANEL, 1, Tokens.HAIRLINE);
 		}
 
@@ -224,7 +224,7 @@ public class Dropdown extends Node {
 			protected void draw(Ctx c) {
 				if (isHovered()) highlight = index;
 				boolean chosen = options.get(index).equals(get.get());
-				if (highlight == index) Paint.rect(c.g, x, y, w, h, Tokens.R_CONTROL, 0x1AFFFFFF);
+				if (highlight == index) Paint.rect(c.g, x, y, w, h, Tokens.R_CONTROL, Tokens.g(0x1AFFFFFF));
 				label.drawEllipsized(c.g, x + 5, y + h / 2f, w - 18, chosen ? Tokens.TEXT : Tokens.TEXT_BODY);
 				if (chosen) Icons.drawCentered(c.g, Icons.CHECK, Icons.Weight.BOLD, x + w - 7, y + h / 2f, 7, Tokens.accent());
 			}

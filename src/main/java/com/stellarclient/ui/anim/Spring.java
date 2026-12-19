@@ -46,6 +46,7 @@ public final class Spring {
 			return x;
 		}
 		float c = 2f * zeta * (float) Math.sqrt(k);
+		dt = Math.min(0.25f, dt * Tokens.speed());
 		while (dt > 0) {
 			float h = Math.min(dt, 1f / 240f);
 			v += (k * (target - x) - c * v) * h;

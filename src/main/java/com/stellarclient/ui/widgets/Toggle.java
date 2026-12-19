@@ -79,7 +79,7 @@ public class Toggle extends Node {
 		float tx = x + (w - tw) / 2f;
 		float ty = y + (h - th) / 2f;
 		int track = Theme.mix(Tokens.TOGGLE_OFF_TRACK, Tokens.TOGGLE_ON_TRACK, t);
-		Paint.pill(c.g, tx, ty, tw, th, Theme.mix(track, 0xFFFFFFFF, 0.06f * hv));
+		Paint.pill(c.g, tx, ty, tw, th, Theme.mix(track, Tokens.TEXT, 0.06f * hv));
 		float k = Tokens.TOGGLE_KNOB;
 		float inset = (th - k) / 2f;
 		float kx = tx + inset + t * (tw - k - inset * 2);

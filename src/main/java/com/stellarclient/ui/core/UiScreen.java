@@ -3,6 +3,8 @@ package com.stellarclient.ui.core;
 import com.stellarclient.ui.Backdrop;
 import com.stellarclient.ui.Sfx;
 import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.UiScale;
+import com.stellarclient.ui.UiTheme;
 import com.stellarclient.ui.anim.Clock;
 import com.stellarclient.ui.anim.Ease;
 import com.stellarclient.ui.anim.Tween;
@@ -48,6 +50,8 @@ public abstract class UiScreen extends Screen {
 	 * (e.g. the title screen after Options), so returning feels the same as opening. Off by default.
 	 */
 	protected boolean fadeOnReturn;
+	/** The "Stellar menu size" factor this screen was last laid out for. */
+	private float laidOutFor = 1f;
 
 	protected UiScreen(Component title) {
 		super(title);
@@ -73,12 +77,45 @@ public abstract class UiScreen extends Screen {
 		if (opened && fadeOnReturn) openFade.from(0, 1, Tokens.OPEN_MS, Ease.OUT_CUBIC);
 	}
 
+	/**
+	 * False for a screen that must stay in Minecraft's own GUI pixels (the HUD editor, which shows the HUD at
+	 * its real size, and the world map with its one-pixel-per-block zoom). Everything else follows
+	 * "Stellar menu size" on the Customize page, see {@link UiScale}.
+	 */
+	public boolean usesUiScale() {
+		return !(this instanceof com.stellarclient.map.WorldMapScreen);
+	}
+
+	/**
+	 * True once a screen has been checked on a light colour scheme: every colour it draws comes from
+	 * {@link Tokens} (or {@link Tokens#g}). Other screens keep the dark scheme while Light is selected, see
+	 * {@link UiTheme}.
+	 */
+	public boolean themeAware() {
+		return false;
+	}
+
+	/** Start of a frame: the colour scheme this screen draws in, and a new layout when the menu size changed. */
+	private void beginFrame() {
+		UiTheme.use(themeAware());
+		if (minecraft != null && laidOutFor != UiScale.factorFor(this)) {
+			resize(minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
+		}
+	}
+
 	/** Place the nodes for this screen size. Called on open and on every resize. */
 	protected abstract void layout(int width, int height);
 
 	@Override
 	protected final void init() {
 		super.init();
+		// "Stellar menu size": lay out in the space the window has at that scale (drawing and the mouse follow).
+		laidOutFor = UiScale.factorFor(this);
+		if (laidOutFor != 1f) {
+			width = Math.max(1, (int) Math.ceil(minecraft.getWindow().getGuiScaledWidth() / laidOutFor));
+			height = Math.max(1, (int) Math.ceil(minecraft.getWindow().getGuiScaledHeight() / laidOutFor));
+		}
+		UiTheme.use(themeAware());
 		root.resize(width, height);
 		layout(width, height);
 		if (!opened) {
@@ -105,10 +142,12 @@ public abstract class UiScreen extends Screen {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		beginFrame();
 		clock.tick();
 		if (inWorld()) {
 			if (Tokens.menuBlur()) g.blurBeforeThisStratum();
-			if (worldDim > 0) Paint.rect(g, 0, 0, width, height, (Math.round(worldDim * 255) << 24));
+			float dim = Math.min(0.9f, worldDim * UiTheme.dimScale());
+			if (dim > 0) Paint.rect(g, 0, 0, width, height, (Math.round(dim * 255) << 24));
 		} else {
 			drawBackdrop(g, mouseX, mouseY);
 		}
@@ -132,6 +171,7 @@ public abstract class UiScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		if (typeAnywhere()) com.stellarclient.ui.widgets.TextField.textInput(this, true);
 		else com.stellarclient.ui.widgets.TextField.textInput(this, false);
+		UiTheme.use(themeAware());
 		float a = openFade.update(clock.dt);
 		g.pose().pushMatrix();
 		g.pose().translate(0, (1f - a) * Tokens.RISE);

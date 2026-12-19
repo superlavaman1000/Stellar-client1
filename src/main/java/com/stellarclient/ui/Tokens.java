@@ -10,6 +10,10 @@ import com.stellarclient.module.Modules;
  * <p>Units are GUI pixels (the space {@code Screen.width/height} are in). The values are Feather v2's
  * 1920x1080 measurements halved, i.e. they match Feather at GUI scale 2 on a 1080p window.
  * The accent follows the selected Stellar theme ({@link Theme#PRIMARY}, default purple #8B5CF6).
+ *
+ * <p>The colours and the two corner radii are not constants: {@link UiTheme} rewrites them when the player
+ * picks another colour scheme, panel opacity or corner roundness on the Customize page. The values written
+ * here are the default "Stellar Dark" look. Read them when you draw, never copy one into a static field.
  */
 public final class Tokens {
 	private Tokens() {
@@ -37,74 +41,96 @@ public final class Tokens {
 
 	/** A dark fill tinted with the accent (close button, selected rows). */
 	public static int accentDim() {
-		return Theme.mix(0xFF0E1114, Theme.PRIMARY, 0.18f);
+		return Theme.mix(SURFACE, Theme.PRIMARY, 0.18f);
+	}
+
+	/** Text and icons drawn on an accent fill: white, or near-black when the accent is very light. */
+	public static int onAccent() {
+		return UiTheme.onColor(Theme.PRIMARY);
+	}
+
+	/** An accent bright (or, on a light scheme, dark) enough to read as text on a panel. */
+	public static int accentText() {
+		return UiTheme.readable(accentHover());
+	}
+
+	/**
+	 * A neutral grey (or a white overlay such as {@code 0x14FFFFFF}) that was picked for the default dark
+	 * scheme, moved to the same place between the current scheme's background and text colours. On the
+	 * default scheme it is returned unchanged.
+	 */
+	public static int g(int argb) {
+		return UiTheme.map(argb);
 	}
 
 	/** Main panel behind a page, about 92% opaque so the blur shows through a little. */
-	public static final int PANEL = 0xEB0E1114;
+	public static int PANEL = 0xEB0E1114;
 	/** The same colour fully opaque (cards sitting on a panel). */
-	public static final int SURFACE = 0xFF0E1114;
+	public static int SURFACE = 0xFF0E1114;
 	/** Raised control: pills, search fields, gear and heart buttons, value chips. */
-	public static final int RAISED = 0xFF191C1F;
+	public static int RAISED = 0xFF191C1F;
 	/** Raised control when hovered. */
-	public static final int RAISED_HOVER = 0xFF22262A;
+	public static int RAISED_HOVER = 0xFF22262A;
 	/** Header chips (date, profile). */
-	public static final int CHIP = 0xFF111418;
+	public static int CHIP = 0xFF111418;
 	/** Card fill when hovered, and its outline. */
-	public static final int CARD_HOVER = 0xFF272D35;
-	public static final int CARD_OUTLINE = 0xFF161A1E;
-	public static final int CARD_OUTLINE_HOVER = 0xFF2E353F;
+	public static int CARD_HOVER = 0xFF272D35;
+	public static int CARD_OUTLINE = 0xFF161A1E;
+	public static int CARD_OUTLINE_HOVER = 0xFF2E353F;
 	/** Outline around a settings section box. */
-	public static final int SECTION_OUTLINE = 0xFF1A1E22;
+	public static int SECTION_OUTLINE = 0xFF1A1E22;
 	/** 1 px white line at about 8%: separators and glass rims. */
-	public static final int HAIRLINE = 0x14FFFFFF;
+	public static int HAIRLINE = 0x14FFFFFF;
 	/** Dark tint drawn over the blurred background inside glass panels. */
-	public static final int GLASS_TINT = 0xB30B0E12;
+	public static int GLASS_TINT = 0xB30B0E12;
+	/** Popovers, dropdown lists and dialogs: a touch lighter than a panel and nearly opaque. */
+	public static int POPOVER = 0xFA14171B;
+	public static int DIALOG = 0xFA111418;
 
 	/** Headings and active text. */
-	public static final int TEXT = 0xFFFFFFFF;
+	public static int TEXT = 0xFFFFFFFF;
 	/** Body text. */
-	public static final int TEXT_BODY = 0xFFE6E8EB;
+	public static int TEXT_BODY = 0xFFE6E8EB;
 	/** Labels next to controls, descriptions. */
-	public static final int TEXT_LABEL = 0xFF7A7A7A;
+	public static int TEXT_LABEL = 0xFF7A7A7A;
 	/** Placeholders and inactive pill text. */
-	public static final int TEXT_MUTED = 0xFF8A8C8E;
+	public static int TEXT_MUTED = 0xFF8A8C8E;
 	/** Disabled text and the version line. */
-	public static final int TEXT_FAINT = 0xFF5A5C5E;
+	public static int TEXT_FAINT = 0xFF5A5C5E;
 
 	/** Mod state bar: Enabled / Disabled. */
-	public static final int ENABLED_FILL = 0xFF19451B;
-	public static final int ENABLED_TEXT = 0xFF2E9A2E;
-	public static final int DISABLED_FILL = 0xFF24272B;
-	public static final int DISABLED_TEXT = 0xFF7A7A7A;
+	public static int ENABLED_FILL = 0xFF19451B;
+	public static int ENABLED_TEXT = UiTheme.ENABLED_TEXT_DARK;
+	public static int DISABLED_FILL = 0xFF24272B;
+	public static int DISABLED_TEXT = 0xFF7A7A7A;
 
 	/** Toggle switch colours (Feather v2 uses green for "on"). */
-	public static final int TOGGLE_ON_TRACK = 0xFF143A19;
-	public static final int TOGGLE_ON_KNOB = 0xFF2E9E2C;
-	public static final int TOGGLE_OFF_TRACK = 0xFF303234;
-	public static final int TOGGLE_OFF_KNOB = 0xFF7A7A7A;
+	public static int TOGGLE_ON_TRACK = 0xFF143A19;
+	public static int TOGGLE_ON_KNOB = 0xFF2E9E2C;
+	public static int TOGGLE_OFF_TRACK = 0xFF303234;
+	public static int TOGGLE_OFF_KNOB = 0xFF7A7A7A;
 
-	public static final int NEW_BADGE = 0xFF299127;
-	public static final int SCROLLBAR = 0xFF2E3132;
-	public static final int SCROLLBAR_HOVER = 0xFF4A4E52;
-	public static final int SLIDER_TRACK = 0xFF2A2D31;
-	public static final int KEYBIND_OUTLINE = 0xFF3A3D40;
+	public static int NEW_BADGE = 0xFF299127;
+	public static int SCROLLBAR = 0xFF2E3132;
+	public static int SCROLLBAR_HOVER = 0xFF4A4E52;
+	public static int SLIDER_TRACK = 0xFF2A2D31;
+	public static int KEYBIND_OUTLINE = 0xFF3A3D40;
 
-	public static final int DANGER = 0xFFE5484D;
-	public static final int SUCCESS = 0xFF2E9E2C;
-	public static final int WARNING = 0xFFF5A524;
+	public static int DANGER = 0xFFE5484D;
+	public static int SUCCESS = 0xFF2E9E2C;
+	public static int WARNING = 0xFFF5A524;
 
 	/** Full-screen dim behind modals. */
 	public static final int SCRIM = 0x99000000;
-	public static final int TOOLTIP = 0xF20B0D10;
+	public static int TOOLTIP = 0xF20B0D10;
 	public static final int SHADOW = 0x66000000;
 
 	// ---------------------------------------------------------------- shape
 
-	/** Corner radius of panels, cards and popovers. */
-	public static final float R_PANEL = 3f;
-	/** Corner radius of buttons, fields, chips and segmented buttons. */
-	public static final float R_CONTROL = 2f;
+	/** Corner radius of panels, cards and popovers (3 by default; follows "Corner roundness"). */
+	public static float R_PANEL = 3f;
+	/** Corner radius of buttons, fields, chips and segmented buttons (2 by default). */
+	public static float R_CONTROL = 2f;
 
 	// ---------------------------------------------------------------- spacing
 
@@ -153,6 +179,14 @@ public final class Tokens {
 	/** False when "Reduce motion" is on or "Menu animations" is off: everything snaps. */
 	public static boolean motion() {
 		return Modules.SETTINGS.animations.get() && !Modules.SETTINGS.reduceMotion.get();
+	}
+
+	/**
+	 * How fast menu animations play: 1 is normal, 2 is twice as fast ("Animation speed" on the Customize
+	 * page). Springs and tweens multiply their frame time by it.
+	 */
+	public static float speed() {
+		return UiTheme.speed;
 	}
 
 	/** "Menu blur" setting. */

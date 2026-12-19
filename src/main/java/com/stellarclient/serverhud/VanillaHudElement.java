@@ -61,6 +61,8 @@ public abstract class VanillaHudElement extends HudModule {
 	/** The text and accent colours belong to the server, so they are not offered. */
 	@Override
 	public List<Setting<?>> settings() {
-		return super.settings().stream().filter(s -> s != textColor && s != accentColor).toList();
+		// ...and the element draws Minecraft's own sprites, so the HUD style's panel options don't apply either.
+		return super.settings().stream().filter(s -> s != textColor && s != accentColor && s != backgroundColor && s != border
+			&& s != cornerRadius && s != textShadow && s != ownStyle).toList();
 	}
 }

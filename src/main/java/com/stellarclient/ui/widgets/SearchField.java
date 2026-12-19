@@ -54,7 +54,7 @@ public class SearchField extends TextField {
 			boolean over = overClear(c.mouseX(this), c.mouseY(this));
 			float cx = x + w - h / 2f;
 			float cy = y + h / 2f;
-			if (over) Paint.circle(c.g, cx, cy, 5.5f, 0x22FFFFFF);
+			if (over) Paint.circle(c.g, cx, cy, 5.5f, Tokens.g(0x22FFFFFF));
 			Icons.drawCentered(c.g, Icons.CLOSE, Icons.Weight.BOLD, cx, cy, 7, Theme.mix(Tokens.TEXT_MUTED, Tokens.TEXT, over ? 1 : 0));
 		}
 	}
