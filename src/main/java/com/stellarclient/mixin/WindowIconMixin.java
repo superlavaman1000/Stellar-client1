@@ -41,7 +41,7 @@ public abstract class WindowIconMixin {
 		com.llamalad7.mixinextras.injector.wrapoperation.Operation<List<IoSupplier<InputStream>>> original) throws IOException {
 		try {
 			return StellarLoading.icons();
-		} catch (IOException | RuntimeException e) {
+		} catch (RuntimeException e) {
 			// Keep Minecraft's own icon if ours can't be set.
 			StellarClient.LOGGER.warn("Couldn't set the Stellar window icon: {}", e.toString());
 			return original.call(icons, resources);

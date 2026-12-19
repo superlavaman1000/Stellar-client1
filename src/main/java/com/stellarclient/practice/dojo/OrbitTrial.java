@@ -64,7 +64,10 @@ final class OrbitTrial {
    boat=EntityTypes.OAK_BOAT.create(t.w,EntitySpawnReason.COMMAND);
    boat.snapTo(q[0]+.5,q[1]+.04,q[2]+.5,q[3],0);boat.addTag(TAG);
    t.w.addFreshEntity(boat);
+   //? if >=1.21.9
    t.p.startRiding(boat,true,false);
+   //? else
+   //t.p.startRiding(boat,true);
   }
  }
  void retry(boolean all){

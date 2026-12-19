@@ -8,10 +8,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 //? if >=1.21.9
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
-//? if >=26.2
 import net.minecraft.world.entity.EntityTypes;
-//? else
-//import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -153,10 +150,7 @@ public final class PreviewAvatar {
 	 */
 	public static AvatarRenderState state(float spin, float ageTicks, Cosmetic tryOn, float spinSpeed) {
 		AvatarRenderState state = new AvatarRenderState();
-		//? if >=26.2
 		state.entityType = EntityTypes.PLAYER;
-		//? else
-		//state.entityType = EntityType.PLAYER;
 		state.id = ID;
 		state.ageInTicks = ageTicks;
 		state.boundingBoxWidth = 0.6F;

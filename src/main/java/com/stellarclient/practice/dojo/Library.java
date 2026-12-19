@@ -10,6 +10,8 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemLore;
 import static net.minecraft.ChatFormatting.*;
 import static net.minecraft.world.item.Items.*;
+//? if <1.21.9
+//import static com.stellarclient.compat.LegacyItems.*;
 
 final class Library extends ChestMenu {
  static final int[] SLOTS={1,2,3,4,5,6,7,8,10,11,12,13,14,15,19,20,21,22,23,24,28,29,30,31,32,33,37,38,39,40,41,43};

@@ -116,7 +116,10 @@ public final class OrbitHubFilter {
 	private static void line(ServerLevel w, BlockPos pos, int line, String text) {
 		if (!(w.getBlockEntity(pos) instanceof SignBlockEntity s)) return;
 		SignText t = s.getText(SignTextSlot.FRONT);
+		//? if >=26.3
 		List<Component> lines = new ArrayList<>(t.getMessages(false));
+		//? else
+		//List<Component> lines = new ArrayList<>(List.of(t.getMessages(false)));
 		lines.set(line, Component.literal(text));
 		s.setText(new SignText(lines, lines, t.getColor(), t.hasGlowingText()), SignTextSlot.FRONT);
 		s.setChanged();

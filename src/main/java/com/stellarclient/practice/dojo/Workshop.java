@@ -21,6 +21,8 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static net.minecraft.world.item.enchantment.Enchantments.*;
+//? if <1.21.9
+//import static com.stellarclient.compat.LegacyItems.LUNGE;
 
 final class Workshop {
  static final BlockPos ENTRY=new BlockPos(-2,66,-14);
@@ -229,7 +231,8 @@ final class Workshop {
     BANE_OF_ARTHROPODS,LUCK_OF_THE_SEA,LURE);
   int i=0;
   for(var key:enchants){
-   int max=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key).value().getMaxLevel();
+   var holder=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key);if(holder.isEmpty())continue;
+   int max=holder.get().value().getMaxLevel();
    stock[2][i++]=room.items.ench(Items.ENCHANTED_BOOK,key,max);
   }
  }

@@ -251,6 +251,18 @@ def stellarRaw1216 = [
 		'encoder\\.writeToTexture\\(([^,;]+), ([\\w.]+), 0, 0, ([\\w.]+), ([\\w.]+), \\2\\.getWidth\\(\\), \\2\\.getHeight\\(\\), 0, 0\\);', 'encoder.writeToTexture($1, $2, 0, 0, $3, $4);'],
 	['<1.21.9', '(?<=profile|profile\\(\\))\\.properties\\(\\)', '.getProperties()', '(?<=profile|profile\\(\\))\\.getProperties\\(\\)', '.properties()'],
 	['<26.1', '(?<![\\w$.])(mc|minecraft)\\.services\\(\\)\\.sessionService\\(\\)', '$1.getMinecraftSessionService()', '(?<![\\w$.])(mc|minecraft)\\.getMinecraftSessionService\\(\\)', '$1.services().sessionService()'],
+	// Combat Hub before 1.21.9 (see also compat.LegacyItems and compat.SignSides)
+	['<26.3', 'import net\\.minecraft\\.world\\.level\\.block\\.entity\\.SignTextSlot;', 'import com.stellarclient.compat.SignSides;', 'import com\\.stellarclient\\.compat\\.SignSides;', 'import net.minecraft.world.level.block.entity.SignTextSlot;'],
+	['<26.3', '(?<![\\w$.])SignTextSlot(?=\\.)', 'com.stellarclient.compat.SignSides', '(?<!import )com\\.stellarclient\\.compat\\.SignSides(?=\\.(?:FRONT|BACK))', 'SignTextSlot'],
+	['<26.3', 'new SignText\\((\\w+), ?(\\w+),', 'new SignText(com.stellarclient.compat.SignSides.lines($1), com.stellarclient.compat.SignSides.lines($2),',
+		'new SignText\\(com\\.stellarclient\\.compat\\.SignSides\\.lines\\((\\w+)\\), com\\.stellarclient\\.compat\\.SignSides\\.lines\\((\\w+)\\),', 'new SignText($1, $2,'],
+	['<26.2', '(?<![\\w$.])EntityTypes\\.(?=[A-Z])', 'EntityType.', '(?<![\\w$.])EntityType\\.(?=[A-Z][A-Z_0-9]*(?![\\w$]))', 'EntityTypes.'],
+	['<26.2', 'import net\\.minecraft\\.world\\.entity\\.EntityTypes;', 'import net.minecraft.world.entity.EntityType;', 'import net\\.minecraft\\.world\\.entity\\.EntityType;(?=.*\\n.*EntityTypes)', 'import net.minecraft.world.entity.EntityTypes;'],
+	['<1.21.9', 'new ServerBossEvent\\(UUID\\.randomUUID\\(\\),', 'new ServerBossEvent(', 'new ServerBossEvent\\((?!UUID)', 'new ServerBossEvent(UUID.randomUUID(),'],
+	['<26.1', '(?<![\\w$.])(?:net\\.minecraft\\.world\\.level\\.)?ChunkPos\\.containing\\(', 'new net.minecraft.world.level.ChunkPos(', 'new net\\.minecraft\\.world\\.level\\.ChunkPos\\(', 'net.minecraft.world.level.ChunkPos.containing('],
+	['<26.1', '\\.entityTags\\(\\)', '.getTags()', '\\.getTags\\(\\)', '.entityTags()'],
+	['<1.21.9', '(?<![\\w$])(owner|p)\\.connection\\.hasClientLoaded\\(\\)', '$1.hasClientLoaded()', '(?<![\\w$])(owner|p)\\.hasClientLoaded\\(\\)', '$1.connection.hasClientLoaded()'],
+	['<1.21.9', '(?<![\\w$.])CUT_COPPER\\.waxed\\(\\)\\.unaffected\\(\\)', 'WAXED_CUT_COPPER', '(?<![\\w$.])WAXED_CUT_COPPER(?![\\w$])', 'CUT_COPPER.waxed().unaffected()'],
 	// GUI render state: submitGuiElement became addGuiElement in 26.1; samplers are separate objects from 1.21.11
 	['<26.1', 'guiRenderState\\.addGuiElement\\(', 'guiRenderState.submitGuiElement(', 'guiRenderState\\.submitGuiElement\\(', 'guiRenderState.addGuiElement('],
 	['<1.21.11', 'singleTexture\\(view, sampler\\)', 'singleTexture(view)', 'singleTexture\\(view\\)', 'singleTexture(view, sampler)'],

@@ -10,6 +10,7 @@ import net.minecraft.server.level.*;
 import net.minecraft.server.network.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+//? if >=26.3
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -48,12 +49,21 @@ public final class Rival extends ServerPlayer {
       CommonListenerCookie.createInitial(getGameProfile(),false)){
    // A local opponent has no socket. Reapply melee velocity the same way a client would.
    @Override public void send(Packet<?> packet){
+    //? if >=1.21.9
     if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.id()==Rival.this.getId())
+    //? else
+    //if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId()==Rival.this.getId())
+     //? if >=1.21.9
      impulse=motion.movement();
+     //? else
+     //impulse=new Vec3(motion.getXa(),motion.getYa(),motion.getZa());
    }
    @Override public void send(Packet<?> packet,io.netty.channel.ChannelFutureListener listener){send(packet);}
+   //? if >=1.21.9
    @Override public boolean hasClientLoaded(){return true;}
   };
+  //? if <1.21.9
+  //setClientLoaded(true);
   snapTo(pos,heading,0);
   setYHeadRot(heading);
   setYBodyRot(heading);
@@ -106,7 +116,10 @@ public final class Rival extends ServerPlayer {
   if(delay>0)delay--;
   if(retreat>0)retreat--;
   boolean lined=!tracking||Math.abs(Mth.wrapDegrees(aim-getYRot()))<24;
+  //? if >=1.21.11
   boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
+  //? else
+  //boolean close=canInteractWithEntity(target.getBoundingBox(),0.0);
   boolean block=shield && getOffhandItem().is(Items.SHIELD) && range<4.1 && delay>5 && (practice||level>=2) && !getCooldowns().isOnCooldown(getOffhandItem());
   if(block&&!isUsingItem())startUsingItem(InteractionHand.OFF_HAND);
   if(!block&&isUsingItem())stopUsingItem();
@@ -130,7 +143,10 @@ public final class Rival extends ServerPlayer {
   if(!block&&lined&&close&&delay==0&&getAttackStrengthScale(.5f)>.97f&&hasLineOfSight(target)
      &&(!crit||getDeltaMovement().y<0||onGround()&&!jumping)){
    attack(target);
+   //? if >=26.3
    swingAndResetAttackStrength(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
+   //? else
+   //swing(InteractionHand.MAIN_HAND,true);resetAttackStrengthTicker();
    combo++;crit=false;
    delay=(int)Math.ceil(getCurrentItemAttackStrengthDelay())+(level==1?12:level==2?3:0);
    retreat=level==3?4:level==2?2:0;

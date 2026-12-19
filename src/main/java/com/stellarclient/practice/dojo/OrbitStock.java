@@ -11,6 +11,8 @@ import net.minecraft.world.level.block.entity.*;
 import static net.minecraft.world.item.Items.*;
 import static net.minecraft.world.item.enchantment.Enchantments.*;
 import static net.minecraft.world.item.DyeColor.*;
+//? if <1.21.9
+//import static com.stellarclient.compat.LegacyItems.*;
 
 /**
  * The Orbit Hall's nine extra restocking chests (supplies 16-24), on top of the 15 the map always had. Like the
@@ -52,7 +54,7 @@ final class OrbitStock {
    var lookup=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
    for(int j=0;j<pairs.length;j+=2){
     @SuppressWarnings("unchecked") var key=(ResourceKey<Enchantment>)pairs[j];
-    s.enchant(lookup.getOrThrow(key),(Integer)pairs[j+1]);
+    var holder=lookup.get(key);if(holder.isPresent())s.enchant(holder.get(),(Integer)pairs[j+1]);
    }
    return s;
   }
