@@ -67,18 +67,16 @@ function compareVersions(a, b) {
 }
 
 /**
- * The Minecraft version Stellar Client is built for, as far as this PC knows without asking GitHub:
- * read from the Stellar mod already downloaded, else taken from the Stellar Client profile, else the
- * version this launcher shipped for. { mcVersion, dep }: dep is the mod's own "minecraft" dependency
- * (so "~26.3" also takes 26.3.1), or null when only the version is known.
+ * The Minecraft version Stellar Client plays: the Stellar Client profile's (picked next to Launch), else the
+ * version this launcher starts new profiles on. { mcVersion, dep }: dep is the "minecraft" dependency of the
+ * Stellar mod this PC already has for that version (so "~26.3" also takes 26.3.1), or null when there is none.
  */
 function supported() {
-  const jar = stellar.knownModJar();
-  const dep = jar ? modMeta(jar)?.depends?.minecraft : null;
-  const fromJar = dep ? stellar.exactMinecraftVersion(dep) : null;
-  if (fromJar) return { mcVersion: fromJar, dep };
   const profile = instances.list().find((i) => i.stellar);
-  return { mcVersion: profile?.mcVersion || stellar.STELLAR_MC_VERSION, dep: null };
+  const mcVersion = profile?.mcVersion || stellar.STELLAR_MC_VERSION;
+  const jar = stellar.knownModJar(mcVersion);
+  const dep = jar ? modMeta(jar)?.depends?.minecraft : null;
+  return { mcVersion, dep: dep || null };
 }
 
 /** Is this instance's Minecraft version one the Stellar mod runs on? */
@@ -186,7 +184,7 @@ function setEnabled(instanceId, on) {
  * notice is shown to the player when Stellar could not be added (the game still starts, without it).
  * Throws only when starting would crash: Stellar is in the instance but something it needs can't be.
  *
- * deps (for tests): { findModJar(progress), installMod(instanceId, project), latestFabricLoader(mcVersion) }.
+ * deps (for tests): { findModJar(progress, mcVersion), installMod(instanceId, project), latestFabricLoader(mcVersion) }.
  */
 /**
  * Every instance gets Stellar when its Minecraft version can run it: turns "Add Stellar" on (switching a
@@ -221,7 +219,7 @@ async function prepare(instanceId, progress = () => {}, deps = {}) {
 
   let jar = null;
   try {
-    jar = await findModJar(progress);
+    jar = await findModJar(progress, instance.mcVersion);
   } catch (err) {
     console.warn('[Stellar] Add Stellar: no Stellar Client jar:', err?.message || err);
   }

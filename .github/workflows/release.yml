@@ -35,6 +35,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew && ./gradlew build
       - run: rm -f build/libs/*-sources.jar
+      # One jar per Minecraft family (docs/MULTIVERSION.md). The 26.3 jar is uploaded first: launchers from
+      # before the version picker take the first Stellar jar of a release, and they are on 26.3.
+      - run: |
+          mkdir -p mod-first mod-rest
+          mv build/libs/stellar-client-*+mc26.3.jar mod-first/
+          mv build/libs/stellar-client-*.jar mod-rest/
       # Release page text for players: what to download, then docs/releases/<version>.md if it exists.
       - name: Release notes
         run: |
@@ -50,9 +56,12 @@ jobs:
           cat release-notes.md
       - uses: softprops/action-gh-release@v2
         with:
-          files: build/libs/stellar-client-*.jar
+          files: mod-first/stellar-client-*.jar
           body_path: release-notes.md
           generate_release_notes: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: mod-rest/stellar-client-*.jar
 
   launcher:
     name: Launcher installer

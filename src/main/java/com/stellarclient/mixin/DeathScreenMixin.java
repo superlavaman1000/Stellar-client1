@@ -26,6 +26,10 @@ public abstract class DeathScreenMixin {
 	private LocalPlayer player;
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$card(GuiGraphicsExtractor g, CallbackInfo ci) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
+	*///?} else
 	private void stellar$card(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		if (!Modules.DEATH_WAYPOINTS.enabled || !Modules.DEATH_WAYPOINTS.card.get()) return;
 		Screen self = (Screen) (Object) this;
