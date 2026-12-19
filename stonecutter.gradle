@@ -1,0 +1,10 @@
+// Stonecutter controller (docs/MULTIVERSION.md). The active version is the one src/ is written for right now;
+// commit with it set to 26.3. Switch with: gradlew "Set active project to 26.4", back with "Reset active project".
+plugins {
+	id 'dev.kikugie.stonecutter'
+	// Both Loom variants live in this one plugin jar: build.gradle picks fabric-loom (unobfuscated Minecraft,
+	// 26.1 and newer) or fabric-loom-remap (obfuscated, 1.21.x) per version.
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+}
+
+stonecutter.active '26.3'

@@ -1,12 +1,19 @@
-plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-}
+// The build of one Stellar jar. Stonecutter runs this script once per Minecraft version family
+// (versions/<family>/, see settings.gradle and docs/MULTIVERSION.md); `sc.current` is the family being built.
+def family = sc.current.project
+// Minecraft 26.1 and newer ship unobfuscated; 1.21.x needs Loom's remapping plugin and Mojang's mappings.
+def obfuscated = sc.current.parsed.matches('<26')
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = project.mod_version
+// The jar says which Minecraft it is for: stellar-client-0.10.5+mc26.3.jar. The mod's own version
+// (fabric.mod.json, what the game and Stellar Social see) stays the plain mod_version.
+version = "${project.mod_version}+mc${family}"
 group = project.maven_group
 
 base {
 	archivesName = project.archives_base_name
+	// Every family's jar lands in the one build/libs/ at the top of the repo (the launcher reads it there).
+	libsDirectory = rootProject.layout.buildDirectory.dir('libs')
 }
 
 // Automated in-game tests (gradlew runClientGameTest): starts Minecraft, creates a world,
@@ -30,39 +37,81 @@ loom.runs.configureEach {
 }
 
 // Tests never talk to the live Stellar Social server; the Social test starts its own bots.
+// The game test runs in build/run/clientGameTest (26.3) or build/run/clientGameTest-<family> at the top of the repo.
+def gameTestDir = rootProject.layout.buildDirectory.dir(family == '26.3' ? 'run/clientGameTest' : "run/clientGameTest-${family}").get().asFile
 loom {
 	runs {
 		matching { it.name == "clientGameTest" }.configureEach {
 			vmArg "-Dstellar.social.url=ws://127.0.0.1:1"
+			runDir = project.relativePath(gameTestDir)
 		}
 	}
 }
 
+// "gradlew runClientGameTest" runs the game test for the active family only (26.3). Pick another with
+// STELLAR_GAMETEST_MC=26.4 (environment) or -Pstellar.gametest.mc=26.4, or ask for it by path: gradlew :26.4:runClientGameTest
+def gameTestMc = System.getenv('STELLAR_GAMETEST_MC') ?: project.findProperty('stellar.gametest.mc')?.toString()
+def gameTestHere = gameTestMc ? gameTestMc == family : sc.current.active
+if (gradle.startParameter.taskNames.any { it.startsWith(":${family}:") }) gameTestHere = true
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+	def runIt = gameTestHere
+	onlyIf { runIt }
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	if (obfuscated) {
+		mappings loom.officialMojangMappings()
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	} else {
+		implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	}
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def modVersion = project.mod_version
+	def mcRange = project.property('stellar.mc_range').toString()
+	def javaVersion = project.java_version.toString()
+	inputs.property "version", modVersion
+	inputs.property "minecraft", mcRange
+	inputs.property "java", javaVersion
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand "version": modVersion, "minecraft": mcRange, "java": javaVersion
 	}
 	// Built-in copies of the files in data/ (badges, server rules); newer ones are downloaded from GitHub.
-	from("data") {
+	from(rootProject.file("data")) {
 		into "assets/stellar/data"
+	}
+	// Mixins a family can't have (their target doesn't exist there): stellar.mixins.exclude=A,B in
+	// versions/<family>/gradle.properties leaves them out of that family's stellar.mixins.json.
+	def mixinExcludes = (project.findProperty('stellar.mixins.exclude') ?: '').toString().split(',')*.trim().findAll { it }
+	inputs.property "mixinExcludes", mixinExcludes.join(',')
+	// The mixin compatibility level follows the family's Java (JAVA_21 on 1.21.x).
+	def mixinLevel = "JAVA_${javaVersion}".toString()
+	def resourcesOut = destinationDir
+	doLast {
+		def file = new File(resourcesOut, 'stellar.mixins.json')
+		def json = new groovy.json.JsonSlurper().parse(file)
+		if (mixinExcludes || json.compatibilityLevel != mixinLevel) {
+			['mixins', 'client', 'server'].each { key -> if (json[key]) json[key] = json[key].findAll { !(it in mixinExcludes) } }
+			json.compatibilityLevel = mixinLevel
+			file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+		}
 	}
 }
 
+def javaRelease = project.java_version.toString() as int
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = javaRelease
 	it.options.encoding = "UTF-8"
+	// Show every error at once (javac stops at 100), handy when porting to another Minecraft version.
+	it.options.compilerArgs += ['-Xmaxerrs', '10000']
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	sourceCompatibility = JavaVersion.toVersion(javaRelease)
+	targetCompatibility = JavaVersion.toVersion(javaRelease)
 }

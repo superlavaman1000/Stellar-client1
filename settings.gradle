@@ -4,9 +4,46 @@ pluginManagement {
 			name = 'Fabric'
 			url = 'https://maven.fabricmc.net/'
 		}
+		maven {
+			name = 'KikuGie Releases'
+			url = 'https://maven.kikugie.dev/releases'
+		}
 		mavenCentral()
 		gradlePluginPortal()
 	}
 }
 
+// Stonecutter builds one Stellar jar per Minecraft version family from the one src/ tree
+// (docs/MULTIVERSION.md). It only runs at build time: nothing of it ends up in the jars.
+plugins {
+	id 'dev.kikugie.stonecutter' version '0.10.1'
+}
+
 rootProject.name = 'stellar-client'
+
+// Every Minecraft version family Stellar has a folder for, oldest first: versions/<family>/gradle.properties
+// says which Minecraft, Fabric API and Java versions it builds with. A family is part of the build when its
+// gradle.properties has stellar.ported=true; the others only when asked for, with
+// -Pstellar.families=1.21.5,26.2 (or -Pstellar.families=all), so an unported family never breaks the build.
+def families = ['1.21', '1.21.2', '1.21.4', '1.21.5', '1.21.6', '1.21.9', '1.21.11', '26.1', '26.2', '26.3', '26.4']
+def asked = (providers.gradleProperty('stellar.families').getOrElse('')).split(',')*.trim().findAll { it }
+// A game test asked for on a family (STELLAR_GAMETEST_MC=1.21.5, see build.gradle) brings that family in too.
+asked += providers.environmentVariable('STELLAR_GAMETEST_MC').getOrElse('').trim() ?: []
+// The family src/ is switched to (stonecutter.gradle) is always included, so a switched tree keeps building.
+def activeFamily = (new File(settingsDir, 'stonecutter.gradle').text =~ /stonecutter\.active\s+'([^']+)'/).with { it.find() ? it.group(1) : null }
+def included = families.findAll { family ->
+	def props = new Properties()
+	def file = new File(settingsDir, "versions/${family}/gradle.properties")
+	if (file.exists()) file.withInputStream { props.load(it) }
+	props.getProperty('stellar.ported') == 'true' || family == activeFamily || asked.contains(family) || asked.contains('all')
+}
+
+stonecutter {
+	kotlinController = false
+	centralScript = 'build.gradle'
+	create(getRootProject()) {
+		versions(*included)
+		// The version src/ is written for, and the one switched back to before committing.
+		vcsVersion = '26.3'
+	}
+}
