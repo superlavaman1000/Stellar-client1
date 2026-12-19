@@ -199,7 +199,7 @@ final class EmotesLab {
 		stopAndStand(ctx, world);
 
 		// Another player model emoting beside you (a mannequin stands in for a Stellar player).
-		server.runCommand("summon minecraft:mannequin 2.5 100 -3 {Rotation:[20f,0f]}");
+		server.runCommand("summon minecraft:mannequin 1.6 100 0.3 {Rotation:[180f,0f]}");
 		ctx.waitTicks(10);
 		view(ctx, 340, 10);
 		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_CLAP, Cosmetic.EMOTE_SIT, Cosmetic.EMOTE_ORBIT}) {

@@ -109,10 +109,10 @@ public final class EmoteClips {
 			.still(14);
 	}
 
-	/** One arm across the waist, the other behind the back, and a deep bend at the hips. */
+	/** One arm across the waist, the other behind the back, and a bend at the hips. */
 	private static Clip bow() {
 		Pose ready = rest().rightArm(40, 50, 0).leftArm(-25, 30, 0).headFree(0.4f);
-		Pose down = rest().torso(64, 0, 0).head(8, 0, 0).headFree(1).rightArm(56, 60, 0).leftArm(-30, 35, 0).move(0, 0, -1.5f);
+		Pose down = rest().torso(40, 0, 0).head(4, 0, 0).headFree(1).rightArm(48, 60, 0).leftArm(-14, 30, 0).move(0, 0, -1f);
 		return new Clip()
 			.at(6, ready)
 			.at(18, down)
