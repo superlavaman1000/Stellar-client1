@@ -469,6 +469,11 @@ def stellar1212Texts = [
 	// Shared compat code written for 26.2 (compat/Keys, compat/Poses).
 	['InputConstants\\.isKeyDown\\(mc\\.getWindow\\(\\), key\\)', 'InputConstants .isKeyDown(mc.getWindow().getWindow(), key)'],
 	['poseStack\\.mulPose\\(rotation\\)', 'poseStack.mulPose(new org.joml.Quaternionf(rotation))'],
+	// Mixin handlers for 1.21.2 signatures: input events are plain numbers there, LevelChunk.setBlockState takes a boolean.
+	['private void (stellar\\$\\w+)\\(KeyEvent event, CallbackInfoReturnable<Boolean> cir\\) \\{', 'private void $1(int stellar\\$key, int stellar\\$scan, int stellar\\$mods, CallbackInfoReturnable<Boolean> cir) { KeyEvent event = new KeyEvent(stellar\\$key, stellar\\$scan, stellar\\$mods);'],
+	['private void (stellar\\$\\w+)\\(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir\\) \\{', 'private void $1(double stellar\\$x, double stellar\\$y, int stellar\\$button, CallbackInfoReturnable<Boolean> cir) { MouseButtonEvent event = new MouseButtonEvent(stellar\\$x, stellar\\$y, stellar\\$button);'],
+	['private void (stellar\\$\\w+)\\(long handle, CharacterEvent event, CallbackInfo ci\\) \\{', 'private void $1(long handle, int stellar\\$codepoint, int stellar\\$mods, CallbackInfo ci) { CharacterEvent event = new CharacterEvent(stellar\\$codepoint, stellar\\$mods);'],
+	[',int flags,CallbackInfoReturnable<BlockState> ', ',boolean flags,CallbackInfoReturnable<BlockState> '],
 ]
 stellar1212Names.each { entry ->
 	def (String from, String to) = entry

@@ -67,4 +67,23 @@ public abstract class GameRendererMixin {
 		return radius;
 	}
 	//?}
+	//? if =1.21.2 {
+	/*// Zoom and custom FOV (CameraMixin on 26.x): 1.21.2 works out both fields of view in getFov, the world's
+	// (useFovSetting true, once per frame) and the hand's (false).
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getFov", at = @At("RETURN"))
+	private float stellar$zoom(float fov, net.minecraft.client.Camera camera, float partialTicks, boolean world) {
+		if (!world) {
+			double zoom = Modules.ZOOM.current();
+			if (zoom <= 1.0001 || !Modules.ZOOM.zoomHand.get()) return fov;
+			return (float) (fov / zoom);
+		}
+		float custom = Modules.CAMERA.customFov();
+		if (custom > 0) {
+			int base = net.minecraft.client.Minecraft.getInstance().options.fov().get();
+			if (base > 0) fov = fov * custom / base;
+		}
+		double zoom = Modules.ZOOM.frameZoom();
+		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
+	}
+	*///?}
 }
