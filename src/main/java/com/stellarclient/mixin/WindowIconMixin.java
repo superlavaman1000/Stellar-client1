@@ -7,6 +7,9 @@ import com.stellarclient.gui.loading.StellarLoading;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+//? if <1.21.2 {
+/*import net.minecraft.server.packs.PackResources;
+*///?} else
 import net.minecraft.server.packs.PackMetadataResources;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,8 +25,13 @@ public abstract class WindowIconMixin {
 	private void setIcon(List<IoSupplier<InputStream>> icons) throws IOException {
 	}
 
+	//? if <1.21.2 {
+	/*@Inject(method = "setIcon(Lnet/minecraft/server/packs/PackResources;Lcom/mojang/blaze3d/platform/IconSet;)V", at = @At("HEAD"), cancellable = true)
+	private void stellar$icon(PackResources resources, IconSet icons, CallbackInfo ci) {
+	*///?} else {
 	@Inject(method = "setIcon(Lnet/minecraft/server/packs/PackMetadataResources;Lcom/mojang/blaze3d/platform/IconSet;)V", at = @At("HEAD"), cancellable = true)
 	private void stellar$icon(PackMetadataResources resources, IconSet icons, CallbackInfo ci) {
+	//?}
 		try {
 			setIcon(StellarLoading.icons());
 			ci.cancel();

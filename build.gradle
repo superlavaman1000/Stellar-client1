@@ -12,7 +12,8 @@ apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabr
 // GUI_TEXTURED), the texture classes were rewritten (compat DynamicTexture), Mth.clamp is gone, Fabric HUD layers
 // lost their frame-time argument (compat HudElementRegistry) and Fabric's block outline context was renamed.
 // UiPipelines builds real pipelines and has its own conditions instead.
-stonecutter.replacements.string(sc.current.parsed.matches('>=26.4')) {
+// Not registered for the 1.21 family: its own renames of the same imports (further down) would be blocked.
+if (!sc.current.parsed.matches('<1.21.2')) stonecutter.replacements.string(sc.current.parsed.matches('>=26.4')) {
 	exclude 'com/stellarclient/ui/render/UiPipelines.java'
 	replace 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;', 'import net.minecraft.client.gui.GuiPipeline;'
 	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline', 'net.minecraft.client.gui.GuiPipeline pipeline'
@@ -173,6 +174,7 @@ if (sc.current.parsed.matches('<1.21.2')) {
 			replace 'InputConstants.Type.KEYBOARD', 'InputConstants.Type.KEYSYM'
 			replace 'skin.body().texturePath()', 'skin.texture()'
 			replace '.cape().texturePath()', '.capeTexture()'
+			replace 'InteractionResult.SUCCESS_SERVER', 'InteractionResult.CONSUME'
 			replace 'Options::invertMouseY', 'Options::invertYMouse'
 			replace 'Hud.getMobEffectSprite(', 'net.minecraft.client.Minecraft.getInstance().getMobEffectTextures().get('
 			replace 'net.minecraft.client.multiplayer.chat.GuiMessageSource', 'com.stellarclient.compat.mc121.GuiMessageSource'

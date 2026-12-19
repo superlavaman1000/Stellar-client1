@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.shield.ShieldSkins;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -30,3 +31,4 @@ public abstract class ItemStackRenderStateMixin {
 		ShieldSkins.display(stellar$before == null ? ItemDisplayContext.NONE : stellar$before);
 	}
 }
+//?}

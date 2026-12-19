@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.special.ShieldSpecialRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -44,3 +45,4 @@ public abstract class ShieldSpecialRendererMixin {
 		return tint == -1 ? color : tint;
 	}
 }
+//?}

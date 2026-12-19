@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.shield.ShieldSkins;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -39,3 +40,4 @@ public abstract class SpecialModelWrapperMixin {
 		if (ShieldSkins.animated(skin)) output.setAnimated();
 	}
 }
+//?}

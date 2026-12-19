@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Queue;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
+//? if >=1.21.2
 import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.client.particle.ParticleRenderType;
 import org.spongepowered.asm.mixin.Final;
@@ -19,6 +20,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ParticleEngineMixin {
 	@Shadow
 	@Final
+	//? if <1.21.2 {
+	/*private Map<ParticleRenderType, Queue<Particle>> particles;
+	*///?} else
 	private Map<ParticleRenderType, ParticleGroup<?>> particles;
 	@Shadow
 	@Final
@@ -35,6 +39,9 @@ public abstract class ParticleEngineMixin {
 		int limit = Modules.TWEAKS.particleLimit();
 		if (limit <= 0) return;
 		int count = particlesToAdd.size();
+		//? if <1.21.2 {
+		/*for (Queue<Particle> group : particles.values()) count += group.size();
+		*///?} else
 		for (ParticleGroup<?> group : particles.values()) count += group.size();
 		if (count >= limit) ci.cancel();
 	}

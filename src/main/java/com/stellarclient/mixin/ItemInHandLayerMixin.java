@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.pvp.PvpOptimizerModule;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -31,3 +32,4 @@ public abstract class ItemInHandLayerMixin {
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHeld();
 	}
 }
+//?}

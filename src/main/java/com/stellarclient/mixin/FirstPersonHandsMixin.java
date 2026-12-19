@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stellarclient.module.Modules;
@@ -63,3 +64,4 @@ public abstract class FirstPersonHandsMixin {
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHand();
 	}
 }
+//?}

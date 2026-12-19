@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.trim.ArmorTrims;
 import java.util.ArrayList;
@@ -56,3 +57,4 @@ public abstract class EquipmentLayerRendererMixin {
 		collector.order(order + layers.size() + 1).submitModel(model, state, poseStack, RenderTypes.armorTrim(trim, false), light, OverlayTexture.NO_OVERLAY, -1, null, outline);
 	}
 }
+//?}

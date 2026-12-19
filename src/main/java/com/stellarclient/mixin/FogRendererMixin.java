@@ -7,7 +7,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 //? if <1.21.2 {
 /*import net.minecraft.client.renderer.FogRenderer;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?} else {
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.FogRenderer;
@@ -27,44 +26,42 @@ public abstract class FogRendererMixin {
 	// Far enough that fog never shows.
 	private static final float FAR = 100_000f;
 
-	@Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFogStart(F)V"))
-	private static void stellar$clearFog(Camera camera, FogRenderer.FogMode mode, float renderDistance, boolean thick, float partialTick, CallbackInfo ci,
-		@com.llamalad7.mixinextras.sugar.Local FogRenderer.FogData fog) {
-		// Blindness and Darkness keep their fog: seeing through them would be an unfair advantage.
-		if (camera.getEntity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS))) return;
-		FogType type = camera.getFluidInCamera();
-		if (type == FogType.WATER) {
-			if (!Modules.CLEAR_WATER.enabled) return;
-			float times = Modules.CLEAR_WATER.multiplier();
-			if (times == 0) {
-				clear(fog);
-				return;
-			}
-			float end = fog.end;
-			if (Modules.CLEAR_WATER.instant.get() && camera.getEntity() instanceof LocalPlayer player) {
-				end /= Math.max(0.25f, player.getWaterVision()); // undo the slow fade-in after diving
-			}
-			fog.end = end * times;
-			return;
-		}
-		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !(Modules.NO_FOG.enabled && Modules.NO_FOG.lava.get())) {
-			if (Modules.CLEAR_LAVA.noFog()) {
-				clear(fog);
-			} else {
-				fog.start = 0;
-				fog.end = com.stellarclient.visual.ClearLavaModule.HAZE_END;
-			}
-			return;
-		}
-		if (!Modules.NO_FOG.enabled) return;
-		if (type == FogType.LAVA && Modules.NO_FOG.lava.get()) clear(fog);
-		else if (type == FogType.POWDER_SNOW && Modules.NO_FOG.snow.get()) clear(fog);
-		else if (type == FogType.NONE && Modules.NO_FOG.world.get() && mode != FogRenderer.FogMode.FOG_SKY) clear(fog);
+	// 1.21 keeps the fog numbers in a private FogData, so the values are changed as they go to the shader.
+	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFogStart(F)V"))
+	private static float stellar$fogStart(float start, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Camera camera,
+		@com.llamalad7.mixinextras.sugar.Local(argsOnly = true) FogRenderer.FogMode mode) {
+		return stellar$fog(camera, mode, start, false);
 	}
 
-	private static void clear(FogRenderer.FogData fog) {
-		fog.start = FAR;
-		fog.end = FAR;
+	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFogEnd(F)V"))
+	private static float stellar$fogEnd(float end, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Camera camera,
+		@com.llamalad7.mixinextras.sugar.Local(argsOnly = true) FogRenderer.FogMode mode) {
+		return stellar$fog(camera, mode, end, true);
+	}
+
+	private static float stellar$fog(Camera camera, FogRenderer.FogMode mode, float value, boolean end) {
+		// Blindness and Darkness keep their fog: seeing through them would be an unfair advantage.
+		if (camera.getEntity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS))) return value;
+		FogType type = camera.getFluidInCamera();
+		if (type == FogType.WATER) {
+			if (!Modules.CLEAR_WATER.enabled) return value;
+			float times = Modules.CLEAR_WATER.multiplier();
+			if (times == 0) return FAR;
+			if (!end) return value;
+			if (Modules.CLEAR_WATER.instant.get() && camera.getEntity() instanceof LocalPlayer player) {
+				value /= Math.max(0.25f, player.getWaterVision()); // undo the slow fade-in after diving
+			}
+			return value * times;
+		}
+		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !(Modules.NO_FOG.enabled && Modules.NO_FOG.lava.get())) {
+			if (Modules.CLEAR_LAVA.noFog()) return FAR;
+			return end ? com.stellarclient.visual.ClearLavaModule.HAZE_END : 0;
+		}
+		if (!Modules.NO_FOG.enabled) return value;
+		if (type == FogType.LAVA && Modules.NO_FOG.lava.get()) return FAR;
+		if (type == FogType.POWDER_SNOW && Modules.NO_FOG.snow.get()) return FAR;
+		if (type == FogType.NONE && Modules.NO_FOG.world.get() && mode != FogRenderer.FogMode.FOG_SKY) return FAR;
+		return value;
 	}
 }
 *///?} else {

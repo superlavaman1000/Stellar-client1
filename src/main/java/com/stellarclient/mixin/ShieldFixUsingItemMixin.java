@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.stellarclient.pvp.ShieldFixesModule;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -18,3 +19,4 @@ public abstract class ShieldFixUsingItemMixin {
 		return ShieldFixesModule.usingItem(itemStack, owner, displayContext, using);
 	}
 }
+//?}

@@ -1,5 +1,6 @@
 package com.stellarclient.mixin;
 
+//? if >=1.21.2 {
 import com.stellarclient.inventory.InventoryStyle;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -40,3 +41,4 @@ public abstract class InventoryStyleScreenMixin {
 		if (InventoryStyle.drawDim((Screen) (Object) this, g)) ci.cancel();
 	}
 }
+//?}

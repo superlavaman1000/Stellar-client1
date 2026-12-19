@@ -52,12 +52,13 @@ public abstract class ScreenBackdropMixin {
 	 * Stellar's in-game toasts go above the open screen but under tooltips: first the toasts, then a toolkit
 	 * screen's own tooltip, then vanilla's deferred item tooltips.
 	 */
-	//? if >=1.21.2
+	//? if >=26.4 {
+	/*@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements()V"))
+	*///?} elif >=1.21.2 {
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
-		//? if >=26.4 {
-		/*target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements()V"))
-		*///?} else
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements(IIF)V"))
+	//?}
 	//? if >=26.4 {
 	/*private void stellar$toastsUnderTooltips(GuiGraphicsExtractor g, CallbackInfo ci) {
 		int mouseX = g.mouseX(), mouseY = g.mouseY();

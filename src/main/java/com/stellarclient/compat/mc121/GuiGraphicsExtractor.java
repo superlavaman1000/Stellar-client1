@@ -408,6 +408,10 @@ public final class GuiGraphicsExtractor {
 		pendingTooltip = () -> raw.renderTooltip(font, lines, xo, yo);
 	}
 
+	public void setTooltipForNextFrame(List<? extends FormattedCharSequence> lines, int xo, int yo) {
+		setTooltipForNextFrame(net.minecraft.client.Minecraft.getInstance().font, lines, xo, yo);
+	}
+
 	public void setComponentTooltipForNextFrame(Font font, List<Component> lines, int xo, int yo) {
 		pendingTooltip = () -> raw.renderComponentTooltip(font, lines, xo, yo);
 	}
