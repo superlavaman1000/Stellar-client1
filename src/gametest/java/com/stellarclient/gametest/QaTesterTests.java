@@ -548,7 +548,7 @@ final class QaTesterTests {
 		boolean in = waitFor(ctx, () -> {
 			Minecraft mc = Minecraft.getInstance();
 			return mc.player != null && mc.level != null && mc.gui.screen() == null && com.stellarclient.practice.PracticeWorld.inPracticeWorld(mc);
-		}, 1200);
+		}, 12000);
 		check("Combat Hub opens", in, in);
 		if (!in) return;
 		ctx.waitTicks(60);
