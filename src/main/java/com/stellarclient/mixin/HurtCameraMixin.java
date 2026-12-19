@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -23,3 +24,29 @@ public abstract class HurtCameraMixin {
 		return Modules.HURT_CAMERA.deathRoll(degrees);
 	}
 }
+//?} else {
+/*package com.stellarclient.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.renderer.GameRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+// 1.21.4: bobHurt reads the option directly and rotates with mulPose(Axis.rotationDegrees).
+@Mixin(GameRenderer.class)
+public abstract class HurtCameraMixin {
+	@ModifyExpressionValue(method = "bobHurt", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+	private Object stellar$hurtTilt(Object vanilla) {
+		return Modules.HURT_CAMERA.tilt(((Number) vanilla).doubleValue());
+	}
+
+	@ModifyArg(method = "bobHurt", at = @At(value = "INVOKE",
+		target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 0), index = 0)
+	private float stellar$deathRoll(float degrees) {
+		return Modules.HURT_CAMERA.deathRoll(degrees);
+	}
+}
+*///?}

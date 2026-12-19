@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import com.stellarclient.badges.Badges;
@@ -56,3 +57,49 @@ public class AvatarRendererMixin {
 		state.showCape = true;
 	}
 }
+//?} else {
+/*package com.stellarclient.mixin;
+
+import com.stellarclient.badges.Badges;
+import com.stellarclient.cosmetics.Cosmetic;
+import com.stellarclient.cosmetics.CosmeticTextures;
+import com.stellarclient.cosmetics.RemoteCosmetics;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// 1.21.4: PlayerRenderer and PlayerRenderState (AvatarRenderer before 1.21.9); the own-nametag check is in LivingEntityRendererMixin.
+@Mixin(PlayerRenderer.class)
+public class AvatarRendererMixin {
+	@Inject(method = "extractRenderState(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;F)V", at = @At("TAIL"))
+	private void stellar$emote(AbstractClientPlayer entity, PlayerRenderState state, float partialTicks, CallbackInfo ci) {
+		com.stellarclient.emotes.Emotes.extract(state);
+	}
+
+	@Inject(method = "extractRenderState(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;F)V", at = @At("TAIL"))
+	private void stellar$cape(AbstractClientPlayer entity, PlayerRenderState state, float partialTicks, CallbackInfo ci) {
+		Minecraft mc = Minecraft.getInstance();
+		state.nameTag = com.stellarclient.practice.BotLook.health(entity, state.nameTag);
+		state.nameTag = Modules.NAMETAG_POPS.decorate(entity, state.nameTag);
+		state.nameTag = Modules.TIER_TAGGER.decorateNametag(state.nameTag, entity.getUUID());
+		if (Modules.BADGES.nametags.get()) state.nameTag = Badges.decorate(state.nameTag, entity.getUUID(), entity.getName().getString());
+		if (!Modules.COSMETICS.enabled) return;
+		if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
+		Cosmetic cape = RemoteCosmetics.equipped(entity, Cosmetic.Slot.CAPE);
+		if (cape == null) return;
+		ResourceLocation id = CosmeticTextures.cape(cape, state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA));
+		if (id == null) return;
+		PlayerSkin skin = state.skin;
+		state.skin = new PlayerSkin(skin.texture(), skin.textureUrl(), id, id, skin.model(), skin.secure());
+		state.showCape = true;
+	}
+}
+*///?}

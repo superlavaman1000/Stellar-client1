@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -24,3 +25,38 @@ public class LivingEntityRendererMixin {
 		if (state instanceof AvatarRenderState) CosmeticsLayer.origin(state, poseStack);
 	}
 }
+//?} else {
+/*package com.stellarclient.mixin;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.stellarclient.cosmetics.CosmeticsLayer;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// 1.21.4: render(state, pose, buffers, light) and, for the own-nametag badge, shouldShowName on LivingEntityRenderer.
+@Mixin(LivingEntityRenderer.class)
+public class LivingEntityRendererMixin {
+	@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+		at = @At("HEAD"))
+	private void stellar$petOrigin(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
+		if (state instanceof PlayerRenderState) CosmeticsLayer.origin(state, poseStack);
+	}
+
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At("RETURN"))
+	private boolean stellar$ownName(boolean shown, LivingEntity entity, double distanceSq) {
+		if (shown) return true;
+		Minecraft mc = Minecraft.getInstance();
+		return entity == mc.player && Modules.BADGES.enabled && Modules.BADGES.ownNametag.get()
+			&& !mc.options.getCameraType().isFirstPerson() && !mc.options.hideGui && !entity.isInvisible() && !entity.isVehicle();
+	}
+}
+*///?}

@@ -1,3 +1,4 @@
+//? if >=1.21.5 {
 package com.stellarclient.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -37,3 +38,38 @@ public abstract class GameRendererMixin {
 		return radius;
 	}
 }
+//?} else {
+/*package com.stellarclient.mixin;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.renderer.GameRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// 1.21.4: bobHurt(PoseStack, float); the menu blur radius is the "Radius" uniform set in processBlurEffect.
+@Mixin(GameRenderer.class)
+public abstract class GameRendererMixin {
+	@Inject(method = "bobHurt", at = @At("TAIL"))
+	private void stellar$roll(PoseStack poseStack, float partialTick, CallbackInfo ci) {
+		float roll = Modules.CAMERA.rollDegrees();
+		if (roll != 0) poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
+	}
+
+	@Inject(method = "render", at = @At("HEAD"))
+	private void stellar$frame(CallbackInfo ci) {
+		com.stellarclient.hud.StellarHud.frame();
+	}
+
+	@ModifyArg(method = "processBlurEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/PostChain;setUniform(Ljava/lang/String;F)V"), index = 1, require = 0)
+	private float stellar$menuBlur(float radius) {
+		if (com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return com.stellarclient.ui.UiTheme.blurRadius((int) radius);
+		return radius;
+	}
+}
+*///?}
