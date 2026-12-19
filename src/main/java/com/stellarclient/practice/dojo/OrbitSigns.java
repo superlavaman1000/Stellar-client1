@@ -29,10 +29,14 @@ final class OrbitSigns {
    if(seen.contains(tag))continue;
    Title t=new Title(level);
    String color=i%2==0?"#87E7FF":"#CEA7FF";
-   //? if <1.21.2 || =1.21.4 {
-   /*String data="{alignment:'center',text:'{\"text\":\""+titles[i]+"\",\"bold\":true,\"color\":\""+color+"\"}',background:0,shadow:0b,brightness:{block:15,sky:15},line_width:300,transformation:{translation:[0f,0f,0f],scale:["+(g.legacy?"2.5f,2.5f,2.5f":"1.6f,1.6f,1.6f")+"],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}"; // up to 1.21.4: the text is a JSON string
+   //? if !=1.21.4 {
+   //? if <1.21.2 {
+   /*String data="{alignment:'center',text:'{\"text\":\""+titles[i]+"\",\"bold\":true,\"color\":\""+color+"\"}',background:0,shadow:0b,brightness:{block:15,sky:15},line_width:300,transformation:{translation:[0f,0f,0f],scale:["+(g.legacy?"2.5f,2.5f,2.5f":"1.6f,1.6f,1.6f")+"],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}"; // 1.21: the text is a JSON string
    *///?} else
    String data="{text:{text:'"+titles[i]+"',bold:true,color:'"+color+"'},background:0,shadow:0b,brightness:{block:15,sky:15},line_width:300,transformation:{translation:[0f,0f,0f],scale:["+(g.legacy?"2.5f,2.5f,2.5f":"1.6f,1.6f,1.6f")+"],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}";
+   //?} else {
+   /*String data="{alignment:'center',text:'{\"text\":\""+titles[i]+"\",\"bold\":true,\"color\":\""+color+"\"}',background:0,shadow:0b,brightness:{block:15,sky:15},line_width:300,transformation:{translation:[0f,0f,0f],scale:["+(g.legacy?"2.5f,2.5f,2.5f":"1.6f,1.6f,1.6f")+"],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f]}}"; // up to 1.21.4: the text is a JSON string
+   *///?}
    //? if <1.21.2 {
    /*try{t.load(TagParser.parseTag(data));}
    *///?} else

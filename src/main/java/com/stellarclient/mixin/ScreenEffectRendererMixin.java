@@ -46,9 +46,15 @@ public abstract class ScreenEffectRendererMixin {
 public abstract class ScreenEffectRendererMixin {
 	/** Moves the first-person fire overlay down so it covers less of the screen. */
 	//? if !=1.21.4 {
+	//? if >=26.1 {
 	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
 	private void stellar$lowFire(PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite sprite, Operation<Void> original) {
+	//?} else {
+	/*@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
+	private void stellar$lowFire(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource collector, TextureAtlasSprite sprite, Operation<Void> original) {
+	*///?}
 	//?} else {
 	/*@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
@@ -73,8 +79,9 @@ public abstract class ScreenEffectRendererMixin {
 		poseStack.popPose();
 	}
 
-	/** Clear Water: no blue underwater tint over the screen. */
+	/** Clear Water: no blue underwater tint over the screen. 26.1 and older: renderScreenEffect draws it with renderWater. */
 	//? if !=1.21.4 {
+	//? if >=26.2 {
 	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
 		//? if >=26.3 {
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitWater(Lnet/minecraft/client/renderer/state/level/PlayerRenderState$WaterOverlay;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
@@ -86,6 +93,14 @@ public abstract class ScreenEffectRendererMixin {
 		SubmitNodeCollector collector, Operation<Void> original) {
 		if (!Modules.CLEAR_WATER.hidesTint()) original.call(overlay, poseStack, collector);
 	}
+	//?} else {
+	/*@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
+	private void stellar$clearWater(net.minecraft.client.Minecraft minecraft, PoseStack poseStack,
+		net.minecraft.client.renderer.MultiBufferSource buffers, Operation<Void> original) {
+		if (!Modules.CLEAR_WATER.hidesTint()) original.call(minecraft, poseStack, buffers);
+	}
+	*///?}
 
 	/** Shrinks or hides the totem pop animation. */
 	@WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",

@@ -145,9 +145,15 @@ public abstract class HudMixin {
 	//? if >=1.21.2 {
 	//? if !=1.21.4 {
 	/** Skips the carved-pumpkin blur when Clear Overlays asks for it. */
+	//? if >=26.2 {
 	@WrapWithCondition(method = "extractCameraOverlays", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/Hud;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V"))
 	private boolean stellar$pumpkin(Hud hud, GuiGraphicsExtractor graphics, Identifier texture, float alpha) {
+	//?} else {
+	/*@WrapWithCondition(method = "renderCameraOverlays", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V"))
+	private boolean stellar$pumpkin(net.minecraft.client.gui.Gui hud, GuiGraphicsExtractor graphics, Identifier texture, float alpha) {
+	*///?}
 	//?} else {
 	/*@WrapWithCondition(method = "renderCameraOverlays", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/ResourceLocation;F)V"))
@@ -158,7 +164,10 @@ public abstract class HudMixin {
 
 	/** Crosshair Indicators: no vanilla crosshair while it's a square, no vanilla attack indicator while Stellar draws it. */
 	//? if !=1.21.4 {
+	//? if >=26.1 {
 	@WrapWithCondition(method = "extractCrosshair", at = @At(value = "INVOKE",
+	//?} else
+	/*@WrapWithCondition(method = "renderCrosshair", at = @At(value = "INVOKE",*/
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
 	private boolean stellar$crosshairSprites(GuiGraphicsExtractor graphics, com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline, Identifier sprite, int x, int y, int w, int h) {
 	//?} else {
@@ -171,7 +180,10 @@ public abstract class HudMixin {
 	}
 
 	//? if !=1.21.4 {
+	//? if >=26.1 {
 	@WrapWithCondition(method = "extractCrosshair", at = @At(value = "INVOKE",
+	//?} else
+	/*@WrapWithCondition(method = "renderCrosshair", at = @At(value = "INVOKE",*/
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V"))
 	private boolean stellar$crosshairProgress(GuiGraphicsExtractor graphics, com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline, Identifier sprite, int sw, int sh, int tx, int ty, int x, int y, int w, int h) {
 	//?} else {
@@ -184,7 +196,10 @@ public abstract class HudMixin {
 
 	/** Saturation and held-food preview over the hunger bar. */
 	//? if !=1.21.4 {
+	//? if >=26.1 {
 	@org.spongepowered.asm.mixin.injection.Inject(method = "extractFood", at = @At("TAIL"))
+	//?} else
+	/*@org.spongepowered.asm.mixin.injection.Inject(method = "renderFood", at = @At("TAIL"))*/
 	private void stellar$hunger(GuiGraphicsExtractor graphics, net.minecraft.world.entity.player.Player player, int yLineBase, int xRight,
 	//?} else {
 	/*@org.spongepowered.asm.mixin.injection.Inject(method = "renderFood", at = @At("TAIL"))

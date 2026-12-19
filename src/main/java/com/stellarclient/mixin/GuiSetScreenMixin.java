@@ -37,18 +37,20 @@ public abstract class GuiSetScreenMixin {
 	}
 }
 *///?} else {
-//? if !=1.21.4 {
+// The screens moved from Minecraft to Gui in 26.2.
+//? if >=26.2 {
 @Mixin(Gui.class)
-//?} else {
-/*@Mixin(Minecraft.class)
-*///?}
+//?} else
+/*@Mixin(Minecraft.class)*/
 public abstract class GuiSetScreenMixin {
+	//? if >=26.2 {
 	@Shadow
-	//? if !=1.21.4 {
 	@Final
 	private Minecraft minecraft;
+	//?}
 
 	@Shadow
+	//? if !=1.21.4 {
 	private Screen screen;
 	//?} else {
 	/*public Screen screen;
@@ -59,11 +61,10 @@ public abstract class GuiSetScreenMixin {
 
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private Screen stellar$replace(Screen next) {
-		//? if !=1.21.4 {
+		//? if >=26.2 {
 		Screen replaced = MenuTransitions.replace(minecraft, next, clientLevelTeardownInProgress);
-		//?} else {
-		/*Screen replaced = MenuTransitions.replace((Minecraft) (Object) this, next, clientLevelTeardownInProgress);
-		*///?}
+		//?} else
+		/*Screen replaced = MenuTransitions.replace((Minecraft) (Object) this, next, clientLevelTeardownInProgress);*/
 		MenuTransitions.onScreenChange(screen, replaced);
 		return replaced;
 	}

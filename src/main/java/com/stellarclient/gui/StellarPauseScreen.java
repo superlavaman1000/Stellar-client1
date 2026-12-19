@@ -19,8 +19,12 @@ import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+//? if >=26.1
+import net.minecraft.client.gui.screens.WorldOptionsScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+//? if >=26.2
+import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
 import net.minecraft.client.gui.screens.options.OnlineOptionsScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
@@ -30,8 +34,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
 //? if >1.21.2 {
 //? if !=1.21.4 {
-import net.minecraft.client.gui.screens.WorldOptionsScreen;
-import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -112,8 +114,9 @@ public class StellarPauseScreen extends UiScreen {
 			SharedConstants.getCurrentVersion().isStable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
 		if (!SharedConstants.getCurrentVersion().getDataVersion().isSideSeries()) {
 		*///?} else {
-		//? if !=1.21.4 {
+		//? if >=26.1
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
+		//? if >=26.2 {
 		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
 			link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
 				//? if >=26.4 {
@@ -121,6 +124,8 @@ public class StellarPauseScreen extends UiScreen {
 				*///?} else
 				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this));
 		}
+		//?}
+		//? if !=1.21.4 {
 		//? if >=26.4 {
 		/*Button report = link("menu.other_players", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
 		*///?} else

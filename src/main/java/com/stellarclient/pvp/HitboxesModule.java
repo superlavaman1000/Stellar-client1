@@ -134,19 +134,21 @@ public class HitboxesModule extends Module {
 			if (entity.isInvisible() || !shows(entity)) continue;
 			if (entity == mc.getCameraEntity() && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
 			if (entity.distanceToSqr(camX, camY, camZ) > maxSq) continue;
-			//? if =1.21.4 {
-			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;
-			*///?}
-			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
 			//? if !=1.21.4 {
+			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
 			//? if >=26.3 {
 			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
-			//?} elif >=1.21.2 {
+			//?} else if >=26.2 {
 			/*if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)) continue;
+			*///?} else if >=1.21.2 {
+			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;
 			*///?} else {
 			/*if (frustum != null && !frustum.isVisible(entity.getBoundingBoxForCulling())) continue;
 			*///?}
-			//?}
+			//?} else {
+			/*if (!mc.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) continue;
+			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
+			*///?}
 			Vec3 now = entity.getPosition(partial);
 			//? if !=1.21.4 {
 			AABB box = entity.getBoundingBox().move(now.subtract(entity.position()));

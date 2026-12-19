@@ -79,6 +79,7 @@
 		"ShieldFixPacketMixin",
 		"ManageServerScreenAccessor",
 		"ServerEntryVersionMixin",
+		"GameRendererAccessor",
 		"compat.HudCompatMixin",
 		"compat.BossBarCompatMixin",
 		"compat.EntityRenderDispatcherCompatAccessor",

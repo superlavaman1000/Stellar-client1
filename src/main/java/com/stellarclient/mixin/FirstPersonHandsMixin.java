@@ -62,11 +62,11 @@ public abstract class FirstPersonHandsMixin {
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
 	*///?} else {
-	//? if !=1.21.4 {
+	// 26.1 and older (1.21.11 too) call it renderArmWithItem.
+	//? if >=26.2 {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"))
-	//?} else {
-	/*@Inject(method = "renderArmWithItem", at = @At("HEAD"))
-	*///?}
+	//?} else
+	/*@Inject(method = "renderArmWithItem", at = @At("HEAD"))*/
 	//? if >=26.3 {
 	private void stellar$drawing(net.minecraft.client.renderer.state.level.PlayerRenderState playerState,
 		net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState state, float partialTicks, float xRot,
@@ -91,11 +91,11 @@ public abstract class FirstPersonHandsMixin {
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
 		PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
 	*///?} else {
-	//? if !=1.21.4 {
+	// 26.1 and older (1.21.11 too) call it renderArmWithItem.
+	//? if >=26.2 {
 	@Inject(method = "submitArmWithItem", at = @At("TAIL"))
-	//?} else {
-	/*@Inject(method = "renderArmWithItem", at = @At("TAIL"))
-	*///?}
+	//?} else
+	/*@Inject(method = "renderArmWithItem", at = @At("TAIL"))*/
 	//? if >=26.3 {
 	private void stellar$drawn(net.minecraft.client.renderer.state.level.PlayerRenderState playerState,
 		net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState state, float partialTicks, float xRot,

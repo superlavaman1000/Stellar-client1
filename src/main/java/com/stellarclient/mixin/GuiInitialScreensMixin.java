@@ -16,11 +16,12 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * skipped (its options stay under Options > Accessibility, and Ctrl+B still toggles the narrator). Ban notices
  * and forced name changes still show, since those matter.
  */
+// The screens moved from Minecraft to Gui in 26.2.
 //? if !=1.21.4 {
-//? if <=1.21.2 {
-/*@Mixin(net.minecraft.client.Minecraft.class)
-*///?} else
+//? if >=26.2 {
 @Mixin(Gui.class)
+//?} else
+/*@Mixin(net.minecraft.client.Minecraft.class)*/
 //?} else {
 /*@Mixin(Minecraft.class)
 *///?}

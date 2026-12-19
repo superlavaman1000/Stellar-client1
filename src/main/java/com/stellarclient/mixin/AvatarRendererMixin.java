@@ -57,9 +57,9 @@ public class AvatarRendererMixin {
 		return state != null && state.nameTag != null && name.equals(entity.getDisplayName()) ? state.nameTag : name;
 	}
 	*///?}
+//? if !=1.21.4 {
 
 	/** Badges: your own nametag in third person, so you can see your badge (vanilla never shows it). */
-//? if !=1.21.4 {
 	//? if >1.21.2 {
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldShowName(Lnet/minecraft/world/entity/Avatar;D)Z", at = @At("RETURN"))
 	private boolean stellar$ownName(boolean shown, Avatar entity, double distanceSq) {

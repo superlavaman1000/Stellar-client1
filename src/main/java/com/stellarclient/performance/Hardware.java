@@ -13,15 +13,21 @@ public record Hardware(String gpu, String gpuVendor, int cores, long systemRamMb
 		String vendor = "";
 		try {
 			//? if !=1.21.4 {
+			//? if >=26.2 || <=1.21.2 {
 			var info = RenderSystem.getDevice().getDeviceInfo();
 			gpu = info.name();
+			//?} else
+			/*gpu = RenderSystem.getDevice().getRenderer();*/
 			//?} else {
 			/*gpu = com.mojang.blaze3d.platform.GlUtil.getRenderer();
 			*///?}
 			int slash = gpu.indexOf("/");
 			if (slash > 0) gpu = gpu.substring(0, slash); // "RTX 3080 Ti/PCIe/SSE2" -> "RTX 3080 Ti"
 			//? if !=1.21.4 {
+			//? if >=26.2 || <=1.21.2 {
 			vendor = info.vendorName();
+			//?} else
+			/*vendor = RenderSystem.getDevice().getVendor();*/
 			//?} else {
 			/*vendor = com.mojang.blaze3d.platform.GlUtil.getVendor();
 			*///?}
