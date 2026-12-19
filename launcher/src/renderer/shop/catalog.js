@@ -1084,6 +1084,60 @@ window.STELLAR_SHOP = {
       "price": 500
     },
     {
+      "id": "TRIM_CANDY_CANE",
+      "name": "Candy Cane",
+      "slot": "trim",
+      "rarity": "RARE",
+      "description": "Red and white stripes at the cuffs, brow and boots, a striped sash and a candy stick down each leg.",
+      "festive": true,
+      "price": 150
+    },
+    {
+      "id": "TRIM_SNOWFLAKE",
+      "name": "Snowflake",
+      "slot": "trim",
+      "rarity": "RARE",
+      "description": "Little snowflakes falling over every plate, and snow on your toes.",
+      "festive": true,
+      "price": 150
+    },
+    {
+      "id": "TRIM_HOLLY",
+      "name": "Holly",
+      "slot": "trim",
+      "rarity": "EPIC",
+      "description": "A garland of holly with red berries, and a sprig on the chest.",
+      "festive": true,
+      "price": 300
+    },
+    {
+      "id": "TRIM_ICING",
+      "name": "Icing",
+      "slot": "trim",
+      "rarity": "UNCOMMON",
+      "description": "Gingerbread icing: drips on the helmet, wavy lines at the cuffs and boots, and three gumdrop buttons.",
+      "festive": true,
+      "price": 0
+    },
+    {
+      "id": "TRIM_RIBBON",
+      "name": "Ribbon",
+      "slot": "trim",
+      "rarity": "EPIC",
+      "description": "Wrapped like a gift: ribbons crossing over your armor and a bow on the chest.",
+      "festive": true,
+      "price": 300
+    },
+    {
+      "id": "TRIM_FAIRY_LIGHTS",
+      "name": "Fairy Lights",
+      "slot": "trim",
+      "rarity": "LEGENDARY",
+      "description": "Strings of red, gold, green and blue lights looped round your armor, twinkling.",
+      "festive": true,
+      "price": 500
+    },
+    {
       "id": "EMOTE_WAVE",
       "name": "Wave",
       "slot": "emote",

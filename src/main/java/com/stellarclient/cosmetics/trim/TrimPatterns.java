@@ -19,7 +19,31 @@ public final class TrimPatterns {
 		{44, 16, 4, 4, ARM, TOP}, {48, 16, 4, 4, ARM, BOTTOM}, {40, 20, 4, 12, ARM, OUTER}, {44, 20, 4, 12, ARM, FRONT}, {48, 20, 4, 12, ARM, INNER}, {52, 20, 4, 12, ARM, BACK},
 		{4, 16, 4, 4, LEG, TOP}, {8, 16, 4, 4, LEG, BOTTOM}, {0, 20, 4, 12, LEG, OUTER}, {4, 20, 4, 12, LEG, FRONT}, {8, 20, 4, 12, LEG, INNER}, {12, 20, 4, 12, LEG, BACK}};
 
-	public static final String[] IDS = {"TRIM_EDGELINE", "TRIM_CHEVRON", "TRIM_FANG", "TRIM_IVY", "TRIM_CIRCUIT", "TRIM_RUNIC", "TRIM_CONSTELLATION", "TRIM_REGAL"};
+	public static final String[] IDS = {"TRIM_EDGELINE", "TRIM_CHEVRON", "TRIM_FANG", "TRIM_IVY", "TRIM_CIRCUIT", "TRIM_RUNIC", "TRIM_CONSTELLATION", "TRIM_REGAL",
+		// the Winter Festival trims (see Festive)
+		"TRIM_CANDY_CANE", "TRIM_SNOWFLAKE", "TRIM_HOLLY", "TRIM_ICING", "TRIM_RIBBON", "TRIM_FAIRY_LIGHTS"};
+
+	/**
+	 * The colour a painted pixel takes: TINT is the colour you picked for the trim; the others are fixed, for
+	 * festive trims whose look needs a colour of its own (a candy cane's white, a holly berry's red). A painted
+	 * value holds the colour in its high bits and the shade (1 to 8) in its low four.
+	 */
+	public static final int TINT = 0, SNOW = 1, RED = 2, GREEN = 3, GOLD = 4, BLUE = 5;
+
+	/** The colour (TINT, SNOW, ...) of a painted value. */
+	public static int family(int value) {
+		return value >> 4;
+	}
+
+	/** The shade (1 to 8) of a painted value. */
+	public static int shadeOf(int value) {
+		return value & 15;
+	}
+
+	/** How many frames a pattern's animation has (1: it stands still). */
+	public static int frames(int pattern) {
+		return pattern == index("TRIM_FAIRY_LIGHTS") ? Festive.TWINKLE_FRAMES : 1;
+	}
 
 	private TrimPatterns() {
 	}
@@ -29,17 +53,26 @@ public final class TrimPatterns {
 		return -1;
 	}
 
+	/** The first festive pattern's index; they are painted by Festive. */
+	private static final int FESTIVE = 8;
+
 	static int hash(int x, int y, int seed) {
 		int h = x * 374761393 + y * 668265263 + seed * 1274126177;
 		h = (h ^ (h >>> 13)) * 1274126177;
 		return (h ^ (h >>> 16)) & 0xFFFF;
 	}
 
-	/**
-	 * Paints a pattern for one armor layer. mask says where the armor is (W x H); the result holds a shade
-	 * 1 to 8 (dark to light) where there is trim and 0 elsewhere.
-	 */
+	/** Paints a pattern standing still (an animated one with every light lit); see the other paint. */
 	public static byte[] paint(int pattern, boolean[] mask) {
+		return paint(pattern, mask, -1);
+	}
+
+	/**
+	 * Paints a pattern for one armor layer at one frame of its animation (see frames). mask says where the armor
+	 * is (W x H); the result holds a painted value (a colour and a shade 1 to 8, dark to light, see family and
+	 * shadeOf) where there is trim and 0 elsewhere.
+	 */
+	public static byte[] paint(int pattern, boolean[] mask, int frame) {
 		byte[] out = new byte[W * H];
 		for (int[] f : FACES) {
 			// The armor's reach on this plate: trim follows the armor, not the whole plate (boots are short).
@@ -69,13 +102,15 @@ public final class TrimPatterns {
 							if (k >= 2) hem = true;
 						}
 					}
-					int s = shade(pattern, f[4], f[5], x - x0, y - y0, w, h, rim, hem);
-					if (s <= 0) continue;
+					int v = pattern >= FESTIVE ? Festive.shade(pattern - FESTIVE, f[4], f[5], x - x0, y - y0, w, h, rim, hem, frame)
+						: shade(pattern, f[4], f[5], x - x0, y - y0, w, h, rim, hem);
+					if (v <= 0) continue;
+					int s = shadeOf(v);
 					// lit from above: a touch lighter at the top of a plate, darker at its foot and on the back
 					if (y - y0 < h / 3) s++;
 					else if (y - y0 >= h - h / 4) s--;
 					if (f[5] == BACK || f[5] == INNER || f[5] == BOTTOM) s--;
-					out[i] = (byte) Math.max(1, Math.min(8, s));
+					out[i] = (byte) (family(v) << 4 | Math.max(1, Math.min(8, s)));
 				}
 			}
 		}
