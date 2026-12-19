@@ -49,7 +49,7 @@ public final class Rival extends ServerPlayer {
       CommonListenerCookie.createInitial(getGameProfile(),false)){
    // A local opponent has no socket. Reapply melee velocity the same way a client would.
    @Override public void send(Packet<?> packet){
-    //? if >=26.1 {
+    //? if >=26.1 || =1.21.2 {
     if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.id()==Rival.this.getId())
      impulse=motion.movement();
     //?} else {
@@ -58,11 +58,11 @@ public final class Rival extends ServerPlayer {
     *///?}
    }
    @Override public void send(Packet<?> packet,io.netty.channel.ChannelFutureListener listener){send(packet);}
-   //? if >=1.21.11
+   //? if >=1.21.11 || =1.21.2
    @Override public boolean hasClientLoaded(){return true;}
   };
   snapTo(pos,heading,0);
-  //? if <1.21.11
+  //? if <1.21.11 !=1.21.2
   /*setClientLoaded(true); // 1.21.10 and older keep "loaded" on the player*/
   setYHeadRot(heading);
   setYBodyRot(heading);
@@ -115,7 +115,7 @@ public final class Rival extends ServerPlayer {
   if(delay>0)delay--;
   if(retreat>0)retreat--;
   boolean lined=!tracking||Math.abs(Mth.wrapDegrees(aim-getYRot()))<24;
-  //? if >=26.1 {
+  //? if >=26.1 || =1.21.2 {
   boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
   //?} else
   /*boolean close=/^? if >=1.21.11 {^/isWithinAttackRange(target.getBoundingBox(),0.0)/^?} else {^//^canInteractWithEntity(target.getBoundingBox(),0.0)^//^?}^/;*/

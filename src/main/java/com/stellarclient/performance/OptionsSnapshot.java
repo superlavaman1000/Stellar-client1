@@ -16,7 +16,7 @@ public record OptionsSnapshot(GraphicsPreset graphics, int renderDistance, int s
 		return new OptionsSnapshot(o.graphicsPreset().get(), o.renderDistance().get(), o.simulationDistance().get(),
 			o.entityDistanceScaling().get(), o.particles().get(), o.cloudStatus().get(), o.biomeBlendRadius().get(),
 			o.mipmapLevels().get(), o.entityShadows().get(), o.ambientOcclusion().get(), o.framerateLimit().get(),
-			o.enableVsync().get(), /*? if >=1.21.11 {*/o.chunkSectionFadeInTime().get()/*?} else {*//*0.0*//*?}*/);
+			o.enableVsync().get(), /*? if >=1.21.11 || =1.21.2 {*/o.chunkSectionFadeInTime().get()/*?} else {*//*0.0*//*?}*/);
 	}
 
 	public void restore(Minecraft mc) {
@@ -33,7 +33,7 @@ public record OptionsSnapshot(GraphicsPreset graphics, int renderDistance, int s
 		o.ambientOcclusion().set(smoothLighting);
 		o.framerateLimit().set(fpsLimit);
 		o.enableVsync().set(vsync);
-		//? if >=1.21.11
+		//? if >=1.21.11 || =1.21.2
 		o.chunkSectionFadeInTime().set(chunkFade);
 		o.save();
 	}

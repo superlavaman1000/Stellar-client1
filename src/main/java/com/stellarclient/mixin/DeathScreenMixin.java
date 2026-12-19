@@ -27,6 +27,9 @@ public abstract class DeathScreenMixin {
 	private LocalPlayer player;
 	//?}
 
+	//? if =1.21.2
+	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$card(GuiGraphicsExtractor g, CallbackInfo ci) {

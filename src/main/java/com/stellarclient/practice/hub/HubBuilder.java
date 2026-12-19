@@ -123,7 +123,10 @@ public final class HubBuilder {
 			if (Files.isRegularFile(dir.resolve("level.dat"))) {
 				mc.createWorldOpenFlows().openWorld(id, () -> fail(mc, "opening was cancelled"));
 			} else {
-				//? if >=26.1 {
+				//? if =1.21.2 {
+				/*LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, false, Difficulty.NORMAL, true,
+					new net.minecraft.world.level.GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
+				*///?} elif >=26.1 {
 				LevelSettings settings = new LevelSettings(id, GameType.SPECTATOR, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,
 					WorldDataConfiguration.DEFAULT);
 				//?} else {

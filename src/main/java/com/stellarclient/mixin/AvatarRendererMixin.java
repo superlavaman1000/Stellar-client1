@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AvatarRenderer.class)
 public class AvatarRendererMixin {
 	/** Badges: your own nametag in third person, so you can see your badge (vanilla never shows it). */
+	//? if !=1.21.2 {
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldShowName(Lnet/minecraft/world/entity/Avatar;D)Z", at = @At("RETURN"))
 	private boolean stellar$ownName(boolean shown, Avatar entity, double distanceSq) {
 		if (shown) return true;
@@ -28,6 +29,7 @@ public class AvatarRendererMixin {
 		return entity == mc.player && Modules.BADGES.enabled && Modules.BADGES.ownNametag.get()
 			&& !mc.options.getCameraType().isFirstPerson() && !mc.gui.hud.isHidden() && !entity.isInvisible() && !entity.isVehicle();
 	}
+	//?}
 
 	/** Emotes: an emoting player's cape swings clear of the pose (after the id is set, so it runs at the tail too). */
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))

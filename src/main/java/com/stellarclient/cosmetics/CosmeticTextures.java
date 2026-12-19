@@ -238,7 +238,7 @@ public final class CosmeticTextures {
 			var encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
 			//? if >=26.4 {
 			/*faces.writeToGpuTexture(encoder, texture.getTexture(), 0, 0, 0, 0);
-			*///?} elif >=26.1 {
+			*///?} elif >=26.1 || =1.21.2 {
 			encoder.writeToTexture(texture.getTexture(), faces, 0, 0, 0, 0);
 			//?} else
 			/*encoder.writeToTexture(texture.getTexture(), faces, 0, 0, 0, 0, faces.getWidth(), faces.getHeight(), 0, 0);*/
@@ -252,7 +252,7 @@ public final class CosmeticTextures {
 			}
 			//? if >=26.4 {
 			/*wings.writeToGpuTexture(encoder, texture.getTexture(), 0, 0, WINGS_X, 0);
-			*///?} elif >=26.1 {
+			*///?} elif >=26.1 || =1.21.2 {
 			encoder.writeToTexture(texture.getTexture(), wings, 0, 0, WINGS_X, 0);
 			//?} else
 			/*encoder.writeToTexture(texture.getTexture(), wings, 0, 0, WINGS_X, 0, wings.getWidth(), wings.getHeight(), 0, 0);*/

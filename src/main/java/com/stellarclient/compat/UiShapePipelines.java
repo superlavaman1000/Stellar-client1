@@ -5,7 +5,7 @@ package com.stellarclient.compat;
 // STELLAR_OLD_TRANSFORMS (that era's DynamicTransforms layout) and STELLAR_SIGNED_UV2 (ShapeState puts the
 // corner's sign in UV2 instead of writing UV3). Compiled lazily, so a broken shader only turns them off.
 // The imports are written with the 26.3 names; build.gradle renames them for older versions.
-//? if <26.1 {
+//? if !=1.21.2 <26.1 {
 /*import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;

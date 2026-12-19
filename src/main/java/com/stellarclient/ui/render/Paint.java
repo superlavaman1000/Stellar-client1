@@ -2,20 +2,22 @@ package com.stellarclient.ui.render;
 
 //? if >=1.21.11
 import com.mojang.renderpearl.api.textures.GpuSampler;
+//? if !=1.21.2 {
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import org.joml.Matrix3x2f;
+//?}
 import com.stellarclient.ui.Tokens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
-//? if >=26.4 {
-/*import net.minecraft.client.renderer.texture.TextureHandle;
-*///?} else
+//? if >=26.4
+/*import net.minecraft.client.renderer.texture.TextureHandle;*/
+//? if !=1.21.2 <26.4
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import org.joml.Matrix3x2f;
 
 /**
  * Every shape Stellar's UI draws: anti-aliased rounded rectangles, outlines, soft shadows and glows,
@@ -191,10 +193,29 @@ public final class Paint {
 	 */
 	public static void image(GuiGraphicsExtractor g, Identifier texture, float x, float y, float w, float h, float r,
 			float u0, float v0, float u1, float v1, int tint) {
+		//? if =1.21.2 {
+		/*tint = fade(tint);
+		if (ARGB.alpha(tint) == 0 || w <= 0 || h <= 0) return;
+		if (smooth()) {
+			submit(g, ShapeState.of(g, UiPipelines.TEXTURED, TextureSetup.singleTexture(texture), x, y, x + w, y + h, r, 0, 0,
+				tint, tint, tint, tint, u0, v0, u1, v1));
+			return;
+		}
+		final int color = tint;
+		org.joml.Matrix4f m = g.pose().last().pose();
+		g.drawSpecial(buffers -> {
+			com.mojang.blaze3d.vertex.VertexConsumer v = buffers.getBuffer(net.minecraft.client.renderer.RenderType.guiTextured(texture));
+			v.addVertex(m, x, y, 0).setUv(u0, v0).setColor(color);
+			v.addVertex(m, x, y + h, 0).setUv(u0, v1).setColor(color);
+			v.addVertex(m, x + w, y + h, 0).setUv(u1, v1).setColor(color);
+			v.addVertex(m, x + w, y, 0).setUv(u1, v0).setColor(color);
+		});
+		*///?}
 		//? if >=26.4 {
 		/*TextureHandle tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
 		image(g, tex.textureView(), tex.sampler(), x, y, w, h, r, u0, v0, u1, v1, tint);
-		*///?} else {
+		*///?}
+		//? if !=1.21.2 <26.4 {
 		AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
 		//? if >=1.21.11 {
 		image(g, tex.getTextureView(), tex.getSampler(), x, y, w, h, r, u0, v0, u1, v1, tint);
@@ -202,6 +223,8 @@ public final class Paint {
 		/*image(g, tex.getTextureView(), x, y, w, h, r, u0, v0, u1, v1, tint);*/
 		//?}
 	}
+
+	//? if !=1.21.2 {
 
 	/** Same, from a texture view and sampler (e.g. a {@code DynamicTexture}). */
 	// (1.21.10 and older have no samplers: the filter is part of the texture)
@@ -223,7 +246,12 @@ public final class Paint {
 		}
 	}
 
+	//?}
+
 	private static void submit(GuiGraphicsExtractor g, ShapeState s) {
+		//? if =1.21.2 {
+		/*if (s != null) s.draw(g);
+		*///?} else
 		if (s != null) g.guiRenderState.addGuiElement(s);
 	}
 

@@ -37,7 +37,10 @@ public class PlayerTabOverlayMixin {
 	/** The list is drawn scaled (ServerHud), so lay it out for the narrower or wider screen it gets. */
 	//? if >=26.4 {
 	/*@ModifyVariable(method = "extractContents", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-	*///?} else
+	*///?}
+	//? if =1.21.2
+	/*@ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true, ordinal = 0)*/
+	//? if !=1.21.2 <26.4
 	@ModifyVariable(method = "extractRenderState", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private int stellar$scaledWidth(int width) {
 		float s = ServerHud.TAB_LIST.scaleFactor();
@@ -48,6 +51,9 @@ public class PlayerTabOverlayMixin {
 	//? if >=26.4 {
 	/*@ModifyExpressionValue(method = "extractContents", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
+	*///?} elif =1.21.2 {
+	/*// 1.21.2 shows heads on encrypted connections (and always in singleplayer, before this check).
+	@ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
 	*///?} elif >=26.1 {
 	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
@@ -63,12 +69,18 @@ public class PlayerTabOverlayMixin {
 	/** Each column keeps 13 px for the ping bars and a gap; a number in ms needs a little more. */
 	//? if >=26.4 {
 	/*@ModifyConstant(method = "extractContents", constant = @Constant(intValue = 13))
-	*///?} else
+	*///?}
+	//? if =1.21.2
+	/*@ModifyConstant(method = "render", constant = @Constant(intValue = 13))*/
+	//? if !=1.21.2 <26.4
 	@ModifyConstant(method = "extractRenderState", constant = @Constant(intValue = 13))
 	private int stellar$pingColumn(int bars) {
 		return ServerHud.TAB_LIST.numbers() ? Math.max(bars, ServerHud.TAB_LIST.pingColumn(Minecraft.getInstance())) : bars;
 	}
 
+	//? if =1.21.2
+	/*@Inject(method = "renderPingIcon", at = @At("HEAD"), cancellable = true)*/
+	//? if !=1.21.2
 	@Inject(method = "extractPingIcon", at = @At("HEAD"), cancellable = true)
 	private void stellar$numericPing(GuiGraphicsExtractor g, int width, int x, int y, PlayerInfo info, CallbackInfo ci) {
 		if (!ServerHud.TAB_LIST.numbers()) return;

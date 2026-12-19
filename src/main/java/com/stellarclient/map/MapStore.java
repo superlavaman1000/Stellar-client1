@@ -579,6 +579,8 @@ public final class MapStore {
 	}
 
 	private static void releaseTexture(Region r, int level) {
+		//? if =1.21.2
+		/*if (r.views[level] != null) r.views[level].release();*/
 		if (r.textures[level] != null) r.textures[level].close();
 		r.textures[level] = null;
 		r.views[level] = null;

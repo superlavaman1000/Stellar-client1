@@ -7,10 +7,11 @@ import java.io.InputStream;
 import java.util.List;
 //? if >=1.21.11
 import net.minecraft.client.renderer.texture.MipmapStrategy;
-//? if >=26.4 {
-/*import net.minecraft.client.renderer.texture.TextureProvider2d;
-*///?} else
+//? if >=26.4
+/*import net.minecraft.client.renderer.texture.TextureProvider2d;*/
+//? if !=1.21.2 <26.4
 import net.minecraft.client.renderer.texture.ReloadableTexture;
+//? if !=1.21.2
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.Identifier;
@@ -61,11 +62,28 @@ public final class StellarLoading {
 	}
 
 	/** The wordmark for the loading screen, loaded from the jar rather than the (still loading) resources. */
+	//? if =1.21.2 {
+	/*public static final class WordmarkTexture extends net.minecraft.client.renderer.texture.SimpleTexture {
+		public WordmarkTexture() {
+			super(WORDMARK);
+		}
+
+		@Override
+		protected TextureImage getTextureImage(ResourceManager resources) {
+			try (InputStream in = open(WORDMARK_FILE)) {
+				return new TextureImage(new TextureMetadataSection(true, true), NativeImage.read(in));
+			} catch (IOException e) {
+				return new TextureImage(e);
+			}
+		}
+	}
+	*///?}
 	//? if >=26.4 {
 	/*public static final class WordmarkTexture extends TextureProvider2d {
 		@Override
 		public TextureContents prepareState(ResourceManager resources, Identifier id) throws IOException {
-	*///?} else {
+	*///?}
+	//? if !=1.21.2 <26.4 {
 	public static final class WordmarkTexture extends ReloadableTexture {
 		public WordmarkTexture() {
 			super(WORDMARK);
@@ -74,9 +92,11 @@ public final class StellarLoading {
 		@Override
 		public TextureContents loadContents(ResourceManager resources) throws IOException {
 	//?}
+	//? if !=1.21.2 {
 			try (InputStream in = open(WORDMARK_FILE)) {
 				return new TextureContents(NativeImage.read(in), /*? if >=1.21.11 {*/new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0f)/*?} else {*//*new TextureMetadataSection(true, true)*//*?}*/);
 			}
 		}
 	}
+	//?}
 }

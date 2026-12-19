@@ -249,7 +249,10 @@ public final class Arena {
   if(owner!=null&&owner!=current&&active)finish(false);
   owner=current;
   if(!joined){
-   if(!/*? if >=1.21.11 {*/owner.connection.hasClientLoaded()/*?} else {*//*owner.hasClientLoaded()*//*?}*/||++settle<15)return;
+   //? if >=1.21.11 || =1.21.2
+   if(!owner.connection.hasClientLoaded()||++settle<15)return;
+   //? if <1.21.11 !=1.21.2
+   /*if(!owner.hasClientLoaded()||++settle<15)return; // 1.21.10 and older keep "loaded" on the player*/
    joined=true;
    if(dojo){help();start();}
    return;

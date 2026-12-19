@@ -65,6 +65,13 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			&& Math.abs(m.m01()) < e && Math.abs(m.m02()) < e && Math.abs(m.m10()) < e && Math.abs(m.m12()) < e && Math.abs(m.m20()) < e && Math.abs(m.m21()) < e;
 	}
 
+	//? if =1.21.2 {
+	/*@Override
+	public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+		submit(poseStack, new SubmitNodeCollector(buffers), lightCoords, state, yRot, xRot);
+	}
+
+	*///?} else
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 		boolean preview = state.id == PreviewAvatar.ID;

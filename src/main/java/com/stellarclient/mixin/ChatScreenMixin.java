@@ -28,6 +28,9 @@ public abstract class ChatScreenMixin {
 		}
 	}
 
+	//? if =1.21.2
+	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$tabs(GuiGraphicsExtractor g, CallbackInfo ci) {

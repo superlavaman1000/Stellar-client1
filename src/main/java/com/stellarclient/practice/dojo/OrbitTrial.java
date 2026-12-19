@@ -47,7 +47,7 @@ final class OrbitTrial {
  void start(int game){
   t.travel(-1);mode=game;gate=0;ticks=retries=0;running=finished=false;
   t.p.removeAllEffects();t.resist();
-  //? if >=26.1 {
+  //? if >=26.1 || =1.21.2 {
   bossbar=new ServerBossEvent(UUID.randomUUID(),Component.literal(course()),
   //?} else
   /*bossbar=new ServerBossEvent(Component.literal(course()),*/

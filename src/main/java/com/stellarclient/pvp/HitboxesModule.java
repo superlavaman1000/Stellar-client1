@@ -49,6 +49,8 @@ public class HitboxesModule extends Module {
 			Category.PVP, false);
 		//? if >=1.21.9 && <1.21.11
 		/*com.stellarclient.compat.levelhooks.LevelHooks.onSubmit(this::submitLegacy);*/
+		//? if =1.21.2
+		/*com.stellarclient.compat.LevelRenderEvents.COLLECT_SUBMITS.register(c -> draw(Minecraft.getInstance(), c.poseStack(), c.submitNodeCollector().buffers));*/
 	}
 
 	/** Test hook: keeps each box alive this long, so a frame drawn twice for a screenshot still has them. */
@@ -76,7 +78,40 @@ public class HitboxesModule extends Module {
 		return color.get();
 	}
 
-	//? if >=1.21.11 {
+	//? if =1.21.2 {
+	/*// 1.21.2 has no gizmos: the boxes are lines (and an optional see-through fill) drawn after the entities.
+	// Line width is the game's; the look direction is a short line.
+	private void draw(Minecraft mc, com.mojang.blaze3d.vertex.PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers) {
+		if (!enabled || mc.level == null || mc.player == null) return;
+		Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+		double maxSq = range.get() * range.get();
+		var lines = buffers.getBuffer(net.minecraft.client.renderer.RenderType.lines());
+		for (Entity entity : mc.level.entitiesForRendering()) {
+			if (entity.isInvisible() || !shows(entity)) continue;
+			if (entity == mc.getCameraEntity() && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
+			if (entity.distanceToSqr(cam) > maxSq) continue;
+			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
+			Vec3 now = entity.getPosition(partial);
+			AABB box = entity.getBoundingBox().move(now.subtract(entity.position())).move(cam.reverse());
+			int c = colorFor(mc, entity);
+			float r = (c >> 16 & 255) / 255f, g = (c >> 8 & 255) / 255f, b = (c & 255) / 255f;
+			if (fill.get()) {
+				float a = fillOpacity.get().floatValue() / 100f;
+				net.minecraft.client.renderer.ShapeRenderer.addChainedFilledBoxVertices(pose, buffers.getBuffer(net.minecraft.client.renderer.RenderType.debugFilledBox()),
+					box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, r, g, b, a);
+			}
+			net.minecraft.client.renderer.ShapeRenderer.renderLineBox(pose, lines, box, r, g, b, 1f);
+			if (entity instanceof LivingEntity) {
+				double eyeY = box.minY + entity.getEyeHeight();
+				if (eyeLine.get()) net.minecraft.client.renderer.ShapeRenderer.renderLineBox(pose, lines, box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ, 1f, 0.29f, 0.29f, 1f);
+				if (lookDirection.get()) {
+					Vec3 eye = now.add(0, entity.getEyeHeight(), 0).subtract(cam);
+					net.minecraft.client.renderer.ShapeRenderer.renderVector(pose, lines, eye.toVector3f(), entity.getViewVector(partial).scale(2), LOOK);
+				}
+			}
+		}
+	}
+	*///?} elif >=1.21.11 {
 	/** Draws the boxes. Called from the debug renderer, where gizmos are being collected. */
 	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
 		if (mc.level == null || mc.player == null) return;
@@ -113,7 +148,8 @@ public class HitboxesModule extends Module {
 				}
 			}
 		}
-	}	//?} else {
+	}
+	//?} else {
 	/*/^* 1.21.10 and older have no debug gizmos: the boxes are submitted as lines (and quads for the fill) with the world. ^/
 	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
 	}

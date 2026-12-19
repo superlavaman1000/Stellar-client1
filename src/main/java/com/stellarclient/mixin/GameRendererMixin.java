@@ -19,16 +19,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+	//? if =1.21.2 {
+	/*// Every return: 1.21.2's bobHurt returns early when the camera isn't hurt.
+	@Inject(method = "bobHurt", at = @At("RETURN"))
+	private void stellar$roll(PoseStack poseStack, float partialTick, CallbackInfo ci) {
+	*///?} elif >=26.1 {
 	@Inject(method = "bobHurt", at = @At("TAIL"))
-	//? if >=26.1 {
 	private void stellar$roll(CameraRenderState cameraState, PoseStack poseStack, CallbackInfo ci) {
+	//?} else {
+	/*@Inject(method = "bobHurt", at = @At("TAIL"))
+	private void stellar$roll(PoseStack poseStack, float partialTick, CallbackInfo ci) {
+	*///?}
 		float roll = Modules.CAMERA.rollDegrees();
 		if (roll != 0) com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.ZP, roll);
-	//?} else {
-	/*private void stellar$roll(PoseStack poseStack, float partialTick, CallbackInfo ci) {
-		float roll = Modules.CAMERA.rollDegrees();
-		if (roll != 0) poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
-	*///?}
 	}
 
 	@Inject(method = "render", at = @At("HEAD"))
@@ -36,6 +39,26 @@ public abstract class GameRendererMixin {
 		com.stellarclient.hud.StellarHud.frame();
 	}
 
+	//? if =1.21.2 {
+	/*@org.spongepowered.asm.mixin.injection.Redirect(method = "processBlurEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/Options;getMenuBackgroundBlurriness()I"))
+	private int stellar$menuBlur(net.minecraft.client.Options options) {
+		int radius = options.getMenuBackgroundBlurriness();
+		if (com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return com.stellarclient.ui.UiTheme.blurRadius(radius);
+		return radius;
+	}
+
+	// Shrinks or hides the totem pop animation (ScreenEffectRendererMixin on newer versions).
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/GuiGraphics;drawSpecial(Ljava/util/function/Consumer;)V"))
+	private void stellar$totemSize(net.minecraft.client.gui.GuiGraphicsExtractor g, java.util.function.Consumer<?> draw,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original, @com.llamalad7.mixinextras.sugar.Local PoseStack poseStack) {
+		float s = Modules.PVP_OPTIMIZER.totemScale();
+		if (s <= 0) return;
+		if (s < 0.999f) poseStack.scale(s, s, s);
+		original.call(g, draw);
+	}
+	*///?} else {
 	@ModifyArg(method = "render", at = @At(value = "INVOKE",
 		//? if >=26.3 {
 		target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
@@ -50,8 +73,27 @@ public abstract class GameRendererMixin {
 		if (com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return com.stellarclient.ui.UiTheme.blurRadius(radius);
 		return radius;
 	}
+	//?}
 
-	//? if <26.1 {
+	//? if =1.21.2 {
+	/*// Zoom and custom FOV (CameraMixin on 26.x): 1.21.2 works out both fields of view in getFov, the world's
+	// (useFovSetting true, once per frame) and the hand's (false).
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getFov", at = @At("RETURN"))
+	private float stellar$zoom(float fov, net.minecraft.client.Camera camera, float partialTicks, boolean world) {
+		if (!world) {
+			double zoom = Modules.ZOOM.current();
+			if (zoom <= 1.0001 || !Modules.ZOOM.zoomHand.get()) return fov;
+			return (float) (fov / zoom);
+		}
+		float custom = Modules.CAMERA.customFov();
+		if (custom > 0) {
+			int base = net.minecraft.client.Minecraft.getInstance().options.fov().get();
+			if (base > 0) fov = fov * custom / base;
+		}
+		double zoom = Modules.ZOOM.frameZoom();
+		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
+	}
+	*///?} elif <26.1 {
 	/*/^* Zoom advances once per frame (26.1+: CameraMixin.calculateFov, which runs once a frame). ^/
 	@Inject(method = "renderLevel", at = @At("HEAD"))
 	private void stellar$advanceZoom(net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {
