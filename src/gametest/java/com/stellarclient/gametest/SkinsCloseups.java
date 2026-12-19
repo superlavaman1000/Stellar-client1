@@ -62,6 +62,80 @@ final class SkinsCloseups {
 		ctx.waitTicks(3);
 	}
 
+	/**
+	 * STELLAR_GAMETEST_ONLY=shieldanim: every shield skin in third person, blocking towards the camera, shot at four
+	 * moments of its animation (skin-anim-<id>-<n>). Each skin's texture has to change over time, and stay put with
+	 * "Animated shield skins" off.
+	 */
+	static void animation(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		var server = world.getServer();
+		server.runCommand("time set noon");
+		server.runCommand("weather clear");
+		server.runCommand("gamemode creative @a");
+		server.runCommand("fill -12 99 -40 12 99 12 minecraft:smooth_stone");
+		server.runCommand("fill -12 100 -40 12 112 12 minecraft:air");
+		server.runCommand("fill -6 100 -9 6 106 -9 minecraft:gray_concrete");
+		ctx.runOnClient(mc -> {
+			com.stellarclient.cosmetics.CosmeticModels.await();
+			if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+			Modules.FREELOOK.setEnabled(true);
+			Modules.PVP_OPTIMIZER.setEnabledQuietly(false);
+			Modules.COSMETICS.setEnabledQuietly(true);
+			Modules.COSMETICS.animatedShieldSkins.set(true);
+			Wardrobe.clear();
+		});
+		face(ctx, world);
+		server.runCommand("clear @a");
+		server.runCommand("item replace entity @a weapon.offhand with minecraft:shield");
+		ctx.waitTicks(10);
+		String only = System.getenv("STELLAR_SKINS");
+		StringBuilder failed = new StringBuilder();
+		ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		ctx.runOnClient(mc -> mc.options.fov().set(30));
+		view(ctx, 20, 8);
+		for (Cosmetic c : Cosmetic.values()) {
+			if (c.slot != Cosmetic.Slot.SHIELD) continue;
+			String id = c.name().toLowerCase();
+			if (only != null && !only.isBlank() && !Set.of(only.split(",")).contains(id)) continue;
+			ctx.runOnClient(mc -> {
+				Wardrobe.clear();
+				Wardrobe.toggle(c);
+				Modules.COSMETICS.animatedShieldSkins.set(true);
+			});
+			ctx.waitTicks(6);
+			java.util.Set<String> seen = new java.util.HashSet<>();
+			for (int n = 1; n <= 4; n++) {
+				snap(ctx, "anim-" + id + "-" + n);
+				seen.add(frame(ctx, c));
+				ctx.waitTicks(n == 2 ? 23 : 11);
+			}
+			if (seen.size() < 3) failed.append(id).append(" barely moves ").append(seen).append("; ");
+			// Off: back to the still picture, then no more frames.
+			ctx.runOnClient(mc -> Modules.COSMETICS.animatedShieldSkins.set(false));
+			ctx.waitTicks(4);
+			String still = ctx.computeOnClient(mc -> com.stellarclient.cosmetics.shield.ShieldSkins.shown(c));
+			ctx.waitTicks(20);
+			String later = ctx.computeOnClient(mc -> com.stellarclient.cosmetics.shield.ShieldSkins.shown(c));
+			if (!still.equals(later) || !still.endsWith("@0.0")) failed.append(id).append(" moves with animation off ").append(still).append(" -> ").append(later).append("; ");
+			if (id.equals("galaxy_shield")) snap(ctx, "anim-" + id + "-off");
+		}
+		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		ctx.runOnClient(mc -> {
+			Modules.COSMETICS.animatedShieldSkins.set(true);
+			mc.options.fov().set(70);
+			Wardrobe.clear();
+		});
+		if (failed.length() > 0) throw new AssertionError("Shield animation: " + failed);
+	}
+
+	/** The face part of the skin's frame fingerprint (without the frame count). */
+	private static String frame(ClientGameTestContext ctx, Cosmetic c) {
+		String s = ctx.computeOnClient(mc -> com.stellarclient.cosmetics.shield.ShieldSkins.shown(c));
+		if (s == null) throw new AssertionError(c + " was never drawn");
+		String[] p = s.split("/");
+		return p[0] + "/" + p[1];
+	}
+
 	static void run(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		var server = world.getServer();
 		String only = System.getenv("STELLAR_SKINS");

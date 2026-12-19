@@ -32,14 +32,17 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
  * player's in third person, the wardrobe preview's) and draws the plain vanilla shield model with that skin's
  * face painted on, like a banner pattern (see ShieldFaces). Shields carrying a real banner always stay vanilla.
  * The skin keeps PvP Optimizer's green and red shield tint. Skins that glow draw their glow in a second,
- * full-bright pass, repainted a few times a second while they are on screen.
+ * full-bright pass. Every skin moves: while it is on screen (and "Animated shield skins" is on) its face and
+ * glow are repainted up to 15 times a second, and only the painted part of each texture is sent again.
  */
 public final class ShieldSkins {
 	private static final Map<Cosmetic, Skin> SKINS = new EnumMap<>(Cosmetic.class);
 	private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield/shield_base_nopattern.png");
 	private static int[] vanilla;
-	/** How often a moving glow is repainted. */
+	/** How often a moving face is repainted (about 15 a second). */
 	private static final long FRAME_MS = 66;
+	/** The time animations start from, so their first frame is the still picture. */
+	private static final long START = System.currentTimeMillis();
 
 	/** A shield in your own hand is being drawn in first person. */
 	private static boolean inHand;
@@ -54,11 +57,20 @@ public final class ShieldSkins {
 
 	private static final class Skin {
 		final ShieldFaces.Face face;
+		/** The whole texture as it looks with animation off. */
 		final int[] pixels;
 		Identifier texture, glowTexture;
-		DynamicTexture glow;
+		DynamicTexture base, glow;
 		final int[] glowPixels;
+		/** For animating: the face's still colours and shading, and the painted area of each texture. */
+		int[] still, art, glowArt;
+		float[] shade;
+		NativeImage artImage, glowImage;
 		long painted;
+		/** The time of the frame shown, in seconds (0: the still picture). */
+		float shown;
+		/** How many frames have been sent (for tests). */
+		int frames;
 
 		Skin(ShieldFaces.Face face, int[] pixels) {
 			this.face = face;
@@ -101,7 +113,18 @@ public final class ShieldSkins {
 	/** True when the skin moves, so pictures of it in item slots have to be redrawn every frame. */
 	public static boolean animated(Cosmetic c) {
 		Skin s = skin(c);
-		return s != null && s.face.animated();
+		return s != null && s.face.animated() && Modules.COSMETICS.animatedShieldSkins.get();
+	}
+
+	/**
+	 * For tests: a fingerprint of the skin's face as last sent to its texture and of its glow, and how many
+	 * frames have been sent ("hash/hash/frames"), or null before it has been drawn.
+	 */
+	public static String shown(Cosmetic c) {
+		Skin s = skin(c);
+		if (s == null || s.texture == null) return null;
+		int[] art = s.art != null ? s.art : s.pixels;
+		return java.util.Arrays.hashCode(art) + "/" + (s.glowArt != null ? java.util.Arrays.hashCode(s.glowArt) : 0) + "/" + s.frames + "@" + s.shown;
 	}
 
 	/** A picture of the skin for cards (ARGB, size x size), or null if it has none. */
@@ -185,13 +208,14 @@ public final class ShieldSkins {
 		return true;
 	}
 
-	/** Uploads the skin's textures the first time it is drawn; a moving glow gets its next frame here. */
+	/** Uploads the skin's textures the first time it is drawn; after that a moving skin gets its next frame here. */
 	private static void textures(Cosmetic c, Skin s) {
 		long now = System.currentTimeMillis();
 		String name = c.name().toLowerCase();
 		if (s.texture == null) {
 			s.texture = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "shield_skins/" + name);
-			Minecraft.getInstance().getTextureManager().register(s.texture, new DynamicTexture(() -> "stellar shield " + name, image(s.pixels)));
+			s.base = new DynamicTexture(() -> "stellar shield " + name, image(s.pixels));
+			Minecraft.getInstance().getTextureManager().register(s.texture, s.base);
 			if (s.glowPixels != null) {
 				ShieldTexture.glow(s.face, 0, s.glowPixels);
 				s.glow = new DynamicTexture(() -> "stellar shield glow " + name, image(s.glowPixels));
@@ -199,16 +223,53 @@ public final class ShieldSkins {
 				Minecraft.getInstance().getTextureManager().register(s.glowTexture, s.glow);
 			}
 			s.painted = now;
-		} else if (s.glow != null && s.face.animated() && now - s.painted >= FRAME_MS) {
-			s.painted = now;
-			ShieldTexture.glow(s.face, (now % 3_600_000L) / 1000f, s.glowPixels);
-			NativeImage image = s.glow.getPixels();
-			if (image != null) {
-				for (int y = ShieldTexture.ART_Y; y < ShieldTexture.ART_Y + ShieldTexture.ART_H; y++) {
-					for (int x = ShieldTexture.ART_X; x < ShieldTexture.ART_X + ShieldTexture.ART_W; x++) image.setPixel(x, y, s.glowPixels[y * ShieldTexture.SIZE + x]);
-				}
-				s.glow.upload();
+			return;
+		}
+		if (!s.face.animated()) return;
+		float t;
+		if (Modules.COSMETICS.animatedShieldSkins.get()) {
+			if (now - s.painted < FRAME_MS) return;
+			// never exactly 0, which is kept for the still picture
+			t = Math.max(0.001f, ((now - START) % 3_600_000L) / 1000f);
+		} else {
+			// Turned off: back to the still picture, once.
+			if (s.shown == 0) return;
+			t = 0;
+		}
+		s.painted = now;
+		s.shown = t;
+		paint(s, t);
+	}
+
+	/** Paints the skin's face (and glow) at time t and sends just the painted area of each texture. */
+	private static void paint(Skin s, float t) {
+		int w = ShieldTexture.ART_W, h = ShieldTexture.ART_H;
+		if (s.still == null) {
+			s.still = ShieldTexture.still(s.face);
+			s.shade = ShieldTexture.shade();
+			s.art = new int[w * h];
+			s.artImage = new NativeImage(w, h, true);
+			if (s.glow != null) {
+				s.glowArt = new int[w * h];
+				s.glowImage = new NativeImage(w, h, true);
 			}
+		}
+		var encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
+		ShieldTexture.art(s.face, s.still, s.shade, t, s.art);
+		send(s.art, s.artImage);
+		encoder.writeToTexture(s.base.getTexture(), s.artImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
+		if (s.glow != null) {
+			ShieldTexture.glowArt(s.face, t, s.glowArt);
+			send(s.glowArt, s.glowImage);
+			encoder.writeToTexture(s.glow.getTexture(), s.glowImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
+		}
+		s.frames++;
+	}
+
+	private static void send(int[] px, NativeImage image) {
+		int w = image.getWidth();
+		for (int y = 0; y < image.getHeight(); y++) {
+			for (int x = 0; x < w; x++) image.setPixel(x, y, px[y * w + x]);
 		}
 	}
 

@@ -16,30 +16,65 @@ public final class ShieldTexture {
 	private ShieldTexture() {
 	}
 
-	/** The vanilla texture (ARGB, 64 x 64) scaled up, with the face painted. */
+	/** The vanilla texture (ARGB, 64 x 64) scaled up, with the face painted as it is with animation off. */
 	public static int[] build(int[] vanilla, ShieldFaces.Face face) {
 		int[] out = new int[SIZE * SIZE];
 		for (int y = 0; y < SIZE; y++) {
 			for (int x = 0; x < SIZE; x++) out[y * SIZE + x] = vanilla[(y / SCALE) * 64 + x / SCALE];
 		}
+		int[] art = new int[ART_W * ART_H];
+		art(face, still(face), shade(), 0, art);
+		for (int j = 0; j < ART_H; j++) System.arraycopy(art, j * ART_W, out, (ART_Y + j) * SIZE + ART_X, ART_W);
+		return out;
+	}
+
+	/** The face's still colours over the painted area (ART_W x ART_H), worked out once. */
+	public static int[] still(ShieldFaces.Face face) {
+		int[] out = new int[ART_W * ART_H];
+		for (int j = 0; j < ART_H; j++) {
+			for (int i = 0; i < ART_W; i++) out[j * ART_W + i] = face.color(-5 + (i + 0.5f) / SCALE, -10 + (j + 0.5f) / SCALE);
+		}
+		return out;
+	}
+
+	/** The cloth weave and the shade under the rim over the painted area, as brightness factors. */
+	public static float[] shade() {
+		float[] out = new float[ART_W * ART_H];
 		for (int j = 0; j < ART_H; j++) {
 			for (int i = 0; i < ART_W; i++) {
 				float x = -5 + (i + 0.5f) / SCALE, y = -10 + (j + 0.5f) / SCALE;
-				int c = ShieldFaces.rimShade(ShieldFaces.cloth(face.color(x, y), x, y), x, y);
-				out[(ART_Y + j) * SIZE + ART_X + i] = c | 0xFF000000;
+				float weave = ((int) Math.floor(x * 4) + (int) Math.floor(y * 4) & 1) == 0 ? 1.02f : 0.98f;
+				float fold = 0.96f + 0.06f * (float) Math.sin(x * 0.9f + 1.3f) * (float) Math.cos(y * 0.25f);
+				float e = Math.min(5 - Math.abs(x), 10 - Math.abs(y));
+				out[j * ART_W + i] = weave * fold * (e < 0.5f ? 0.72f + 0.56f * e : 1);
 			}
 		}
 		return out;
 	}
 
-	/** The light the face gives off at time t (only the face has any; everything else is clear). */
-	public static void glow(ShieldFaces.Face face, float t, int[] out) {
+	/** The painted area (ART_W x ART_H, opaque ARGB) at time t: the still colours with the moving parts over them. */
+	public static void art(ShieldFaces.Face face, int[] still, float[] shade, float t, int[] out) {
 		for (int j = 0; j < ART_H; j++) {
+			float y = -10 + (j + 0.5f) / SCALE;
 			for (int i = 0; i < ART_W; i++) {
-				float x = -5 + (i + 0.5f) / SCALE, y = -10 + (j + 0.5f) / SCALE;
-				out[(ART_Y + j) * SIZE + ART_X + i] = face.glow(x, y, t);
+				int k = j * ART_W + i;
+				out[k] = P.mul(face.animate(still[k], -5 + (i + 0.5f) / SCALE, y, t), shade[k]) | 0xFF000000;
 			}
 		}
+	}
+
+	/** The light the face gives off at time t over the painted area (ART_W x ART_H). */
+	public static void glowArt(ShieldFaces.Face face, float t, int[] out) {
+		for (int j = 0; j < ART_H; j++) {
+			for (int i = 0; i < ART_W; i++) out[j * ART_W + i] = face.glow(-5 + (i + 0.5f) / SCALE, -10 + (j + 0.5f) / SCALE, t);
+		}
+	}
+
+	/** The light the face gives off at time t (only the face has any; everything else is clear). */
+	public static void glow(ShieldFaces.Face face, float t, int[] out) {
+		int[] art = new int[ART_W * ART_H];
+		glowArt(face, t, art);
+		for (int j = 0; j < ART_H; j++) System.arraycopy(art, j * ART_W, out, (ART_Y + j) * SIZE + ART_X, ART_W);
 	}
 
 	/**

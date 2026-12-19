@@ -54,10 +54,37 @@ public final class ShieldFaces {
 			return false;
 		}
 
-		/** True when {@link #glow} changes with time. */
-		public boolean animated() {
-			return false;
+		/**
+		 * The face at time t in seconds: the moving parts drawn over base, the still colour from {@link #color}
+		 * (kept so it is worked out only once). t = 0 is the still picture shown with animation off.
+		 */
+		public int animate(int base, float x, float y, float t) {
+			return base;
 		}
+
+		/** True when the face or its glow changes with time (every skin does). */
+		public boolean animated() {
+			return true;
+		}
+	}
+
+	/**
+	 * A soft diagonal band of light that sweeps across the face once every period seconds and then rests:
+	 * 0 to 1 at a point.
+	 */
+	static float sweep(float x, float y, float t, float period, float width) {
+		float p = (t % period) / period;
+		float pos = -13 + p * 40;
+		float d = Math.abs(x * 0.8f + y * 0.6f - pos) / width;
+		if (d >= 1) return 0;
+		return (1 - d * d) * (1 - d * d);
+	}
+
+	/** How far apart two angles are, 0 to pi. */
+	static float angle(float a, float b) {
+		float d = (float) ((a - b) % (Math.PI * 2));
+		if (d < 0) d += (float) (Math.PI * 2);
+		return d > Math.PI ? (float) (Math.PI * 2) - d : d;
 	}
 
 	// ------------------------------------------------------------------ painting helpers
@@ -149,15 +176,58 @@ public final class ShieldFaces {
 			c = over(c, 0xFFE8C060, bd);
 			return c;
 		}
+
+		/** How brightly the glint on the brass knocker shines at a point (0 off the brass). */
+		static float glint(float x, float y, float t) {
+			float rd = Math.abs(P.len(x - 2.4f, y - 0.9f) - 0.9f) - 0.18f;
+			float bd = P.len(x - 2.4f, y) - 0.4f;
+			if (rd > 0.05f && bd > 0.05f) return -1;
+			float a = (float) Math.atan2(y - 0.9f, x - 2.4f);
+			float g = P.sat(1 - angle(a, t * 1.3f) / 0.7f);
+			return g * g;
+		}
+
+		// A slow warm light sweeps over the oak; a glint runs round the brass ring like lantern light.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			float s = sweep(x, y, t, 7, 1.8f);
+			if (s > 0) c = P.add(c, 0xFFFFE0A8, s * 0.3f);
+			float g = glint(x, y, t);
+			if (g > 0) c = P.mix(c, 0xFFFFF4C8, g * 0.85f);
+			return c;
+		}
+
+		@Override
+		public int glow(float x, float y, float t) {
+			float g = glint(x, y, t);
+			if (g < 0) return 0;
+			return P.alpha(0xFFFFC860, Math.round(30 + 150 * g));
+		}
+
+		@Override
+		public boolean glows() {
+			return true;
+		}
 	}
 
 	/** Red and cream gyronny swirled into a pinwheel, a blue bordure of studs and an iron boss. */
 	static final class Viking extends Face {
 		@Override
 		public int color(float x, float y) {
+			return at(x, y, 0);
+		}
+
+		// The pinwheel turns slowly behind the bordure and boss.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			return t == 0 ? c : at(x, y, -t * 0.35f);
+		}
+
+		static int at(float x, float y, float turn) {
 			float sy = y * 0.55f;
 			float r = P.len(x, sy);
-			float a = (float) Math.atan2(sy, x) + r * 0.45f;
+			float a = (float) Math.atan2(sy, x) + r * 0.45f + turn;
+			a = (float) (a - Math.PI * 2 * Math.floor((a + Math.PI) / (Math.PI * 2)));
 			int sector = (int) Math.floor((a + Math.PI) / (Math.PI / 3));
 			int c = (sector & 1) == 0 ? 0xFFB3261E : 0xFFE8DCC0;
 			float wear = P.fbm(x * 1.2f, y * 1.2f, 3, 12);
@@ -216,11 +286,34 @@ public final class ShieldFaces {
 			return best;
 		}
 
+		/** The drops falling from the tears: the strength (0 to 1) of the nearest drop at a point. */
+		static float drops(float x, float y, float t) {
+			float best = 0;
+			float[][] at = {{0, -6}, {-2.6f, 5.5f}, {2.6f, 5.5f}};
+			for (int i = 0; i < at.length; i++) {
+				float ph = (t * 0.42f + i * 0.37f) % 1;
+				float fall = ph * ph * (i == 0 ? 6.5f : 3.0f);
+				float r = 0.42f * (1 - ph * 0.35f);
+				float dx = x - at[i][0], dy = y - (at[i][1] + 0.55f + fall);
+				float d = P.len(dx, dy < 0 ? dy * 0.6f : dy) - r;
+				float fade = P.sat(ph * 8) * P.sat((1 - ph) * 4);
+				best = Math.max(best, P.sat(0.5f - d * 5) * fade);
+			}
+			return best;
+		}
+
+		// Drops gather at the tears, run down the face and fade; the tears pulse.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			float d = drops(x, y, t);
+			return d > 0 ? P.mix(c, 0xFFA060F0, d) : c;
+		}
+
 		@Override
 		public int glow(float x, float y, float t) {
 			float d = tear(x, y);
-			float pulse = 0.75f + 0.25f * (float) Math.sin(t * 1.6f);
-			float a = P.sat(0.6f - d * 1.2f) * pulse;
+			float pulse = 0.7f + 0.3f * (float) Math.sin(t * 1.6f);
+			float a = Math.max(P.sat(0.6f - d * 1.2f) * pulse, drops(x, y, t) * 0.9f);
 			return P.alpha(0xFFB070FF, Math.round(a * 200));
 		}
 
@@ -246,15 +339,6 @@ public final class ShieldFaces {
 			c = outline(c, 0xFF111316, cd, 0.08f);
 			float slot = P.roundBox(x, y + 7.8f, 3.4f, 0.55f, 0.5f);
 			c = over(c, 0xFF1A1D22, slot);
-			// hazard bend
-			float u = (x * 0.7f + y * 0.7f) - 1.5f;
-			float band = Math.abs(u) - 1.6f;
-			if (y > -5.5f) {
-				float s = (x * 0.7f - y * 0.7f) / 1.1f;
-				int stripe = ((int) Math.floor(s) & 1) == 0 ? 0xFFF2C21B : 0xFF16171A;
-				c = over(c, stripe, band);
-				c = outline(c, 0xFF0E0F11, band, 0.07f);
-			}
 			// bolts
 			for (float bx : new float[] {-3.8f, 3.8f}) {
 				for (float by : new float[] {-3.8f, 8.4f}) {
@@ -263,6 +347,41 @@ public final class ShieldFaces {
 				}
 			}
 			return c;
+		}
+
+		// The hazard stripes scroll along the bend; a red scan light sweeps to and fro in the visor slot.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			if (y > -5.5f) {
+				float u = (x * 0.7f + y * 0.7f) - 1.5f;
+				float band = Math.abs(u) - 1.6f;
+				if (band < 0.3f) {
+					float s = (x * 0.7f - y * 0.7f) / 1.1f - t * 0.6f;
+					int stripe = ((int) Math.floor(s) & 1) == 0 ? 0xFFF2C21B : 0xFF16171A;
+					c = over(c, stripe, band);
+					c = outline(c, 0xFF0E0F11, band, 0.07f);
+					c = over(c, 0xFF9CA2A8, P.len(x + 3.8f, y - 8.4f) - 0.3f);
+				}
+			}
+			float g = scan(x, y, t);
+			return g > 0 ? P.mix(c, 0xFFFF4A3A, g * 0.9f) : c;
+		}
+
+		static float scan(float x, float y, float t) {
+			if (P.roundBox(x, y + 7.8f, 3.4f, 0.55f, 0.5f) > -0.05f) return 0;
+			float sx = 2.9f * (float) Math.sin(t * 1.7f);
+			return P.sat(1 - Math.abs(x - sx) / 1.1f);
+		}
+
+		@Override
+		public int glow(float x, float y, float t) {
+			float g = scan(x, y, t);
+			return g <= 0 ? 0 : P.alpha(0xFFFF3A2A, Math.round(60 + 170 * g));
+		}
+
+		@Override
+		public boolean glows() {
+			return true;
 		}
 	}
 
@@ -286,6 +405,27 @@ public final class ShieldFaces {
 			c = over(c, P.mix(0xFF6FD6F0, 0xFFFFFFFF, P.sat(-(x + y) * 0.12f + 0.2f)), gd * 2);
 			c = outline(c, 0xFF30608C, gd * 2, 0.08f);
 			return c;
+		}
+
+		// A band of light travels across the lozenges, lighting a facet at a time; the gem catches it too.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			float gd = Math.abs(x) / 2.2f + Math.abs(y) / 3.6f - 1;
+			float s;
+			if (gd < 0) {
+				s = sweep(x, y, t, 5, 1.6f) * 0.55f;
+			} else {
+				float u = x / 2.5f + y / 4f, v = -x / 2.5f + y / 4f;
+				float fu = u - (float) Math.floor(u), fv = v - (float) Math.floor(v);
+				// the centre of the facet (a quarter of the lozenge) this point is in
+				float cu = (float) Math.floor(u) + (fu > fv ? 0.7f : 0.3f), cv = (float) Math.floor(v) + (fu > fv ? 0.3f : 0.7f);
+				if (fu + fv >= 1) {
+					cu += 0.15f;
+					cv += 0.15f;
+				}
+				s = sweep((cu - cv) * 1.25f, (cu + cv) * 2, t, 5, 2.4f) * 0.4f;
+			}
+			return s > 0 ? P.add(c, 0xFFFFFFFF, s) : c;
 		}
 
 		@Override
@@ -331,17 +471,33 @@ public final class ShieldFaces {
 			d = Math.min(d, Math.abs(fx) / 1 + Math.abs(fy) - 0.9f);
 			c = over(c, 0xFFFFFFFF, d);
 			c = outline(c, 0xFF2D5E99, d, 0.05f);
-			// frost bordure
-			float e = Math.min(5 - Math.abs(x), 10 - Math.abs(y));
-			float frost = P.fbm(x * 2.5f, y * 2.5f, 3, 55);
-			if (e < 0.35f + frost * 0.7f && y > -7) c = P.mix(c, 0xFFFFFFFF, 0.75f);
 			return c;
+		}
+
+		// The frost round the edge creeps in and draws back; snow drifts down the face.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			float e = Math.min(5 - Math.abs(x), 10 - Math.abs(y));
+			if (e < 1.45f && y > -7) {
+				float reach = 0.3f + 0.5f * (0.5f - 0.5f * (float) Math.cos(t * 0.55f));
+				float frost = P.fbm(x * 2.5f, y * 2.5f, 3, 55);
+				float d = e - (reach + frost * 0.7f);
+				if (d < 0.1f) c = P.mix(c, 0xFFFFFFFF, 0.75f * P.sat(0.5f - d * 5));
+			}
+			float s = snow(x, y, t);
+			return s > 0 ? P.mix(c, 0xFFFFFFFF, s * 0.75f) : c;
+		}
+
+		static float snow(float x, float y, float t) {
+			float fy = y - t * 1.1f;
+			float fx = x + 0.35f * (float) Math.sin(fy * 0.6f + t * 0.8f);
+			return stars(fx, fy, 1.4f, 0.3f, -1, 57);
 		}
 
 		@Override
 		public int glow(float x, float y, float t) {
-			float s = stars(x, y + t * 0.0f, 1.4f, 0.25f, t, 57);
-			return P.alpha(0xFFE8F6FF, Math.round(s * 160));
+			float s = snow(x, y, t);
+			return P.alpha(0xFFE8F6FF, Math.round(s * 150));
 		}
 
 		@Override
@@ -369,14 +525,32 @@ public final class ShieldFaces {
 			int rim = P.mix(0xFF29D8F0, 0xFFA040F0, (y + 10) / 20f);
 			c = over(c, rim, e - 0.9f);
 			c = outline(c, 0xFF0A0E26, e - 0.9f, 0.06f);
-			// orbit ring
-			float od = Math.abs(P.len(x, (y + 0.5f) * 0.62f) - 3.2f) - 0.12f;
-			c = over(c, P.mix(0xFF4FE3FF, 0xFFC07CFF, (x + 5) / 10f), od);
-			// the four point star
-			float sd = emblem(x, y);
-			c = over(c, P.mix(0xFFFFFFFF, 0xFF8EEBFF, P.sat(P.len(x, y + 0.5f) / 3)), sd);
-			c = outline(c, 0xFF0A0E26, sd, 0.06f);
 			return c;
+		}
+
+		// The orbit ring turns, its colours and a bright comet travelling round it; the star pulses.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			float oy = (y + 0.5f) * 0.62f;
+			float od = Math.abs(P.len(x, oy) - 3.2f) - 0.12f;
+			if (od < 0.3f) {
+				float a = (float) Math.atan2(oy, x);
+				float spin = t * 0.9f;
+				int ring = P.mix(0xFF4FE3FF, 0xFFC07CFF, 0.5f + 0.5f * (float) Math.cos(a - spin));
+				ring = P.mix(ring, 0xFFFFFFFF, comet(a, spin));
+				c = over(c, ring, od);
+			}
+			float sd = emblem(x, y);
+			if (sd < 0.3f) {
+				c = over(c, P.mix(0xFFFFFFFF, 0xFF8EEBFF, P.sat(P.len(x, y + 0.5f) / 3)), sd);
+				c = outline(c, 0xFF0A0E26, sd, 0.06f);
+			}
+			return c;
+		}
+
+		static float comet(float a, float spin) {
+			float g = P.sat(1 - angle(a, spin + 1.2f) / 0.55f);
+			return g * g;
 		}
 
 		static float emblem(float x, float y) {
@@ -394,6 +568,12 @@ public final class ShieldFaces {
 			float s = stars(x, y, 1.3f, 0.35f, t, 62);
 			int g = P.alpha(0xFF9FF0FF, Math.round(a * 220));
 			if (s * 200 > a * 220) g = P.alpha(0xFFFFFFFF, Math.round(s * 200));
+			float oy = (y + 0.5f) * 0.62f;
+			float od = Math.abs(P.len(x, oy) - 3.2f) - 0.12f;
+			if (od < 0.15f && sd > 0.1f) {
+				float cm = comet((float) Math.atan2(oy, x), t * 0.9f) * P.sat(0.5f - od * 4);
+				if (cm * 230 > (g >>> 24)) g = P.alpha(0xFFE8FBFF, Math.round(cm * 230));
+			}
 			return g;
 		}
 
@@ -442,6 +622,18 @@ public final class ShieldFaces {
 			c = over(c, P.mul(0xFFD8B048, 0.9f + 0.2f * P.noise(x * 3, y * 3, 73)), e - 0.6f);
 			c = outline(c, 0xFF6E5210, e - 0.6f, 0.05f);
 			return c;
+		}
+
+		// Sunlight drifts slowly through the panes, and now and then a brighter beam slants across them.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			float e = Math.min(5 - Math.abs(x), 10 - Math.abs(y));
+			if (e < 0.6f) return c;
+			float lx = 2.6f * (float) Math.sin(t * 0.43f), ly = 6.5f * (float) Math.sin(t * 0.29f + 1.1f);
+			float l = P.sat(1 - P.len(x - lx, (y - ly) * 0.7f) / 4.2f);
+			l = l * l * (3 - 2 * l) * 0.55f + sweep(x, y, t, 9, 2.2f) * 0.35f;
+			if (t == 0) l = 0;
+			return l > 0 ? P.add(P.mul(c, 1 + l * 0.55f), 0xFFFFF6E0, l * 0.1f) : c;
 		}
 
 		static float arch(float x, float y) {
@@ -496,11 +688,52 @@ public final class ShieldFaces {
 			return P.len(x / 2.6f, (y + 4.5f) / 1.5f) * 1.5f - 1.5f;
 		}
 
+		/** How far the eyelids are closed at time t: a blink every few seconds, now and then a double one. */
+		static float lid(float t) {
+			float ph = t % 4.6f;
+			if (ph < 0.32f) return (float) Math.sin(ph / 0.32f * Math.PI);
+			if ((int) (t / 4.6f) % 3 == 1 && ph > 0.45f && ph < 0.77f) return (float) Math.sin((ph - 0.45f) / 0.32f * Math.PI);
+			return 0;
+		}
+
+		/** True where the closing lids cover the eye. */
+		static boolean covered(float x, float y, float t) {
+			float lid = lid(t);
+			if (lid <= 0) return false;
+			float hh = 1.5f * (float) Math.sqrt(P.sat(1 - (x / 2.6f) * (x / 2.6f)));
+			return Math.abs(y + 4.5f) > hh * (1 - lid);
+		}
+
+		// The eye blinks; a shimmer of light runs down the scales.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			float ed = eye(x, y);
+			if (ed < -0.05f) {
+				float lid = lid(t);
+				if (lid > 0) {
+					float hh = 1.5f * (float) Math.sqrt(P.sat(1 - (x / 2.6f) * (x / 2.6f)));
+					float edge = Math.abs(y + 4.5f) - hh * (1 - lid);
+					if (edge > 0) c = P.mix(0xFF3E9A4A, 0xFF1E5A2A, P.sat(Math.abs(y + 4.5f) / 1.5f));
+					c = outline(c, 0xFF0A2612, edge, 0.07f);
+				}
+				return c;
+			}
+			if (Math.abs(x) > 1.0f && ed > 0.15f) {
+				float w = (float) Math.sin(y * 0.8f + x * 0.35f - t * 2.2f);
+				if (w > 0 && t != 0) {
+					w = w * w;
+					w = w * w * w;
+					c = P.add(c, 0xFFA8F098, w * 0.28f);
+				}
+			}
+			return c;
+		}
+
 		@Override
 		public int glow(float x, float y, float t) {
 			float ed = eye(x, y);
 			float pupil = Math.abs(x) * 3.2f + Math.abs(y + 4.5f) / 1.7f * 0.9f - 0.6f;
-			if (ed > 0.1f || pupil < 0) return 0;
+			if (ed > 0.1f || pupil < 0 || covered(x, y, t)) return 0;
 			float pulse = 0.65f + 0.35f * (float) Math.sin(t * 1.2f);
 			return P.alpha(0xFFFFB040, Math.round(150 * pulse));
 		}
@@ -557,6 +790,29 @@ public final class ShieldFaces {
 			return c;
 		}
 
+		/** True on the gold: the bordure, the lozenge, the crown, the fleurs and the dots. */
+		static boolean gold(float x, float y) {
+			if (Math.min(5 - Math.abs(x), 10 - Math.abs(y)) < 0.85f) return true;
+			if (crown(x, y + 6.2f) < 0.05f) return true;
+			float ld = (Math.abs(x) / 2.4f + Math.abs(y - 1.5f) / 3.8f - 1) * 2.4f;
+			float rd = (Math.abs(x) / 1.2f + Math.abs(y - 1.5f) / 1.9f - 1) * 1.2f;
+			if (ld < 0.05f) return rd > 0;
+			if (fleur(x - 2.6f, y - 6.8f) < 0.05f || fleur(x + 2.6f, y - 6.8f) < 0.05f) return true;
+			float u = (x + y * 0.5f) / 1.6f, v = (x - y * 0.5f) / 1.6f;
+			return P.len((u - (float) Math.floor(u) - 0.5f) * 1.6f, (v - (float) Math.floor(v) - 0.5f) * 1.6f) < 0.2f;
+		}
+
+		// A glint of light sweeps across the gold; the ruby catches it as it passes.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			float s = sweep(x, y, t, 6, 1.4f);
+			float rd = (Math.abs(x) / 1.2f + Math.abs(y - 1.5f) / 1.9f - 1) * 1.2f;
+			// the ruby glows softly between sweeps
+			if (rd < 0) return t == 0 ? c : P.add(c, 0xFFFF90A0, s * 0.35f + 0.14f * (0.5f - 0.5f * (float) Math.cos(t * 1.8f)));
+			if (s <= 0) return c;
+			return gold(x, y) ? P.mix(c, 0xFFFFF6D0, s * 0.7f) : P.add(c, 0xFF4A5AA0, s * 0.12f);
+		}
+
 		static float crown(float x, float y) {
 			// band
 			float band = P.box(x, y - 0.8f, 1.9f, 0.45f);
@@ -587,13 +843,27 @@ public final class ShieldFaces {
 
 		@Override
 		public int color(float x, float y) {
-			float crack = crack(x, y);
 			float n = P.fbm(x * 1.3f, y * 1.3f, 3, 101);
 			int rock = P.ramp(n, 0xFF141012, 0xFF2A2224, 0xFF3C3030);
 			float heat = P.sat((y + 2) / 12f);
-			rock = P.add(rock, 0xFF801808, heat * 0.5f);
-			int lava = P.ramp(P.sat(1 - crack * 4), 0xFFB02008, 0xFFF06010, 0xFFFFD040);
-			return P.mix(rock, lava, P.sat(1 - crack * 3.2f + heat * 0.5f));
+			return P.add(rock, 0xFF801808, heat * 0.5f);
+		}
+
+		/** How the lava in the cracks moves: a slowly falling pattern, about 0.5 on average. */
+		static float flow(float x, float y, float t) {
+			return P.noise(x * 0.9f, y * 0.9f - t * 1.3f, 105) * 0.65f + P.noise(x * 2.1f + 7, y * 2.1f - t * 2.6f, 106) * 0.35f;
+		}
+
+		// Lava pours down the cracks between the plates, brightening and dimming as it goes.
+		@Override
+		public int animate(int rock, float x, float y, float t) {
+			float crack = crack(x, y);
+			float heat = P.sat((y + 2) / 12f);
+			float m = P.sat(1 - crack * 3.2f + heat * 0.5f);
+			if (m <= 0) return rock;
+			float f = flow(x, y, t) - 0.5f;
+			int lava = P.ramp(P.sat(1 - crack * 4 + f * 0.9f), 0xFFB02008, 0xFFF06010, 0xFFFFD040);
+			return P.mix(rock, lava, P.sat(m + f * 0.25f));
 		}
 
 		float crack(float x, float y) {
@@ -605,7 +875,7 @@ public final class ShieldFaces {
 		public int glow(float x, float y, float t) {
 			float crack = crack(x, y);
 			float heat = P.sat((y + 2) / 12f);
-			float flow = 0.6f + 0.4f * (float) Math.sin(y * 1.4f - t * 2.4f + P.noise(x, y, 105) * 3);
+			float flow = P.sat(0.25f + flow(x, y, t) * 1.1f);
 			float a = P.sat(1 - crack * 3.2f + heat * 0.3f) * flow;
 			return P.alpha(P.mix(0xFFFF5010, 0xFFFFD040, flow), Math.round(a * 210));
 		}
@@ -629,16 +899,21 @@ public final class ShieldFaces {
 			float neb = P.fbm(x * 0.45f + 4, y * 0.35f, 4, 111);
 			c = P.add(c, 0xFF6A2A90, P.sat(neb - 0.5f) * 1.2f);
 			c = P.add(c, 0xFF1A6AA0, P.sat(P.fbm(x * 0.5f, y * 0.5f + 9, 3, 113) - 0.55f) * 1.2f);
-			float g = galaxy(x, y);
-			c = P.mix(c, P.mix(0xFF8C7CFF, 0xFFFFF0F8, g * g), P.sat(g * 1.3f));
-			c = P.mix(c, 0xFFFFFFFF, stars(x, y, 1.1f, 0.4f, -1, 114) * 0.7f);
 			return c;
 		}
 
-		static float galaxy(float x, float y) {
+		// The spiral turns slowly over the nebula; the stars twinkle.
+		@Override
+		public int animate(int c, float x, float y, float t) {
+			float g = galaxy(x, y, t * 0.3f);
+			c = P.mix(c, P.mix(0xFF8C7CFF, 0xFFFFF0F8, g * g), P.sat(g * 1.3f));
+			return P.mix(c, 0xFFFFFFFF, stars(x, y, 1.1f, 0.4f, -1, 114) * 0.7f);
+		}
+
+		static float galaxy(float x, float y, float turn) {
 			float gx = x, gy = (y - 0.5f) * 0.55f;
 			float r = P.len(gx, gy);
-			float a = (float) Math.atan2(gy, gx);
+			float a = (float) Math.atan2(gy, gx) - turn;
 			float arms = 0.5f + 0.5f * (float) Math.cos(2 * a - r * 2.6f);
 			float fall = (float) Math.exp(-r * 0.6f);
 			float core = (float) Math.exp(-r * r * 3.5f);
