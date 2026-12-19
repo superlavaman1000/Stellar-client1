@@ -287,7 +287,7 @@ public final class Emotes {
 
 	/** Hurt, attacking, using an item, sneaking, riding, swimming, gliding or asleep: no emotes. */
 	private static boolean busy(LivingEntity e) {
-		return e.hurtTime > 0 || e.isSwinging() || e.isUsingItem() || e.isCrouching() || e.isPassenger() || e.isSwimming()
+		return e.hurtTime > 0 || /*? if >=26.1 {*/e.isSwinging()/*?} else {*//*e.swinging*//*?}*/ || e.isUsingItem() || e.isCrouching() || e.isPassenger() || e.isSwimming()
 			|| e.isFallFlying() || e.isSleeping() || e.isVisuallySwimming() || e.isAutoSpinAttack();
 	}
 

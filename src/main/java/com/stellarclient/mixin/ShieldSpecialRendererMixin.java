@@ -25,6 +25,7 @@ public abstract class ShieldSpecialRendererMixin {
 		if (com.stellarclient.cosmetics.shield.ShieldSkins.submit(model, components, poseStack, collector, light, overlay, foil, outline)) ci.cancel();
 	}
 
+	//? if >=1.21.11 {
 	// Plain and patterned shields.
 	@ModifyArg(method = "submit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;IIILnet/minecraft/client/resources/model/sprite/SpriteId;Lnet/minecraft/client/resources/model/sprite/SpriteGetter;I)V"),
@@ -43,4 +44,14 @@ public abstract class ShieldSpecialRendererMixin {
 		int tint = Modules.PVP_OPTIMIZER.shieldTint();
 		return tint == -1 ? color : tint;
 	}
+	//?} else {
+	/*// The shield's handle and plate (patterns are drawn over them uncoloured).
+	@ModifyArg(method = "submit", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModelPart(Lnet/minecraft/client/model/geom/ModelPart;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/RenderType;IILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ZZILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;I)V"),
+		index = 8)
+	private int stellar$tint(int color) {
+		int tint = Modules.PVP_OPTIMIZER.shieldTint();
+		return tint == -1 ? color : tint;
+	}
+	*///?}
 }

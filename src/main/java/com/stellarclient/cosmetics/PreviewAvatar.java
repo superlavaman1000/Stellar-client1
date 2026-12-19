@@ -166,9 +166,14 @@ public final class PreviewAvatar {
 		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
 		if (show == Cosmetic.Slot.SHIELD && wearing(Cosmetic.Slot.SHIELD) != null && canHoldItems()) {
 			// a shield on the off arm, so the skin has something to be drawn on
+			//? if >=1.21.11 {
 			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItemState, shieldStack,
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
 			state.leftHandItemStack = shieldStack;
+			//?} else {
+			/*Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.leftHandItem, shieldStack,
+				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, null, null, 0);
+			*///?}
 			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
 		}
 		if (show == Cosmetic.Slot.TRIM && wearing(Cosmetic.Slot.TRIM) != null && canHoldItems()) {

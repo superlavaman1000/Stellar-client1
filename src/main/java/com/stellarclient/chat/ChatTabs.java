@@ -12,7 +12,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
-import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.network.chat.Component;
 
 /** Chat tabs: All, Chat (players), Private (whispers) and System (server and Stellar messages). */
@@ -47,10 +46,10 @@ public final class ChatTabs {
 	}
 
 	/** Works out a message's tab from the text as it arrived, before Stellar decorated it. */
-	public static Tab classify(Component original, GuiMessageSource source) {
+	public static Tab classify(Component original, boolean fromPlayer) {
 		String text = original.getString();
 		if (StellarChat.isWhisper(text)) return Tab.PRIVATE;
-		if (!ChatFilter.bypass && (source == GuiMessageSource.PLAYER || StellarChat.sender(text) != null)) return Tab.CHAT;
+		if (!ChatFilter.bypass && (fromPlayer || StellarChat.sender(text) != null)) return Tab.CHAT;
 		return Tab.SYSTEM;
 	}
 

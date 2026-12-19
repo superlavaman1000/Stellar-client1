@@ -236,7 +236,10 @@ public final class CosmeticTextures {
 				out.put(at + 12 * K, row, 0, W); // the inside at (12, 1): mirrored and darker
 			}
 			var encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
+			//? if >=26.1 {
 			encoder.writeToTexture(texture.getTexture(), faces, 0, 0, 0, 0);
+			//?} else
+			/*encoder.writeToTexture(texture.getTexture(), faces, 0, 0, 0, 0, faces.getWidth(), faces.getHeight(), 0, 0);*/
 			wingsStale = !withWings;
 			if (!withWings) return;
 			java.nio.IntBuffer wing = org.lwjgl.system.MemoryUtil.memIntBuffer(wings.getPointer(), WINGS_W * WINGS_H);
@@ -245,7 +248,10 @@ public final class CosmeticTextures {
 				if (a < 0) continue;
 				wing.put(i, (a & DARK) != 0 ? darker(art[a & ~DARK]) : art[a]);
 			}
+			//? if >=26.1 {
 			encoder.writeToTexture(texture.getTexture(), wings, 0, 0, WINGS_X, 0);
+			//?} else
+			/*encoder.writeToTexture(texture.getTexture(), wings, 0, 0, WINGS_X, 0, wings.getWidth(), wings.getHeight(), 0, 0);*/
 		}
 
 		/** The inside of the cloth: 55% as bright (what Theme.mix(p, black, 0.45f) gives the still). */
