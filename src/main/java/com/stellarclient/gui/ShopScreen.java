@@ -52,7 +52,8 @@ public class ShopScreen extends UiScreen {
 		HATS("Hats", Cosmetic.Slot.HAT),
 		BACK("Back", Cosmetic.Slot.BACK),
 		PETS("Pets", Cosmetic.Slot.PET),
-		AURAS("Auras", Cosmetic.Slot.AURA);
+		AURAS("Auras", Cosmetic.Slot.AURA),
+		EMOTES("Emotes", Cosmetic.Slot.EMOTE);
 
 		final String label;
 		final Cosmetic.Slot slot;
@@ -193,7 +194,7 @@ public class ShopScreen extends UiScreen {
 		float want = switch (c.slot) {
 			case CAPE, BACK -> 160;
 			case PET -> 330;
-			case HAT, AURA -> 20;
+			case HAT, AURA, EMOTE -> 20;
 		};
 		SpinController s = avatar.spinner();
 		if (instant) s.set(want);
@@ -215,10 +216,16 @@ public class ShopScreen extends UiScreen {
 	}
 
 	private void toggleWorn(Cosmetic c) {
+		boolean emote = c.slot == Cosmetic.Slot.EMOTE;
+		if (emote && !Wardrobe.isEquipped(c) && com.stellarclient.emotes.EmoteWheel.full()) {
+			com.stellarclient.social.Notifications.toast("Your emote wheel is full", "Take one off in the Wardrobe first.", Theme.BAD);
+			Sfx.error();
+			return;
+		}
 		Wardrobe.toggle(c);
 		SocialClient.syncCosmetics();
 		if (Wardrobe.isEquipped(c)) {
-			if (!Modules.COSMETICS.enabled) Modules.COSMETICS.setEnabled(true);
+			if (!emote && !Modules.COSMETICS.enabled) Modules.COSMETICS.setEnabled(true);
 			Sfx.success();
 		} else {
 			Sfx.toggle(false);
@@ -237,7 +244,8 @@ public class ShopScreen extends UiScreen {
 		action.enabled = true;
 		if (Stardust.owns(c)) {
 			boolean on = Wardrobe.isEquipped(c);
-			action.setText(on ? "Take off" : Stardust.price(c) == 0 ? "Free  ·  Equip" : "Equip");
+			if (c.slot == Cosmetic.Slot.EMOTE) action.setText(on ? "Take off wheel" : Stardust.price(c) == 0 ? "Free  ·  Add to wheel" : "Add to wheel");
+			else action.setText(on ? "Take off" : Stardust.price(c) == 0 ? "Free  ·  Equip" : "Equip");
 			if (on) action.icon(Icons.CHECK);
 			return;
 		}
@@ -471,7 +479,7 @@ public class ShopScreen extends UiScreen {
 			float ry = nameY + TextRole.LABEL.lineHeight() + TextRole.CAPTION.lineHeight() / 2f;
 			int price = Stardust.price(item);
 			if (owns) {
-				String tag = on ? "Equipped" : price == 0 ? "Free" : "Owned";
+				String tag = on ? (item.slot == Cosmetic.Slot.EMOTE ? "On wheel" : "Equipped") : price == 0 ? "Free" : "Owned";
 				Text.drawMid(c.g, TextRole.CAPTION, tag, x + 5, ry, on ? Tokens.ENABLED_TEXT : Tokens.TEXT_MUTED);
 			} else {
 				boolean afford = Stardust.balance() >= price;

@@ -639,6 +639,132 @@ window.STELLAR_SHOP = {
       "description": "Colourful music notes bounce up as you move.",
       "festive": false,
       "price": 0
+    },
+    {
+      "id": "EMOTE_WAVE",
+      "name": "Wave",
+      "slot": "emote",
+      "rarity": "UNCOMMON",
+      "description": "A big friendly wave hello.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "EMOTE_CLAP",
+      "name": "Clap",
+      "slot": "emote",
+      "rarity": "UNCOMMON",
+      "description": "A round of applause.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "EMOTE_GG",
+      "name": "GG",
+      "slot": "emote",
+      "rarity": "UNCOMMON",
+      "description": "A thumbs up for a good game.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "EMOTE_POINT",
+      "name": "Point",
+      "slot": "emote",
+      "rarity": "UNCOMMON",
+      "description": "Point the way ahead.",
+      "festive": false,
+      "price": 0
+    },
+    {
+      "id": "EMOTE_SALUTE",
+      "name": "Salute",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "A crisp salute.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EMOTE_BOW",
+      "name": "Bow",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "A deep, respectful bow.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EMOTE_SHRUG",
+      "name": "Shrug",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "Who knows?",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EMOTE_SIT",
+      "name": "Sit",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "Take a seat until you move again.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EMOTE_FACEPALM",
+      "name": "Facepalm",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "For when words aren't enough.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_VICTORY",
+      "name": "Victory",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "Jump and punch the sky.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_STAR_JUMPS",
+      "name": "Star Jumps",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "Jumping jacks that keep going until you move.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_STAR_SHUFFLE",
+      "name": "Star Shuffle",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "A side-to-side dance that loops until you move.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "EMOTE_ORBIT",
+      "name": "Orbit",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "A spinning dance with your arms flung wide.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "EMOTE_SUPERNOVA",
+      "name": "Supernova",
+      "slot": "emote",
+      "rarity": "CELESTIAL",
+      "description": "Charge up, then burst into the air.",
+      "festive": false,
+      "price": 800
     }
   ]
 };

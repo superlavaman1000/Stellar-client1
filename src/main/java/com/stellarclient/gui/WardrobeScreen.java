@@ -6,6 +6,7 @@ import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.Rarity;
 import com.stellarclient.cosmetics.Stardust;
 import com.stellarclient.cosmetics.Wardrobe;
+import com.stellarclient.emotes.EmoteWheel;
 import com.stellarclient.gui.wardrobe.EquipFx;
 import com.stellarclient.gui.wardrobe.SpinController;
 import com.stellarclient.gui.wardrobe.StoreUi;
@@ -107,7 +108,7 @@ public class WardrobeScreen extends UiScreen {
 				rebuild(true);
 			}
 		}));
-		store.tooltip("Buy capes, hats, pets and auras with Stardust");
+		store.tooltip("Buy capes, hats, pets, auras and emotes with Stardust");
 		List<String> rarities = new ArrayList<>();
 		rarities.add(ALL);
 		for (Rarity r : Rarity.values()) if (Arrays.stream(Cosmetic.values()).anyMatch(c -> c.rarity == r)) rarities.add(r.displayName);
@@ -200,9 +201,20 @@ public class WardrobeScreen extends UiScreen {
 		grid.scrollTo(0, true);
 		search.setPlaceholder("Search " + slot.displayName.toLowerCase(Locale.ROOT));
 		long count = Arrays.stream(Cosmetic.values()).filter(c -> c.slot == slot).count();
-		Cosmetic on = Wardrobe.equipped(slot);
-		subtitle.setText(count + " " + slot.displayName.toLowerCase(Locale.ROOT) + (on != null ? "  ·  wearing " + on.displayName : ""));
+		subtitle.setText(subtitleText(count));
 		if (width > 0) layout(width, height);
+	}
+
+	/** "28 capes · wearing Koi", or for emotes how many are on the wheel. */
+	private String subtitleText(long count) {
+		String base = count + " " + slot.displayName.toLowerCase(Locale.ROOT);
+		if (emotes()) return base + "  ·  " + EmoteWheel.count() + " of " + EmoteWheel.SLOTS + " on your wheel";
+		Cosmetic on = Wardrobe.equipped(slot);
+		return base + (on != null ? "  ·  wearing " + on.displayName : "");
+	}
+
+	private boolean emotes() {
+		return slot == Cosmetic.Slot.EMOTE;
 	}
 
 	/** What the avatar wears right now: a tile you rest on, else the one you clicked, else what's equipped. */
@@ -215,7 +227,7 @@ public class WardrobeScreen extends UiScreen {
 			hoverSince = now;
 		}
 		Cosmetic tryOn = hoverCard != null && now - hoverSince >= TRY_ON_DELAY ? hoverCard : selected;
-		if (tryOn != null && Wardrobe.isEquipped(tryOn) && Modules.COSMETICS.enabled) tryOn = null;
+		if (tryOn != null && tryOn.slot != Cosmetic.Slot.EMOTE && Wardrobe.isEquipped(tryOn) && Modules.COSMETICS.enabled) tryOn = null;
 		if (tryOn != null && !tryOnTurned) {
 			// Turn to the side it's worn on: capes and wings on your back, hats and auras from the front,
 			// pets from the side they sit on.
@@ -238,7 +250,7 @@ public class WardrobeScreen extends UiScreen {
 		return switch (s) {
 			case CAPE, BACK -> 165;
 			case PET -> 330;
-			case HAT, AURA -> 20;
+			case HAT, AURA, EMOTE -> 20;
 		};
 	}
 
@@ -268,6 +280,11 @@ public class WardrobeScreen extends UiScreen {
 	/** Equips (or takes off) with the moment: a sound, a soft flash and sparkles on the stage, a pop on the tile. */
 	private void equip(Cosmetic c) {
 		if (c == null) return;
+		if (c.slot == Cosmetic.Slot.EMOTE && !Wardrobe.isEquipped(c) && EmoteWheel.full()) {
+			com.stellarclient.social.Notifications.toast("Your emote wheel is full", "Take one off first: it holds " + EmoteWheel.SLOTS + ".", Theme.BAD);
+			Sfx.error();
+			return;
+		}
 		Wardrobe.toggle(c);
 		SocialClient.syncCosmetics();
 		boolean on = Wardrobe.isEquipped(c);
@@ -278,7 +295,7 @@ public class WardrobeScreen extends UiScreen {
 		popped = c;
 		poppedAt = now;
 		if (on) {
-			if (!Modules.COSMETICS.enabled) Modules.COSMETICS.setEnabled(true);
+			if (c.slot != Cosmetic.Slot.EMOTE && !Modules.COSMETICS.enabled) Modules.COSMETICS.setEnabled(true);
 			Sfx.success();
 			if (Tokens.motion()) stage.fx.burst(c.rarity.color(), true, 0.8f);
 			SpinController s = avatar.spinner();
@@ -290,9 +307,7 @@ public class WardrobeScreen extends UiScreen {
 		}
 		if (selected == c) selected = null;
 		StellarConfig.save();
-		Cosmetic worn = Wardrobe.equipped(slot);
-		long count = Arrays.stream(Cosmetic.values()).filter(x -> x.slot == slot).count();
-		subtitle.setText(count + " " + slot.displayName.toLowerCase(Locale.ROOT) + (worn != null ? "  ·  wearing " + worn.displayName : ""));
+		subtitle.setText(subtitleText(Arrays.stream(Cosmetic.values()).filter(x -> x.slot == slot).count()));
 		if (width > 0) layout(width, height);
 	}
 
@@ -300,7 +315,7 @@ public class WardrobeScreen extends UiScreen {
 		Cosmetic target = selected != null ? selected : Wardrobe.equipped(slot);
 		equip.icon(null);
 		if (target == null) {
-			equip.setText("Pick " + (slot == Cosmetic.Slot.AURA ? "an " : "a ") + StoreUi.singular(slot).toLowerCase(Locale.ROOT));
+			equip.setText("Pick " + (slot == Cosmetic.Slot.AURA || emotes() ? "an " : "a ") + StoreUi.singular(slot).toLowerCase(Locale.ROOT));
 			equip.enabled = false;
 		} else if (!Stardust.owns(target)) {
 			String why = StoreUi.cantBuy(target);
@@ -308,13 +323,16 @@ public class WardrobeScreen extends UiScreen {
 			equip.setText(why == null ? "Buy for " + StoreUi.amount(Stardust.price(target)) : StoreUi.amount(Stardust.price(target)) + "  ·  " + why);
 			equip.enabled = true; // pressing it explains what's missing
 		} else if (Wardrobe.isEquipped(target)) {
-			equip.setText("Take off " + target.displayName);
+			equip.setText(emotes() ? "Take " + target.displayName + " off wheel" : "Take off " + target.displayName);
 			equip.enabled = true;
 		} else {
-			equip.setText("Equip " + target.displayName);
+			equip.setText(emotes() ? "Add " + target.displayName + " to wheel" : "Equip " + target.displayName);
 			equip.enabled = true;
 		}
-		note.setText(SocialClient.online()
+		String wheelKey = Modules.EMOTES.keyHint();
+		note.setText(emotes() ? (wheelKey == null ? "Set an emote wheel key in Controls to play these in game."
+				: wheelKey + " in game for the emote wheel. It holds " + EmoteWheel.SLOTS + " emotes.")
+			: SocialClient.online()
 			? "Earn Stardust by playing: " + Stardust.earnedToday() + " / " + Stardust.dailyCap() + " today, plus a daily bonus."
 			: SocialClient.unavailableText() + ", so the store can't sell or pay out Stardust.");
 	}
@@ -561,7 +579,8 @@ public class WardrobeScreen extends UiScreen {
 			// "· Equipped" only when it fits whole; the green outline and check already say it on narrow tiles.
 			// A clipped rarity ("Le...") reads worse than none: the dot already carries its colour.
 			String caption = item.rarity.displayName;
-			if (on && Text.width(TextRole.CAPTION, caption + "  ·  Equipped") <= w - 16 - priceW) caption += "  ·  Equipped";
+			String worn = item.slot == Cosmetic.Slot.EMOTE ? "  ·  On wheel" : "  ·  Equipped";
+			if (on && Text.width(TextRole.CAPTION, caption + worn) <= w - 16 - priceW) caption += worn;
 			float room = w - 16 - priceW;
 			if (priceW > 0 && Text.width(TextRole.CAPTION, caption) > room) caption = "";
 			Text.drawEllipsized(c.g, TextRole.CAPTION, caption, x + 11, ry, room,
@@ -626,7 +645,8 @@ public class WardrobeScreen extends UiScreen {
 				float in = Tokens.motion() ? Math.min(1, since / 200f) : 1;
 				float out = since > 1400 ? 1 - (since - 1400) / 400f : 1;
 				a = Math.max(0, Math.min(in, out));
-				text = lastEquipped.displayName + (lastWasEquip ? " equipped" : " taken off");
+				text = lastEquipped.displayName + (lastEquipped.slot == Cosmetic.Slot.EMOTE ? (lastWasEquip ? " added to your wheel" : " taken off your wheel")
+					: lastWasEquip ? " equipped" : " taken off");
 				col = lastWasEquip ? Tokens.ENABLED_TEXT : Tokens.TEXT_LABEL;
 			} else {
 				Cosmetic t = onShow();

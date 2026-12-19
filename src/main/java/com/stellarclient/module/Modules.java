@@ -42,6 +42,7 @@ public final class Modules {
 	public static final com.stellarclient.visual.CameraModule CAMERA = new com.stellarclient.visual.CameraModule();
 	public static final com.stellarclient.movement.KeybindsModule KEYBINDS = new com.stellarclient.movement.KeybindsModule();
 	public static final CosmeticsModule COSMETICS = new CosmeticsModule();
+	public static final com.stellarclient.emotes.EmotesModule EMOTES = new com.stellarclient.emotes.EmotesModule();
 	public static final com.stellarclient.badges.BadgesModule BADGES = new com.stellarclient.badges.BadgesModule();
 	public static final SocialModule SOCIAL = new SocialModule();
 	public static final BoostModule BOOST = new BoostModule();
@@ -118,6 +119,7 @@ public final class Modules {
 		ALL.add(DEATH_WAYPOINTS);
 		ALL.add(WAYPOINT_MARKERS);
 		ALL.add(COSMETICS);
+		ALL.add(EMOTES);
 		ALL.add(BADGES);
 		ALL.add(CHAT);
 		ALL.add(AUTO_TEXT);

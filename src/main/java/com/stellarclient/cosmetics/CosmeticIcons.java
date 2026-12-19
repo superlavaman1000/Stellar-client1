@@ -50,6 +50,9 @@ public final class CosmeticIcons {
 		int[] px;
 		if (c.slot == Cosmetic.Slot.AURA) {
 			px = AuraIcons.draw(c, size);
+		} else if (c.slot == Cosmetic.Slot.EMOTE) {
+			px = com.stellarclient.emotes.EmoteIcons.draw(c, size);
+			if (px == null) return null;
 		} else {
 			Model m = CosmeticModels.get(c);
 			if (m == null) return null;

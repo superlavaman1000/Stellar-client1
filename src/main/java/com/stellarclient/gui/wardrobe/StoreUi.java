@@ -43,6 +43,7 @@ public final class StoreUi {
 			case BACK -> "Back item";
 			case PET -> "Pet";
 			case AURA -> "Aura";
+			case EMOTE -> "Emote";
 		};
 	}
 

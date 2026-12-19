@@ -16,8 +16,9 @@ const SHOP_TABS = [
   ['back', 'Back'],
   ['pet', 'Pets'],
   ['aura', 'Auras'],
+  ['emote', 'Emotes'],
 ];
-const SHOP_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back item', pet: 'Pet', aura: 'Aura' };
+const SHOP_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back item', pet: 'Pet', aura: 'Aura', emote: 'Emote' };
 const SHOP_RARITY = {
   COMMON: ['Common', '#a1a1aa'],
   UNCOMMON: ['Uncommon', '#4ade80'],
@@ -167,7 +168,7 @@ function openShopItem(id) {
   const owned = shopOwns(it);
   let action;
   if (owned) {
-    action = `<div class="shop-note good">${SI.check}<span>${it.price ? 'You own this.' : 'Free for everyone.'} Wear it from Cosmetics, here or in game.</span></div>
+    action = `<div class="shop-note good">${SI.check}<span>${it.price ? 'You own this.' : 'Free for everyone.'} ${it.slot === 'emote' ? 'Put it on your emote wheel in the game\'s Wardrobe.' : 'Wear it from Cosmetics, here or in game.'}</span></div>
       <div class="modal-actions"><button class="btn" data-action="close-modal">Close</button></div>`;
   } else if (!w) {
     action = `<div class="shop-note">${esc(shopOfflineText())}</div>

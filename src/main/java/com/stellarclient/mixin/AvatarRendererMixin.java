@@ -29,6 +29,12 @@ public class AvatarRendererMixin {
 			&& !mc.options.getCameraType().isFirstPerson() && !mc.gui.hud.isHidden() && !entity.isInvisible() && !entity.isVehicle();
 	}
 
+	/** Emotes: an emoting player's cape swings clear of the pose (after the id is set, so it runs at the tail too). */
+	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
+	private void stellar$emote(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+		com.stellarclient.emotes.Emotes.extract(state);
+	}
+
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void stellar$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
