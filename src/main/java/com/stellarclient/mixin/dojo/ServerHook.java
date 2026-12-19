@@ -10,6 +10,7 @@ abstract class ServerHook {
  @Inject(method="tickChildren",at=@At("TAIL"))
  private void dojo$tick(CallbackInfo ci) {
   MinecraftServer s=(MinecraftServer)(Object)this;
+  com.stellarclient.practice.hub.HubBuilder.serverTick(s);
   if(dojo$session==null) dojo$session=new Arena(s);
   dojo$session.tick();
  }
