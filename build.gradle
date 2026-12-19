@@ -255,7 +255,8 @@ r1219('<26.1', 'getOverworldClockTime()', 'getDayTime()')
 renames1219 << ['>=1.21.9 <1.21.11', '([\\s(!&|])(g|graphics)\\.outline\\(', '$1$2.submitOutline(', '([\\s(!&|])(g|graphics)\\.submitOutline\\(', '$1$2.outline(', 'raw']
 // extract* (26.1+) -> render* overrides and mixin targets
 r1219('<26.1', 'extractRenderStateWithTooltipAndSubtitles', 'renderWithTooltipAndSubtitles')
-r1219('<26.1', 'extractRenderState', 'render', [esc: 0])
+// (not entity renderers' extractRenderState(Entity, State, float), which kept its name)
+r1219('<26.1', 'extractRenderState', 'render', [esc: 0, after: '(?!\\(Lnet/minecraft/world/entity/)'])
 r1219('<26.1', 'extractProgressBar', 'drawProgressBar')
 ['Background', 'TransparentBackground', 'Panorama', 'Slots', 'Contents', 'Content', 'SlotHighlightBack', 'SlotHighlightFront',
 	'PingIcon', 'DeferredElements', 'Image'].each { r1219('<26.1', 'extract' + it, 'render' + it) }
