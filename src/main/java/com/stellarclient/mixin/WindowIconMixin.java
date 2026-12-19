@@ -25,14 +25,11 @@ public abstract class WindowIconMixin {
 	@Shadow
 	private void setIcon(List<IoSupplier<InputStream>> icons) throws IOException {
 	}
+	//?}
 
 	//? if >=26.3 {
 	@Inject(method = "setIcon(Lnet/minecraft/server/packs/PackMetadataResources;Lcom/mojang/blaze3d/platform/IconSet;)V", at = @At("HEAD"), cancellable = true)
 	private void stellar$icon(PackMetadataResources resources, IconSet icons, CallbackInfo ci) {
-	//?} else {
-	/^@Inject(method = "setIcon(Lnet/minecraft/server/packs/PackResources;Lcom/mojang/blaze3d/platform/IconSet;)V", at = @At("HEAD"), cancellable = true)
-	private void stellar$icon(PackResources resources, IconSet icons, CallbackInfo ci) {
-	^///?}
 		try {
 			setIcon(StellarLoading.icons());
 			ci.cancel();
@@ -41,7 +38,18 @@ public abstract class WindowIconMixin {
 			StellarClient.LOGGER.warn("Couldn't set the Stellar window icon: {}", e.toString());
 		}
 	}
-	//?} else {
+	//?} elif >=1.21.11 {
+	/*@Inject(method = "setIcon(Lnet/minecraft/server/packs/PackResources;Lcom/mojang/blaze3d/platform/IconSet;)V", at = @At("HEAD"), cancellable = true)
+	private void stellar$icon(PackResources resources, IconSet icons, CallbackInfo ci) {
+		try {
+			setIcon(StellarLoading.icons());
+			ci.cancel();
+		} catch (IOException | RuntimeException e) {
+			// Keep Minecraft's own icon if ours can't be set.
+			StellarClient.LOGGER.warn("Couldn't set the Stellar window icon: {}", e.toString());
+		}
+	}
+	*///?} else {
 	/*// 1.21.10 and older have no private setIcon(list): swap the icon list setIcon reads from the pack.
 	@org.spongepowered.asm.mixin.injection.Redirect(method = "setIcon", at = @At(value = "INVOKE",
 		target = "Lcom/mojang/blaze3d/platform/IconSet;getStandardIcons(Lnet/minecraft/server/packs/PackResources;)Ljava/util/List;"))

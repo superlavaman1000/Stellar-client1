@@ -8,6 +8,7 @@ import com.stellarclient.module.Modules;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.NumberSetting;
 import java.util.Locale;
+//? if <1.21.9 || >=1.21.11
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -40,7 +41,10 @@ public class TntTimerModule extends Module {
 	}
 
 	public static void register() {
+		//? if <1.21.9 || >=1.21.11 {
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> Modules.TNT_TIMER.submit(context.poseStack(), context.submitNodeCollector()));
+		//?} else
+		/*com.stellarclient.compat.levelhooks.LevelHooks.onSubmit(Modules.TNT_TIMER::submit);*/
 	}
 
 	/** Ticks left on this entity's fuse (with the partial tick), or -1 when it isn't a lit TNT this module shows. */

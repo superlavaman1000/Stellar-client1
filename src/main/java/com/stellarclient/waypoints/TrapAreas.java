@@ -12,6 +12,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+//? if <1.21.9 || >=1.21.11
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -64,7 +65,10 @@ public final class TrapAreas {
 	public static void register() {
 		KeyMappingHelper.registerKeyMapping(MARK);
 		ClientTickEvents.START_CLIENT_TICK.register(TrapAreas::tick);
+		//? if <1.21.9 || >=1.21.11 {
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> submit(context.poseStack(), context.submitNodeCollector()));
+		//?} else
+		/*com.stellarclient.compat.levelhooks.LevelHooks.onSubmit(TrapAreas::submit);*/
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "trap_area_marking"), (g, delta) -> hud(g));
 		// While marking, right-clicks pick corners: nothing gets placed, opened or used.
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> marking && level.isClientSide() ? InteractionResult.FAIL : InteractionResult.PASS);

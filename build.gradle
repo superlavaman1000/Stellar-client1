@@ -151,8 +151,6 @@ r1219('<1.21.11', 'net.minecraft.client.model.player.PlayerModel', 'net.minecraf
 r1219('<1.21.11', 'net.minecraft.client.model.object.equipment.ShieldModel', 'net.minecraft.client.model.ShieldModel')
 r1219('<1.21.11', 'net.minecraft.client.renderer.rendertype', 'net.minecraft.client.renderer', [esc: 22])
 r1219('<1.21.11', 'RenderTypes', 'RenderType', [esc: 0])
-r1219('<26.1', 'net.minecraft.util.LightCoordsUtil', 'net.minecraft.client.renderer.LightTexture')
-r1219('<26.1', 'LightCoordsUtil', 'LightTexture')
 r1219('<26.2', 'EntityTypes', 'EntityType', [esc: 0])
 r1219('<26.2', 'Hud', 'Gui', [esc: 0])
 r1219('<26.1', 'net.minecraft.client.gui.components.PlayerFaceExtractor', 'net.minecraft.client.gui.components.PlayerFaceRenderer')
@@ -191,25 +189,23 @@ r1219('<26.1', 'entityTags()', 'getTags()')
 r1219('<26.1', 'chunkPosition().x()', 'chunkPosition().x', [after: '(?!\\()'])
 r1219('<26.1', 'chunkPosition().z()', 'chunkPosition().z', [after: '(?!\\()'])
 r1219('<26.1', 'getOverworldClockTime()', 'getDayTime()')
-r1219('<26.3', 'InputConstants.Type.KEYBOARD', 'InputConstants.Type.KEYSYM')
-r1219('<26.3', 'InputConstants.isKeyDown(', 'InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow(), ')
 // GuiGraphics (GuiGraphicsExtractor in 26.1+) drawing calls, on the usual variable names g / graphics
 [text: 'drawString', centeredText: 'drawCenteredString', item: 'renderItem', fakeItem: 'renderFakeItem',
 	itemDecorations: 'renderItemDecorations', textWithWordWrap: 'drawWordWrap',
 	textWithBackdrop: 'drawStringWithBackdrop', entity: 'submitEntityRenderState', horizontalLine: 'hLine',
 	verticalLine: 'vLine'].each { now, old -> r1219('<26.1', now, old, [before: '(?<=\\b(?:g|graphics)\\.)', after: '(?=\\()']) }
-// 1.21.9 and 1.21.10 only: outline was submitOutline (1.21.11: renderOutline, the 1.21.11 block)
-r1219('>=1.21.9 <1.21.11', 'outline', 'submitOutline', [before: '(?<=\\b(?:g|graphics)\\.)', after: '(?=\\()'])
+// 1.21.9 and 1.21.10 only: outline was submitOutline (1.21.11: renderOutline, which the 1.21.11 block may have written already)
+renames1219 << ['>=1.21.9 <1.21.11', '(?<=\\b(?:g|graphics)\\.)(?:outline|renderOutline)(?=\\()', 'submitOutline', '(?<=\\b(?:g|graphics)\\.)submitOutline(?=\\()', 'outline']
 // extract* (26.1+) -> render* overrides and mixin targets
 r1219('<26.1', 'extractRenderStateWithTooltipAndSubtitles', 'renderWithTooltipAndSubtitles')
 r1219('<26.1', 'extractRenderState', 'render', [esc: 0])
 r1219('<26.1', 'extractProgressBar', 'drawProgressBar')
 ['Background', 'TransparentBackground', 'Panorama', 'Slots', 'Contents', 'Content', 'SlotHighlightBack', 'SlotHighlightFront',
-	'CameraOverlays', 'Crosshair', 'Food', 'TextureOverlay', 'PingIcon', 'DeferredElements', 'Image'].each { r1219('<26.1', 'extract' + it, 'render' + it) }
+	'PingIcon', 'DeferredElements', 'Image'].each { r1219('<26.1', 'extract' + it, 'render' + it) }
 stonecutter {
 	replacements {
 		renames1219.each { rule ->
-			regex(sc.current.parsed.matches(rule[0])) {
+			regex(rule[0].split(' ').every { sc.current.parsed.matches(it) }) {
 				replace(rule[1], java.util.regex.Matcher.quoteReplacement(rule[2]), rule[3], java.util.regex.Matcher.quoteReplacement(rule[4]))
 			}
 		}

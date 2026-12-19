@@ -8,8 +8,10 @@ import com.stellarclient.module.Modules;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ColorSetting;
 import com.stellarclient.setting.NumberSetting;
+//? if <1.21.9 || >=1.21.11 {
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+//?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -38,11 +40,17 @@ public class BlockOutlineModule extends Module {
 	}
 
 	public static void register() {
+		//? if <1.21.9 || >=1.21.11 {
 		LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> Modules.BLOCK_OUTLINE.draw(context, outline));
+		//?} else
+		/*com.stellarclient.compat.levelhooks.LevelHooks.onOutline(Modules.BLOCK_OUTLINE::draw);*/
 	}
 
 	/** Draws our outline in place of vanilla's; returns true to let vanilla draw its own. */
+	//? if <1.21.9 || >=1.21.11 {
 	private boolean draw(LevelRenderContext context, BlockOutlineRenderState outline) {
+	//?} else
+	/*private boolean draw(com.stellarclient.compat.levelhooks.LevelHooks.Context context, BlockOutlineRenderState outline) {*/
 		lastDrawn = null;
 		if (!enabled || outline == null) return true;
 		Minecraft mc = Minecraft.getInstance();
@@ -79,12 +87,15 @@ public class BlockOutlineModule extends Module {
 		poseStack.scale(1.006f, 1.006f, 1.006f);
 		poseStack.translate(-cx, -cy, -cz);
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
+		//? if >=1.21.11
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
 		//? if >=26.1 {
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
-		//?} else
-		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb, width);*/
+		//?} elif >=1.21.11 {
+		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb, width);
+		*///?} else
+		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb); // 1.21.10 and older: vanilla line width (no Thickness)*/
 		poseStack.popPose();
 		lastDrawn = pos.immutable();
 		return false;

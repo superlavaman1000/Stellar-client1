@@ -9,6 +9,7 @@ import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.NumberSetting;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
+//? if <1.21.9 || >=1.21.11
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -50,7 +51,10 @@ public class WaypointMarkersModule extends Module {
 	public static void register() {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "waypoint_markers"),
 			(g, delta) -> Modules.WAYPOINT_MARKERS.render(g, delta));
+		//? if <1.21.9 || >=1.21.11 {
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> Modules.WAYPOINT_MARKERS.submitBeams(context.poseStack(), context.submitNodeCollector()));
+		//?} else
+		/*com.stellarclient.compat.levelhooks.LevelHooks.onSubmit(Modules.WAYPOINT_MARKERS::submitBeams);*/
 	}
 
 	/** Whether beams are being drawn now (for tests). */
