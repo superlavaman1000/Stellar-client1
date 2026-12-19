@@ -22,6 +22,9 @@ public abstract class ScreenBackdropMixin {
 	@Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
 	//?} else
 	/*@Inject(method = "renderPanorama", at = @At("HEAD"), cancellable = true)*/
+	//? if >=26.4 {
+	/*private void stellar$backdrop(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
 	private void stellar$backdrop(GuiGraphicsExtractor g, float partialTick, CallbackInfo ci) {
 		if (MenuTransitions.drawVanillaBackdrop((Screen) (Object) this, g)) ci.cancel();
 	}
@@ -32,9 +35,16 @@ public abstract class ScreenBackdropMixin {
 	 */
 	//? if >=1.21.5 {
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
+		//? if >=26.4 {
+		/*target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements()V"))
+		*///?} else
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;extractDeferredElements(IIF)V"))
 	//?} else
 	/*@Inject(method = "renderWithTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = At.Shift.AFTER))*/
+	//? if >=26.4 {
+	/*private void stellar$toastsUnderTooltips(GuiGraphicsExtractor g, CallbackInfo ci) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
+	*///?} else
 	private void stellar$toastsUnderTooltips(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		Screen self = (Screen) (Object) this;
 		// The screen itself is done: back to Minecraft's own scale and the dark scheme for the toasts...
@@ -62,6 +72,9 @@ public abstract class ScreenBackdropMixin {
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"))
 	//?} else
 	/*@Inject(method = "renderWithTooltip", at = @At("HEAD"))*/
+	//? if >=26.4 {
+	/*private void stellar$uiScale(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
 	private void stellar$uiScale(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		UiScale.push(g, (Screen) (Object) this);
 		// Older Minecraft draws a screen's background inside render(); Stellar's screens draw it first (CompatScreen).

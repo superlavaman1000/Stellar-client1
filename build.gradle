@@ -5,6 +5,40 @@ def family = sc.current.project
 def obfuscated = sc.current.parsed.matches('<26')
 apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
+// Renames between Minecraft versions, applied to the copy of src/ each family is built from (src/ itself stays
+// 26.3). Each pair turns the first text into the second for the matching families and back for the others, so
+// the second text must never appear in src/. One block per version range (docs/MULTIVERSION.md).
+// 26.4: GUI drawing takes a GuiPipeline instead of a RenderPipeline (Stellar's compat RenderPipelines keeps
+// GUI_TEXTURED), the texture classes were rewritten (compat DynamicTexture), Mth.clamp is gone, Fabric HUD layers
+// lost their frame-time argument (compat HudElementRegistry) and Fabric's block outline context was renamed.
+// UiPipelines builds real pipelines and has its own conditions instead.
+stonecutter.replacements.string(sc.current.parsed.matches('>=26.4')) {
+	exclude 'com/stellarclient/ui/render/UiPipelines.java'
+	replace 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;', 'import net.minecraft.client.gui.GuiPipeline;'
+	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline', 'net.minecraft.client.gui.GuiPipeline pipeline'
+	replace 'RenderPipeline pipeline', 'GuiPipeline pipeline'
+	replace 'RenderPipeline p,', 'GuiPipeline p,'
+	replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Lnet/minecraft/client/gui/GuiPipeline;'
+	replace 'import net.minecraft.client.renderer.RenderPipelines;', 'import com.stellarclient.compat.RenderPipelines;'
+	replace 'net.minecraft.client.renderer.RenderPipelines.', 'com.stellarclient.compat.RenderPipelines.'
+	replace 'import net.minecraft.client.renderer.texture.DynamicTexture;', 'import com.stellarclient.compat.DynamicTexture;'
+	replace 'getTextureManager().register(', 'getTextureManager().registerProvider('
+	replace 'Mth.clamp(', 'com.stellarclient.compat.Compat.clamp('
+	replace 'import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;', 'import com.stellarclient.compat.HudElementRegistry;'
+	replace 'rendering.v1.level.LevelRenderContext;', 'rendering.v1.level.LevelSubmitContext;'
+	replace '(LevelRenderContext context', '(LevelSubmitContext context'
+	// Command arguments must be Minecraft's own (serializable) argument types.
+	replace 'com.mojang.brigadier.arguments.IntegerArgumentType', 'net.minecraft.commands.arguments.IntegerArgument'
+	replace 'com.mojang.brigadier.arguments.StringArgumentType', 'net.minecraft.commands.arguments.StringArgument'
+	replace 'IntegerArgumentType.', 'IntegerArgument.'
+	replace 'StringArgumentType.', 'StringArgument.'
+	// KeyEvent gained a 'repeat' flag.
+	replace 'KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)', 'KeyEvent(InputConstants.KEY_ESCAPE, 0, 0, false)'
+	replace 'KeyEvent(InputConstants.KEY_RETURN, 0, 0)', 'KeyEvent(InputConstants.KEY_RETURN, 0, 0, false)'
+	replace 'KeyEvent(InputConstants.KEY_F, 0, 64)', 'KeyEvent(InputConstants.KEY_F, 0, 64, false)'
+	replace 'KeyEvent(InputConstants.KEY_S, 0, 64)', 'KeyEvent(InputConstants.KEY_S, 0, 64, false)'
+}
+
 // The jar says which Minecraft it is for: stellar-client-0.10.5+mc26.3.jar. The mod's own version
 // (fabric.mod.json, what the game and Stellar Social see) stays the plain mod_version.
 version = "${project.mod_version}+mc${family}"

@@ -35,6 +35,9 @@ public class PlayerTabOverlayMixin {
 	}
 
 	/** The list is drawn scaled (ServerHud), so lay it out for the narrower or wider screen it gets. */
+	//? if >=26.4 {
+	/*@ModifyVariable(method = "extractContents", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+	*///?} else
 	@ModifyVariable(method = "extractRenderState", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private int stellar$scaledWidth(int width) {
 		float s = ServerHud.TAB_LIST.scaleFactor();
@@ -42,6 +45,9 @@ public class PlayerTabOverlayMixin {
 	}
 
 	/** Heads show only on online-mode servers; Tab List can switch them off. */
+	//? if >=26.4 {
+	/*@ModifyExpressionValue(method = "extractContents", at = @At(value = "INVOKE",
+	*///?} else
 	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
 	private boolean stellar$heads(boolean online) {
@@ -49,6 +55,9 @@ public class PlayerTabOverlayMixin {
 	}
 
 	/** Each column keeps 13 px for the ping bars and a gap; a number in ms needs a little more. */
+	//? if >=26.4 {
+	/*@ModifyConstant(method = "extractContents", constant = @Constant(intValue = 13))
+	*///?} else
 	@ModifyConstant(method = "extractRenderState", constant = @Constant(intValue = 13))
 	private int stellar$pingColumn(int bars) {
 		return ServerHud.TAB_LIST.numbers() ? Math.max(bars, ServerHud.TAB_LIST.pingColumn(Minecraft.getInstance())) : bars;

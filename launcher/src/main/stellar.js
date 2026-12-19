@@ -9,14 +9,18 @@ const paths = require('./paths');
 const wardrobe = require('./wardrobe');
 const devmode = require('./devmode');
 const { latestFabricLoader } = require('./versions');
+const stellarVersions = require('./stellar-versions');
 const { downloadFile, USER_AGENT } = require('./download');
 const { isNetworkError, isBusyError } = require('./friendly');
 
 const RELEASES_API = 'https://api.github.com/repos/superlavaman1000/Stellar-client1/releases?per_page=10';
 const MOD_ASSET = /^stellar-client-[\w.+-]+\.jar$/;
 
-/** The Minecraft version a new Stellar profile starts on. Later it follows the mod's fabric.mod.json. */
-const STELLAR_MC_VERSION = '26.3';
+/**
+ * The Minecraft version a new Stellar profile starts on. The player can move it to any version Stellar is
+ * made for (stellar-versions.js) with the version picker next to Launch; each version uses its own Stellar jar.
+ */
+const STELLAR_MC_VERSION = stellarVersions.DEFAULT_VERSION;
 const REQUIRED = ['fabric-api'];
 // Performance mods: added when Modrinth has a build for this Minecraft version, skipped otherwise.
 // Sodium (rendering), Lithium (game logic), FerriteCore (memory), EntityCulling (skips hidden
@@ -24,47 +28,72 @@ const REQUIRED = ['fabric-api'];
 const PERFORMANCE = ['sodium', 'lithium', 'ferrite-core', 'entityculling', 'immediatelyfast'];
 const MOD_FILE = 'stellar-client.jar';
 
-/** The mod built from this repo with "gradlew build" (used when running the launcher from source). */
-function localBuildJar() {
-  const libs = path.resolve(__dirname, '..', '..', '..', 'build', 'libs');
+/** The jars in a folder (no sources jars, no half-finished downloads), or [] when it doesn't exist. */
+function jarsIn(dir) {
   try {
-    const jars = fs
-      .readdirSync(libs)
+    return fs
+      .readdirSync(dir)
       .filter((f) => f.endsWith('.jar') && !f.endsWith('-sources.jar'))
-      .map((f) => path.join(libs, f))
-      .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
-    if (jars.length) return jars[0];
+      .map((f) => path.join(dir, f));
   } catch {
-    // not built yet
+    return [];
   }
-  return null;
+}
+
+/**
+ * Is this Stellar jar for this Minecraft version? Its fabric.mod.json "minecraft" dependency decides; when that
+ * can't be read, the file name does ("+mc26.4", or no "+mc" for a 26.3 jar from before there were families).
+ */
+function jarFits(jar, mcVersion) {
+  const dep = jarDependency(jar);
+  if (dep !== undefined) {
+    const fits = minecraftMatches(dep, mcVersion);
+    if (fits !== null) return fits;
+  }
+  const family = stellarVersions.familyOfJarName(path.basename(jar));
+  return Boolean(family) && family === stellarVersions.familyOf(mcVersion);
+}
+
+/** The newest (last written) of these jars that is for this Minecraft version, or null. Never "just the newest jar". */
+function pickJar(jars, mcVersion) {
+  const fitting = jars.filter((jar) => jarFits(jar, mcVersion));
+  const time = (f) => {
+    try {
+      return fs.statSync(f).mtimeMs;
+    } catch {
+      return 0;
+    }
+  };
+  fitting.sort((a, b) => time(b) - time(a));
+  return fitting[0] || null;
+}
+
+/** Where "gradlew build" puts the mod's jars, one per Minecraft family (used when running the launcher from source). */
+const buildLibsDir = () => path.resolve(__dirname, '..', '..', '..', 'build', 'libs');
+
+/** The mod built from this repo for this Minecraft version, or null. */
+function localBuildJar(mcVersion = STELLAR_MC_VERSION) {
+  return pickJar(jarsIn(buildLibsDir()), mcVersion);
 }
 
 const cacheDir = () => path.join(paths.root(), 'stellar-mod');
 
-function newestCachedJar() {
-  try {
-    const jars = fs
-      .readdirSync(cacheDir())
-      .filter((f) => f.endsWith('.jar'))
-      .map((f) => path.join(cacheDir(), f))
-      .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
-    return jars[0] || null;
-  } catch {
-    return null;
-  }
+/** The newest Stellar release already downloaded for this Minecraft version, or null. */
+function newestCachedJar(mcVersion = STELLAR_MC_VERSION) {
+  return pickJar(jarsIn(cacheDir()), mcVersion);
 }
 
 function sha256File(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
-/**
- * Downloads the newest released Stellar mod (once per version) and returns its path. Drafts and
- * pre-releases are skipped. When GitHub lists a sha256 digest for the jar, the download must match it;
- * if it doesn't, the download is deleted and null is returned so the previous jar stays in use.
- */
-async function latestReleaseJar(progress) {
+// GitHub's release list, kept for a few minutes: the version picker and the download ask for the same thing,
+// and GitHub allows 60 requests an hour without signing in.
+let releasesCache = null;
+const RELEASES_TTL_MS = 5 * 60 * 1000;
+
+async function fetchReleases() {
+  if (releasesCache && Date.now() - releasesCache.at < RELEASES_TTL_MS) return releasesCache.list;
   const res = await fetch(RELEASES_API, {
     headers: { accept: 'application/vnd.github+json', 'user-agent': USER_AGENT },
     signal: AbortSignal.timeout(15000),
@@ -74,10 +103,39 @@ async function latestReleaseJar(progress) {
     err.status = res.status;
     throw err;
   }
-  for (const release of await res.json()) {
-    if (release.draft || release.prerelease) continue;
-    const asset = (release.assets || []).find((a) => MOD_ASSET.test(a.name) && !a.name.includes('sources'));
-    if (!asset) continue;
+  const list = await res.json();
+  releasesCache = { at: Date.now(), list: Array.isArray(list) ? list : [] };
+  return releasesCache.list;
+}
+
+/**
+ * The newest release that has a Stellar jar for this Minecraft version, and that jar: { release, asset }, or
+ * null. Drafts and pre-releases are skipped. A release without a jar for this version (made before the version
+ * was ported) is passed over for an older one that has it. Jar names say their family ("+mc26.4"); a name
+ * without "+mc" is a 26.3 jar.
+ */
+function releaseAssetFor(releases, mcVersion) {
+  const family = stellarVersions.familyOf(mcVersion);
+  if (!family) return null;
+  for (const release of releases || []) {
+    if (!release || release.draft || release.prerelease) continue;
+    const asset = (release.assets || []).find(
+      (a) => MOD_ASSET.test(a.name) && !a.name.includes('sources') && stellarVersions.familyOfJarName(a.name) === family,
+    );
+    if (asset) return { release, asset };
+  }
+  return null;
+}
+
+/**
+ * Downloads the newest released Stellar mod for this Minecraft version (once per release) and returns its path,
+ * or null when no release has one yet. When GitHub lists a sha256 digest for the jar, the download must match
+ * it; if it doesn't, the download is deleted and null is returned so the previous jar stays in use.
+ */
+async function latestReleaseJar(progress, mcVersion = STELLAR_MC_VERSION) {
+  const found = releaseAssetFor(await fetchReleases(), mcVersion);
+  if (found) {
+    const { release, asset } = found;
     const dest = path.join(cacheDir(), asset.name);
     const digest = (/^sha256:([0-9a-f]{64})$/i.exec(String(asset.digest || '')) || [])[1]?.toLowerCase() || null;
     const ready = fs.existsSync(dest) && fs.statSync(dest).size === asset.size && (!digest || sha256File(dest) === digest);
@@ -98,33 +156,44 @@ async function latestReleaseJar(progress) {
   return null;
 }
 
-/**
- * Where the Stellar mod comes from: STELLAR_MOD_JAR and a local build (developer mode only), then the
- * newest GitHub release (kept up to date automatically), then the last one downloaded. GitHub's API allows
- * 60 unauthenticated requests an hour; when it says no (or there's no internet) the jar we have is used.
- */
-async function findModJar(progress) {
+/** STELLAR_MOD_JAR (developer mode only) when it is set, exists and is for this Minecraft version. */
+function overrideJar(mcVersion) {
   const override = devmode.devEnv('STELLAR_MOD_JAR');
-  if (override && fs.existsSync(override)) return override;
-  const local = devmode.devMode() ? localBuildJar() : null;
-  if (local) return local;
-  try {
-    const released = await latestReleaseJar(progress);
-    if (released) return released;
-  } catch (err) {
-    console.warn("[Stellar] Couldn't check GitHub for a newer Stellar Client, using the one already here:", err?.message || err);
-  }
-  return newestCachedJar() || (devmode.devMode() ? localBuildJar() : null);
+  return override && fs.existsSync(override) && jarFits(override, mcVersion) ? override : null;
 }
 
 /**
- * The Stellar mod jar this PC already has, without asking GitHub: the developer override or local build
- * (developer mode only), else the last release downloaded. null before the first download.
+ * The Stellar mod for a Minecraft version, and why there is none: { jar, offline }. Where it comes from:
+ * STELLAR_MOD_JAR and a local build (developer mode only), then the newest GitHub release with a jar for that
+ * version (kept up to date automatically), then the last one downloaded for it. GitHub's API allows 60
+ * unauthenticated requests an hour; when it says no (or there's no internet) the jar we have is used and
+ * offline is true. jar is null (and offline false) when no release has Stellar for that version yet.
  */
-function knownModJar() {
-  const override = devmode.devEnv('STELLAR_MOD_JAR');
-  if (override && fs.existsSync(override)) return override;
-  return (devmode.devMode() ? localBuildJar() : null) || newestCachedJar();
+async function findModJarFor(progress, mcVersion = STELLAR_MC_VERSION) {
+  const local = overrideJar(mcVersion) || (devmode.devMode() ? localBuildJar(mcVersion) : null);
+  if (local) return { jar: local, offline: false };
+  let offline = false;
+  try {
+    const released = await latestReleaseJar(progress, mcVersion);
+    if (released) return { jar: released, offline: false };
+  } catch (err) {
+    offline = true;
+    console.warn("[Stellar] Couldn't check GitHub for a newer Stellar Client, using the one already here:", err?.message || err);
+  }
+  return { jar: newestCachedJar(mcVersion), offline };
+}
+
+/** The Stellar mod jar for a Minecraft version (see findModJarFor), or null. */
+async function findModJar(progress, mcVersion = STELLAR_MC_VERSION) {
+  return (await findModJarFor(progress, mcVersion)).jar;
+}
+
+/**
+ * The Stellar mod jar this PC already has for a Minecraft version, without asking GitHub: the developer
+ * override or local build (developer mode only), else the last release downloaded. null before the first download.
+ */
+function knownModJar(mcVersion = STELLAR_MC_VERSION) {
+  return overrideJar(mcVersion) || (devmode.devMode() ? localBuildJar(mcVersion) : null) || newestCachedJar(mcVersion);
 }
 
 /**
@@ -192,16 +261,29 @@ function minecraftMatches(dep, mcVersion) {
   return true;
 }
 
-/** The Minecraft version a Stellar mod jar is built for (from its fabric.mod.json), or null. */
-function jarMinecraftVersion(jar) {
+// fabric.mod.json "minecraft" dependencies already read, by file, size and time (the picker asks often).
+const depCache = new Map();
+
+/** A jar's fabric.mod.json "minecraft" dependency; undefined when the jar has none or can't be read. */
+function jarDependency(jar) {
+  let stat;
+  try {
+    stat = fs.statSync(jar);
+  } catch {
+    return undefined;
+  }
+  const key = `${jar}|${stat.size}|${stat.mtimeMs}`;
+  if (depCache.has(key)) return depCache.get(key);
+  let dep;
   try {
     const entry = new AdmZip(jar).getEntry('fabric.mod.json');
-    if (!entry) return null;
-    const json = JSON.parse(entry.getData().toString('utf8'));
-    return exactMinecraftVersion(json?.depends?.minecraft);
+    const json = entry ? JSON.parse(entry.getData().toString('utf8').replace(/^\uFEFF/, '')) : null;
+    dep = json?.depends?.minecraft;
   } catch {
-    return null;
+    dep = undefined;
   }
+  depCache.set(key, dep);
+  return dep;
 }
 
 // ViaFabricPlus (viafabricplus.js) is the launcher's too: it moves with the profile like the performance mods.
@@ -215,13 +297,13 @@ function getOrCreate() {
 }
 
 /**
- * Moves the Stellar profile to the Minecraft version the new mod is built for: a Fabric loader for that
- * version, and the launcher's own mods (Fabric API and the performance mods) are removed so they install
- * fresh for it. Throws before changing anything if Fabric has no loader for that version (or is unreachable).
+ * Moves the Stellar profile to another Minecraft version: a Fabric loader for that version, and the launcher's
+ * own mods (Fabric API, the performance mods, ViaFabricPlus) are removed so they install fresh for it. Throws
+ * before changing anything if Fabric has no loader for that version (or is unreachable).
  */
-async function moveToVersion(instanceId, mcVersion, progress) {
+async function moveToVersion(instanceId, mcVersion, progress, loaderFor = latestFabricLoader) {
   progress({ stage: `Moving Stellar Client to Minecraft ${mcVersion}`, done: 0, total: 1 });
-  const loaderVersion = await latestFabricLoader(mcVersion);
+  const loaderVersion = await loaderFor(mcVersion);
   const before = instances.get(instanceId);
   for (const [id, mod] of Object.entries(before.mods || {})) {
     if (isOurs(mod)) modrinth.removeMod(instanceId, id);
@@ -254,8 +336,20 @@ async function moveOtherMods(instanceId, progress) {
   return turnedOff;
 }
 
+/** Is the mod jar in the profile's mods folder for this Minecraft version? */
+function placedFits(target, mcVersion) {
+  return fs.existsSync(target) && jarFits(target, mcVersion);
+}
+
+function noJarMessage(mcVersion, offline) {
+  return offline
+    ? `Couldn't download Stellar Client for Minecraft ${mcVersion}. Check your internet connection and try again.`
+    : `Stellar Client for Minecraft ${mcVersion} isn't out yet. Pick another version next to Launch.`;
+}
+
 /**
  * Makes sure the Stellar profile has everything it needs. Runs before every Stellar launch.
+ * The profile's Minecraft version is the player's choice (setVersion); the Stellar jar always matches it.
  * Returns notes for the game log (e.g. that the profile moved to a new Minecraft version).
  */
 async function prepare(instanceId, progress) {
@@ -263,23 +357,26 @@ async function prepare(instanceId, progress) {
   let instance = instances.get(instanceId);
   const target = path.join(instances.dir(instanceId), 'mods', MOD_FILE);
 
-  // The mod first: it decides which Minecraft version the profile runs.
-  let jar = await findModJar(progress);
-  const wanted = jar ? jarMinecraftVersion(jar) : null;
-  if (wanted && wanted !== instance.mcVersion) {
+  // A profile on a version Stellar isn't made for (from an older launcher): back to the default.
+  if (!stellarVersions.familyOf(instance.mcVersion)) {
+    const from = instance.mcVersion;
     try {
-      const from = instance.mcVersion;
-      instance = await moveToVersion(instanceId, wanted, progress);
-      notes.push(`Stellar Client moved from Minecraft ${from} to ${wanted}.`);
+      instance = await moveToVersion(instanceId, STELLAR_MC_VERSION, progress);
+      notes.push(`Stellar Client moved from Minecraft ${from} to ${STELLAR_MC_VERSION}.`);
     } catch (err) {
-      // The new mod can't run here yet: keep the one the profile already has.
-      console.warn(`[Stellar] Couldn't move Stellar Client to Minecraft ${wanted}:`, err?.message || err);
-      if (fs.existsSync(target)) jar = null;
-      else throw new Error(`Stellar Client needs Minecraft ${wanted}, which couldn't be set up. Check your internet connection and try again.`);
+      throw new Error(`Stellar Client needs Minecraft ${STELLAR_MC_VERSION}, which couldn't be set up. Check your internet connection and try again.`);
     }
   }
-  if (!jar && !fs.existsSync(target)) {
-    throw new Error("Couldn't download Stellar Client. Check your internet connection and try again.");
+  const mcVersion = instance.mcVersion;
+
+  // The mod for this version. A jar for another version never stays in the mods folder.
+  let { jar, offline } = await findModJarFor(progress, mcVersion);
+  if (!jar) {
+    if (!placedFits(target, mcVersion)) {
+      fs.rmSync(target, { force: true });
+      throw new Error(noJarMessage(mcVersion, offline));
+    }
+    notes.push(`Couldn't check for a newer Stellar Client for Minecraft ${mcVersion}; starting with the one this profile has.`);
   }
 
   const installed = () => instances.get(instanceId).mods || {};
@@ -300,11 +397,12 @@ async function prepare(instanceId, progress) {
   }
   if (instances.get(instanceId).stellarMovedFrom) {
     const off = await moveOtherMods(instanceId, progress);
-    if (off.length) notes.push(`Turned off mods that have no version for Minecraft ${instance.mcVersion} yet: ${off.join(', ')}.`);
+    if (off.length) notes.push(`Turned off mods that have no version for Minecraft ${mcVersion} yet: ${off.join(', ')}.`);
   }
 
   if (jar) {
     progress({ stage: 'Installing Stellar Client', done: 0, total: 1 });
+    fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(jar, target);
   }
   // cosmetics picked in the launcher since the last game
@@ -316,13 +414,117 @@ async function prepare(instanceId, progress) {
   return notes;
 }
 
+/**
+ * Mods the player put in the profile themselves (not from Modrinth through the launcher) whose fabric.mod.json
+ * asks for another Minecraft version: their file names. They are left in place; the mod check before the next
+ * launch (modcheck.js) offers to update or turn them off.
+ */
+function ownModsForOtherVersions(instanceId, mcVersion) {
+  const modcheck = require('./modcheck');
+  const instance = instances.get(instanceId);
+  const tracked = new Set(Object.values(instance.mods || {}).map((m) => m.filename));
+  const mc = modcheck.normalizeMinecraft(mcVersion);
+  const out = [];
+  for (const file of jarsIn(path.join(instances.dir(instanceId), 'mods'))) {
+    const name = path.basename(file);
+    if (name === MOD_FILE || tracked.has(name)) continue;
+    try {
+      const { mods } = modcheck.readJar(fs.readFileSync(file));
+      const dep = mods[0]?.depends?.minecraft;
+      if (dep !== undefined && mc && !modcheck.depMatches(dep, mc)) out.push(name);
+    } catch {
+      // not a mod we can read: the mod check looks at it before the game starts
+    }
+  }
+  return out;
+}
+
+let switching = null; // the instance id being moved to another Minecraft version
+
+/** Is the Stellar profile being moved to another Minecraft version right now? */
+function isSwitching(instanceId) {
+  return switching !== null && (!instanceId || switching === instanceId);
+}
+
+/**
+ * Moves the Stellar profile to another Minecraft version Stellar is made for. First the Stellar jar for that
+ * version (nothing changes when there is none); then Fabric Loader for it, the jar swapped in its mods folder,
+ * Fabric API, the performance mods, ViaFabricPlus and the player's Modrinth mods for that version. Worlds are
+ * not touched. Returns { instance, from, notes, warnings }: warnings name the player's own mods that ask for
+ * another Minecraft version. If the download of the rest fails (no internet), the next Play finishes it.
+ *
+ * deps (for tests): { findModJarFor, latestFabricLoader, prepare, ensureViaFabricPlus }.
+ */
+async function setVersion(instanceId, mcVersion, progress = () => {}, deps = {}) {
+  const version = String(mcVersion || '').trim();
+  if (!stellarVersions.familyOf(version)) throw new Error(`Stellar Client isn't made for Minecraft ${version || '(none)'}`);
+  if (switching) throw new Error('Stellar Client is already switching Minecraft version');
+  let instance = instances.get(instanceId);
+  if (!instance?.stellar) throw new Error('Only the Stellar Client profile can be switched here');
+  const from = instance.mcVersion;
+  const target = path.join(instances.dir(instanceId), 'mods', MOD_FILE);
+  if (from === version && placedFits(target, version)) return { instance, from, notes: [], warnings: [] };
+  switching = instanceId;
+  try {
+    const find = deps.findModJarFor || findModJarFor;
+    const { jar, offline } = await find(progress, version);
+    if (!jar) throw new Error(noJarMessage(version, offline));
+    if (from !== version) instance = await moveToVersion(instanceId, version, progress, deps.latestFabricLoader);
+    // The old version's jar goes now, so a failed download below never leaves it for the new version.
+    progress({ stage: 'Installing Stellar Client', done: 0, total: 1 });
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.rmSync(`${target}.disabled`, { force: true });
+    fs.copyFileSync(jar, target);
+    const warnings = ownModsForOtherVersions(instanceId, version);
+    const notes = [];
+    try {
+      notes.push(...(await (deps.prepare || prepare)(instanceId, progress)));
+      const ensure = deps.ensureViaFabricPlus || require('./viafabricplus').ensure;
+      notes.push(...(await ensure(instanceId, progress)));
+    } catch (err) {
+      notes.push(`The rest downloads when you press Launch (${err?.message || err}).`);
+    }
+    return { instance: instances.get(instanceId), from, notes, warnings };
+  } finally {
+    switching = null;
+  }
+}
+
+/**
+ * Every Minecraft version Stellar is offered for, for the picker: { current, versions: [{ version, family,
+ * available }], offline }. available: a Stellar jar for it is on this PC or in a GitHub release, so picking it
+ * works; the others are "coming soon". Only asks GitHub when its last answer is a few minutes old.
+ */
+async function versionsInfo(deps = {}) {
+  const instance = getOrCreate();
+  let releases = [];
+  let offline = false;
+  try {
+    releases = await (deps.fetchReleases || fetchReleases)();
+  } catch {
+    offline = true;
+  }
+  const versions = stellarVersions.allVersions().map((version) => ({
+    version,
+    family: stellarVersions.familyOf(version),
+    available: Boolean(knownModJar(version) || releaseAssetFor(releases, version)),
+  }));
+  return { current: instance.mcVersion, versions, offline };
+}
+
 module.exports = {
   getOrCreate,
   prepare,
+  setVersion,
+  isSwitching,
+  versionsInfo,
   STELLAR_MC_VERSION,
   MOD_FILE,
   exactMinecraftVersion,
   minecraftMatches,
   findModJar,
+  findModJarFor,
   knownModJar,
+  // for tests
+  _internal: { jarFits, pickJar, releaseAssetFor, localBuildJar, newestCachedJar, ownModsForOtherVersions },
 };

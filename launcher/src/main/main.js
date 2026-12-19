@@ -333,6 +333,14 @@ handle('social:send', (_e, type, fields) => {
 });
 
 handle('stellar:instance', () => stellar.getOrCreate());
+// The Minecraft version picker next to Launch: every version Stellar is made for, and switching between them.
+handle('stellar:versions', () => stellar.versionsInfo());
+handle('stellar:setVersion', (_e, version) => {
+  const id = stellar.getOrCreate().id;
+  const { running, installing } = activeIds();
+  if (running.includes(id) || installing.includes(id)) throw new Error('Close the game before switching Minecraft version');
+  return stellar.setVersion(id, String(version || ''), (p) => send('game:progress', { id, ...p }));
+});
 // "Add Stellar" for your own instances and modpacks (stellar-addon.js).
 handle('stellar:supported', () => stellarAddon.supported().mcVersion);
 handle('stellar:addon', (_e, id) => stellarAddon.info(id));
