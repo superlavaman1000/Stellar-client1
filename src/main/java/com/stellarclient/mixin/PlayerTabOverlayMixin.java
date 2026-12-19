@@ -37,7 +37,7 @@ public class PlayerTabOverlayMixin {
 	/** The list is drawn scaled (ServerHud), so lay it out for the narrower or wider screen it gets. */
 	//? if >=26.4 {
 	/*@ModifyVariable(method = "extractContents", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-	*///?} elif <1.21.2 {
+	*///?} elif <=1.21.2 {
 	/*@ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	*///?} else
 	@ModifyVariable(method = "extractRenderState", at = @At("HEAD"), argsOnly = true, ordinal = 0)
@@ -50,10 +50,11 @@ public class PlayerTabOverlayMixin {
 	//? if >=26.4 {
 	/*@ModifyExpressionValue(method = "extractContents", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
-	*///?} elif <1.21.2 {
+	*///?} elif <=1.21.2 {
 	/*@ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
 	*///?} else {
 	@ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
+	//? if !=1.21.2
 		target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
 	//?}
 	private boolean stellar$heads(boolean online) {
@@ -63,7 +64,7 @@ public class PlayerTabOverlayMixin {
 	/** Each column keeps 13 px for the ping bars and a gap; a number in ms needs a little more. */
 	//? if >=26.4 {
 	/*@ModifyConstant(method = "extractContents", constant = @Constant(intValue = 13))
-	*///?} elif <1.21.2 {
+	*///?} elif <=1.21.2 {
 	/*@ModifyConstant(method = "render", constant = @Constant(intValue = 13))
 	*///?} else
 	@ModifyConstant(method = "extractRenderState", constant = @Constant(intValue = 13))
@@ -76,6 +77,9 @@ public class PlayerTabOverlayMixin {
 	private void stellar$numericPing(net.minecraft.client.gui.GuiGraphics raw, int width, int x, int y, PlayerInfo info, CallbackInfo ci) {
 		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
 	*///?} else {
+	//? if =1.21.2
+	/*@Inject(method = "renderPingIcon", at = @At("HEAD"), cancellable = true)*/
+	//? if !=1.21.2
 	@Inject(method = "extractPingIcon", at = @At("HEAD"), cancellable = true)
 	private void stellar$numericPing(GuiGraphicsExtractor g, int width, int x, int y, PlayerInfo info, CallbackInfo ci) {
 	//?}

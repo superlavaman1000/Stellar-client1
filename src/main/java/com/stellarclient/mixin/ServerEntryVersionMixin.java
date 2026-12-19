@@ -37,7 +37,14 @@ public abstract class ServerEntryVersionMixin {
 		}
 	}
 
-	//? if <1.21.2 {
+	//? if =1.21.2 {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$versionTag(GuiGraphicsExtractor g, int index, int top, int left, int width, int height, int mouseX, int mouseY,
+		boolean hovered, float a, CallbackInfo ci) {
+		String label = ServerVersions.rowLabel(serverData);
+		if (label == null) return;
+		int contentRight = left + width, contentY = top, contentX = left; // what 26.x's getContent* give
+	*///?} elif <1.21.2 {
 	/*@Inject(method = "render", at = @At("TAIL"))
 	private void stellar$versionTag(net.minecraft.client.gui.GuiGraphics raw, int index, int top, int left, int rowWidth, int rowHeight, int mouseX, int mouseY,
 		boolean hovered, float a, CallbackInfo ci) {

@@ -53,10 +53,16 @@ public abstract class AbstractContainerScreenMixin {
 	private void stellar$dim(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
 	*///?} else {
+	//? if =1.21.2 {
+	/*@Inject(method = "renderSlots", at = @At("TAIL"))
+	private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?}
+	//? if !=1.21.2
 	@Inject(method = "extractSlots", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
-	*///?} else
+	*///?}
+	//? if !=1.21.2 <26.4
 	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
 	//?}
 		if (stellar$self() instanceof CreativeModeInventoryScreen || !InventorySearch.filtering(stellar$self())) return;
@@ -72,6 +78,9 @@ public abstract class AbstractContainerScreenMixin {
 	private void stellar$searchBox(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
 	*///?} else {
+	//? if =1.21.2
+	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
 	@Inject(method = "extractContents", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$searchBox(GuiGraphicsExtractor g, CallbackInfo ci) {

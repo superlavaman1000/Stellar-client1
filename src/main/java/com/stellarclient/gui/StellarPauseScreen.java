@@ -19,28 +19,26 @@ import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-//? if >=1.21.2
-import net.minecraft.client.gui.screens.WorldOptionsScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
-//? if >=1.21.2
-import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
 import net.minecraft.client.gui.screens.options.OnlineOptionsScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.CommonLinks;
+//? if >1.21.2 {
+import net.minecraft.client.gui.screens.WorldOptionsScreen;
+import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
-//? if >=1.21.2 {
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.Dialogs;
 import net.minecraft.tags.DialogTags;
 //?}
-import net.minecraft.util.CommonLinks;
 
 /**
  * Stellar's Esc menu, in the same language as the title screen: the logo over a centred column of icon +
@@ -74,22 +72,36 @@ public class StellarPauseScreen extends UiScreen {
 		com.stellarclient.settings.CustomizeModule cm = com.stellarclient.module.Modules.CUSTOMIZE;
 		if (cm.pauseEditHud.get()) row(Button.ghost("Edit HUD", () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))).icon(Icons.EDIT_HUD).large());
 		row(Button.ghost("Options", () -> minecraft.gui.setScreen(com.stellarclient.compat.Screens.options(this))).icon(Icons.SETTINGS).large());
-		//? if <1.21.2 {
-		/*if (minecraft.player != null && !minecraft.player.connection.serverLinks().isEmpty()) row(Button.ghost(Component.translatable("menu.server_links").getString(),
-			() -> minecraft.setScreen(new net.minecraft.client.gui.screens.multiplayer.ServerLinksScreen(this, minecraft.player.connection.serverLinks()))).icon(Icons.EXTERNAL).large());
-		disconnect = row(Button.ghost(Component.translatable(minecraft.isLocalServer() ? "menu.returnToMenu" : "menu.disconnect").getString(), this::leave)
+		//? if <=1.21.2 {
+		/*// 1.21.2 has no server dialogs; a server's links get their own page, as in its pause menu.
+		if (minecraft.player != null && !minecraft.player.connection.serverLinks().isEmpty()) {
+			row(Button.ghost(Component.translatable("menu.server_links").getString(), () -> minecraft.gui.setScreen(
+				new net.minecraft.client.gui.screens.multiplayer.ServerLinksScreen(this, minecraft.player.connection.serverLinks()))).icon(Icons.EXTERNAL).large());
+		}
+		disconnect = row(Button.ghost((minecraft.isLocalServer() ? Component.translatable("menu.returnToMenu") : CommonComponents.GUI_DISCONNECT).getString(), this::leave)
+			.icon(Icons.ARROW_LEFT).large());
 		*///?} else {
 		customDialog().ifPresent(dialog -> row(Button.ghost(dialog.value().common().computeExternalTitle().getString(),
 			() -> minecraft.player.connection.showDialog(dialog, this)).icon(Icons.EXTERNAL).large())
 			.tooltip(Component.translatable("menu.custom_options.tooltip").getString()));
 		disconnect = row(Button.ghost(CommonComponents.disconnectButtonLabel(minecraft.isLocalServer()).getString(), this::leave)
-		//?}
 			.icon(Icons.ARROW_LEFT).large());
+		//?}
 
 		if (cm.pauseLinks.get()) {
 		link("gui.advancements", () -> minecraft.gui.setScreen(new AdvancementsScreen(minecraft.player.connection.getAdvancements(), this)));
 		link("gui.stats", () -> minecraft.gui.setScreen(new StatsScreen(this, minecraft.player.getStats())));
-		//? if >=1.21.2 {
+		//? if <=1.21.2 {
+		/*// 1.21.2: no World Options page or Friends list; singleplayer offers Open to LAN instead of Player Reporting.
+		if (minecraft.hasSingleplayerServer() && !minecraft.getSingleplayerServer().isPublished()) {
+			link("menu.shareToLan", () -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this)));
+		} else {
+			link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
+		}
+		link("menu.sendFeedback", () -> ConfirmLinkScreen.confirmLinkNow(this,
+			SharedConstants.getCurrentVersion().isStable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
+		if (!SharedConstants.getCurrentVersion().getDataVersion().isSideSeries()) {
+		*///?} else {
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
 		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
 			link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
@@ -98,15 +110,11 @@ public class StellarPauseScreen extends UiScreen {
 				*///?} else
 				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this));
 		}
-		//?}
 		//? if >=26.4 {
 		/*Button report = link("menu.other_players", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
 		*///?} else
 		Button report = link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
 		if (minecraft.getSingleplayerServer() != null && minecraft.player != null
-			//? if <1.21.2 {
-			/*&& minecraft.player.connection.getOnlinePlayerIds().stream().allMatch(id -> id.equals(minecraft.player.getUUID()))) {
-			*///?} else
 			&& minecraft.player.connection.getSeenPlayers().keySet().stream().allMatch(id -> id.equals(minecraft.player.getUUID()))) {
 			report.enabled = false;
 			//? if >=26.4 {
@@ -117,6 +125,7 @@ public class StellarPauseScreen extends UiScreen {
 		link("menu.sendFeedback", () -> ConfirmLinkScreen.confirmLinkNow(this,
 			SharedConstants.getCurrentVersion().stable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK));
 		if (!SharedConstants.getCurrentVersion().dataVersion().isSideSeries()) {
+		//?}
 			link("menu.reportBugs", () -> ConfirmLinkScreen.confirmLinkNow(this, CommonLinks.SNAPSHOT_BUGS_FEEDBACK));
 		}
 		}
@@ -152,7 +161,7 @@ public class StellarPauseScreen extends UiScreen {
 		return new IconButton(name, onClick).style(IconButton.Style.GHOST).weight(Icons.Weight.REGULAR).iconScale(0.62f).tooltip(tip);
 	}
 
-	//? if >=1.21.2 {
+	//? if >1.21.2 {
 	/** The server's extra pause-menu page (a custom dialog or its links), exactly as vanilla picks it. */
 	private Optional<? extends Holder<Dialog>> customDialog() {
 		if (minecraft.player == null) return Optional.empty();
@@ -176,23 +185,8 @@ public class StellarPauseScreen extends UiScreen {
 
 	private void leaveNow() {
 		disconnect.enabled = false;
-		//? if <1.21.2 {
-		/*minecraft.getReportingContext().draftReportHandled(minecraft, this, () -> {
-			// Minecraft 1.21's PauseScreen.onDisconnect
-			boolean local = minecraft.isLocalServer();
-			net.minecraft.client.multiplayer.ServerData server = minecraft.getCurrentServer();
-			minecraft.level.disconnect();
-			if (local) minecraft.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(Component.translatable("menu.savingLevel")));
-			else minecraft.disconnect();
-			net.minecraft.client.gui.screens.TitleScreen title = new net.minecraft.client.gui.screens.TitleScreen();
-			if (local) minecraft.setScreen(title);
-			else if (server != null && server.isRealm()) minecraft.setScreen(new com.mojang.realmsclient.RealmsMainScreen(title));
-			else minecraft.setScreen(new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(title));
-		}, true);
-		*///?} else {
 		minecraft.getReportingContext().draftReportHandled(minecraft, this,
 			() -> minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE), true);
-		//?}
 	}
 
 	// ------------------------------------------------------------------ layout
@@ -332,12 +326,11 @@ public class StellarPauseScreen extends UiScreen {
 	private static final class Watermark extends Node {
 		@Override
 		protected void draw(Ctx c) {
-			var pose = c.g.pose();
-			pose.pushMatrix();
-			pose.translate(x + w / 2f, y + h / 2f);
-			pose.rotate((float) Math.toRadians(-10));
+			c.g.pose().pushMatrix();
+			c.g.pose().translate(x + w / 2f, y + h / 2f);
+			c.g.pose().rotate((float) Math.toRadians(-10));
 			Paint.image(c.g, LogoLockup.MARK, -w / 2f, -h / 2f, w, h, 0, 0, 0, 1, 1, 0x0BFFFFFF);
-			pose.popMatrix();
+			c.g.pose().popMatrix();
 		}
 	}
 }

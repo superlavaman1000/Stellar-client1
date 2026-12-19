@@ -187,6 +187,8 @@ public final class ShieldSkins {
 	 * Draws the vanilla shield model with the skin for the shield being drawn. Returns false (and draws
 	 * nothing) when no skin applies, so vanilla carries on; a shield with a banner on it is always vanilla.
 	 */
+	// Called by ShieldSpecialRendererMixin, which 1.21.2 doesn't have (shield skins are off there).
+	//? if !=1.21.2 {
 	//? if <1.21.2 {
 	/*public static boolean submit(net.minecraft.client.model.Model model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
 	*///?} else
@@ -220,6 +222,7 @@ public final class ShieldSkins {
 		*///?}
 		return true;
 	}
+	//?}
 
 	/** Uploads the skin's textures the first time it is drawn; after that a moving skin gets its next frame here. */
 	private static void textures(Cosmetic c, Skin s) {

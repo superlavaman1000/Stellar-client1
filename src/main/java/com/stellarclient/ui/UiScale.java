@@ -49,9 +49,8 @@ public final class UiScale {
 
 	/** Pose scale for a screen: 1 for anything that isn't a toolkit screen taking part. */
 	public static float factorFor(Screen screen) {
-		//? if <1.21.2 {
-		/*if (screen != null || screen == null) return 1f; // 1.21: no hook to scale the mouse, so menus keep Minecraft's GUI scale
-		*///?}
+		//? if <=1.21.2
+		/*if (true) return 1f; // 1.21 to 1.21.2: no menu size of its own (the mouse could not follow, see MouseHandlerMixin)*/
 		if (!(screen instanceof UiScreen ui) || !ui.usesUiScale()) return 1f;
 		int real = real();
 		int target = target();

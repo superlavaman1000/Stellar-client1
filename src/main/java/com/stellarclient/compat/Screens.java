@@ -12,10 +12,10 @@ public final class Screens {
 		Minecraft mc = Minecraft.getInstance();
 		//? if >=26.3 {
 		return new OptionsScreen(parent, mc.options);
-		//?} elif >=1.21.2 {
-		/*return new OptionsScreen(parent, mc.options, mc.level != null);
-		*///?} else {
+		//?} else if <=1.21.2 {
 		/*return new OptionsScreen(parent, mc.options);
+		*///?} else {
+		/*return new OptionsScreen(parent, mc.options, mc.level != null);
 		*///?}
 	}
 }

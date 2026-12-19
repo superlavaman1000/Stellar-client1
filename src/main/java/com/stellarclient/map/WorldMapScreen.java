@@ -310,7 +310,7 @@ public class WorldMapScreen extends UiScreen {
 		for (double p = ppb; p <= 0.5 && level < MapStore.LEVELS - 1; p *= 2) level++;
 		// Pixel for pixel when resting on a zoom step; smoothed while gliding between steps.
 		boolean exact = !zooming;
-		//? if >=1.21.2 {
+		//? if >1.21.2 {
 		var sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(
 			exact ? com.mojang.renderpearl.api.textures.FilterMode.NEAREST : com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
 		//?}
@@ -332,7 +332,10 @@ public class WorldMapScreen extends UiScreen {
 				if (view == null) continue;
 				int x0 = (int) (ox + Math.round(rx * MapStore.REGION * ppb)), x1 = (int) (ox + Math.round((rx + 1) * MapStore.REGION * ppb));
 				int y0 = (int) (oy + Math.round(rz * MapStore.REGION * ppb)), y1 = (int) (oy + Math.round((rz + 1) * MapStore.REGION * ppb));
-				//? if <1.21.2 {
+				//? if =1.21.2 {
+				/*// Always pixel for pixel (no smoothing while gliding): 1.21.2 textures have one filter.
+				g.blit(RenderPipelines.GUI_TEXTURED, view.id, x0, y0, 0f, 0f, x1 - x0, y1 - y0, x1 - x0, y1 - y0, tint);
+				*///?} elif <1.21.2 {
 				/*view.texture().setFilter(!exact, false);
 				g.blitF(view.id(), x0, y0, x1, y1, 0, 1, 0, 1, tint);
 				*///?} else {

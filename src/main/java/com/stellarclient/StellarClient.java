@@ -46,7 +46,7 @@ public class StellarClient implements ClientModInitializer {
 		StellarHud.register();
 		com.stellarclient.serverhud.ServerHud.register();
 		// Stellar PvP resource pack (low fire, ring hotbar attack indicator); off until picked in Resource Packs
-		//? if <1.21.2 {
+		//? if <=1.21.2 {
 		/*FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(mod -> net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(
 			net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "stellar_pvp"), mod,
 			net.minecraft.network.chat.Component.literal("Stellar PvP"),
@@ -71,8 +71,13 @@ public class StellarClient implements ClientModInitializer {
 			}
 		});
 		*///?} else {
+		//? if =1.21.2 {
+		/*net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer avatar) {
+		*///?} else {
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
+		//?}
 				@SuppressWarnings("unchecked")
 				net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState, net.minecraft.client.model.player.PlayerModel> parent =
 					(net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState, net.minecraft.client.model.player.PlayerModel>) (Object) avatar;

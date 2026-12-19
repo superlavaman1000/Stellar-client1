@@ -37,6 +37,9 @@ public abstract class ChatScreenMixin {
 	private void stellar$tabs(net.minecraft.client.gui.GuiGraphics raw, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
 	*///?} else {
+	//? if =1.21.2
+	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$tabs(GuiGraphicsExtractor g, CallbackInfo ci) {

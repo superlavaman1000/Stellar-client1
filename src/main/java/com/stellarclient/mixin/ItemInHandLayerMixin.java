@@ -1,6 +1,7 @@
 package com.stellarclient.mixin;
 
-//? if >=1.21.2 {
+// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
+//? if >1.21.2 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.pvp.PvpOptimizerModule;
 import net.minecraft.client.renderer.SubmitNodeCollector;

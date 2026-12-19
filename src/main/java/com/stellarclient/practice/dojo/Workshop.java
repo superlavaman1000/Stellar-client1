@@ -229,9 +229,9 @@ final class Workshop {
     BANE_OF_ARTHROPODS,LUCK_OF_THE_SEA,LURE);
   int i=0;
   for(var key:enchants){
-   //? if <1.21.2
-   /*if(w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key).isEmpty())continue;*/
-   int max=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key).value().getMaxLevel();
+   var held=w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key);
+   if(held.isEmpty())continue; // not in this Minecraft version (Lunge before 1.21.11)
+   int max=held.get().value().getMaxLevel();
    stock[2][i++]=room.items.ench(Items.ENCHANTED_BOOK,key,max);
   }
  }

@@ -28,10 +28,15 @@ public abstract class DeathScreenMixin {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) return;
 	*///?} else {
+	//? if !=1.21.2 {
 	@Shadow
 	@Final
 	private LocalPlayer player;
+	//?}
 
+	//? if =1.21.2
+	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$card(GuiGraphicsExtractor g, CallbackInfo ci) {
@@ -42,6 +47,8 @@ public abstract class DeathScreenMixin {
 		if (!Modules.DEATH_WAYPOINTS.enabled || !Modules.DEATH_WAYPOINTS.card.get()) return;
 		Screen self = (Screen) (Object) this;
 		Minecraft mc = Minecraft.getInstance();
+		//? if =1.21.2
+		/*LocalPlayer player = mc.player; if (player == null) return;*/
 		List<String[]> rows = new ArrayList<>();
 		String where = com.stellarclient.data.ServerRules.hidesCoordinates(mc) ? "Hidden by server" : Modules.STREAMER.hidesCoords() ? "Hidden"
 			: player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ();

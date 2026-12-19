@@ -20,6 +20,9 @@ public abstract class InventoryStyleContainerMixin {
 	protected Slot hoveredSlot;
 	//?}
 
+	//? if =1.21.2
+	/*@Inject(method = "render", at = @At("HEAD"))*/
+	//? if !=1.21.2
 	@Inject(method = "extractContents", at = @At("HEAD"))
 	//? if >=26.4 {
 	/*private void stellar$styleBegin(GuiGraphicsExtractor g, CallbackInfo ci) {
@@ -28,6 +31,9 @@ public abstract class InventoryStyleContainerMixin {
 		InventoryStyle.beginContents((Screen) (Object) this);
 	}
 
+	//? if =1.21.2
+	/*@Inject(method = "render", at = @At("TAIL"))*/
+	//? if !=1.21.2
 	@Inject(method = "extractContents", at = @At("TAIL"))
 	//? if >=26.4 {
 	/*private void stellar$styleEnd(GuiGraphicsExtractor g, CallbackInfo ci) {
@@ -38,6 +44,9 @@ public abstract class InventoryStyleContainerMixin {
 
 	// 26.4 draws slots as widgets and has no highlight methods; its vanilla highlight stays.
 	//? if <26.4 {
+	//? if =1.21.2
+	/*@Inject(method = "renderSlotHighlightBack", at = @At("HEAD"), cancellable = true)*/
+	//? if !=1.21.2
 	@Inject(method = "extractSlotHighlightBack", at = @At("HEAD"), cancellable = true)
 	private void stellar$highlightBack(GuiGraphicsExtractor g, CallbackInfo ci) {
 		if (!InventoryStyle.active()) return;
@@ -45,6 +54,9 @@ public abstract class InventoryStyleContainerMixin {
 		if (hoveredSlot != null && hoveredSlot.isHighlightable()) InventoryStyle.highlightBack(g, hoveredSlot);
 	}
 
+	//? if =1.21.2
+	/*@Inject(method = "renderSlotHighlightFront", at = @At("HEAD"), cancellable = true)*/
+	//? if !=1.21.2
 	@Inject(method = "extractSlotHighlightFront", at = @At("HEAD"), cancellable = true)
 	private void stellar$highlightFront(GuiGraphicsExtractor g, CallbackInfo ci) {
 		if (!InventoryStyle.active()) return;

@@ -1,6 +1,6 @@
 package com.stellarclient.ui.render;
 
-//? if >=1.21.2 {
+//? if >1.21.2 {
 //? if >=26.3
 import com.mojang.blaze3d.pipeline.PipelineCache;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -162,7 +162,31 @@ public final class UiPipelines {
 		return Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, path);
 	}
 }
-//?} else {
+//?} elif =1.21.2 {
+/*import com.stellarclient.compat.RenderPipeline;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+
+// 1.21.2: the SDF shape shaders are not ported yet, so Paint draws its plain-fill fallback (ready() is false).
+public final class UiPipelines {
+	public static final RenderPipeline FILL = null;
+	public static final RenderPipeline OUTLINE = null;
+	public static final RenderPipeline SHADOW = null;
+	public static final RenderPipeline TEXTURED = null;
+
+	private UiPipelines() {
+	}
+
+	public static void init() {
+	}
+
+	public static boolean ready() {
+		return false;
+	}
+
+	static void draw(GuiGraphicsExtractor g, ShapeState s) {
+	}
+}
+*///?} else {
 /*// Minecraft 1.21 has no RenderPipeline: the SDF shapes are not ported yet, so Paint draws its fallback shapes.
 public final class UiPipelines {
 	public static final com.stellarclient.compat.mc121.RenderPipeline FILL = new com.stellarclient.compat.mc121.RenderPipeline("stellar/ui_fill");

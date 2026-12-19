@@ -15,7 +15,7 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
-//? if >=1.21.2
+//? if >1.21.2
 import net.minecraft.world.scores.TeamColor;
 
 /**
@@ -49,7 +49,7 @@ public class ScoreboardModule extends VanillaHudElement {
 		Scoreboard scoreboard = mc.level.getScoreboard();
 		PlayerTeam team = scoreboard.getPlayersTeam(mc.player.getScoreboardName());
 		if (team != null) {
-			//? if <1.21.2 {
+			//? if <=1.21.2 {
 			/*DisplaySlot slot = DisplaySlot.teamColorToSlot(team.getColor());
 			if (slot != null) {
 				Objective teamObjective = scoreboard.getDisplayObjective(slot);

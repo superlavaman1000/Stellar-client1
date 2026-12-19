@@ -15,11 +15,23 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * one-frame flash of the vanilla screen. Covers both an explicit {@code new TitleScreen()} and
  * {@code setScreen(null)} outside a world (which vanilla turns into a title screen further down).
  */
-//? if <1.21.2 {
-/*@Mixin(Minecraft.class)
+//? if <=1.21.2 {
+/*// 1.21.2: the screen still belongs to Minecraft itself.
+@Mixin(Minecraft.class)
 public abstract class GuiSetScreenMixin {
 	@Shadow
 	public Screen screen;
+
+	@Shadow
+	private boolean clientLevelTeardownInProgress;
+
+	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
+	private Screen stellar$replace(Screen next) {
+		Screen replaced = MenuTransitions.replace((Minecraft) (Object) this, next, clientLevelTeardownInProgress);
+		MenuTransitions.onScreenChange(screen, replaced);
+		return replaced;
+	}
+}
 *///?} else {
 @Mixin(Gui.class)
 public abstract class GuiSetScreenMixin {
@@ -29,18 +41,15 @@ public abstract class GuiSetScreenMixin {
 
 	@Shadow
 	private Screen screen;
-//?}
 
 	@Shadow
 	private boolean clientLevelTeardownInProgress;
 
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private Screen stellar$replace(Screen next) {
-		//? if <1.21.2 {
-		/*Screen replaced = MenuTransitions.replace((Minecraft) (Object) this, next, clientLevelTeardownInProgress);
-		*///?} else
 		Screen replaced = MenuTransitions.replace(minecraft, next, clientLevelTeardownInProgress);
 		MenuTransitions.onScreenChange(screen, replaced);
 		return replaced;
 	}
 }
+//?}
