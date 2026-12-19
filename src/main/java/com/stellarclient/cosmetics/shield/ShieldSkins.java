@@ -202,7 +202,7 @@ public final class ShieldSkins {
 		if (s == null) return false;
 		textures(c, s);
 		int tint = Modules.PVP_OPTIMIZER.shieldTint();
-		//? if >=26.1 {
+		//? if >=26.3 {
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline);
 		if (s.glowTexture != null) {
 			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
@@ -210,7 +210,7 @@ public final class ShieldSkins {
 		}
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.patternedShieldGlint(), light, overlay, -1, null, 0);
 		//?} else {
-		/*// 1.21.11's submitModel also takes a crumbling overlay; enchanted shields use the plain entity glint.
+		/*// 26.2 and older: submitModel also takes the block-breaking overlay; shields use the plain entity glint.
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline, null);
 		if (s.glowTexture != null) {
 			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),

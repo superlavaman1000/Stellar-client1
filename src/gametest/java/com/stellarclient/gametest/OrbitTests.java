@@ -942,6 +942,12 @@ final class OrbitTests {
 	 * run it when they are loaded, Stellar's own Orbit (old coordinates) when they are not.
 	 */
 	private static void legacy(ClientGameTestContext ctx, Path saves, boolean compat) {
+		//? if <26.3 {
+		/*if (true) {
+			System.out.println("[ORBIT] SKIP add-on era map: it is a 26.3 world, an older Minecraft can't open it");
+			return;
+		}
+		*///?}
 		Path release = Path.of(System.getenv().getOrDefault("STELLAR_ORBIT_RELEASE", System.getProperty("user.home") + "/Downloads/Stellar Orbit - 26.3.zip"));
 		if (!Files.isRegularFile(release)) {
 			System.out.println("[ORBIT] SKIP add-on era map: no release ZIP at " + release);

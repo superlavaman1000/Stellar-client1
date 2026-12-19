@@ -33,11 +33,16 @@ public abstract class ScreenEffectRendererMixin {
 		poseStack.popPose();
 	}
 
-	/** Clear Water: no blue underwater tint over the screen. */
-	//? if >=26.3 {
+	/** Clear Water: no blue underwater tint over the screen. 26.1 and older: renderScreenEffect draws it with renderWater. */
+	//? if >=26.2 {
 	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
+		//? if >=26.3 {
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitWater(Lnet/minecraft/client/renderer/state/level/PlayerRenderState$WaterOverlay;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
 	private void stellar$clearWater(net.minecraft.client.renderer.state.level.PlayerRenderState.WaterOverlay overlay, PoseStack poseStack,
+	//?} else {
+		/*target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
+	private void stellar$clearWater(net.minecraft.client.Minecraft overlay, PoseStack poseStack,
+	*///?}
 		SubmitNodeCollector collector, Operation<Void> original) {
 		if (!Modules.CLEAR_WATER.hidesTint()) original.call(overlay, poseStack, collector);
 	}

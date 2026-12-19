@@ -80,10 +80,12 @@ public class BlockOutlineModule extends Module {
 		poseStack.translate(-cx, -cy, -cz);
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
-		//? if >=26.1 {
+		//? if >=26.3 {
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
 		collector.submitShapeOutline(poseStack, shape, type, lineArgb, width, outline.isTranslucent());
-		//?} else
+		//?} else if >=26.1 {
+		/*collector.submitShapeOutline(poseStack, shape, RenderTypes.linesTranslucent(), lineArgb, width, outline.isTranslucent());
+		*///?} else
 		/*net.minecraft.client.renderer.ShapeRenderer.renderShape(poseStack, buffers.getBuffer(RenderTypes.lines()), shape, 0, 0, 0, lineArgb, width);*/
 		poseStack.popPose();
 		lastDrawn = pos.immutable();
