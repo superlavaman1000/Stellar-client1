@@ -65,7 +65,8 @@
 		"MusicManagerMixin",
 		"SoundEngineAccessor",
 		"SoundEngineResumeMixin",
-		"SoundManagerAccessor"
+		"SoundManagerAccessor",
+		"LocatorBarMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

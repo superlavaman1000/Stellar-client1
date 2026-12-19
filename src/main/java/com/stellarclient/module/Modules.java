@@ -32,6 +32,7 @@ public final class Modules {
 	public static final com.stellarclient.tiers.TierTaggerModule TIER_TAGGER = new com.stellarclient.tiers.TierTaggerModule();
 	public static final FullbrightModule FULLBRIGHT = new FullbrightModule();
 	public static final com.stellarclient.visual.NoFogModule NO_FOG = new com.stellarclient.visual.NoFogModule();
+	public static final com.stellarclient.visual.LocatorHeadsModule LOCATOR_HEADS = new com.stellarclient.visual.LocatorHeadsModule();
 	public static final com.stellarclient.visual.ClearWaterModule CLEAR_WATER = new com.stellarclient.visual.ClearWaterModule();
 	public static final OverlaysModule OVERLAYS = new OverlaysModule();
 	public static final ItemViewModule ITEM_VIEW = new ItemViewModule();
@@ -110,6 +111,7 @@ public final class Modules {
 		ALL.add(TNT_TIMER);
 		ALL.add(FULLBRIGHT);
 		ALL.add(NO_FOG);
+		ALL.add(LOCATOR_HEADS);
 		ALL.add(CLEAR_WATER);
 		ALL.add(OVERLAYS);
 		ALL.add(ITEM_VIEW);

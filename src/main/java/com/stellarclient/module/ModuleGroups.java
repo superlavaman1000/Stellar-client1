@@ -59,7 +59,8 @@ public final class ModuleGroups {
 	public static final Set<String> NEW = Set.of("pvp_engine", "connection", "waypoint_markers", "no_fog", "clear_water", "crosshair_indicators", "bow_charge", "tier_tagger",
 		"auto_text", "auto_gg", "auto_reconnect", "smart_disconnect", "scoreboard", "boss_bar", "titles", "tab_list", "toasts",
 		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset",
-		"kits", "emotes", "custom_music", "sounds", "now_playing");
+		"kits", "emotes", "custom_music", "sounds", "now_playing",
+		"locator_heads");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -108,6 +109,7 @@ public final class ModuleGroups {
 		Map.entry("tnt_timer", "tnt countdown fuse timer explosion"),
 		Map.entry("jump_reset", "jump reset jumpreset knockback kb velocity"),
 		Map.entry("no_fog", "fog render distance"),
+		Map.entry("locator_heads", "locator bar heads faces players dots waypoints"),
 		Map.entry("clear_water", "underwater fog water"),
 		Map.entry("minimap", "map radar"),
 		Map.entry("waypoints", "markers points"),
