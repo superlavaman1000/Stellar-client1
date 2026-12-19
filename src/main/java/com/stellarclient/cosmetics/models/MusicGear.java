@@ -36,6 +36,21 @@ public final class MusicGear {
 	static final double[][] SPEAKERS = {{-9, 6}, {8, 6}};
 	static final double SPEAKER_R = 4.5;
 
+	/** Where the eyes look, {tick, x, y} in voxels: glances about, held a while, then back to you. */
+	private static final float[][] GAZE = {{0, 0, 0}, {30, 1.2f, 0.4f}, {70, 1.2f, 0.4f}, {80, -1.2f, -0.3f}, {120, -1.2f, -0.3f}, {130, 0, 0.8f}, {175, 0, 0.8f}, {185, 0, 0}, {240, 0, 0}};
+
+	/** The eyes' offset at time t (pixels), easing from one glance to the next. */
+	static float[] gaze(float t) {
+		float u = ShoulderPets.loop(t);
+		for (int i = 0; i + 1 < GAZE.length; i++) {
+			float[] a = GAZE[i], b = GAZE[i + 1];
+			if (u > b[0]) continue;
+			float f = PetKit.ease((u - a[0]) / Math.max(1, Math.min(8, b[0] - a[0])));
+			return new float[] {(a[1] + (b[1] - a[1]) * f) * 0.5f, (a[2] + (b[2] - a[2]) * f) * 0.5f};
+		}
+		return new float[] {0, 0};
+	}
+
 	/** Places one part of a boombox and gives it its motion (on top of how that boombox moves as a whole). */
 	@FunctionalInterface
 	interface Placer {
@@ -64,7 +79,8 @@ public final class MusicGear {
 				boolean rim = x == -14 || x == 13 || y == 0 || y == 13;
 				v.set(x, y, 2, rim ? shade(chrome, 0.9f + hash(x, y, 2, 2) * 0.15f) : panel);
 			}
-		// The speakers: a chrome ring round a recess the cone sits in.
+		// The eyes, where the speakers would be: a chrome ring round each, and the white of the eye inside it,
+		// a touch darker toward the rim so it reads as round.
 		for (double[] s : SPEAKERS) {
 			for (int x = -14; x <= 13; x++)
 				for (int y = 0; y <= 13; y++) {
@@ -74,7 +90,8 @@ public final class MusicGear {
 						v.set(x, y, 3, shade(chrome, 0.85f + hash(x, y, 3, 3) * 0.2f));
 						v.set(x, y, 2, shade(chrome, 0.7f));
 					} else {
-						v.clear(x, y, 2);
+						float edge = (float) (d / (SPEAKER_R - 1));
+						v.set(x, y, 2, shade(0xFFF6F4EE, 1.02f - edge * edge * 0.16f + hash(x, y, 2, 8) * 0.03f));
 						v.set(x, y, 1, dark);
 					}
 				}
@@ -109,25 +126,32 @@ public final class MusicGear {
 		v.sphere(17, 30.5, -3, 0.9, (x, y, z) -> shade(chrome, 1.05f));
 		place.place(v, null);
 
-		// The speaker cones: grooved, with a dust cap, and they pump out on every beat.
+		// The pupils: a ringed iris round a black pupil with a glint, looking about together, widening on the beat.
 		for (int i = 0; i < SPEAKERS.length; i++) {
 			double[] s = SPEAKERS[i];
-			Voxels cone = new Voxels();
-			for (int x = -14; x <= 13; x++)
-				for (int y = 0; y <= 13; y++) {
+			int cx = (int) s[0], cy = (int) s[1];
+			Voxels eye = new Voxels();
+			for (int x = cx - 3; x <= cx + 3; x++)
+				for (int y = cy - 3; y <= cy + 3; y++) {
 					double d = Math.hypot(x - s[0], y - s[1]);
-					if (d > SPEAKER_R - 1) continue;
-					boolean cap = d < 1.4;
-					int c = cap ? shade(0xFF8A90A0, 1.1f) : Math.floorMod((int) Math.floor(d * 1.5), 2) == 0 ? 0xFF22242E : 0xFF30333F;
-					cone.set(x, y, 2, c);
-					if (cap) cone.set(x, y, 3, shade(0xFFB0B6C4, 1.05f));
+					if (d > 2.5) continue;
+					int c = d < 1.6 ? 0xFF0B0C12 : d > 2.2 ? shade(i == 0 ? pink : cyan, 0.7f) : shade(i == 0 ? pink : cyan, 0.95f + hash(x, y, 3, 10) * 0.12f);
+					eye.set(x, y, 3, c);
 				}
+			eye.set(cx - 1, cy + 1, 3, glow(0xFFFFFFFF)); // the glint
 			int side = i;
-			place.place(cone, (m, t, move) -> {
-				float k = kick(t - side * 0.5f) * (side == 0 ? 1 : 0.85f) + kick(t - BEAT / 2) * 0.35f;
-				m.translate(0, 0, k * 0.35f);
-				squash(m, s[0], s[1], 2, 1 + 0.06f * k, 1 + 0.06f * k, 1);
+			place.place(eye, (m, t, move) -> {
+				float[] g = gaze(t);
+				m.translate(g[0], g[1], 0);
+				float k = kick(t - side * 0.5f) + kick(t - BEAT / 2) * 0.35f;
+				squash(m, s[0], s[1], 3, 1 + 0.1f * k, 1 + 0.1f * k, 1);
 			});
+			// The eyelid, the colour of the case, comes down over the eye when it blinks.
+			Voxels lidV = new Voxels();
+			for (int x = -14; x <= 13; x++)
+				for (int y = 0; y <= 13; y++) if (Math.hypot(x - s[0], y - s[1]) <= SPEAKER_R - 0.6) lidV.set(x, y, 4, shade(body, 0.95f + hash(x, y, 4, 11) * 0.08f));
+			double top = s[1] + 3;
+			place.place(lidV, (m, t, move) -> PetKit.lid(m, PetKit.blink(t, 40, 150, 162), s[0], top, 3));
 		}
 		// The equaliser: four bars over the deck that jump with the music.
 		for (int i = 0; i < 4; i++) {
@@ -176,8 +200,8 @@ public final class MusicGear {
 		Model m = new Model();
 		Model.Motion hover = (mm, t, move) -> {
 			mm.translate(0, wave(t, 70, 0) * 0.5f + kick(t) * 0.18f, 0);
-			// turned round, so its speakers play back at you (and anyone behind you) rather than off ahead
-			PetKit.pivot(mm, -0.5, 6, 0, 180 + wave(t, 96, 1) * 4, 0, wave(t, 40, 0) * 2.5);
+			// facing the way you face, its eyes looking out ahead
+			PetKit.pivot(mm, -0.5, 6, 0, wave(t, 96, 1) * 4, 0, wave(t, 40, 0) * 2.5);
 		};
 		boombox((v, own) -> Floaters.part(m, v, scale).motion(own == null ? hover : Model.both(hover, own)));
 		m.floating(Floaters.HX, Floaters.HY, Floaters.HZ);

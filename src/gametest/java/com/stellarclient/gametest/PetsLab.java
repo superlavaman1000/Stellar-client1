@@ -26,7 +26,7 @@ final class PetsLab {
 		Cosmetic.AXOLOTL, Cosmetic.RED_PANDA, Cosmetic.FRUIT_BAT, Cosmetic.CROW,
 		Cosmetic.MALLARD, Cosmetic.MINI_GOLEM, Cosmetic.PUPPY, Cosmetic.TURTLE,
 		Cosmetic.POND_FROG, Cosmetic.NEST_CHICK, Cosmetic.GARDEN_SNAIL, Cosmetic.SLEEPY_CAT,
-		Cosmetic.GINGERBREAD,
+		Cosmetic.GINGERBREAD, Cosmetic.BOOMBOX,
 	};
 
 	private static void snap(ClientGameTestContext ctx, String name) {
