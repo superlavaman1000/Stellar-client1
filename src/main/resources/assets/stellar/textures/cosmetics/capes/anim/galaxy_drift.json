@@ -1,0 +1,11 @@
+{
+  "fps": 20,
+  "layers": [
+    {"image": "galaxy_drift_base"},
+    {"image": "galaxy_drift_far", "blend": "add", "opacity": 0.8, "scroll": [1.5, 0.7]},
+    {"image": "galaxy_drift_disc", "blend": "screen", "scroll": [8, 0], "polar": [80, 122, 86, 0.5, -24]},
+    {"image": "galaxy_drift_core", "blend": "add", "period": 9, "keys": [0, 0.82, 0.5, 1]},
+    {"image": "galaxy_drift_near", "blend": "add", "scroll": [-3.2, -1.4]},
+    {"image": "galaxy_drift_twinkle", "blend": "add", "frames": 10, "frameTime": 0.45, "crossfade": true}
+  ]
+}

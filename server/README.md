@@ -17,6 +17,12 @@ Environment variables:
 | `PORT` | Port to listen on (default 8787) |
 | `STELLAR_SOCIAL_DEV=1` | Same as `--dev` |
 | `STELLAR_FOUNDERS` | Comma-separated UUIDs allowed to wear the Founder's Crown |
+| `STELLAR_TESTER_CAPE` | The testing period. On by default: every account that signs in gets the Stellar Tester cape, for good. Set it to `off` at public launch; testers keep theirs |
+
+Earned capes are never sold; the server alone decides who has them (`AWARDS` in `src/stardust.js`):
+
+- **First 100**: the first 100 accounts that ever signed in. Every account gets a join number the first time it signs in (`joined` in the data file, next to the running `joinCount`), numbers are never reused, and accounts from before join numbers are numbered in the order they appear in the file, which is the order they first signed in.
+- **Stellar Tester**: written to the account (`awards`) when it signs in while `STELLAR_TESTER_CAPE` is on.
 
 Data is kept in `server/data/users.json`. `GET /health` returns `{ok, online, dev}`.
 

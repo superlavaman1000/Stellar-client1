@@ -33,6 +33,8 @@ public final class Stardust {
 	private static int balance = -1;
 	private static final Set<String> owned = new HashSet<>();
 	private static final Map<String, Integer> prices = new HashMap<>();
+	/** The server's note on each earned cosmetic you have, e.g. FIRST_100 -> "#7 of 100" (may be empty). */
+	private static final Map<String, String> earnedNotes = new HashMap<>();
 	private static int earnedToday;
 	private static int dailyCap = 240;
 	private static int perMinute = 2;
@@ -65,17 +67,42 @@ public final class Stardust {
 	}
 
 	public static int price(Cosmetic c) {
+		if (c.earned != null) return 0; // never for sale
 		Integer p = prices.get(c.name());
 		return p != null ? p : DEFAULT_PRICES.getOrDefault(c.rarity, 0);
 	}
 
 	public static boolean owns(Cosmetic c) {
 		load();
+		// Earned cosmetics are yours only when Stellar Social says so; nothing else is free of charge and yours.
+		if (c.earned != null) return owned.contains(c.name());
 		return price(c) == 0 || owned.contains(c.name());
+	}
+
+	/** What the server adds about an earned cosmetic you have ("#7 of 100"), or null. */
+	public static String earnedNote(Cosmetic c) {
+		load();
+		String note = earnedNotes.get(c.name());
+		return note == null || note.isBlank() || !owned.contains(c.name()) ? null : note;
+	}
+
+	/**
+	 * "Earned: given to the first 100 players to sign in to Stellar", with your note ("#7 of 100") when you
+	 * have it; null for cosmetics that aren't earned.
+	 */
+	public static String earnedLine(Cosmetic c) {
+		if (c.earned == null) return null;
+		String how = c.earned.isEmpty() ? c.earned : Character.toLowerCase(c.earned.charAt(0)) + c.earned.substring(1);
+		String note = earnedNote(c);
+		return "Earned: " + how + (note != null ? " (yours is " + note + ")" : "");
 	}
 
 	/** Asks the server to buy it; the new wallet arrives when it's done. */
 	public static boolean buy(Cosmetic c) {
+		if (c.earned != null) {
+			Notifications.toast(c.displayName + " can't be bought", earnedLine(c) + ".", Theme.BAD);
+			return false;
+		}
 		if (!SocialClient.online()) {
 			Notifications.toast("Stardust shop", SocialClient.unavailableText() + ".", Theme.BAD);
 			return false;
@@ -99,15 +126,28 @@ public final class Stardust {
 		for (JsonElement e : msg.getAsJsonArray("owned")) owned.add(e.getAsString());
 		prices.clear();
 		if (msg.has("prices")) for (Map.Entry<String, JsonElement> e : msg.getAsJsonObject("prices").entrySet()) prices.put(e.getKey(), e.getValue().getAsInt());
+		earnedNotes.clear();
+		if (msg.has("earned") && msg.get("earned").isJsonObject()) {
+			for (Map.Entry<String, JsonElement> e : msg.getAsJsonObject("earned").entrySet()) {
+				JsonElement note = e.getValue().isJsonObject() ? e.getValue().getAsJsonObject().get("note") : null;
+				earnedNotes.put(e.getKey(), note != null && note.isJsonPrimitive() ? note.getAsString() : "");
+			}
+		}
 		earnedToday = msg.has("earnedToday") ? msg.get("earnedToday").getAsInt() : 0;
 		dailyCap = msg.has("dailyCap") ? msg.get("dailyCap").getAsInt() : dailyCap;
 		perMinute = msg.has("perMinute") ? msg.get("perMinute").getAsInt() : perMinute;
 		streak = msg.has("streak") ? msg.get("streak").getAsInt() : 0;
-		// A new purchase: wear it straight away.
+		// A new purchase: wear it straight away. Something newly earned: say so (it's in the wardrobe to put on).
 		for (String id : owned) {
-			if (ownedBefore.contains(id) || before < 0) continue;
+			if (ownedBefore.contains(id)) continue;
 			try {
 				Cosmetic c = Cosmetic.valueOf(id);
+				if (c.earned != null) {
+					String note = earnedNote(c);
+					Notifications.toast("You earned the " + c.displayName + " cape", (note != null ? note + ". " : "") + "It's in your wardrobe.", c.rarity.color());
+					continue;
+				}
+				if (before < 0) continue;
 				if (price(c) > 0 && !Wardrobe.isEquipped(c)) {
 					Wardrobe.toggle(c);
 					SocialClient.syncCosmetics();
@@ -140,6 +180,7 @@ public final class Stardust {
 			if (json == null) return;
 			if (json.has("owned")) for (JsonElement e : json.getAsJsonArray("owned")) owned.add(e.getAsString());
 			if (json.has("balance")) balance = json.get("balance").getAsInt();
+			if (json.has("earned")) for (Map.Entry<String, JsonElement> e : json.getAsJsonObject("earned").entrySet()) earnedNotes.put(e.getKey(), e.getValue().getAsString());
 		} catch (Exception e) {
 			StellarClient.LOGGER.warn("Couldn't read stardust.json: {}", e.toString());
 		}
@@ -152,6 +193,9 @@ public final class Stardust {
 			JsonArray list = new JsonArray();
 			owned.forEach(list::add);
 			json.add("owned", list);
+			JsonObject notes = new JsonObject();
+			earnedNotes.forEach(notes::addProperty);
+			json.add("earned", notes);
 			Files.createDirectories(FILE.getParent());
 			Files.writeString(FILE, GSON.toJson(json));
 		} catch (Exception e) {

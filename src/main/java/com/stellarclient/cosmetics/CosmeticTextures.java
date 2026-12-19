@@ -11,19 +11,41 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Cape textures. Each picture cape is built from its art the first time it is shown, at 16x the normal
- * cape texture so the art keeps its detail.
+ * cape texture so the art keeps its detail. Animated capes ({@link CapeAnimations}) repaint the art's part
+ * of that texture as they are drawn: the outside, the darker inside, and the elytra wings while someone
+ * wears them.
  */
 public final class CosmeticTextures {
 	private static final Map<Cosmetic, Identifier> CAPES = new EnumMap<>(Cosmetic.class);
 	/** Picture capes are this many times the size of the normal 64 x 32 cape texture. */
 	private static final int K = 16;
+	/** The capes that move, and what each needs to repaint its texture. */
+	private static final Map<Cosmetic, Moving> MOVING = new EnumMap<>(Cosmetic.class);
 
 	private CosmeticTextures() {
 	}
 
 	/** The cape's texture, or null if its art couldn't be loaded (must run on the render thread). */
 	public static Identifier cape(Cosmetic c) {
-		return pictureCape(c);
+		return cape(c, false);
+	}
+
+	/**
+	 * The cape's texture, moved on to now if it's animated. {@code wings}: it is about to be drawn on elytra
+	 * wings, so their part of the texture has to move too.
+	 */
+	public static Identifier cape(Cosmetic c, boolean wings) {
+		Identifier id = pictureCape(c);
+		Moving moving = id == null ? null : MOVING.get(c);
+		if (moving != null) moving.update(wings);
+		return id;
+	}
+
+	/** For tests: a fingerprint of the picture an animated cape shows right now (0 for a still cape). */
+	public static int faceHashForTest(Cosmetic c) {
+		cape(c);
+		Moving moving = MOVING.get(c);
+		return moving == null ? 0 : java.util.Arrays.hashCode(moving.showsStill ? moving.still : moving.frame);
 	}
 
 	/** Builds a picture cape's texture from its art the first time it is needed. */
@@ -37,7 +59,12 @@ public final class CosmeticTextures {
 			NativeImage image = new NativeImage(64 * K, 32 * K, false);
 			paintPicture(face, image);
 			paintWings(mc, face, image);
-			mc.getTextureManager().register(id, new DynamicTexture(() -> "stellar " + c.name(), image));
+			DynamicTexture texture = new DynamicTexture(() -> "stellar " + c.name(), image);
+			mc.getTextureManager().register(id, texture);
+			CapeAnimations animation = CapeAnimations.of(c.art);
+			if (animation != null && face.getWidth() == CapeAnimations.W && face.getHeight() == CapeAnimations.H) {
+				MOVING.put(c, new Moving(animation, texture, image, face.getPixelsABGR()));
+			}
 		} catch (Exception e) {
 			StellarClient.LOGGER.warn("Could not load the {} cape art", c.displayName, e);
 			id = null;
@@ -135,4 +162,95 @@ public final class CosmeticTextures {
 		}
 	}
 
+	/**
+	 * One animated cape: its texture and the two pieces of it that are repainted, the cape's faces (0, 0 to
+	 * 22, 17) and, while they are worn, the elytra wings (22, 0 to 46, 22). Only those pieces are sent to the
+	 * graphics card again, never the whole texture.
+	 */
+	private static final class Moving {
+		private static final int W = CapeAnimations.W, H = CapeAnimations.H;
+		private static final int FACES_W = 22 * K, FACES_H = 17 * K, WINGS_X = 22 * K, WINGS_W = 24 * K, WINGS_H = 22 * K;
+		private final CapeAnimations animation;
+		private final DynamicTexture texture;
+		/** The still picture, shown while animated capes are turned off. */
+		private final int[] still;
+		private final int[] frame = new int[W * H];
+		private final int[] row = new int[W];
+		private final NativeImage faces = new NativeImage(FACES_W, FACES_H, false);
+		private final NativeImage wings = new NativeImage(WINGS_W, WINGS_H, false);
+		/**
+		 * For each pixel of the wings piece: which art pixel it shows, with DARK set on the inner face, or -1
+		 * for the pixels the art doesn't reach (outside the wing's shape, its edges).
+		 */
+		private final int[] wingArt = new int[WINGS_W * WINGS_H];
+		private static final int DARK = 1 << 30;
+		private double lastFrame = -1, wingsWanted = -10;
+		private boolean showsStill = true, wingsStale;
+
+		Moving(CapeAnimations animation, DynamicTexture texture, NativeImage whole, int[] still) {
+			this.animation = animation;
+			this.texture = texture;
+			this.still = still;
+			// Start both pieces as the finished still texture: the edges and the wings' outline stay as they are.
+			whole.copyRect(faces, 0, 0, 0, 0, FACES_W, FACES_H, false, false);
+			whole.copyRect(wings, WINGS_X, 0, 0, 0, WINGS_W, WINGS_H, false, false);
+			for (int y = 0; y < WINGS_H; y++) {
+				for (int x = 0; x < WINGS_W; x++) {
+					int u = (WINGS_X + x) / K, v = y / K;
+					int art = -1;
+					// the same layout as paintWings: the outer face at (24, 2), the inner one mirrored at (36, 2), 10 x 20 each
+					if (v >= 2 && (whole.getPixel(WINGS_X + x, y) >>> 24) != 0) {
+						int ay = Math.min(H - 1, (y - 2 * K) * H / (20 * K));
+						if (u >= 24 && u < 34) art = ay * W + Math.min(W - 1, (WINGS_X + x - 24 * K) * W / (10 * K));
+						else if (u >= 36 && u < 46) art = (ay * W + Math.min(W - 1, (46 * K - 1 - (WINGS_X + x)) * W / (10 * K))) | DARK;
+					}
+					wingArt[y * WINGS_W + x] = art;
+				}
+			}
+		}
+
+		void update(boolean wearingWings) {
+			double now = CapeAnimations.now();
+			if (wearingWings) wingsWanted = now;
+			boolean withWings = now - wingsWanted < 1;
+			if (!com.stellarclient.module.Modules.COSMETICS.animatedCapes.get()) {
+				// Turned off: back to the still picture, once.
+				if (!showsStill || wingsStale && withWings) paint(still, withWings);
+				showsStill = true;
+				return;
+			}
+			if (!showsStill && now - lastFrame < animation.frameTime) return;
+			lastFrame = now;
+			showsStill = false;
+			animation.frame(now, frame);
+			paint(frame, withWings);
+		}
+
+		/** Puts this picture of the art on the cape's faces (and the wings), and sends those pieces to the texture. */
+		private void paint(int[] art, boolean withWings) {
+			java.nio.IntBuffer out = org.lwjgl.system.MemoryUtil.memIntBuffer(faces.getPointer(), FACES_W * FACES_H);
+			for (int y = 0; y < H; y++) {
+				int at = (K + y) * FACES_W;
+				out.put(at + K, art, y * W, W); // the outside, at (1, 1)
+				for (int x = 0; x < W; x++) row[W - 1 - x] = darker(art[y * W + x]);
+				out.put(at + 12 * K, row, 0, W); // the inside at (12, 1): mirrored and darker
+			}
+			var encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
+			encoder.writeToTexture(texture.getTexture(), faces, 0, 0, 0, 0);
+			wingsStale = !withWings;
+			if (!withWings) return;
+			java.nio.IntBuffer wing = org.lwjgl.system.MemoryUtil.memIntBuffer(wings.getPointer(), WINGS_W * WINGS_H);
+			for (int i = 0; i < wingArt.length; i++) {
+				int a = wingArt[i];
+				if (a < 0) continue;
+				wing.put(i, (a & DARK) != 0 ? darker(art[a & ~DARK]) : art[a]);
+			}
+			encoder.writeToTexture(texture.getTexture(), wings, 0, 0, WINGS_X, 0);
+		}
+
+		/** The inside of the cloth: 55% as bright (what Theme.mix(p, black, 0.45f) gives the still). */
+		private static int darker(int p) {
+			return 0xFF000000 | ((p & 0xFF00FF) * 141 >>> 8 & 0xFF00FF) | ((p & 0x00FF00) * 141 >>> 8 & 0x00FF00);
+		}
+	}
 }

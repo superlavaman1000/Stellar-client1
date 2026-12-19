@@ -48,6 +48,18 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("capes".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The newer capes and every animated one from behind, then earned capes in the wardrobe and store (CapeShots); STELLAR_CAPES=a,b picks some.
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				CapeShots.run(ctx, world);
+			}
+			ctx.runOnClient(mc -> Modules.SETTINGS.titleScreen.set(false));
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("hudqa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// HUD and menu search checks (QaHudTests); STELLAR_QA=user,search,potions,modules picks parts.
 			QaHudTests.run(ctx);

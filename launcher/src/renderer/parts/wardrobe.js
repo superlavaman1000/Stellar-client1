@@ -144,7 +144,7 @@ function wdCard(it, i, worn) {
     ${worn ? `<span class="wd-badge">${window.StellarIcons.check}</span>` : ''}
     ${owned ? '' : `<span class="wd-lock">${window.StellarIcons.lock}</span>`}
     <div class="wd-name">${esc(it.name)}</div>
-    <div class="wd-sub" style="color:${color}">${rarity}</div>
+    <div class="wd-sub" style="color:${color}">${rarity}${it.earned ? ' · Earned' : ''}</div>
   </button>`;
 }
 

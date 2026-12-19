@@ -45,8 +45,20 @@ function shopOfflineText() {
   return "The Store is offline right now. You can still look around, and buying opens again when it's back.";
 }
 
-/** Yours when it's free, or the server says you bought it. */
+/** "Earned: given to the first 100 players…", with your note ("#7 of 100") when you have it. */
+function shopEarnedLine(it) {
+  const w = shopWallet();
+  const note = w && w.earned && w.earned[it.id] && w.earned[it.id].note;
+  const how = it.earned.charAt(0).toLowerCase() + it.earned.slice(1);
+  return `Earned: ${how}${note && shopOwns(it) ? ` (yours is ${note})` : ''}.`;
+}
+
+/** Yours when it's free, or the server says you bought it (or, for an earned item, that you earned it). */
 function shopOwns(it) {
+  if (it.earned) {
+    const w = shopWallet();
+    return !!w && w.owned.includes(it.id);
+  }
   if (it.price === 0 || it.price === null) return true;
   const w = shopWallet();
   return !!w && w.owned.includes(it.id);
@@ -67,6 +79,8 @@ function shopPicture(it, cls = '') {
 
 function shopPrice(it) {
   if (shop.pending === it.id) return '<span class="shop-price busy">Buying…</span>';
+  // Earned items have no price: yours or not, the card says how they come.
+  if (it.earned) return `<span class="shop-price owned" title="${esc(shopEarnedLine(it))}">${shopOwns(it) ? '' : SI.lock}Earned</span>`;
   if (shopOwns(it)) return `<span class="shop-price owned">${it.price ? 'Owned' : 'Free'}</span>`;
   const w = shopWallet();
   const short = w && w.stardust < it.price ? ' short' : '';
@@ -80,7 +94,7 @@ function shopCard(it, i) {
   return `<button class="shop-card ${owned ? 'is-owned' : ''} ${fresh ? 'just-bought' : ''}" data-shop-item="${esc(it.id)}" style="--r:${color};--i:${Math.min(i, 18)}" aria-label="${esc(it.name)}, ${rarity} ${SHOP_SLOT[it.slot]}">
     ${shopPicture(it)}
     ${it.festive ? `<span class="shop-tag" title="Winter Festival">${SI.festive}</span>` : ''}
-    ${owned && it.price ? `<span class="shop-check" title="Owned">${SI.check}</span>` : ''}
+    ${owned && (it.price || it.earned) ? `<span class="shop-check" title="${it.earned ? 'Earned' : 'Owned'}">${SI.check}</span>` : ''}
     <div class="shop-meta">
       <div class="shop-name">${esc(it.name)}</div>
       <div class="shop-sub"><span class="shop-rarity">${rarity}</span><span class="dot">·</span>${SHOP_SLOT[it.slot]}</div>
@@ -166,7 +180,11 @@ function openShopItem(id) {
   const w = shopWallet();
   const owned = shopOwns(it);
   let action;
-  if (owned) {
+  if (it.earned) {
+    // Never for sale: say how it's earned, and whether it's yours.
+    action = `<div class="shop-note ${owned ? 'good' : ''}">${owned ? SI.check : SI.lock}<span>${esc(shopEarnedLine(it))}${owned ? ' Wear it from Cosmetics, here or in game.' : " It can't be bought."}</span></div>
+      <div class="modal-actions"><button class="btn" data-action="close-modal">Close</button></div>`;
+  } else if (owned) {
     action = `<div class="shop-note good">${SI.check}<span>${it.price ? 'You own this.' : 'Free for everyone.'} Wear it from Cosmetics, here or in game.</span></div>
       <div class="modal-actions"><button class="btn" data-action="close-modal">Close</button></div>`;
   } else if (!w) {
@@ -184,10 +202,10 @@ function openShopItem(id) {
   openModal(`<div class="shop-detail" style="--r:${color}">
     <div class="shop-detail-art">${shopPicture(it, 'big')}${it.festive ? `<span class="shop-tag wide">${SI.festive}Winter</span>` : ''}</div>
     <div class="shop-detail-body">
-      <div class="shop-rarity-chip">${rarity} · ${SHOP_SLOT[it.slot]}</div>
+      <div class="shop-rarity-chip">${rarity} · ${SHOP_SLOT[it.slot]}${it.animated ? ' · Animated' : ''}${it.earned ? ' · Earned' : ''}</div>
       <h2>${esc(it.name)}</h2>
       <p class="muted">${esc(it.description)}</p>
-      ${owned ? '' : `<div class="shop-detail-price">${SD}${fmt(it.price)}</div>`}
+      ${owned || it.earned ? '' : `<div class="shop-detail-price">${SD}${fmt(it.price)}</div>`}
       ${action}
     </div>
   </div>`);

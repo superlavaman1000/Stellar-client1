@@ -42,6 +42,26 @@ public enum Cosmetic {
 	HOLIDAY_KITTEN("Holiday Kitten", Slot.CAPE, Rarity.LEGENDARY, "A pixel-art kitten climbing the Christmas tree.", "holiday_kitten", true),
 	TORII("Torii", Slot.CAPE, Rarity.RARE, "A pixel-art torii gate standing in misty water.", "torii", false),
 	GOLDEN_HOUR("Golden Hour", Slot.CAPE, Rarity.UNCOMMON, "Pixel-art sunlight sparkling on the sea.", "golden_hour", false),
+	// Earned capes: never sold. Stellar Social decides who has them (AWARDS in server/src/stardust.js); the last text says how.
+	FIRST_100("First 100", Slot.CAPE, Rarity.EXCLUSIVE, "Black velvet and gold leaf, worn only by the first hundred players of Stellar.", "first_100", false, "Given to the first 100 players to sign in to Stellar"),
+	STELLAR_TESTER("Stellar Tester", Slot.CAPE, Rarity.EXCLUSIVE, "The Stellar mark on a blueprint of the stars, for everyone who tested Stellar before launch.", "stellar_tester", false, "Given to everyone who signs in to Stellar during the testing period"),
+	// Animated capes: layers and timing in textures/cosmetics/capes/anim (painted by tools/capes/CapeAnimated.java, played by CapeAnimations).
+	GALAXY_DRIFT("Drifting Galaxy", Slot.CAPE, Rarity.CELESTIAL, "A spiral galaxy among stars that drift and twinkle.", "galaxy_drift", false),
+	AURORA_VEIL("Aurora Veil", Slot.CAPE, Rarity.CELESTIAL, "Curtains of northern lights rippling over a fjord.", "aurora_veil", false),
+	MOLTEN("Molten", Slot.CAPE, Rarity.LEGENDARY, "Lava flowing under a crust of cracked black rock.", "molten", false),
+	THUNDERHEAD("Thunderhead", Slot.CAPE, Rarity.LEGENDARY, "A storm cloud lit from inside by lightning, over driving rain.", "thunderhead", false),
+	RAINY_WINDOW("Rainy Window", Slot.CAPE, Rarity.EPIC, "Rain running down a window over the lights of a city at night.", "rainy_window", false),
+	NEON_NIGHTS("Neon Nights", Slot.CAPE, Rarity.EPIC, "A neon sign buzzing and flickering on a brick wall.", "neon_nights", false),
+	FIRST_SNOW("First Snow", Slot.CAPE, Rarity.EPIC, "Snow falling on a lit cabin in the pines.", "first_snow", false),
+	FIREFLIES("Fireflies", Slot.CAPE, Rarity.RARE, "Fireflies glowing over a meadow at dusk.", "fireflies", false),
+	// Painted capes (tools/capes/CapeGallery.java)
+	ROSE_WINDOW("Rose Window", Slot.CAPE, Rarity.LEGENDARY, "A stained glass window glowing with coloured light.", "rose_window", false),
+	ROYAL_STANDARD("Royal Standard", Slot.CAPE, Rarity.LEGENDARY, "A crimson banner with a crowned golden sword.", "royal_standard", false),
+	ECLIPSE("Eclipse", Slot.CAPE, Rarity.EPIC, "The sun's corona blazing around a black moon.", "eclipse", false),
+	DRAGONSCALE("Dragonscale", Slot.CAPE, Rarity.EPIC, "Overlapping emerald scales edged with gold.", "dragonscale", false),
+	DUNE_SEA("Dune Sea", Slot.CAPE, Rarity.RARE, "Sand dunes rolling away under a low desert sun.", "dune_sea", false),
+	MAINFRAME("Mainframe", Slot.CAPE, Rarity.RARE, "Glowing traces on a dark circuit board.", "mainframe", false),
+	MISTY_PINES("Misty Pines", Slot.CAPE, Rarity.UNCOMMON, "A pine forest fading into the morning mist.", "misty_pines", false),
 
 	// ---- Hats ----
 	SANTA_HAT("Santa Hat", Slot.HAT, Rarity.EPIC, "A floppy red hat with a fluffy white pompom.", Hats::santaHat, true),
@@ -142,8 +162,18 @@ public enum Cosmetic {
 	public final Supplier<Model> model;
 	/** Part of the Winter Festival (Christmas) collection. */
 	public final boolean festive;
+	/**
+	 * For earned cosmetics: how you get one, as a short phrase ("Given to the first 100 players..."), shown
+	 * after "Earned:". They can't be bought; Stellar Social decides who has them. Null for everything else.
+	 */
+	public final String earned;
 
 	Cosmetic(String displayName, Slot slot, Rarity rarity, String description, String art, boolean festive) {
+		this(displayName, slot, rarity, description, art, festive, null);
+	}
+
+	/** An earned cape. */
+	Cosmetic(String displayName, Slot slot, Rarity rarity, String description, String art, boolean festive, String earned) {
 		this.displayName = displayName;
 		this.slot = slot;
 		this.rarity = rarity;
@@ -151,6 +181,7 @@ public enum Cosmetic {
 		this.art = art;
 		this.model = null;
 		this.festive = festive;
+		this.earned = earned;
 	}
 
 	Cosmetic(String displayName, Slot slot, Rarity rarity, String description, Supplier<Model> model, boolean festive) {
@@ -161,6 +192,7 @@ public enum Cosmetic {
 		this.art = null;
 		this.model = model;
 		this.festive = festive;
+		this.earned = null;
 	}
 
 	Cosmetic(String displayName, Slot slot, Rarity rarity, String description, boolean festive) {
@@ -171,6 +203,7 @@ public enum Cosmetic {
 		this.art = null;
 		this.model = null;
 		this.festive = festive;
+		this.earned = null;
 	}
 
 	/** The cape art as a texture of its own (160 x 256), for previews. */

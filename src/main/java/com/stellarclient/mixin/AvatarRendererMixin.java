@@ -40,7 +40,8 @@ public class AvatarRendererMixin {
 		if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
 		Cosmetic cape = RemoteCosmetics.equipped(entity, Cosmetic.Slot.CAPE);
 		if (cape == null) return;
-		Identifier id = CosmeticTextures.cape(cape);
+		// an animated cape moves on the wings too while they are worn
+		Identifier id = CosmeticTextures.cape(cape, state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA));
 		if (id == null) return;
 		PlayerSkin skin = state.skin;
 		state.skin = new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), skin.model(), skin.secure());

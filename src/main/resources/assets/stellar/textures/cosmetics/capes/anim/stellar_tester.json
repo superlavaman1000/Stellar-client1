@@ -1,0 +1,11 @@
+{
+  "fps": 20,
+  "layers": [
+    {"image": "stellar_tester_base"},
+    {"image": "stellar_tester_sweep", "blend": "add", "scroll": [40, 0], "polar": [80, 110, 71, 1, 0]},
+    {"image": "stellar_tester_ring", "blend": "add", "scroll": [-14, 0], "polar": [80, 110, 78, 1, 0]},
+    {"image": "stellar_tester_scan", "blend": "add", "scroll": [0, 64]},
+    {"image": "stellar_tester_glint", "blend": "add", "period": 2.8, "keys": [0, 0.1, 0.45, 1, 0.6, 0.25]},
+    {"image": "stellar_tester_twinkle", "blend": "add", "frames": 8, "frameTime": 0.5, "crossfade": true}
+  ]
+}

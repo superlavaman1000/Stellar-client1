@@ -48,6 +48,11 @@ function createServer(options = {}) {
   const store = new Store(options.dataFile === undefined ? path.join(__dirname, '..', 'data', 'users.json') : options.dataFile);
   const verify = options.verify || auth.verify;
   const founders = new Set((options.founders || []).map((u) => u.toLowerCase()));
+  /**
+   * The testing period: while this is on, every account that signs in gets the Stellar Tester cape, for good.
+   * Turn it off at public launch (STELLAR_TESTER_CAPE=off) and testers keep theirs.
+   */
+  const testerCape = options.testerCape !== false;
 
   /** uuid -> Set of authenticated sockets (the mod and the launcher can both be connected). */
   const sessions = new Map();
@@ -170,8 +175,8 @@ function createServer(options = {}) {
       const id = equipped[slot];
       if (typeof id !== 'string' || !ids.includes(id)) continue;
       if (EXCLUSIVE.has(id) && !founders.has(uuid)) continue;
-      // Shop items have to be bought (or free) before others see them.
-      if (id in stardust.PRICES && !stardust.owns(store.get(uuid), id, founders.has(uuid))) continue;
+      // Shop items have to be bought (or free) before others see them, and earned ones earned.
+      if ((id in stardust.PRICES || stardust.isEarned(id)) && !stardust.owns(store.get(uuid), id, founders.has(uuid))) continue;
       out[slot] = id;
     }
     return out;
@@ -627,7 +632,8 @@ function createServer(options = {}) {
           const firstSession = !sessions.has(who.uuid);
           if (firstSession) sessions.set(who.uuid, new Set());
           sessions.get(who.uuid).add(ws);
-          store.touch(who.uuid, who.name);
+          const account = store.touch(who.uuid, who.name);
+          if (testerCape && stardust.award(account, 'STELLAR_TESTER')) store.save();
           // Invisible from the first moment: friends never see you come online.
           if (firstSession && ws.startStatus !== 'online') presence.set(who.uuid, { server: null, status: ws.startStatus, client: ws.client });
           send(ws, { t: 'welcome', self: brief(who.uuid) });
@@ -723,7 +729,9 @@ if (require.main === module) {
   const dev = args.includes('--dev') || process.env.STELLAR_SOCIAL_DEV === '1';
   const port = Number(process.env.PORT || 8787);
   const founders = (process.env.STELLAR_FOUNDERS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const server = createServer({ dev, founders });
+  // On unless it's switched off: STELLAR_TESTER_CAPE=off (or 0, false, no).
+  const testerCape = !/^(0|off|false|no)$/i.test((process.env.STELLAR_TESTER_CAPE || '').trim());
+  const server = createServer({ dev, founders, testerCape });
   server.listen(port).then((p) => {
     console.log(`Stellar Social listening on :${p}${dev ? ' (dev mode: Mojang sign-in check is OFF)' : ''}`);
   });

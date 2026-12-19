@@ -1,0 +1,13 @@
+{
+  "fps": 20,
+  "layers": [
+    {"image": "neon_nights_wall"},
+    {"image": "neon_nights_planet", "blend": "screen", "period": 0.31, "keys": [0, 1, 0.5, 0.9]},
+    {"image": "neon_nights_ring", "blend": "screen", "period": 6.1, "keys": [0, 1, 0.3, 1, 0.304, 0.1, 0.33, 0.1, 0.334, 1, 0.36, 1, 0.364, 0.2, 0.375, 1, 0.8, 1, 0.804, 0.3, 0.82, 1]},
+    {"image": "neon_nights_ply", "blend": "screen", "period": 0.43, "keys": [0, 1, 0.5, 0.93]},
+    {"image": "neon_nights_a", "blend": "screen", "period": 4.7, "keys": [0, 1, 0.5, 1, 0.504, 0.05, 0.56, 0.05, 0.564, 1, 0.6, 1, 0.604, 0.05, 0.62, 0.05, 0.624, 1, 0.9, 1, 0.904, 0.25, 0.93, 1]},
+    {"image": "neon_nights_chevron0", "blend": "screen", "period": 1.6, "keys": [0, 0.07, 0.04, 0.07, 0.05, 1, 0.35, 1, 0.39, 0.07]},
+    {"image": "neon_nights_chevron1", "blend": "screen", "period": 1.6, "keys": [0, 0.07, 0.26, 0.07, 0.27, 1, 0.57, 1, 0.61, 0.07]},
+    {"image": "neon_nights_chevron2", "blend": "screen", "period": 1.6, "keys": [0, 0.07, 0.48, 0.07, 0.49, 1, 0.79, 1, 0.83, 0.07]}
+  ]
+}

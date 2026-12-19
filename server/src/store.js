@@ -10,6 +10,11 @@ class Store {
     /** Workshop item id -> item (with its data). */
     this.workshop = {};
     this.reports = [];
+    /**
+     * The highest join number ever given out. Each account gets the next one the first time it signs in and
+     * keeps it for good; numbers are never reused, even if an account is removed.
+     */
+    this.joinCount = 0;
     this.byName = new Map();
     this.timer = null;
     if (file && fs.existsSync(file)) {
@@ -18,18 +23,43 @@ class Store {
         this.users = saved.users || {};
         this.workshop = saved.workshop || {};
         this.reports = saved.reports || [];
+        this.joinCount = Number.isInteger(saved.joinCount) && saved.joinCount > 0 ? saved.joinCount : 0;
       } catch (e) {
         console.error('Could not read', file, e.message);
       }
     }
     for (const [uuid, u] of Object.entries(this.users)) this.byName.set(u.name.toLowerCase(), uuid);
+    this.numberAccounts();
+  }
+
+  /**
+   * Join numbers for accounts from before they existed. The file lists users in the order they first signed
+   * in (a user is added once, at the end, and never moved), so that order is their join order. Accounts that
+   * already have a number keep it.
+   */
+  numberAccounts() {
+    const valid = (u) => Number.isInteger(u.joined) && u.joined >= 1;
+    const taken = new Set();
+    let missing = false;
+    for (const u of Object.values(this.users)) {
+      // a number can belong to one account only: a repeat (a hand-edited file) is numbered again
+      if (valid(u) && !taken.has(u.joined)) taken.add(u.joined);
+      else {
+        delete u.joined;
+        missing = true;
+      }
+    }
+    for (const n of taken) this.joinCount = Math.max(this.joinCount, n);
+    if (!missing) return;
+    for (const u of Object.values(this.users)) if (!valid(u)) u.joined = ++this.joinCount;
+    this.save();
   }
 
   /** Creates or refreshes a user when they sign in (names can change). */
   touch(uuid, name) {
     let u = this.users[uuid];
     if (!u) {
-      u = this.users[uuid] = { name, friends: [], incoming: [], outgoing: [], cosmetics: {}, lastSeen: 0 };
+      u = this.users[uuid] = { name, friends: [], incoming: [], outgoing: [], cosmetics: {}, lastSeen: 0, joined: ++this.joinCount, joinedAt: Date.now() };
     }
     u.favorites = u.favorites || [];
     u.blocked = u.blocked || [];
@@ -62,7 +92,7 @@ class Store {
     if (!this.file) return;
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     const tmp = this.file + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify({ users: this.users, workshop: this.workshop, reports: this.reports }));
+    fs.writeFileSync(tmp, JSON.stringify({ users: this.users, workshop: this.workshop, reports: this.reports, joinCount: this.joinCount }));
     fs.renameSync(tmp, this.file);
   }
 }
