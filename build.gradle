@@ -169,6 +169,16 @@ def r1219 = { String cond, String now, String old, Map o = [:] ->
 	if (o.esc != null) written = old.substring(0, o.esc) + String.format('\\u%04x', (int) old.charAt(o.esc)) + old.substring(o.esc + 1)
 	renames1219 << [cond, edge(now, o.before, o.after), written, edge(written, o.before, o.after), now]
 }
+// lead1219: the same swap, but the match starts with one character before it (kept as is). The 26.4 block swaps
+// some RenderPipeline texts both ways and holds them on older families too; a match that starts earlier wins.
+def lead1219 = { String cond, String lead, String now, String old, int esc ->
+	def written = old.substring(0, esc) + String.format('\\u%04x', (int) old.charAt(esc)) + old.substring(esc + 1)
+	renames1219 << [cond, '(' + lead + ')' + java.util.regex.Pattern.quote(now), '$1' + java.util.regex.Matcher.quoteReplacement(written),
+		'(' + lead + ')' + java.util.regex.Pattern.quote(written), '$1' + java.util.regex.Matcher.quoteReplacement(now), 'raw']
+}
+lead1219('<26.3', '\\n', 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;', 'import com.mojang.blaze3d.pipeline.RenderPipeline;', 18)
+lead1219('<26.3', '[^\\w.]', 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline pipeline', 11)
+lead1219('<26.3', '[(;]', 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Lcom/mojang/blaze3d/pipeline/RenderPipeline;', 12)
 // Class and package moves
 r1219('<26.1', 'GuiGraphicsExtractor', 'GuiGraphics')
 r1219('<26.3', 'com.mojang.renderpearl.api.pipeline', 'com.mojang.blaze3d.pipeline', [esc: 11])

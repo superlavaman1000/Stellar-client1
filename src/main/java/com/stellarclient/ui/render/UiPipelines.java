@@ -10,12 +10,13 @@ import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 //? if >=26.3
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+// (26.4 lines spell blaze3d with an escape so the older families' renames, which swap blaze3d and renderpearl, leave them alone)
 //? if >=26.4
-/*import com.mojang.blaze3d.pipeline.RenderPipeline;*/
+/*import com.mojang.b\u006caze3d.pipeline.RenderPipeline;*/
 //? if <26.4
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 //? if >=26.4
-/*import com.mojang.blaze3d.vertex.VertexFormat;*/
+/*import com.mojang.b\u006caze3d.vertex.VertexFormat;*/
 //? if <26.4
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.stellarclient.StellarClient;
@@ -46,6 +47,7 @@ public final class UiPipelines {
 		.addAttribute(DefaultVertexFormat.UV2_SEMANTIC_NAME, GpuFormat.RG16_SINT)
 		.addAttribute(DefaultVertexFormat.UV3_SEMANTIC_NAME, GpuFormat.RG32_FLOAT)
 		.build();
+	//?}
 
 	//? if >=26.4 {
 	/*// 26.4 draws GUI elements with a GuiPipeline; the pipeline itself is built (and compiled) when first used.
@@ -56,22 +58,23 @@ public final class UiPipelines {
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withShaderDefine("UI_TEXTURED").build());
 
 	private static final net.minecraft.client.gui.GuiPipeline[] ALL = {FILL, OUTLINE, SHADOW, TEXTURED};
-	*///?} else {
+	*///?} elif >=26.3 {
 	public static final RenderPipeline FILL = RenderPipelines.registerOptional(base("ui_fill").build());
 	public static final RenderPipeline OUTLINE = RenderPipelines.registerOptional(base("ui_outline").withShaderDefine("UI_OUTLINE").build());
 	public static final RenderPipeline SHADOW = RenderPipelines.registerOptional(base("ui_shadow").withShaderDefine("UI_SHADOW").build());
 	public static final RenderPipeline TEXTURED = RenderPipelines.registerOptional(base("ui_textured")
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withShaderDefine("UI_TEXTURED").build());
+
+	private static final RenderPipeline[] ALL = {FILL, OUTLINE, SHADOW, TEXTURED};
 	//?} else {
 	/*public static final VertexFormat FORMAT = com.stellarclient.compat.UiShapePipelines.FORMAT;
 	public static final RenderPipeline FILL = com.stellarclient.compat.UiShapePipelines.pipeline("ui_fill", null, false);
 	public static final RenderPipeline OUTLINE = com.stellarclient.compat.UiShapePipelines.pipeline("ui_outline", "UI_OUTLINE", false);
 	public static final RenderPipeline SHADOW = com.stellarclient.compat.UiShapePipelines.pipeline("ui_shadow", "UI_SHADOW", false);
 	public static final RenderPipeline TEXTURED = com.stellarclient.compat.UiShapePipelines.pipeline("ui_textured", "UI_TEXTURED", true);
-	*///?}
 
 	private static final RenderPipeline[] ALL = {FILL, OUTLINE, SHADOW, TEXTURED};
-	//?}
+	*///?}
 
 	//? if >=26.3 {
 	private static PipelineCache probed;
