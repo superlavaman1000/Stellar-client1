@@ -35,8 +35,13 @@ public abstract class AbstractContainerScreenMixin {
 	@Shadow
 	@Final
 	protected AbstractContainerMenu menu;
+	//? if >=26.4 {
+	/*@Shadow
+	protected abstract net.minecraft.client.gui.components.inventory.SlotWidget getHoveredSlot();
+	*///?} else {
 	@Shadow
 	protected Slot hoveredSlot;
+	//?}
 
 	private Screen stellar$self() {
 		return (Screen) (Object) this;
@@ -49,6 +54,9 @@ public abstract class AbstractContainerScreenMixin {
 		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
 	*///?} else {
 	@Inject(method = "extractSlots", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
 	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
 	//?}
 		if (stellar$self() instanceof CreativeModeInventoryScreen || !InventorySearch.filtering(stellar$self())) return;
@@ -65,6 +73,9 @@ public abstract class AbstractContainerScreenMixin {
 		GuiGraphicsExtractor g = GuiGraphicsExtractor.of(raw);
 	*///?} else {
 	@Inject(method = "extractContents", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$searchBox(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
 	private void stellar$searchBox(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 	//?}
 		ContainerWatermark.render((AbstractContainerScreen<?>) (Object) this, g, leftPos, topPos, imageWidth, imageHeight);
@@ -94,6 +105,9 @@ public abstract class AbstractContainerScreenMixin {
 		KeyEvent event = new KeyEvent(key, scancode, modifiers);
 	*///?} else
 	private void stellar$confirmSlotDrop(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+		//? if >=26.4 {
+		/*Slot hoveredSlot = getHoveredSlot() == null ? null : getHoveredSlot().slot();
+		*///?}
 		if (cir.isCancelled() || hoveredSlot == null || !hoveredSlot.hasItem()) return;
 		if (!Minecraft.getInstance().options.keyDrop.matches(event)) return;
 		if (!InventoryTools.allowDrop(hoveredSlot.getItem())) cir.setReturnValue(true);

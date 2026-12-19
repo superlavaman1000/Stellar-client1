@@ -12,13 +12,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 public abstract class InventoryStyleScreenMixin {
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
+		//? if >=26.4 {
+		/*target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+		*///?} else
 		target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
+	//? if >=26.4 {
+	/*private void stellar$beginBackground(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
 	private void stellar$beginBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		InventoryStyle.beginBackground((Screen) (Object) this);
 	}
 
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+		//? if >=26.4 {
+		/*target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+		*///?} else
 		target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
+	//? if >=26.4 {
+	/*private void stellar$endBackground(GuiGraphicsExtractor g, CallbackInfo ci) {
+	*///?} else
 	private void stellar$endBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		InventoryStyle.endBackground();
 	}

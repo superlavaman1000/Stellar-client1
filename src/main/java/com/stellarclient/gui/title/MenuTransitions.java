@@ -46,7 +46,9 @@ public final class MenuTransitions {
 	/** Registers the screen hooks. Called once from the client entrypoint. */
 	public static void register() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
-			//? if <1.21.2 {
+			//? if >=26.4 {
+			/*if (screen == veilScreen) ScreenEvents.afterExtract(screen).register((s, g) -> drawVeil(s, g));
+			*///?} elif <1.21.2 {
 			/*if (screen == veilScreen) ScreenEvents.afterRender(screen).register((s, g, mx, my, pt) -> drawVeil(s, GuiGraphicsExtractor.of(g)));
 			*///?} else
 			if (screen == veilScreen) ScreenEvents.afterExtract(screen).register((s, g, mx, my, pt) -> drawVeil(s, g));

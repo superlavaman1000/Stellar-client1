@@ -279,7 +279,9 @@ public class WaypointEditorScreen extends UiScreen {
 		// Keep the map visible behind the editor when it was opened from there.
 		if (parent != null && parent.width == width && parent.height == height && minecraft.level != null) {
 			clock.tick();
-			//? if <1.21.2 {
+			//? if >=26.4 {
+			/*parent.extractBackground(g);
+			*///?} elif <1.21.2 {
 			/*if (parent instanceof com.stellarclient.ui.core.UiScreen ui) ui.extractBackground(g, -1, -1, partialTick);
 			*///?} else
 			parent.extractBackground(g, -1, -1, partialTick);

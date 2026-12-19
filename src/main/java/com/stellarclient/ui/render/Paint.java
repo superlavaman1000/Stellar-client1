@@ -10,6 +10,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //? if >=1.21.2
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.texture.TextureHandle;
+*///?} else
 import net.minecraft.client.renderer.texture.AbstractTexture;
 //? if >=1.21.2
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
@@ -197,7 +200,10 @@ public final class Paint {
 	 */
 	public static void image(GuiGraphicsExtractor g, Identifier texture, float x, float y, float w, float h, float r,
 			float u0, float v0, float u1, float v1, int tint) {
-		//? if <1.21.2 {
+		//? if >=26.4 {
+		/*TextureHandle tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
+		image(g, tex.textureView(), tex.sampler(), x, y, w, h, r, u0, v0, u1, v1, tint);
+		*///?} elif <1.21.2 {
 		/*tint = fade(tint);
 		if (ARGB.alpha(tint) == 0 || w <= 0 || h <= 0) return;
 		g.blitF(texture, x, y, x + w, y + h, u0, u1, v0, v1, tint); // 1.21: no SDF clip, a plain quad

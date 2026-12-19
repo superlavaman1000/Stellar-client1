@@ -116,6 +116,7 @@ function buildArgs(version, install, account, gameDir, memoryMb, gcPreset = 'opt
  */
 async function launchInstance(id, events, options = {}) {
   if (running.has(id) || busy.has(id)) throw new Error('This instance is already running');
+  if (stellar.isSwitching(id)) throw new Error('Stellar Client is switching Minecraft version. Try again when it is done.');
   busy.add(id);
   try {
     events.onState('installing');
