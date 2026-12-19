@@ -131,6 +131,8 @@ public class ProfilesScreen extends UiScreen {
 
 	@Override
 	protected void layout(int w, int h) {
+		title.color = Tokens.TEXT;
+		hint.color = Tokens.TEXT_LABEL;
 		float pw = Math.min(w - 20, 500);
 		float ph = Math.min(h - 16, 320);
 		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
