@@ -1,5 +1,6 @@
 package com.stellarclient.ui.render;
 
+//? if >=1.21.11
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.stellarclient.ui.Tokens;
@@ -188,20 +189,27 @@ public final class Paint {
 	public static void image(GuiGraphicsExtractor g, Identifier texture, float x, float y, float w, float h, float r,
 			float u0, float v0, float u1, float v1, int tint) {
 		AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
+		//? if >=1.21.11 {
 		image(g, tex.getTextureView(), tex.getSampler(), x, y, w, h, r, u0, v0, u1, v1, tint);
+		//?} else
+		/*image(g, tex.getTextureView(), x, y, w, h, r, u0, v0, u1, v1, tint);*/
 	}
 
 	/** Same, from a texture view and sampler (e.g. a {@code DynamicTexture}). */
+	// (1.21.10 and older have no samplers: the filter is part of the texture)
+	//? if >=1.21.11 {
 	public static void image(GuiGraphicsExtractor g, GpuTextureView view, GpuSampler sampler, float x, float y, float w, float h,
+	//?} else
+	/*public static void image(GuiGraphicsExtractor g, GpuTextureView view, float x, float y, float w, float h,*/
 			float r, float u0, float v0, float u1, float v1, int tint) {
 		tint = fade(tint);
 		if (ARGB.alpha(tint) == 0 || w <= 0 || h <= 0) return;
 		if (smooth()) {
-			submit(g, ShapeState.of(g, UiPipelines.TEXTURED, TextureSetup.singleTexture(view, sampler), x, y, x + w, y + h, r, 0, 0,
+			submit(g, ShapeState.of(g, UiPipelines.TEXTURED, TextureSetup.singleTexture(/*? if >=1.21.11 {*/view, sampler/*?} else {*//*view*//*?}*/), x, y, x + w, y + h, r, 0, 0,
 				tint, tint, tint, tint, u0, v0, u1, v1));
 		} else {
 			// Vanilla's public blit has no tint, so submit the tinted blit it uses inside (keeps fades working).
-			g.guiRenderState.addGuiElement(new BlitRenderState(RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(view, sampler),
+			g.guiRenderState.addGuiElement(new BlitRenderState(RenderPipelines.GUI_TEXTURED, TextureSetup.singleTexture(/*? if >=1.21.11 {*/view, sampler/*?} else {*//*view*//*?}*/),
 				new Matrix3x2f(g.pose()), Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), u0, u1, v0, v1, tint,
 				g.scissorStack.peek()));
 		}

@@ -310,8 +310,10 @@ public class WorldMapScreen extends UiScreen {
 		for (double p = ppb; p <= 0.5 && level < MapStore.LEVELS - 1; p *= 2) level++;
 		// Pixel for pixel when resting on a zoom step; smoothed while gliding between steps.
 		boolean exact = !zooming;
+		//? if >=1.21.11 {
 		var sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(
 			exact ? com.mojang.renderpearl.api.textures.FilterMode.NEAREST : com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
+		//?}
 		int tint = MinimapModule.nightTint(minecraft);
 		int minRx = Math.floorDiv((int) Math.floor(worldX(0)), MapStore.REGION);
 		int maxRx = Math.floorDiv((int) Math.floor(worldX(width)), MapStore.REGION);
@@ -328,10 +330,12 @@ public class WorldMapScreen extends UiScreen {
 				int have = MapStore.bestLevel(r, level);
 				var view = have < 0 ? null : store.view(r, have);
 				if (view == null) continue;
+				//? if <1.21.11
+				/*view.texture().setTextureFilter(exact ? com.mojang.renderpearl.api.textures.FilterMode.NEAREST : com.mojang.renderpearl.api.textures.FilterMode.LINEAR, false); // no samplers before 1.21.11*/
 				int x0 = (int) (ox + Math.round(rx * MapStore.REGION * ppb)), x1 = (int) (ox + Math.round((rx + 1) * MapStore.REGION * ppb));
 				int y0 = (int) (oy + Math.round(rz * MapStore.REGION * ppb)), y1 = (int) (oy + Math.round((rz + 1) * MapStore.REGION * ppb));
 				g.guiRenderState.addGuiElement(new net.minecraft.client.renderer.state.gui.BlitRenderState(RenderPipelines.GUI_TEXTURED,
-					net.minecraft.client.gui.render.TextureSetup.singleTexture(view, sampler), new org.joml.Matrix3x2f(g.pose()),
+					net.minecraft.client.gui.render.TextureSetup.singleTexture(/*? if >=1.21.11 {*/view, sampler/*?} else {*//*view*//*?}*/), new org.joml.Matrix3x2f(g.pose()),
 					x0, y0, x1, y1, 0, 1, 0, 1, tint, g.scissorStack.peek()));
 			}
 		}

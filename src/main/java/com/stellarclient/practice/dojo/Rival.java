@@ -10,6 +10,7 @@ import net.minecraft.server.level.*;
 import net.minecraft.server.network.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+//? if >=1.21.11
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -57,9 +58,12 @@ public final class Rival extends ServerPlayer {
     *///?}
    }
    @Override public void send(Packet<?> packet,io.netty.channel.ChannelFutureListener listener){send(packet);}
+   //? if >=1.21.11
    @Override public boolean hasClientLoaded(){return true;}
   };
   snapTo(pos,heading,0);
+  //? if <1.21.11
+  /*setClientLoaded(true); // 1.21.10 and older keep "loaded" on the player*/
   setYHeadRot(heading);
   setYBodyRot(heading);
   setGameMode(GameType.ADVENTURE);
@@ -114,7 +118,7 @@ public final class Rival extends ServerPlayer {
   //? if >=26.1 {
   boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
   //?} else
-  /*boolean close=isWithinAttackRange(target.getBoundingBox(),0.0);*/
+  /*boolean close=/^? if >=1.21.11 {^/isWithinAttackRange(target.getBoundingBox(),0.0)/^?} else {^//^canInteractWithEntity(target.getBoundingBox(),0.0)^//^?}^/;*/
   boolean block=shield && getOffhandItem().is(Items.SHIELD) && range<4.1 && delay>5 && (practice||level>=2) && !getCooldowns().isOnCooldown(getOffhandItem());
   if(block&&!isUsingItem())startUsingItem(InteractionHand.OFF_HAND);
   if(!block&&isUsingItem())stopUsingItem();

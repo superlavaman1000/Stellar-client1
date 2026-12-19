@@ -189,6 +189,10 @@ r1219('<26.1', 'entityTags()', 'getTags()')
 // 1.21.11 turned the Graphics option (fast/fancy/fabulous) into a preset of the same names
 r1219('<1.21.11', 'GraphicsPreset', 'GraphicsStatus')
 r1219('<1.21.11', 'graphicsPreset()', 'graphicsMode()')
+r1219('<1.21.11', 'net.minecraft.world.level.gamerules.GameRules', 'net.minecraft.world.level.GameRules')
+r1219('<1.21.11', 'net.minecraft.world.entity.vehicle.boat.Boat', 'net.minecraft.world.entity.vehicle.Boat')
+// (starts at the whitespace before it so it wins over the 1.21.11 block's registerReloader rule, which leaves Identifier as is)
+renames1219 << ['<1.21.11', '(\\s)\\.registerReloadListener\\(Identifier\\b', '$1.registerReloader(ResourceLocation', '(\\s)\\.registerReloader\\(ResourceLocation\\b', '$1.registerReloadListener(Identifier', 'raw']
 r1219('<26.1', 'chunkPosition().x()', 'chunkPosition().x', [after: '(?!\\()'])
 r1219('<26.1', 'chunkPosition().z()', 'chunkPosition().z', [after: '(?!\\()'])
 r1219('<26.1', 'getOverworldClockTime()', 'getDayTime()')

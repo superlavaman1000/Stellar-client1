@@ -287,6 +287,7 @@ public final class HubExport {
 		flat.add("layers", layers);
 		w.add("flat", flat);
 		JsonObject rules = new JsonObject();
+		//? if >=1.21.11 {
 		var now = level.getGameRules();
 		var fresh = new net.minecraft.world.level.gamerules.GameRules(level.enabledFeatures());
 		now.visitGameRuleTypes(new net.minecraft.world.level.gamerules.GameRuleTypeVisitor() {
@@ -296,6 +297,8 @@ public final class HubExport {
 				if (!v.equals(rule.serialize(fresh.get(rule)))) rules.addProperty(rule.id(), v);
 			}
 		});
+		//?}
+		// (export runs on the newest version only; older game rules are not exported)
 		w.add("gamerules", rules);
 		return w;
 	}
