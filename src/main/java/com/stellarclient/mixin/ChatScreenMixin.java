@@ -29,6 +29,10 @@ public abstract class ChatScreenMixin {
 	}
 
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$tabs(GuiGraphicsExtractor g, CallbackInfo ci) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
+	*///?} else
 	private void stellar$tabs(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 		ChatTabs.render(g, Minecraft.getInstance().font, g.guiHeight(), mouseX, mouseY);
 	}

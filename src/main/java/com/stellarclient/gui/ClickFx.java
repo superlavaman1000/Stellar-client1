@@ -50,8 +50,13 @@ public final class ClickFx {
 		Minecraft mc = Minecraft.getInstance();
 		Screen screen = mc.gui.screen();
 		if (screen == null) return;
+		//? if >=26.4 {
+		/*double x = mc.mouseHandler.getScaledXPos(mc.getWindow());
+		double y = mc.mouseHandler.getScaledYPos(mc.getWindow());
+		*///?} else {
 		double x = mc.mouseHandler.xpos() * screen.width / Math.max(1, mc.getWindow().getScreenWidth());
 		double y = mc.mouseHandler.ypos() * screen.height / Math.max(1, mc.getWindow().getScreenHeight());
+		//?}
 		spawn(x, y, 1f);
 	}
 

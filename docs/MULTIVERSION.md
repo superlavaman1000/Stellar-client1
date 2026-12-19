@@ -14,7 +14,7 @@ for that Minecraft, and its `fabric.mod.json` lets it load on every version of t
 
 | Family (folder) | Minecraft versions | Built against | Fabric API | Java | Loom | Status |
 |---|---|---|---|---|---|---|
-| `26.4` | 26.4, 26.4.1 | 26.4 | 0.169.4+26.4 | 25 | fabric-loom | being ported (see below) |
+| `26.4` | 26.4, 26.4.1 | 26.4 | 0.169.4+26.4 | 25 | fabric-loom | ported (notes below) |
 | `26.3` | 26.3 | 26.3 | 0.169.0+26.3 | 25 | fabric-loom | **default**, ported |
 | `26.2` | 26.2 | 26.2 | 0.161.2+26.2 | 25 | fabric-loom | not ported |
 | `26.1` | 26.1, 26.1.1, 26.1.2 | 26.1 | 0.145.1+26.1 | 25 | fabric-loom | not ported |
@@ -92,7 +92,8 @@ super.extractRenderState(g, mouseX, mouseY, partialTick);
 - Small helpers that only one family range needs go in `com.stellarclient.compat`, with the whole file body
   inside a condition so other families don't compile them.
 - Features a version doesn't have get one check each, in one place: e.g. Practice is
-  `PracticeWorld.available()`; spears are 1.21.11 and newer.
+  `PracticeWorld.available()` (true everywhere today; the title screen, the Practice screen and the launcher's
+  Practice button all go through `PracticeWorld.open()`, which checks it); spears are 1.21.11 and newer.
 
 ## Switching the active version
 
@@ -111,9 +112,16 @@ and the `stonecutter.active` line in `stonecutter.gradle`. **Before committing, 
    whose target class doesn't exist: wrap the file and add it to `stellar.mixins.exclude`.
 4. Also compile the game tests: `gradlew :<family>:compileGametestJava -Pstellar.families=<family>`.
 5. Check 26.3 is unchanged: `gradlew :26.3:build` must still pass, and the 26.3 jar must behave the same.
-6. Run the game in your family: `STELLAR_GAMETEST_MC=<family> STELLAR_GAMETEST_ONLY=screens gradlew
-   runClientGameTest` (also `pets`, `hats`, `hudqa`; `STELLAR_GAMETEST_MC` also brings an unported family into
-   the build) and look at the screenshots in `build/run/clientGameTest-<family>/`.
+6. Run the game in your family: `STELLAR_GAMETEST_MC=<family> STELLAR_GAMETEST_ONLY=title gradlew
+   runClientGameTest` (also `pets`, `hats`, `hudqa`, `orbit`; `STELLAR_GAMETEST_MC` also brings an unported family
+   into the build) and look at the screenshots in `build/run/clientGameTest-<family>/`. 26.4 starts on Vulkan,
+   where the tests' window resizing loses the GPU device; run it on OpenGL like 26.3:
+   `ORG_GRADLE_PROJECT_graphicsBackend=opengl` (or `-PgraphicsBackend=opengl`).
+   Mixins only fail when the game starts ("@Shadow field ... was not located", or an injection that silently
+   finds nothing): check every `method =`, `@At(target = ...)`, `@Shadow` and `@Accessor` name against the
+   family's Minecraft classes (`javap -p -c` on the jar in `~/.gradle/caches/fabric-loom/<version>/`), not just
+   that it compiles. Lambda targets (`lambda$createPauseMenu$10`) are numbered by the compiler and move between
+   versions.
 7. When it compiles and runs: set `stellar.ported=true` in `versions/<family>/gradle.properties`, update the
    table above (status) and the launcher's family list if needed (`launcher/src/main/stellar-versions.js`).
 8. Commit with `src/` in the 26.3 state (run `gradlew "Reset active project"` if you switched).
@@ -125,7 +133,7 @@ and the `stonecutter.active` line in `stonecutter.gradle`. **Before committing, 
 - A new family: make `versions/<family>/gradle.properties` (copy the nearest one), add the family to the list in
   `settings.gradle` and to the launcher's list, then port it as above. To make it the default, set it in
   `stonecutter.gradle` (`stonecutter.active`), `vcsVersion` in `settings.gradle`, switch `src/` to it and
-  change `STELLAR_MC_VERSION` in the launcher.
+  change `DEFAULT_VERSION` in `launcher/src/main/stellar-versions.js`.
 
 ## The launcher
 
@@ -135,4 +143,35 @@ family's Stellar jar, the Fabric Loader, Fabric API, the performance mods and Vi
 moves the other mods to their builds for it (or turns them off when they have none). Worlds are never touched,
 but a world opened in a newer Minecraft can't be opened in an older one again; the picker says so. Releases
 attach one jar per family (`stellar-client-<version>+mc<family>.jar`); the launcher picks the one for the chosen
-version (an un-suffixed jar counts as 26.3, for older releases).
+version (an un-suffixed jar counts as 26.3, for older releases). If the newest release has no jar for a version,
+an older release that has one is used. In developer mode the jar for the chosen version comes from `build/libs/`
+(the newest one whose `fabric.mod.json` takes that version, never just the newest jar).
+
+The version list is `FAMILIES` in `launcher/src/main/stellar-versions.js`; keep it in step with
+`stellar.mc_versions`. A version shows as available when a jar for it is on the PC or in a GitHub release.
+The release workflow uploads the 26.3 jar first: launchers from before the picker take the first Stellar jar of a
+release. Tests: `launcher/test/stellar-versions.test.js`.
+
+## 26.4 port notes
+
+What changed from 26.3 to 26.4, and where it is handled (examples for the other ports):
+
+- GUI draws take a `GuiPipeline` instead of a `RenderPipeline`; `RenderPipelines` moved and lost its `GUI_*`
+  constants; pipelines compile on demand per render pass. Renames are string replacements in `build.gradle`,
+  `compat/RenderPipelines.java` gives `GUI`/`GUI_TEXTURED`, and `ui/render/UiPipelines.java` builds its shape
+  pipelines as `GuiPipeline.of(...)`.
+- Textures: `DynamicTexture`/`AbstractTexture` are gone (texture providers). `compat/DynamicTexture.java` keeps
+  Stellar's uses working; uploads go through `NativeImage.writeToGpuTexture`. `OverlayTexture` closes its GPU
+  texture after upload, so Hit Color keeps its own copy (`OverlayTextureMixin`, `HitColorModule`).
+- Screens: `extractRenderState(g)` / `extractBackground(g)` without mouse arguments (`g.mouseX()`,
+  `g.mouseY()`, `g.partialTicks()`). `UiScreen` bridges both; mixins into screen methods take `(g, ci)`.
+- HUD: Fabric's `HudElement` is `extractRenderState(g)` + `update(delta)`; `compat/HudElementRegistry.java`
+  keeps Stellar's layer code as it is.
+- Smaller ones: `Mth.clamp` gone, `forUI` sounds take a `Holder`, `KeyEvent` has a `repeat` flag, dye colours
+  are `CommonColors.TEXTURE_TINT_COLORS`, `Camera.getFogType()`, `FormattedText.visitUnbounded`,
+  `BlocksAttacks.resolveBlockedDamage` returns an `Optional`, command arguments must be Minecraft's own
+  (`IntegerArgument`/`StringArgument`, brigadier's types are refused), `Commands` builds its dispatcher in the
+  constructor (`mixin/dojo/CommandHook.java`), the tab list's body moved to `extractContents`, the container
+  slot highlight is drawn by slot widgets (Inventory Style keeps vanilla's highlight on 26.4).
+- The Orbit hub world (a 26.3 save) opens on 26.4: Minecraft upgrades it. The Orbit add-on jars are built for 26.3
+  and are not part of 26.4 runs.

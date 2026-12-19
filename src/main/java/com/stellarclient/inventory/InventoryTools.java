@@ -155,6 +155,9 @@ public final class InventoryTools {
 		NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
 		contents.copyInto(items);
 		DyeColor dye = box.getColor();
+		//? if >=26.4 {
+		/*int color = dye == null ? SHULKER_PURPLE : net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(dye) & 0xFFFFFF;
+		*///?} else
 		int color = dye == null ? SHULKER_PURPLE : dye.getTextureDiffuseColor() & 0xFFFFFF;
 		return Optional.of(new ShulkerPreview(items, color));
 	}

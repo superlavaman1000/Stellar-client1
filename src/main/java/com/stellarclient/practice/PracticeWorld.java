@@ -167,9 +167,22 @@ public final class PracticeWorld {
 		notice = null;
 	}
 
+	/**
+	 * Can this Stellar build open the Practice Hub? The one place a Minecraft family (docs/MULTIVERSION.md) turns
+	 * practice off, for example while its own map isn't ready; the title screen button, the Practice screen and
+	 * the launcher's Practice button all go through open(). Every family runs it today.
+	 */
+	public static boolean available() {
+		return true;
+	}
+
 	/** Opens the hub, unpacking it first if needed. Leaves the current world. */
 	public static void open(Minecraft mc) {
 		if (inPracticeWorld(mc)) return;
+		if (!available()) {
+			StellarClient.LOGGER.info("The Practice Hub isn't available in this Stellar build");
+			return;
+		}
 		if (mc.level != null) mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
 		Path dir = folder(mc);
 		try {
