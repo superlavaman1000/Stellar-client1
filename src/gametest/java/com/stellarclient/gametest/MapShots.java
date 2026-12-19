@@ -62,9 +62,15 @@ final class MapShots {
 			c.setSeed(SEED);
 			c.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
 			c.setAllowCommands(true);
+			//? if >=1.21.11 {
 			c.getGameRules().set(GameRules.ADVANCE_TIME, false, null);
 			c.getGameRules().set(GameRules.ADVANCE_WEATHER, false, null);
 			c.getGameRules().set(GameRules.SPAWN_MOBS, false, null);
+			//?} else {
+			/*c.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+			c.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+			c.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+			*///?}
 		}).create()) {
 			ctx.runOnClient(mc -> {
 				Modules.all().forEach(com.stellarclient.module.Module::resetToDefaults);

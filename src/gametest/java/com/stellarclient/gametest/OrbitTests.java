@@ -1090,7 +1090,7 @@ final class OrbitTests {
 				command(p, "kit 26");
 				boolean equipped26 = p.entityTags().contains("dojo.kit.26");
 				command(p, "kit 32");
-				boolean tnt = p.entityTags().contains("dojo.kit.32") && count(p, Items.TNT) > 0 && count(p, Items.NETHERITE_SPEAR) == 0;
+				boolean tnt = p.entityTags().contains("dojo.kit.32") && count(p, Items.TNT) > 0 && /*? if >=1.21.11 {*/count(p, Items.NETHERITE_SPEAR) == 0/*?} else {*//*true*//*?}*/;
 				boolean copper = false;
 				for (BlockPos pos : s16) {
 					if (p.level().getBlockEntity(pos) instanceof net.minecraft.world.Container c) {

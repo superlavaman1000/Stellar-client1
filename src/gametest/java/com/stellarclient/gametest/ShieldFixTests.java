@@ -63,10 +63,12 @@ final class ShieldFixTests {
 				public void send(Packet<?> packet, io.netty.channel.ChannelFutureListener listener) {
 				}
 
+				//? if >=1.21.11 {
 				@Override
 				public boolean hasClientLoaded() {
 					return true;
 				}
+				//?}
 			};
 			snapTo(pos, yaw, 0);
 			setYHeadRot(yaw);
