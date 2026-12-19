@@ -189,6 +189,7 @@ rename1211('26.1', /"extractProgressBar"/, '"drawProgressBar"', /"drawProgressBa
 // The GPU API lived in com.mojang.blaze3d before 26.3 moved it to com.mojang.renderpearl.api.
 rename1211('26.3', /\bcom([.\/])mojang\1renderpearl\1api\1(pipeline\1RenderPipeline|pipeline\1BlendFunction|pipeline\1ColorTargetState|textures\1GpuSampler|textures\1GpuTextureView|textures\1FilterMode|vertex\1VertexFormat)\b/, 'com$1mojang$1blaze3d$1$2', /\bcom([.\/])mojang\1blaze3d\1(pipeline\1RenderPipeline|pipeline\1BlendFunction|pipeline\1ColorTargetState|textures\1GpuSampler|textures\1GpuTextureView|textures\1FilterMode|vertex\1VertexFormat)\b/, 'com$1mojang$1renderpearl$1api$1$2')
 rename1211('26.1', /\bnet([.\/])minecraft\1client\1renderer\1state\1gui\1(BlitRenderState|GuiElementRenderState)\b/, 'net$1minecraft$1client$1gui$1render$1state$1$2', /\bnet([.\/])minecraft\1client\1gui\1render\1state\1(BlitRenderState|GuiElementRenderState)\b/, 'net$1minecraft$1client$1renderer$1state$1gui$1$2')
+rename1211('26.1', /\.guiRenderState\.addGuiElement\(/, '.guiRenderState.submitGuiElement(', /\.guiRenderState\.submitGuiElement\(/, '.guiRenderState.addGuiElement(')
 // Before 26.1 a pipeline took its blend function directly (no ColorTargetState) and tested depth unless told not to.
 rename1211('26.1', /import com\.mojang\.(?:renderpearl\.api|blaze3d)\.pipeline\.ColorTargetState;/, '/*no ColorTargetState before 26.1*/', /\/\*no ColorTargetState before 26\.1\*\//, 'import com.mojang.renderpearl.api.pipeline.ColorTargetState;')
 rename1211('26.1', /\.withColorTargetState\(new ColorTargetState\(BlendFunction\.(\w+)\)\)/, '.withBlend(BlendFunction.$1).withDepthTestFunction(com.mojang.blaze3d.platform.DepthTestFunction.NO_DEPTH_TEST)/*cts*/', /\.withBlend\(BlendFunction\.(\w+)\)\.withDepthTestFunction\(com\.mojang\.blaze3d\.platform\.DepthTestFunction\.NO_DEPTH_TEST\)\/\*cts\*\//, '.withColorTargetState(new ColorTargetState(BlendFunction.$1))')
@@ -203,4 +204,17 @@ rename1211('26.1', /\b((?:c\.)?g)\.entity\(/, '$1.submitEntityRenderState(', /\b
 // Textures: writeToTexture also took the size and source corner; NativeImage had no getPixelBytes (compat/Images).
 rename1211('26.1', /\.writeToTexture\(([^,()]+(?:\(\))?), ([\w.]+), (\w+), (\w+), ([\w.]+), ([\w.]+)\);/, '.writeToTexture($1, $2, $3, $4, $5, $6, $2.getWidth(), $2.getHeight(), 0, 0)/*size*/;', /\.writeToTexture\(([^,()]+(?:\(\))?), ([\w.]+), (\w+), (\w+), ([\w.]+), ([\w.]+), [\w.]+\.getWidth\(\), [\w.]+\.getHeight\(\), 0, 0\)\/\*size\*\/;/, '.writeToTexture($1, $2, $3, $4, $5, $6);')
 rename1211('26.1', /\b((?:\w+\.)*\w+(?:\(\))?)\.getPixelBytes\(\)/, 'com.stellarclient.compat.Images.bytes($1)', /\bcom\.stellarclient\.compat\.Images\.bytes\(((?:\w+\.)*\w+(?:\(\))?)\)/, '$1.getPixelBytes()')
+// Combat Hub and dojo (server side).
+rename1211('26.1', /\.entityTags\(\)/, '.getTags()', /\.getTags\(\)/, '.entityTags()')
+rename1211('26.1', /\bContainerInput\b/, 'ClickType', /\bClickType\b/, 'ContainerInput')
+rename1211('26.1', /\b((?:[a-z]\w*\.)*)ChunkPos\.containing\(/, 'new $1ChunkPos/*containing*/(', /\bnew ((?:[a-z]\w*\.)*)ChunkPos\/\*containing\*\/\(/, '$1ChunkPos.containing(')
+// 26.2 grouped the coloured and copper variants (Items.BED.red()); before that each had its own constant.
+[['CUT_COPPER\\.waxed\\(\\)\\.unaffected\\(\\)', 'WAXED_CUT_COPPER', 'CUT_COPPER.waxed().unaffected()'],
+ ['BED\\.red\\(\\)', 'RED_BED', 'BED.red()'], ['BED\\.blue\\(\\)', 'BLUE_BED', 'BED.blue()'],
+ ['DYED_SHULKER_BOX\\.red\\(\\)', 'RED_SHULKER_BOX', 'DYED_SHULKER_BOX.red()']].each { r ->
+	rename1211('26.2', ('\\b' + r[0]), r[1], ('\\b' + r[1] + '\\b'), r[2])
+}
+['gray', 'cyan', 'orange', 'purple', 'lime', 'red'].each { c ->
+	rename1211('26.2', ('\\bSTAINED_GLASS_PANE\\.' + c + '\\(\\)'), c.toUpperCase() + '_STAINED_GLASS_PANE', ('\\b' + c.toUpperCase() + '_STAINED_GLASS_PANE\\b'), 'STAINED_GLASS_PANE.' + c + '()')
+}
 // ==== end of the 1.21.11 renames ====================================================================

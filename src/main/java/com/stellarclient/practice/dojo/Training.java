@@ -228,7 +228,10 @@ final class Training {
   }
   for(int x:new int[]{-2,0,2})if(pressed(new BlockPos(x,65,25))){
    if(w.getBlockEntity(new BlockPos(x,66,25)) instanceof SignBlockEntity s){
+    //? if >=26.3 {
     s.setAllowedPlayerEditor(p.getUUID());p.openTextEdit(s,SignTextSlot.FRONT);
+    //?} else
+    /*s.setAllowedPlayerEditor(p.getUUID());p.openTextEdit(s,true);*/
    }
    return;
   }

@@ -48,8 +48,13 @@ public final class Rival extends ServerPlayer {
       CommonListenerCookie.createInitial(getGameProfile(),false)){
    // A local opponent has no socket. Reapply melee velocity the same way a client would.
    @Override public void send(Packet<?> packet){
+    //? if >=26.1 {
     if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.id()==Rival.this.getId())
      impulse=motion.movement();
+    //?} else {
+    /*if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId()==Rival.this.getId())
+     impulse=motion.getMovement();
+    *///?}
    }
    @Override public void send(Packet<?> packet,io.netty.channel.ChannelFutureListener listener){send(packet);}
    @Override public boolean hasClientLoaded(){return true;}
@@ -106,7 +111,10 @@ public final class Rival extends ServerPlayer {
   if(delay>0)delay--;
   if(retreat>0)retreat--;
   boolean lined=!tracking||Math.abs(Mth.wrapDegrees(aim-getYRot()))<24;
+  //? if >=26.1 {
   boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
+  //?} else
+  /*boolean close=isWithinAttackRange(target.getBoundingBox(),0.0);*/
   boolean block=shield && getOffhandItem().is(Items.SHIELD) && range<4.1 && delay>5 && (practice||level>=2) && !getCooldowns().isOnCooldown(getOffhandItem());
   if(block&&!isUsingItem())startUsingItem(InteractionHand.OFF_HAND);
   if(!block&&isUsingItem())stopUsingItem();
@@ -130,7 +138,10 @@ public final class Rival extends ServerPlayer {
   if(!block&&lined&&close&&delay==0&&getAttackStrengthScale(.5f)>.97f&&hasLineOfSight(target)
      &&(!crit||getDeltaMovement().y<0||onGround()&&!jumping)){
    attack(target);
+   //? if >=26.3 {
    swingAndResetAttackStrength(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
+   //?} else
+   /*swing(InteractionHand.MAIN_HAND,true);resetAttackStrengthTicker();*/
    combo++;crit=false;
    delay=(int)Math.ceil(getCurrentItemAttackStrengthDelay())+(level==1?12:level==2?3:0);
    retreat=level==3?4:level==2?2:0;
