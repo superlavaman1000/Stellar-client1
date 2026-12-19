@@ -40,7 +40,7 @@ public final class Screenshots {
 	}
 
 	public static void open(File file) {
-		Blaze3D.openPath(file.toPath());
+		com.stellarclient.compat.Desktop.openPath(file.toPath());
 	}
 
 	public static void openFolder() {
@@ -48,7 +48,7 @@ public final class Screenshots {
 			Files.createDirectories(folder());
 		} catch (IOException ignored) {
 		}
-		Blaze3D.openPath(folder());
+		com.stellarclient.compat.Desktop.openPath(folder());
 	}
 
 	public static boolean delete(File file) {

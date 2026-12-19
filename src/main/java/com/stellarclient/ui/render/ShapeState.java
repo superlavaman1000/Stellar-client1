@@ -55,7 +55,12 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 
 	private void vert(VertexConsumer v, float x, float y, int c, float lx, float ly, float u, float w,
 			int r16, int p16, int hw16, int hh16) {
+		//? if >=26.3 {
 		v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16).setUv3(lx, ly);
+		//?} else {
+		/*v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16);
+		com.stellarclient.compat.VertexUv3.put(v, lx, ly);
+		*///?}
 	}
 
 	private static int q(float px) {

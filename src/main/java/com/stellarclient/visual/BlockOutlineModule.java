@@ -72,7 +72,10 @@ public class BlockOutlineModule extends Module {
 		int lineArgb = ((int) Math.round(opacity.get() * 2.55) << 24) | (color.get() & 0xFFFFFF);
 		//? if >=1.21.9 {
 		float width = mc.getWindow().getAppropriateLineWidth() * thickness.get().floatValue();
+		//? if >=26.3 {
 		var type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
+		//?} else
+		/*var type = RenderTypes.linesTranslucent();*/
 		//?} else {
 		/*float width = thickness.get().floatValue(); // 1.21.5 lines have the game's own width
 		var type = RenderTypes.lines();

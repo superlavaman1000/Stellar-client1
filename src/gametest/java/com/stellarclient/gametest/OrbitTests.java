@@ -942,6 +942,12 @@ final class OrbitTests {
 	 * run it when they are loaded, Stellar's own Orbit (old coordinates) when they are not.
 	 */
 	private static void legacy(ClientGameTestContext ctx, Path saves, boolean compat) {
+		//? if <26.3 {
+		/*if (true) {
+			System.out.println("[ORBIT] SKIP add-on era map: it is a 26.3 world, an older Minecraft can't open it");
+			return;
+		}
+		*///?}
 		Path release = Path.of(System.getenv().getOrDefault("STELLAR_ORBIT_RELEASE", System.getProperty("user.home") + "/Downloads/Stellar Orbit - 26.3.zip"));
 		if (!Files.isRegularFile(release)) {
 			System.out.println("[ORBIT] SKIP add-on era map: no release ZIP at " + release);
@@ -1155,7 +1161,7 @@ final class OrbitTests {
 
 	private static String signLine(ServerPlayer p, BlockPos pos, int line) {
 		return p.level().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.SignBlockEntity s
-			? s.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false).get(line).getString() : "no sign at " + pos.toShortString();
+			? com.stellarclient.compat.Signs.lines(com.stellarclient.compat.Signs.get(s, true), false).get(line).getString() : "no sign at " + pos.toShortString();
 	}
 
 	/** Adds the stack (and what a shulker box holds) to found when the table says it is newer than the target. */

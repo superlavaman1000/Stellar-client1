@@ -591,7 +591,7 @@ final class QaGameplayTests {
 			StringBuilder out = new StringBuilder();
 			net.minecraft.client.KeyMapping[] keys = {Modules.ZOOM.key, Modules.FREELOOK.key, com.stellarclient.waypoints.TrapAreas.MARK,
 				com.stellarclient.StellarClient.OPEN_MAP};
-			for (var k : keys) k.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F7));
+			for (var k : keys) k.setKey(com.stellarclient.compat.Keys.KEYBOARD.getOrCreate(InputConstants.KEY_F7));
 			net.minecraft.client.KeyMapping.resetMapping();
 			for (Module m : Modules.all()) out.append(m.id()).append('=').append(m.description()).append('\n');
 			for (var k : keys) k.setKey(k.getDefaultKey());
