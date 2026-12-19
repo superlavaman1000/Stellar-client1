@@ -142,7 +142,7 @@ public final class Rival extends ServerPlayer {
   if(!block&&lined&&close&&delay==0&&getAttackStrengthScale(.5f)>.97f&&hasLineOfSight(target)
      &&(!crit||getDeltaMovement().y<0||onGround()&&!jumping)){
    attack(target);
-   //? if >=1.21.5 {
+   //? if >=26.3 {
    swingAndResetAttackStrength(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
    //?} else
    /*swing(InteractionHand.MAIN_HAND,true);resetAttackStrengthTicker();*/

@@ -54,7 +54,10 @@ public abstract class EquipmentLayerRendererMixin {
 		for (EquipmentClientInfo.Layer layer : layers) textures.add(layer.getTextureLocation(layerType));
 		Identifier trim = ArmorTrims.texture(worn, textures);
 		if (trim == null) return;
+		//? if >=26.3 {
 		collector.order(order + layers.size() + 1).submitModel(model, state, poseStack, RenderTypes.armorTrim(trim, false), light, OverlayTexture.NO_OVERLAY, -1, null, outline);
+		//?} else
+		/*collector.order(order + layers.size() + 1).submitModel(model, state, poseStack, RenderTypes.armorCutoutNoCull(trim), light, OverlayTexture.NO_OVERLAY, -1, null, outline, null);*/
 	}
 }
 //?}

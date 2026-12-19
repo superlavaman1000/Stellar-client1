@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(ChunkStatusTasks.class)
 abstract class HubTerrainHook {
-	//? if >=1.21.5 {
+	//? if >=26.3 {
 	@Inject(method = "buildTerrain", at = @At("HEAD"), cancellable = true)
 	//?} else
 	/*@Inject(method = "generateNoise", at = @At("HEAD"), cancellable = true)*/

@@ -5,6 +5,31 @@ def family = sc.current.project
 def obfuscated = sc.current.parsed.matches('<26')
 apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
+// ---- 26.2 family renames (port log: docs/port/26.2.md) ----
+// RenderPipeline and VertexFormat are in com.mojang.renderpearl on 26.3 only (blaze3d again on 26.4, where GUI code
+// uses GuiPipeline instead: see the 26.4 block). UiPipelines has its own conditions for them: on 26.4 this block runs
+// backwards and would turn its blaze3d imports into renderpearl ones. Where a 26.4 text overlaps one of these, the
+// longer text wins even for families it doesn't apply to, so those texts are repeated here word for word.
+stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
+	exclude 'com/stellarclient/ui/render/UiPipelines.java'
+	replace 'import com.mojang.renderpearl.api.pipeline.RenderPipeline;', 'import com.mojang.blaze3d.pipeline.RenderPipeline;'
+	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline pipeline'
+	replace 'com.mojang.renderpearl.api.pipeline.RenderPipeline', 'com.mojang.blaze3d.pipeline.RenderPipeline'
+	replace 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;', 'Lcom/mojang/blaze3d/pipeline/RenderPipeline;'
+	replace 'com.mojang.renderpearl.api.vertex.VertexFormat;', 'com.mojang.blaze3d.vertex.VertexFormat;'
+}
+// The rest of renderpearl (26.3 and 26.4) is blaze3d on 26.2; WorldOptionsScreen moved out of options/ in 26.3.
+stonecutter.replacements.string(sc.current.parsed.matches('<26.3')) {
+	replace 'com.mojang.renderpearl.api.textures.GpuTextureView;', 'com.mojang.blaze3d.textures.GpuTextureView;'
+	replace 'com.mojang.renderpearl.api.textures.GpuSampler;', 'com.mojang.blaze3d.textures.GpuSampler;'
+	replace 'com.mojang.renderpearl.api.textures.FilterMode.', 'com.mojang.blaze3d.textures.FilterMode.'
+	replace 'com.mojang.renderpearl.api.pipeline.BlendFunction;', 'com.mojang.blaze3d.pipeline.BlendFunction;'
+	replace 'com.mojang.renderpearl.api.pipeline.ColorTargetState;', 'com.mojang.blaze3d.pipeline.ColorTargetState;'
+	replace 'com.mojang.renderpearl.api.pipeline.PrimitiveTopology;', 'com.mojang.blaze3d.PrimitiveTopology;'
+	replace 'com.mojang.renderpearl.api.GpuFormat;', 'com.mojang.blaze3d.GpuFormat;'
+	replace 'import net.minecraft.client.gui.screens.WorldOptionsScreen;', 'import net.minecraft.client.gui.screens.options.WorldOptionsScreen;'
+}
+// ---- end 26.2 family renames ----
 // Renames between Minecraft versions, applied to the copy of src/ each family is built from (src/ itself stays
 // 26.3). Each pair turns the first text into the second for the matching families and back for the others, so
 // the second text must never appear in src/. One block per version range (docs/MULTIVERSION.md).
@@ -210,7 +235,7 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	replace '([^\\w.])net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.hud\\.', '$1com.stellarclient.compat.hud.', '(?!)', ''
 	replace '\\bnet\\.fabricmc\\.fabric\\.api\\.client\\.keymapping\\.v1\\.KeyMappingHelper\\b', 'com.stellarclient.compat.KeyMappingHelper', '(?!)', ''
 	replace '\\bnet\\.fabricmc\\.fabric\\.api\\.resource\\.v1\\.', 'com.stellarclient.compat.resource.', '(?!)', ''
-	replace '(?<!platform\\.)\\bInputConstants\\.isKeyDown\\(', 'com.stellarclient.compat.Keys.isKeyDown(', '(?!)', ''
+	replace '(?<!platform\\.)\\bInputConstants\\.isKeyDown\\(', 'com.stellarclient.compat.Keys.isDown(', '(?!)', ''
 	replace '\\b(mc|Minecraft\\.getInstance\\(\\))\\.textInputManager\\(\\)', 'com.stellarclient.compat.TextInput.INSTANCE', '(?!)', ''
 	replace '\\bInputConstants\\.getKey\\((e|event)\\)', 'InputConstants.getKey($1.key(), $1.scancode())', '(?!)', ''
 	// Chat click and hover events are classes with an action before 1.21.5.
@@ -341,7 +366,7 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	replace '(\\r?\\n)import net\\.minecraft\\.world\\.level\\.block\\.entity\\.SignTextSlot;', '$1', '(?!)', ''
 	replace '(?<![\\w.])(?:net\\.minecraft\\.world\\.level\\.block\\.entity\\.)?SignTextSlot\\.FRONT\\b', 'true', '(?!)', ''
 	replace '(?<![\\w.])(?:net\\.minecraft\\.world\\.level\\.block\\.entity\\.)?SignTextSlot\\.BACK\\b', 'false', '(?!)', ''
-	replace '\\bnew SignText\\(', 'com.stellarclient.compat.Signs.text(', '(?!)', ''
+	replace '(?!)', '', '(?!)', ''
 	replace 'new ArrayList<>\\((\\w+)\\.getMessages\\(false\\)\\)', 'new ArrayList<>(java.util.List.of($1.getMessages(false)))', '(?!)', ''
 	// boats moved to vehicle.boat in 1.21.5+
 	replace '\\bnet\\.minecraft\\.world\\.entity\\.vehicle\\.boat\\.', 'net.minecraft.world.entity.vehicle.', '(?!)', ''

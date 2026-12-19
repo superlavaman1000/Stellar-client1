@@ -14,6 +14,12 @@ public final class TextInput {
 	public void startTextInput(Object owner) {
 	}
 
+	public void startTextInput() {
+	}
+
+	public void stopTextInput() {
+	}
+
 	public void stopTextInput(Object owner) {
 	}
 

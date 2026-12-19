@@ -139,12 +139,12 @@ public final class Ui {
 
 	/** Ctrl held: from the event's modifiers, or the live key state when the event carries none. */
 	public static boolean ctrl(InputWithModifiers event) {
-		return event.hasControlDown() || InputConstants.isKeyDown(InputConstants.KEY_LCONTROL)
-			|| InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
+		return event.hasControlDown() || com.stellarclient.compat.Keys.isDown(InputConstants.KEY_LCONTROL)
+			|| com.stellarclient.compat.Keys.isDown(InputConstants.KEY_RCONTROL);
 	}
 
 	public static boolean shift(InputWithModifiers event) {
-		return event.hasShiftDown() || InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
-			|| InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
+		return event.hasShiftDown() || com.stellarclient.compat.Keys.isDown(InputConstants.KEY_LSHIFT)
+			|| com.stellarclient.compat.Keys.isDown(InputConstants.KEY_RSHIFT);
 	}
 }

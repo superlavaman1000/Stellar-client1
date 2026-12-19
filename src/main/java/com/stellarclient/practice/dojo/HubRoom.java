@@ -39,7 +39,7 @@ final class HubRoom {
   var list=new ArrayList<Component>();
   for(int i=0;i<4;i++)list.add(Component.literal(i<lines.length?lines[i]:""));
   var sign=(SignBlockEntity)w.getBlockEntity(p);
-  sign.setText(new SignText(list,list,color,true),SignTextSlot.FRONT);
+  com.stellarclient.compat.Signs.set(sign,com.stellarclient.compat.Signs.of(list,color,true),true);
   sign.setWaxed(true);sign.setChanged();
   w.sendBlockUpdated(p,w.getBlockState(p),w.getBlockState(p),3);
  }
