@@ -150,7 +150,7 @@ rename1211('26.1', /\bfabric\.api\.client\.keymapping\.v1\.KeyMappingHelper\b/, 
 rename1211('26.1', /\bKeyMappingHelper\.registerKeyMapping\(/, 'KeyBindingHelper.registerKeyBinding(', /\bKeyBindingHelper\.registerKeyBinding\(/, 'KeyMappingHelper.registerKeyMapping(')
 rename1211('26.1', /\bKeyMappingHelper\b/, 'KeyBindingHelper', /\bKeyBindingHelper\b/, 'KeyMappingHelper')
 // Chat messages: GuiMessage and GuiMessageTag were in net.minecraft.client.
-rename1211('26.1', /\bnet([.\/])minecraft\1client\1multiplayer\1chat\1(GuiMessage(?:Tag)?)\b/, 'net$1minecraft$1client$1$2', /\bnet([.\/])minecraft\1client\1(GuiMessage(?:Tag)?)\b/, 'net$1minecraft$1client$1multiplayer$1chat$1$2')
+rename1211('26.1', /(?:\b|(?<=\bL))net([.\/])minecraft\1client\1multiplayer\1chat\1(GuiMessage(?:Tag)?)\b/, 'net$1minecraft$1client$1$2', /(?:\b|(?<=\bL))net([.\/])minecraft\1client\1(GuiMessage(?:Tag)?)\b/, 'net$1minecraft$1client$1multiplayer$1chat$1$2')
 // Chat, camera, time, items and other small renames.
 rename1211('26.1', /\.addClientSystemMessage\(/, '.addMessage/*client*/(', /\.addMessage\/\*client\*\/\(/, '.addClientSystemMessage(')
 rename1211('26.2', /\.mainCamera\(\)/, '.getMainCamera()', /\.getMainCamera\(\)/, '.mainCamera()')
@@ -180,15 +180,16 @@ rename1211('26.1', /\bLevelRenderEvents\.COLLECT_SUBMITS\b/, 'WorldRenderEvents.
 rename1211('26.1', /\bLevelRender(Events|Context)\b/, 'WorldRender$1', /\bWorldRender(Events|Context)\b/, 'LevelRender$1')
 rename1211('26.1', /\bcontext\.poseStack\(\)/, 'context.matrices()', /\bcontext\.matrices\(\)/, 'context.poseStack()')
 rename1211('26.1', /\bcontext\.submitNodeCollector\(\)/, 'context.commandQueue()', /\bcontext\.commandQueue\(\)/, 'context.submitNodeCollector()')
-rename1211('26.1', /\bnet([.\/])minecraft\1client\1renderer\1state\1level\1(BlockOutlineRenderState|CameraRenderState)\b/, 'net$1minecraft$1client$1renderer$1state$1$2', /\bnet([.\/])minecraft\1client\1renderer\1state\1(BlockOutlineRenderState|CameraRenderState)\b/, 'net$1minecraft$1client$1renderer$1state$1level$1$2')
+rename1211('26.1', /(?:\b|(?<=\bL))net([.\/])minecraft\1client\1renderer\1state\1level\1(BlockOutlineRenderState|CameraRenderState)\b/, 'net$1minecraft$1client$1renderer$1state$1$2', /(?:\b|(?<=\bL))net([.\/])minecraft\1client\1renderer\1state\1(BlockOutlineRenderState|CameraRenderState)\b/, 'net$1minecraft$1client$1renderer$1state$1level$1$2')
 // Mixin targets: vanilla's extract* drawing methods were render* (method names in mixin annotations).
 rename1211('26.1', /"extractRenderState"/, '"render"/*eRS*/', /"render"\/\*eRS\*\//, '"extractRenderState"')
 rename1211('26.1', /"extractRenderStateWithTooltipAndSubtitles"/, '"renderWithTooltipAndSubtitles"', /"renderWithTooltipAndSubtitles"/, '"extractRenderStateWithTooltipAndSubtitles"')
 rename1211('26.1', /"extract(Slots|Contents|SlotHighlightBack|SlotHighlightFront|TransparentBackground|Panorama|PingIcon|Content)"/, '"render$1"', /"render(Slots|Contents|SlotHighlightBack|SlotHighlightFront|TransparentBackground|Panorama|PingIcon|Content)"/, '"extract$1"')
+rename1211('26.1', /;extractDeferredElements\(IIF\)V"/, ';renderDeferredElements()V"', /;renderDeferredElements\(\)V"/, ';extractDeferredElements(IIF)V"')
 rename1211('26.1', /"extractProgressBar"/, '"drawProgressBar"', /"drawProgressBar"/, '"extractProgressBar"')
 // The GPU API lived in com.mojang.blaze3d before 26.3 moved it to com.mojang.renderpearl.api.
-rename1211('26.3', /\bcom([.\/])mojang\1renderpearl\1api\1(pipeline\1RenderPipeline|pipeline\1BlendFunction|pipeline\1ColorTargetState|textures\1GpuSampler|textures\1GpuTextureView|textures\1FilterMode|vertex\1VertexFormat)\b/, 'com$1mojang$1blaze3d$1$2', /\bcom([.\/])mojang\1blaze3d\1(pipeline\1RenderPipeline|pipeline\1BlendFunction|pipeline\1ColorTargetState|textures\1GpuSampler|textures\1GpuTextureView|textures\1FilterMode|vertex\1VertexFormat)\b/, 'com$1mojang$1renderpearl$1api$1$2')
-rename1211('26.1', /\bnet([.\/])minecraft\1client\1renderer\1state\1gui\1(BlitRenderState|GuiElementRenderState)\b/, 'net$1minecraft$1client$1gui$1render$1state$1$2', /\bnet([.\/])minecraft\1client\1gui\1render\1state\1(BlitRenderState|GuiElementRenderState)\b/, 'net$1minecraft$1client$1renderer$1state$1gui$1$2')
+rename1211('26.3', /(?:\b|(?<=\bL))com([.\/])mojang\1renderpearl\1api\1(pipeline\1RenderPipeline|pipeline\1BlendFunction|pipeline\1ColorTargetState|textures\1GpuSampler|textures\1GpuTextureView|textures\1FilterMode|vertex\1VertexFormat)\b/, 'com$1mojang$1blaze3d$1$2', /(?:\b|(?<=\bL))com([.\/])mojang\1blaze3d\1(pipeline\1RenderPipeline|pipeline\1BlendFunction|pipeline\1ColorTargetState|textures\1GpuSampler|textures\1GpuTextureView|textures\1FilterMode|vertex\1VertexFormat)\b/, 'com$1mojang$1renderpearl$1api$1$2')
+rename1211('26.1', /(?:\b|(?<=\bL))net([.\/])minecraft\1client\1renderer\1state\1gui\1(BlitRenderState|GuiElementRenderState)\b/, 'net$1minecraft$1client$1gui$1render$1state$1$2', /(?:\b|(?<=\bL))net([.\/])minecraft\1client\1gui\1render\1state\1(BlitRenderState|GuiElementRenderState)\b/, 'net$1minecraft$1client$1renderer$1state$1gui$1$2')
 rename1211('26.1', /\.guiRenderState\.addGuiElement\(/, '.guiRenderState.submitGuiElement(', /\.guiRenderState\.submitGuiElement\(/, '.guiRenderState.addGuiElement(')
 // Before 26.1 a pipeline took its blend function directly (no ColorTargetState) and tested depth unless told not to.
 rename1211('26.1', /import com\.mojang\.(?:renderpearl\.api|blaze3d)\.pipeline\.ColorTargetState;/, '/*no ColorTargetState before 26.1*/', /\/\*no ColorTargetState before 26\.1\*\//, 'import com.mojang.renderpearl.api.pipeline.ColorTargetState;')

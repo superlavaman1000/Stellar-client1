@@ -46,4 +46,31 @@ public abstract class GameRendererMixin {
 		if (com.stellarclient.ui.core.UiScreen.isOpen() && com.stellarclient.ui.Tokens.menuBlur()) return com.stellarclient.ui.UiTheme.blurRadius(radius);
 		return radius;
 	}
+
+	//? if <26.1 {
+	/*/^* Zoom advances once per frame (26.1+: CameraMixin.calculateFov, which runs once a frame). ^/
+	@Inject(method = "renderLevel", at = @At("HEAD"))
+	private void stellar$advanceZoom(net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {
+		Modules.ZOOM.frameZoom();
+	}
+
+	/^*
+	 * Before 26.1 getFov gave both fields of view: the world's (useFovSetting) gets the custom FOV and the zoom,
+	 * the hand's follows the zoom when "zoom hand" is on (26.1+: CameraMixin.calculateFov and calculateHudFov).
+	 ^/
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getFov", at = @At("RETURN"))
+	private float stellar$zoom(float fov, net.minecraft.client.Camera camera, float partialTicks, boolean useFovSetting) {
+		double zoom = Modules.ZOOM.current();
+		if (!useFovSetting) {
+			if (zoom <= 1.0001 || !Modules.ZOOM.zoomHand.get()) return fov;
+			return (float) (fov / zoom);
+		}
+		float custom = Modules.CAMERA.customFov();
+		if (custom > 0) {
+			int base = net.minecraft.client.Minecraft.getInstance().options.fov().get();
+			if (base > 0) fov = fov * custom / base;
+		}
+		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
+	}
+	*///?}
 }
