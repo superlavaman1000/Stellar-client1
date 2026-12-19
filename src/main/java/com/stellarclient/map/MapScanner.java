@@ -8,22 +8,34 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * Turns the chunks around you into map colors, a few per tick, nearest first, and keeps the
- * closest ones fresh so the minimap shows changes (new builds, broken blocks) within a second.
+ * Reads the chunks around you into the map, a few per tick, nearest first, and keeps the closest ones fresh
+ * so the minimap shows changes (new builds, broken blocks) within a second.
  *
- * Colors come from each block's map color, with grass, leaves and water tinted by their biome
- * and shading from the height difference to the block north, like a relief map.
+ * For every column it notes the colour of the block on top (its texture's colour, tinted by the biome), the
+ * height of the ground, how deep any water is and what kind of thing it is. The shading is done afterwards,
+ * off the game thread, by {@link MapShader}.
  */
 public final class MapScanner {
 	private static final int PER_TICK = 10;
+	private static final int WATER_COLOR = 0xFF3F76E4, LAVA_COLOR = 0xFFFF8A22;
 	private static final Map<Long, Long> scannedAt = new HashMap<>();
 	private static String storeKey;
+
+	// One chunk's worth of results, reused.
+	private static final int[] COLORS = new int[256];
+	private static final short[] HEIGHTS = new short[256];
+	private static final byte[] DEPTH = new byte[256];
+	private static final byte[] KINDS = new byte[256];
 
 	private MapScanner() {
 	}
@@ -55,7 +67,6 @@ public final class MapScanner {
 			storeKey = key;
 			scannedAt.clear();
 		}
-		store.tick();
 		long perfStart = System.nanoTime();
 
 		int pcx = mc.player.chunkPosition().x(), pcz = mc.player.chunkPosition().z();
@@ -73,98 +84,144 @@ public final class MapScanner {
 					Long last = scannedAt.get(k);
 					long maxAge = ring <= 1 ? 1000 : ring <= 4 ? 5000 : 30000;
 					if (last != null && now - last < maxAge) continue;
-					scannedAt.put(k, now);
-					store.putChunk(cx, cz, scan(mc, level, cx, cz));
+					scan(mc, level, cx, cz);
+					// A region whose saved map is still loading takes this chunk on a later tick.
+					if (store.putChunk(cx, cz, COLORS, HEIGHTS, DEPTH, KINDS)) scannedAt.put(k, now);
 					done++;
 				}
 			}
 		}
 		if (scannedAt.size() > 20000) scannedAt.clear();
+		store.tick();
 		MapPerf.SCAN_TICK.add(System.nanoTime() - perfStart);
 	}
 
-	/** The 16 x 16 colors of a loaded chunk, z-major. */
-	static int[] scan(Minecraft mc, ClientLevel level, int cx, int cz) {
-		int[] out = new int[256];
+	/** Reads a loaded chunk into the shared arrays (16 x 16, z-major). */
+	private static void scan(Minecraft mc, ClientLevel level, int cx, int cz) {
 		boolean ceiling = level.dimensionType().hasCeiling();
+		LevelChunk chunk = level.getChunk(cx, cz);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		int bx = cx << 4, bz = cz << 4;
+		int minY = level.getMinY();
 		for (int z = 0; z < 16; z++) {
 			for (int x = 0; x < 16; x++) {
+				int i = z * 16 + x;
+				COLORS[i] = 0;
+				DEPTH[i] = 0;
+				KINDS[i] = MapStore.LAND;
 				int wx = bx + x, wz = bz + z;
-				int y = surface(level, pos, wx, wz, ceiling);
-				if (y == Integer.MIN_VALUE) continue;
-				int north = surface(level, pos, wx, wz - 1, ceiling);
-				int west = surface(level, pos, wx - 1, wz, ceiling);
-				out[z * 16 + x] = shade(columnColor(mc, level, pos, wx, y, wz), y, north == Integer.MIN_VALUE ? y : north, west == Integer.MIN_VALUE ? y : west);
+				int y;
+				if (ceiling) {
+					y = roofedFloor(chunk, pos, wx, wz, Math.min(110, level.getMaxY()), minY);
+					if (y == Integer.MIN_VALUE) {
+						// Solid all the way down: rock.
+						COLORS[i] = 0xFF17181F;
+						HEIGHTS[i] = 110;
+						KINDS[i] = MapStore.ROCK;
+						continue;
+					}
+				} else {
+					y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+					if (y < minY) continue;
+					// Skip see-through blocks with no map color (glass panes, barriers...).
+					for (int n = 0; n < 8 && y > minY; n++) {
+						if (chunk.getBlockState(pos.set(wx, y, wz)).getMapColor(level, pos) != MapColor.NONE) break;
+						y--;
+					}
+				}
+				column(mc, level, chunk, pos, wx, y, wz, i, minY);
 			}
 		}
-		return out;
 	}
 
-	/** Y of the top visible block; in dimensions with a roof (the Nether), the first floor below y 100. */
-	private static int surface(ClientLevel level, BlockPos.MutableBlockPos pos, int x, int z, boolean ceiling) {
-		if (!ceiling) {
-			int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
-			if (y < level.getMinY()) return Integer.MIN_VALUE;
-			// Skip see-through blocks with no map color (glass panes, barriers...).
-			for (int i = 0; i < 8 && y > level.getMinY(); i++) {
-				if (level.getBlockState(pos.set(x, y, z)).getMapColor(level, pos) != MapColor.NONE) break;
-				y--;
-			}
-			return y;
-		}
-		int top = Math.min(100, level.getMaxY());
+	/** In dimensions with a roof (the Nether): the floor of the first open space below the roof. */
+	private static int roofedFloor(LevelChunk chunk, BlockPos.MutableBlockPos pos, int x, int z, int top, int minY) {
 		boolean air = false;
-		for (int y = top; y > level.getMinY(); y--) {
-			BlockState s = level.getBlockState(pos.set(x, y, z));
-			if (s.isAir()) {
-				air = true;
-			} else if (air) {
-				return y;
-			}
+		for (int y = top; y > minY; y--) {
+			BlockState s = chunk.getBlockState(pos.set(x, y, z));
+			if (s.isAir()) air = true;
+			else if (air) return y;
 		}
 		return Integer.MIN_VALUE;
 	}
 
-	private static int columnColor(Minecraft mc, ClientLevel level, BlockPos.MutableBlockPos pos, int x, int y, int z) {
-		BlockState state = level.getBlockState(pos.set(x, y, z));
-		if (state.getFluidState().is(FluidTags.WATER)) {
-			int depth = 0;
-			while (depth < 24 && level.getBlockState(pos.set(x, y - depth - 1, z)).getFluidState().is(FluidTags.WATER)) depth++;
-			int water = tint(mc, level, state, pos.set(x, y, z), 0xFF3F76E4);
-			BlockState floor = level.getBlockState(pos.set(x, y - depth - 1, z));
-			int floorColor = blockColor(mc, level, floor, pos);
-			// Shallows show the floor; deeper water hides it and gets darker, so depth reads at a glance.
-			float mix = Math.min(0.92f, 0.4f + depth * 0.06f);
-			return blend(floorColor, darken(water, 1f - Math.min(0.55f, depth * 0.035f)), mix);
+	/** Works out one column from its top block at y. */
+	static void column(Minecraft mc, ClientLevel level, LevelChunk chunk, BlockPos.MutableBlockPos pos, int x, int y, int z, int i, int minY) {
+		BlockState state = chunk.getBlockState(pos.set(x, y, z));
+		FluidState fluid = state.getFluidState();
+		if (fluid.is(FluidTags.LAVA)) {
+			COLORS[i] = LAVA_COLOR;
+			HEIGHTS[i] = (short) y;
+			KINDS[i] = MapStore.LAVA;
+			return;
 		}
-		return blockColor(mc, level, state, pos);
+		if (fluid.is(FluidTags.WATER) && state.getCollisionShape(level, pos).isEmpty()) {
+			int water = tint(mc, level, state, pos, WATER_COLOR);
+			int depth = 1;
+			BlockState floor = state;
+			while (depth < 40 && y - depth > minY) {
+				floor = chunk.getBlockState(pos.set(x, y - depth, z));
+				if (!floor.getFluidState().is(FluidTags.WATER) && !floor.getCollisionShape(level, pos).isEmpty()) break;
+				depth++;
+			}
+			int floorColor = MapColors.of(mc, level, floor, pos);
+			// The floor shows through the shallows and fades out with depth.
+			float mix = Math.min(0.93f, 0.5f + depth * 0.07f);
+			COLORS[i] = blend(floorColor, water, mix);
+			HEIGHTS[i] = (short) y;
+			DEPTH[i] = (byte) depth;
+			KINDS[i] = MapStore.WATER;
+			return;
+		}
+		int color = MapColors.of(mc, level, state, pos);
+		byte kind = MapStore.LAND;
+		int ground = y;
+		if (state.is(BlockTags.LEAVES)) {
+			kind = MapStore.LEAVES;
+		} else if (state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.POWDER_SNOW)) {
+			kind = MapStore.SNOW;
+			if (state.is(Blocks.SNOW)) ground = y - 1;
+		} else if (state.is(BlockTags.ICE)) {
+			kind = MapStore.ICE;
+		} else if (state.getCollisionShape(level, pos).isEmpty()) {
+			// Grass, flowers, crops, torches: the height is the ground they stand on, and some of it shows through.
+			kind = MapStore.PLANT;
+			BlockState below = state;
+			for (int n = 0; n < 5 && ground > minY; n++) {
+				ground--;
+				below = chunk.getBlockState(pos.set(x, ground, z));
+				if (!below.getCollisionShape(level, pos).isEmpty() || !below.getFluidState().isEmpty()) break;
+			}
+			if (below.getMapColor(level, pos) != MapColor.NONE) color = blend(MapColors.of(mc, level, below, pos), color, 0.55f);
+		}
+		COLORS[i] = color;
+		HEIGHTS[i] = (short) ground;
+		KINDS[i] = kind;
 	}
 
-	private static int blockColor(Minecraft mc, ClientLevel level, BlockState state, BlockPos pos) {
-		MapColor mapColor = state.getMapColor(level, pos);
-		int base = 0xFF000000 | (mapColor == MapColor.NONE ? 0x7F7F7F : mapColor.col);
-		return tint(mc, level, state, pos, base);
+	static int[] colors() {
+		return COLORS;
 	}
 
-	/** Biome-tinted blocks (grass, leaves, vines, water) take their tint instead of the flat map color. */
+	static short[] heights() {
+		return HEIGHTS;
+	}
+
+	static byte[] depths() {
+		return DEPTH;
+	}
+
+	static byte[] kinds() {
+		return KINDS;
+	}
+
+	/** The biome's water colour. */
 	private static int tint(Minecraft mc, ClientLevel level, BlockState state, BlockPos pos, int fallback) {
 		BlockTintSource source = mc.getBlockColors().getTintSource(state, 0);
 		if (source == null) return fallback;
 		int c = source.colorInWorld(state, level, pos);
 		if (c == -1 || c == 0) return fallback;
-		return darken(0xFF000000 | c, 0.86f);
-	}
-
-	/**
-	 * Relief shading, lit from the north-west: brighter facing up a slope, darker going down, and a height
-	 * tint on top (valleys and pits darker, hills and peaks lighter) so the map shows depth, not just colour.
-	 */
-	private static int shade(int color, int y, int northY, int westY) {
-		float slope = Math.max(-0.42f, Math.min(0.34f, (y - northY) * 0.09f + (y - westY) * 0.06f));
-		float height = Math.max(-0.32f, Math.min(0.2f, (y - 64) * 0.006f));
-		return darken(color, Math.max(0.35f, 1f + slope + height));
+		return darken(0xFF000000 | c, 0.9f);
 	}
 
 	static int darken(int argb, float f) {

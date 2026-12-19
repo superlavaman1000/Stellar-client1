@@ -196,7 +196,7 @@ final class MapShots {
 		ctx.waitTicks(40);
 		int ground = world.getServer().computeOnServer((MinecraftServer s) -> s.overworld().getHeight(Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ()));
 		go(ctx, world, "minecraft:overworld", at.getX() + 0.5, ground + 40, at.getZ() + 0.5);
-		waitMapped(ctx, 216);
+		waitMapped(ctx, 184);
 	}
 
 	private static void waitMapped(ClientGameTestContext ctx, int reach) {
@@ -313,6 +313,12 @@ final class MapShots {
 		});
 		ctx.waitTicks(8);
 		ctx.takeScreenshot("map-" + tag() + "-busy-minimap-big");
+		for (String p : new String[] {"Minimal", "Everything"}) {
+			ctx.runOnClient(mc -> minimap.preset.set(p));
+			ctx.waitTicks(8);
+			ctx.takeScreenshot("map-" + tag() + "-busy-minimap-" + p.toLowerCase(java.util.Locale.ROOT));
+		}
+		ctx.runOnClient(mc -> minimap.preset.set("Standard"));
 		ctx.runOnClient(mc -> {
 			minimap.size.reset();
 			minimap.scale.reset();
