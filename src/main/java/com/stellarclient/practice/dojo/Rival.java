@@ -10,6 +10,7 @@ import net.minecraft.server.level.*;
 import net.minecraft.server.network.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+//? if >=1.21.5
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -47,13 +48,23 @@ public final class Rival extends ServerPlayer {
   connection=new ServerGamePacketListenerImpl(w.getServer(),new net.minecraft.network.Connection(PacketFlow.SERVERBOUND),this,
       CommonListenerCookie.createInitial(getGameProfile(),false)){
    // A local opponent has no socket. Reapply melee velocity the same way a client would.
+   //? if >=1.21.5 {
    @Override public void send(Packet<?> packet){
     if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.id()==Rival.this.getId())
      impulse=motion.movement();
    }
    @Override public void send(Packet<?> packet,io.netty.channel.ChannelFutureListener listener){send(packet);}
    @Override public boolean hasClientLoaded(){return true;}
+   //?} else {
+   /*@Override public void send(Packet<?> packet){
+    if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId()==Rival.this.getId())
+     impulse=new Vec3(motion.getXa(),motion.getYa(),motion.getZa());
+   }
+   @Override public void send(Packet<?> packet,net.minecraft.network.PacketSendListener listener){send(packet);}
+   *///?}
   };
+  //? if <1.21.5
+  /*setClientLoaded(true);*/
   snapTo(pos,heading,0);
   setYHeadRot(heading);
   setYBodyRot(heading);
@@ -73,6 +84,7 @@ public final class Rival extends ServerPlayer {
    return;
   }
  }
+ //? if >=1.21.5
  @Override public boolean isClientAuthoritative(){return false;}
  @Override public void die(DamageSource damage){getInventory().clearContent();super.die(damage);}
  @Override public void tick(){
@@ -130,7 +142,10 @@ public final class Rival extends ServerPlayer {
   if(!block&&lined&&close&&delay==0&&getAttackStrengthScale(.5f)>.97f&&hasLineOfSight(target)
      &&(!crit||getDeltaMovement().y<0||onGround()&&!jumping)){
    attack(target);
+   //? if >=1.21.5 {
    swingAndResetAttackStrength(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
+   //?} else
+   /*swing(InteractionHand.MAIN_HAND,true);resetAttackStrengthTicker();*/
    combo++;crit=false;
    delay=(int)Math.ceil(getCurrentItemAttackStrengthDelay())+(level==1?12:level==2?3:0);
    retreat=level==3?4:level==2?2:0;
