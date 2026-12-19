@@ -196,3 +196,4 @@ html[data-theme="daylight"] :is(.wd-sub, .shop-rarity) { filter: brightness(0.62
 /* Library cards: the name sits under the picture instead of half on it. */
 html[data-theme="daylight"] .lib-id { margin-top: 0; padding-top: 10px; }
 html[data-theme="daylight"] .lib-tile { margin-top: -26px; }
+html[data-theme="daylight"] .set-search { background: var(--s2); }
