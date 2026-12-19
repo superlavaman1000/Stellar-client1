@@ -125,6 +125,7 @@ public final class Icons {
 		m.put("auto_text", "keyboard");
 		m.put("auto_reconnect", "arrow-counter-clockwise");
 		m.put("smart_disconnect", "shield-warning");
+		m.put("server_version", "arrows-left-right");
 		m.put("freelook", "arrows-out-cardinal");
 		m.put("camera", "camera");
 		m.put("fullbright", "lightbulb");

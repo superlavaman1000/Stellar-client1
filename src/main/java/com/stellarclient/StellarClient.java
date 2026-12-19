@@ -74,6 +74,7 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.performance.StellarBoost.register();
 		com.stellarclient.gui.title.MenuTransitions.register();
 		com.stellarclient.configs.ConfigsEntry.register();
+		com.stellarclient.connection.ServerVersionButtons.register();
 		com.stellarclient.focus.FocusModule.register();
 		com.stellarclient.streamer.StreamerChat.register();
 		com.stellarclient.chat.StellarChat.register();

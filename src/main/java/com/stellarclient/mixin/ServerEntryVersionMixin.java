@@ -1,0 +1,71 @@
+package com.stellarclient.mixin;
+
+import com.stellarclient.connection.ServerVersions;
+import com.stellarclient.hud.Theme;
+import com.stellarclient.ui.Tokens;
+import com.stellarclient.ui.render.Paint;
+import com.stellarclient.ui.text.Text;
+import com.stellarclient.ui.text.TextRole;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.network.chat.Component;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Server Version on the server list (only with ViaFabricPlus): each row shows the version Stellar joins it
+ * with, as a small tag left of the player count. A server on Auto whose ping found a version the picker
+ * offers is not marked incompatible, since Stellar joins it fine.
+ */
+@Mixin(ServerSelectionList.OnlineServerEntry.class)
+public abstract class ServerEntryVersionMixin {
+	@Shadow
+	@Final
+	private ServerData serverData;
+
+	@Inject(method = "refreshStatus", at = @At("HEAD"))
+	private void stellar$joinableOnAuto(CallbackInfo ci) {
+		if (serverData.state() == ServerData.State.INCOMPATIBLE && ServerVersions.joinableOnAuto(serverData)) {
+			serverData.setState(ServerData.State.SUCCESSFUL);
+		}
+	}
+
+	@Inject(method = "extractContent", at = @At("TAIL"))
+	private void stellar$versionTag(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+		String label = ServerVersions.rowLabel(serverData);
+		if (label == null) return;
+		ServerSelectionList.OnlineServerEntry self = (ServerSelectionList.OnlineServerEntry) (Object) this;
+		Minecraft mc = Minecraft.getInstance();
+		// Where Minecraft put the player count (or the version when incompatible), as in extractContent.
+		Component status = serverData.state() == ServerData.State.INCOMPATIBLE
+			? serverData.version.copy().withStyle(ChatFormatting.RED) : serverData.status;
+		int statusX = self.getContentRight() - 10 - 5 - mc.font.width(status) - 5;
+		boolean forced = !label.startsWith(ServerVersions.AUTO);
+		float tw = Text.width(TextRole.CAPTION, label) + 8;
+		float right = statusX - (mc.font.width(status) > 0 ? 5 : 0);
+		float x = right - tw;
+		float y = self.getContentY();
+		float h = 9;
+		// Keep clear of the server's name.
+		float nameRight = self.getContentX() + 35 + mc.font.width(serverData.name) + 6;
+		if (x < nameRight) return;
+		int accent = Tokens.accent();
+		Paint.rect(g, x, y, tw, h, Tokens.R_CONTROL, forced ? Theme.withAlpha(accent, 0x40) : 0x50101418);
+		Paint.outline(g, x, y, tw, h, Tokens.R_CONTROL, 1, forced ? Theme.withAlpha(accent, 0xB0) : 0x30FFFFFF);
+		Text.drawCentered(g, TextRole.CAPTION, label, x + tw / 2f, y + h / 2f, forced ? 0xFFFFFFFF : 0xFFB8BCC2);
+		if (mouseX >= x && mouseX <= x + tw && mouseY >= y && mouseY <= y + h) {
+			String joins = ServerVersions.joinsWith(serverData);
+			String tip = forced ? "Stellar joins this server with Minecraft " + label + ". Change it with Edit."
+				: joins != null ? "Auto: Stellar joins with Minecraft " + joins + ", the version this server reports. Change it with Edit."
+				: "Auto: Stellar finds this server's version when it answers. Change it with Edit.";
+			g.setTooltipForNextFrame(mc.font.split(Component.literal(tip), 200), mouseX, mouseY);
+		}
+	}
+}

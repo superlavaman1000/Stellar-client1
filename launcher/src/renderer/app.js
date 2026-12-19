@@ -898,6 +898,17 @@ function stellarVersion() {
   return state.instances.find((i) => i.stellar)?.mcVersion || state.stellarVersion || '26.3';
 }
 
+/**
+ * Stellar runs on one Minecraft version and joins servers from 1.21 up to it through ViaFabricPlus, which the
+ * launcher installs next to it (viafabricplus.js). The short line for that, and its tooltip.
+ */
+function joinsText(mcVersion) {
+  return `Joins 1.21\u2013${mcVersion} servers`;
+}
+function joinsTip(mcVersion) {
+  return `Stellar runs on Minecraft ${mcVersion} and joins servers on any version from 1.21 to ${mcVersion}, with every Stellar feature. The launcher installs ViaFabricPlus for this. In game, Auto finds each server\u2019s version; pick one under Edit on the server list or Server Version in the Stellar menu.`;
+}
+
 /** What Launch starts: always Stellar Client (a label, not a picker). */
 function launchPicker(target) {
   const meta = target ? loaderLabel(target) : `Fabric · ${stellarVersion()}`;
@@ -946,7 +957,7 @@ function viewHome() {
       ${StellarHome.heroBackdrop()}
       <div class="hero-copy">
         <h1 class="sr-only">Stellar Client</h1>
-        <div class="hero-kicker"><span class="hero-greet">${esc(StellarHome.greeting(who.name))}</span><i></i>Minecraft ${esc(heroVersion)}</div>
+        <div class="hero-kicker"><span class="hero-greet">${esc(StellarHome.greeting(who.name))}</span><i></i>Minecraft ${esc(heroVersion)}${!target || target.stellar || target.addStellar ? `<i></i><span class="hero-joins" title="${esc(joinsTip(heroVersion))}">${esc(joinsText(heroVersion))}</span>` : ''}</div>
         <img src="wordmark.png" alt="" class="hero-wordmark">
         <p class="hero-tagline">Light Years Ahead.</p>
         <div class="hero-actions">
@@ -1158,6 +1169,7 @@ function viewInstance() {
   const chips = [
     `<span class="inst-chip">${inst.loader === 'fabric' ? 'Fabric' : 'Vanilla'}</span>`,
     `<span class="inst-chip">Minecraft ${esc(inst.mcVersion)}</span>`,
+    inst.stellar || (inst.addStellar && state.addon[inst.id]?.installed) ? `<span class="inst-chip" title="${esc(joinsTip(inst.mcVersion))}">${esc(joinsText(inst.mcVersion))}</span>` : '',
     inst.loaderVersion ? `<span class="inst-chip">Loader ${esc(inst.loaderVersion)}</span>` : '',
     mods && mods.length ? `<span class="inst-chip">${mods.length} mod${mods.length > 1 ? 's' : ''}</span>` : '',
     status === 'running' ? '<span class="inst-chip is-live">In game</span>' : `<span class="inst-chip is-quiet">${esc(timeAgo(inst.lastPlayed))}</span>`,

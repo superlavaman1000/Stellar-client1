@@ -57,6 +57,7 @@ public final class Modules {
 	public static final com.stellarclient.chat.AutoTextModule AUTO_TEXT = new com.stellarclient.chat.AutoTextModule();
 	public static final com.stellarclient.connection.AutoReconnectModule AUTO_RECONNECT = new com.stellarclient.connection.AutoReconnectModule();
 	public static final com.stellarclient.connection.SmartDisconnectModule SMART_DISCONNECT = new com.stellarclient.connection.SmartDisconnectModule();
+	public static final com.stellarclient.connection.ServerVersionModule SERVER_VERSION = new com.stellarclient.connection.ServerVersionModule();
 	public static final com.stellarclient.pvp.PvpOptimizerModule PVP_OPTIMIZER = new com.stellarclient.pvp.PvpOptimizerModule();
 	public static final com.stellarclient.pvp.ShieldFixesModule SHIELD_FIXES = new com.stellarclient.pvp.ShieldFixesModule();
 	public static final com.stellarclient.pvp.PvpEngineModule PVP_ENGINE = new com.stellarclient.pvp.PvpEngineModule();
@@ -137,6 +138,7 @@ public final class Modules {
 		ALL.add(AUTO_TEXT);
 		ALL.add(AUTO_RECONNECT);
 		ALL.add(SMART_DISCONNECT);
+		ALL.add(SERVER_VERSION);
 		ALL.add(SOCIAL);
 		ALL.add(STREAMER);
 		ALL.add(STUDIO);

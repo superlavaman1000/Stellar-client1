@@ -12,6 +12,7 @@ const { ensureJava } = require('./java');
 const { rulesAllow } = require('./rules');
 const stellar = require('./stellar');
 const stellarAddon = require('./stellar-addon');
+const viafabricplus = require('./viafabricplus');
 const auth = require('./auth');
 const social = require('./social');
 const diagnostics = require('./diagnostics');
@@ -166,6 +167,10 @@ async function launchInstance(id, events, options = {}) {
       withStellar = added.active;
       // prepare may have updated the Fabric Loader
       instance = instances.get(id);
+    }
+    // ViaFabricPlus next to Stellar, so Stellar can join servers on older Minecraft versions (viafabricplus.js).
+    if (withStellar && !options.repair) {
+      for (const note of await viafabricplus.ensure(id, events.onProgress)) events.onLog(`[Stellar] ${note}`);
     }
 
     events.onProgress({ stage: 'Reading version info', done: 0, total: 1 });

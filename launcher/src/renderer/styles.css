@@ -574,6 +574,7 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); box-sh
   padding: 24px 0 24px 20px;
 }
 .hero-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #a5b4fc; }
+.hero-joins { cursor: help; color: #c7d2fe; }
 .hero-wordmark { width: min(380px, 100%); height: auto; margin: 14px 0 0 -4px; filter: drop-shadow(0 12px 36px rgba(99, 102, 241, 0.45)); }
 .hero-tagline { margin: 10px 0 28px; font-size: 17px; color: var(--text-2); font-weight: 500; }
 .hero-actions { display: flex; align-items: stretch; gap: 8px; }
