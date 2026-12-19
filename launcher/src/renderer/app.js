@@ -32,6 +32,8 @@ const state = {
   addon: {}, // id -> "Add Stellar" for that instance: { on, ok, needs, message, installed, switchesLoader }
   addonBusy: null, // instance id whose Add Stellar switch is being changed
   stellarVersion: '', // the Minecraft version Stellar Client is built for
+  stellarVersions: null, // the version picker next to Launch: { current, versions: [{ version, family, available }], offline }
+  switchingTo: null, // the Minecraft version Stellar Client is being switched to
   updates: {}, // id -> [available updates] after "Check for updates"
   checking: new Set(), // instance ids checking or applying updates
   diagnoses: {}, // id -> Stellar Diagnostics result for the last crash
@@ -909,14 +911,106 @@ function joinsTip(mcVersion) {
   return `Stellar runs on Minecraft ${mcVersion} and joins servers on any version from 1.21 to ${mcVersion}, with every Stellar feature. The launcher installs ViaFabricPlus for this. In game, Auto finds each server\u2019s version; pick one under Edit on the server list or Server Version in the Stellar menu.`;
 }
 
-/** What Launch starts: always Stellar Client (a label, not a picker). */
+/**
+ * What Launch starts: always Stellar Client. The button opens the Minecraft version picker: every version
+ * Stellar is made for, each with its own Stellar jar; versions without one yet show as "Coming soon".
+ */
 function launchPicker(target) {
   const meta = target ? loaderLabel(target) : `Fabric · ${stellarVersion()}`;
+  const busy = Boolean(target && statusOf(target.id) !== 'idle') || Boolean(state.switchingTo);
+  const open = Boolean(state.pickerOpen) && !busy;
   return `<div class="picker-wrap">
-      <div class="version-pick" aria-label="Launch starts Stellar Client">
-        <span class="vp-text"><span class="vp-name">Stellar Client</span><span class="vp-meta">${esc(meta)}</span></span>
-      </div>
+      <button class="version-pick" data-action="picker" aria-haspopup="listbox" aria-expanded="${open}" aria-label="Stellar Client, Minecraft ${esc(stellarVersion())}. Choose the Minecraft version" title="Choose the Minecraft version"${busy ? ' disabled' : ''}>
+        <span class="vp-text"><span class="vp-name">Stellar Client</span><span class="vp-meta">${esc(meta)}</span></span>${CHEVRON}
+      </button>
+      ${open ? versionMenu() : ''}
     </div>`;
+}
+
+/** The version picker's list: 26.x first, then 1.21.x, newest first; the one in use is ticked. */
+function versionMenu() {
+  const info = state.stellarVersions;
+  const head = '<div class="menu-head">Minecraft version</div>';
+  if (!info) return `<div class="picker-menu" role="listbox" aria-label="Minecraft version">${head}<div class="menu-row is-static"><span class="spinner"></span><span class="menu-sub">Loading versions…</span></div></div>`;
+  const current = stellarVersion();
+  const row = (v) => {
+    const on = v.version === current;
+    const soon = !v.available && !on;
+    const sub = on ? 'In use' : soon ? 'Coming soon' : 'Ready to switch';
+    return `<button class="menu-row${soon ? ' is-soon' : ''}" role="option" aria-checked="${on}" data-stellar-version="${esc(v.version)}"${soon ? ' disabled aria-disabled="true"' : ''}>
+        <span class="grow"><span class="menu-title">Minecraft ${esc(v.version)}</span><span class="menu-sub">${sub}</span></span>${on ? ICONS.check : ''}
+      </button>`;
+  };
+  const groups = [
+    ['26.x', info.versions.filter((v) => !v.version.startsWith('1.'))],
+    ['1.21.x', info.versions.filter((v) => v.version.startsWith('1.'))],
+  ];
+  return `<div class="picker-menu" role="listbox" aria-label="Minecraft version">
+      ${groups.map(([name, list], i) => `${i ? '<div class="menu-sep"></div>' : ''}<div class="menu-head">Minecraft ${name}</div>${list.map(row).join('')}`).join('')}
+      <div class="menu-sep"></div>
+      <div class="picker-note">${info.offline ? 'Offline: only versions already downloaded can be picked. ' : ''}A world opened in a newer Minecraft version can't be opened in an older one again.</div>
+    </div>`;
+}
+
+/** Loads the picker's list (from this PC and GitHub's releases) and shows it. */
+async function loadStellarVersions() {
+  try {
+    state.stellarVersions = await api.stellar.versions();
+  } catch (err) {
+    state.pickerOpen = false;
+    toast(`Couldn't load the Minecraft versions: ${cleanError(err)}`, 'error');
+  }
+  if (state.view === 'home') {
+    render();
+    document.querySelector('.picker-menu [aria-checked="true"]')?.scrollIntoView({ block: 'center' });
+  }
+}
+
+/** Picking a version: asks first (worlds don't go back to older versions), then switches the profile. */
+function pickStellarVersion(version) {
+  state.pickerOpen = false;
+  const current = stellarVersion();
+  if (!version || version === current) {
+    render();
+    return;
+  }
+  const older = version.localeCompare(current, undefined, { numeric: true }) < 0;
+  openModal(`<h2>Play Stellar Client on Minecraft ${esc(version)}?</h2>
+    <p class="muted">The launcher installs Stellar Client, Fabric and your mods for Minecraft ${esc(version)}. Your worlds stay where they are.</p>
+    <p class="muted">${older ? `A world you have opened in Minecraft ${esc(current)} can't be opened in ${esc(version)}: Minecraft only moves worlds forward. Keep a backup if you want to play one in both.` : `A world you open in Minecraft ${esc(version)} can't be opened in an older version afterwards. Keep a backup if you want to go back.`}</p>
+    <div class="modal-actions">
+      <button class="btn" data-action="close-modal">Cancel</button>
+      <button class="btn btn-primary" id="sv-switch" data-autofocus>Switch to ${esc(version)}</button>
+    </div>`);
+  document.getElementById('sv-switch').addEventListener('click', () => {
+    closeModal();
+    switchStellarVersion(version);
+  });
+}
+
+async function switchStellarVersion(version) {
+  const inst = state.instances.find((i) => i.stellar) || (await api.stellar.instance());
+  if (state.switchingTo || statusOf(inst.id) !== 'idle') return;
+  state.switchingTo = version;
+  state.progress[inst.id] = { stage: `Switching to Minecraft ${version}`, done: 0, total: 1 };
+  state.installing.add(inst.id);
+  render();
+  try {
+    const result = await api.stellar.setVersion(version);
+    await reloadInstances();
+    toast(`Stellar Client now plays Minecraft ${version}.`);
+    if (result?.warnings?.length) {
+      toast(`These mods you added are for another Minecraft version: ${result.warnings.join(', ')}. The mod check offers fixes when you press Launch.`, 'error');
+    }
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  } finally {
+    state.switchingTo = null;
+    state.installing.delete(inst.id);
+    delete state.progress[inst.id];
+    state.stellarVersions = null;
+    render();
+  }
 }
 
 function viewHome() {
@@ -933,7 +1027,7 @@ function viewHome() {
     const pct = StellarHome.percent(target.id, p);
     button = `<button class="btn-play busy" disabled data-progress="${esc(target.id)}" aria-label="${esc(stage)}, ${pct}%">
         <span class="play-orbit" aria-hidden="true"></span>
-        <span class="play-text"><span class="play-kicker">Launching</span><span class="play-stage">${esc(stage)}</span></span>
+        <span class="play-text"><span class="play-kicker">${state.switchingTo ? 'Switching' : 'Launching'}</span><span class="play-stage">${esc(stage)}</span></span>
         <span class="play-pct">${pct}%</span>
         <span class="play-fill" style="transform:scaleX(${pct / 100})"></span>
       </button>`;
@@ -3264,7 +3358,7 @@ document.addEventListener('click', (e) => {
   if (state.accountMenu && (!e.target.closest('#account-chip') || e.target.closest('.account-menu'))) {
     queueMicrotask(() => setAccountMenu(false));
   }
-  const t = e.target.closest('#bell,[data-addon],[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
+  const t = e.target.closest('#bell,[data-addon],[data-stellar-version],[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -3290,6 +3384,10 @@ document.addEventListener('click', (e) => {
   }
   if (t.dataset.addon) {
     toggleAddon(t.dataset.addon);
+    return;
+  }
+  if (t.dataset.stellarVersion) {
+    pickStellarVersion(t.dataset.stellarVersion);
     return;
   }
   if (t.dataset.testSound) {
@@ -3344,6 +3442,10 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.action === 'account-chip') setAccountMenu(!state.accountMenu);
   else if (t.dataset.action === 'picker') {
     state.pickerOpen = !state.pickerOpen;
+    if (state.pickerOpen) {
+      state.stellarVersions = null;
+      loadStellarVersions();
+    }
     render();
   }
   else if (t.dataset.action === 'toggle-pane') {

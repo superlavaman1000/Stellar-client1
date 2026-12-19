@@ -39,6 +39,10 @@ public abstract class ServerEntryVersionMixin {
 
 	//? if >=1.21.9 {
 	@Inject(method = "extractContent", at = @At("TAIL"))
+	//? if >=26.4 {
+	/*private void stellar$versionTag(GuiGraphicsExtractor g, boolean hovered, CallbackInfo ci) {
+		int mouseX = g.mouseX(), mouseY = g.mouseY();
+	*///?} else
 	private void stellar$versionTag(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
 	//?} else {
 	/*// Before 1.21.9 the row is drawn by render(graphics, index, top, left, width, height, mouseX, mouseY, hovered, delta).

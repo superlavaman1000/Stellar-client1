@@ -363,6 +363,19 @@ public final class HubBuilder {
 	private static void settings(MinecraftServer server, Session s) {
 		JsonObject w = s.data.header.getAsJsonObject("world");
 		var src = server.createCommandSourceStack().withSuppressedOutput();
+		//? if >=26.4 {
+		/*// 26.4 has no public dispatcher: run the command and listen for its result.
+		var commands = server.getCommands();
+		java.util.function.Predicate<String> run = cmd -> {
+			boolean[] ok = {false};
+			try {
+				commands.performPrefixedCommand(src.withCallback((success, result) -> ok[0] = success), cmd);
+			} catch (Exception e) {
+				return false;
+			}
+			return ok[0];
+		};
+		*///?} else {
 		var dispatcher = server.getCommands().getDispatcher();
 		java.util.function.Predicate<String> run = cmd -> {
 			try {
@@ -372,6 +385,7 @@ public final class HubBuilder {
 				return false;
 			}
 		};
+		//?}
 		for (var e : w.getAsJsonObject("gamerules").entrySet()) {
 			String name = HubVersions.ruleName(e.getKey()), value = e.getValue().getAsString();
 			if (name.startsWith("!")) {

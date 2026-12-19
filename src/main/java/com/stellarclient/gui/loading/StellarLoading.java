@@ -7,6 +7,9 @@ import java.io.InputStream;
 import java.util.List;
 //? if >=26.1
 import net.minecraft.client.renderer.texture.MipmapStrategy;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.texture.TextureProvider2d;
+*///?} else
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
@@ -58,6 +61,11 @@ public final class StellarLoading {
 	}
 
 	/** The wordmark for the loading screen, loaded from the jar rather than the (still loading) resources. */
+	//? if >=26.4 {
+	/*public static final class WordmarkTexture extends TextureProvider2d {
+		@Override
+		public TextureContents prepareState(ResourceManager resources, Identifier id) throws IOException {
+	*///?} else {
 	public static final class WordmarkTexture extends ReloadableTexture {
 		public WordmarkTexture() {
 			super(WORDMARK);
@@ -65,6 +73,7 @@ public final class StellarLoading {
 
 		@Override
 		public TextureContents loadContents(ResourceManager resources) throws IOException {
+	//?}
 			try (InputStream in = open(WORDMARK_FILE)) {
 				//? if >=26.1
 				return new TextureContents(NativeImage.read(in), new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0f));

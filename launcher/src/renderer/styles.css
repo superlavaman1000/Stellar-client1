@@ -657,6 +657,15 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); box-sh
 .vp-meta { font-size: 11.5px; color: var(--text-3); }
 /* Opens upward: the hero clips what hangs below it, and there's always room above the button. */
 .picker-menu { top: auto; bottom: 58px; left: 0; width: 300px; max-height: 236px; overflow-y: auto; transform-origin: bottom left; }
+.version-pick > .chev { flex: none; }
+.version-pick:disabled { cursor: default; opacity: 0.7; }
+/* The Minecraft version picker: it scrolls (it lists every version); versions without a Stellar jar yet greyed. */
+.picker-menu[role="listbox"] { width: 280px; scrollbar-width: thin; scrollbar-color: var(--line-3) transparent; }
+.menu-row .grow { flex: 1; min-width: 0; }
+.menu-row.is-soon { cursor: default; opacity: 0.45; }
+.menu-row.is-soon:hover { background: transparent; }
+.menu-row.is-static { cursor: default; }
+.picker-note { padding: 6px 10px 8px; font-size: 11.5px; line-height: 1.4; color: var(--text-3); }
 
 .hero-stage {
   position: relative;

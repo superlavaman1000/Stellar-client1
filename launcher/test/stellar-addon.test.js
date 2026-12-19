@@ -97,13 +97,21 @@ test('the decision: which instances can have Stellar, and what the switch says o
   box.cleanup();
 });
 
-test('supported(): the version this launcher shipped for, then the downloaded mod\'s own', () => {
+test('supported(): the Stellar profile\'s version (or the default), with the downloaded mod\'s own range', () => {
   const box = sandbox();
   const addon = box.load('stellar-addon');
   const stellar = box.load('stellar');
+  const instances = box.load('instances');
   assert.deepEqual(addon.supported(), { mcVersion: stellar.STELLAR_MC_VERSION, dep: null });
-  // The last release the launcher downloaded says what it is built for.
-  stellarJar(path.join(box.root, 'stellar-mod', 'stellar-client-0.11.0.jar'), { minecraft: '~26.4' });
+  // A downloaded jar for another version doesn't move Stellar there.
+  stellarJar(path.join(box.root, 'stellar-mod', 'stellar-client-0.11.0+mc26.4.jar'), { minecraft: '~26.4' });
+  assert.deepEqual(addon.supported(), { mcVersion: '26.3', dep: null });
+  // The jar for the version in use gives its range.
+  stellarJar(path.join(box.root, 'stellar-mod', 'stellar-client-0.11.0+mc26.3.jar'), { minecraft: '~26.3' });
+  assert.deepEqual(addon.supported(), { mcVersion: '26.3', dep: '~26.3' });
+  // The player moved the Stellar profile to 26.4.
+  const profile = instances.create({ name: 'Stellar Client', mcVersion: '26.4', loader: 'fabric' });
+  instances.update(profile.id, { stellar: true });
   assert.deepEqual(addon.supported(), { mcVersion: '26.4', dep: '~26.4' });
   box.cleanup();
 });

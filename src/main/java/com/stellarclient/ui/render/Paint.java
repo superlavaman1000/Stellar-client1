@@ -10,6 +10,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //? if >=1.21.6 {
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.texture.TextureHandle;
+*///?} else
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 //?}
@@ -202,8 +205,13 @@ public final class Paint {
 	public static void image(GuiGraphicsExtractor g, Identifier texture, float x, float y, float w, float h, float r,
 			float u0, float v0, float u1, float v1, int tint) {
 		//? if >=1.21.6 {
+		//? if >=26.4 {
+		/*TextureHandle tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
+		image(g, tex.textureView(), tex.sampler(), x, y, w, h, r, u0, v0, u1, v1, tint);
+		*///?} else {
 		AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
 		image(g, tex.getTextureView(), tex.getSampler(), x, y, w, h, r, u0, v0, u1, v1, tint);
+		//?}
 		//?} else {
 		/*// 1.21.5 draws the GUI straight away: a tinted blit in a virtual 65536 px texture gives 0..1 UVs.
 		tint = fade(tint);

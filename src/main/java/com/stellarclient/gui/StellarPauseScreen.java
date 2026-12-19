@@ -98,6 +98,9 @@ public class StellarPauseScreen extends UiScreen {
 		link("options.worldOptions.button", () -> minecraft.gui.setScreen(new WorldOptionsScreen(this, minecraft.level)));
 		if (!minecraft.isDemo() && !minecraft.isOfflineDeveloperMode()) {
 			link("Friends", () -> OnlineOptionsScreen.confirmFriendsListEnabled(minecraft,
+				//? if >=26.4 {
+				/*() -> minecraft.gui.setScreen(new FriendsOverlayScreen(minecraft, this)), this));
+				*///?} else
 				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this));
 		}
 		//?} else {
@@ -106,6 +109,9 @@ public class StellarPauseScreen extends UiScreen {
 			link("menu.shareToLan", () -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this)));
 		}
 		*///?}
+		//? if >=26.4 {
+		/*Button report = link("menu.other_players", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
+		*///?} else
 		Button report = link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
 		//? if >=1.21.9 {
 		if (minecraft.getSingleplayerServer() != null && minecraft.player != null
@@ -115,6 +121,9 @@ public class StellarPauseScreen extends UiScreen {
 			&& minecraft.player.connection.getOnlinePlayerIds().stream().allMatch(id -> id.equals(minecraft.player.getUUID()))) {
 		*///?}
 			report.enabled = false;
+			//? if >=26.4 {
+			/*report.tooltip(Component.translatable("menu.other_players.no_players").getString());
+			*///?} else
 			report.tooltip(Component.translatable("menu.playerReporting.no_players").getString());
 		}
 		link("menu.sendFeedback", () -> ConfirmLinkScreen.confirmLinkNow(this,
