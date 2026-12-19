@@ -15,12 +15,20 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * one-frame flash of the vanilla screen. Covers both an explicit {@code new TitleScreen()} and
  * {@code setScreen(null)} outside a world (which vanilla turns into a title screen further down).
  */
+//? if >=26.2
 @Mixin(Gui.class)
+//? else
+//@Mixin(Minecraft.class)
 public abstract class GuiSetScreenMixin {
+//? if >=26.2 {
 	@Shadow
 	@Final
 	private Minecraft minecraft;
 
+//?} else {
+/*	private Minecraft minecraft = (Minecraft) (Object) this;
+
+*///?}
 	@Shadow
 	private Screen screen;
 

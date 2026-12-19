@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-
+//? if >=1.21.9 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.pvp.PvpOptimizerModule;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** PvP Optimizer: tells the shield renderer whose shield it's drawing in third person, so it can colour it. */
+// PvP Optimizer: tells the shield renderer whose shield it's drawing in third person, so it can colour it.
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin {
 	@Inject(method = "submitArmWithItem", at = @At("HEAD"))
@@ -31,3 +31,4 @@ public abstract class ItemInHandLayerMixin {
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHeld();
 	}
 }
+//?}

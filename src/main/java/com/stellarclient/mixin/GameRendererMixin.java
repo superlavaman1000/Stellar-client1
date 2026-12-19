@@ -28,6 +28,24 @@ public abstract class GameRendererMixin {
 		if (roll != 0) com.stellarclient.compat.Poses.rotateDegrees(poseStack, Axis.ZP, roll);
 	}
 
+	//? if <26.1 {
+	/*// Custom FOV and zoom (CameraMixin from 26.1): the world's field of view, and the hand's when Zoom asks for it.
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getFov", at = @At("RETURN"))
+	private float stellar$zoom(float fov, net.minecraft.client.Camera camera, float partialTicks, boolean useFovSetting) {
+		if (!useFovSetting) {
+			double zoom = Modules.ZOOM.current();
+			return zoom <= 1.0001 || !Modules.ZOOM.zoomHand.get() ? fov : (float) (fov / zoom);
+		}
+		float custom = Modules.CAMERA.customFov();
+		if (custom > 0) {
+			int base = net.minecraft.client.Minecraft.getInstance().options.fov().get();
+			if (base > 0) fov = fov * custom / base;
+		}
+		double zoom = Modules.ZOOM.frameZoom();
+		return zoom <= 1.0001 ? fov : (float) (fov / zoom);
+	}
+
+	*///?}
 	@Inject(method = "render", at = @At("HEAD"))
 	private void stellar$frame(CallbackInfo ci) {
 		com.stellarclient.hud.StellarHud.frame();

@@ -316,6 +316,16 @@ def stellarRaw1216 = [
 	['<1.21.11', 'net/minecraft/client/renderer/rendertype/RenderType;', 'net/minecraft/client/renderer/RenderType;',
 		'net/minecraft/client/renderer/RenderType;', 'net/minecraft/client/renderer/rendertype/RenderType;'],
 	['<1.21.11', '(?<![\\w$./])RenderTypes(?![\\w$])', 'RenderType', '(?<![\\w$./])RenderType(?=\\.[a-z])', 'RenderTypes'],
+	// Mixin targets named in strings: render* before 26.1 (extract* after), and a few that moved
+	['<26.1', '(?<=method = ")extractRenderState(?=")', 'render" + "', '(?<=method = ")render" \\+ "(?=")', 'extractRenderState'], // "render" + "" keeps the way back unique
+	['<26.1', '(?<=method = ")extract(Slots|Contents|SlotHighlightBack|SlotHighlightFront|PingIcon)(?=")', 'render$1',
+		'(?<=method = ")render(Slots|Contents|SlotHighlightBack|SlotHighlightFront|PingIcon)(?=")', 'extract$1'],
+	['<26.1', '(?<=method = ")extractProgressBar(?=")', 'drawProgressBar', '(?<=method = ")drawProgressBar(?=")', 'extractProgressBar'],
+	['<26.1', '(?<=method = ")text\\((?=Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ\\)V)', 'drawString(',
+		'(?<=method = ")drawString\\((?=Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ\\)V)', 'text('],
+	['<26.1', 'Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode\\(\\)Z', 'Lnet/minecraft/network/Connection;isEncrypted()Z',
+		'Lnet/minecraft/network/Connection;isEncrypted\\(\\)Z', 'Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z'],
+	['<1.21.9', '(?<=;)extractDeferredElements\\(IIF\\)V', 'renderDeferredTooltip()V', '(?<=;)renderDeferredTooltip\\(\\)V', 'extractDeferredElements(IIF)V'],
 	// Game tests (src/gametest): Minecraft and Fabric test API names before 26.x
 	['<26.1', '(?<![\\w$.])(mc|client|minecraft)\\.resizeGui\\(\\)', '$1.resizeDisplay()', '(?<![\\w$.])(mc|client|minecraft)\\.resizeDisplay\\(\\)', '$1.resizeGui()'],
 	['<26.2', 'net\\.minecraft\\.world\\.entity\\.EntityTypes(?=\\.[A-Z])', 'net.minecraft.world.entity.EntityType', 'net\\.minecraft\\.world\\.entity\\.EntityType(?=\\.[A-Z])', 'net.minecraft.world.entity.EntityTypes'],
