@@ -48,6 +48,33 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("pvpicons".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The PvP Styles icons: the list and two open styles, at GUI scale 2 and 1 (stellar-97-pvpicons-*).
+			for (int scale : new int[] {2, 1}) {
+				int sc = scale;
+				ctx.runOnClient(mc -> {
+					mc.options.guiScale().set(sc);
+					mc.resizeGui();
+				});
+				ctx.getInput().resizeWindow(1280, 720);
+				ctx.setScreen(() -> new com.stellarclient.pvpstyles.PvpStylesScreen(null));
+				animate(ctx, 600);
+				ctx.takeScreenshot("stellar-97-pvpicons-list-scale" + sc);
+				for (String id : new String[] {"nethpot", "general"}) {
+					ctx.setScreen(() -> new com.stellarclient.pvpstyles.PvpStylesScreen(null).show(id));
+					animate(ctx, 500);
+					ctx.takeScreenshot("stellar-97-pvpicons-" + id + "-scale" + sc);
+				}
+			}
+			ctx.runOnClient(mc -> {
+				mc.options.guiScale().set(0);
+				mc.resizeGui();
+				com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true;
+			});
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("capes".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The newer capes and every animated one from behind, then earned capes in the wardrobe and store (CapeShots); STELLAR_CAPES=a,b picks some.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

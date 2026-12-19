@@ -1589,7 +1589,10 @@ function pvpText(value) {
   return esc(String(value || '').replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g, (w) => names[w] || w));
 }
 
+// Styles with their own pixel-art icon (img/pvp/<id>.png, drawn by tools/pvp-icons/make-pvp-icons.js).
+const PVP_ART = new Set(['crystal', 'sword', 'axe', 'mace', 'spear', 'pot', 'nethpot', 'uhc', 'smp', 'cart', 'hypixel', 'general']);
 function pvpIcon(style) {
+  if (PVP_ART.has(style.id)) return `<img class="pvp-art" src="img/pvp/${style.id}.png" alt="" draggable="false">`;
   return I[`pvp-${style.icon}`] || ICONS.swords;
 }
 

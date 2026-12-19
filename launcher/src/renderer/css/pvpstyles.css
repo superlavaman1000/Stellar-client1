@@ -37,6 +37,8 @@
   transition: background var(--t-hover), color var(--t-hover);
 }
 .pvp-style-ic svg { width: 21px; height: 21px; }
+.pvp-art { display: block; image-rendering: pixelated; width: 32px; height: 32px; }
+.pvp-chip .pvp-art { width: 16px; height: 16px; }
 .pvp-style-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pvp-style-name { font-weight: 800; font-size: 14px; color: var(--text-hi); }
 .pvp-style-blurb { color: var(--text-2); font-size: 12.5px; line-height: 1.4; }

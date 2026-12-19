@@ -366,11 +366,28 @@ public class PvpStylesScreen extends UiScreen {
 
 	// ------------------------------------------------------------------ pieces
 
-	/** A rounded square with the style's icon, tinted with the accent. */
+	/** A rounded square with the style's icon (its pixel art, else a glyph), tinted with the accent. */
 	private static void styleIcon(Ctx c, Style s, float x, float y, float size) {
 		Paint.rect(c.g, x, y, size, size, Tokens.R_PANEL, Theme.mix(Tokens.RAISED, Tokens.accent(), 0.28f));
 		Paint.outline(c.g, x, y, size, size, Tokens.R_PANEL, 1, Theme.withAlpha(0xFFFFFF, 0x14));
-		Icons.drawCentered(c.g, PvpStyles.icon(s), Icons.Weight.FILL, x + size / 2f, y + size / 2f, size * 0.55f, Tokens.TEXT);
+		net.minecraft.resources.Identifier art = PvpStyles.iconArt(s);
+		if (art == null) {
+			Icons.drawCentered(c.g, PvpStyles.icon(s), Icons.Weight.FILL, x + size / 2f, y + size / 2f, size * 0.55f, Tokens.TEXT);
+			return;
+		}
+		// 16 UI units, snapped to whole screen pixels, so each art pixel is a whole number of screen pixels at any scale.
+		int scale = Text.guiScale();
+		float ax = x + (size - 16) / 2f;
+		float ay = y + (size - 16) / 2f;
+		var m = c.g.pose();
+		if (m.m00() == 1f && m.m11() == 1f && m.m01() == 0f && m.m10() == 0f) {
+			ax = Math.round((m.m20() + ax) * scale) / (float) scale - m.m20();
+			ay = Math.round((m.m21() + ay) * scale) / (float) scale - m.m21();
+		}
+		c.g.pose().pushMatrix();
+		c.g.pose().translate(ax, ay);
+		c.g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, art, 0, 0, 0, 0, 16, 16, 16, 16, com.stellarclient.ui.render.Paint.fade(0xFFFFFFFF));
+		c.g.pose().popMatrix();
 	}
 
 	/** A small rounded tag ("ESSENTIAL", "INSTALLED"); returns its width. */

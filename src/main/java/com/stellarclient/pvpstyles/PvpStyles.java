@@ -226,6 +226,15 @@ public final class PvpStyles {
 
 	// ------------------------------------------------------------------ reading
 
+	/** Styles with their own pixel-art icon (textures/gui/pvp/<id>.png, drawn by tools/pvp-icons/make-pvp-icons.js). */
+	private static final java.util.Set<String> ART = java.util.Set.of("crystal", "sword", "axe", "mace", "spear", "pot", "nethpot", "uhc",
+		"smp", "cart", "hypixel", "general");
+
+	/** The style's 16x16 pixel-art icon, or null for a style without one (then use {@link #icon}). */
+	public static net.minecraft.resources.Identifier iconArt(Style s) {
+		return ART.contains(s.id()) ? net.minecraft.resources.Identifier.fromNamespaceAndPath("stellar", "textures/gui/pvp/" + s.id() + ".png") : null;
+	}
+
 	/** The style's icon hint as one of Stellar's icons. */
 	public static String icon(Style s) {
 		String i = switch (s.icon()) {

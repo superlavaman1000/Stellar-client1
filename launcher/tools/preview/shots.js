@@ -132,8 +132,12 @@ function register() {
   handle('badges:get', () => ({ players: {} }));
   handle('links:get', () => ({ discord: '' }));
   handle('news:get', () => null);
+  // The bundled catalogue, offline (the launcher's own copy, never GitHub).
   handle('pvp:styles', () => {
-    throw new Error('PvP Styles are not part of the preview');
+    const pvp = require(path.join(MAIN, 'pvpstyles.js'));
+    const data = pvp.clean(JSON.parse(fs.readFileSync(path.join(MAIN, 'pvp-styles.json'), 'utf8')));
+    const names = JSON.parse(fs.readFileSync(path.join(MAIN, 'stellar-modules.json'), 'utf8')).modules;
+    return { ...data, source: 'bundled', modules: names };
   });
   handle('wardrobe:get', () => ({}));
   handle('wardrobe:set', (equipped) => equipped || {});
@@ -169,6 +173,8 @@ const SCENARIOS = [
   { name: 'default-instance-vanilla', run: () => `go('instance', ${JSON.stringify(ids.vanilla)})` },
   { name: 'default-instance-stellar', run: () => `go('instance', ${JSON.stringify(ids.stellar)})` },
   { name: 'default-browse', run: "state.browse.type = 'mod'; go('browse')" },
+  { name: 'default-browse-pvp', run: "state.browse.type = 'pvp'; go('browse')" },
+  { name: 'default-browse-pvp-style', run: "state.browse.type = 'pvp'; state.browse.pvp.style = 'nethpot'; go('browse')" },
   { name: 'default-wardrobe', run: "go('wardrobe')" },
   { name: 'default-shop', run: "go('shop')" },
   { name: 'default-friends', run: "go('friends')" },
