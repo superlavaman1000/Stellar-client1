@@ -68,6 +68,10 @@ public final class TrapAreas {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "trap_area_marking"), (g, delta) -> hud(g));
 		// While marking, right-clicks pick corners: nothing gets placed, opened or used.
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> marking && level.isClientSide() ? InteractionResult.FAIL : InteractionResult.PASS);
+		//? if <1.21.2 {
+		/*UseItemCallback.EVENT.register((player, level, hand) -> marking && level.isClientSide()
+			? net.minecraft.world.InteractionResultHolder.fail(player.getItemInHand(hand)) : net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand)));
+		*///?} else
 		UseItemCallback.EVENT.register((player, level, hand) -> marking && level.isClientSide() ? InteractionResult.FAIL : InteractionResult.PASS);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> marking && level.isClientSide() ? InteractionResult.FAIL : InteractionResult.PASS);
 	}

@@ -12,8 +12,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Hitboxes: Stellar's boxes are drawn with the debug gizmos, whether or not F3+B is on. */
 @Mixin(DebugRenderer.class)
 public class DebugRendererMixin {
+	//? if <1.21.2 {
+	/*@Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;DDD)V", at = @At("TAIL"))
+	private void stellar$hitboxes(com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers,
+		double camX, double camY, double camZ, CallbackInfo ci) {
+		if (!Modules.HITBOXES.enabled) return;
+		net.minecraft.gizmos.Gizmos.begin(poseStack, buffers, camX, camY, camZ);
+		Modules.HITBOXES.emit(Minecraft.getInstance(), null, camX, camY, camZ);
+		net.minecraft.gizmos.Gizmos.end();
+	}
+	*///?} else {
 	@Inject(method = "emitGizmos", at = @At("TAIL"))
 	private void stellar$hitboxes(Frustum frustum, double camX, double camY, double camZ, float partialTicks, CallbackInfo ci) {
 		if (Modules.HITBOXES.enabled) Modules.HITBOXES.emit(Minecraft.getInstance(), frustum, camX, camY, camZ);
 	}
+	//?}
 }

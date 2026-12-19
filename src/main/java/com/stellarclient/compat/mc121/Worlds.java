@@ -26,5 +26,13 @@ public final class Worlds {
 	public static String musicKey(Minecraft mc) {
 		return null;
 	}
+
+	// The field of view in degrees, with the sprint/speed change (1.21's GameRenderer.getFov is private).
+	public static double fov() {
+		Minecraft mc = Minecraft.getInstance();
+		double fov = mc.options.fov().get();
+		if (mc.player != null) fov *= mc.player.getFieldOfViewModifier();
+		return fov;
+	}
 }
 *///?}

@@ -6,8 +6,10 @@ import com.stellarclient.cosmetics.CosmeticTextures;
 import com.stellarclient.cosmetics.RemoteCosmetics;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
+//? if >=1.21.2
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+//? if >=1.21.2
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
@@ -18,9 +20,33 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Swaps in the Stellar cape a player is wearing (you, or another Stellar player). */
+//? if <1.21.2 {
+/*@Mixin(net.minecraft.client.renderer.entity.player.PlayerRenderer.class)
+*///?} else
 @Mixin(AvatarRenderer.class)
 public class AvatarRendererMixin {
+	//? if <1.21.2 {
+	/*// 1.21 has no render state: Stellar makes one as the player starts to be drawn (see AvatarRenderState.of).
+	@Inject(method = "render(Lnet/minecraft/client/player/AbstractClientPlayer;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+		at = @At("HEAD"))
+	private void stellar$state(net.minecraft.client.player.AbstractClientPlayer entity, float yaw, float partialTicks, com.mojang.blaze3d.vertex.PoseStack poseStack,
+		net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
+		AvatarRenderState state = AvatarRenderState.begin(entity, partialTicks);
+		stellar$emote(entity, state, partialTicks, ci);
+		stellar$cape(entity, state, partialTicks, ci);
+	}
+
+	// The name tag decorated by stellar$cape (badges, tiers, pops, bot health).
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V",
+		at = @At("HEAD"), argsOnly = true)
+	private net.minecraft.network.chat.Component stellar$nameTag(net.minecraft.network.chat.Component name, net.minecraft.client.player.AbstractClientPlayer entity) {
+		AvatarRenderState state = AvatarRenderState.current(entity);
+		return state != null && state.nameTag != null && name.equals(entity.getDisplayName()) ? state.nameTag : name;
+	}
+	*///?}
+
 	/** Badges: your own nametag in third person, so you can see your badge (vanilla never shows it). */
+	//? if >=1.21.2
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldShowName(Lnet/minecraft/world/entity/Avatar;D)Z", at = @At("RETURN"))
 	private boolean stellar$ownName(boolean shown, Avatar entity, double distanceSq) {
 		if (shown) return true;
@@ -30,11 +56,13 @@ public class AvatarRendererMixin {
 	}
 
 	/** Emotes: an emoting player's cape swings clear of the pose (after the id is set, so it runs at the tail too). */
+	//? if >=1.21.2
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void stellar$emote(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		com.stellarclient.emotes.Emotes.extract(state);
 	}
 
+	//? if >=1.21.2
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void stellar$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();

@@ -333,6 +333,14 @@ public final class GuiGraphicsExtractor {
 		RenderSystem.disableBlend();
 	}
 
+	public void blitSprite(RenderPipeline pipeline, ResourceLocation location, int spriteWidth, int spriteHeight, int textureX, int textureY,
+		int x, int y, int width, int height, int color) {
+		if ((color & 0xFC000000) == 0) return;
+		tint(color);
+		raw.blitSprite(location, spriteWidth, spriteHeight, textureX, textureY, x, y, width, height);
+		untint();
+	}
+
 	public void blitSprite(RenderPipeline pipeline, TextureAtlasSprite sprite, int x, int y, int width, int height) {
 		blitSprite(pipeline, sprite, x, y, width, height, 0xFFFFFFFF);
 	}
@@ -347,6 +355,12 @@ public final class GuiGraphicsExtractor {
 	}
 
 	// ------------------------------------------------------------------ items
+
+	// Draws a player from its render state (menu previews), see AvatarPreview.
+	public void entity(com.stellarclient.compat.mc121.state.AvatarRenderState state, float size, org.joml.Vector3f translation,
+		org.joml.Quaternionf rotation, org.joml.Quaternionf tilt, int x0, int y0, int x1, int y1) {
+		AvatarPreview.draw(raw, state, size, translation, rotation, tilt, x0, y0, x1, y1);
+	}
 
 	public void item(ItemStack itemStack, int x, int y) {
 		raw.renderItem(itemStack, x, y);
