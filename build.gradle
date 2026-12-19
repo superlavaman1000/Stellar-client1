@@ -173,7 +173,7 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	// The GUI pose is a PoseStack before 1.21.6 (compat/GuiPose).
 	replace '\\b((?:c\\.)?g)\\.pose\\(\\)', 'com.stellarclient.compat.GuiPose.of($1)', '(?!)', ''
 	// GUI texture draws take a RenderType function before 1.21.5.
-	replace 'import net\\.minecraft\\.client\\.renderer\\.RenderPipelines;', 'import net.minecraft.client.renderer.RenderType;', '(?!)', ''
+	replace '(\\r?\\n)import net\\.minecraft\\.client\\.renderer\\.RenderPipelines;', '$1import net.minecraft.client.renderer.RenderType;', '(?!)', ''
 	replace '\\bRenderPipelines\\.GUI_TEXTURED\\b', 'RenderType::guiTextured', '(?!)', ''
 	// Screens: input events, background order and resize (compat/CompatScreen), and the render method's name.
 	replace '\\bextends Screen\\b', 'extends com.stellarclient.compat.CompatScreen', '(?!)', ''
@@ -186,7 +186,7 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	// Rendering: entity/world render submission and render types (compat/render, compat/level).
 	replace '\\bnet\\.minecraft\\.client\\.renderer\\.SubmitNodeCollector\\b', 'com.stellarclient.compat.render.SubmitNodeCollector', '(?!)', ''
 	replace '\\bnet\\.minecraft\\.client\\.renderer\\.state\\.level\\.BlockOutlineRenderState\\b', 'com.stellarclient.compat.state.BlockOutlineRenderState', '(?!)', ''
-	replace '\\bnet\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.level\\.', 'com.stellarclient.compat.level.', '(?!)', ''
+	replace '([^\\w.])net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.level\\.', '$1com.stellarclient.compat.level.', '(?!)', ''
 	replace '\\bimport net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderTypes?;', 'import net.minecraft.client.renderer.RenderType;', '(?!)', ''
 	replace '\\bRenderTypes\\.', 'RenderType.', '(?!)', ''
 	replace '\\bnet\\.minecraft\\.util\\.LightCoordsUtil\\b', 'net.minecraft.client.renderer.LightTexture', '(?!)', ''
@@ -207,7 +207,7 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	// APIs that don't exist yet on 1.21.4, provided by com.stellarclient.compat.
 	replace '\\bnet\\.minecraft\\.client\\.input\\.', 'com.stellarclient.compat.input.', '(?!)', ''
 	replace '\\bcom\\.mojang\\.blaze3d\\.platform\\.cursor\\.', 'com.stellarclient.compat.cursor.', '(?!)', ''
-	replace '\\bnet\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.hud\\.', 'com.stellarclient.compat.hud.', '(?!)', ''
+	replace '([^\\w.])net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.hud\\.', '$1com.stellarclient.compat.hud.', '(?!)', ''
 	replace '\\bnet\\.fabricmc\\.fabric\\.api\\.client\\.keymapping\\.v1\\.KeyMappingHelper\\b', 'com.stellarclient.compat.KeyMappingHelper', '(?!)', ''
 	replace '\\bnet\\.fabricmc\\.fabric\\.api\\.resource\\.v1\\.', 'com.stellarclient.compat.resource.', '(?!)', ''
 	replace '(?<!platform\\.)\\bInputConstants\\.isKeyDown\\(', 'com.stellarclient.compat.Keys.isKeyDown(', '(?!)', ''
@@ -290,5 +290,19 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	replace '\\.createLookup\\(([\\w.()]+), false\\)', '.lookupInsecure($1)', '(?!)', ''
 	replace '\\.properties\\(\\)\\.containsKey\\(', '.getProperties().containsKey(', '(?!)', ''
 	replace '(?<![.\\w])(skin|base)\\.cape\\(\\)', '$1.capeTexture()', '(?!)', ''
+	replace '\\.dataVersion\\(\\)\\.isSideSeries\\(\\)', '.getDataVersion().isSideSeries()', '(?!)', ''
+	// shield sounds were plain SoundEvents (Holders from 1.21.5)
+	replace 'SoundEvents\\.SHIELD_(BREAK|BLOCK)\\.value\\(\\)', 'SoundEvents.SHIELD_$1', '(?!)', ''
+	replace 'SoundEvents\\.SHIELD_(BREAK|BLOCK)\\b(?!\\.value\\(\\))', 'net.minecraft.core.Holder.direct(SoundEvents.SHIELD_$1)', '(?!)', ''
+	// BlocksAttacks / Weapon components (1.21.5): compat stand-ins for shields and axes
+	replace '\\bnet\\.minecraft\\.world\\.item\\.component\\.(BlocksAttacks|Weapon)\\b', 'com.stellarclient.compat.$1', '(?!)', ''
+	replace '\\.has\\(DataComponents\\.BLOCKS_ATTACKS\\)', '.getItem() instanceof net.minecraft.world.item.ShieldItem', '(?!)', ''
+	replace '(?<![.\\w])(\\w+)\\.get\\(DataComponents\\.BLOCKS_ATTACKS\\)', 'com.stellarclient.compat.BlocksAttacks.of($1)', '(?!)', ''
+	replace '(?<![.\\w])(\\w+)\\.getMainHandItem\\(\\)\\.get\\(DataComponents\\.WEAPON\\)', 'com.stellarclient.compat.Weapon.of($1.getMainHandItem())', '(?!)', ''
+	// FQN uses start before the 26.4 string replacement on RenderPipelines
+	replace '([^\\w.])net\\.minecraft\\.client\\.renderer\\.RenderPipelines\\.GUI_TEXTURED\\b', '$1net.minecraft.client.renderer.RenderType::guiTextured', '(?!)', ''
+	// imports start before the 26.4 string replacement of the HudElementRegistry import
+	replace '(\\r?\\n)import net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.hud\\.', '$1import com.stellarclient.compat.hud.', '(?!)', ''
+	replace '(\\r?\\n)import net\\.fabricmc\\.fabric\\.api\\.client\\.rendering\\.v1\\.level\\.', '$1import com.stellarclient.compat.level.', '(?!)', ''
 }
 // ---- end 1.21.4 family ----

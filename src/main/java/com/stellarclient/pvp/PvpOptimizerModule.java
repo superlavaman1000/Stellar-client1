@@ -130,7 +130,7 @@ public class PvpOptimizerModule extends Module {
 				//?} else {
 				/*// 1.21.4: only shields block, an axe always disables them for 5 seconds.
 				if (!(e.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.ShieldItem)
-					|| !net.minecraft.sounds.SoundEvents.SHIELD_BREAK.location().equals(played)) continue;
+					|| !net.minecraft.sounds.SoundEvents.SHIELD_BREAK.value().location().equals(played)) continue;
 				best = e;
 				bestDistance = d;
 				ticks = 100;
