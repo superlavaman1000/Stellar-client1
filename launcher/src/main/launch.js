@@ -21,6 +21,7 @@ const { friendly } = require('./friendly');
 const OFFLINE_NOTICE = "You're offline: singleplayer works, servers need you back online.";
 
 const LAUNCHER_VERSION = require('../../package.json').version;
+const devmode = require('./devmode');
 const running = new Map(); // instance id -> child process
 const busy = new Set(); // instance ids being installed
 
@@ -216,6 +217,8 @@ async function launchInstance(id, events, options = {}) {
     if (withStellar && !social.enabled()) args.unshift('-Dstellar.social.disabled=true');
     // The Practice button: the mod opens the practice world on the title screen.
     if (withStellar && options.practice) args.unshift('-Dstellar.practice=true');
+    // Developer mode: every cosmetic is wearable in this game, locally only (see devmode.gameArgs).
+    args.unshift(...devmode.gameArgs(withStellar));
     // Your own JVM arguments go before the main class with the rest.
     if (config.jvmArgs) args.unshift(...config.jvmArgs.split(' ').filter(Boolean));
     // Join a server straight away (not with the Practice button): a friend's server from the Join button,

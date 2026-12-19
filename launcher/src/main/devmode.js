@@ -38,4 +38,20 @@ function devEnv(name) {
   return devMode() ? String(process.env[name] || '').trim() : '';
 }
 
-module.exports = { devMode, developerSwitch, offlinePlay, devEnv };
+/**
+ * JVM arguments for a Stellar game started by this launcher: -Dstellar.dev=true from a launcher in developer
+ * mode, which makes the mod treat every cosmetic as owned in that game. Only local: Stellar Social decides
+ * what other players see from its own records, never from anything the game claims.
+ */
+function gameArgs(withStellar, dev) {
+  if (dev === undefined) {
+    try {
+      dev = devMode();
+    } catch {
+      dev = false; // no Electron
+    }
+  }
+  return withStellar && dev === true ? ['-Dstellar.dev=true'] : [];
+}
+
+module.exports = { devMode, developerSwitch, offlinePlay, devEnv, gameArgs };

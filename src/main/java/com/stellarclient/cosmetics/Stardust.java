@@ -72,7 +72,19 @@ public final class Stardust {
 		return p != null ? p : DEFAULT_PRICES.getOrDefault(c.rarity, 0);
 	}
 
+	/**
+	 * Started by a launcher in developer mode (-Dstellar.dev=true): every cosmetic counts as yours in this game,
+	 * to try them all. Local only: Stellar Social keeps its own record of what you own, so other players still
+	 * see only what the server allows.
+	 */
+	public static boolean devUnlocked() {
+		return "true".equals(System.getProperty("stellar.dev"));
+	}
+	/** The label shown wherever the wallet is while {@link #devUnlocked()}. */
+	public static final String DEV_LABEL = "Developer: all unlocked";
+
 	public static boolean owns(Cosmetic c) {
+		if (devUnlocked()) return true;
 		load();
 		// Earned cosmetics are yours only when Stellar Social says so; nothing else is free of charge and yours.
 		if (c.earned != null) return owned.contains(c.name());

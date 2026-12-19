@@ -640,3 +640,47 @@ test('earned capes are never for sale, free, or a founder perk', async () => {
     await server.close();
   }
 });
+
+test('a client claiming developer mode gets nothing extra: others see only what the server allows', async () => {
+  const server = createServer({ dev: true, dataFile: null });
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    // The launcher's developer mode unlocks everything inside that one game only. Whatever a client
+    // claims (extra fields on hello, a "dev" flag, an owned list), the server goes by its own records.
+    const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+    const inbox = [];
+    ws.on('message', (raw) => inbox.push(JSON.parse(raw.toString())));
+    await new Promise((r) => ws.on('open', r));
+    const until = async (fn) => {
+      for (let i = 0; i < 100; i++) {
+        const m = inbox.find(fn);
+        if (m) return m;
+        await new Promise((r) => setTimeout(r, 20));
+      }
+      throw new Error('timed out');
+    };
+    const send = (m) => ws.send(JSON.stringify(m));
+    send({ t: 'hello', name: A.name, uuid: A.uuid, client: 'mod', dev: true, developer: true, owned: ['KOI', 'GALAXY_SHIELD'] });
+    await until((m) => m.t === 'challenge');
+    send({ t: 'auth', dev: true });
+    await until((m) => m.t === 'welcome');
+    const wallet = await until((m) => m.t === 'wallet');
+    assert.ok(!wallet.owned.includes('KOI') && !wallet.owned.includes('GALAXY_SHIELD'));
+    send({ t: 'cosmetics_set', dev: true, equipped: { cape: 'KOI', pet: 'SNOWMAN', head: 'FOUNDERS_CROWN', shield: 'GALAXY_SHIELD' }, owned: ['KOI'] });
+    await new Promise((r) => setTimeout(r, 40));
+    assert.deepEqual(server.store.get(A.uuid).cosmetics, {});
+    // Another player asking sees nothing of it.
+    const b = await connect(port, B);
+    b.send({ t: 'cosmetics_get', uuids: [A.uuid] });
+    const cos = await b.wait((m) => m.t === 'cosmetics');
+    assert.deepEqual(cos.players[A.uuid] || {}, {});
+    // A free cape still shows as normal.
+    send({ t: 'cosmetics_set', dev: true, equipped: { cape: 'SOLITUDE', pet: 'SNOWMAN' } });
+    await new Promise((r) => setTimeout(r, 40));
+    assert.deepEqual(server.store.get(A.uuid).cosmetics, { cape: 'SOLITUDE' });
+    ws.close();
+    b.ws.close();
+  } finally {
+    await server.close();
+  }
+});

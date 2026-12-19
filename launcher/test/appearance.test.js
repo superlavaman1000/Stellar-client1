@@ -145,3 +145,13 @@ test('the window, the stylesheet and the back end know the same themes and pages
   const pages = /const PAGES = \{([^}]*)\}/.exec(look);
   assert.deepEqual([...pages[1].matchAll(/(\w+):/g)].map((m) => m[1]), appearance.NAV_PAGES);
 });
+
+test('developer mode: games get -Dstellar.dev=true only from a developer-mode launcher, and only with Stellar', () => {
+  const devmode = require(path.join(__dirname, '..', 'src', 'main', 'devmode.js'));
+  assert.deepEqual(devmode.gameArgs(true, true), ['-Dstellar.dev=true']);
+  assert.deepEqual(devmode.gameArgs(false, true), []);
+  assert.deepEqual(devmode.gameArgs(true, false), []);
+  assert.deepEqual(devmode.gameArgs(true, 'yes'), []);
+  // Outside Electron (no app to ask) it is never on.
+  assert.deepEqual(devmode.gameArgs(true), []);
+});

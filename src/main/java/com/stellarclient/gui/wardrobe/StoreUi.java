@@ -152,12 +152,14 @@ public final class StoreUi {
 	public static final class WalletChip extends Node {
 		@Override
 		public float prefWidth() {
+			if (Stardust.devUnlocked()) return 8 + Text.width(TextRole.LABEL, Stardust.DEV_LABEL) + 8;
 			int bal = Stardust.balance();
 			return 8 + (bal < 0 ? 7.5f + 2 + Text.width(TextRole.LABEL, "—") : priceWidth(TextRole.LABEL, bal)) + 8;
 		}
 
 		@Override
 		public String tooltip() {
+			if (Stardust.devUnlocked()) return "Started from a developer-mode launcher: every cosmetic is yours in this game. Other players only see what you really own.";
 			if (!SocialClient.online()) return "Stardust: " + SocialClient.unavailableText() + ", so it can't be earned or spent";
 			return "Stardust: " + Stardust.earnedToday() + " / " + Stardust.dailyCap() + " earned today by playing, plus a daily bonus";
 		}
@@ -166,6 +168,10 @@ public final class StoreUi {
 		protected void draw(Ctx c) {
 			Paint.pill(c.g, x, y, w, h, Theme.withAlpha(Tokens.accent(), 0x30));
 			Paint.outline(c.g, x, y, w, h, h / 2f, 1, Theme.withAlpha(Tokens.accent(), 0x70));
+			if (Stardust.devUnlocked()) {
+				Text.drawMid(c.g, TextRole.LABEL, Stardust.DEV_LABEL, x + 8, y + h / 2f, Tokens.WARNING);
+				return;
+			}
 			int bal = Stardust.balance();
 			float mid = y + h / 2f;
 			if (bal < 0) {
