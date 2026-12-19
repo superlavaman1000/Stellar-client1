@@ -157,6 +157,9 @@ def stellar1212Names = [
 	['net.minecraft.world.inventory.ContainerInput', 'net.minecraft.world.inventory.ClickType'],
 	['net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents', 'com.stellarclient.compat.LevelRenderEvents'],
 	['net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback', 'net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback'],
+	['com.mojang.renderpearl.api.textures.GpuTextureView', 'com.stellarclient.compat.GpuTextureView'],
+	['net.minecraft.client.gui.components.PlayerFaceExtractor', 'net.minecraft.client.gui.components.PlayerFaceRenderer'],
+	['net.minecraft.client.GraphicsPreset', 'net.minecraft.client.GraphicsStatus'],
 ]
 def stellar1212Texts = [
 	// Whole names whose 1.21.2 name is also a 26.3 class.
@@ -316,6 +319,38 @@ def stellar1212Texts = [
 	['overlay\\.extractRenderState\\(g\\);', 'overlay.render(g);'],
 	['poseStack\\.rotate\\(', 'poseStack.mulPose('],
 	['\\.rotateDegrees\\((Axis\\.\\w+), ?([^;]*)\\);', '.mulPose($1.rotationDegrees($2));'],
+	// Practice: the bot player, block entity NBT, chunk tickets (1.21.2 shapes).
+	['(?<![\\w$.])(rival|bot|owner)\\.level\\(\\)', '$1.serverLevel()'],
+	['(get|building)\\(p\\.level\\(\\)\\)', '$1(p.serverLevel())'],
+	['!(?:[\\w.]+)\\.connection\\.hasClientLoaded\\(\\)\\|\\|', ''],
+	['@Override public boolean hasClientLoaded\\(\\)\\{return true;\\}', ''],
+	['@Override public boolean isClientAuthoritative\\(\\)\\{return false;\\}', ''],
+	['motion\\.id\\(\\)', 'motion.getId()'],
+	['motion\\.movement\\(\\)', 'new net.minecraft.world.phys.Vec3(motion.getXa(),motion.getYa(),motion.getZa())'],
+	['io\\.netty\\.channel\\.ChannelFutureListener listener', 'net.minecraft.network.PacketSendListener listener'],
+	['isWithinAttackRange\\(getMainHandItem\\(\\),(\\w+)\\.getBoundingBox\\(\\),([\\d.]+)\\)', 'canInteractWithEntity($1.getBoundingBox(),$2)'],
+	['swingAndResetAttackStrength\\(([\\w.]+),SwingAnimation\\.DEFAULT,true\\);', 'swing($1,true);resetAttackStrengthTicker();'],
+	['import net\\.minecraft\\.world\\.item\\.component\\.SwingAnimation;', ''],
+	['import net\\.minecraft\\.world\\.level\\.storage\\.TagValueInput;', ''],
+	['import net\\.minecraft\\.world\\.level\\.storage\\.ValueOutput;', ''],
+	['(\\w+)\\.loadWithComponents\\(TagValueInput\\.create\\(ProblemReporter\\.DISCARDING, ?([\\w.()]+), ?(\\w+)\\)\\)', '$1.loadWithComponents($3, $2)'],
+	['loadCustomOnly\\(TagValueInput\\.create\\(ProblemReporter\\.DISCARDING, ?([\\w.()]+), ?(\\w+)\\)\\)', 'loadCustomOnly($2, $1)'],
+	['\\.load\\(TagValueInput\\.create\\(ProblemReporter\\.DISCARDING, ?[\\w.()]+, ?TagParser\\.parseCompoundFully\\((\\w+)\\)\\)\\)', '.load(TagParser.parseTag($1))'],
+	['TagParser\\.parseCompoundFully\\(', 'TagParser.parseTag('],
+	['save\\(ValueOutput out\\)', 'save(net.minecraft.nbt.CompoundTag out)'],
+	['\\.getNonEquipmentItems\\(\\)', '.items'],
+	['addTicketWithRadius\\(([\\w.]*TicketType\\.UNKNOWN), ?[\\w.]*ChunkPos\\.containing\\((\\w+)\\), ?(\\d+)\\)', 'addRegionTicket($1,new net.minecraft.world.level.ChunkPos($2),$3,new net.minecraft.world.level.ChunkPos($2))'],
+	// Map: textures by id, pixels through compat.Pixels, faces, clock.
+	['([\\w.\\[\\]]+)\\.getTextureView\\(\\)', 'com.stellarclient.compat.GpuTextureView.of($1)'],
+	['(\\w+(?:\\.getPixels\\(\\))?)\\.getPixelBytes\\(\\)\\.order\\([\\w.]*ByteOrder\\.nativeOrder\\(\\)\\)\\.asIntBuffer\\(\\)', 'com.stellarclient.compat.Pixels.ints($1)'],
+	['PlayerFaceExtractor\\.extractRenderState\\(', 'PlayerFaceRenderer.draw('],
+	['\\.getOverworldClockTime\\(\\)', '.getDayTime()'],
+	['\\.pose\\(\\)\\.m(0[01]|1[01])\\(\\)', '.pose().last().pose().m$1()'],
+	// Video options: graphics mode, options 1.21.2 lacks (compat.MissingOptions), GPU info.
+	['(?<![\\w$.])GraphicsPreset(?![\\w$])', 'GraphicsStatus'],
+	['\\.graphicsPreset\\(\\)', '.graphicsMode()'],
+	['[\\w.]+\\.chunkSectionFadeInTime\\(\\)', 'com.stellarclient.compat.MissingOptions.chunkSectionFadeInTime()'],
+	['RenderSystem\\.getDevice\\(\\)\\.getDeviceInfo\\(\\)', 'com.stellarclient.compat.DeviceInfo.get()'],
 ]
 stellar1212Names.each { entry ->
 	def (String from, String to) = entry

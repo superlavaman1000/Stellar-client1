@@ -81,7 +81,8 @@
 		"ServerEntryVersionMixin",
 		"compat.HudCompatMixin",
 		"compat.BossBarCompatMixin",
-		"compat.EntityRenderDispatcherCompatAccessor"
+		"compat.EntityRenderDispatcherCompatAccessor",
+		"compat.NativeImageCompatAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

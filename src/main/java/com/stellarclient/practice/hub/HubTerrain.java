@@ -33,6 +33,9 @@ public final class HubTerrain {
 		HubBuilder.Session s = HubBuilder.session;
 		if (s == null || level.dimension() != Level.OVERWORLD || !s.serves(level.getServer())) return false;
 		var pos = chunk.getPos();
+		//? if =1.21.2 {
+		/*HubData.Chunk c = s.data.chunk(pos.x, pos.z);
+		*///?} else
 		HubData.Chunk c = s.data.chunk(pos.x(), pos.z());
 		if (c == null) return false;
 		BlockState[] states = s.states();
@@ -56,6 +59,9 @@ public final class HubTerrain {
 			int index = (qy >> 2) - minSection;
 			Holder<Biome>[] cell = index >= 0 && index < sections ? cells[index] : null;
 			return cell == null ? biomes[0] : cell[(qy & 3) << 4 | (qz & 3) << 2 | qx & 3];
+		//? if =1.21.2 {
+		/*}, net.minecraft.world.level.biome.Climate.empty()); // the resolver ignores the sampler
+		*///?} else
 		});
 		Heightmap.primeHeightmaps(chunk, EnumSet.allOf(Heightmap.Types.class));
 		s.generated.incrementAndGet();
