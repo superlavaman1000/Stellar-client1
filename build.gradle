@@ -212,5 +212,11 @@ sc.replacements.regex(sc.current.parsed.matches('=1.21.4')) {
 	// ManageServerScreen was EditServerScreen
 	replace '\\bnet\\.minecraft\\.client\\.gui\\.screens\\.ManageServerScreen\\b', 'net.minecraft.client.gui.screens.EditServerScreen', '(?!)', ''
 	replace '(?<![./\\w])ManageServerScreen\\b', 'EditServerScreen', '(?!)', ''
+	// KeyMapping.matches(KeyEvent) / matchesMouse(MouseButtonEvent) were (key, scancode) / (button)
+	replace '\\.matches\\((e|event)\\)', '.matches($1.key(), $1.scancode())', '(?!)', ''
+	replace '\\.matchesMouse\\((e|event)\\)', '.matchesMouse($1.button())', '(?!)', ''
+	// Window.isFocused() was Minecraft.isWindowActive()
+	replace '\\.getWindow\\(\\)\\.isFocused\\(\\)', '.isWindowActive()', '(?!)', ''
+	replace '\\.getInventory\\(\\)\\.getSelectedItem\\(\\)', '.getInventory().getSelected()', '(?!)', ''
 }
 // ---- end 1.21.4 family ----

@@ -16,13 +16,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin {
+	//? if >=1.21.5 {
 	@Inject(method = "lambda$createPauseMenu$10", at = @At("HEAD"), cancellable = true, require = 0)
+	//?} else {
+	/*@org.spongepowered.asm.mixin.Shadow
+	private void onDisconnect() {
+	}
+
+	// 1.21.4: the Disconnect button's lambda (javap) and the private onDisconnect it reports through.
+	@Inject(method = "method_19836", at = @At("HEAD"), cancellable = true, require = 0)
+	*///?}
 	private void stellar$askFirst(Button button, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
 		if (!Modules.SMART_DISCONNECT.shouldAsk(mc)) return;
 		ci.cancel();
 		PauseScreen self = (PauseScreen) (Object) this;
+		//? if >=1.21.5 {
 		Modules.SMART_DISCONNECT.confirmVanilla(mc, self, () -> mc.getReportingContext().draftReportHandled(mc, self,
 			() -> mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE), true));
+		//?} else
+		/*Modules.SMART_DISCONNECT.confirmVanilla(mc, self, () -> mc.getReportingContext().draftReportHandled(mc, self, this::onDisconnect, true));*/
 	}
 }

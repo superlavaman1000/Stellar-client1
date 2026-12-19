@@ -37,24 +37,34 @@ public abstract class ServerEntryVersionMixin {
 		}
 	}
 
+	//? if >=1.21.5 {
 	@Inject(method = "extractContent", at = @At("TAIL"))
 	private void stellar$versionTag(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+	//?} else {
+	/*@Inject(method = "render", at = @At("TAIL"))
+	private void stellar$versionTag(GuiGraphicsExtractor g, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered,
+		float a, CallbackInfo ci) {
+	*///?}
 		String label = ServerVersions.rowLabel(serverData);
 		if (label == null) return;
 		ServerSelectionList.OnlineServerEntry self = (ServerSelectionList.OnlineServerEntry) (Object) this;
 		Minecraft mc = Minecraft.getInstance();
+		//? if >=1.21.5 {
+		int contentRight = self.getContentRight(), contentX = self.getContentX(), contentY = self.getContentY();
+		//?} else
+		/*int contentRight = left + width, contentX = left, contentY = top;*/
 		// Where Minecraft put the player count (or the version when incompatible), as in extractContent.
 		Component status = serverData.state() == ServerData.State.INCOMPATIBLE
 			? serverData.version.copy().withStyle(ChatFormatting.RED) : serverData.status;
-		int statusX = self.getContentRight() - 10 - 5 - mc.font.width(status) - 5;
+		int statusX = contentRight - 10 - 5 - mc.font.width(status) - 5;
 		boolean forced = !label.startsWith(ServerVersions.AUTO);
 		float tw = Text.width(TextRole.CAPTION, label) + 8;
 		float right = statusX - (mc.font.width(status) > 0 ? 5 : 0);
 		float x = right - tw;
-		float y = self.getContentY();
+		float y = contentY;
 		float h = 9;
 		// Keep clear of the server's name.
-		float nameRight = self.getContentX() + 35 + mc.font.width(serverData.name) + 6;
+		float nameRight = contentX + 35 + mc.font.width(serverData.name) + 6;
 		if (x < nameRight) return;
 		int accent = Tokens.accent();
 		Paint.rect(g, x, y, tw, h, Tokens.R_CONTROL, forced ? Theme.withAlpha(accent, 0x40) : 0x50101418);
@@ -65,7 +75,10 @@ public abstract class ServerEntryVersionMixin {
 			String tip = forced ? "Stellar joins this server with Minecraft " + label + ". Change it with Edit."
 				: joins != null ? "Auto: Stellar joins with Minecraft " + joins + ", the version this server reports. Change it with Edit."
 				: "Auto: Stellar finds this server's version when it answers. Change it with Edit.";
+			//? if >=1.21.5 {
 			g.setTooltipForNextFrame(mc.font.split(Component.literal(tip), 200), mouseX, mouseY);
+			//?} else
+			/*if (mc.screen != null) mc.screen.setTooltipForNextRenderPass(mc.font.split(Component.literal(tip), 200));*/
 		}
 	}
 }
