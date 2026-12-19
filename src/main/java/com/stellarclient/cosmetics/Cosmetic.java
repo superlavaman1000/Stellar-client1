@@ -123,9 +123,8 @@ public enum Cosmetic {
 	GARDEN_SNAIL("Garden Snail", Slot.HAT, Rarity.RARE, "A snail with a spiral shell, eye stalks swaying, in no hurry at all.", HeadPets::snail, false),
 	SLEEPY_CAT("Sleepy Cat", Slot.HAT, Rarity.LEGENDARY, "A ginger cat asleep on your head, its tail hanging down past your ear.", HeadPets::cat, false),
 
-	// ---- The music set: a boombox, two day-cycle capes, a sheet music halo and piano key wings (models in models/MusicGear, capes painted by tools/capes/CapeDayCycle.java) ----
+	// ---- The music set: a boombox pet, two day-cycle capes, a sheet music halo and piano key wings (models in models/MusicGear, capes painted by tools/capes/CapeDayCycle.java) ----
 	BOOMBOX("Boombox", Slot.PET, Rarity.LEGENDARY, "A retro boombox that floats along beside you, speakers thumping, tape turning and notes drifting up.", MusicGear::boomboxPet, false),
-	BOOMBOX_PACK("Boombox Pack", Slot.BACK, Rarity.EPIC, "A boombox slung on your back by a chest strap, speakers pumping to the beat and notes floating up.", MusicGear::boomboxBack, false),
 	CITY_SKYLINE("City Skyline", Slot.CAPE, Rarity.CELESTIAL, "A whole day over the city: sunrise, bright noon, a golden sunset, then a night of lit windows.", "city_skyline", false),
 	OCEAN_HORIZON("Ocean Horizon", Slot.CAPE, Rarity.CELESTIAL, "A whole day at sea: the sun rises, glitters on the water and sets, then the moon and a lighthouse take over.", "ocean_horizon", false),
 	SHEET_MUSIC_HALO("Sheet Music Halo", Slot.HAT, Rarity.LEGENDARY, "A gilt-edged ring of sheet music, clef and notes and all, turning slowly over your head.", MusicGear::sheetMusicHalo, false),
@@ -144,16 +143,8 @@ public enum Cosmetic {
 	MELODY("Melody", Slot.AURA, Rarity.UNCOMMON, "Colourful music notes bounce up as you move.", false),
 
 	// ---- Shield skins: your shield drawn with another look (see shield/Looks and shield/ShieldSkins) ----
-	DOOR_SHIELD("Wooden Door", Slot.SHIELD, Rarity.UNCOMMON, "Oak planks painted on a plain shield: four sunk panels, iron straps and a brass ring knocker.", false),
-	VIKING_SHIELD("Viking Round", Slot.SHIELD, Rarity.RARE, "A red and cream swirl around an iron boss, inside a blue border of brass studs.", false),
-	OBSIDIAN_SHIELD("Obsidian Slab", Slot.SHIELD, Rarity.RARE, "Black obsidian with a violet chevron and three crying tears that glow softly.", false),
-	RIOT_SHIELD("Riot Shield", Slot.SHIELD, Rarity.EPIC, "Gunmetal with a white visor band, a yellow and black hazard stripe and corner bolts.", false),
 	CRYSTAL_SHIELD("Crystal Pane", Slot.SHIELD, Rarity.EPIC, "A field of pale crystal diamonds around a cut gem, with glints that twinkle.", false),
-	FROZEN_SHIELD("Frozen", Slot.SHIELD, Rarity.EPIC, "Ice blue fading to white, icicles along the top, a snowflake and a frosted edge.", false),
 	STELLAR_SHIELD("Stellar", Slot.SHIELD, Rarity.EPIC, "Midnight starfield in a cyan to purple border, an orbit ring and a glowing four-point star.", false),
-	STAINED_GLASS_SHIELD("Stained Glass", Slot.SHIELD, Rarity.LEGENDARY, "Coloured panes in dark lead around a pointed lancet window, inside a gold border.", false),
-	DRAGON_SCALE_SHIELD("Dragon Scale", Slot.SHIELD, Rarity.LEGENDARY, "Overlapping green scales split by a bone spine, with an amber eye that glows.", false),
-	ROYAL_SHIELD("Royal", Slot.SHIELD, Rarity.LEGENDARY, "Blue damask with gold dots and border, a jewelled crown and a ruby on a gold lozenge.", false),
 	MOLTEN_SHIELD("Molten", Slot.SHIELD, Rarity.CELESTIAL, "Basalt plates on lava: the cracks glow and the heat flows up from the base.", false),
 	GALAXY_SHIELD("Galaxy", Slot.SHIELD, Rarity.CELESTIAL, "Deep space with drifting nebulae, a spiral galaxy in the middle and twinkling stars.", false),
 
@@ -164,7 +155,7 @@ public enum Cosmetic {
 	TRIM_IVY("Ivy", Slot.TRIM, Rarity.RARE, "A vine winding up your armor, a leaf every few steps.", false),
 	TRIM_CIRCUIT("Circuit", Slot.TRIM, Rarity.EPIC, "Circuit traces with right-angle turns and bright solder points.", false),
 	TRIM_RUNIC("Runic", Slot.TRIM, Rarity.EPIC, "A band of runes between two lines across the chest, brow and boots.", false),
-	TRIM_CONSTELLATION("Constellation", Slot.TRIM, Rarity.LEGENDARY, "Bright stars joined by faint lines, scattered over every plate.", false),
+	TRIM_CONSTELLATION("Constellation", Slot.TRIM, Rarity.LEGENDARY, "Twinkling stars over every plate, and whole constellations traced in fine lines down the legs and across the boots.", false),
 	TRIM_REGAL("Regal", Slot.TRIM, Rarity.LEGENDARY, "A fine border, a dotted inner line and a diamond on the chest and brow.", false),
 
 	// ---- Emotes: animations played from the emote wheel (see com.stellarclient.emotes.EmoteClips) ----

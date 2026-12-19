@@ -84,7 +84,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			return;
 		}
 		if ("musicset".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
-			// The music set: boombox pet and pack, day-cycle capes, sheet music halo, piano wings (MusicSetShots).
+			// The music set: boombox pet, day-cycle capes, sheet music halo, piano wings (MusicSetShots).
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 				ctx.runOnClient(StellarClientGameTest::resetAll);
 				ctx.waitTicks(40);
@@ -252,6 +252,18 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				ctx.runOnClient(StellarClientGameTest::resetAll);
 				ctx.waitTicks(40);
 				SkinsCloseups.run(ctx, world);
+			}
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		if ("constellation".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The Constellation trim on full suits from the front, side and back, and close on the legs and boots (SkinsCloseups).
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				SkinsCloseups.constellation(ctx, world);
 			}
 			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
