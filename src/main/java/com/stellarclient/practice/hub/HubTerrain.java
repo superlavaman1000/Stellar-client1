@@ -52,11 +52,17 @@ public final class HubTerrain {
 			for (int i = 0; i < 64; i++) cell[i] = biomes[bio[i]];
 			cells[index] = cell;
 		});
+		//? if >=26.3 {
 		chunk.fillBiomesFromNoise((qx, qy, qz) -> {
+		//?} else
+		/*chunk.fillBiomesFromNoise((qx, qy, qz, sampler) -> {*/
 			int index = (qy >> 2) - minSection;
 			Holder<Biome>[] cell = index >= 0 && index < sections ? cells[index] : null;
 			return cell == null ? biomes[0] : cell[(qy & 3) << 4 | (qz & 3) << 2 | qx & 3];
+		//? if >=26.3 {
 		});
+		//?} else
+		/*}, null);*/
 		Heightmap.primeHeightmaps(chunk, EnumSet.allOf(Heightmap.Types.class));
 		s.generated.incrementAndGet();
 		return true;

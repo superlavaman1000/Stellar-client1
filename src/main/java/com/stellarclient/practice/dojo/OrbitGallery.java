@@ -101,7 +101,7 @@ final class OrbitGallery {
   var list=new ArrayList<Component>();
   for(int i=0;i<4;i++)list.add(Component.literal(i<lines.length?lines[i]:""));
   if(!(w.getBlockEntity(pos) instanceof SignBlockEntity s))return;
-  s.setText(new SignText(list,list,color,true),SignTextSlot.FRONT);
+  com.stellarclient.compat.Signs.set(s,com.stellarclient.compat.Signs.of(list,color,true),true);
   s.setWaxed(true);s.setChanged();
   w.sendBlockUpdated(pos,w.getBlockState(pos),w.getBlockState(pos),3);
  }
