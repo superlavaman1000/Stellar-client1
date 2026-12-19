@@ -704,10 +704,11 @@ rename1211('26.1', /\b((?:[a-z]\w*\.)*)ChunkPos\.containing\(/, 'new $1ChunkPos/
 }
 // Game tests.
 rename1211('26.1', /\bmc\.resizeGui\(\)/, 'mc.resizeDisplay()', /\bmc\.resizeDisplay\(\)/, 'mc.resizeGui()')
-rename1211('26.1', /\bmc\.gameRenderer\.mainRenderTarget\(\)/, 'mc.getMainRenderTarget()', /\bmc\.getMainRenderTarget\(\)/, 'mc.gameRenderer.mainRenderTarget()')
+// 26.2 moved the main render target to GameRenderer (26.1 has Minecraft.getMainRenderTarget() too).
+rename1211('26.2', /\bmc\.gameRenderer\.mainRenderTarget\(\)/, 'mc.getMainRenderTarget()', /\bmc\.getMainRenderTarget\(\)/, 'mc.gameRenderer.mainRenderTarget()')
 rename1211('26.1', /\bmc\.gameRenderer\.(?:mainCamera|getMainCamera)\(\)\.getFov\(\)/, 'com.stellarclient.compat.Cameras.fov(mc.gameRenderer.getMainCamera())', /\bcom\.stellarclient\.compat\.Cameras\.fov\(mc\.gameRenderer\.getMainCamera\(\)\)/, 'mc.gameRenderer.mainCamera().getFov()')
 rename1211('26.1', /\bworld\.getConnection\(\)\.waitForChunksRender\(\)/, 'world.getClientWorld().waitForChunksRender()', /\bworld\.getClientWorld\(\)\.waitForChunksRender\(\)/, 'world.getConnection().waitForChunksRender()')
-rename1211('26.1', /\bserver\.getWorldData\(\)\.setAllowCommands\(/, 'server.getPlayerList().setAllowCommandsForAllPlayers(', /\bserver\.getPlayerList\(\)\.setAllowCommandsForAllPlayers\(/, 'server.getWorldData().setAllowCommands(')
+rename1211('26.2', /\bserver\.getWorldData\(\)\.setAllowCommands\(/, 'server.getPlayerList().setAllowCommandsForAllPlayers(', /\bserver\.getPlayerList\(\)\.setAllowCommandsForAllPlayers\(/, 'server.getWorldData().setAllowCommands(')
 rename1211('26.1', /\.addPlayerMessage\(/, '.addMessage/*player*/(', /\.addMessage\/\*player\*\/\(/, '.addPlayerMessage(')
 rename1211('26.1', /\.addServerSystemMessage\(/, '.addMessage/*server*/(', /\.addMessage\/\*server\*\/\(/, '.addServerSystemMessage(')
 rename1211('26.1', /\.swing\(([\w.]+), net\.minecraft\.world\.item\.component\.SwingAnimation\.DEFAULT, (\w+)\)/, '.swing($1, $2)/*anim*/', /\.swing\(([\w.]+), (\w+)\)\/\*anim\*\//, '.swing($1, net.minecraft.world.item.component.SwingAnimation.DEFAULT, $2)')
@@ -723,6 +724,24 @@ rename1211('26.3', /\(Lcom\/mojang\/renderpearl\/api\/pipeline\/RenderPipeline;/
 rename1211('26.3', /, com\.mojang\.renderpearl\.api\.pipeline\.RenderPipeline pipeline\b/, ', com.mojang.blaze3d.pipeline.RenderPipeline/*rp*/ pipeline', /, com\.mojang\.blaze3d\.pipeline\.RenderPipeline\/\*rp\*\/ pipeline\b/, ', com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline')
 rename1211('26.1', /(\w)\(LevelRenderContext context\b/, '$1(WorldRenderContext context', /(\w)\(WorldRenderContext context\b/, '$1(LevelRenderContext context')
 // ==== end of the 1.21.11 renames ====================================================================
+// ---- 26.1 family (Minecraft 26.1, 26.1.1, 26.1.2): docs/port/26.1.md ----
+// The 1.21.11 renames above (rename1211, everything older than 26.2 or 26.3) cover what changed in 26.2 for 26.1
+// as well: the Gui/Hud split, mainCamera, EntityTypes, the coloured block collections, the GPU package. This one
+// is 26.1 only, one way, and registered only when building 26.1.
+def stellar261 = sc.current.parsed.matches('>=26.1') && sc.current.parsed.matches('<26.2')
+if (stellar261) {
+	[
+		// The Fabric client game test API (5.1.0) names the client level getClientLevel() there (game tests only).
+		['world.getConnection().waitForChunksRender()', 'world.getClientLevel().waitForChunksRender()'],
+	].each { entry ->
+		def (String from, String to) = entry
+		sc.replacements.regex(true) {
+			replace(java.util.regex.Pattern.quote(from), java.util.regex.Matcher.quoteReplacement(to), '(?!)', '')
+		}
+	}
+}
+// ---- end 26.1 family ----
+
 // ===== 1.21 family (Minecraft 1.21, 1.21.1) ===== renames and moves, see docs/port/1.21.md.
 // 26.3 text -> 1.21 text. Classes in com.stellarclient.compat.mc121 are 1.21 stand-ins that keep 26.3's names.
 if (sc.current.parsed.matches('<1.21.2')) {

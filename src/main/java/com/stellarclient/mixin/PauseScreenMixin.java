@@ -40,6 +40,9 @@ public abstract class PauseScreenMixin {
 	@Inject(method = "lambda$createPauseMenu$10", at = @At("HEAD"), cancellable = true, require = 0)
 	//?} else if >=26.2 {
 	/*@Inject(method = "lambda$createPauseMenu$11", at = @At("HEAD"), cancellable = true, require = 0)
+	*///?} else if =26.1 {
+	/*// 26.1 is unobfuscated: the Disconnect lambda keeps its compiled name.
+	@Inject(method = "lambda$createPauseMenu$6", at = @At("HEAD"), cancellable = true, require = 0)
 	*///?} else if >=1.21.2 {
 	/*@Inject(method = "method_19836", at = @At("HEAD"), cancellable = true, require = 0)
 	*///?}

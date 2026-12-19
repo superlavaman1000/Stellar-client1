@@ -45,8 +45,9 @@ public abstract class ScreenEffectRendererMixin {
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererMixin {
 	/** Moves the first-person fire overlay down so it covers less of the screen. */
+	// 26.1 and 1.21.5 to 1.21.11: renderScreenEffect draws it with renderFire(PoseStack, MultiBufferSource, sprite).
 	//? if !=1.21.4 {
-	//? if >=26.1 {
+	//? if >=26.2 {
 	@WrapOperation(method = "submit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submitFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;)V"))
 	private void stellar$lowFire(PoseStack poseStack, SubmitNodeCollector collector, TextureAtlasSprite sprite, Operation<Void> original) {

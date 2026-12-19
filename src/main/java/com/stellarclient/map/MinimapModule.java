@@ -454,7 +454,9 @@ public class MinimapModule extends HudModule {
 				out[row + i] = c;
 			}
 		}
-		//? if !=1.21.4 {
+		//? if =26.1 {
+		/*org.lwjgl.system.MemoryUtil.memIntBuffer(texture.getPixels().getPointer(), texture.getPixels().getWidth() * texture.getPixels().getHeight()).put(out, 0, tn * tn);
+		*///?} elif !=1.21.4 {
 		texture.getPixels().getPixelBytes().order(ByteOrder.nativeOrder()).asIntBuffer().put(out, 0, tn * tn);
 		//?} else {
 		/*com.mojang.blaze3d.platform.NativeImage pixels = texture.getPixels();

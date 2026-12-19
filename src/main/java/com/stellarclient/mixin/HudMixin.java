@@ -149,7 +149,11 @@ public abstract class HudMixin {
 	@WrapWithCondition(method = "extractCameraOverlays", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/Hud;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V"))
 	private boolean stellar$pumpkin(Hud hud, GuiGraphicsExtractor graphics, Identifier texture, float alpha) {
-	//?} else {
+	//?} else if =26.1 {
+	/*@WrapWithCondition(method = "extractCameraOverlays", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/Gui;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V"))
+	private boolean stellar$pumpkin(net.minecraft.client.gui.Gui hud, GuiGraphicsExtractor graphics, Identifier texture, float alpha) {
+	*///?} else {
 	/*@WrapWithCondition(method = "renderCameraOverlays", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V"))
 	private boolean stellar$pumpkin(net.minecraft.client.gui.Gui hud, GuiGraphicsExtractor graphics, Identifier texture, float alpha) {

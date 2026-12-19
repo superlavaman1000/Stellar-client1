@@ -287,8 +287,10 @@ public final class ShieldSkins {
 		//? if !=1.21.4 {
 		//? if >=26.4 {
 		/*s.artImage.writeToGpuTexture(encoder, s.base.getTexture(), 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
-		*///?} else
+		*///?} elif !=26.1 {
 		encoder.writeToTexture(s.base.getTexture(), s.artImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
+		//?} else
+		/*encoder.writeToTexture(s.base.getTexture(), s.artImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y, w, h, 0, 0);*/
 		//?} else {
 		/*com.stellarclient.compat.Textures.write(s.base, s.artImage, ShieldTexture.ART_X, ShieldTexture.ART_Y);
 		*///?}
@@ -298,8 +300,10 @@ public final class ShieldSkins {
 			//? if !=1.21.4 {
 			//? if >=26.4 {
 			/*s.glowImage.writeToGpuTexture(encoder, s.glow.getTexture(), 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
-			*///?} else
+			*///?} elif !=26.1 {
 			encoder.writeToTexture(s.glow.getTexture(), s.glowImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y);
+			//?} else
+			/*encoder.writeToTexture(s.glow.getTexture(), s.glowImage, 0, 0, ShieldTexture.ART_X, ShieldTexture.ART_Y, w, h, 0, 0);*/
 			//?} else {
 			/*com.stellarclient.compat.Textures.write(s.glow, s.glowImage, ShieldTexture.ART_X, ShieldTexture.ART_Y);
 			*///?}
