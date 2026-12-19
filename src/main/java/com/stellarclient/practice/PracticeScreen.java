@@ -124,13 +124,13 @@ public class PracticeScreen extends UiScreen {
 
 	/** Asks before installing a fresh Combat Hub (the Reset map button; public for the game test). */
 	public void confirmReset() {
-		Modal.confirm(root, "Reset Combat Hub?", "Installs a fresh copy of the practice map. Your current one is kept as a backup world.",
+		Modal.confirm(root, "Reset Combat Hub?", "Builds a fresh copy of the practice map next time you play. Your current one is kept as a backup world.",
 			"Reset map", () -> {
 				try {
 					String backup = PracticeWorld.reset(minecraft);
-					status = backup == null ? "Fresh copy installed." : "Fresh copy installed. Old one saved as \"" + backup + "\".";
+					status = backup == null ? "A fresh copy is built when you press Play." : "Old one saved as \"" + backup + "\". A fresh copy is built when you press Play.";
 					statusText.color = Tokens.SUCCESS;
-					root.toast(Toast.success("Combat Hub reset", "A fresh copy is installed."));
+					root.toast(Toast.success("Combat Hub reset", "A fresh copy is built when you press Play."));
 				} catch (java.io.IOException e) {
 					status = "Couldn't reset: " + e.getMessage();
 					statusText.color = Tokens.DANGER;

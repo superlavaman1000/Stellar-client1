@@ -150,6 +150,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("orbitexport".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Dev tool, not a test: exports a hub world as version-independent hub data and checks the builder (HubExportTool).
+			ctx.runOnClient(StellarClientGameTest::resetAll);
+			HubExportTool.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("orbitbuild".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Dev tool, not a test: rebuilds the Orbit hub as the compact Orbit Hall and packs the map (OrbitBuildTool).
 			ctx.runOnClient(StellarClientGameTest::resetAll);
@@ -1771,7 +1780,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		// The launcher's Practice button: unpack Combat Hub, open it, enter an arena and spawn the bot.
 		ctx.runOnClient(com.stellarclient.practice.PracticeWorld::open);
 		waitFor(ctx, () -> com.stellarclient.practice.PracticeWorld.inPracticeWorld(net.minecraft.client.Minecraft.getInstance()),
-			"Combat Hub to open", 1200);
+			"Combat Hub to open", 12000);
 		ctx.waitTicks(100);
 		ctx.takeScreenshot("stellar-33-combat-hub");
 		ctx.setScreen(() -> new com.stellarclient.practice.PracticeScreen(null));
