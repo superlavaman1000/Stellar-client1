@@ -1,0 +1,30 @@
+package com.stellarclient.mixin;
+
+import com.stellarclient.inventory.InventoryStyle;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Inventory Style: marks the background pass of a container screen and replaces the dim behind it. */
+@Mixin(Screen.class)
+public abstract class InventoryStyleScreenMixin {
+	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
+	private void stellar$beginBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+		InventoryStyle.beginBackground((Screen) (Object) this);
+	}
+
+	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+		target = "Lnet/minecraft/client/gui/screens/Screen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
+	private void stellar$endBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+		InventoryStyle.endBackground();
+	}
+
+	@Inject(method = "extractTransparentBackground", at = @At("HEAD"), cancellable = true)
+	private void stellar$dim(GuiGraphicsExtractor g, CallbackInfo ci) {
+		if (InventoryStyle.drawDim((Screen) (Object) this, g)) ci.cancel();
+	}
+}

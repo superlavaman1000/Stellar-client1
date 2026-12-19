@@ -64,6 +64,7 @@ public final class Modules {
 	public static final com.stellarclient.pvp.PotionAlertsModule POTION_ALERTS = new com.stellarclient.pvp.PotionAlertsModule();
 	public static final com.stellarclient.pvp.KillEffectsModule KILL_EFFECTS = new com.stellarclient.pvp.KillEffectsModule();
 	public static final com.stellarclient.inventory.InventoryModule INVENTORY = new com.stellarclient.inventory.InventoryModule();
+	public static final com.stellarclient.inventory.InventoryStyleModule INVENTORY_STYLE = new com.stellarclient.inventory.InventoryStyleModule();
 	public static final com.stellarclient.inventory.KitsModule KITS = new com.stellarclient.inventory.KitsModule();
 	public static final com.stellarclient.practice.PracticeModule PRACTICE = new com.stellarclient.practice.PracticeModule();
 	public static final com.stellarclient.studio.StudioModule STUDIO = new com.stellarclient.studio.StudioModule();
@@ -121,6 +122,7 @@ public final class Modules {
 		ALL.add(TOGGLE_SNEAK);
 		ALL.add(KEYBINDS);
 		ALL.add(INVENTORY);
+		ALL.add(INVENTORY_STYLE);
 		ALL.add(KITS);
 		ALL.add(DEATH_WAYPOINTS);
 		ALL.add(WAYPOINT_MARKERS);
