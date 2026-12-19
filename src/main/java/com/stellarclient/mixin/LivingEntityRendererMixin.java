@@ -1,11 +1,10 @@
 package com.stellarclient.mixin;
-//? if >=1.21.9 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.CosmeticsLayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-//? if !=1.21.2 {
+//? if >=1.21.9 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 //?}
@@ -18,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // follow on their own (see PetFollowers) can be drawn at their own place in the world.
 @Mixin(LivingEntityRenderer.class)
 public class LivingEntityRendererMixin {
-	//? if =1.21.2 {
+	//? if <1.21.9 {
 	/*@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
 		at = @At("HEAD"))
 	private void stellar$petOrigin(LivingEntityRenderState state, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
@@ -41,4 +40,3 @@ public class LivingEntityRendererMixin {
 	}
 	//?}
 }
-//?}

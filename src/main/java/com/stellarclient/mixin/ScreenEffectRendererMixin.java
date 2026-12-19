@@ -34,6 +34,41 @@ public abstract class ScreenEffectRendererMixin {
 	}
 	// The totem pop animation is in GameRenderer on 1.21.2 (GameRendererMixin).
 }
+*///?} else if >=1.21.6 && <1.21.9 {
+/*@Mixin(ScreenEffectRenderer.class)
+public abstract class ScreenEffectRendererMixin {
+	// 1.21.6 to 1.21.8: an instance renderer drawing straight into a MultiBufferSource.
+	@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
+	private void stellar$lowFire(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, Operation<Void> original) {
+		float offset = Modules.PVP_OPTIMIZER.fireOffset();
+		if (offset <= 0) {
+			original.call(poseStack, buffers);
+			return;
+		}
+		poseStack.pushPose();
+		poseStack.translate(0, -offset, 0);
+		original.call(poseStack, buffers);
+		poseStack.popPose();
+	}
+
+	@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
+	private void stellar$clearWater(net.minecraft.client.Minecraft mc, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, Operation<Void> original) {
+		if (!Modules.CLEAR_WATER.hidesTint()) original.call(mc, poseStack, buffers);
+	}
+
+	@WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderStatic(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;IILcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/level/Level;I)V"))
+	private void stellar$totemSize(net.minecraft.client.renderer.entity.ItemRenderer items, net.minecraft.world.item.ItemStack stack,
+		net.minecraft.world.item.ItemDisplayContext context, int light, int overlay, PoseStack poseStack,
+		net.minecraft.client.renderer.MultiBufferSource buffers, net.minecraft.world.level.Level level, int seed, Operation<Void> original) {
+		float s = Modules.PVP_OPTIMIZER.totemScale();
+		if (s <= 0) return;
+		if (s < 0.999f) poseStack.scale(s, s, s);
+		original.call(items, stack, context, light, overlay, poseStack, buffers, level, seed);
+	}
+}
 *///?} else if >=1.21.9 {
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererMixin {

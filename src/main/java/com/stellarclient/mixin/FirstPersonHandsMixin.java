@@ -1,5 +1,4 @@
 package com.stellarclient.mixin;
-//? if >=1.21.9 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stellarclient.module.Modules;
@@ -49,7 +48,7 @@ public abstract class FirstPersonHandsMixin {
 		}
 	}
 
-	//? if =1.21.2 {
+	//? if <1.21.9 {
 	/*@Inject(method = "renderArmWithItem", at = @At("HEAD"))
 	private void stellar$drawing(net.minecraft.client.player.AbstractClientPlayer player, float partialTicks, float xRot,
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
@@ -70,7 +69,7 @@ public abstract class FirstPersonHandsMixin {
 		com.stellarclient.cosmetics.shield.ShieldSkins.beginHand(itemStack);
 	}
 
-	//? if =1.21.2 {
+	//? if <1.21.9 {
 	/*@Inject(method = "renderArmWithItem", at = @At("TAIL"))
 	private void stellar$drawn(net.minecraft.client.player.AbstractClientPlayer player, float partialTicks, float xRot,
 		net.minecraft.world.InteractionHand hand, float attack, net.minecraft.world.item.ItemStack itemStack, float inverseArmHeight,
@@ -89,4 +88,3 @@ public abstract class FirstPersonHandsMixin {
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHand();
 	}
 }
-//?}
