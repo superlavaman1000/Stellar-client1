@@ -27,7 +27,7 @@ import net.minecraft.world.item.Items;
 /**
  * Features testers asked for, for STELLAR_GAMETEST_ONLY=testers: the offhand item in Armor Status, a shield
  * placed separately for each hand in Item View, tier icons in Tier Tagger, Kits for creative mode, and the
- * TNT PvP kit in Combat Hub. STELLAR_QA=armor,itemview,tiers,kits,practice picks sections. Every check prints
+ * TNT PvP kit in Combat Hub (Stellar Orbit's kit 32). STELLAR_QA=armor,itemview,tiers,kits,practice picks sections. Every check prints
  * "[QA] PASS" or "[QA] FAIL" and the run fails at the end if any check failed. Screenshots: testers-*.
  */
 final class QaTesterTests {
@@ -559,65 +559,59 @@ final class QaTesterTests {
 		ctx.waitTicks(3);
 		command(ctx, "kit tnt_pvp");
 		ctx.waitTicks(15);
+		// Stellar Orbit's kit 32: 128 TNT, flint and steel, a netherite sword first, Protection III diamond.
 		String kit = ctx.computeOnClient(mc -> {
 			var inv = mc.player.getInventory();
-			int tnt = inv.countItem(Items.TNT), obsidian = inv.countItem(Items.OBSIDIAN), pearls = inv.countItem(Items.ENDER_PEARL);
-			boolean lighter = inv.countItem(Items.FLINT_AND_STEEL) == 1 && inv.countItem(Items.REDSTONE_BLOCK) == 64;
-			boolean blast = true;
-			var blastProtection = mc.level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-				.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.BLAST_PROTECTION);
+			int tnt = inv.countItem(Items.TNT);
+			boolean lighter = inv.countItem(Items.FLINT_AND_STEEL) == 1;
+			boolean diamond = true;
+			var protection = mc.level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+				.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION);
 			for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-				blast &= net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(blastProtection, mc.player.getItemBySlot(slot)) == 4;
+				diamond &= net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(protection, mc.player.getItemBySlot(slot)) == 3;
 			}
-			return "tnt=" + tnt + " obsidian=" + obsidian + " pearls=" + pearls + " lighter=" + lighter + " blast4=" + blast
-				+ " offhand=" + mc.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING) + " totems=" + inv.countItem(Items.TOTEM_OF_UNDYING)
-				+ " hotbar0=" + inv.getItem(0).is(Items.NETHERITE_SWORD) + " hotbar1=" + inv.getItem(1).is(Items.TNT);
+			return "tnt=" + tnt + " lighter=" + lighter + " prot3=" + diamond + " hotbar0=" + inv.getItem(0).is(Items.NETHERITE_SWORD)
+				+ " hotbar2=" + inv.getItem(2).is(Items.FLINT_AND_STEEL) + " hotbar6=" + inv.getItem(6).is(Items.TNT);
 		});
-		check("/kit tnt_pvp gives the TNT PvP kit",
-			kit.equals("tnt=256 obsidian=128 pearls=48 lighter=true blast4=true offhand=true totems=4 hotbar0=true hotbar1=true"), kit);
+		check("/kit tnt_pvp gives the TNT PvP kit", kit.equals("tnt=128 lighter=true prot3=true hotbar0=true hotbar2=true hotbar6=true"), kit);
 		ctx.getInput().pressKey(InputConstants.KEY_E);
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("testers-practice-2-tnt-kit-inventory");
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		ctx.waitTicks(5);
-		// The kit room: the TNT PvP station stands in the middle, straight ahead as you arrive.
+		// The kit gallery: kit 32 (TNT PvP) is the last chest on the east wall, its button beside it.
 		command(ctx, "kitroom");
 		ctx.waitTicks(40);
 		ctx.takeScreenshot("testers-practice-3-kit-room");
 		ctx.runOnClient(mc -> mc.player.connection.sendCommand("kit 2"));
 		ctx.waitTicks(10);
-		ctx.runOnClient(mc -> {
-			mc.player.setPos(0.5, 65, -45.5);
-			mc.player.setYRot(180);
-			mc.player.setXRot(0);
-		});
+		ctx.runOnClient(mc -> mc.player.connection.sendCommand("tp @s 10.5 65 -16.5 -90 10"));
 		ctx.waitTicks(20);
 		ctx.takeScreenshot("testers-practice-4-tnt-station");
-		// Its button loads the kit, like every other station's.
 		String station = ctx.computeOnClient(mc -> {
 			var level = mc.level;
-			var chest = level.getBlockState(new net.minecraft.core.BlockPos(0, 66, -49));
-			var sign = level.getBlockState(new net.minecraft.core.BlockPos(0, 67, -49));
-			var button = level.getBlockState(new net.minecraft.core.BlockPos(0, 65, -49));
+			var chest = level.getBlockState(new net.minecraft.core.BlockPos(13, 67, -18));
+			var sign = level.getBlockState(new net.minecraft.core.BlockPos(13, 68, -18));
+			var button = level.getBlockState(new net.minecraft.core.BlockPos(13, 67, -16));
 			return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(chest.getBlock()).getPath() + " "
 				+ net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(sign.getBlock()).getPath() + " "
 				+ net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(button.getBlock()).getPath();
 		});
 		check("the TNT PvP station: chest, sign and button", station.equals("chest dark_oak_wall_sign stone_button"), station);
 		ctx.runOnClient(mc -> {
-			var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(0.5, 65.5, -48.9), net.minecraft.core.Direction.SOUTH,
-				new net.minecraft.core.BlockPos(0, 65, -49), false);
+			var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(13.95, 67.5, -15.5), net.minecraft.core.Direction.WEST,
+				new net.minecraft.core.BlockPos(13, 67, -16), false);
 			mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
 		});
 		ctx.waitTicks(15);
 		int tnt = ctx.computeOnClient(mc -> mc.player.getInventory().countItem(Items.TNT));
-		check("the station's button loads TNT PvP", tnt == 256, tnt);
+		check("the station's button loads TNT PvP", tnt == 128, tnt);
 		// In an arena the TNT works: place one, light it, and it goes off.
 		command(ctx, "arena sand");
 		ctx.waitTicks(60);
 		ctx.runOnClient(mc -> {
 			mc.player.setXRot(55);
-			mc.player.getInventory().setSelectedSlot(1);
+			mc.player.getInventory().setSelectedSlot(6);
 		});
 		ctx.waitTicks(5);
 		ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
@@ -630,10 +624,12 @@ final class QaTesterTests {
 		boolean primed = ctx.computeOnClient(mc -> !mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class, mc.player.getBoundingBox().inflate(12)).isEmpty());
 		ctx.takeScreenshot("testers-practice-6-tnt-lit");
 		check("flint and steel lights the kit's TNT in an arena", primed, primed);
+		// Step back before it goes off (the kit has Protection III, not Blast Protection).
+		ctx.runOnClient(mc -> mc.player.connection.sendCommand("tp @s ~ ~ ~12"));
 		ctx.waitTicks(90);
 		boolean alive = ctx.computeOnClient(mc -> mc.player.isAlive());
 		ctx.takeScreenshot("testers-practice-7-after-blast");
-		check("Blast Protection IV: you survive your own TNT", alive, alive);
+		check("you survive your TNT from a safe distance", alive, alive);
 		command(ctx, "hub");
 		ctx.waitTicks(30);
 		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));

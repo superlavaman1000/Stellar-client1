@@ -132,6 +132,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("orbit".equals(System.getenv("STELLAR_GAMETEST_ONLY")) || "orbitcompat".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Stellar Orbit, the built-in Combat Hub (OrbitTests); orbitcompat runs with the Orbit add-on jars in mods.
+			ctx.runOnClient(StellarClientGameTest::resetAll);
+			OrbitTests.run(ctx, "orbitcompat".equals(System.getenv("STELLAR_GAMETEST_ONLY")));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("mapshots".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The minimap and world map in a real world (MapShots); STELLAR_MAPSHOTS=forest,peaks picks places.
 			MapShots.run(ctx);
