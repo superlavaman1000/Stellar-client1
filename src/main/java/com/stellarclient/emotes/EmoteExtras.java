@@ -102,7 +102,7 @@ public final class EmoteExtras {
 			if (size <= 0.01f || (argb >>> 24) < 3) return;
 			anchors[a.ordinal()].transformPosition(tmp.set(x, y, z));
 			cube(tmp.x, tmp.y, tmp.z, size / 2, argb, glow);
-			if (glow && size > 0.2f) cube(tmp.x, tmp.y, tmp.z, size * 1.15f, ((argb >>> 24) / 4) << 24 | (argb & 0xFFFFFF), true);
+			if (glow && size >= 0.6f) cube(tmp.x, tmp.y, tmp.z, size * 1.15f, ((argb >>> 24) / 4) << 24 | (argb & 0xFFFFFF), true);
 		}
 
 		/** The same in the ROOT frame. */
@@ -294,6 +294,8 @@ public final class EmoteExtras {
 		void cube(float x, float y, float z, float half, int argb, boolean glowing) {
 			int a = argb >>> 24;
 			if (a < 90) return; // faint haloes and wisps don't show in a picture
+			// light flung far out (a wave across the ground, a shot on its way) would shrink the figure to a speck
+			if (Math.abs(x) > 20 || Math.abs(z) > 20 || y > 26 || y < GROUND - 1) return;
 			int color = glowing ? Voxels.glow(argb) : a >= 0xF0 ? 0xFF000000 | argb : Voxels.glass(argb, a);
 			Voxels v = new Voxels(half * 2);
 			v.set(0, 0, 0, color);

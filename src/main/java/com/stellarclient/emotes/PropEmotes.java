@@ -122,9 +122,9 @@ final class PropEmotes {
 		// Snowflakes streaming past.
 		for (int i = 0; i < 26; i++) {
 			float x = (rand(i, 21) - 0.5f) * 56, z0 = rand(i, 22) * 90;
-			float z = 45 - (z0 + t * 1.6f) % 90, y = 20 - (rand(i, 23) * 44 + t * 0.35f) % 44;
+			float z = 45 - (z0 + t * 1.6f) % 90, y = 4 - (rand(i, 23) * 28 + t * 0.35f) % 28;
 			float edge = Math.min(1, Math.min((45 - z) / 10, (z + 45) / 10));
-			c.bit(x + Mth.sin(t * 0.1f + i) * 1.5f, y, z, 0.5f, fade(0xFFFFFFFF, edge * 0.9f * s), true);
+			c.bit(x + Mth.sin(t * 0.1f + i) * 1.5f, y, z, 0.4f, fade(0xFFFFFFFF, edge * 0.95f * s), true);
 		}
 		// Bells jingle: little gold sparkles twinkling off them.
 		for (int side = -1; side <= 1; side += 2) {
@@ -273,9 +273,9 @@ final class PropEmotes {
 
 	/** Floats up, arms a little out and palms up, chin raised, and hovers in a glow of light. Loops until you move. */
 	private static Clip ascension() {
-		Pose calm = rest().arms(14, -4, 30).rightLeg(-7, 0, 2).leftLeg(5, 0, 1).head(-12, 0, 0).headFree(0.85f).torso(-3, 0, 0);
-		Pose high = calm.copy().up(ASCEND_TOP).arms(16, -4, 36).head(-15, 0, 0);
-		Pose drift = high.copy().up(ASCEND_TOP + 1.4f).arms(18, -4, 40).rightLeg(-9, 0, 3).leftLeg(7, 0, 2).head(-13, 0, -2);
+		Pose calm = rest().arms(14, -4, 30).rightLeg(-7, 0, 2).leftLeg(5, 0, 1).head(-7, 0, 0).headFree(0.85f).torso(-3, 0, 0);
+		Pose high = calm.copy().up(ASCEND_TOP).arms(16, -4, 36).head(-9, 0, 0);
+		Pose drift = high.copy().up(ASCEND_TOP + 1.4f).arms(18, -4, 40).rightLeg(-9, 0, 3).leftLeg(7, 0, 2).head(-8, 0, -2);
 		return new Clip()
 			.at(10, calm.copy().up(0.5f))
 			.at(ASCEND_FROM, high)
@@ -293,10 +293,11 @@ final class PropEmotes {
 		// The halo: a ring of light behind the head, with sparks running round it.
 		float halo = pop(ramp(t, 8, 22)) * Math.min(1, w * 1.5f);
 		if (halo > 0.02f) {
-			c.prop(Anchor.HEAD, EmoteProps.HALO, new Matrix4f().translate(0, 4.5f, -5.5f).scale(halo).rotateZ(t * 0.02f));
+			// on the body, so it stays upright behind the head whichever way the head turns
+			c.prop(Anchor.BODY, EmoteProps.HALO, new Matrix4f().translate(0, 5, -4.8f).scale(halo).rotateZ(t * 0.02f));
 			for (int k = 0; k < 8; k++) {
 				float a = t * 0.07f + k * Mth.TWO_PI / 8;
-				Vector3f p = c.at(Anchor.HEAD, Mth.cos(a) * 6.5f * halo, 4.5f + Mth.sin(a) * 6.5f * halo, -5.2f);
+				Vector3f p = c.at(Anchor.BODY, Mth.cos(a) * 6.8f * halo, 5 + Mth.sin(a) * 6.8f * halo, -4.4f);
 				c.bit(p.x, p.y, p.z, 0.9f * halo, fade(0xFFFFFFFF, 0.9f * on), true);
 			}
 		}

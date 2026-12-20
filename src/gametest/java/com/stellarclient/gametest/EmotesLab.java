@@ -220,7 +220,7 @@ final class EmotesLab {
 			stopAndStand(ctx, world);
 		}
 		// Rock Paper Scissors: the throw comes from the seed sent with the emote, so you and the player watching
-		// you see the same one (here both throw paper).
+		// you see the same one (paper for seed 1, scissors for seed 5).
 		for (int seed : new int[] {1, 5}) {
 			ctx.runOnClient(mc -> {
 				Emotes.clearCooldownForTest();
@@ -294,7 +294,7 @@ final class EmotesLab {
 		ctx.setScreen(() -> new com.stellarclient.gui.WardrobeScreen(null).slot(Cosmetic.Slot.EMOTE).spin(20));
 		ctx.waitTicks(8);
 		ctx.takeScreenshot("em-wardrobe");
-		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_VICTORY, Cosmetic.EMOTE_STAR_SHUFFLE}) {
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_VICTORY, Cosmetic.EMOTE_STAR_SHUFFLE, Cosmetic.EMOTE_SLEIGH_RIDE, Cosmetic.EMOTE_JACK_IN_THE_BOX}) {
 			ctx.runOnClient(mc -> ((com.stellarclient.gui.WardrobeScreen) mc.gui.screen()).previewForTest(c));
 			ctx.waitTicks(4 + (int) EmoteClips.of(c).still());
 			ctx.takeScreenshot("em-wardrobe-preview-" + c.name().substring(6).toLowerCase());
