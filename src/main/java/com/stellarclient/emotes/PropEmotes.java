@@ -463,8 +463,8 @@ final class PropEmotes {
 	/** Drops to the floor and ripples along it: hips up, chest up, legs up, flat again. Loops until you move. */
 	private static Clip worm() {
 		Pose flat = rest().lean(90, 0).up(2).arms(172, 0, 10).head(-66, 0, 0).headFree(1).cape(10);
-		Pose hips = rest().lean(70, 0).up(2).torso(34, 0, 0).arms(168, 0, 12).head(-50, 0, 0).headFree(1).cape(10);
-		Pose chest = rest().lean(90, 0).up(2).torso(-32, 0, 0).arms(118, 0, 10).head(-48, 0, 0).headFree(1).cape(20);
+		Pose hips = rest().lean(64, 0).up(2).torso(42, 0, 0).arms(168, 0, 12).head(-50, 0, 0).headFree(1).cape(10);
+		Pose chest = rest().lean(90, 0).up(2).torso(-38, 0, 0).arms(122, 0, 10).head(-48, 0, 0).headFree(1).cape(20);
 		Pose legs = rest().lean(90, 0).up(2).torso(-8, 0, 0).legs(-26, 0, 2).arms(150, 0, 12).head(-60, 0, 0).headFree(1).cape(10);
 		return new Clip()
 			.at(5, rest().torso(22, 0, 0).arms(-34, 0, 10).up(-0.8f).head(8, 0, 0))
@@ -790,7 +790,7 @@ final class PropEmotes {
 			clip.at(at + 12, step(-2.6f, yaw).leftLeg(0, 4, 13).rightLeg(0, 0, -2).torso(2, 0, -4).arms(24, -8, 22).up(-0.4f), Clip.Ease.OUT);
 			clip.at(at + 16, step(-2.6f, yaw).arms(42, 32, 4).up(0.3f).head(4, 0, 0));
 			clip.at(at + 20, step(0, yaw).rightLeg(-18, 0, 2).torso(4, 0, 0).arms(-10, 0, 18).up(-0.5f));
-			clip.at(at + 24, step(0, yaw).rightLeg(52, 0, 3).leftLeg(-4, 0, 0).torso(-7, 0, 0).arms(-24, 0, 26).head(-4, 0, 0).up(0.4f), Clip.Ease.SNAP);
+			clip.at(at + 24, step(0, yaw).rightLeg(66, 0, 3).leftLeg(-6, 0, 0).torso(-7, 0, 0).arms(-24, 0, 26).head(-4, 0, 0).up(0.4f), Clip.Ease.SNAP);
 			clip.at(at + 28, step(0, yaw - 55).up(1.8f).arms(20, 0, 34).legs(0, 0, 3).head(-3, 0, 0), Clip.Ease.OUT);
 			clip.at(at + 32, rest().arms(10, 0, 14).spin(yaw - 90), Clip.Ease.IN);
 		}
