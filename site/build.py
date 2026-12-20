@@ -3,7 +3,7 @@
 
 Python 3 standard library only. Usage:
 
-    python site/build.py                       # GitHub Pages: https://superlavaman1000.github.io/Stellar-client1/
+    python site/build.py                       # GitHub Pages: https://stellar-client.com/
     python site/build.py --base /              # local preview (python -m http.server --directory site/dist)
     python site/build.py --origin https://example.com --base /   # a custom domain later
 
@@ -26,8 +26,10 @@ import hashlib
 import html
 import json
 import re
+import os
 import shutil
 import sys
+import urllib.request
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
@@ -35,11 +37,12 @@ REPO = SITE.parent
 DIST = SITE / "dist"
 
 # ---- The one place the site's address lives -------------------------------------------------------
-DEFAULT_ORIGIN = "https://superlavaman1000.github.io"
-DEFAULT_BASE = "/Stellar-client1/"
+DEFAULT_ORIGIN = "https://stellar-client.com"
+DEFAULT_BASE = "/"
 # ----------------------------------------------------------------------------------------------------
 
 REPO_URL = "https://github.com/superlavaman1000/Stellar-client1"
+API_RELEASES = "https://api.github.com/repos/superlavaman1000/Stellar-client1/releases?per_page=10"
 STYLES_JSON = REPO / "src/main/resources/assets/stellar/pvp/styles.json"
 MODULES_JSON = REPO / "launcher/src/main/stellar-modules.json"
 
@@ -365,7 +368,8 @@ class Site:
             "latest_url": f"{REPO_URL}/releases/latest",
             "advisory_url": f"{REPO_URL}/security/advisories/new",
             "api_latest": "https://api.github.com/repos/superlavaman1000/Stellar-client1/releases/latest",
-            "api_releases": "https://api.github.com/repos/superlavaman1000/Stellar-client1/releases?per_page=10",
+            "api_releases": API_RELEASES,
+            "snapshot_url": f"{self.base}releases.json",
             "contact_email": email,
             "has_email": bool(email),
             "discord": discord,
@@ -691,6 +695,28 @@ class Site:
         }
         return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
+    def releases_snapshot(self):
+        """The newest releases, saved into the site at build time. The download buttons and changelog
+        ask GitHub's API live first, but GitHub allows each network only 60 requests an hour, so on
+        shared Wi-Fi they fall back to this copy. The site rebuilds after every release and daily."""
+        keep = ("tag_name", "name", "body", "published_at", "html_url", "draft", "prerelease")
+        try:
+            req = urllib.request.Request(API_RELEASES, headers={"Accept": "application/vnd.github+json",
+                                                                "User-Agent": "stellar-site-build"})
+            token = os.environ.get("GITHUB_TOKEN", "").strip()
+            if token:
+                req.add_header("Authorization", f"Bearer {token}")
+            with urllib.request.urlopen(req, timeout=20) as r:
+                data = json.load(r)
+            rels = [{**{k: rel.get(k) for k in keep},
+                     "assets": [{"name": a.get("name"), "size": a.get("size"),
+                                 "browser_download_url": a.get("browser_download_url")} for a in rel.get("assets") or []]}
+                    for rel in data if not rel.get("draft")]
+        except Exception as e:  # offline builds still work: the pages then rely on the live API only
+            print(f"WARNING: couldn't save the release list ({e}); releases.json is empty", file=sys.stderr)
+            rels = []
+        return json.dumps(rels, ensure_ascii=False, separators=(",", ":"))
+
     # ---- output
     def write(self, rel, text):
         p = DIST / rel
@@ -708,6 +734,7 @@ class Site:
         self.write("index.html", self.render_page("en", "home", is_root=True))
         self.write("404.html", self.render_404())
         self.write("sitemap.xml", self.sitemap())
+        self.write("releases.json", self.releases_snapshot())
         self.write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {self.abs_url(self.base)}sitemap.xml\n")
         self.write("site.webmanifest", json.dumps({
             "name": "Stellar Client", "short_name": "Stellar",

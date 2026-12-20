@@ -14,7 +14,11 @@ on:
       - "LICENSE"
       - "THIRD_PARTY_NOTICES.md"
       - ".github/workflows/pages.yml"
+  # release.yml starts this after every release, so the saved release list (releases.json) is current.
   workflow_dispatch:
+  # A daily rebuild as a backstop.
+  schedule:
+    - cron: "17 6 * * *"
 
 permissions:
   contents: read
@@ -34,10 +38,12 @@ jobs:
         with:
           python-version: "3.12"
       - name: Build site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         # For a custom domain later: add --origin https://example.com --base /
         run: python site/build.py
       - name: Check links
-        run: python site/tools/check_links.py --base /Stellar-client1/
+        run: python site/tools/check_links.py --base /
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist

@@ -210,6 +210,18 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) { try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d })); } catch (e) { /* ignore */ } return d; });
   }
+  /* The release list: GitHub's API first, then the copy saved into the site when it was last built
+     (it rebuilds after every release), for networks that hit GitHub's 60-requests-an-hour limit. */
+  function releaseList() {
+    return getJSON(SITE.api.releases, 'stellar-release-list').catch(function () {
+      if (!SITE.api.snapshot) throw new Error('no snapshot');
+      return getJSON(SITE.api.snapshot, 'stellar-release-snapshot').then(function (list) {
+        if (!list || !list.length) throw new Error('empty snapshot');
+        return list;
+      });
+    });
+  }
+  function published(list) { return (list || []).filter(function (r) { return !r.draft && !r.prerelease; }); }
   function installerAsset(rel) {
     var list = (rel && rel.assets) || [];
     for (var i = 0; i < list.length; i++) if (/^Stellar-Launcher-Setup-.*\.exe$/i.test(list[i].name)) return list[i];
@@ -219,8 +231,10 @@
 
   var dlLinks = document.querySelectorAll('[data-dl]');
   var needsLatest = dlLinks.length || document.querySelector('[data-dl-version]');
-  if (needsLatest && SITE.api && SITE.api.latest) {
-    getJSON(SITE.api.latest, 'stellar-release-latest').then(function (rel) {
+  if (needsLatest && SITE.api && SITE.api.releases) {
+    releaseList().then(function (list) {
+      var rel = published(list)[0];
+      if (!rel) throw new Error('no release');
       var asset = installerAsset(rel);
       var ver = rel.tag_name || '';
       if (asset) {
@@ -275,8 +289,8 @@
   }
   var cl = document.getElementById('changelog');
   if (cl && SITE.api && SITE.api.releases) {
-    getJSON(SITE.api.releases, 'stellar-release-list').then(function (list) {
-      var rels = (list || []).filter(function (r) { return !r.draft && !r.prerelease; });
+    releaseList().then(function (list) {
+      var rels = published(list);
       if (!rels.length) { cl.innerHTML = '<p class="muted">' + esc(S.clEmpty) + '</p>'; return; }
       cl.innerHTML = rels.map(function (r, i) {
         var asset = installerAsset(r);
