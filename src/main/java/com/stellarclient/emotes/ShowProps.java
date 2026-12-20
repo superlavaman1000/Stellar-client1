@@ -481,7 +481,7 @@ final class ShowProps {
 				float a = rand(i, 63) * PI * 2;
 				float x = Mth.cos(a) * (2 + life * 6) + Mth.sin(raw * 0.1f + i) * 1.5f, z = Mth.sin(a) * (2 + life * 5) - 3;
 				float y = 9 + life * 18;
-				glow.cube(x, y, z, 0.35f + life * 0.8f, life * 2, i, alpha(0xFFFFFFFF, Math.min(1, life * 6) * (1 - life) * 0.75f * on));
+				light.cube(x, y, z, 0.22f + life * 0.45f, life * 2, i, alpha(0xFFFFFFFF, Math.min(1, life * 6) * (1 - life) * 0.6f * on));
 			}
 		}
 		s.draw(glow);

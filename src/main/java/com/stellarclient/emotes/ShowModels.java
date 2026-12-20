@@ -288,10 +288,11 @@ final class ShowModels {
 		int root = 0xFFE8A41A, mid = 0xFFFFCB2E, tip = 0xFFFFF2A8;
 		// A cap over the top and back of the head.
 		for (int x = -9; x <= 8; x++)
-			for (int y = 9; y <= 17; y++)
+			for (int y = 5; y <= 17; y++)
 				for (int z = -9; z <= 8; z++) {
 					if (HEAD.at(x, y, z)) continue;
-					boolean top = y >= 16, back = z == -9 && y >= 9, sides = (x == -9 || x == 8) && y >= 12 && z <= 2, fringe = z == 8 && y >= 14;
+					// sideburns reach down past the ears, so the gold hides the hair underneath
+					boolean top = y >= 16, back = z == -9 && y >= 5, sides = (x == -9 || x == 8) && (y >= 10 && z <= 5 || y >= 5 && z <= 1), fringe = z == 8 && y >= 14;
 					if (top || back || sides || fringe) v.set(x, y, z, shade(mid, 0.9f + hash(x, y, z, 41) * 0.15f));
 				}
 		// Spikes standing up and swept back, each from its root on the cap out to a glowing tip.
@@ -372,7 +373,14 @@ final class ShowModels {
 			int cx = r * 12;
 			v.carve((x, y, z, c) -> x >= cx - 5 && x <= cx + 4 && y >= 6 && y <= 17 && z >= 4);
 			v.box(cx - 6, 5, 5, cx + 5, 18, 5, (x, y, z) -> x == cx - 6 || x == cx + 5 || y == 5 || y == 18 ? deepGold : 0);
-			v.box(cx - 5, 6, 3, cx + 4, 17, 3, black);
+			// behind the moving reels, a 7 on each (all the picture shows, since it can't draw the reels)
+			v.box(cx - 5, 6, 3, cx + 4, 17, 3, (x, y, z) -> {
+				int dx = x - cx;
+				boolean bar = y >= 14 && y <= 15 && dx >= -3 && dx <= 2;
+				float stem = 2 - (14 - y) * 0.55f;
+				boolean leg = y >= 7 && y < 14 && dx >= Math.round(stem) - 1 && dx <= Math.round(stem);
+				return glow(bar || leg ? 0xFFE0263A : 0xFFF7F3E8);
+			});
 		}
 		// The payout tray at the bottom.
 		v.box(-8, 1, 6, 7, 3, 8, (x, y, z) -> y == 1 || z == 8 ? deepGold : shade(gold, 0.85f));

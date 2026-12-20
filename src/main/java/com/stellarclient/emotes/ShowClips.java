@@ -530,9 +530,9 @@ final class ShowClips {
 
 	/** Hunched over a phone, thumb flicking; now and then a laugh, and a shocked gasp with a hand to the mouth. */
 	private static Clip doomscrolling() {
-		Pose hunch = rest().torso(22, 0, 0).head(26, 0, 0).headFree(0.95f).shoulders(0.5f).rightArm(52, 30, 0).leftArm(14, 12, 6).up(-0.2f);
+		Pose hunch = rest().torso(18, 0, 0).head(20, 0, 0).headFree(0.95f).shoulders(0.5f).rightArm(78, 34, 0).leftArm(16, 12, 6).up(-0.2f);
 		Pose laugh = hunch.copy().torso(14, 0, 0).head(8, 0, 4).shoulders(0.9f).leftArm(34, 30, 0);
-		Pose shock = rest().torso(2, 0, 0).head(-8, 0, 0).headFree(0.95f).rightArm(62, 26, 0).leftArm(126, 40, 0).shoulders(1.0f).up(0.3f);
+		Pose shock = rest().torso(2, 0, 0).head(-8, 0, 0).headFree(0.95f).rightArm(80, 26, 0).leftArm(126, 40, 0).shoulders(1.0f).up(0.3f);
 		float base = SCROLL_IN;
 		return new Clip()
 			.at(base, hunch)

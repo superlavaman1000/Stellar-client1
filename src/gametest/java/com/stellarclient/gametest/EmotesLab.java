@@ -207,7 +207,7 @@ final class EmotesLab {
 		server.runCommand("summon minecraft:mannequin 1.6 100 0.3 {Rotation:[180f,0f]}");
 		ctx.waitTicks(10);
 		view(ctx, 340, 10);
-		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_CLAP, Cosmetic.EMOTE_SIT, Cosmetic.EMOTE_ORBIT}) {
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_CLAP, Cosmetic.EMOTE_SIT, Cosmetic.EMOTE_ORBIT, Cosmetic.EMOTE_POWER_SURGE, Cosmetic.EMOTE_SHADOW_CLONES}) {
 			boolean shown = ctx.computeOnClient(mc -> {
 				for (var e : mc.level.entitiesForRendering()) {
 					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) return Emotes.showOn((LivingEntity) m, c);
@@ -274,7 +274,7 @@ final class EmotesLab {
 		ctx.setScreen(() -> new com.stellarclient.gui.WardrobeScreen(null).slot(Cosmetic.Slot.EMOTE).spin(20));
 		ctx.waitTicks(8);
 		ctx.takeScreenshot("em-wardrobe");
-		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_VICTORY, Cosmetic.EMOTE_STAR_SHUFFLE}) {
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_VICTORY, Cosmetic.EMOTE_STAR_SHUFFLE, Cosmetic.EMOTE_SHADOW_SUMMON, Cosmetic.EMOTE_SPACESHIP_RIDE}) {
 			ctx.runOnClient(mc -> ((com.stellarclient.gui.WardrobeScreen) mc.gui.screen()).previewForTest(c));
 			ctx.waitTicks(4 + (int) EmoteClips.of(c).still());
 			ctx.takeScreenshot("em-wardrobe-preview-" + c.name().substring(6).toLowerCase());
