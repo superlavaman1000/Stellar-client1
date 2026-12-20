@@ -439,7 +439,11 @@ handle('game:launch', async (_e, id, options) => {
       if (state === 'running') {
         hideForGame();
         discord.gameStarted(id, session || {});
-      } else if (state === 'stopped' || state === 'error') discord.gameStopped(id);
+      } else if (state === 'stopped' || state === 'error') {
+        discord.gameStopped(id);
+        // A good moment to update: look for a new launcher as soon as the game closes.
+        updater.check();
+      }
       if ((state === 'stopped' || state === 'error' || state === 'repaired') && activeIds().running.length === 0) showFromGame();
     },
   }, {

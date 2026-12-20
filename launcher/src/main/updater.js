@@ -13,7 +13,9 @@ function updateError(err) {
   return "Couldn't check for updates right now. Try again later.";
 }
 
-const CHECK_EVERY_MS = 60 * 60 * 1000;
+// Every 10 minutes while the launcher is open (and when it opens, and when a game closes), so a new
+// version reaches players soon after it's released.
+const CHECK_EVERY_MS = 10 * 60 * 1000;
 const BUSY_POLL_MS = 5000;
 // Long enough for the "Updating…" pill to be read before the window closes.
 const RESTART_DELAY_MS = 2500;
