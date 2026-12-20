@@ -74,13 +74,21 @@ final class OptimizationsTests {
 		ctx.setScreen(() -> null);
 
 		// A world, drawn with whatever optimization mods are loaded, and the tab over it.
+		boolean worldShots = true;
+		//? if <26.3 {
+		/*// Before 26.3, Fabric API's screenshot draws the world a second time outside the game's own frame, which
+		// Sodium refuses ("Global terrain uniforms have not been updated"). The game's own frames are fine, so the
+		// world still runs and draws; only the pictures of it are left out.
+		worldShots = !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium");
+		*///?}
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			ctx.waitTicks(100);
-			ctx.takeScreenshot("optimizations-world");
+			if (worldShots) ctx.takeScreenshot("optimizations-world");
 			ctx.setScreen(() -> OptimizationsTests.onOptimizations());
 			animate(ctx, 700);
-			ctx.takeScreenshot("optimizations-tab-in-world");
+			if (worldShots) ctx.takeScreenshot("optimizations-tab-in-world");
 			ctx.setScreen(() -> null);
+			ctx.waitTicks(40);
 		}
 		System.out.println("[Stellar] Optimizations: all checks passed");
 	}
