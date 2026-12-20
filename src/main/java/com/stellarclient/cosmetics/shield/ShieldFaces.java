@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 /**
  * The artwork on every shield skin's face, painted like a banner pattern on a plain vanilla shield. Units are
  * shield texels: x from -5 (left) to 5, y from -10 (top) to 10, the centre at 0, 0 (the inside of the vanilla
- * plate's one-texel wooden rim). Plain Java, no game classes.
+ * plate's one-texel wooden rim). Plain Java, no game classes. More faces live in SkyFaces and EmblemFaces.
  */
 public final class ShieldFaces {
 	private static final Map<String, Supplier<Face>> ALL = new LinkedHashMap<>();
