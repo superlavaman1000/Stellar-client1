@@ -86,6 +86,29 @@ final class InventoryStyleTests {
 						ctx.takeScreenshot(tag + "-" + b.replaceAll("\\[.*", ""));
 						close(ctx);
 					}
+					// The recipe book beside the inventory and the crafting table.
+					world.getServer().runCommand("recipe give @a *");
+					world.getServer().runCommand("give @a sugar 4");
+					world.getServer().runCommand("give @a redstone 4");
+					ctx.runOnClient(mc -> mc.player.getRecipeBook().setOpen(net.minecraft.world.inventory.RecipeBookType.CRAFTING, true));
+					open(ctx, world, "crafting_table");
+					ctx.waitTicks(5);
+					ctx.takeScreenshot(tag + "-crafting-book");
+					close(ctx);
+					ctx.getInput().pressKey(o -> o.keyInventory);
+					ctx.waitForScreen(InventoryScreen.class);
+					ctx.waitTicks(5);
+					ctx.takeScreenshot(tag + "-inventory-book");
+					ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+					ctx.waitTicks(2);
+					ctx.runOnClient(mc -> mc.player.getRecipeBook().setOpen(net.minecraft.world.inventory.RecipeBookType.CRAFTING, false));
+					// A brew in progress: bubbles, the arrow and the fuel gauge, with the guide beside it.
+					String water = "{id:\"minecraft:potion\",count:1,components:{\"minecraft:potion_contents\":{potion:\"minecraft:water\"}}}";
+					open(ctx, world, "brewing_stand{Items:[" + water.replace("{id", "{Slot:0b,id") + "," + water.replace("{id", "{Slot:1b,id") + ","
+						+ water.replace("{id", "{Slot:2b,id") + ",{Slot:3b,id:\"minecraft:nether_wart\",count:4},{Slot:4b,id:\"minecraft:blaze_powder\",count:8}]}");
+					ctx.waitTicks(60);
+					ctx.takeScreenshot(tag + "-brewing-active");
+					close(ctx);
 				}
 			}
 		}

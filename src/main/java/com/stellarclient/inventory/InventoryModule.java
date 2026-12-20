@@ -13,6 +13,7 @@ public class InventoryModule extends Module {
 	public final BooleanSetting itemInfo = add(new BooleanSetting("item_info", "Item info: id, stack size and food values", false));
 	public final BooleanSetting search = add(new BooleanSetting("search", "Inventory search (Ctrl+F in any container)", true));
 	public final BooleanSetting dropProtection = add(new BooleanSetting("drop_protection", "Confirm before dropping valuable items", true));
+	public final BooleanSetting brewingGuide = add(new BooleanSetting("brewing_guide", "Brewing guide beside brewing stands", true));
 	public final BooleanSetting watermark = add(new BooleanSetting("watermark", "Stellar Client mark at the bottom of the screen in inventories, chests and crafting tables", false));
 
 	public InventoryModule() {

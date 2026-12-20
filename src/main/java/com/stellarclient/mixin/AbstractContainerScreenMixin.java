@@ -96,6 +96,7 @@ public abstract class AbstractContainerScreenMixin {
 	private void stellar$searchBox(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
 	//?}
 		ContainerWatermark.render((AbstractContainerScreen<?>) (Object) this, g, leftPos, topPos, imageWidth, imageHeight);
+		com.stellarclient.inventory.BrewingGuide.render((AbstractContainerScreen<?>) (Object) this, g, leftPos, topPos, imageHeight);
 		if (stellar$self() instanceof CreativeModeInventoryScreen) return;
 		InventorySearch.renderBox(stellar$self(), g, Minecraft.getInstance().font, leftPos, topPos, imageWidth);
 	}

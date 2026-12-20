@@ -69,6 +69,10 @@ public abstract class InventoryStyleGraphicsMixin {
 	@Inject(method = "blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIIII)V", at = @At("HEAD"), cancellable = true)
 	private void stellar$tintTabs(java.util.function.Function<Identifier, net.minecraft.client.renderer.RenderType> pipeline, Identifier sprite, int x, int y, int width, int height, int color, CallbackInfo ci) {
 		if (stellar$reblit) return;
+		if (InventoryStyle.replaceSprite((GuiGraphicsExtractor) (Object) this, sprite, x, y, width, height)) {
+			ci.cancel();
+			return;
+		}
 		int tinted = InventoryStyle.tintSprite(sprite, color);
 		if (tinted == color) return;
 		ci.cancel();
@@ -158,6 +162,14 @@ public abstract class InventoryStyleGraphicsMixin {
 	/*private void stellar$tintTabs(Function<ResourceLocation, RenderType> type, ResourceLocation sprite, int x, int y, int width, int height, int color, CallbackInfo ci) {
 	*///?}
 		if (stellar$reblit) return;
+		//? if !=1.21.4 {
+		if (InventoryStyle.replaceSprite((GuiGraphicsExtractor) (Object) this, sprite, x, y, width, height)) {
+		//?} else {
+		/*if (InventoryStyle.replaceSprite((GuiGraphics) (Object) this, sprite, x, y, width, height)) {
+		*///?}
+			ci.cancel();
+			return;
+		}
 		int tinted = InventoryStyle.tintSprite(sprite, color);
 		if (tinted == color) return;
 		ci.cancel();

@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.BrewingStandScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.DispenserScreen;
@@ -22,7 +23,7 @@ import net.minecraft.world.inventory.Slot;
 
 /**
  * Draws container screens in the Inventory Style look. Simple screens (inventory, chests, barrels, ender chests,
- * shulkers, crafting tables, furnaces, hoppers, dispensers) get a fresh panel with a well behind each slot; every other
+ * shulkers, crafting tables, furnaces, brewing stands, hoppers, dispensers) get a fresh panel with a well behind each slot; every other
  * container keeps its vanilla artwork, tinted to match, so its arrows and icons stay where players expect them.
  */
 public final class InventoryStyle {
@@ -33,8 +34,14 @@ public final class InventoryStyle {
 
 	/** Vanilla's label grey; only text in exactly this colour is recoloured, so coloured counts and costs keep theirs. */
 	private static final int LABEL_GREY = 0xFF404040;
+	/** Vanilla's grey panel and slots, for our own panels when Inventory Style is off. */
+	public static final Look VANILLA_LOOK = new Look(0xFFC6C6C6, 0xFF8B8B8B, 0xFF373737, 1, 0, 0, 0xFF555555, 0x80FFFFFF, LABEL_GREY, false, 0.6f, false);
 	private static final String CONTAINER_TEXTURES = "textures/gui/container/";
 	private static final String CREATIVE_TABS = "container/creative_inventory/tab_";
+	private static final String RECIPE_BOOK_TEXTURE = "textures/gui/recipe_book.png";
+	private static final String RECIPE_SPRITES = "recipe_book/";
+	private static final int CRAFTABLE = 0x3050D070;
+	private static final int UNCRAFTABLE = 0x24E04A50;
 
 	private static Look current;
 	private static AbstractContainerScreen<?> screen;
@@ -42,6 +49,7 @@ public final class InventoryStyle {
 	private static boolean inBackground;
 	private static boolean inContents;
 	private static boolean panelDrawn;
+	private static int bookX = Integer.MIN_VALUE;
 
 	private InventoryStyle() {
 	}
@@ -56,7 +64,7 @@ public final class InventoryStyle {
 	public static boolean redrawn(Screen s) {
 		return s instanceof InventoryScreen || s instanceof ContainerScreen || s instanceof ShulkerBoxScreen
 			|| s instanceof CraftingScreen || s instanceof AbstractFurnaceScreen<?> || s instanceof HopperScreen
-			|| s instanceof DispenserScreen;
+			|| s instanceof DispenserScreen || s instanceof BrewingStandScreen;
 	}
 
 	public static void beginBackground(Screen s) {
@@ -92,12 +100,61 @@ public final class InventoryStyle {
 
 	/** Called for every textured blit; true cancels it (the panel was drawn instead). */
 	public static boolean replaceBlit(GuiGraphicsExtractor g, Identifier texture, int x, int y, int width, int height) {
+		if (replaceRecipeBook(g, texture, x, y, width, height)) return true;
 		if (!inBackground || !full || !texture.getPath().startsWith(CONTAINER_TEXTURES)) return false;
 		AbstractContainerScreenAccessor acc = (AbstractContainerScreenAccessor) screen;
 		if (x != acc.stellar$leftPos() || width != acc.stellar$imageWidth()) return false;
 		if (!panelDrawn) {
 			panelDrawn = true;
 			drawScreen(g, screen, current, acc);
+		}
+		return true;
+	}
+
+	/** The recipe book beside a styled container: its page becomes a panel like the container's. */
+	private static boolean replaceRecipeBook(GuiGraphicsExtractor g, Identifier texture, int x, int y, int width, int height) {
+		if (current == null || screen == null || !texture.getPath().equals(RECIPE_BOOK_TEXTURE)) return false;
+		bookX = x;
+		drawPanel(g, current, x, y, width, height);
+		return true;
+	}
+
+	/** Recipe book tabs, recipe slots and the pick-a-recipe pop-up in the style's colours; true cancels the sprite. */
+	public static boolean replaceSprite(GuiGraphicsExtractor g, Identifier sprite, int x, int y, int w, int h) {
+		if (current == null || screen == null || !sprite.getPath().startsWith(RECIPE_SPRITES)) return false;
+		Look look = current;
+		String name = sprite.getPath().substring(RECIPE_SPRITES.length());
+		float r = slotRadius(look);
+		switch (name) {
+			case "tab", "tab_selected" -> {
+				boolean selected = name.equals("tab_selected");
+				// Tabs stop just short of the page, so a see-through panel never doubles up where they meet.
+				int right = bookX == Integer.MIN_VALUE ? x + w : Math.min(x + w, bookX - 2);
+				int fill = selected ? lighten(look.panel(), 0.10f) : darken(look.panel(), 0.25f);
+				float tr = Math.max(r, 2);
+				Paint.rect(g, x, y, right - x, h, tr, fill);
+				if (look.outline() != 0) Paint.outline(g, x, y, right - x, h, tr, 1, look.outline());
+				if (selected) Paint.rect(g, x + 1, y + 5, 2, h - 10, 1, look.strip() != 0 ? look.strip() : look.title());
+			}
+			case "slot_craftable", "slot_uncraftable", "slot_many_craftable", "slot_many_uncraftable" -> {
+				int tint = name.contains("uncraftable") ? UNCRAFTABLE : CRAFTABLE;
+				if (name.contains("many")) {
+					// A second card peeking out behind: this result has more than one recipe.
+					well(g, look, x + 2, y + 2, w - 2, h - 2, r);
+					well(g, look, x, y, w - 2, h - 2, r);
+					Paint.rect(g, x, y, w - 2, h - 2, r, tint);
+				} else {
+					well(g, look, x, y, w, h, r);
+					Paint.rect(g, x, y, w, h, r, tint);
+				}
+			}
+			case "overlay_recipe" -> drawPanel(g, look, x, y, w, h);
+			default -> {
+				if (!name.startsWith("crafting_overlay") && !name.startsWith("furnace_overlay")) return false;
+				well(g, look, x, y, w, h, r);
+				if (name.contains("disabled")) Paint.rect(g, x, y, w, h, r, UNCRAFTABLE);
+				if (name.endsWith("highlighted")) Paint.rect(g, x, y, w, h, r, look.hover());
+			}
 		}
 		return true;
 	}
@@ -151,6 +208,16 @@ public final class InventoryStyle {
 		} else if (s instanceof AbstractFurnaceScreen<?>) {
 			arrow(g, x + 79, y + 34, 22, 16, deco);
 			flame(g, x + 56, y + 36, deco);
+		} else if (s instanceof BrewingStandScreen) {
+			// Tracks for the fuel gauge, the bubbles and the brewing arrow; vanilla draws the live progress into them.
+			g.fill(x + 86, y + 35, x + 89, y + 57, deco);
+			well(g, look, x + 59, y + 43, 20, 6, 2);
+			well(g, look, x + 62, y + 13, 14, 31, 3);
+			Paint.circle(g, x + 66, y + 36, 2, deco);
+			Paint.circle(g, x + 71, y + 28, 2, deco);
+			Paint.circle(g, x + 67, y + 20, 1.5f, deco);
+			well(g, look, x + 96, y + 15, 11, 30, 3);
+			downArrow(g, x + 97, y + 16, 9, 28, deco);
 		}
 		for (Slot slot : s.getMenu().slots) {
 			if (!slot.isActive()) continue;
@@ -174,7 +241,7 @@ public final class InventoryStyle {
 		if (look.strip() != 0) Paint.rect(g, x + Math.max(r, 4), y + 1, w - 2 * Math.max(r, 4), 2, 1, look.strip());
 	}
 
-	private static void well(GuiGraphicsExtractor g, Look look, float x, float y, float w, float h, float r) {
+	public static void well(GuiGraphicsExtractor g, Look look, float x, float y, float w, float h, float r) {
 		if ((look.slot() >>> 24) > 0) Paint.rect(g, x, y, w, h, r, look.slot());
 		if ((look.slotBorder() >>> 24) > 0) Paint.outline(g, x, y, w, h, r, 1, look.slotBorder());
 	}
@@ -192,6 +259,13 @@ public final class InventoryStyle {
 		}
 	}
 
+	private static void downArrow(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+		int cx = x + w / 2;
+		int head = Math.min(w / 2, 5);
+		g.fill(cx - 1, y + 2, cx + 2, y + h - head, color);
+		for (int i = 0; i < head; i++) g.fill(cx - head + i + 1, y + h - head + i, cx + head - i, y + h - head + i + 1, color);
+	}
+
 	private static void flame(GuiGraphicsExtractor g, int x, int y, int color) {
 		Paint.circle(g, x + 7, y + 9, 4, color);
 		for (int i = 0; i < 4; i++) g.fill(x + 6 - i / 2, y + 1 + i, x + 8 + i / 2, y + 2 + i, color);
@@ -200,7 +274,7 @@ public final class InventoryStyle {
 	/** The live preview on the module page: a tiny chest-and-inventory panel. */
 	public static void drawPreview(GuiGraphicsExtractor g, Minecraft mc, Look look, int x, int y, int w, int h) {
 		g.fillGradient(x, y, x + w, y + h, 0xFF5E86C8, 0xFF3F6B2C);
-		if (look == null) look = new Look(0xFFC6C6C6, 0xFF8B8B8B, 0xFF373737, 1, 0, 0, 0xFF555555, 0x80FFFFFF, LABEL_GREY, false, 0.6f, false);
+		if (look == null) look = VANILLA_LOOK;
 		int dimA = Math.round(look.dim() * 0xE0);
 		if (dimA > 0) g.fill(x, y, x + w, y + h, alpha(0xFF0C0D12, dimA));
 		int cols = 9;
