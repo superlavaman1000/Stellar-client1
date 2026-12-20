@@ -37,6 +37,10 @@ const state = {
   switchingTo: null, // the Minecraft version Stellar Client is being switched to
   updates: {}, // id -> [available updates] after "Check for updates"
   checking: new Set(), // instance ids checking or applying updates
+  modTab: {}, // instance id -> 'mods' or 'opt' (the Optimizations tab)
+  opt: {}, // instance id -> the Optimizations tab's data (main/optimizations.js info), or { error }
+  optBusy: new Set(), // "<instance id>:<slug>" being switched, or "<instance id>:recommended"
+  optProgress: {}, // instance id -> "Installing Sodium (1/5)" while the Recommended set installs
   diagnoses: {}, // id -> Stellar Diagnostics result for the last crash
   /** From the main process at start: Discord app configured? developer mode? */
   system: {},
@@ -370,6 +374,7 @@ function go(view, instanceId = null) {
   if (view === 'instance') {
     loadMods(instanceId);
     loadAddon(instanceId);
+    if (state.modTab[instanceId] === 'opt') loadOptimizations(instanceId);
   }
   if (view === 'browse' && !state.browse.results) runSearch();
 }
@@ -1407,7 +1412,19 @@ async function toggleAddon(id) {
   }
 }
 
+/** The Mods / Optimizations switch at the top of an instance's mods section. */
+function modTabsHtml(inst, mods) {
+  const tab = state.modTab[inst.id] || 'mods';
+  return `
+      <div class="seg seg-sm br-seg mod-tabs" data-seg="mod-tab" role="group" aria-label="Mods or optimizations">
+        <span class="br-seg-ind" aria-hidden="true"></span>
+        <button type="button" data-mod-tab="mods" aria-pressed="${tab === 'mods'}">Mods${mods ? ` <span class="faint">${mods.length}</span>` : ''}</button>
+        <button type="button" data-mod-tab="opt" aria-pressed="${tab === 'opt'}">${I['pvp-lightning']}Optimizations</button>
+      </div>`;
+}
+
 function modsSectionHtml(inst) {
+  if (state.modTab[inst.id] === 'opt') return optimizationsHtml(inst);
   const Br = window.StellarBrowse;
   const mods = state.mods[inst.id];
   const enter = Br ? Br.modsEnter(inst.id, mods) : false;
@@ -1443,7 +1460,7 @@ function modsSectionHtml(inst) {
   const checking = state.checking.has(inst.id);
   return `
     <div class="section-head">
-      <h2>Mods ${mods ? `<span class="faint">${mods.length}</span>` : ''}</h2>
+      <h2 class="mod-tabs-head">${modTabsHtml(inst, mods)}</h2>
       <div class="row">
         ${mods && mods.length > 8 ? `<label class="br-search mod-search">${ICONS.browse}<input type="text" id="mod-filter" placeholder="Filter mods" value="${esc(Br ? Br.modFilter() : '')}" spellcheck="false" autocomplete="off" aria-label="Filter mods"></label>` : ''}
         ${(state.updates[inst.id] || []).length ? `<button class="btn btn-update" data-action="update-all" ${checking ? 'disabled' : ''}>Update all (${state.updates[inst.id].length})</button>` : ''}
@@ -1453,6 +1470,146 @@ function modsSectionHtml(inst) {
     </div>
     <div class="panel mod-list">${body}<div class="mod-none muted" hidden>No mods match that filter.</div></div>`;
 }
+
+// ---------- the Optimizations tab (main/optimizations.js) ----------
+
+/** One optimization mod: icon, name, what it speeds up, a note or caution, and its switch. */
+function optRowHtml(inst, m, i, locked) {
+  const busy = state.optBusy.has(`${inst.id}:${m.slug}`) || state.optBusy.has(`${inst.id}:recommended`);
+  const on = m.enabled || m.comesOnPlay;
+  const unavailable = m.available === false && !m.installed;
+  const icon = m.icon
+    ? `<img class="mod-icon" src="${esc(m.icon)}" alt="" loading="lazy">`
+    : `<div class="mod-icon mod-icon-blank" style="${tileStyle(m.name)}">${initials(m.name)}</div>`;
+  const chips = [
+    m.bundled ? '<span class="opt-chip is-stellar" title="The Stellar profile installs this on every Play unless you switch it off here">Comes with Stellar</span>' : '',
+    m.recommended && !m.bundled ? `<span class="opt-chip is-rec">${I.sparkle}Recommended</span>` : '',
+    m.needsName ? `<span class="opt-chip">Needs ${esc(m.needsName)}</span>` : '',
+    m.handAdded ? '<span class="opt-chip" title="This jar was put in the mods folder by hand. Switching it off renames it; it is never deleted.">Added by hand</span>' : '',
+  ].join('');
+  let status = '';
+  if (unavailable) status = `<span class="opt-why">${esc(m.reason)}</span>`;
+  else if (m.comesOnPlay) status = '<span class="opt-why is-on">Installs when you press Play</span>';
+  else if (m.installed && !m.enabled) status = '<span class="opt-why">Off</span>';
+  else if (m.installed && m.versionNumber) status = `<span class="opt-why">${esc(m.versionNumber)}</span>`;
+  else if (m.available === null && !m.installed) status = `<span class="opt-why">${esc(m.reason)}</span>`;
+  const why = locked ? 'Close the game to change mods' : unavailable ? m.reason : '';
+  const disabled = locked || busy || unavailable || (m.available === null && !m.installed);
+  return `
+        <div class="mod-row opt-row${on ? ' is-on' : ''}${unavailable ? ' is-unavailable' : ''}${busy ? ' is-busy' : ''} mod-in" style="--i:${Math.min(i, 14)}" data-opt-row="${esc(m.slug)}">
+          ${icon}
+          <div class="grow">
+            <div class="mod-title opt-name">${esc(m.name)}${chips}</div>
+            <div class="opt-what">${esc(m.what)}</div>
+            ${m.note ? `<div class="opt-note">${esc(m.note)}</div>` : ''}
+            ${m.caution ? `<div class="opt-caution">${I.warning}${esc(m.caution)}</div>` : ''}
+          </div>
+          ${status}
+          ${busy ? '<span class="br-spin opt-spin" aria-hidden="true"></span>' : ''}
+          <button class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${esc(m.name)} on or off" data-opt="${esc(m.slug)}" ${why ? `title="${esc(why)}"` : ''} ${disabled ? 'disabled' : ''}></button>
+        </div>`;
+}
+
+/** The Optimizations tab: performance mods for this instance's version as switches, and "Recommended set". */
+function optimizationsHtml(inst) {
+  const mods = state.mods[inst.id];
+  const data = state.opt[inst.id];
+  const locked = statusOf(inst.id) !== 'idle';
+  const recBusy = state.optBusy.has(`${inst.id}:recommended`);
+  let body;
+  let missing = 0;
+  if (!data) {
+    body = '<div class="skel-row"><span class="skel-icon shimmer"></span><span class="skel-lines"><span class="shimmer" style="width:40%"></span><span class="shimmer" style="width:70%"></span></span></div>'.repeat(4);
+  } else if (data.error) {
+    body = `<div class="mod-empty"><span class="mod-empty-ic">${ICONS.x}</span><div class="grow"><div class="mod-title">Couldn't load optimizations</div><div class="faint">${esc(data.error)}</div></div><button class="btn btn-sm" data-action="opt-retry">Try again</button></div>`;
+  } else {
+    missing = data.mods.filter((m) => m.recommended && !m.enabled && !m.comesOnPlay && m.available !== false).length;
+    // Mods with no build for this version go last, greyed out.
+    const offered = data.mods.filter((m) => m.available !== false || m.installed);
+    const without = data.mods.filter((m) => m.available === false && !m.installed);
+    body = [...offered, ...without].map((m, i) => optRowHtml(inst, m, i, locked)).join('');
+  }
+  const intro = data && !data.error
+    ? `Performance mods for Minecraft ${esc(inst.mcVersion)} on Fabric, checked to work with Stellar.${inst.stellar ? ' The Stellar profile already comes with the first five.' : ''}${data.offline ? ' <b class="opt-offline">Modrinth couldn\u2019t be reached, so only what is installed can change.</b>' : ''}`
+    : '';
+  const recLabel = recBusy
+    ? `<span class="br-spin" aria-hidden="true"></span>${esc(state.optProgress[inst.id] || 'Installing…')}`
+    : `${missing ? I.sparkle : ICONS.check}Recommended set`;
+  const recTitle = missing ? 'Switch on every recommended mod that has a build for this version' : 'Every recommended mod is on';
+  const notOffered = data && !data.error && data.notOffered?.length
+    ? `<details class="opt-not">
+        <summary>Not offered (${data.notOffered.length})</summary>
+        <ul>${data.notOffered.map((n) => `<li><b>${esc(n.name)}</b> ${esc(n.why)}</li>`).join('')}</ul>
+      </details>`
+    : '';
+  return `
+    <div class="section-head">
+      <h2 class="mod-tabs-head">${modTabsHtml(inst, mods)}</h2>
+      <div class="row">
+        <button class="btn${missing ? ' btn-primary' : ''}" data-action="opt-recommended" title="${esc(recTitle)}" ${!data || data.error || locked || recBusy || !missing ? 'disabled' : ''}>${recLabel}</button>
+      </div>
+    </div>
+    ${intro ? `<p class="faint opt-intro">${intro}</p>` : ''}
+    <div class="panel mod-list opt-list">${body}</div>
+    ${notOffered}`;
+}
+
+async function loadOptimizations(id) {
+  try {
+    state.opt[id] = await api.optimizations.info(id);
+  } catch (err) {
+    state.opt[id] = { error: cleanError(err) };
+  }
+  if (state.view === 'instance' && state.instanceId === id) render();
+}
+
+async function toggleOptimization(id, slug) {
+  const m = state.opt[id]?.mods?.find((x) => x.slug === slug);
+  const key = `${id}:${slug}`;
+  if (!m || state.optBusy.has(key)) return;
+  const next = !(m.enabled || m.comesOnPlay);
+  state.optBusy.add(key);
+  render();
+  try {
+    const res = await api.optimizations.set(id, slug, next);
+    Fx.play(next ? 'on' : 'off');
+    if (res?.also?.length) toast(`${res.also.join(' and ')} ${res.also.length === 1 ? 'was' : 'were'} turned off too: ${res.also.length === 1 ? 'it needs' : 'they need'} ${m.name}.`);
+    else if (!next && m.bundled) toast(`${m.name} is off. The launcher won't add it back until you switch it on here.`);
+    await reloadInstances();
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  } finally {
+    state.optBusy.delete(key);
+  }
+  await Promise.all([loadMods(id), loadOptimizations(id)]);
+}
+
+async function applyRecommendedOptimizations(id) {
+  const key = `${id}:recommended`;
+  if (state.optBusy.has(key)) return;
+  state.optBusy.add(key);
+  render();
+  try {
+    const res = await api.optimizations.recommended(id);
+    Fx.play('on');
+    const added = res.added.length ? `Added ${res.added.join(', ')}.` : 'Nothing to add.';
+    const skipped = res.skipped.length ? ` Skipped ${res.skipped.map((x) => `${x.name} (${x.reason})`).join(', ')}.` : '';
+    toast(added + skipped);
+    await reloadInstances();
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  } finally {
+    state.optBusy.delete(key);
+    delete state.optProgress[id];
+  }
+  await Promise.all([loadMods(id), loadOptimizations(id)]);
+}
+
+api.optimizations.onProgress(({ id, stage, done, total }) => {
+  state.optProgress[id] = total && done < total ? `${stage} (${done + 1}/${total})` : stage;
+  const btn = document.querySelector('[data-action="opt-recommended"]');
+  if (btn && state.view === 'instance' && state.instanceId === id) btn.innerHTML = `<span class="br-spin" aria-hidden="true"></span>${esc(state.optProgress[id])}`;
+});
 
 const BROWSE_SORTS = [
   ['relevance', 'Relevance'],
@@ -3398,7 +3555,7 @@ document.addEventListener('click', (e) => {
   if (state.accountMenu && (!e.target.closest('#account-chip') || e.target.closest('.account-menu'))) {
     queueMicrotask(() => setAccountMenu(false));
   }
-  const t = e.target.closest('#bell,[data-addon],[data-via],[data-stellar-version],[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
+  const t = e.target.closest('#bell,[data-addon],[data-via],[data-stellar-version],[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-mod-tab],[data-opt],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -3461,6 +3618,14 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.install) installFromBrowse(t.dataset.install, t.dataset.installKind);
   else if (t.dataset.removeMod) removeMod(t.dataset.removeMod);
   else if (t.dataset.toggleMod) toggleMod(t.dataset.toggleMod);
+  else if (t.dataset.modTab) {
+    const id = state.instanceId;
+    if ((state.modTab[id] || 'mods') === t.dataset.modTab) return;
+    state.modTab[id] = t.dataset.modTab;
+    Fx.play('tab');
+    render();
+    if (t.dataset.modTab === 'opt') loadOptimizations(id);
+  } else if (t.dataset.opt) toggleOptimization(state.instanceId, t.dataset.opt);
   else if (t.dataset.updateMod) applyUpdates(t.dataset.updateMod);
   else if (t.dataset.social) socialSend(t.dataset.social, t.dataset.uuid ? { uuid: t.dataset.uuid } : t.dataset.id ? { id: t.dataset.id } : {});
   else if (t.dataset.selectFriend) {
@@ -3544,6 +3709,11 @@ document.addEventListener('click', (e) => {
     state.browse.target = state.instanceId;
     state.browse.results = null;
     go('browse');
+  } else if (t.dataset.action === 'opt-recommended') applyRecommendedOptimizations(state.instanceId);
+  else if (t.dataset.action === 'opt-retry') {
+    delete state.opt[state.instanceId];
+    render();
+    loadOptimizations(state.instanceId);
   } else if (t.dataset.action === 'new') openNewInstance();
   else if (t.dataset.action === 'close-modal') closeModal();
   else if (t.dataset.action === 'install-update') api.updater.install();

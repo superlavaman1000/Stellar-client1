@@ -359,6 +359,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("optimizations".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The menu's Optimizations tab, and every mixin applied next to the optimization mods in the mods folder (OptimizationsTests).
+			OptimizationsTests.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("customize".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The Customize page: colour schemes, densities, HUD presets, Stellar menu size, title and pause options (QaCustomizeTests).
 			QaCustomizeTests.run(ctx);
