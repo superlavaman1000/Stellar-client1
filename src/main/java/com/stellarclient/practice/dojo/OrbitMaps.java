@@ -76,33 +76,55 @@ public final class OrbitMaps {
  // ------------------------------------------------------------------ the hub's signs
 
  /**
-  * The Orbit Hall's PLAY wall gets a row of three glowing signs over the arena gates (x 2, 0, -2 at y 68):
-  * clicking one travels to that map. A sign is only put into empty air in front of the wall, so a hall someone
+  * The Orbit Hall's PLAY wall gets a row of three signs over the first three arena gates (x 3, 2, 1 at y 68,
+  * on the wall's face just above the gate signs): clicking one travels to that map. A sign is only put into empty air in front of the wall, so a hall someone
   * changed keeps its builds; a sign that is already ours (its last line is the command) gets fresh text.
   */
  static void hubSigns(OrbitHub s){
   if(s.g.legacy)return;
   var w=s.t.w;
   for(int i=0;i<NAMES.length;i++){
-   var p=new BlockPos(2-2*i,68,13);
-   var st=w.getBlockState(p);
    String cmd="/arena "+NAMES[i];
-   boolean ours=st.getBlock() instanceof WallSignBlock&&w.getBlockEntity(p) instanceof SignBlockEntity old
-     &&com.stellarclient.compat.Signs.lines(com.stellarclient.compat.Signs.get(old,true),false).get(3).getString().equals(cmd);
-   if(!ours){
-    if(!st.isAir()||w.getBlockState(p.south()).isAir())continue;
+   var p=sign(w,i);
+   if(p==null){
+    for(int y:SIGN_Y){
+     var q=new BlockPos(3-i,y,12);
+     if(w.getBlockState(q).isAir()&&!w.getBlockState(q.south()).isAir()){p=q;break;}
+    }
+    if(p==null)continue;
     w.setBlock(p,Blocks.WARPED_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,net.minecraft.core.Direction.NORTH),3);
    }
    if(!(w.getBlockEntity(p) instanceof SignBlockEntity sign))continue;
    var lines=new ArrayList<Component>();
-   lines.add(Component.literal("MAP 0"+(i+5)));
+   lines.add(Component.literal(""));
    lines.add(Component.literal(TITLES[i]).withStyle(v->v.withClickEvent(new ClickEvent.RunCommand(cmd))));
-   lines.add(Component.literal("click to play"));
+   lines.add(Component.literal("Map 0"+(i+5)));
    lines.add(Component.literal(cmd));
-   com.stellarclient.compat.Signs.set(sign,com.stellarclient.compat.Signs.of(lines,net.minecraft.world.item.DyeColor.ORANGE,true),true);
+   com.stellarclient.compat.Signs.set(sign,com.stellarclient.compat.Signs.of(lines,net.minecraft.world.item.DyeColor.YELLOW,true),true);
    sign.setWaxed(true);sign.setChanged();
    w.sendBlockUpdated(p,w.getBlockState(p),w.getBlockState(p),3);
   }
+ }
+
+ private static final int[] SIGN_Y={68,69};
+ /** Where map i's hub sign is (a sign whose last line is its command), or null. */
+ public static BlockPos sign(net.minecraft.world.level.Level w,int i){
+  for(int y:SIGN_Y){
+   var p=new BlockPos(3-i,y,12);
+   if(w.getBlockState(p).getBlock() instanceof WallSignBlock&&w.getBlockEntity(p) instanceof SignBlockEntity old
+     &&com.stellarclient.compat.Signs.lines(com.stellarclient.compat.Signs.get(old,true),false).get(3).getString().equals("/arena "+NAMES[i]))return p;
+  }
+  return null;
+ }
+
+ /** The hub keeps signs from being used (RoomHook): a click on a map's sign travels there. */
+ public static boolean click(net.minecraft.server.level.ServerPlayer p,BlockPos pos){
+  if(pos.getZ()!=12||pos.getY()<68||pos.getY()>69||pos.getX()<1||pos.getX()>3)return false;
+  int i=3-pos.getX();
+  if(!pos.equals(sign(p.level(),i)))return false;
+  var server=p.level().getServer();
+  server.getCommands().performPrefixedCommand(p.createCommandSourceStack(),"arena "+NAMES[i]);
+  return true;
  }
 
  // ------------------------------------------------------------------ placing

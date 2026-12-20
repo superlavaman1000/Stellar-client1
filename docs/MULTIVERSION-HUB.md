@@ -127,6 +127,24 @@ The old `orbitbuild` tool still makes a hub world from the 26.3 code stations; e
 Export on the newest version only. Data exported on 26.3 builds on every version; never hand-edit block-state
 strings for an older version, the table and fallbacks do that.
 
+## Fight maps (`OrbitMaps`)
+
+City, Desert Oasis and Dojo are not in the hub data. Each is drawn in code (`CityMap`, `OasisMap`, `DojoMap` on a
+`MapCanvas`) and placed into the hub world the first time someone travels there (`/arena city|oasis|dojo`, the
+signs over the arena gates on the PLAY wall, the Practice screen, `/orbit`). Placing takes a few seconds (a few
+chunks a tick, with a progress line); `stellar_maps.txt` in the world folder records each map and its version.
+
+- They are arenas 5 to 7 (areas 4, 5, 6) at `HubRoom.cx(area)` = x 6912, 8448, 9984, z 768: the bot, the blue and
+  red pads (z +10 and -10), the dock buttons, `/resetarena` and the block journal work as in the biome arenas.
+  Breakable inside; the outer ring (|x| or |z| past `OrbitMaps.INNER`) and everything at y 56 and below is fixed.
+- A map is only placed where the world is still the empty flat ground (nothing above y 8); otherwise the player
+  is told and nothing is built. A map that is already ours (any version) is rebuilt in place.
+- Blocks are named as in commands and resolved like the hub data (`HubTerrain.state`), so the builders use only
+  blocks every version has (nothing newer than 1.21). Water goes in last, then fences, panes, walls and stairs
+  are connected.
+- Changing a map's design: raise its number in `OrbitMaps.VERSIONS` so worlds that have it rebuild it.
+- Pictures and checks: `STELLAR_GAMETEST_ONLY=orbitmaps` (`STELLAR_MAPS=city,oasis,dojo`, `STELLAR_MAPS_REBUILD=1`).
+
 ## For agents porting Stellar to an older version
 
 Version-independent and expected to compile unchanged: `HubData`, `HubVersions`, `OrbitHubFilter` (except

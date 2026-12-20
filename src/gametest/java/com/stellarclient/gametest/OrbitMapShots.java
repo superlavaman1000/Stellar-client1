@@ -27,6 +27,7 @@ final class OrbitMapShots {
 	private static final String[] NAMES = {"city", "oasis", "dojo"};
 	private static final int[] RADIUS = {64, 72, 60};
 	private static int failed;
+	private static volatile boolean noSign;
 
 	private OrbitMapShots() {
 	}
@@ -75,16 +76,26 @@ final class OrbitMapShots {
 			long start = System.currentTimeMillis();
 			if (i == 0) {
 				// City by its sign on the hub's PLAY wall (the others by command)
-				act(ctx, p -> go(p, 2.5, 65, 9.5, 0, -20));
+				act(ctx, p -> go(p, 2.0, 65, 7.5, 0, -22));
 				ctx.waitTicks(10);
 				clean(ctx);
 				ctx.takeScreenshot("maps-hub-05-map-signs");
 				act(ctx, p -> {
-					var pos = new net.minecraft.core.BlockPos(2, 68, 13);
+					var pos = com.stellarclient.practice.dojo.OrbitMaps.sign(p.level(), 0);
+					if (pos == null) {
+						System.out.println("[MAPS] FAIL no City sign on the PLAY wall");
+						StringBuilder wall = new StringBuilder();
+						for (int y = 64; y <= 70; y++) for (int z = 12; z <= 14; z++)
+							wall.append(y).append('/').append(z).append('=').append(p.level().getBlockState(new net.minecraft.core.BlockPos(2, y, z)).getBlock()).append(' ');
+						System.out.println("[MAPS] wall at x 2: " + wall);
+						noSign = true;
+						return;
+					} else System.out.println("[MAPS] PASS City sign at " + pos.toShortString());
 					p.gameMode.useItemOn(p, p.level(), net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
 						new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.NORTH, pos, false));
 				});
 				ctx.waitTicks(5);
+				if (noSign) run(ctx, "arena " + name, 5);
 			} else run(ctx, "arena " + name, 5);
 			boolean arrived = waitFor(ctx, () -> {
 				MinecraftServer s = Minecraft.getInstance().getSingleplayerServer();
@@ -119,10 +130,11 @@ final class OrbitMapShots {
 			view(ctx, name, "05-overview-corner", cx + r + 26, 118, cz + r + 26, 135, 36);
 			view(ctx, name, "06-overview-north", cx + 0.5, 128, cz - r - 34, 0, 42);
 			view(ctx, name, "07-top-down", cx + 0.5, 215, cz + 0.5, 0, 90);
-			view(ctx, name, "08-ground-east", cx + r * 0.6, 66.6, cz + 0.5, 90, 4);
-			view(ctx, name, "09-ground-west", cx - r * 0.6, 66.6, cz + 0.5, -90, 4);
-			view(ctx, name, "10-ground-ne", cx + r * 0.45, 66.6, cz - r * 0.45, 135, 2);
-			view(ctx, name, "11-ground-sw", cx - r * 0.45, 66.6, cz + r * 0.45, -45, 2);
+			view(ctx, name, "08-ground-east", cx + r * 0.6, -1, cz + 0.5, 90, 4);
+			view(ctx, name, "09-ground-west", cx - r * 0.6, -1, cz + 0.5, -90, 4);
+			view(ctx, name, "10-ground-ne", cx + r * 0.45, -1, cz - r * 0.45, 135, 2);
+			view(ctx, name, "11-ground-sw", cx - r * 0.45, -1, cz + r * 0.45, -45, 2);
+			if (i == 0) view(ctx, name, "13-station-hall", cx - 48.5, 65, cz - 2.5, -90, 6);
 			view(ctx, name, "12-high-east", cx + r * 0.3, 92, cz + r * 0.3, 135, 25);
 			run(ctx, "hub", 20);
 		}
@@ -134,7 +146,21 @@ final class OrbitMapShots {
 	}
 
 	private static void view(ClientGameTestContext ctx, String map, String what, double x, double y, double z, float yaw, float pitch) {
-		act(ctx, p -> go(p, x, y, z, yaw, pitch));
+		act(ctx, p -> {
+			if (y >= 0) { go(p, x, y, z, yaw, pitch); return; }
+			// on the ground: the surface there, stepping toward the centre while it's a roof
+			ServerLevel w = (ServerLevel) p.level();
+			double cx = 768 + 1536 * Math.round((x - 768) / 1536), cz = 768, gx = x, gz = z;
+			int top = 0;
+			for (int step = 0; step < 40; step++) {
+				w.getChunk((int) Math.floor(gx) >> 4, (int) Math.floor(gz) >> 4);
+				top = w.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(gx), (int) Math.floor(gz));
+				if (top <= 72) break;
+				double d = Math.hypot(cx - gx, cz - gz);
+				gx += (cx - gx) / d * 2; gz += (cz - gz) / d * 2;
+			}
+			go(p, gx, top + 0.1, gz, yaw, pitch);
+		});
 		ctx.runOnClient(mc -> {
 			mc.player.setYRot(yaw);
 			mc.player.setXRot(pitch);

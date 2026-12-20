@@ -192,8 +192,25 @@ final class CityMap {
    for(int y=G+1;y<=G+3;y++){c.set(x2,y,z,"air");c.set(x1,y,z,"air");}
    for(int f=1;f<=3;f++)for(int y=G+5*f+2;y<=G+5*f+3;y++){c.set(x2,y,z,"glass_pane");c.set(x1,y,z,"glass_pane");}
   }
-  // piers of the hall
+  // piers of the hall, benches between them, lanterns from the ceiling, an information desk
   for(int x=x1+4;x<=x2-4;x+=6)for(int z:new int[]{-6})c.fill(x,G+1,z,x,G+4,z,trim);
+  for(int x=x1+5;x<=x2-6;x+=6){
+   for(int i=0;i<3;i++){c.set(x+1+i,G+1,-8,stairs("spruce","north",false));c.set(x+1+i,G+1,-4,stairs("spruce","south",false));}
+  }
+  for(int x=x1+3;x<=x2-3;x+=6)for(int z:new int[]{-3,-8})c.set(x,G+4,z,"lantern[hanging=true]");
+  c.fill(-37,G+1,-1,-35,G+1,0,"polished_andesite");c.fill(-37,G+2,-1,-35,G+2,0,"smooth_quartz_slab[type=top]");
+  c.set(-36,G+3,0,"potted_fern");c.set(-36,G+1,0,"sea_lantern");
+  // the floors above: desks, shelves and plants
+  for(int f=1;f<=3;f++){
+   int y=G+5*f;
+   for(int x=x1+8;x<=x2-8;x+=5){
+    c.set(x,y+1,-7,"spruce_fence");c.set(x,y+2,-7,"spruce_pressure_plate");
+    c.set(x+1,y+1,-7,stairs("spruce","east",false));
+   }
+   for(int x=x1+2;x<=x2-2;x+=4)c.set(x,y+1,z1+1,"bookshelf");
+   c.set(x1+1,y+1,-4,"potted_fern");c.set(x2-1,y+1,-4,"potted_fern");
+   c.set(-36,y+4,-5,"lantern[hanging=true]");c.set(-28,y+4,-5,"lantern[hanging=true]");c.set(-44,y+4,-5,"lantern[hanging=true]");
+  }
   // a wide flight of stairs up each floor along the middle (z -1..1), east then west, the last to the roof
   for(int f=0;f<4;f++){
    int y=G+5*f;boolean east=f%2==0;
