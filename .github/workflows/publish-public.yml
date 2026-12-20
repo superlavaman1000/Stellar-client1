@@ -1,0 +1,54 @@
+# Copies the public files (website, data files, legal docs) to the public repo
+# superlavaman1000/Stellar-client1, which serves https://stellar-client.com and
+# the releases. The source code stays in this private repo.
+# Needs the PUBLIC_REPO_TOKEN secret: see docs/PUBLIC_REPO.md.
+name: Publish public files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "data/**"
+      - "src/main/resources/assets/stellar/pvp/styles.json"
+      - "src/main/resources/assets/stellar/configs/public.json"
+      - "launcher/src/main/stellar-modules.json"
+      - "launcher/assets/icon.png"
+      - "LICENSE"
+      - "PRIVACY.md"
+      - "THIRD_PARTY_NOTICES.md"
+      - ".github/public/**"
+      - ".github/workflows/publish-public.yml"
+      - "tools/sync-public.sh"
+  workflow_dispatch:
+
+concurrency:
+  group: publish-public
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the token
+        env:
+          T: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: '[ -n "$T" ] || { echo "::error::Add the PUBLIC_REPO_TOKEN secret (docs/PUBLIC_REPO.md)"; exit 1; }'
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          repository: superlavaman1000/Stellar-client1
+          token: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          path: pub
+      - run: bash src/tools/sync-public.sh src pub
+      - name: Push
+        working-directory: pub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -m "Update public files"
+          git push

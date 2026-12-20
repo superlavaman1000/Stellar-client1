@@ -9,7 +9,8 @@
 		"superlavaman1000"
 	],
 	"contact": {
-		"sources": "https://github.com/superlavaman1000/Stellar-client1"
+		"homepage": "https://stellar-client.com",
+		"issues": "https://github.com/superlavaman1000/Stellar-client1/issues"
 	},
 	"license": "All-Rights-Reserved",
 	"icon": "assets/stellar/icon.png",

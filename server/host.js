@@ -8,7 +8,8 @@ const path = require('path');
 const https = require('https');
 
 const PORT = Number(process.env.PORT || 8787);
-const REPO = 'https://github.com/superlavaman1000/Stellar-client1.git';
+// The private source repo: data/social.json is pushed here and publish-public.yml copies it to the public repo.
+const REPO = 'https://github.com/superlavaman1000/Stellar-client-source.git';
 const HOME = path.join(process.env.LOCALAPPDATA || os.homedir(), 'StellarSocial');
 const PUBLISH_DIR = path.join(HOME, 'publish');
 const CLOUDFLARED_URL = 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe';
