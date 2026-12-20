@@ -1,11 +1,19 @@
-# Builds the website in site/ and publishes it to GitHub Pages (https://stellar-client.com).
-# This file lives in the private source repo at .github/public/pages.yml and is copied here by tools/sync-public.sh.
+# Builds the website in site/ and publishes it to GitHub Pages.
 # One-time setup: repository Settings > Pages > Build and deployment > Source: "GitHub Actions".
 name: Website
 
 on:
   push:
     branches: [main]
+    paths:
+      - "site/**"
+      - "src/main/resources/assets/stellar/pvp/styles.json"
+      - "launcher/src/main/stellar-modules.json"
+      - "README.md"
+      - "PRIVACY.md"
+      - "LICENSE"
+      - "THIRD_PARTY_NOTICES.md"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -26,6 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Build site
+        # For a custom domain later: add --origin https://example.com --base /
         run: python site/build.py
       - name: Check links
         run: python site/tools/check_links.py --base /

@@ -1,8 +1,7 @@
 Copyright (c) 2026 Stellar Client. All rights reserved.
 
-Stellar Client is proprietary software. It is free to download and use for
-your own play under the Terms at https://stellar-client.com/en/legal/terms/.
-No licence is granted to copy, modify, decompile, redistribute or sell
+The source code is published so people can see how Stellar Client works and
+report problems. No licence is granted to copy, modify, redistribute or sell
 Stellar Client, in whole or in part, without written permission.
 
 Third-party parts keep their own licences; see THIRD_PARTY_NOTICES.md.

@@ -1,7 +1,5 @@
 # Push a tag like v0.9.0 to publish a release. The launcher's auto-updater and its
-# Stellar mod download both read from GitHub Releases of the PUBLIC repo
-# superlavaman1000/Stellar-client1; this source repo is private. Releases are
-# published there with the PUBLIC_REPO_TOKEN secret (docs/PUBLIC_REPO.md).
+# Stellar mod download both read from GitHub Releases.
 name: Release
 
 on:
@@ -17,10 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check the token
-        env:
-          T: ${{ secrets.PUBLIC_REPO_TOKEN }}
-        run: '[ -n "$T" ] || { echo "::error::Add the PUBLIC_REPO_TOKEN secret (docs/PUBLIC_REPO.md)"; exit 1; }'
       - run: |
           tag="${GITHUB_REF_NAME#v}"
           mod=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
@@ -62,16 +56,11 @@ jobs:
           cat release-notes.md
       - uses: softprops/action-gh-release@v2
         with:
-          repository: superlavaman1000/Stellar-client1
-          token: ${{ secrets.PUBLIC_REPO_TOKEN }}
-          target_commitish: main
           files: mod-first/stellar-client-*.jar
           body_path: release-notes.md
+          generate_release_notes: true
       - uses: softprops/action-gh-release@v2
         with:
-          repository: superlavaman1000/Stellar-client1
-          token: ${{ secrets.PUBLIC_REPO_TOKEN }}
-          target_commitish: main
           files: mod-rest/stellar-client-*.jar
 
   launcher:
@@ -89,4 +78,4 @@ jobs:
       - run: npm ci
       - run: npx electron-builder --win --publish always
         env:
-          GH_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
