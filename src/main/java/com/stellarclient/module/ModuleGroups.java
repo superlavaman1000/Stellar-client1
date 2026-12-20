@@ -26,8 +26,19 @@ public final class ModuleGroups {
 		}
 	}
 
-	public record Section(String id, String name, Set<Category> categories) {
+	/**
+	 * A sidebar section: its categories, plus (alsoIds) modules from other categories that belong here too when
+	 * the section is shown on its own. An unfolded section lists every module as its own card: no group cards,
+	 * nothing waiting behind "Show more".
+	 */
+	public record Section(String id, String name, Set<Category> categories, Set<String> alsoIds, boolean unfolded) {
+		public Section(String id, String name, Set<Category> categories) {
+			this(id, name, categories, Set.of(), false);
+		}
 	}
+
+	/** The Optimizations section's id ("performance": kept, since the menu saves the last section by id). */
+	public static final String OPTIMIZATIONS = "performance";
 
 	public static final List<Group> GROUPS = List.of(
 		new Group("info", "Info Displays", "Ping, speed, clock, biome, TPS, memory and other readouts.",
@@ -71,7 +82,9 @@ public final class ModuleGroups {
 		new Section("hud", "HUD", Set.of(Category.HUD)),
 		new Section("pvp", "PvP", Set.of(Category.PVP, Category.PRACTICE)),
 		new Section("visuals", "Visuals", Set.of(Category.VISUALS, Category.COSMETICS)),
-		new Section("performance", "Performance", Set.of(Category.PERFORMANCE)),
+		// Everything for FPS in one place: Boost, Borderless, Background FPS Limit, Performance Tweaks, and the
+		// FPS, frame time, memory and CPU readouts (those also sit in HUD and Info Displays).
+		new Section(OPTIMIZATIONS, "Optimizations", Set.of(Category.PERFORMANCE), Set.of("fps"), true),
 		new Section("utility", "Utility", Set.of(Category.MOVEMENT, Category.INVENTORY, Category.CHAT, Category.WORLD,
 			Category.ACCESSIBILITY)),
 		new Section("more", "Social & more", Set.of(Category.MULTIPLAYER, Category.RECORDING, Category.STATISTICS,
@@ -95,8 +108,10 @@ public final class ModuleGroups {
 		Map.entry("keystrokes", "wasd keys key display"),
 		Map.entry("cps", "clicks per second click counter"),
 		Map.entry("fps", "frames framerate frame rate"),
-		Map.entry("boost", "fps boost optimize lag performance"),
-		Map.entry("performance_tweaks", "fps lag optimize"),
+		Map.entry("boost", "fps boost optimize optimization optimizations lag performance benchmark"),
+		Map.entry("performance_tweaks", "fps lag optimize optimization optimizations particles entity distance"),
+		Map.entry("background_fps", "fps limit tabbed out minimized unfocused power battery optimization optimizations"),
+		Map.entry("borderless_fullscreen", "borderless fullscreen windowed alt tab optimization"),
 		Map.entry("armor_status", "armour hud gear"),
 		Map.entry("coordinates", "coords xyz position location"),
 		Map.entry("potion_effects", "potions status effects buffs"),

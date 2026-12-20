@@ -5,6 +5,7 @@ import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Module;
 import com.stellarclient.module.ModuleGroups;
 import com.stellarclient.module.Modules;
+import com.stellarclient.performance.OptimizationMods;
 import com.stellarclient.ui.Icons;
 import com.stellarclient.ui.Sfx;
 import com.stellarclient.ui.Tokens;
@@ -170,6 +171,16 @@ public final class ModGridPage extends Node {
 		setFilter(id);
 	}
 
+	/** The section shown ("all", "new", "hud", "performance"...), whatever search or favourites lie over it. */
+	public String filterId() {
+		return filter;
+	}
+
+	/** True while the page shows just this section: no search, favourites or open group over it. */
+	public boolean showingSection(String id) {
+		return filter.equals(id) && !favoritesOnly && openGroup == null && search.value().trim().isEmpty();
+	}
+
 	public void view(View v) {
 		custom().menuView.set(v == View.LIST ? com.stellarclient.settings.CustomizeModule.VIEW_LIST : com.stellarclient.settings.CustomizeModule.VIEW_GRID);
 		if (view == v) return;
@@ -239,22 +250,40 @@ public final class ModGridPage extends Node {
 
 	// ------------------------------------------------------------------ building
 
-	private static boolean inSection(Module m, String sectionId) {
+	private static ModuleGroups.Section section(String sectionId) {
+		for (ModuleGroups.Section s : ModuleGroups.SECTIONS) if (s.id().equals(sectionId)) return s;
+		return null;
+	}
+
+	/** alone: the section is shown by itself (its pill), so modules it borrows from other sections count too. */
+	private static boolean inSection(Module m, String sectionId, boolean alone) {
 		if (sectionId.equals(ALL)) return true;
-		for (ModuleGroups.Section s : ModuleGroups.SECTIONS) if (s.id().equals(sectionId)) return s.categories().contains(m.category());
-		return false;
+		ModuleGroups.Section s = section(sectionId);
+		return s != null && (s.categories().contains(m.category()) || alone && s.alsoIds().contains(m.id()));
+	}
+
+	/** Unfolded sections (Optimizations) show every module as its own card: no groups, nothing behind "Show more". */
+	private static boolean unfolded(String sectionId) {
+		ModuleGroups.Section s = section(sectionId);
+		return s != null && s.unfolded();
 	}
 
 	/** Cards of one section: groups fold their members, rarely used mods wait behind "Show more". */
 	private List<Node> sectionItems(String sectionId, Set<ModuleGroups.Group> seen) {
+		return sectionItems(sectionId, seen, false);
+	}
+
+	private List<Node> sectionItems(String sectionId, Set<ModuleGroups.Group> seen, boolean alone) {
+		boolean flat = unfolded(sectionId);
 		List<Node> items = new ArrayList<>();
 		// A to Z: a group sorts by its own name, not by the name of its first member.
 		boolean az = custom().menuSort.is(com.stellarclient.settings.CustomizeModule.SORT_AZ);
 		boolean favs = custom().favoritesFirst.get();
 		List<String> keys = new ArrayList<>();
 		for (Module m : ordered()) {
-			if (!inSection(m, sectionId)) continue;
-			ModuleGroups.Group g = ModuleGroups.groupOf(m);
+			if (!inSection(m, sectionId, alone)) continue;
+			// In "All", a grouped module keeps to its group's card (no doubles); shown alone, it gets its own.
+			ModuleGroups.Group g = flat && alone ? null : ModuleGroups.groupOf(m);
 			if (g != null) {
 				if (seen.add(g)) {
 					items.add(groupItem(g));
@@ -262,7 +291,7 @@ public final class ModGridPage extends Node {
 				}
 				continue;
 			}
-			if (!StellarConfig.menuShowAll && ModuleGroups.advanced(m)) continue;
+			if (!StellarConfig.menuShowAll && !flat && ModuleGroups.advanced(m)) continue;
 			items.add(moduleItem(m, null));
 			keys.add((favs && m.favorite ? "0" : "1") + m.name().toLowerCase(Locale.ROOT));
 		}
@@ -279,8 +308,18 @@ public final class ModGridPage extends Node {
 
 	private int hiddenCount(String sectionId) {
 		int n = 0;
-		for (Module m : Modules.all()) if (inSection(m, sectionId) && ModuleGroups.groupOf(m) == null && ModuleGroups.advanced(m)) n++;
+		for (Module m : Modules.all()) {
+			if (!inSection(m, sectionId, false) || ModuleGroups.groupOf(m) != null || !ModuleGroups.advanced(m)) continue;
+			if (sectionId.equals(ALL) ? unfolded(sectionOf(m)) : unfolded(sectionId)) continue;
+			n++;
+		}
 		return n;
+	}
+
+	/** The section a module's category is in, or "" for none. */
+	private static String sectionOf(Module m) {
+		for (ModuleGroups.Section s : ModuleGroups.SECTIONS) if (s.categories().contains(m.category())) return s.id();
+		return "";
 	}
 
 	private Node moduleItem(Module m, String matchedSetting) {
@@ -340,8 +379,9 @@ public final class ModGridPage extends Node {
 			}
 			addShowMore(hiddenCount(ALL));
 		} else {
-			List<Node> items = sectionItems(filter, new HashSet<>());
+			List<Node> items = sectionItems(filter, new HashSet<>(), true);
 			if (items.isEmpty()) emptyText = "No mods here yet.";
+			else if (filter.equals(ModuleGroups.OPTIMIZATIONS)) content.add(new Heading(Icons.section(filter), "OPTIMIZATIONS", OptimizationMods.summary(), null), items);
 			else content.add(null, items);
 			addShowMore(hiddenCount(filter));
 		}

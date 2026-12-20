@@ -11,6 +11,7 @@ const modrinth = require('./modrinth');
 const stellar = require('./stellar');
 const stellarAddon = require('./stellar-addon');
 const viafabricplus = require('./viafabricplus');
+const optimizations = require('./optimizations');
 const appearance = require('./appearance');
 const backgrounds = require('./backgrounds');
 const auth = require('./auth');
@@ -376,6 +377,20 @@ handle('mods:setEnabled', (_e, id, filename, enabled) => {
   modrinth.setModEnabled(id, filename, enabled);
   viafabricplus.followModSwitch(id, filename, enabled);
 });
+// The Optimizations tab: performance mods for the instance's Minecraft version (optimizations.js).
+handle('optimizations:info', (_e, id) => optimizations.info(id));
+const notWhilePlaying = (id) => {
+  const { running, installing } = activeIds();
+  if (running.includes(id) || installing.includes(id)) throw new Error('Close the game before changing mods');
+};
+handle('optimizations:set', tracked((_e, id, slug, on) => {
+  notWhilePlaying(id);
+  return optimizations.set(id, String(slug || ''), Boolean(on));
+}));
+handle('optimizations:recommended', tracked((_e, id) => {
+  notWhilePlaying(id);
+  return optimizations.applyRecommended(id, (p) => send('optimizations:progress', { id, ...p }));
+}));
 handle('mods:checkUpdates', (_e, id) => modrinth.checkUpdates(id));
 handle('mods:applyUpdates', tracked((_e, id, updates) =>
   modrinth.applyUpdates(id, updates, (p) => send('mods:progress', { id, ...p }))
