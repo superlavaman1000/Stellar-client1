@@ -25,7 +25,7 @@
   },
   "footer": {
     "tagline": "Minecraft: Java Edition için hızlı ve sade bir istemci. Her şey tek bir launcher'dan kurulur. Ücretsiz.",
-    "github": "GitHub",
+    "github": "GitHub'daki kaynak kodu",
     "navLabel": "Alt bilgi",
     "product": "Stellar",
     "help": "Yardım",
@@ -766,7 +766,7 @@
       },
       "safe": {
         "q": "Stellar güvenli mi?",
-        "a": "<p>Her kurulum dosyası GitHub Actions ile otomatik olarak derlenir ve <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> üzerinde yayımlanır. Giriş Microsoft üzerinden yapılır: Stellar şifreni asla görmez. Stellar'da hile, reklam, analiz aracı ya da takip yok. Stellar'ın tam olarak neler gönderdiği <a href='{{url:privacy}}'>Gizlilik Politikası</a>'nda yazıyor.</p><p>Stellar'ı yalnızca bu siteden veya <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> üzerinden indir. Başka yerlerden gelen kopyalar değiştirilmiş olabilir.</p>"
+        "a": "<p>Stellar'ın kaynak kodu <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>'da herkese açık, yani nasıl çalıştığını herkes görebilir; her kurulum dosyası da bu koddan GitHub Actions ile derlenir. Giriş Microsoft üzerinden yapılır: Stellar şifreni asla görmez. Stellar'da reklam, analiz aracı ya da takip yok.</p><p>Stellar'ı yalnızca bu siteden veya <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> üzerinden indir. Başka yerlerden gelen kopyalar değiştirilmiş olabilir.</p>"
       },
       "smartscreen": {
         "q": "Windows \"Windows bilgisayarınızı korudu\" diyor. Ne yapmalıyım?",
@@ -914,7 +914,7 @@
       "platformV": "Windows 10 ve 11 (64 bit), Minecraft: Java Edition için",
       "price": "Fiyat",
       "priceV": "Ücretsiz",
-      "source": "GitHub"
+      "source": "Kaynak kodu"
     },
     "shots": {
       "title": "Ekran görüntüleri",

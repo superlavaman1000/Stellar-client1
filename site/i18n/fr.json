@@ -25,7 +25,7 @@
   },
   "footer": {
     "tagline": "Un client rapide et épuré pour Minecraft: Java Edition, entièrement configuré depuis un seul launcher. Gratuit.",
-    "github": "GitHub",
+    "github": "Code source sur GitHub",
     "navLabel": "Pied de page",
     "product": "Stellar",
     "help": "Aide",
@@ -766,7 +766,7 @@
       },
       "safe": {
         "q": "Stellar est-il sûr ?",
-        "a": "<p>Chaque installateur est compilé automatiquement par GitHub Actions et publié sur <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. La connexion se fait chez Microsoft : Stellar ne voit jamais votre mot de passe. Stellar ne contient aucune triche, et n'a ni publicités, ni outils d'analyse, ni pistage. La <a href='{{url:privacy}}'>Politique de confidentialité</a> indique précisément ce qu'il envoie.</p><p>Téléchargez Stellar uniquement depuis ce site ou <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Les copies venant d'ailleurs peuvent avoir été modifiées.</p>"
+        "a": "<p>Le code source de Stellar est public sur <a href='{{v:repo_url}}' rel='noopener'>GitHub</a> : tout le monde peut voir comment il fonctionne, et chaque installateur est compilé à partir de ce code par GitHub Actions. La connexion se fait chez Microsoft : Stellar ne voit jamais votre mot de passe. Stellar n'a ni publicités, ni outils d'analyse, ni pistage.</p><p>Téléchargez Stellar uniquement depuis ce site ou <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Les copies venant d'ailleurs peuvent avoir été modifiées.</p>"
       },
       "smartscreen": {
         "q": "Windows affiche « Windows a protégé votre ordinateur ». Que faire ?",
@@ -914,7 +914,7 @@
       "platformV": "Windows 10 et 11 (64 bits), pour Minecraft: Java Edition",
       "price": "Prix",
       "priceV": "Gratuit",
-      "source": "GitHub"
+      "source": "Code source"
     },
     "shots": {
       "title": "Captures d'écran",

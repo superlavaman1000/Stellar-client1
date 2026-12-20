@@ -25,7 +25,7 @@
   },
   "footer": {
     "tagline": "Швидкий і охайний клієнт для Minecraft: Java Edition, де все налаштовується з одного лаунчера. Безкоштовно.",
-    "github": "GitHub",
+    "github": "Код на GitHub",
     "navLabel": "Нижнє меню",
     "product": "Stellar",
     "help": "Допомога",
@@ -766,7 +766,7 @@
       },
       "safe": {
         "q": "Чи безпечний Stellar?",
-        "a": "<p>Кожен інсталятор автоматично збирається через GitHub Actions і публікується в <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Вхід відбувається на боці Microsoft: Stellar ніколи не бачить ваш пароль. У Stellar немає читів, реклами, аналітики чи стеження. У <a href='{{url:privacy}}'>Політиці конфіденційності</a> точно вказано, що він надсилає.</p><p>Завантажуйте Stellar лише з цього сайту або з <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Копії з інших місць можуть бути змінені.</p>"
+        "a": "<p>Вихідний код Stellar відкрито опубліковано на <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>, тож будь-хто може подивитися, як він працює, а кожен інсталятор збирається з нього через GitHub Actions. Вхід відбувається на боці Microsoft: Stellar ніколи не бачить ваш пароль. У Stellar немає реклами, аналітики чи стеження.</p><p>Завантажуйте Stellar лише з цього сайту або з <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Копії з інших місць можуть бути змінені.</p>"
       },
       "smartscreen": {
         "q": "Windows пише «Windows захистила ваш ПК». Що робити?",
@@ -914,7 +914,7 @@
       "platformV": "Windows 10 і 11 (64-біт), для Minecraft: Java Edition",
       "price": "Ціна",
       "priceV": "Безкоштовно",
-      "source": "GitHub"
+      "source": "Вихідний код"
     },
     "shots": {
       "title": "Скриншоти",

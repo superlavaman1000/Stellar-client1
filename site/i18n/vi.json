@@ -25,7 +25,7 @@
   },
   "footer": {
     "tagline": "Client nhanh, gọn cho Minecraft: Java Edition, mọi thứ được cài đặt từ một launcher duy nhất. Miễn phí.",
-    "github": "GitHub",
+    "github": "Mã nguồn trên GitHub",
     "navLabel": "Chân trang",
     "product": "Stellar",
     "help": "Trợ giúp",
@@ -766,7 +766,7 @@
       },
       "safe": {
         "q": "Stellar có an toàn không?",
-        "a": "<p>Mọi trình cài đặt đều được GitHub Actions tự động build và phát hành trên <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Việc đăng nhập diễn ra với Microsoft: Stellar không bao giờ thấy mật khẩu của bạn. Stellar không có hack, quảng cáo, phân tích hay theo dõi. <a href='{{url:privacy}}'>Chính sách quyền riêng tư</a> liệt kê chính xác những gì Stellar gửi đi.</p><p>Chỉ tải Stellar từ trang này hoặc <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Bản sao từ nơi khác có thể đã bị chỉnh sửa.</p>"
+        "a": "<p>Mã nguồn của Stellar được công khai trên <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>, nên ai cũng có thể xem nó hoạt động thế nào, và mọi trình cài đặt đều được GitHub Actions build từ đó. Việc đăng nhập diễn ra với Microsoft: Stellar không bao giờ thấy mật khẩu của bạn. Stellar không có quảng cáo, phân tích hay theo dõi.</p><p>Chỉ tải Stellar từ trang này hoặc <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Bản sao từ nơi khác có thể đã bị chỉnh sửa.</p>"
       },
       "smartscreen": {
         "q": "Windows báo \"Windows đã bảo vệ PC của bạn\". Tôi phải làm gì?",
@@ -914,7 +914,7 @@
       "platformV": "Windows 10 và 11 (64-bit), cho Minecraft: Java Edition",
       "price": "Giá",
       "priceV": "Miễn phí",
-      "source": "GitHub"
+      "source": "Mã nguồn"
     },
     "shots": {
       "title": "Ảnh chụp màn hình",

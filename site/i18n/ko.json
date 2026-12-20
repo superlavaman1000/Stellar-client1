@@ -25,7 +25,7 @@
   },
   "footer": {
     "tagline": "Minecraft: Java Edition을 위한 빠르고 깔끔한 클라이언트. 런처 하나로 모든 설정이 끝나요. 무료예요.",
-    "github": "GitHub",
+    "github": "GitHub 소스 코드",
     "navLabel": "푸터",
     "product": "Stellar",
     "help": "도움말",
@@ -766,7 +766,7 @@
       },
       "safe": {
         "q": "Stellar는 안전한가요?",
-        "a": "<p>모든 설치 프로그램은 GitHub Actions가 자동으로 빌드해서 <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>에 올려요. 로그인은 Microsoft에서 이루어지며, Stellar는 비밀번호를 절대 볼 수 없어요. Stellar에는 핵, 광고, 분석 도구, 추적이 없어요. Stellar가 보내는 정보는 <a href='{{url:privacy}}'>개인정보 처리방침</a>에 빠짐없이 나와 있어요.</p><p>Stellar는 이 사이트나 <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>에서만 다운로드하세요. 다른 곳에 올라온 사본은 변조되었을 수 있어요.</p>"
+        "a": "<p>Stellar의 소스 코드는 <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>에 공개되어 있어서 누구나 작동 방식을 볼 수 있고, 모든 설치 프로그램은 그 코드로 GitHub Actions가 빌드해요. 로그인은 Microsoft에서 이루어지며, Stellar는 비밀번호를 절대 볼 수 없어요. Stellar에는 광고, 분석 도구, 추적이 없어요.</p><p>Stellar는 이 사이트나 <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>에서만 다운로드하세요. 다른 곳에 올라온 사본은 변조되었을 수 있어요.</p>"
       },
       "smartscreen": {
         "q": "Windows에서 \"Windows의 PC 보호\"라고 떠요. 어떻게 하나요?",
@@ -914,7 +914,7 @@
       "platformV": "Windows 10 및 11(64비트), Minecraft: Java Edition용",
       "price": "가격",
       "priceV": "무료",
-      "source": "GitHub"
+      "source": "소스 코드"
     },
     "shots": {
       "title": "스크린샷",

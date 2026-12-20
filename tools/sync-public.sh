@@ -19,12 +19,6 @@ PUBLIC_PATHS=(
   LICENSE
   PRIVACY.md
   THIRD_PARTY_NOTICES.md
-  # Licence texts THIRD_PARTY_NOTICES.md links to.
-  launcher/src/renderer/fonts/OFL-NunitoSans.txt
-  launcher/src/renderer/icons/phosphor/LICENSE.txt
-  launcher/src/renderer/sounds/LICENSES.md
-  src/main/resources/assets/stellar/font/ofl_nunito_sans.txt
-  src/main/resources/assets/stellar/sounds/ui/licenses.md
 )
 
 find "$pub" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
