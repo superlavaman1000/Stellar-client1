@@ -212,6 +212,12 @@ public final class ShieldSkins {
 		if (s == null) return false;
 		textures(c, s);
 		int tint = Modules.PVP_OPTIMIZER.shieldTint();
+		// Before 26.1 vanilla turns the shield model the right way round inside the very method this replaces
+		// (scale 1, -1, -1); without it the skinned shield is drawn back to front and upside down.
+		//? if <26.1 {
+		/*poseStack.pushPose();
+		poseStack.scale(1.0F, -1.0F, -1.0F);
+		*///?}
 		//? if >=26.3 || <1.21.2 {
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline);
 		if (s.glowTexture != null) {
@@ -228,6 +234,8 @@ public final class ShieldSkins {
 		}
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), light, overlay, -1, null, 0, null);
 		*///?}
+		//? if <26.1
+		/*poseStack.popPose();*/
 		return true;
 	}
 	//?}
