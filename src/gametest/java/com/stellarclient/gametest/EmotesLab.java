@@ -219,6 +219,27 @@ final class EmotesLab {
 			snap(ctx, "em-other-" + c.name().substring(6).toLowerCase());
 			stopAndStand(ctx, world);
 		}
+		// Rock Paper Scissors: the throw comes from the seed sent with the emote, so you and the player watching
+		// you see the same one (here both throw paper).
+		for (int seed : new int[] {1, 5}) {
+			ctx.runOnClient(mc -> {
+				Emotes.clearCooldownForTest();
+				Emotes.seedNextForTest(seed);
+				Emotes.play(Cosmetic.EMOTE_ROCK_PAPER_SCISSORS);
+				for (var e : mc.level.entitiesForRendering()) {
+					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) Emotes.showOn((LivingEntity) m, Cosmetic.EMOTE_ROCK_PAPER_SCISSORS, seed);
+				}
+			});
+			String seeds = ctx.computeOnClient(mc -> {
+				int theirs = -1;
+				for (var e : mc.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) theirs = Emotes.seedForTest(m);
+				return Emotes.seedForTest(mc.player) + " " + theirs;
+			});
+			if (!seeds.equals(seed + " " + seed)) throw new AssertionError("Rock Paper Scissors seeds: " + seeds);
+			ctx.waitTicks(52);
+			snap(ctx, "em-rps-same-throw-" + seed);
+			stopAndStand(ctx, world);
+		}
 		// With other players' emotes hidden, theirs stops and no new one starts.
 		boolean hidden = ctx.computeOnClient(mc -> {
 			Modules.EMOTES.showOthers.set(false);

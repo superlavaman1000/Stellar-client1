@@ -28,11 +28,11 @@ public final class EmoteIcons {
 		if (clip == null) return null;
 		float[] pose = new float[Pose.SIZE];
 		clip.sample(clip.still(), pose);
-		return IconRaster.render(figure(pose), size);
+		return IconRaster.render(figure(pose, EmoteExtras.of(c), clip.still()), size);
 	}
 
-	/** The figure in a pose, as a voxel model. */
-	static Model figure(float[] pose) {
+	/** The figure in a pose, as a voxel model, with the emote's props and light at that moment (extras may be null). */
+	static Model figure(float[] pose, EmoteExtras.Extras extras, float time) {
 		ModelPart head = part(0, 0), body = part(0, 0), rightArm = part(-5, 2), leftArm = part(5, 2), rightLeg = part(-1.9f, 12), leftLeg = part(1.9f, 12);
 		EmoteRig.apply(head, body, rightArm, leftArm, rightLeg, leftLeg, pose, 1);
 		Model model = new Model();
@@ -49,6 +49,8 @@ public final class EmoteIcons {
 		add(model, new Voxels(1f).box(-1, -10, -2, 2, 1, 1, SHIRT_DARK).box(-1, -10, -2, 2, -8, 1, SKIN_SHADE), leftArm);
 		add(model, new Voxels(1f).box(-2, -12, -2, 1, -1, 1, TROUSERS).box(-2, -12, -2, 1, -11, 1, SHOES), rightLeg);
 		add(model, new Voxels(1f).box(-2, -12, -2, 1, -1, 1, TROUSERS).box(-2, -12, -2, 1, -11, 1, SHOES), leftLeg);
+		// The throw an emote leaves to chance shows as scissors in its picture.
+		if (extras != null) EmoteExtras.icon(extras, time, 2, model, head, body, rightArm, leftArm);
 		return model.icon(-26, 12);
 	}
 

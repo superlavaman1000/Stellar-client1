@@ -1343,6 +1343,114 @@ window.STELLAR_SHOP = {
       "description": "Charge up, then burst into the air.",
       "festive": false,
       "price": 800
+    },
+    {
+      "id": "EMOTE_SLEIGH_RIDE",
+      "name": "Sleigh Ride",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "Glide along in a festive sleigh piled with gifts, bells jingling.",
+      "festive": true,
+      "price": 500
+    },
+    {
+      "id": "EMOTE_JACK_IN_THE_BOX",
+      "name": "Jack-in-the-Box",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "Hide in a wrapped present that wobbles, then spring out of it.",
+      "festive": true,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_ASCENSION",
+      "name": "Heavenly Ascension",
+      "slot": "emote",
+      "rarity": "CELESTIAL",
+      "description": "Rise calmly into the air, wrapped in a radiant halo of light.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "EMOTE_AURA_SIT",
+      "name": "Aura Sit",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "Float cross-legged in a slowly swirling aura.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "EMOTE_PADDLEBALL",
+      "name": "Paddleball",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "Keep a ball on a string bouncing off your paddle.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EMOTE_WORM",
+      "name": "The Worm",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "Drop to the floor and ripple along it like a wave.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_TOUCH_GRASS",
+      "name": "Touching Grass",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "Kneel, pat a little tuft of grass, and breathe out.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EMOTE_ROCK_PAPER_SCISSORS",
+      "name": "Rock Paper Scissors",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "Shake on three, then throw rock, paper or scissors. Everyone sees the same throw.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EMOTE_KINGLY_AURA",
+      "name": "Kingly Aura",
+      "slot": "emote",
+      "rarity": "CELESTIAL",
+      "description": "Stand tall and let out a crackling wave of pressure that cracks the ground.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "EMOTE_BEAST_SLIDE",
+      "name": "Beast Slide",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "A smooth sliding step from side to side, arms swinging.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_SHUFFLE_LINE",
+      "name": "Shuffle Line",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "Step right, step left, kick and turn, over and over.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_BULLET_DODGE",
+      "name": "Bullet Dodge",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "Bend back in slow motion as shots streak past overhead.",
+      "festive": false,
+      "price": 500
     }
   ]
 };
