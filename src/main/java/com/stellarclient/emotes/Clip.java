@@ -98,11 +98,20 @@ public final class Clip {
 		return still;
 	}
 
-	/** Writes the pose at time t (ticks since the emote began) into out. */
-	public void sample(float t, float[] out) {
+	/** The time within the clip that t (ticks since the emote began) shows: a looping clip's repeats map back onto its loop. */
+	public float wrap(float t) {
 		float length = length();
 		if (loops() && t > length) t = loopFrom + (t - loopFrom) % (length - loopFrom);
-		t = Math.max(0, Math.min(length, t));
+		return Math.max(0, Math.min(length, t));
+	}
+
+	public float loopStart() {
+		return loopFrom;
+	}
+
+	/** Writes the pose at time t (ticks since the emote began) into out. */
+	public void sample(float t, float[] out) {
+		t = wrap(t);
 		int i = 1;
 		while (i < keys.size() - 1 && keys.get(i).time < t) i++;
 		Key a = keys.get(i - 1), b = keys.size() > 1 ? keys.get(i) : a;

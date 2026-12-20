@@ -73,15 +73,16 @@ final class EmotesLab {
 			play(ctx, c, EmoteClips.of(c).still());
 			snap(ctx, "em-" + name);
 			if (frames) {
-				// A strip through the animation, front and side.
+				// A strip through the animation, front and side (STELLAR_EMOTE_STEP ticks apart, up to STELLAR_EMOTE_SPAN).
+				int step = envInt("STELLAR_EMOTE_STEP", 4), span = envInt("STELLAR_EMOTE_SPAN", 80);
 				for (float yaw : new float[] {325, 270}) {
 					stopAndStand(ctx, world);
 					view(ctx, yaw, 12);
 					play(ctx, c, 0);
-					int length = (int) Math.min(80, EmoteClips.of(c).length() + (EmoteClips.of(c).loops() ? 20 : 0));
-					for (int t = 0; t < length; t += 4) {
-						snap(ctx, "em-" + name + "-" + (yaw == 325 ? "f" : "s") + (t < 10 ? "0" : "") + t);
-						ctx.waitTicks(4);
+					int length = (int) Math.min(span, EmoteClips.of(c).length() + (EmoteClips.of(c).loops() ? 20 : 0));
+					for (int t = 0; t < length; t += step) {
+						snap(ctx, "em-" + name + "-" + (yaw == 325 ? "f" : "s") + (t < 100 ? "0" : "") + (t < 10 ? "0" : "") + t);
+						ctx.waitTicks(step);
 					}
 				}
 			}
@@ -206,7 +207,7 @@ final class EmotesLab {
 		server.runCommand("summon minecraft:mannequin 1.6 100 0.3 {Rotation:[180f,0f]}");
 		ctx.waitTicks(10);
 		view(ctx, 340, 10);
-		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_CLAP, Cosmetic.EMOTE_SIT, Cosmetic.EMOTE_ORBIT}) {
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_CLAP, Cosmetic.EMOTE_SIT, Cosmetic.EMOTE_ORBIT, Cosmetic.EMOTE_POWER_SURGE, Cosmetic.EMOTE_SHADOW_CLONES}) {
 			boolean shown = ctx.computeOnClient(mc -> {
 				for (var e : mc.level.entitiesForRendering()) {
 					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) return Emotes.showOn((LivingEntity) m, c);
@@ -294,7 +295,8 @@ final class EmotesLab {
 		ctx.setScreen(() -> new com.stellarclient.gui.WardrobeScreen(null).slot(Cosmetic.Slot.EMOTE).spin(20));
 		ctx.waitTicks(8);
 		ctx.takeScreenshot("em-wardrobe");
-		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_VICTORY, Cosmetic.EMOTE_STAR_SHUFFLE, Cosmetic.EMOTE_SLEIGH_RIDE, Cosmetic.EMOTE_JACK_IN_THE_BOX}) {
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_VICTORY, Cosmetic.EMOTE_STAR_SHUFFLE, Cosmetic.EMOTE_SLEIGH_RIDE, Cosmetic.EMOTE_JACK_IN_THE_BOX, Cosmetic.EMOTE_SHADOW_SUMMON,
+			Cosmetic.EMOTE_SPACESHIP_RIDE}) {
 			ctx.runOnClient(mc -> ((com.stellarclient.gui.WardrobeScreen) mc.gui.screen()).previewForTest(c));
 			ctx.waitTicks(4 + (int) EmoteClips.of(c).still());
 			ctx.takeScreenshot("em-wardrobe-preview-" + c.name().substring(6).toLowerCase());
@@ -339,6 +341,14 @@ final class EmotesLab {
 		});
 		if (exported != Cosmetic.values().length) throw new AssertionError("Exported " + exported + " shop pictures");
 		finish(ctx);
+	}
+
+	private static int envInt(String name, int fallback) {
+		try {
+			return Integer.parseInt(System.getenv(name));
+		} catch (RuntimeException e) {
+			return fallback;
+		}
 	}
 
 	private static void finish(ClientGameTestContext ctx) {

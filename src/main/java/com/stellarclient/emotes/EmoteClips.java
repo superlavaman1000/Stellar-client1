@@ -43,6 +43,8 @@ public final class EmoteClips {
 		CLIPS.put(Cosmetic.EMOTE_STAR_SHUFFLE, starShuffle());
 		CLIPS.put(Cosmetic.EMOTE_ORBIT, orbit());
 		CLIPS.put(Cosmetic.EMOTE_SUPERNOVA, supernova());
+		// the emotes with props and effects of their own
+		ShowClips.register(CLIPS);
 		PropEmotes.register(CLIPS);
 	}
 
