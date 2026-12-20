@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Kozmetikler",
-          "desc": "Pelerinler, şapkalar, evcil hayvanlar ve auralar; oynayarak kazandığın Stardust ile. Gerçek para yok."
+          "desc": "Pelerinler, şapkalar, evcil hayvanlar, auralar, kalkan skinleri ve emote'lar; oynayarak kazandığın Stardust ile. Gerçek para yok."
         },
         "tools": {
           "title": "Config'ler ve araçlar",
@@ -469,11 +469,11 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "Kalkanın hazır olunca yeşile, balta onu devre dışı bıraktığında kırmızıya döner; daha alçak kalkan ve ateş görüntüsü, patlama parçacığı ve dumanı yok."
+            "desc": "Kalkanın hazır olunca yeşile, balta onu devre dışı bıraktığında kırmızıya döner; daha alçak ateş görüntüsü, patlama parçacığı ve dumanı yok. Lower Shield ayrı bir modül."
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Kendi antrenman dünyanda oyuncu görünümlü bir botla dövüş; birden çok kit, bot seviyesi ve arena var. Launcher'daki Practice düğmesinden başlat."
+            "desc": "Kendi antrenman dünyanda oyuncu görünümlü bir botla dövüş; birden çok kit, bot seviyesi ve arena var. 6 drill (/drills) ile antrenman yap ve 3 haritada dövüş: City, Desert Oasis ve Dojo. Launcher'daki Practice düğmesinden başlat."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,7 +525,7 @@
         "items": {
           "wardrobe": {
             "title": "Gardırop",
-            "desc": "Pelerinler, şapkalar, sırt eşyaları, evcil hayvanlar ve auralar; karakterinin 3D önizlemesiyle."
+            "desc": "Pelerinler, şapkalar, sırt eşyaları, evcil hayvanlar, auralar, kalkan skinleri ve emote'lar; karakterinin 3D önizlemesiyle."
           },
           "stardust": {
             "title": "Stardust",
@@ -543,11 +543,11 @@
         "items": {
           "bundled": {
             "title": "Performans modları dahil",
-            "desc": "Sodium, Lithium, FerriteCore, EntityCulling ve ImmediatelyFast launcher tarafından kurulur ve güncellenir."
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling ve ImmediatelyFast launcher tarafından kurulur ve güncellenir. Performans modlarını launcher'ın Optimizations sekmesinden açıp kapatabilirsin."
           },
           "boost": {
             "title": "Stellar Boost",
-            "desc": "Tek tıkla çalışan bir optimize edici: bilgisayarını ölçer ve ona uygun görüntü ayarlarını seçer; Potato'dan Quality'ye hazır ayarlarla."
+            "desc": "Tek tıkla çalışan bir optimize edici: bilgisayarını ölçer ve ona uygun görüntü ayarlarını seçer; Potato'dan Quality'ye hazır ayarlarla. Tüm FPS ayarları Stellar menüsünün Optimizations sekmesinde."
           },
           "tweaks": {
             "title": "Performance Tweaks",
@@ -573,7 +573,7 @@
           },
           "inventory": {
             "title": "Inventory Tools",
-            "desc": "Shulker kutusu önizlemeleri, yüzde olarak dayanıklılık ve değerli eşyaları atmadan önce ikinci bir basış."
+            "desc": "Shulker kutusu önizlemeleri, yüzde olarak dayanıklılık, değerli eşyaları atmadan önce ikinci bir basış ve tüm iksir tariflerini listeleyen bir iksir rehberi."
           },
           "orbit": {
             "title": "Stellar Orbit",

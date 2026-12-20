@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetics",
-          "desc": "Capes, hoeden, pets en aura's, verdiend met Stardust door te spelen. Geen echt geld."
+          "desc": "Capes, hoeden, pets, aura's, schildskins en emotes, verdiend met Stardust door te spelen. Geen echt geld."
         },
         "tools": {
           "title": "Configs & tools",
@@ -469,11 +469,11 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "Je schild wordt groen als het klaar is en rood zolang een bijl het heeft uitgeschakeld, een lager schild en vuuroverlay, en geen explosiedeeltjes of rook."
+            "desc": "Je schild wordt groen als het klaar is en rood zolang een bijl het heeft uitgeschakeld, een lagere vuuroverlay, en geen explosiedeeltjes of rook. Lower Shield is een aparte module."
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Vecht tegen een bot in spelersvorm in je eigen oefenwereld, met meerdere kits, botniveaus en arena's. Start het met de Practice-knop in de launcher."
+            "desc": "Vecht tegen een bot in spelersvorm in je eigen oefenwereld, met meerdere kits, botniveaus en arena's. Train met 6 drills (/drills) en vecht op 3 maps: City, Desert Oasis en Dojo. Start het met de Practice-knop in de launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,7 +525,7 @@
         "items": {
           "wardrobe": {
             "title": "Garderobe",
-            "desc": "Capes, hoeden, rugitems, pets en aura's, met een 3D-preview van je speler."
+            "desc": "Capes, hoeden, rugitems, pets, aura's, schildskins en emotes, met een 3D-preview van je speler."
           },
           "stardust": {
             "title": "Stardust",
@@ -543,11 +543,11 @@
         "items": {
           "bundled": {
             "title": "Performance-mods inbegrepen",
-            "desc": "Sodium, Lithium, FerriteCore, EntityCulling en ImmediatelyFast worden door de launcher geïnstalleerd en bijgewerkt."
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling en ImmediatelyFast worden door de launcher geïnstalleerd en bijgewerkt. Zet performancemods aan of uit in het tabblad Optimizations."
           },
           "boost": {
             "title": "Stellar Boost",
-            "desc": "Een optimizer met één klik die je pc meet en videoinstellingen kiest die erbij passen, met presets van Potato tot Quality."
+            "desc": "Een optimizer met één klik die je pc meet en videoinstellingen kiest die erbij passen, met presets van Potato tot Quality. Alle FPS-instellingen staan in het tabblad Optimizations van het Stellar-menu."
           },
           "tweaks": {
             "title": "Performance Tweaks",
@@ -573,7 +573,7 @@
           },
           "inventory": {
             "title": "Inventory Tools",
-            "desc": "Previews van shulkerdozen, duurzaamheid in procenten, en een tweede druk voordat je waardevolle items laat vallen."
+            "desc": "Previews van shulkerdozen, duurzaamheid in procenten, een tweede druk voordat je waardevolle items laat vallen, en een brouwgids met alle drankrecepten."
           },
           "orbit": {
             "title": "Stellar Orbit",

@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "装扮",
-          "desc": "披风、帽子、宠物和光环，用游玩获得的 Stardust 兑换。不花真钱。"
+          "desc": "披风、帽子、宠物、光环、盾牌皮肤和表情动作，用游玩获得的 Stardust 兑换。不花真钱。"
         },
         "tools": {
           "title": "配置和工具",
@@ -469,11 +469,11 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "盾牌就绪时变绿、被斧头破盾时变红，降低盾牌和火焰遮挡，并去除爆炸粒子和烟雾。"
+            "desc": "盾牌就绪时变绿、被斧头破盾时变红，降低火焰遮挡，并去除爆炸粒子和烟雾。降低盾牌位置由单独的 Lower Shield 模块负责。"
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "在你自己的练习世界里和玩家外形的机器人对战，有多种装备套组、机器人难度和竞技场。从启动器的练习按钮进入。"
+            "desc": "在你自己的练习世界里和玩家外形的机器人对战，有多种装备套组、机器人难度和竞技场。还可以用 6 项训练（/drills）练习，并在 City、Desert Oasis 和 Dojo 3 张地图上对战。从启动器的练习按钮进入。"
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,7 +525,7 @@
         "items": {
           "wardrobe": {
             "title": "衣橱",
-            "desc": "披风、帽子、背饰、宠物和光环，并有你角色的 3D 预览。"
+            "desc": "披风、帽子、背饰、宠物、光环、盾牌皮肤和表情动作，并有你角色的 3D 预览。"
           },
           "stardust": {
             "title": "Stardust",
@@ -543,11 +543,11 @@
         "items": {
           "bundled": {
             "title": "内置性能模组",
-            "desc": "Sodium、Lithium、FerriteCore、EntityCulling 和 ImmediatelyFast 由启动器安装并更新。"
+            "desc": "Sodium、Lithium、FerriteCore、EntityCulling 和 ImmediatelyFast 由启动器安装并更新。可在启动器的 Optimizations 标签页中开启或关闭性能模组。"
           },
           "boost": {
             "title": "Stellar Boost",
-            "desc": "一键优化工具，检测你的电脑并选择合适的视频设置，提供从 Potato 到 Quality 的多档预设。"
+            "desc": "一键优化工具，检测你的电脑并选择合适的视频设置，提供从 Potato 到 Quality 的多档预设。所有 FPS 设置都在 Stellar 菜单的 Optimizations 标签页中。"
           },
           "tweaks": {
             "title": "性能微调",
@@ -573,7 +573,7 @@
           },
           "inventory": {
             "title": "物品栏工具",
-            "desc": "潜影盒内容预览、耐久度百分比，丢弃贵重物品前需要再按一次确认。"
+            "desc": "潜影盒内容预览、耐久度百分比，丢弃贵重物品前需要再按一次确认，还有列出所有药水配方的酿造指南。"
           },
           "orbit": {
             "title": "Stellar Orbit",

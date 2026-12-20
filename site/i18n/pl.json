@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Kosmetyki",
-          "desc": "Peleryny, czapki, zwierzaki i aury za Stardust zdobywany w grze. Zero prawdziwych pieniędzy."
+          "desc": "Peleryny, czapki, zwierzaki, aury, skórki tarcz i emotki za Stardust zdobywany w grze. Zero prawdziwych pieniędzy."
         },
         "tools": {
           "title": "Configi i narzędzia",
@@ -469,11 +469,11 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "Tarcza robi się zielona, gdy jest gotowa, i czerwona, gdy siekiera ją wyłączyła; niżej ustawiona tarcza i nakładka ognia oraz brak cząsteczek i dymu z wybuchów."
+            "desc": "Tarcza robi się zielona, gdy jest gotowa, i czerwona, gdy siekiera ją wyłączyła; niżej ustawiona nakładka ognia oraz brak cząsteczek i dymu z wybuchów. Lower Shield to osobny moduł."
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Walcz z botem w kształcie gracza we własnym świecie treningowym, z kilkoma kitami, poziomami bota i arenami. Odpalasz go przyciskiem Practice w launcherze."
+            "desc": "Walcz z botem w kształcie gracza we własnym świecie treningowym, z kilkoma kitami, poziomami bota i arenami. Trenuj w 6 ćwiczeniach (/drills) i walcz na 3 mapach: City, Desert Oasis i Dojo. Odpalasz go przyciskiem Practice w launcherze."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,7 +525,7 @@
         "items": {
           "wardrobe": {
             "title": "Garderoba",
-            "desc": "Peleryny, czapki, przedmioty na plecy, zwierzaki i aury, z podglądem 3D twojej postaci."
+            "desc": "Peleryny, czapki, przedmioty na plecy, zwierzaki, aury, skórki tarcz i emotki, z podglądem 3D twojej postaci."
           },
           "stardust": {
             "title": "Stardust",
@@ -543,11 +543,11 @@
         "items": {
           "bundled": {
             "title": "Mody na wydajność w zestawie",
-            "desc": "Sodium, Lithium, FerriteCore, EntityCulling i ImmediatelyFast instaluje i aktualizuje launcher."
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling i ImmediatelyFast instaluje i aktualizuje launcher. Mody wydajności włączasz i wyłączasz w jego zakładce Optimizations."
           },
           "boost": {
             "title": "Stellar Boost",
-            "desc": "Optymalizator na jedno kliknięcie: mierzy twój komputer i dobiera pasujące ustawienia grafiki, z presetami od Potato do Quality."
+            "desc": "Optymalizator na jedno kliknięcie: mierzy twój komputer i dobiera pasujące ustawienia grafiki, z presetami od Potato do Quality. Wszystkie ustawienia FPS są w zakładce Optimizations w menu Stellar."
           },
           "tweaks": {
             "title": "Performance Tweaks",
@@ -573,7 +573,7 @@
           },
           "inventory": {
             "title": "Narzędzia ekwipunku",
-            "desc": "Podgląd zawartości shulkerów, wytrzymałość w procentach i drugie wciśnięcie przed wyrzuceniem cennych przedmiotów."
+            "desc": "Podgląd zawartości shulkerów, wytrzymałość w procentach, drugie wciśnięcie przed wyrzuceniem cennych przedmiotów i poradnik warzenia ze wszystkimi przepisami na mikstury."
           },
           "orbit": {
             "title": "Stellar Orbit",

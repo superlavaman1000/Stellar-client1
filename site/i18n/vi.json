@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetic",
-          "desc": "Áo choàng, mũ, thú cưng và hào quang, mở khóa bằng Stardust kiếm được khi chơi. Không dùng tiền thật."
+          "desc": "Áo choàng, mũ, thú cưng, hào quang, skin khiên và biểu cảm, mở khóa bằng Stardust kiếm được khi chơi. Không dùng tiền thật."
         },
         "tools": {
           "title": "Config & công cụ",
@@ -469,11 +469,11 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "Khiên chuyển xanh khi sẵn sàng và đỏ khi bị rìu vô hiệu hóa, khiên và lớp lửa hạ thấp hơn, không còn hạt và khói vụ nổ."
+            "desc": "Khiên chuyển xanh khi sẵn sàng và đỏ khi bị rìu vô hiệu hóa, lớp lửa hạ thấp hơn, không còn hạt và khói vụ nổ. Lower Shield là một module riêng."
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Đấu với bot hình người chơi trong thế giới luyện tập của riêng bạn, với nhiều kit, cấp độ bot và đấu trường. Mở từ nút Practice của launcher."
+            "desc": "Đấu với bot hình người chơi trong thế giới luyện tập của riêng bạn, với nhiều kit, cấp độ bot và đấu trường. Luyện với 6 bài tập (/drills) và đấu trên 3 bản đồ: City, Desert Oasis và Dojo. Mở từ nút Practice của launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,7 +525,7 @@
         "items": {
           "wardrobe": {
             "title": "Tủ đồ",
-            "desc": "Áo choàng, mũ, phụ kiện đeo lưng, thú cưng và hào quang, có xem trước nhân vật 3D."
+            "desc": "Áo choàng, mũ, phụ kiện đeo lưng, thú cưng, hào quang, skin khiên và biểu cảm, có xem trước nhân vật 3D."
           },
           "stardust": {
             "title": "Stardust",
@@ -543,11 +543,11 @@
         "items": {
           "bundled": {
             "title": "Có sẵn mod hiệu năng",
-            "desc": "Sodium, Lithium, FerriteCore, EntityCulling và ImmediatelyFast được launcher cài đặt và cập nhật."
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling và ImmediatelyFast được launcher cài đặt và cập nhật. Bật hoặc tắt mod hiệu năng trong tab Optimizations của launcher."
           },
           "boost": {
             "title": "Stellar Boost",
-            "desc": "Trình tối ưu một cú nhấp, đo cấu hình PC của bạn và chọn thiết lập đồ họa phù hợp, với các preset từ Potato đến Quality."
+            "desc": "Trình tối ưu một cú nhấp, đo cấu hình PC của bạn và chọn thiết lập đồ họa phù hợp, với các preset từ Potato đến Quality. Mọi thiết lập FPS đều nằm trong tab Optimizations của menu Stellar."
           },
           "tweaks": {
             "title": "Performance Tweaks",
@@ -573,7 +573,7 @@
           },
           "inventory": {
             "title": "Inventory Tools",
-            "desc": "Xem trước hộp shulker, độ bền theo phần trăm, và phải nhấn thêm lần nữa trước khi vứt vật phẩm giá trị."
+            "desc": "Xem trước hộp shulker, độ bền theo phần trăm, phải nhấn thêm lần nữa trước khi vứt vật phẩm giá trị, và hướng dẫn pha chế liệt kê mọi công thức thuốc."
           },
           "orbit": {
             "title": "Stellar Orbit",

@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "코스메틱",
-          "desc": "망토, 모자, 펫, 오라를 플레이로 모은 Stardust로 얻어요. 현금 결제는 없어요."
+          "desc": "망토, 모자, 펫, 오라, 방패 스킨, 이모트를 플레이로 모은 Stardust로 얻어요. 현금 결제는 없어요."
         },
         "tools": {
           "title": "설정 & 도구",
@@ -469,11 +469,11 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "방패가 준비되면 초록색, 도끼에 막혀 있는 동안은 빨간색으로 바뀌어요. 방패와 불 오버레이를 낮추고, 폭발 파티클과 연기를 없애요."
+            "desc": "방패가 준비되면 초록색, 도끼에 막혀 있는 동안은 빨간색으로 바뀌어요. 불 오버레이를 낮추고, 폭발 파티클과 연기를 없애요. 방패를 낮추는 기능은 Lower Shield라는 별도 모듈이에요."
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "나만의 연습 월드에서 플레이어 모양의 봇과 싸워요. 여러 키트, 봇 레벨, 아레나가 있어요. 런처의 연습 버튼으로 시작하세요."
+            "desc": "나만의 연습 월드에서 플레이어 모양의 봇과 싸워요. 여러 키트, 봇 레벨, 아레나가 있어요. 6가지 드릴(/drills)로 연습하고 City, Desert Oasis, Dojo 3개 맵에서 싸울 수 있어요. 런처의 연습 버튼으로 시작하세요."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,7 +525,7 @@
         "items": {
           "wardrobe": {
             "title": "옷장",
-            "desc": "망토, 모자, 등 아이템, 펫, 오라를 내 캐릭터 3D 미리보기로 확인해요."
+            "desc": "망토, 모자, 등 아이템, 펫, 오라, 방패 스킨, 이모트를 내 캐릭터 3D 미리보기로 확인해요."
           },
           "stardust": {
             "title": "Stardust",
@@ -543,11 +543,11 @@
         "items": {
           "bundled": {
             "title": "성능 모드 포함",
-            "desc": "Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast를 런처가 설치하고 업데이트해요."
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast를 런처가 설치하고 업데이트해요. 성능 모드는 런처의 Optimizations 탭에서 켜고 끌 수 있어요."
           },
           "boost": {
             "title": "Stellar Boost",
-            "desc": "PC 성능을 측정해서 알맞은 비디오 설정을 골라 주는 원클릭 최적화 도구. Potato부터 Quality까지 프리셋이 있어요."
+            "desc": "PC 성능을 측정해서 알맞은 비디오 설정을 골라 주는 원클릭 최적화 도구. Potato부터 Quality까지 프리셋이 있어요. FPS 설정은 모두 Stellar 메뉴의 Optimizations 탭에 있어요."
           },
           "tweaks": {
             "title": "Performance Tweaks",
@@ -573,7 +573,7 @@
           },
           "inventory": {
             "title": "인벤토리 도구",
-            "desc": "셜커 상자 미리보기, 내구도 퍼센트 표시, 귀한 아이템을 버릴 때 한 번 더 누르도록 확인."
+            "desc": "셜커 상자 미리보기, 내구도 퍼센트 표시, 귀한 아이템을 버릴 때 한 번 더 누르도록 확인, 그리고 모든 포션 레시피를 보여 주는 양조 가이드."
           },
           "orbit": {
             "title": "Stellar Orbit",

@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetics",
-          "desc": "Capes, hats, pets and auras, earned with Stardust from playing. No real money."
+          "desc": "Capes, hats, pets, auras, shield skins and emotes, earned with Stardust from playing. No real money."
         },
         "tools": {
           "title": "Configs & tools",
@@ -469,11 +469,11 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "Your shield turns green when it's ready and red while an axe has it disabled, a lower shield and fire overlay, and no explosion particles or smoke."
+            "desc": "Your shield turns green when it's ready and red while an axe has it disabled, a lower fire overlay, and no explosion particles or smoke. Lower Shield is a separate module."
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Fight a player-shaped bot in your own practice world, with several kits, bot levels and arenas. Start it from the launcher's Practice button."
+            "desc": "Fight a player-shaped bot in your own practice world, with several kits, bot levels and arenas. Train with 6 drills (/drills) and fight on 3 maps: City, Desert Oasis and Dojo. Start it from the launcher's Practice button."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,7 +525,7 @@
         "items": {
           "wardrobe": {
             "title": "Wardrobe",
-            "desc": "Capes, hats, back items, pets and auras, with a 3D preview of your player."
+            "desc": "Capes, hats, back items, pets, auras, shield skins and emotes, with a 3D preview of your player."
           },
           "stardust": {
             "title": "Stardust",
@@ -543,11 +543,11 @@
         "items": {
           "bundled": {
             "title": "Performance mods included",
-            "desc": "Sodium, Lithium, FerriteCore, EntityCulling and ImmediatelyFast are installed and updated by the launcher."
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling and ImmediatelyFast are installed and updated by the launcher. Turn performance mods on or off in its Optimizations tab."
           },
           "boost": {
             "title": "Stellar Boost",
-            "desc": "A one-click optimizer that measures your PC and picks video settings that suit it, with presets from Potato to Quality."
+            "desc": "A one-click optimizer that measures your PC and picks video settings that suit it, with presets from Potato to Quality. Every FPS setting is in the Optimizations tab of the Stellar menu."
           },
           "tweaks": {
             "title": "Performance Tweaks",
@@ -573,7 +573,7 @@
           },
           "inventory": {
             "title": "Inventory Tools",
-            "desc": "Shulker box previews, durability percentages, and a second press before dropping valuable items."
+            "desc": "Shulker box previews, durability percentages, a second press before dropping valuable items, and a brewing guide that lists every potion recipe."
           },
           "orbit": {
             "title": "Stellar Orbit",

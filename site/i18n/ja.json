@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "コスメ",
-          "desc": "マント、帽子、ペット、オーラ。プレイして貯めるStardustで手に入ります。課金は一切なし。"
+          "desc": "マント、帽子、ペット、オーラ、盾スキン、エモート。プレイして貯めるStardustで手に入ります。課金は一切なし。"
         },
         "tools": {
           "title": "設定共有とツール",
@@ -469,11 +469,11 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "盾は使えるときは緑に、斧で無効化されている間は赤に。盾と炎の表示位置を下げ、爆発のパーティクルや煙を消します。"
+            "desc": "盾は使えるときは緑に、斧で無効化されている間は赤に。炎の表示位置を下げ、爆発のパーティクルや煙を消します。盾を下げる表示はLower Shieldという別のモジュールです。"
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "自分専用の練習ワールドで、プレイヤーの姿をしたボットと対戦。キット、ボットの強さ、アリーナを複数から選べます。ランチャーのPracticeボタンから始められます。"
+            "desc": "自分専用の練習ワールドで、プレイヤーの姿をしたボットと対戦。キット、ボットの強さ、アリーナを複数から選べます。6種類のドリル（/drills）で練習し、City、Desert Oasis、Dojoの3つのマップで戦えます。ランチャーのPracticeボタンから始められます。"
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,7 +525,7 @@
         "items": {
           "wardrobe": {
             "title": "ワードローブ",
-            "desc": "マント、帽子、背中アイテム、ペット、オーラ。自分のキャラクターの3Dプレビュー付き。"
+            "desc": "マント、帽子、背中アイテム、ペット、オーラ、盾スキン、エモート。自分のキャラクターの3Dプレビュー付き。"
           },
           "stardust": {
             "title": "Stardust",
@@ -543,11 +543,11 @@
         "items": {
           "bundled": {
             "title": "軽量化MOD入り",
-            "desc": "Sodium、Lithium、FerriteCore、EntityCulling、ImmediatelyFastを、ランチャーがインストール・更新します。"
+            "desc": "Sodium、Lithium、FerriteCore、EntityCulling、ImmediatelyFastを、ランチャーがインストール・更新します。パフォーマンスMODのオン・オフはランチャーのOptimizationsタブから。"
           },
           "boost": {
             "title": "Stellar Boost",
-            "desc": "ワンクリックの最適化ツール。PCの性能を測って、ぴったりのビデオ設定を選びます。PotatoからQualityまでのプリセット付き。"
+            "desc": "ワンクリックの最適化ツール。PCの性能を測って、ぴったりのビデオ設定を選びます。PotatoからQualityまでのプリセット付き。FPS関連の設定はすべてStellarメニューのOptimizationsタブにあります。"
           },
           "tweaks": {
             "title": "Performance Tweaks",
@@ -573,7 +573,7 @@
           },
           "inventory": {
             "title": "インベントリツール",
-            "desc": "シュルカーボックスの中身のプレビュー、耐久値のパーセント表示、貴重なアイテムを捨てる前の二度押し確認。"
+            "desc": "シュルカーボックスの中身のプレビュー、耐久値のパーセント表示、貴重なアイテムを捨てる前の二度押し確認、そしてすべてのポーションのレシピが載った醸造ガイド。"
           },
           "orbit": {
             "title": "Stellar Orbit",

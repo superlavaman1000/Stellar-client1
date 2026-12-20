@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Kosmetik",
-          "desc": "Jubah, topi, pet, dan aura, didapat dengan Stardust dari bermain. Tanpa uang sungguhan."
+          "desc": "Jubah, topi, pet, aura, skin shield, dan emote, didapat dengan Stardust dari bermain. Tanpa uang sungguhan."
         },
         "tools": {
           "title": "Config & alat",
@@ -469,11 +469,11 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "Shield-mu jadi hijau saat siap dan merah saat sedang dinonaktifkan kapak, shield dan overlay api lebih rendah, serta tanpa partikel ledakan atau asap."
+            "desc": "Shield-mu jadi hijau saat siap dan merah saat sedang dinonaktifkan kapak, overlay api lebih rendah, serta tanpa partikel ledakan atau asap. Lower Shield adalah modul tersendiri."
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Lawan bot berbentuk pemain di world latihanmu sendiri, dengan berbagai kit, level bot, dan arena. Mulai dari tombol Practice di launcher."
+            "desc": "Lawan bot berbentuk pemain di world latihanmu sendiri, dengan berbagai kit, level bot, dan arena. Berlatih dengan 6 drill (/drills) dan bertarung di 3 map: City, Desert Oasis, dan Dojo. Mulai dari tombol Practice di launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,7 +525,7 @@
         "items": {
           "wardrobe": {
             "title": "Lemari",
-            "desc": "Jubah, topi, item punggung, pet, dan aura, dengan pratinjau 3D karaktermu."
+            "desc": "Jubah, topi, item punggung, pet, aura, skin shield, dan emote, dengan pratinjau 3D karaktermu."
           },
           "stardust": {
             "title": "Stardust",
@@ -543,11 +543,11 @@
         "items": {
           "bundled": {
             "title": "Mod performa sudah termasuk",
-            "desc": "Sodium, Lithium, FerriteCore, EntityCulling, dan ImmediatelyFast dipasang dan diperbarui oleh launcher."
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling, dan ImmediatelyFast dipasang dan diperbarui oleh launcher. Nyalakan atau matikan mod performa di tab Optimizations-nya."
           },
           "boost": {
             "title": "Stellar Boost",
-            "desc": "Pengoptimal sekali klik yang mengukur PC-mu dan memilih pengaturan video yang pas, dengan preset dari Potato sampai Quality."
+            "desc": "Pengoptimal sekali klik yang mengukur PC-mu dan memilih pengaturan video yang pas, dengan preset dari Potato sampai Quality. Semua pengaturan FPS ada di tab Optimizations pada menu Stellar."
           },
           "tweaks": {
             "title": "Performance Tweaks",
@@ -573,7 +573,7 @@
           },
           "inventory": {
             "title": "Inventory Tools",
-            "desc": "Pratinjau isi shulker box, persentase durability, dan tekan sekali lagi sebelum membuang item berharga."
+            "desc": "Pratinjau isi shulker box, persentase durability, tekan sekali lagi sebelum membuang item berharga, dan panduan brewing yang memuat semua resep potion."
           },
           "orbit": {
             "title": "Stellar Orbit",

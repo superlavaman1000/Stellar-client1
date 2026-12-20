@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetics",
-          "desc": "Umhänge, Hüte, Pets und Auren, verdient mit Stardust beim Spielen. Kein echtes Geld."
+          "desc": "Umhänge, Hüte, Pets, Auren, Schild-Skins und Emotes, verdient mit Stardust beim Spielen. Kein echtes Geld."
         },
         "tools": {
           "title": "Configs & Tools",
@@ -469,11 +469,11 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "Dein Schild wird grün, wenn er bereit ist, und rot, solange eine Axt ihn ausgeschaltet hat; dazu ein tieferer Schild, ein kleineres Feuer-Overlay und keine Explosionspartikel oder Rauch."
+            "desc": "Dein Schild wird grün, wenn er bereit ist, und rot, solange eine Axt ihn ausgeschaltet hat; dazu ein kleineres Feuer-Overlay und keine Explosionspartikel oder Rauch. Lower Shield ist ein eigenes Modul."
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Kämpf in deiner eigenen Trainingswelt gegen einen Bot in Spielergestalt, mit mehreren Kits, Bot-Stufen und Arenen. Starte ihn über den Practice-Button im Launcher."
+            "desc": "Kämpf in deiner eigenen Trainingswelt gegen einen Bot in Spielergestalt, mit mehreren Kits, Bot-Stufen und Arenen. Trainiere mit 6 Drills (/drills) und kämpfe auf 3 Maps: City, Desert Oasis und Dojo. Starte ihn über den Practice-Button im Launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,7 +525,7 @@
         "items": {
           "wardrobe": {
             "title": "Garderobe",
-            "desc": "Umhänge, Hüte, Rücken-Items, Pets und Auren, mit einer 3D-Vorschau deiner Spielfigur."
+            "desc": "Umhänge, Hüte, Rücken-Items, Pets, Auren, Schild-Skins und Emotes, mit einer 3D-Vorschau deiner Spielfigur."
           },
           "stardust": {
             "title": "Stardust",
@@ -543,11 +543,11 @@
         "items": {
           "bundled": {
             "title": "Performance-Mods inklusive",
-            "desc": "Sodium, Lithium, FerriteCore, EntityCulling und ImmediatelyFast werden vom Launcher installiert und aktualisiert."
+            "desc": "Sodium, Lithium, FerriteCore, EntityCulling und ImmediatelyFast werden vom Launcher installiert und aktualisiert. Im Tab Optimizations schaltest du Performance-Mods ein oder aus."
           },
           "boost": {
             "title": "Stellar Boost",
-            "desc": "Ein Ein-Klick-Optimierer, der deinen PC misst und passende Grafikeinstellungen wählt, mit Presets von Potato bis Quality."
+            "desc": "Ein Ein-Klick-Optimierer, der deinen PC misst und passende Grafikeinstellungen wählt, mit Presets von Potato bis Quality. Alle FPS-Einstellungen findest du im Tab Optimizations des Stellar-Menüs."
           },
           "tweaks": {
             "title": "Performance Tweaks",
@@ -573,7 +573,7 @@
           },
           "inventory": {
             "title": "Inventory Tools",
-            "desc": "Vorschau für Shulkerkisten, Haltbarkeit in Prozent und ein zweiter Tastendruck, bevor du wertvolle Items fallen lässt."
+            "desc": "Vorschau für Shulkerkisten, Haltbarkeit in Prozent, ein zweiter Tastendruck, bevor du wertvolle Items fallen lässt, und ein Brau-Guide mit allen Trankrezepten."
           },
           "orbit": {
             "title": "Stellar Orbit",
