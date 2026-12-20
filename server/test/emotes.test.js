@@ -326,3 +326,22 @@ test('one emote goes to at most the recipient limit', async () => {
     await server.close();
   }
 });
+
+test('the seed an emote leaves to chance is passed on as it is, and nothing else is', async () => {
+  const { server, clock } = start();
+  const port = await server.listen(0, '127.0.0.1');
+  try {
+    const a = await connect(port, A);
+    const b = await connect(port, B);
+    await sees(b, A);
+    a.send({ t: 'emote', id: 'EMOTE_WAVE', to: [B.uuid], seed: 4242, extra: 'dropped' });
+    assert.deepEqual(await b.emote(), { t: 'emote', from: A.uuid, id: 'EMOTE_WAVE', seed: 4242 });
+    for (const bad of [-1, 65536, 1.5, '7', null]) {
+      clock.t += 5000;
+      a.send({ t: 'emote', id: 'EMOTE_WAVE', to: [B.uuid], seed: bad });
+      assert.deepEqual(await b.emote(), { t: 'emote', from: A.uuid, id: 'EMOTE_WAVE' }, `seed ${bad}`);
+    }
+  } finally {
+    await server.close();
+  }
+});

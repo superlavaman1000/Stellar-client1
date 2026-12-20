@@ -106,6 +106,8 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		boolean cape = cape(poseStack, collector, lightCoords, state, preview);
 		// Props and effects of an emote being played (a phone, a ride, sparks): part of the emote, not something worn.
 		com.stellarclient.emotes.EmoteStage.submit(poseStack, collector, lightCoords, state, getParentModel());
+		// Emotes: the props and light an emote brings along (a sleigh, a present, sparks).
+		if (!state.isInvisible) com.stellarclient.emotes.Emotes.submitExtras(poseStack, collector, lightCoords, state, getParentModel());
 		// Menu previews show what's being tried on even while cosmetics are hidden (wearing() handles that).
 		if (state.isInvisible || !preview && !Modules.COSMETICS.enabled) return;
 		Minecraft mc = Minecraft.getInstance();
@@ -320,8 +322,12 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		return true;
 	}
 
-	/** Draws a voxel mesh at the pose: solid, glowing and glass faces (emote props use it too). */
+	/** Draws a baked voxel mesh at the pose: its solid, glowing and see-through faces. */
 	public static void submitMesh(SubmitNodeCollector collector, PoseStack poseStack, Mesh mesh, int light) {
+		submit(collector, poseStack, mesh, light);
+	}
+
+	private static void submit(SubmitNodeCollector collector, PoseStack poseStack, Mesh mesh, int light) {
 		if (mesh.faces(Mesh.SOLID) > 0) {
 			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WHITE), (pose, buf) -> emit(pose, buf, mesh, Mesh.SOLID, light));
 		}

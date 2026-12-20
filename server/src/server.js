@@ -663,6 +663,9 @@ function createServer(options = {}) {
         targets.add(to);
       }
       const out = { t: 'emote', from: uuid, id };
+      // What the emote leaves to chance (rock, paper or scissors) is picked by the player's game and passed on
+      // as it is, so everyone watching sees the same.
+      if (id !== null && Number.isInteger(msg.seed) && msg.seed >= 0 && msg.seed < 65536) out.seed = msg.seed;
       for (const to of targets) for (const sock of sessions.get(to) || []) if (sock.client === 'mod') send(sock, out);
     },
   };

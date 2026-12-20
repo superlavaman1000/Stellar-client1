@@ -84,13 +84,28 @@ public class HungerOverlayModule extends Module {
 		return food >= i * 2 + 2 ? 2 : food == i * 2 + 1 ? 1 : 0;
 	}
 
-	/** A gold frame around a hunger icon; a half point draws only the right half (icons fill right to left). */
+	/** The dark outline pixels of vanilla's 9x9 drumstick (hud/food_empty), as x,y pairs. */
+	private static final int[] DRUMSTICK_EDGE = {
+		2, 0, 3, 0,
+		1, 1, 4, 1,
+		0, 2, 5, 2,
+		0, 3, 6, 3,
+		1, 4, 6, 4,
+		2, 5, 6, 5,
+		3, 6, 4, 6, 5, 6, 7, 6, 8, 6,
+		6, 7, 8, 7,
+		6, 8, 7, 8,
+	};
+
+	/**
+	 * Traces the drumstick's own outline in gold; a half point traces only the right half (icons fill right to left).
+	 */
 	private static void outline(GuiGraphicsExtractor g, int x, int y, float points, int color) {
-		int left = points >= 2 ? x : x + 4;
-		g.fill(left, y, x + 9, y + 1, color);
-		g.fill(left, y + 8, x + 9, y + 9, color);
-		g.fill(x + 8, y + 1, x + 9, y + 8, color);
-		if (points >= 2) g.fill(x, y + 1, x + 1, y + 8, color);
+		for (int i = 0; i < DRUMSTICK_EDGE.length; i += 2) {
+			int px = DRUMSTICK_EDGE[i], py = DRUMSTICK_EDGE[i + 1];
+			if (points < 2 && px < 4) continue;
+			g.fill(x + px, y + py, x + px + 1, y + py + 1, color);
+		}
 	}
 
 	public static boolean active(Minecraft mc) {

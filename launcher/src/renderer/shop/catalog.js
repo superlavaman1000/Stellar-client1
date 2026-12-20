@@ -1012,6 +1012,87 @@ window.STELLAR_SHOP = {
       "price": 800
     },
     {
+      "id": "SHOOTING_STARS_SHIELD",
+      "name": "Shooting Stars",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "A night sky over a lone pine, shooting stars streaking across it and stars that twinkle.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "SNOWFALL_SHIELD",
+      "name": "Snowfall",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "Snow falling past a cozy window, a candle and a mug of cocoa on the sill and lights over the arch.",
+      "festive": true,
+      "price": 500
+    },
+    {
+      "id": "YIN_YANG_SHIELD",
+      "name": "Yin Yang",
+      "slot": "shield",
+      "rarity": "EPIC",
+      "description": "Light and dark in balance, ringed in gold on a misty field and turning slowly.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "PHOENIX_SHIELD",
+      "name": "Phoenix",
+      "slot": "shield",
+      "rarity": "CELESTIAL",
+      "description": "A fire bird rising on burning wings, its long tail ablaze and embers drifting up.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "LOTUS_SHIELD",
+      "name": "Lotus",
+      "slot": "shield",
+      "rarity": "EPIC",
+      "description": "A lotus open on still water at dusk, ripples spreading and fireflies drifting.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "CHERRY_DRIFT_SHIELD",
+      "name": "Cherry Drift",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "A blossoming branch under a dusk moon, petals drifting down over hills in bloom.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "RED_CLOUD_SHIELD",
+      "name": "Red Cloud",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "Red curling clouds outlined in white on black cloth, drifting slowly.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "CLOUDS_SHIELD",
+      "name": "Clouds",
+      "slot": "shield",
+      "rarity": "RARE",
+      "description": "Puffy white clouds drifting across a bright blue sky.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "DHARMA_WHEEL_SHIELD",
+      "name": "Dharma Wheel",
+      "slot": "shield",
+      "rarity": "CELESTIAL",
+      "description": "An ornate golden wheel of eight spokes that turns a spoke at a time, with a flash of light.",
+      "festive": false,
+      "price": 800
+    },
+    {
       "id": "TRIM_EDGELINE",
       "name": "Edgeline",
       "slot": "trim",
@@ -1370,6 +1451,114 @@ window.STELLAR_SHOP = {
       "description": "Sit down with a bucket of popcorn and enjoy the show.",
       "festive": false,
       "price": 300
+    },
+    {
+      "id": "EMOTE_SLEIGH_RIDE",
+      "name": "Sleigh Ride",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "Glide along in a festive sleigh piled with gifts, bells jingling.",
+      "festive": true,
+      "price": 500
+    },
+    {
+      "id": "EMOTE_JACK_IN_THE_BOX",
+      "name": "Jack-in-the-Box",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "Hide in a wrapped present that wobbles, then spring out of it.",
+      "festive": true,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_ASCENSION",
+      "name": "Heavenly Ascension",
+      "slot": "emote",
+      "rarity": "CELESTIAL",
+      "description": "Rise calmly into the air, wrapped in a radiant halo of light.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "EMOTE_AURA_SIT",
+      "name": "Aura Sit",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "Float cross-legged in a slowly swirling aura.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "EMOTE_PADDLEBALL",
+      "name": "Paddleball",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "Keep a ball on a string bouncing off your paddle.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EMOTE_WORM",
+      "name": "The Worm",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "Drop to the floor and ripple along it like a wave.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_TOUCH_GRASS",
+      "name": "Touching Grass",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "Kneel, pat a little tuft of grass, and breathe out.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EMOTE_ROCK_PAPER_SCISSORS",
+      "name": "Rock Paper Scissors",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "Shake on three, then throw rock, paper or scissors. Everyone sees the same throw.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "EMOTE_KINGLY_AURA",
+      "name": "Kingly Aura",
+      "slot": "emote",
+      "rarity": "CELESTIAL",
+      "description": "Stand tall and let out a crackling wave of pressure that cracks the ground.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "EMOTE_BEAST_SLIDE",
+      "name": "Beast Slide",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "A smooth sliding step from side to side, arms swinging.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_SHUFFLE_LINE",
+      "name": "Shuffle Line",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "Step right, step left, kick and turn, over and over.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "EMOTE_BULLET_DODGE",
+      "name": "Bullet Dodge",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "Bend back in slow motion as shots streak past overhead.",
+      "festive": false,
+      "price": 500
     }
   ]
 };

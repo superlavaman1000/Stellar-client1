@@ -32,8 +32,8 @@ public class CrosshairIndicatorsModule extends Module {
 	public final BooleanSetting killMarker = add(new BooleanSetting("kill_marker", "Kill marker", true));
 	public final ModeSetting charge = add(new ModeSetting("charge", "Attack charge", "Colored icon", "Colored icon", "Circle", "Off"));
 	public final BooleanSetting reachSquare = add(new BooleanSetting("reach_square", "Crosshair indicator when your target is in reach", true));
-	public final ModeSetting reachStyle = add(new ModeSetting("reach_style", "Indicator shape", "Brackets",
-		"Brackets", "Tight corners", "Diamond", "X", "Dots", "Bold diamond", "Square"));
+	public final ModeSetting reachStyle = add(new ModeSetting("reach_style", "Indicator shape", "Classic",
+		"Classic", "Brackets", "Tight corners", "Diamond", "X", "Dots", "Bold diamond", "Square"));
 	public final ModeSetting squareTargets = add(new ModeSetting("square_targets", "Indicator for", "Players", "Players", "Players and mobs"));
 	public final NumberSetting reachDistance = add(new NumberSetting("reach_distance", "Square within", 3, 1, 6, 0.5, " blocks"));
 	public final ColorSetting squareColor = add(new ColorSetting("square_color", "Indicator color", 0xFFFFFFFF));
@@ -104,7 +104,8 @@ public class CrosshairIndicatorsModule extends Module {
 		g.pose().scale(1 / gs, 1 / gs);
 
 		if (charge.is("Circle")) chargeRing(g, mc, u, now, delta.getGameTimeDeltaPartialTick(false));
-		if (squareActive(mc)) {
+		boolean classic = squareActive(mc) && reachStyle.is("Classic");
+		if (squareActive(mc) && !classic) {
 			if (reachStyle.is("Square")) square(g, u);
 			else indicator(g, u, reachStyle.get(), squareColor.get());
 		}
@@ -131,6 +132,7 @@ public class CrosshairIndicatorsModule extends Module {
 		}
 		g.pose().popMatrix();
 
+		if (classic) classic(g);
 		if (charge.is("Colored icon")) chargeIcon(g, mc, cx, cy);
 		if (targetInfo.get()) target(g, mc, cx, cy, u / gs);
 	}
@@ -170,6 +172,22 @@ public class CrosshairIndicatorsModule extends Module {
 		g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ICON_PROGRESS, x, y, 16, 4, chargeColor(strength));
 		g.disableScissor();
 		*///?}
+	}
+
+	private static final Identifier REACH_BRACKETS = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "hud/crosshair_reach");
+
+	/**
+	 * The Crosshair Indicator mod's look (by SwimmingDog1 and MGC8, CC0): four small corner brackets around the
+	 * crosshair, the same 15x15 sprite drawn with the crosshair's own inverting blend so it shows on any background.
+	 */
+	private static void classic(GuiGraphicsExtractor g) {
+		int x = (g.guiWidth() - 15) / 2, y = (g.guiHeight() - 15) / 2;
+		//? if >=1.21.6 {
+		g.blitSprite(net.minecraft.client.renderer.RenderPipelines.CROSSHAIR, REACH_BRACKETS, x, y, 15, 15);
+		//?} else if >=1.21.2 {
+		/*g.blitSprite(net.minecraft.client.renderer.RenderType::crosshair, REACH_BRACKETS, x, y, 15, 15);
+		*///?} else
+		/*g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, REACH_BRACKETS, x, y, 15, 15);*/
 	}
 
 	/** Whether the crosshair is a square right now: your target is close enough to hit. */

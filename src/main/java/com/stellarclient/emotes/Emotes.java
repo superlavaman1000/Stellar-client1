@@ -41,15 +41,21 @@ public final class Emotes {
 		final Cosmetic emote;
 		final Clip clip;
 		final float start;
+		/**
+		 * Picks anything an emote leaves to chance (rock, paper or scissors): chosen by the player who plays it
+		 * and sent along with it, so everyone watching sees the same.
+		 */
+		final int seed;
 		float stopAt = -1;
 		/** Where the player stood once it had settled; moving away from here stops the emote. */
 		double x, y, z;
 		boolean anchored;
 
-		Playback(Cosmetic emote, Clip clip, float start) {
+		Playback(Cosmetic emote, Clip clip, float start, int seed) {
 			this.emote = emote;
 			this.clip = clip;
 			this.start = start;
+			this.seed = seed;
 		}
 	}
 
@@ -101,6 +107,9 @@ public final class Emotes {
 		weight[0] = w;
 		return p.emote;
 	}
+	/** The time into the emote of the last {@link #sample}, and which replay of the preview it was. */
+	private static float sampledTime;
+	private static int sampledRound;
 
 	/** Writes the pose at this age into out and returns how strongly it applies (0 to 1). */
 	private static float sample(Playback p, float age, float[] out) {
@@ -112,9 +121,11 @@ public final class Emotes {
 		if (t < 0) return 0;
 		float length = p.clip.length();
 		float w = smooth(t / FADE_IN);
+		sampledRound = 0;
 		if (p == preview) {
 			// The preview replays a one-off emote after a short rest.
 			if (!p.clip.loops()) {
+				sampledRound = (int) (t / (length + 14));
 				t %= length + 14;
 				w = t > length ? 0 : Math.min(smooth(t / FADE_IN), smooth((length - t) / FADE_OUT));
 			}
@@ -122,10 +133,28 @@ public final class Emotes {
 			if (!p.clip.loops()) w = Math.min(w, smooth((length - t) / FADE_OUT));
 			if (p.stopAt >= 0) w *= smooth(1 - (age - p.stopAt) / STOP);
 		}
+		sampledTime = t;
 		if (w <= 0) return 0;
 		p.clip.sample(t, out);
 		if (time != null) time[0] = t;
 		return w;
+	}
+
+	/**
+	 * Called with a player model that has been posed and is being drawn (CosmeticsLayer): draws the props and
+	 * light of the emote its player is playing, if it has any.
+	 */
+	public static void submitExtras(com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int light,
+		AvatarRenderState state, PlayerModel model) {
+		Playback p = playback(state);
+		if (p == null) return;
+		EmoteExtras.Extras extras = EmoteExtras.of(p.emote);
+		if (extras == null) return;
+		float w = sample(p, state.ageInTicks, SCRATCH);
+		if (w <= 0) return;
+		// The preview shows a new throw (rock, paper or scissors...) each time it replays.
+		int seed = p == preview ? p.seed + sampledRound : p.seed;
+		EmoteExtras.submit(extras, sampledTime, w, seed, poseStack, collector, light, model.head, model.body, model.rightArm, model.leftArm);
 	}
 
 	private static float smooth(float f) {
@@ -137,7 +166,7 @@ public final class Emotes {
 	public static void preview(Cosmetic emote, float ageTicks) {
 		Clip clip = EmoteClips.of(emote);
 		if (clip == null) preview = null;
-		else if (preview == null || preview.emote != emote || ageTicks < preview.start) preview = new Playback(emote, clip, ageTicks);
+		else if (preview == null || preview.emote != emote || ageTicks < preview.start) preview = new Playback(emote, clip, ageTicks, 0);
 	}
 
 	// ------------------------------------------------------------------ your own emotes
@@ -176,15 +205,21 @@ public final class Emotes {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		boolean was = playing() != null;
-		ACTIVE.put(player.getId(), new Playback(emote, EmoteClips.of(emote), player.tickCount));
+		int seed = nextSeed >= 0 ? nextSeed : java.util.concurrent.ThreadLocalRandom.current().nextInt(SEEDS);
+		nextSeed = -1;
+		ACTIVE.put(player.getId(), new Playback(emote, EmoteClips.of(emote), player.tickCount, seed));
 		lastStarted = System.currentTimeMillis();
 		if (!was && Modules.EMOTES.thirdPerson.get() && mc.options.getCameraType().isFirstPerson()) {
 			cameraBefore = mc.options.getCameraType();
 			mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
 		}
-		send(mc, emote);
+		send(mc, emote, seed);
 		return null;
 	}
+
+	/** Seeds go from 0 to this (exclusive); Stellar Social passes on any seed in that range with the emote. */
+	public static final int SEEDS = 1 << 16;
+	private static int nextSeed = -1;
 
 	/** Stops your emote, if one is playing. */
 	public static void stop() {
@@ -192,7 +227,7 @@ public final class Emotes {
 		if (mc.player == null || playing() == null) return;
 		Playback p = ACTIVE.get(mc.player.getId());
 		p.stopAt = mc.player.tickCount;
-		send(mc, null);
+		send(mc, null, 0);
 		restoreCamera(mc);
 	}
 
@@ -204,7 +239,7 @@ public final class Emotes {
 	}
 
 	/** Tells Stellar Social which players near you should see the emote (null: that it stopped). */
-	private static void send(Minecraft mc, Cosmetic emote) {
+	private static void send(Minecraft mc, Cosmetic emote, int seed) {
 		if (!SocialClient.online() || mc.level == null) return;
 		JsonArray to = new JsonArray();
 		mc.level.players().stream()
@@ -213,7 +248,8 @@ public final class Emotes {
 			.limit(MAX_RECIPIENTS)
 			.forEach(p -> to.add(p.getUUID().toString()));
 		if (to.isEmpty()) return;
-		SocialClient.send("emote", "id", emote == null ? JsonNull.INSTANCE : new com.google.gson.JsonPrimitive(emote.name()), "to", to);
+		if (emote == null) SocialClient.send("emote", "id", JsonNull.INSTANCE, "to", to);
+		else SocialClient.send("emote", "id", emote.name(), "to", to, "seed", seed);
 	}
 
 	// ------------------------------------------------------------------ other players' emotes
@@ -246,17 +282,29 @@ public final class Emotes {
 		if (last != null && now - last < 500) return;
 		if (LAST_FROM.size() > 512) LAST_FROM.clear();
 		LAST_FROM.put(from, now);
-		showOn(player, emote);
+		int seed;
+		try {
+			seed = msg.has("seed") ? Math.floorMod(msg.get("seed").getAsInt(), SEEDS) : -1;
+		} catch (RuntimeException e) {
+			seed = -1;
+		}
+		// From a server that doesn't pass seeds on yet: everyone watching still agrees, as it comes from the player.
+		if (seed < 0) seed = Math.floorMod(from.hashCode(), SEEDS);
+		showOn(player, emote, seed);
 	}
 
 	/** Plays an emote on another player if they're near, standing, and you show other players' emotes. */
 	public static boolean showOn(LivingEntity entity, Cosmetic emote) {
+		return showOn(entity, emote, 0);
+	}
+
+	public static boolean showOn(LivingEntity entity, Cosmetic emote, int seed) {
 		Minecraft mc = Minecraft.getInstance();
 		Clip clip = EmoteClips.of(emote);
 		if (clip == null || mc.player == null) return false;
 		if (!Modules.EMOTES.enabled || !Modules.EMOTES.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics()) return false;
 		if (entity.distanceToSqr(mc.player) > (RANGE + 16) * (RANGE + 16) || !entity.isAlive() || busy(entity)) return false;
-		ACTIVE.put(entity.getId(), new Playback(emote, clip, entity.tickCount));
+		ACTIVE.put(entity.getId(), new Playback(emote, clip, entity.tickCount, seed));
 		return true;
 	}
 
@@ -330,5 +378,16 @@ public final class Emotes {
 	/** Game tests: lets the next emote start straight away. */
 	public static void clearCooldownForTest() {
 		lastStarted = 0;
+	}
+
+	/** Game tests: the seed the next emote you play gets (instead of a random one). */
+	public static void seedNextForTest(int seed) {
+		nextSeed = seed;
+	}
+
+	/** Game tests: the seed of what an entity is playing, or -1. */
+	public static int seedForTest(Entity entity) {
+		Playback p = ACTIVE.get(entity.getId());
+		return p == null ? -1 : p.seed;
 	}
 }
