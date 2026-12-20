@@ -11,7 +11,7 @@ const settings = require('./settings');
  * Empty: Rich Presence is off (and Settings hides its switch). STELLAR_DISCORD_CLIENT_ID overrides it for
  * testing in developer mode.
  */
-const DISCORD_CLIENT_ID = '';
+const DISCORD_CLIENT_ID = '1582024096537903156';
 
 const SITE = require('../../package.json').homepage;
 const GET_STELLAR = { label: 'Get Stellar', url: `${SITE}/releases/latest` };
