@@ -104,6 +104,8 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	*///?}
 		boolean preview = state.id == PreviewAvatar.ID;
 		boolean cape = cape(poseStack, collector, lightCoords, state, preview);
+		// Emotes: the props and light an emote brings along (a sleigh, a present, sparks).
+		if (!state.isInvisible) com.stellarclient.emotes.Emotes.submitExtras(poseStack, collector, lightCoords, state, getParentModel());
 		// Menu previews show what's being tried on even while cosmetics are hidden (wearing() handles that).
 		if (state.isInvisible || !preview && !Modules.COSMETICS.enabled) return;
 		Minecraft mc = Minecraft.getInstance();
@@ -316,6 +318,11 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		float room = back != null && CosmeticModels.get(back) != null ? 12.0F : 100.0F;
 		ClothCape.submit(poseStack, collector, light, state, getParentModel(), state.skin.cape().texturePath(), armor, room);
 		return true;
+	}
+
+	/** Draws a baked voxel mesh at the pose: its solid, glowing and see-through faces. */
+	public static void submitMesh(SubmitNodeCollector collector, PoseStack poseStack, Mesh mesh, int light) {
+		submit(collector, poseStack, mesh, light);
 	}
 
 	private static void submit(SubmitNodeCollector collector, PoseStack poseStack, Mesh mesh, int light) {

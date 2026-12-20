@@ -42,6 +42,7 @@ public final class EmoteClips {
 		CLIPS.put(Cosmetic.EMOTE_STAR_SHUFFLE, starShuffle());
 		CLIPS.put(Cosmetic.EMOTE_ORBIT, orbit());
 		CLIPS.put(Cosmetic.EMOTE_SUPERNOVA, supernova());
+		PropEmotes.register(CLIPS);
 	}
 
 	/** The right arm goes up and swings side to side four times. */
