@@ -4675,7 +4675,12 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		world.getServer().runCommand("fill -6 100 -12 6 104 2 minecraft:air");
 		world.getServer().runCommand("tp @a 0 100 0 180 5");
 		world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword");
+		//? if >=1.21.9 {
 		world.getServer().runCommand("summon minecraft:mannequin 0 100 -2.2 {Tags:[\"stellar_new\"],Rotation:[0f,0f]}");
+		//?} else {
+		/*// No mannequins before 1.21.9: a zombie that stands still does the same job.
+		world.getServer().runCommand("summon minecraft:zombie 0 100 -2.2 {Tags:[\"stellar_new\"],Rotation:[0f,0f],NoAI:1b,Silent:1b,PersistenceRequired:1b}");
+		*///?}
 		ctx.runOnClient(mc -> {
 			mc.options.attackIndicator().set(net.minecraft.client.AttackIndicatorStatus.CROSSHAIR);
 			Modules.CROSSHAIR_INDICATORS.setEnabled(true);
@@ -4684,7 +4689,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.waitTicks(20);
 		if (!ctx.computeOnClient(mc -> Modules.CROSSHAIR_INDICATORS.squareActive(mc))) throw new AssertionError("No square crosshair with a target 2 blocks away");
 		ctx.takeScreenshot("new-1-square-in-reach");
-		for (String shape : new String[] {"Brackets", "Tight corners", "Diamond", "X", "Dots", "Bold diamond", "Square"}) {
+		for (String shape : new String[] {"Classic", "Brackets", "Tight corners", "Diamond", "X", "Dots", "Bold diamond", "Square"}) {
 			ctx.runOnClient(mc -> Modules.CROSSHAIR_INDICATORS.reachStyle.set(shape));
 			ctx.waitTicks(2);
 			ctx.takeScreenshot("shape-" + shape.toLowerCase().replace(' ', '-'));
