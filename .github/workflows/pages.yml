@@ -37,7 +37,7 @@ jobs:
         # For a custom domain later: add --origin https://example.com --base /
         run: python site/build.py
       - name: Check links
-        run: python site/tools/check_links.py --base /Stellar-client1/
+        run: python site/tools/check_links.py --base /
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist

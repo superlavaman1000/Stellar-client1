@@ -3,7 +3,7 @@
 
 Python 3 standard library only. Usage:
 
-    python site/build.py                       # GitHub Pages: https://superlavaman1000.github.io/Stellar-client1/
+    python site/build.py                       # GitHub Pages: https://stellar-client.com/
     python site/build.py --base /              # local preview (python -m http.server --directory site/dist)
     python site/build.py --origin https://example.com --base /   # a custom domain later
 
@@ -35,8 +35,8 @@ REPO = SITE.parent
 DIST = SITE / "dist"
 
 # ---- The one place the site's address lives -------------------------------------------------------
-DEFAULT_ORIGIN = "https://superlavaman1000.github.io"
-DEFAULT_BASE = "/Stellar-client1/"
+DEFAULT_ORIGIN = "https://stellar-client.com"
+DEFAULT_BASE = "/"
 # ----------------------------------------------------------------------------------------------------
 
 REPO_URL = "https://github.com/superlavaman1000/Stellar-client1"
