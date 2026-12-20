@@ -174,8 +174,19 @@ function register() {
   handle('modrinth:search', () => ({ total: hits.length, hits }));
   handle('mods:list', (id) => require(path.join(MAIN, 'modrinth.js')).listMods(id));
   handle('game:active', () => ({ running: [], installing: [] }));
+  // The Optimizations tab: the real module, with Modrinth canned (ModernFix has no 26.3 build, as on Modrinth).
+  const optimizations = require(path.join(MAIN, 'optimizations.js'));
+  const noBuild = { '26.3': ['modernfix'], '1.21.4': ['sodium-extra', 'scalablelux'] };
+  const cannedModrinth = {
+    compatibleVersions: async (projectId, mc) => {
+      const entry = optimizations.CATALOG.find((m) => m.projectId === projectId);
+      return (noBuild[mc] || []).includes(entry?.slug) ? [] : [{ id: 'demo', version_number: '1.0', files: [] }];
+    },
+    fetchProjects: async () => [],
+  };
+  handle('optimizations:info', (id) => optimizations.info(id, cannedModrinth));
   // Everything else (launching, installing, signing in) does nothing here.
-  for (const channel of ['settings:openRoot', 'instances:openFolder', 'skin:default', 'auth:login', 'auth:logout', 'auth:switch', 'updater:check', 'updater:install', 'modpack:install', 'mods:install', 'packs:install', 'mods:remove', 'mods:setEnabled', 'mods:checkUpdates', 'mods:applyUpdates', 'diagnostics:fix', 'diagnostics:openReport', 'diagnostics:shareLog', 'game:launch', 'game:kill']) {
+  for (const channel of ['settings:openRoot', 'instances:openFolder', 'skin:default', 'auth:login', 'auth:logout', 'auth:switch', 'updater:check', 'updater:install', 'modpack:install', 'mods:install', 'packs:install', 'mods:remove', 'mods:setEnabled', 'mods:checkUpdates', 'mods:applyUpdates', 'optimizations:set', 'optimizations:recommended', 'diagnostics:fix', 'diagnostics:openReport', 'diagnostics:shareLog', 'game:launch', 'game:kill']) {
     handle(channel, () => null);
   }
 }
@@ -193,6 +204,9 @@ const SCENARIOS = [
   { name: 'default-instance-oldversion', run: () => `go('instance', ${JSON.stringify(ids.pack)})` },
   { name: 'default-instance-vanilla', run: () => `go('instance', ${JSON.stringify(ids.vanilla)})` },
   { name: 'default-instance-stellar', run: () => `go('instance', ${JSON.stringify(ids.stellar)})` },
+  { name: 'default-instance-optimizations', run: () => `state.modTab[${JSON.stringify(ids.pvp)}] = 'opt'; go('instance', ${JSON.stringify(ids.pvp)})` },
+  { name: 'default-instance-stellar-optimizations', run: () => `state.modTab[${JSON.stringify(ids.stellar)}] = 'opt'; go('instance', ${JSON.stringify(ids.stellar)}); setTimeout(() => document.getElementById('view').scrollTo({ top: 260, behavior: 'instant' }), 500)`, wait: 1400 },
+  { name: 'default-instance-optimizations-old', run: () => `state.modTab[${JSON.stringify(ids.pack)}] = 'opt'; go('instance', ${JSON.stringify(ids.pack)}); setTimeout(() => { document.querySelector('.opt-not')?.setAttribute('open', ''); document.getElementById('view').scrollTo({ top: 9999, behavior: 'instant' }); }, 500)`, wait: 1400 },
   { name: 'default-browse', run: "state.browse.type = 'mod'; go('browse')" },
   { name: 'default-browse-pvp', run: "state.browse.type = 'pvp'; go('browse')" },
   { name: 'default-browse-pvp-style', run: "state.browse.type = 'pvp'; state.browse.pvp.style = 'nethpot'; go('browse')" },
@@ -212,6 +226,7 @@ const SCENARIOS = [
   { name: 'daylight-home', look: { theme: 'daylight' } },
   { name: 'daylight-library', look: { theme: 'daylight' }, run: "go('library')" },
   { name: 'daylight-instance', look: { theme: 'daylight' }, run: () => `go('instance', ${JSON.stringify(ids.pvp)})` },
+  { name: 'daylight-instance-optimizations', look: { theme: 'daylight' }, run: () => `state.modTab[${JSON.stringify(ids.pvp)}] = 'opt'; go('instance', ${JSON.stringify(ids.pvp)})` },
   { name: 'daylight-browse', look: { theme: 'daylight' }, run: "state.browse.type = 'mod'; go('browse')" },
   { name: 'daylight-wardrobe', look: { theme: 'daylight' }, run: "go('wardrobe')" },
   { name: 'daylight-shop', look: { theme: 'daylight' }, run: "go('shop')" },

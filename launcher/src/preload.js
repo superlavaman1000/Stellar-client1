@@ -86,6 +86,13 @@ contextBridge.exposeInMainWorld('stellar', {
     applyUpdates: (id, updates) => ipcRenderer.invoke('mods:applyUpdates', id, updates),
     onProgress: (fn) => ipcRenderer.on('mods:progress', (_e, data) => fn(data)),
   },
+  // The Optimizations tab of an instance (main/optimizations.js).
+  optimizations: {
+    info: (id) => ipcRenderer.invoke('optimizations:info', id),
+    set: (id, slug, on) => ipcRenderer.invoke('optimizations:set', id, slug, on),
+    recommended: (id) => ipcRenderer.invoke('optimizations:recommended', id),
+    onProgress: listen('optimizations:progress'),
+  },
   modcheck: {
     run: (id) => ipcRenderer.invoke('modcheck:run', id),
     fix: (id, which) => ipcRenderer.invoke('modcheck:fix', id, which),

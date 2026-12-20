@@ -156,6 +156,8 @@ html[data-theme="daylight"] :is(.pf-where.playing, .log-live) { color: #0e7490; 
 html[data-theme="daylight"] .error-box { color: #b42318; }
 html[data-theme="daylight"] .update-pill { color: #0f7a4d; }
 html[data-theme="daylight"] :is(.badge.running, .inst-chip.is-live) { color: #0f7a4d; }
+html[data-theme="daylight"] :is(.opt-chip.is-rec, .opt-why.is-on) { color: #0f7a4d; }
+html[data-theme="daylight"] :is(.opt-caution, .opt-offline) { color: #a16207; }
 html[data-theme="daylight"] .btn-danger { color: #c0352b; }
 html[data-theme="daylight"] .mem-warn { color: #9a5b00; }
 
