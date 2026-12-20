@@ -195,7 +195,7 @@ final class EmotesLab {
 		ctx.getInput().releaseKey(InputConstants.KEY_S);
 		cam = ctx.computeOnClient(mc -> mc.options.getCameraType().name());
 		if (!cam.equals("FIRST_PERSON")) throw new AssertionError("Camera after the emote: " + cam);
-		// Off (the default): the camera stays in first person.
+		// Off: the camera stays in first person.
 		ctx.runOnClient(mc -> Modules.EMOTES.thirdPerson.set(false));
 		stopAndStand(ctx, world);
 		play(ctx, Cosmetic.EMOTE_WAVE, 6);

@@ -16,7 +16,8 @@ import net.minecraft.client.Minecraft;
  */
 public class EmotesModule extends Module {
 	public final BooleanSetting showOthers = add(new BooleanSetting("show_others", "Show other players' emotes", true));
-	public final BooleanSetting thirdPerson = add(new BooleanSetting("third_person", "Switch to third person while you emote", false));
+	public final BooleanSetting thirdPerson = add(new BooleanSetting("third_person_on", "Switch to third person while you emote", true));
+	// (Saved as "third_person_on": the old "third_person" was off by default, so everyone starts with it on once.)
 
 	/** The emote wheel key, shared with Minecraft's Controls screen. */
 	public final KeyMapping key = Keybinds.controls("key.stellar.emotes", InputConstants.KEY_B);
