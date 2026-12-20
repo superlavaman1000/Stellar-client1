@@ -1012,6 +1012,87 @@ window.STELLAR_SHOP = {
       "price": 800
     },
     {
+      "id": "SHOOTING_STARS_SHIELD",
+      "name": "Shooting Stars",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "A night sky over a lone pine, shooting stars streaking across it and stars that twinkle.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "SNOWFALL_SHIELD",
+      "name": "Snowfall",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "Snow falling past a cozy window, a candle and a mug of cocoa on the sill and lights over the arch.",
+      "festive": true,
+      "price": 500
+    },
+    {
+      "id": "YIN_YANG_SHIELD",
+      "name": "Yin Yang",
+      "slot": "shield",
+      "rarity": "EPIC",
+      "description": "Light and dark in balance, ringed in gold on a misty field and turning slowly.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "PHOENIX_SHIELD",
+      "name": "Phoenix",
+      "slot": "shield",
+      "rarity": "CELESTIAL",
+      "description": "A fire bird rising on burning wings, its long tail ablaze and embers drifting up.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "LOTUS_SHIELD",
+      "name": "Lotus",
+      "slot": "shield",
+      "rarity": "EPIC",
+      "description": "A lotus open on still water at dusk, ripples spreading and fireflies drifting.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "CHERRY_DRIFT_SHIELD",
+      "name": "Cherry Drift",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "A blossoming branch under a dusk moon, petals drifting down over hills in bloom.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "RED_CLOUD_SHIELD",
+      "name": "Red Cloud",
+      "slot": "shield",
+      "rarity": "LEGENDARY",
+      "description": "Red curling clouds outlined in white on black cloth, drifting slowly.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "CLOUDS_SHIELD",
+      "name": "Clouds",
+      "slot": "shield",
+      "rarity": "RARE",
+      "description": "Puffy white clouds drifting across a bright blue sky.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "DHARMA_WHEEL_SHIELD",
+      "name": "Dharma Wheel",
+      "slot": "shield",
+      "rarity": "CELESTIAL",
+      "description": "An ornate golden wheel of eight spokes that turns a spoke at a time, with a flash of light.",
+      "festive": false,
+      "price": 800
+    },
+    {
       "id": "TRIM_EDGELINE",
       "name": "Edgeline",
       "slot": "trim",

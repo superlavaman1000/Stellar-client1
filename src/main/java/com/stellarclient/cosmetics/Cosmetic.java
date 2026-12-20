@@ -147,6 +147,15 @@ public enum Cosmetic {
 	STELLAR_SHIELD("Stellar", Slot.SHIELD, Rarity.EPIC, "Midnight starfield in a cyan to purple border, an orbit ring and a glowing four-point star.", false),
 	MOLTEN_SHIELD("Molten", Slot.SHIELD, Rarity.CELESTIAL, "Basalt plates on lava: the cracks glow and the heat flows up from the base.", false),
 	GALAXY_SHIELD("Galaxy", Slot.SHIELD, Rarity.CELESTIAL, "Deep space with drifting nebulae, a spiral galaxy in the middle and twinkling stars.", false),
+	SHOOTING_STARS_SHIELD("Shooting Stars", Slot.SHIELD, Rarity.LEGENDARY, "A night sky over a lone pine, shooting stars streaking across it and stars that twinkle.", false),
+	SNOWFALL_SHIELD("Snowfall", Slot.SHIELD, Rarity.LEGENDARY, "Snow falling past a cozy window, a candle and a mug of cocoa on the sill and lights over the arch.", true),
+	YIN_YANG_SHIELD("Yin Yang", Slot.SHIELD, Rarity.EPIC, "Light and dark in balance, ringed in gold on a misty field and turning slowly.", false),
+	PHOENIX_SHIELD("Phoenix", Slot.SHIELD, Rarity.CELESTIAL, "A fire bird rising on burning wings, its long tail ablaze and embers drifting up.", false),
+	LOTUS_SHIELD("Lotus", Slot.SHIELD, Rarity.EPIC, "A lotus open on still water at dusk, ripples spreading and fireflies drifting.", false),
+	CHERRY_DRIFT_SHIELD("Cherry Drift", Slot.SHIELD, Rarity.LEGENDARY, "A blossoming branch under a dusk moon, petals drifting down over hills in bloom.", false),
+	RED_CLOUD_SHIELD("Red Cloud", Slot.SHIELD, Rarity.LEGENDARY, "Red curling clouds outlined in white on black cloth, drifting slowly.", false),
+	CLOUDS_SHIELD("Clouds", Slot.SHIELD, Rarity.RARE, "Puffy white clouds drifting across a bright blue sky.", false),
+	DHARMA_WHEEL_SHIELD("Dharma Wheel", Slot.SHIELD, Rarity.CELESTIAL, "An ornate golden wheel of eight spokes that turns a spoke at a time, with a flash of light.", false),
 
 	// ---- Armor trims: a pattern over the armor you wear, in the colour you pick (see trim/TrimPatterns and trim/ArmorTrims) ----
 	TRIM_EDGELINE("Edgeline", Slot.TRIM, Rarity.UNCOMMON, "A clean line along the top and bottom edge of every plate.", false),

@@ -17,6 +17,15 @@ public final class ShieldFaces {
 		ALL.put("STELLAR_SHIELD", Stellar::new);
 		ALL.put("MOLTEN_SHIELD", Molten::new);
 		ALL.put("GALAXY_SHIELD", Galaxy::new);
+		ALL.put("SHOOTING_STARS_SHIELD", SkyFaces.ShootingStars::new);
+		ALL.put("SNOWFALL_SHIELD", SkyFaces.Snowfall::new);
+		ALL.put("YIN_YANG_SHIELD", EmblemFaces.YinYang::new);
+		ALL.put("PHOENIX_SHIELD", EmblemFaces.Phoenix::new);
+		ALL.put("LOTUS_SHIELD", EmblemFaces.Lotus::new);
+		ALL.put("CHERRY_DRIFT_SHIELD", SkyFaces.CherryDrift::new);
+		ALL.put("RED_CLOUD_SHIELD", EmblemFaces.RedCloud::new);
+		ALL.put("CLOUDS_SHIELD", SkyFaces.Clouds::new);
+		ALL.put("DHARMA_WHEEL_SHIELD", EmblemFaces.DharmaWheel::new);
 	}
 
 	private ShieldFaces() {
