@@ -88,8 +88,26 @@ public final class Emotes {
 		return ACTIVE.get(state.id);
 	}
 
+	/**
+	 * For an emote's props and effects ({@link EmoteStage}): writes the pose into out and the time into the clip
+	 * (ticks) into time[0], and returns the emote; null when this player isn't emoting. weight[0] gets how
+	 * strongly the emote applies (0 to 1), which fades props in and out with the pose.
+	 */
+	static Cosmetic frame(AvatarRenderState state, float[] out, float[] time, float[] weight) {
+		Playback p = playback(state);
+		if (p == null) return null;
+		float w = sample(p, state.ageInTicks, out, time);
+		if (w <= 0) return null;
+		weight[0] = w;
+		return p.emote;
+	}
+
 	/** Writes the pose at this age into out and returns how strongly it applies (0 to 1). */
 	private static float sample(Playback p, float age, float[] out) {
+		return sample(p, age, out, null);
+	}
+
+	private static float sample(Playback p, float age, float[] out, float[] time) {
 		float t = age - p.start;
 		if (t < 0) return 0;
 		float length = p.clip.length();
@@ -106,6 +124,7 @@ public final class Emotes {
 		}
 		if (w <= 0) return 0;
 		p.clip.sample(t, out);
+		if (time != null) time[0] = t;
 		return w;
 	}
 

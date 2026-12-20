@@ -1123,6 +1123,102 @@
       "rarity": "CELESTIAL",
       "description": "Charge up, then burst into the air.",
       "festive": false
+    },
+    {
+      "id": "EMOTE_SHADOW_SUMMON",
+      "name": "Shadow Summon",
+      "slot": "emote",
+      "rarity": "CELESTIAL",
+      "description": "A hand sign, and a huge shadow beast crowned with a spoked wheel rises behind you, looms, and sinks away.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_MOONWALK",
+      "name": "Moonwalk",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "Glide smoothly backwards, spin, and glide back again until you move.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_CONGA",
+      "name": "Conga",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "Hands on an invisible shoulder: step, step, step, kick, until you move.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_POWER_SURGE",
+      "name": "Power Surge",
+      "slot": "emote",
+      "rarity": "CELESTIAL",
+      "description": "Crouch and roar as golden power floods in: glowing spiky hair and a crackling gold aura.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_JACKPOT_DANCE",
+      "name": "Jackpot Dance",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "A swaggering dance with a lucky pull of the lever: the reels spin, and the coins fly.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_SHADOW_CLONES",
+      "name": "Shadow Clones",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "A hand sign and a puff of smoke: four copies of you appear, strike a pose, and vanish.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_SUN_GOD_LAUGH",
+      "name": "Sun God Laugh",
+      "slot": "emote",
+      "rarity": "CELESTIAL",
+      "description": "Burst into a glowing white form with cloud-like hair and laugh to the beat of a drum.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_JELLY_TIME",
+      "name": "Jelly Time",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "A wobbly, arms-in-the-air dance that loops until you move.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_DRAGON_RIDE",
+      "name": "Dragon Ride",
+      "slot": "emote",
+      "rarity": "CELESTIAL",
+      "description": "A long green dragon rises beneath you and carries you round in loops.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_SPACESHIP_RIDE",
+      "name": "Spaceship Ride",
+      "slot": "emote",
+      "rarity": "LEGENDARY",
+      "description": "Hop in a little toy spaceship and hover, bobbing, until you move.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_DOOMSCROLLING",
+      "name": "Doomscrolling",
+      "slot": "emote",
+      "rarity": "RARE",
+      "description": "Hunch over your phone and scroll, with the odd laugh and gasp.",
+      "festive": false
+    },
+    {
+      "id": "EMOTE_POPCORN",
+      "name": "Popcorn",
+      "slot": "emote",
+      "rarity": "EPIC",
+      "description": "Sit down with a bucket of popcorn and enjoy the show.",
+      "festive": false
     }
   ]
 }

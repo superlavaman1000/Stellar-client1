@@ -179,7 +179,20 @@ public enum Cosmetic {
 	EMOTE_STAR_JUMPS("Star Jumps", Slot.EMOTE, Rarity.EPIC, "Jumping jacks that keep going until you move.", false),
 	EMOTE_STAR_SHUFFLE("Star Shuffle", Slot.EMOTE, Rarity.LEGENDARY, "A side-to-side dance that loops until you move.", false),
 	EMOTE_ORBIT("Orbit", Slot.EMOTE, Rarity.LEGENDARY, "A spinning dance with your arms flung wide.", false),
-	EMOTE_SUPERNOVA("Supernova", Slot.EMOTE, Rarity.CELESTIAL, "Charge up, then burst into the air.", false);
+	EMOTE_SUPERNOVA("Supernova", Slot.EMOTE, Rarity.CELESTIAL, "Charge up, then burst into the air.", false),
+	// Emotes with props and effects of their own (see com.stellarclient.emotes.ShowClips and ShowProps)
+	EMOTE_SHADOW_SUMMON("Shadow Summon", Slot.EMOTE, Rarity.CELESTIAL, "A hand sign, and a huge shadow beast crowned with a spoked wheel rises behind you, looms, and sinks away.", false),
+	EMOTE_MOONWALK("Moonwalk", Slot.EMOTE, Rarity.EPIC, "Glide smoothly backwards, spin, and glide back again until you move.", false),
+	EMOTE_CONGA("Conga", Slot.EMOTE, Rarity.RARE, "Hands on an invisible shoulder: step, step, step, kick, until you move.", false),
+	EMOTE_POWER_SURGE("Power Surge", Slot.EMOTE, Rarity.CELESTIAL, "Crouch and roar as golden power floods in: glowing spiky hair and a crackling gold aura.", false),
+	EMOTE_JACKPOT_DANCE("Jackpot Dance", Slot.EMOTE, Rarity.LEGENDARY, "A swaggering dance with a lucky pull of the lever: the reels spin, and the coins fly.", false),
+	EMOTE_SHADOW_CLONES("Shadow Clones", Slot.EMOTE, Rarity.LEGENDARY, "A hand sign and a puff of smoke: four copies of you appear, strike a pose, and vanish.", false),
+	EMOTE_SUN_GOD_LAUGH("Sun God Laugh", Slot.EMOTE, Rarity.CELESTIAL, "Burst into a glowing white form with cloud-like hair and laugh to the beat of a drum.", false),
+	EMOTE_JELLY_TIME("Jelly Time", Slot.EMOTE, Rarity.EPIC, "A wobbly, arms-in-the-air dance that loops until you move.", false),
+	EMOTE_DRAGON_RIDE("Dragon Ride", Slot.EMOTE, Rarity.CELESTIAL, "A long green dragon rises beneath you and carries you round in loops.", false),
+	EMOTE_SPACESHIP_RIDE("Spaceship Ride", Slot.EMOTE, Rarity.LEGENDARY, "Hop in a little toy spaceship and hover, bobbing, until you move.", false),
+	EMOTE_DOOMSCROLLING("Doomscrolling", Slot.EMOTE, Rarity.RARE, "Hunch over your phone and scroll, with the odd laugh and gasp.", false),
+	EMOTE_POPCORN("Popcorn", Slot.EMOTE, Rarity.EPIC, "Sit down with a bucket of popcorn and enjoy the show.", false);
 
 	/** Where a cosmetic is worn; one cosmetic per slot. */
 	public enum Slot {

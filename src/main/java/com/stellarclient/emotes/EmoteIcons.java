@@ -4,6 +4,7 @@ import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.voxel.IconRaster;
 import com.stellarclient.cosmetics.voxel.Model;
 import com.stellarclient.cosmetics.voxel.Voxels;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
@@ -28,28 +29,48 @@ public final class EmoteIcons {
 		if (clip == null) return null;
 		float[] pose = new float[Pose.SIZE];
 		clip.sample(clip.still(), pose);
-		return IconRaster.render(figure(pose), size);
-	}
-
-	/** The figure in a pose, as a voxel model. */
-	static Model figure(float[] pose) {
 		ModelPart head = part(0, 0), body = part(0, 0), rightArm = part(-5, 2), leftArm = part(5, 2), rightLeg = part(-1.9f, 12), leftLeg = part(1.9f, 12);
 		EmoteRig.apply(head, body, rightArm, leftArm, rightLeg, leftLeg, pose, 1);
+		ModelPart[] parts = {head, body, rightArm, leftArm, rightLeg, leftLeg};
 		Model model = new Model();
+		// The emote's props (a phone, a ride, copies of you) around the figure, at the same moment.
+		List<Matrix4f> figures = new ArrayList<>();
+		figures.add(new Matrix4f());
+		boolean[] white = {false};
+		EmoteStage.icon(c, clip.still(), pose, head, body, rightArm, leftArm, new EmoteStage.IconSink() {
+			@Override
+			public void part(Voxels voxels, Matrix4f at) {
+				model.part(voxels, Model.Anchor.ROOT).place(at);
+			}
+
+			@Override
+			public void figure(Matrix4f at, boolean glowing) {
+				if (glowing) white[0] = true;
+				else figures.add(at);
+			}
+		});
+		for (Matrix4f at : figures) figure(model, parts, at, white[0]);
+		return IconRaster.render(model.icon(-26, 12), size);
+	}
+
+	/** The figure in its posed parts, as voxels placed by at (white: glowing white all over). */
+	private static void figure(Model model, ModelPart[] parts, Matrix4f at, boolean white) {
 		// Boxes are in the author frame around each joint: +y up, +z forward (the model's own y and z are flipped).
-		Voxels h = new Voxels(1f).box(-4, 0, -4, 3, 7, 3, SKIN);
-		h.box(-4, 5, -4, 3, 7, 3, SHIRT_DARK).box(-4, 3, -4, 3, 7, -3, SHIRT_DARK); // hair: top and back
+		int skin = white ? Voxels.glow(0xFFFFFFFF) : SKIN, skinShade = white ? Voxels.glow(0xFFF2F4FF) : SKIN_SHADE;
+		int shirt = white ? Voxels.glow(0xFFF7F8FF) : SHIRT, shirtDark = white ? Voxels.glow(0xFFE6E9FA) : SHIRT_DARK;
+		int trousers = white ? Voxels.glow(0xFFDDE1F4) : TROUSERS, shoes = white ? Voxels.glow(0xFFCFD4EC) : SHOES;
+		Voxels h = new Voxels(1f).box(-4, 0, -4, 3, 7, 3, skin);
+		h.box(-4, 5, -4, 3, 7, 3, shirtDark).box(-4, 3, -4, 3, 7, -3, shirtDark); // hair: top and back
 		h.box(-3, 3, 3, -2, 4, 3, EYES).box(1, 3, 3, 2, 4, 3, EYES);
-		add(model, h, head);
-		Voxels b = new Voxels(1f).box(-4, -12, -2, 3, -1, 1, SHIRT);
+		add(model, h, parts[0], at);
+		Voxels b = new Voxels(1f).box(-4, -12, -2, 3, -1, 1, shirt);
 		b.box(-1, -6, 1, 0, -5, 1, STAR).box(-2, -6, 1, 1, -6, 1, STAR).box(-1, -7, 1, 0, -4, 1, STAR); // a little star on the chest
-		b.box(-4, -12, -2, 3, -11, 1, TROUSERS);
-		add(model, b, body);
-		add(model, new Voxels(1f).box(-3, -10, -2, 0, 1, 1, SHIRT_DARK).box(-3, -10, -2, 0, -8, 1, SKIN_SHADE), rightArm);
-		add(model, new Voxels(1f).box(-1, -10, -2, 2, 1, 1, SHIRT_DARK).box(-1, -10, -2, 2, -8, 1, SKIN_SHADE), leftArm);
-		add(model, new Voxels(1f).box(-2, -12, -2, 1, -1, 1, TROUSERS).box(-2, -12, -2, 1, -11, 1, SHOES), rightLeg);
-		add(model, new Voxels(1f).box(-2, -12, -2, 1, -1, 1, TROUSERS).box(-2, -12, -2, 1, -11, 1, SHOES), leftLeg);
-		return model.icon(-26, 12);
+		b.box(-4, -12, -2, 3, -11, 1, trousers);
+		add(model, b, parts[1], at);
+		add(model, new Voxels(1f).box(-3, -10, -2, 0, 1, 1, shirtDark).box(-3, -10, -2, 0, -8, 1, skinShade), parts[2], at);
+		add(model, new Voxels(1f).box(-1, -10, -2, 2, 1, 1, shirtDark).box(-1, -10, -2, 2, -8, 1, skinShade), parts[3], at);
+		add(model, new Voxels(1f).box(-2, -12, -2, 1, -1, 1, trousers).box(-2, -12, -2, 1, -11, 1, shoes), parts[4], at);
+		add(model, new Voxels(1f).box(-2, -12, -2, 1, -1, 1, trousers).box(-2, -12, -2, 1, -11, 1, shoes), parts[5], at);
 	}
 
 	private static ModelPart part(float x, float y) {
@@ -59,8 +80,8 @@ public final class EmoteIcons {
 		return p;
 	}
 
-	private static void add(Model model, Voxels voxels, ModelPart at) {
-		Matrix4f m = new Matrix4f().scale(1, -1, -1).translate(at.x, at.y, at.z)
+	private static void add(Model model, Voxels voxels, ModelPart at, Matrix4f place) {
+		Matrix4f m = new Matrix4f(place).scale(1, -1, -1).translate(at.x, at.y, at.z)
 			.rotate(new Quaternionf().rotationZYX(at.zRot, at.yRot, at.xRot)).scale(1, -1, -1);
 		model.part(voxels, Model.Anchor.ROOT).place(m);
 	}
