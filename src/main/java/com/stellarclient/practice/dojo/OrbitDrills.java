@@ -158,7 +158,8 @@ public final class OrbitDrills {
   *///?}
     BossEvent.BossBarOverlay.PROGRESS);
   bossbar.setProgress(0);bossbar.addPlayer(p);
-  title(name(id).toUpperCase(Locale.ROOT),AQUA,drill.goal());
+  // The goal is a sentence; it goes to chat, the title stays short enough for any window.
+  title(name(id).toUpperCase(Locale.ROOT),AQUA,"");
   s.tell(name(id)+"   /   "+drill.goal());
   s.links("Drill",new String[][]{{"retry","Start this drill over (clears its stats)."},{"drills","Pick another drill."},{"hub","Leave the drill. Your own gear comes back."}});
   show();save();

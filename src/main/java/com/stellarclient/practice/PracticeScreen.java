@@ -39,10 +39,9 @@ public class PracticeScreen extends UiScreen {
 			{"Session stats", "bot stats", "chart-bar"}},
 		{{"Courses"}, {"Ice circuit", "ice", "flag"}, {"Parkour", "parkour", "sneaker-move"}, {"Checkpoint", "checkpoint", "map-pin"},
 			{"All commands", "orbit", "info"}},
-		{{"Combo drills"}, {"Stun slam", "drill stunslam", "shield-warning"}, {"Lunge swap", "drill lungeswap", "lightning"},
-			{"Breach swap", "drill breachswap", "hammer"}, {"Elytra mace", "drill elytramace", "airplane-tilt"}},
-		{{"Movement and aim"}, {"Clutch", "drill clutch", "drop"}, {"Aim flick", "drill aim", "crosshair"},
-			{"Aim tracking", "drill aim tracking", "target"}, {"All drills", "drills", "squares-four"}},
+		// Three drills here; All drills opens the drill menu with all of them (lunge swap, breach swap, aim tracking...).
+		{{"Drills"}, {"Stun slam", "drill stunslam", "shield-warning"}, {"Elytra mace", "drill elytramace", "airplane-tilt"},
+			{"Aim trainer", "drill aim", "crosshair"}, {"All drills", "drills", "squares-four"}},
 	};
 	/** Inside an older Combat Hub map. */
 	private static final String[][][] SHORTCUTS = {
@@ -162,7 +161,7 @@ public class PracticeScreen extends UiScreen {
 		boolean installed = minecraft != null && PracticeWorld.installed(minecraft);
 		orbit = previewShortcuts || minecraft != null && PracticeWorld.inOrbit(minecraft);
 		float pw = Math.min(w - 20, 460);
-		float ph = Math.min(h - 16, here ? (orbit ? 312 : 236) : 250);
+		float ph = Math.min(h - 16, here ? (orbit ? 288 : 236) : 250);
 		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
 		float px = panel.x + Tokens.PAD_PANEL;
 		float cw = pw - Tokens.PAD_PANEL * 2;
@@ -208,7 +207,7 @@ public class PracticeScreen extends UiScreen {
 			float y = top;
 			List<TextBlock> labels = orbit ? orbitLabels : rowLabels;
 			List<List<Button>> buttonRows = orbit ? orbitButtons : rowButtons;
-			// Rows close up on a short window (six rows in Orbit) so the last one stays above the hint.
+			// Rows close up on a short window (five rows in Orbit) so the last one stays above the hint.
 			float room = panel.bottom() - 10 - TextRole.CAPTION.lineHeight() - top;
 			float after = Math.max(3, Math.min(9, room / labels.size() - TextRole.CAPTION.lineHeight() - 3 - Tokens.H_CONTROL));
 			for (int r = 0; r < labels.size(); r++) {

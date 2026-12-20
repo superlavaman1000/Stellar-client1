@@ -71,6 +71,10 @@ final class DrillTests {
 		section("aim tracking", () -> aimTracking(ctx));
 		section("menu and screen", () -> screens(ctx));
 		section("leaving", () -> leaving(ctx));
+		// Out of the world, so the test ends with no server running.
+		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
+		waitFor(ctx, () -> Minecraft.getInstance().getSingleplayerServer() == null, 600);
+		ctx.waitTicks(20);
 		finish();
 	}
 

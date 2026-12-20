@@ -47,9 +47,16 @@ abstract class Drill {
  }
  /** Shows a verdict without counting it. */
  void verdict(boolean good,String big,String sub){
-  d.title(big,good?GREEN:RED,sub);d.sound(good);
+  d.title(big,good?GREEN:RED,shortSub(sub));d.sound(good);
   d.s.tell((good?"+ ":"- ")+big.charAt(0)+big.substring(1).toLowerCase(java.util.Locale.ROOT)+"   "+sub);
   d.last=big+" / "+sub;
+ }
+ /** The subtitle under the big title: the first parts that fit across the screen (chat keeps the whole line). */
+ static String shortSub(String sub){
+  String[] parts=sub.split(" {3}");
+  String out=parts[0];
+  for(int i=1;i<parts.length&&out.length()+3+parts[i].length()<=40;i++)out+="   "+parts[i];
+  return out.length()>52?out.substring(0,50).trim()+"...":out;
  }
  static boolean holds(ServerPlayer p,Item item){return p.getMainHandItem().is(item);}
  static boolean spear(ItemStack s){

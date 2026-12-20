@@ -13,7 +13,7 @@ import static net.minecraft.world.item.enchantment.Enchantments.*;
  */
 final class DrillElytraMace extends Drill {
  static final int TOWER=36,TZ=20,BZ=-12;
- boolean out,judged;
+ boolean out,judged,air;
  int rest,lastPoints=-1;
  double peak,closest;
  float bestDamage;
@@ -46,7 +46,7 @@ final class DrillElytraMace extends Drill {
  }
  void reset(){
   d.refresh(bot());
-  out=judged=false;rest=0;peak=0;closest=Double.MAX_VALUE;
+  out=judged=air=false;rest=0;peak=0;closest=Double.MAX_VALUE;
   d.tp(0,TOWER+1,TZ,180,10);
  }
  @Override void tick(){
@@ -56,7 +56,9 @@ final class DrillElytraMace extends Drill {
    peak=Math.max(peak,fall(p));
    var b=bot();
    if(b!=null)closest=Math.min(closest,Drill.flat(p.position(),b.position()));
-   if(age>5&&(p.onGround()||p.isInWater()))miss("Landed "+DrillScore.one(closest)+" blocks from the bot at the closest.");
+   // A landing only after you were really in the air (right after a teleport the old on-ground state can linger).
+   if(!p.onGround())air=true;
+   if(age>5&&air&&(p.onGround()||p.isInWater()))miss("Landed "+DrillScore.one(closest)+" blocks from the bot at the closest.");
   }
   if(judged&&++rest>=40){kit();d.sync();reset();}
   if(!out&&age%40==0)d.bar("Jump off, glide, swap to the chestplate over the bot, then smash");
