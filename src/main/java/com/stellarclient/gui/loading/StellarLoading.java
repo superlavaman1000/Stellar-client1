@@ -45,12 +45,12 @@ public final class StellarLoading {
 	}
 
 	/**
-	 * The window title: "Stellar Client 0.11.5 · 26.3 - Singleplayer". Minecraft's own title ("Minecraft* 26.3 -
-	 * Singleplayer") without the word Minecraft, so the window, the taskbar and screen sharing say Stellar Client.
+	 * The window title: Stellar's name in front of Minecraft's own ("Stellar Client 0.12.1 · Minecraft* 26.3 - Singleplayer").
+	 * The word Minecraft has to stay in it: Medal and other clip recorders find the game by its window title, and
+	 * stopped seeing it when 0.11.5 left the word out.
 	 */
 	public static String title(String vanilla) {
-		String rest = vanilla == null ? "" : vanilla.replaceFirst("^Minecraft\\*?\\s*", "").trim();
-		return "Stellar Client " + StellarClient.VERSION + (rest.isEmpty() ? "" : " · " + rest);
+		return "Stellar Client " + StellarClient.VERSION + (vanilla == null || vanilla.isBlank() ? "" : " · " + vanilla.trim());
 	}
 
 	/** The window icon in every size the window may ask for. */

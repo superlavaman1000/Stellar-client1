@@ -2149,7 +2149,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				}
 			});
 			if (!title.startsWith("Stellar Client ")) throw new AssertionError("Window title doesn't start with Stellar Client: " + title);
-			if (title.contains("Minecraft")) throw new AssertionError("Window title still says Minecraft: " + title);
+			// Medal and other clip recorders find the game by the word Minecraft in the title.
+			if (!title.contains("Minecraft")) throw new AssertionError("Window title lost the word Minecraft (Medal won't see the game): " + title);
 			ctx.runOnClient(mc -> mc.reloadResourcePacks());
 			ctx.waitTicks(1);
 			ctx.takeScreenshot("stellar-90-loading");
