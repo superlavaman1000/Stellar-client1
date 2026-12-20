@@ -34,7 +34,7 @@ public final class Arena {
  public static void record(ServerLevel w,BlockPos pos,net.minecraft.world.level.block.state.BlockState previous){
   if(!w.getServer().isSameThread()||OrbitHub.building(w))return;
   Training t=training(w.getServer());
-  if(t!=null&&t.w==w)t.journal.remember(pos,previous);
+  if(t!=null&&t.w==w){t.journal.remember(pos,previous);if(t.orbit!=null)t.orbit.drills.record(pos,previous);}
  }
  /** The lowest locked layer of an arena: the bedrock floor at -64 in deep biome arenas, else 48. */
  private static int floor(Training t,int a,int y){return t.deep&&a>=1&&a<=3?-64:y;}
@@ -66,6 +66,8 @@ public final class Arena {
   var t=training(w.getServer());
   if(t==null||w!=t.w)return true;
   int a=Changes.area(pos);
+  // The drill range (OrbitDrills): only what you placed there can be broken.
+  if(a<0&&t.orbit!=null&&OrbitDrills.site(pos))return t.orbit.drills.locked(pos);
   return a<0||locked(t,a,pos);
  }
  public static boolean permanent(ServerLevel w,BlockPos pos,net.minecraft.world.level.block.state.BlockState old,net.minecraft.world.level.block.state.BlockState next){
@@ -89,7 +91,7 @@ public final class Arena {
   if(OrbitHub.building(p.level()))return false;
   //? if =1.21.5
   /*if(OrbitHub.building(p.serverLevel()))return false;*/
-  var t=training(p.level().getServer());return t!=null&&t.p==p&&t.area<0;
+  var t=training(p.level().getServer());return t!=null&&t.p==p&&t.area<0&&(t.orbit==null||!t.orbit.drills.active());
  }
  private ServerPlayer owner;
  private Rival rival;

@@ -1,0 +1,60 @@
+package com.stellarclient.practice.dojo;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.*;
+import net.minecraft.world.phys.Vec3;
+import static net.minecraft.ChatFormatting.*;
+
+/**
+ * One practice drill on the range (OrbitDrills): its course, its kit, where it puts you and how it judges you.
+ * age counts the drill's ticks; tries, wins and streak are this session's attempts.
+ */
+abstract class Drill {
+ final OrbitDrills d;final Training t;
+ int age,tries,wins,streak,bestStreak;
+ Drill(OrbitDrills d){this.d=d;t=d.t;}
+ ServerPlayer p(){return t.p;}
+ /** The current tick in hurt(): hits arrive with the packets, before this tick's tick() counts age up. */
+ int now(){return age+1;}
+ abstract String id();
+ /** One line: what to do. */
+ abstract String goal();
+ /** Floor half-size: the floor is (2 size + 1) blocks across. */
+ int size(){return 12;}
+ /** The course, on top of the floor. */
+ void build(){}
+ abstract void kit();
+ /** Puts you (and the bot or targets) in place for the first attempt. */
+ abstract void begin();
+ abstract void tick();
+ void end(){}
+ /** The bot keeps its shield up. */
+ boolean shield(){return false;}
+ /** The bot was hit by you: the health it lost, and whether its shield was up before the hit. */
+ void hurt(float dealt,boolean shield){}
+ /** You fell off the range. */
+ void offRange(){d.bar("Off the range");begin();}
+ String stats(){return "Hits "+wins+"/"+tries+" ("+DrillScore.percent(wins,tries)+"%)   Streak "+streak;}
+ String extra(){return "";}
+ float progress(){return tries==0?0:wins/(float)tries;}
+ String debug(){return "age="+age;}
+ Vec3 target(){return d.bots.isEmpty()?null:d.bots.get(0).position();}
+ Rival bot(){return d.bots.isEmpty()?null:d.bots.get(0);}
+ /** Counts an attempt and shows the verdict: title, sound, one line in chat. */
+ void judge(boolean good,String big,String sub){
+  tries++;
+  if(good){wins++;streak++;bestStreak=Math.max(bestStreak,streak);}else streak=0;
+  verdict(good,big,sub);
+ }
+ /** Shows a verdict without counting it. */
+ void verdict(boolean good,String big,String sub){
+  d.title(big,good?GREEN:RED,sub);d.sound(good);
+  d.s.tell((good?"+ ":"- ")+big.charAt(0)+big.substring(1).toLowerCase(java.util.Locale.ROOT)+"   "+sub);
+  d.last=big+" / "+sub;
+ }
+ static boolean holds(ServerPlayer p,Item item){return p.getMainHandItem().is(item);}
+ static boolean spear(ItemStack s){
+  return !s.isEmpty()&&net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().endsWith("_spear");
+ }
+ static double flat(Vec3 a,Vec3 b){return Math.hypot(a.x-b.x,a.z-b.z);}
+ static double fall(ServerPlayer p){return (double)p.fallDistance;}
+}

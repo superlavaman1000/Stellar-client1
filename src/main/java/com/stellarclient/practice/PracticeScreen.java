@@ -27,7 +27,7 @@ public class PracticeScreen extends UiScreen {
 		{"backpack", "32 kits", "A gallery of chests you can edit"},
 		{"map-trifold", "4 arenas", "Dig to deepslate, all restored"},
 		{"person-arms-spread", "Sparring bot", "Wears your skin, shows its health"},
-		{"timer", "2 timed courses", "An ice boat lap and parkour"},
+		{"timer", "2 courses, 6 drills", "Ice lap, parkour, mace and aim drills"},
 	};
 	/** Inside Stellar Orbit. */
 	private static final String[][][] ORBIT_SHORTCUTS = {
@@ -39,6 +39,10 @@ public class PracticeScreen extends UiScreen {
 			{"Session stats", "bot stats", "chart-bar"}},
 		{{"Courses"}, {"Ice circuit", "ice", "flag"}, {"Parkour", "parkour", "sneaker-move"}, {"Checkpoint", "checkpoint", "map-pin"},
 			{"All commands", "orbit", "info"}},
+		{{"Combo drills"}, {"Stun slam", "drill stunslam", "shield-warning"}, {"Lunge swap", "drill lungeswap", "lightning"},
+			{"Breach swap", "drill breachswap", "hammer"}, {"Elytra mace", "drill elytramace", "airplane-tilt"}},
+		{{"Movement and aim"}, {"Clutch", "drill clutch", "drop"}, {"Aim flick", "drill aim", "crosshair"},
+			{"Aim tracking", "drill aim tracking", "target"}, {"All drills", "drills", "squares-four"}},
 	};
 	/** Inside an older Combat Hub map. */
 	private static final String[][][] SHORTCUTS = {
@@ -98,6 +102,8 @@ public class PracticeScreen extends UiScreen {
 			List<Button> buttons = new ArrayList<>();
 			for (int i = 1; i < row.length; i++) {
 				String command = row[i][1];
+				// A drill this Minecraft lacks (Lunge Swap below 1.21.11: no spears) gets no button.
+				if (command.startsWith("drill ") && !com.stellarclient.practice.dojo.OrbitDrills.available(command.substring(6))) continue;
 				Button b = root.tree.add(Button.secondary(row[i][0], () -> run(command)).icon(row[i][2]));
 				buttons.add(b);
 			}
@@ -156,7 +162,7 @@ public class PracticeScreen extends UiScreen {
 		boolean installed = minecraft != null && PracticeWorld.installed(minecraft);
 		orbit = previewShortcuts || minecraft != null && PracticeWorld.inOrbit(minecraft);
 		float pw = Math.min(w - 20, 460);
-		float ph = Math.min(h - 16, here ? 236 : 250);
+		float ph = Math.min(h - 16, here ? (orbit ? 312 : 236) : 250);
 		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
 		float px = panel.x + Tokens.PAD_PANEL;
 		float cw = pw - Tokens.PAD_PANEL * 2;
@@ -202,13 +208,16 @@ public class PracticeScreen extends UiScreen {
 			float y = top;
 			List<TextBlock> labels = orbit ? orbitLabels : rowLabels;
 			List<List<Button>> buttonRows = orbit ? orbitButtons : rowButtons;
+			// Rows close up on a short window (six rows in Orbit) so the last one stays above the hint.
+			float room = panel.bottom() - 10 - TextRole.CAPTION.lineHeight() - top;
+			float after = Math.max(3, Math.min(9, room / labels.size() - TextRole.CAPTION.lineHeight() - 3 - Tokens.H_CONTROL));
 			for (int r = 0; r < labels.size(); r++) {
 				TextBlock label = labels.get(r);
 				label.bounds(px, y, cw, TextRole.CAPTION.lineHeight());
 				y = label.bottom() + 3;
 				List<Button> row = buttonRows.get(r);
 				for (int i = 0; i < row.size(); i++) row.get(i).bounds(px + i * (bw + gap), y, bw, Tokens.H_CONTROL);
-				y += Tokens.H_CONTROL + 9;
+				y += Tokens.H_CONTROL + after;
 			}
 			hint.bounds(px, panel.bottom() - 8 - TextRole.CAPTION.lineHeight(), cw, TextRole.CAPTION.lineHeight());
 			orbitHint.bounds(hint.x, hint.y, hint.w, hint.h);

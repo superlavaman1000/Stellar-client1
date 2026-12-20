@@ -44,11 +44,17 @@ public final class Rival extends ServerPlayer {
  /*@Override public boolean hurt(DamageSource source,float damage){
  *///?} else
  @Override public boolean hurtServer(ServerLevel w,DamageSource source,float damage){
+  float before=getHealth();boolean shield=isBlocking();
   //? if <1.21.2 {
-  /*return ready && super.hurt(source,damage);
+  /*boolean hit=ready && super.hurt(source,damage);
   *///?} else
-  return ready && super.hurtServer(w,source,damage);
+  boolean hit=ready && super.hurtServer(w,source,damage);
+  if(ready&&watcher!=null)watcher.hurt(source,before-getHealth(),shield);
+  return hit;
  }
+ /** A practice drill listening to this bot's hits: what hit it, the health it lost, and whether its shield was up. */
+ interface Watcher{void hurt(DamageSource source,float dealt,boolean shield);}
+ Watcher watcher;
  private final Random rng=new Random();
 
  Rival(ServerLevel w,Vec3 pos,float heading) {
