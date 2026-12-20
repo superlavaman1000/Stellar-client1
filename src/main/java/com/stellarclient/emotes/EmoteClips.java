@@ -10,7 +10,8 @@ import net.minecraft.util.Mth;
  * arms and legs don't bend: poses are kept clear of the body so nothing cuts through it.
  *
  * <p>To add an emote: add it to {@link Cosmetic} with {@code Slot.EMOTE}, write its clip here, and run
- * {@code node tools/catalog/sync.js} so the store and Stellar Social know it.
+ * {@code node tools/catalog/sync.js} so the store and Stellar Social know it. Props and light that come with
+ * an emote (a sleigh, sparks) are {@link EmoteExtras}; {@link PropEmotes} has examples.
  */
 public final class EmoteClips {
 	private static final Map<Cosmetic, Clip> CLIPS = new EnumMap<>(Cosmetic.class);
@@ -42,6 +43,7 @@ public final class EmoteClips {
 		CLIPS.put(Cosmetic.EMOTE_STAR_SHUFFLE, starShuffle());
 		CLIPS.put(Cosmetic.EMOTE_ORBIT, orbit());
 		CLIPS.put(Cosmetic.EMOTE_SUPERNOVA, supernova());
+		PropEmotes.register(CLIPS);
 	}
 
 	/** The right arm goes up and swings side to side four times. */

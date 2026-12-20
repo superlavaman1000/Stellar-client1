@@ -386,8 +386,10 @@ async function prepare(instanceId, progress) {
     progress({ stage: `Installing ${slug}`, done: 0, total: 1 });
     await modrinth.installMod(instanceId, slug);
   }
+  // A performance mod the player switched off in the Optimizations tab (optimizations.js) stays out.
+  const switchedOff = new Set(Array.isArray(instance.optimizationsOff) ? instance.optimizationsOff : []);
   for (const slug of PERFORMANCE) {
-    if (has(slug)) continue;
+    if (has(slug) || switchedOff.has(slug)) continue;
     progress({ stage: `Installing ${slug}`, done: 0, total: 1 });
     try {
       await modrinth.installMod(instanceId, slug);
@@ -520,6 +522,7 @@ module.exports = {
   versionsInfo,
   STELLAR_MC_VERSION,
   MOD_FILE,
+  PERFORMANCE,
   exactMinecraftVersion,
   minecraftMatches,
   findModJar,
