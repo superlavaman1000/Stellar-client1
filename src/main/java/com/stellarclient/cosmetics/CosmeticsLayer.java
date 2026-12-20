@@ -104,6 +104,10 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	*///?}
 		boolean preview = state.id == PreviewAvatar.ID;
 		boolean cape = cape(poseStack, collector, lightCoords, state, preview);
+		// Props and effects of an emote being played (a phone, a ride, sparks): part of the emote, not something worn.
+		com.stellarclient.emotes.EmoteStage.submit(poseStack, collector, lightCoords, state, getParentModel());
+		// Emotes: the props and light an emote brings along (a sleigh, a present, sparks).
+		if (!state.isInvisible) com.stellarclient.emotes.Emotes.submitExtras(poseStack, collector, lightCoords, state, getParentModel());
 		// Menu previews show what's being tried on even while cosmetics are hidden (wearing() handles that).
 		if (state.isInvisible || !preview && !Modules.COSMETICS.enabled) return;
 		Minecraft mc = Minecraft.getInstance();
@@ -166,7 +170,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				}
 				if (part.anchor == Model.Anchor.HEAD && helmet) poseStack.scale(1.12f, 1.12f, 1.12f);
 				poseStack.mulPose(part.transform(pose, ride, scratch));
-				submit(collector, poseStack, far && part.far != null ? part.far : part.mesh, lightCoords);
+				submitMesh(collector, poseStack, far && part.far != null ? part.far : part.mesh, lightCoords);
 				poseStack.popPose();
 			}
 		}
@@ -201,7 +205,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		for (Model.Part part : model.parts) {
 			poseStack.pushPose();
 			poseStack.mulPose(part.transform(state.ageInTicks, pet.speed, 0, scratch));
-			submit(collector, poseStack, part.mesh, light);
+			submitMesh(collector, poseStack, part.mesh, light);
 			poseStack.popPose();
 		}
 		poseStack.popPose();
@@ -316,6 +320,11 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		float room = back != null && CosmeticModels.get(back) != null ? 12.0F : 100.0F;
 		ClothCape.submit(poseStack, collector, light, state, getParentModel(), state.skin.cape().texturePath(), armor, room);
 		return true;
+	}
+
+	/** Draws a baked voxel mesh at the pose: its solid, glowing and see-through faces. */
+	public static void submitMesh(SubmitNodeCollector collector, PoseStack poseStack, Mesh mesh, int light) {
+		submit(collector, poseStack, mesh, light);
 	}
 
 	private static void submit(SubmitNodeCollector collector, PoseStack poseStack, Mesh mesh, int light) {

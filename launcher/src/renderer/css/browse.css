@@ -444,3 +444,32 @@ a.br-title:hover { color: var(--accent-pale); text-decoration: underline; text-d
 .no-motion .br-install.is-fresh svg path { stroke-dashoffset: 0; }
 .no-motion .lib-card .play-fab { opacity: 1; transform: none; }
 .no-motion .br-line.is-on::before { transform: none; width: 100%; opacity: 0.6; }
+
+/* An instance's Optimizations tab (next to Mods): performance mods for its version as switches */
+.mod-tabs-head { display: flex; }
+.mod-tabs button svg { width: 14px; height: 14px; }
+.mod-tabs [data-mod-tab="opt"] svg { color: var(--warn); }
+.opt-intro { margin: -4px 0 10px; font-size: 12.5px; line-height: 1.5; }
+.opt-offline { color: #fcd34d; font-weight: 600; }
+.opt-row { align-items: center; }
+.opt-row.is-on { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 6%, transparent), transparent 55%); }
+.opt-row.is-unavailable .mod-icon { filter: grayscale(1); opacity: 0.45; }
+.opt-row.is-unavailable .grow { opacity: 0.5; }
+.opt-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.opt-chip { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: var(--text-2); background: rgba(var(--tint), 0.06); }
+.opt-chip svg { width: 11px; height: 11px; }
+.opt-chip.is-stellar { color: var(--accent-text); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.opt-chip.is-rec { color: #6ee7b7; background: rgba(52, 211, 153, 0.12); }
+.opt-what { color: var(--text-2); font-size: 12.5px; margin-top: 2px; }
+.opt-note { color: var(--text-3); font-size: 12px; margin-top: 2px; }
+.opt-caution { display: flex; align-items: center; gap: 5px; color: #fcd34d; font-size: 12px; margin-top: 3px; }
+.opt-caution svg { width: 13px; height: 13px; flex: none; }
+.opt-why { flex: none; max-width: 210px; text-align: right; color: var(--text-3); font-size: 12px; }
+.opt-why.is-on { color: #6ee7b7; }
+.opt-spin { flex: none; }
+.opt-row .switch:disabled { opacity: 0.4; cursor: not-allowed; }
+.opt-not { margin-top: 10px; color: var(--text-3); font-size: 12.5px; }
+.opt-not summary { cursor: pointer; width: fit-content; padding: 4px 0; font-weight: 600; color: var(--text-2); }
+.opt-not summary:hover { color: var(--text-hi); }
+.opt-not ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 5px; }
+.opt-not b { color: var(--text-2); margin-right: 4px; }

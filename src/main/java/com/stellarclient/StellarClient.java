@@ -65,6 +65,7 @@ public class StellarClient implements ClientModInitializer {
 		CombatTracker.register();
 		Wardrobe.load();
 		com.stellarclient.cosmetics.CosmeticModels.prepare();
+		com.stellarclient.emotes.EmoteStage.prepare();
 		//? if <1.21.2 {
 		/*net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer player) {

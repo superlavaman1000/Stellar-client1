@@ -147,6 +147,15 @@ public enum Cosmetic {
 	STELLAR_SHIELD("Stellar", Slot.SHIELD, Rarity.EPIC, "Midnight starfield in a cyan to purple border, an orbit ring and a glowing four-point star.", false),
 	MOLTEN_SHIELD("Molten", Slot.SHIELD, Rarity.CELESTIAL, "Basalt plates on lava: the cracks glow and the heat flows up from the base.", false),
 	GALAXY_SHIELD("Galaxy", Slot.SHIELD, Rarity.CELESTIAL, "Deep space with drifting nebulae, a spiral galaxy in the middle and twinkling stars.", false),
+	SHOOTING_STARS_SHIELD("Shooting Stars", Slot.SHIELD, Rarity.LEGENDARY, "A night sky over a lone pine, shooting stars streaking across it and stars that twinkle.", false),
+	SNOWFALL_SHIELD("Snowfall", Slot.SHIELD, Rarity.LEGENDARY, "Snow falling past a cozy window, a candle and a mug of cocoa on the sill and lights over the arch.", true),
+	YIN_YANG_SHIELD("Yin Yang", Slot.SHIELD, Rarity.EPIC, "Light and dark in balance, ringed in gold on a misty field and turning slowly.", false),
+	PHOENIX_SHIELD("Phoenix", Slot.SHIELD, Rarity.CELESTIAL, "A fire bird rising on burning wings, its long tail ablaze and embers drifting up.", false),
+	LOTUS_SHIELD("Lotus", Slot.SHIELD, Rarity.EPIC, "A lotus open on still water at dusk, ripples spreading and fireflies drifting.", false),
+	CHERRY_DRIFT_SHIELD("Cherry Drift", Slot.SHIELD, Rarity.LEGENDARY, "A blossoming branch under a dusk moon, petals drifting down over hills in bloom.", false),
+	RED_CLOUD_SHIELD("Red Cloud", Slot.SHIELD, Rarity.LEGENDARY, "Red curling clouds outlined in white on black cloth, drifting slowly.", false),
+	CLOUDS_SHIELD("Clouds", Slot.SHIELD, Rarity.RARE, "Puffy white clouds drifting across a bright blue sky.", false),
+	DHARMA_WHEEL_SHIELD("Dharma Wheel", Slot.SHIELD, Rarity.CELESTIAL, "An ornate golden wheel of eight spokes that turns a spoke at a time, with a flash of light.", false),
 
 	// ---- Armor trims: a pattern over the armor you wear, in the colour you pick (see trim/TrimPatterns and trim/ArmorTrims) ----
 	TRIM_EDGELINE("Edgeline", Slot.TRIM, Rarity.UNCOMMON, "A clean line along the top and bottom edge of every plate.", false),
@@ -179,7 +188,32 @@ public enum Cosmetic {
 	EMOTE_STAR_JUMPS("Star Jumps", Slot.EMOTE, Rarity.EPIC, "Jumping jacks that keep going until you move.", false),
 	EMOTE_STAR_SHUFFLE("Star Shuffle", Slot.EMOTE, Rarity.LEGENDARY, "A side-to-side dance that loops until you move.", false),
 	EMOTE_ORBIT("Orbit", Slot.EMOTE, Rarity.LEGENDARY, "A spinning dance with your arms flung wide.", false),
-	EMOTE_SUPERNOVA("Supernova", Slot.EMOTE, Rarity.CELESTIAL, "Charge up, then burst into the air.", false);
+	EMOTE_SUPERNOVA("Supernova", Slot.EMOTE, Rarity.CELESTIAL, "Charge up, then burst into the air.", false),
+	// Emotes with props and effects of their own (see com.stellarclient.emotes.ShowClips and ShowProps)
+	EMOTE_SHADOW_SUMMON("Shadow Summon", Slot.EMOTE, Rarity.CELESTIAL, "A hand sign, and a huge shadow beast crowned with a spoked wheel rises behind you, looms, and sinks away.", false),
+	EMOTE_MOONWALK("Moonwalk", Slot.EMOTE, Rarity.EPIC, "Glide smoothly backwards, spin, and glide back again until you move.", false),
+	EMOTE_CONGA("Conga", Slot.EMOTE, Rarity.RARE, "Hands on an invisible shoulder: step, step, step, kick, until you move.", false),
+	EMOTE_POWER_SURGE("Power Surge", Slot.EMOTE, Rarity.CELESTIAL, "Crouch and roar as golden power floods in: glowing spiky hair and a crackling gold aura.", false),
+	EMOTE_JACKPOT_DANCE("Jackpot Dance", Slot.EMOTE, Rarity.LEGENDARY, "A swaggering dance with a lucky pull of the lever: the reels spin, and the coins fly.", false),
+	EMOTE_SHADOW_CLONES("Shadow Clones", Slot.EMOTE, Rarity.LEGENDARY, "A hand sign and a puff of smoke: four copies of you appear, strike a pose, and vanish.", false),
+	EMOTE_SUN_GOD_LAUGH("Sun God Laugh", Slot.EMOTE, Rarity.CELESTIAL, "Burst into a glowing white form with cloud-like hair and laugh to the beat of a drum.", false),
+	EMOTE_JELLY_TIME("Jelly Time", Slot.EMOTE, Rarity.EPIC, "A wobbly, arms-in-the-air dance that loops until you move.", false),
+	EMOTE_DRAGON_RIDE("Dragon Ride", Slot.EMOTE, Rarity.CELESTIAL, "A long green dragon rises beneath you and carries you round in loops.", false),
+	EMOTE_SPACESHIP_RIDE("Spaceship Ride", Slot.EMOTE, Rarity.LEGENDARY, "Hop in a little toy spaceship and hover, bobbing, until you move.", false),
+	EMOTE_DOOMSCROLLING("Doomscrolling", Slot.EMOTE, Rarity.RARE, "Hunch over your phone and scroll, with the odd laugh and gasp.", false),
+	EMOTE_POPCORN("Popcorn", Slot.EMOTE, Rarity.EPIC, "Sit down with a bucket of popcorn and enjoy the show.", false),
+	EMOTE_SLEIGH_RIDE("Sleigh Ride", Slot.EMOTE, Rarity.LEGENDARY, "Glide along in a festive sleigh piled with gifts, bells jingling.", true),
+	EMOTE_JACK_IN_THE_BOX("Jack-in-the-Box", Slot.EMOTE, Rarity.EPIC, "Hide in a wrapped present that wobbles, then spring out of it.", true),
+	EMOTE_ASCENSION("Heavenly Ascension", Slot.EMOTE, Rarity.CELESTIAL, "Rise calmly into the air, wrapped in a radiant halo of light.", false),
+	EMOTE_AURA_SIT("Aura Sit", Slot.EMOTE, Rarity.LEGENDARY, "Float cross-legged in a slowly swirling aura.", false),
+	EMOTE_PADDLEBALL("Paddleball", Slot.EMOTE, Rarity.RARE, "Keep a ball on a string bouncing off your paddle.", false),
+	EMOTE_WORM("The Worm", Slot.EMOTE, Rarity.EPIC, "Drop to the floor and ripple along it like a wave.", false),
+	EMOTE_TOUCH_GRASS("Touching Grass", Slot.EMOTE, Rarity.RARE, "Kneel, pat a little tuft of grass, and breathe out.", false),
+	EMOTE_ROCK_PAPER_SCISSORS("Rock Paper Scissors", Slot.EMOTE, Rarity.RARE, "Shake on three, then throw rock, paper or scissors. Everyone sees the same throw.", false),
+	EMOTE_KINGLY_AURA("Kingly Aura", Slot.EMOTE, Rarity.CELESTIAL, "Stand tall and let out a crackling wave of pressure that cracks the ground.", false),
+	EMOTE_BEAST_SLIDE("Beast Slide", Slot.EMOTE, Rarity.EPIC, "A smooth sliding step from side to side, arms swinging.", false),
+	EMOTE_SHUFFLE_LINE("Shuffle Line", Slot.EMOTE, Rarity.EPIC, "Step right, step left, kick and turn, over and over.", false),
+	EMOTE_BULLET_DODGE("Bullet Dodge", Slot.EMOTE, Rarity.LEGENDARY, "Bend back in slow motion as shots streak past overhead.", false);
 
 	/** Where a cosmetic is worn; one cosmetic per slot. */
 	public enum Slot {

@@ -5,7 +5,7 @@ public enum Category {
 	HUD("HUD"),
 	PVP("PvP"),
 	PRACTICE("Practice"),
-	PERFORMANCE("Performance"),
+	PERFORMANCE("Optimizations"), // the enum name stays: it is how the code knows it; players see "Optimizations"
 	VISUALS("Visuals"),
 	MOVEMENT("Movement"),
 	INVENTORY("Inventory"),

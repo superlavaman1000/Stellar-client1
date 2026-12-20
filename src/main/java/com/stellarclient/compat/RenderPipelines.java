@@ -10,6 +10,7 @@ package com.stellarclient.compat;
 public final class RenderPipelines {
 	public static final GuiPipeline GUI = GuiPipeline.DEFAULT;
 	public static final GuiPipeline GUI_TEXTURED = GuiPipeline.TEXTURED;
+	public static final GuiPipeline CROSSHAIR = GuiPipeline.CROSSHAIR;
 
 	private RenderPipelines() {
 	}

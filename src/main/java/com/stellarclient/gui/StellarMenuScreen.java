@@ -64,7 +64,9 @@ public class StellarMenuScreen extends UiScreen {
 		panel = root.tree.add(new Panel(Panel.Style.GLASS));
 		grid = panel.add(new ModGridPage(this::openSettings, this::openPage));
 		tabs = root.tree.add(new MenuTabs());
-		tabs.add(Icons.GRID, "Mod Menu", this::showGrid, () -> settings == null || (settings.module != Modules.SETTINGS && settings.module != Modules.CUSTOMIZE));
+		tabs.add(Icons.GRID, "Mod Menu", this::showModMenu, () -> onGridTab() && !grid.showingSection(ModuleGroups.OPTIMIZATIONS));
+		// Everything for FPS in one place: the menu's Optimizations section (Boost, FPS limits, tweaks, readouts).
+		tabs.add(Icons.section(ModuleGroups.OPTIMIZATIONS), "Optimizations", this::showOptimizations, () -> onGridTab() && grid.showingSection(ModuleGroups.OPTIMIZATIONS));
 		tabs.add(Icons.SETTINGS, "Settings", () -> openSettings(Modules.SETTINGS, null), () -> settings != null && settings.module == Modules.SETTINGS);
 		tabs.add("palette", "Customize", () -> openSettings(Modules.CUSTOMIZE, null), () -> settings != null && settings.module == Modules.CUSTOMIZE);
 		tabs.add(Icons.EDIT_HUD, "Edit HUD", () -> go(new HudEditorScreen(this, null)), null);
@@ -119,6 +121,23 @@ public class StellarMenuScreen extends UiScreen {
 		Screen own = m.screen(this);
 		if (own != null) go(own);
 		else openSettings(m, null);
+	}
+
+	/** The grid, or a mod's settings opened from it (not the Settings or Customize pages, which have tabs of their own). */
+	private boolean onGridTab() {
+		return settings == null || (settings.module != Modules.SETTINGS && settings.module != Modules.CUSTOMIZE);
+	}
+
+	/** The Mod Menu tab: the card grid, leaving the Optimizations section for all mods. */
+	public void showModMenu() {
+		showGrid();
+		if (grid.showingSection(ModuleGroups.OPTIMIZATIONS)) grid.filter(ModGridPage.ALL);
+	}
+
+	/** The Optimizations tab: the grid on its Optimizations section. */
+	public void showOptimizations() {
+		showGrid();
+		if (!grid.showingSection(ModuleGroups.OPTIMIZATIONS)) grid.filter(ModuleGroups.OPTIMIZATIONS);
 	}
 
 	/** Back to the card grid. */
