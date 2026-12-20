@@ -36,6 +36,8 @@ public final class OrbitHub {
  final OrbitGallery g;
  final OrbitSupplies supply;
  final OrbitTrial trial;
+ /** The practice drills on the drill range. */
+ final OrbitDrills drills;
  boolean build;
  int custom,refill;
  /** Kits this world's Minecraft is too old for (hub_version.txt): kit number to the version they need. */
@@ -46,7 +48,7 @@ public final class OrbitHub {
   for(int i=-5;i<=32;i++)if(i!=0){
    var b=g.kit(i);t.shop.lookup.put(b.first(),i);t.shop.lookup.put(b.second(),i);
   }
-  supply=new OrbitSupplies(this);trial=new OrbitTrial(this);
+  supply=new OrbitSupplies(this);trial=new OrbitTrial(this);drills=new OrbitDrills(this);
   needs=OrbitHubFilter.needs(dir);
  }
  /** Orbit for a world folder, or null: not an Orbit map, or the add-on jar runs this (add-on era) map. */
@@ -120,6 +122,7 @@ public final class OrbitHub {
    }
    d.register(cmd);
   }
+  OrbitDrills.register(d);
   for(String n:new String[]{"kit","editkit"})d.register(Commands.literal(n).then(Commands.literal("tnt").executes(c->Training.invoke(c.getSource(),n.equals("kit")?"preset32":"edit32"))));
  }
  /** Stellar's version of an Orbit command, falling back to the add-on's outside Stellar's Orbit. */
@@ -147,7 +150,7 @@ public final class OrbitHub {
  void links(String label,String[][] cmds){
   var text=Component.literal(String.format(Locale.ROOT,"%-9s",label)).withStyle(GRAY);
   for(String[] c:cmds){
-   String shown=c[0].replace("arena ","").replace("bot ","");
+   String shown=c[0].replace("arena ","").replace("bot ","").replace("drill ","");
    text.append(Component.literal("["+shown+"] ").withStyle(AQUA).withStyle(st->st
      .withClickEvent(new ClickEvent.RunCommand("/"+c[0]))
      .withHoverEvent(new HoverEvent.ShowText(Component.literal("/"+c[0]).withStyle(AQUA).append(Component.literal("\n"+c[1]).withStyle(GRAY))))));
@@ -160,7 +163,8 @@ public final class OrbitHub {
   links("Practice",new String[][]{{"kits","Pick a kit. Left click equips, right click edits."},{"kitroom","Walk the gallery of kit chests."},
     {"supplies","Visit the supply chests."},{"restock","Edit and switch the restocking chests."},{"hub","Back to spawn from anywhere."}});
   links("Courses",new String[][]{{"ice","Nova Circuit: a timed boat lap on ice."},{"parkour","Starfall: 36 timed jumps."},
-    {"checkpoint","Back to your last checkpoint."},{"retry","Start the course again."}});
+    {"checkpoint","Back to your last checkpoint."},{"retry","Start the course or drill again."}});
+  links("Drills",drillLinks());
   links("Arenas",new String[][]{{"arena netherite","Protected platform."},{"arena mushroom","Mushroom fields. Dig to deepslate."},
     {"arena sand","Desert. Dig to deepslate."},{"arena forest","Forest. Dig to deepslate."}});
   links("Maps",OrbitMaps.menu());
@@ -173,8 +177,8 @@ public final class OrbitHub {
    case "orbit"->guide();
    case "ice","iceboat"->trial.start(1);
    case "parkour"->trial.start(2);
-   case "checkpoint"->trial.retry(false);
-   case "retry"->trial.retry(true);
+   case "checkpoint"->{if(drills.active())tell("Drills have no checkpoints: /retry starts over.");else trial.retry(false);}
+   case "retry"->{if(drills.active())drills.start(drills.drill.id());else trial.retry(true);}
    case "restock"->supply.manage(arg);
    case "builder"->builder(arg.equals("on")||arg.isEmpty()&&!build);
    case "supplies"->{t.travel(-1);warp(g.supplies);t.bar("Restocking chests   /   Left takes a stack, right takes one   /   /restock");}
@@ -193,7 +197,7 @@ public final class OrbitHub {
   if(on){
    t.remove();
    if(t.area>=0){t.journal.reset();warp(HubRoom.cx(t.area),65,778,180);}
-   trial.stop();
+   trial.stop();drills.stop();
    build=true;t.p.setGameMode(GameType.CREATIVE);
    tell("Builder ON. Blocks you place and break stay. /builder off to play.");
    tell("Aim at a chest and use /restock add or /restock remove. /hub returns to play.");
@@ -205,7 +209,7 @@ public final class OrbitHub {
  }
  /** Training.travel: arenas (to>=0) stay Training's; the hub is Orbit's. */
  boolean travel(int to){
-  build=false;trial.stop();refill=0;
+  drills.stop();build=false;trial.stop();refill=0;
   if(to>=0)return false;
   var p=t.p;if(!p.isAlive())return true;
   p.closeContainer();p.stopRiding();p.stopUsingItem();t.remove();t.journal.reset();
@@ -229,6 +233,8 @@ public final class OrbitHub {
  /** Training.command: true when Orbit handled it. */
  boolean handle(String a){
   if(a.equals("help")){guide();return true;}
+  // A kit replaces the drill's kit: the drill ends first (and gives your gear back), then the kit loads.
+  if(drills.active()&&(a.startsWith("preset")||a.startsWith("edit")||a.equals("kitroom")||a.equals("workshop")))t.travel(-1);
   if(build&&(a.equals("spawn")||a.equals("spawnbot")||a.equals("pinned")||a.equals("dummy")||a.equals("easy")||a.equals("normal")||a.equals("hard"))){tell("/builder off to resume duels.");return true;}
   return false;
  }
@@ -278,7 +284,7 @@ public final class OrbitHub {
  }
  /** Training.tick: true when Orbit handled this tick (the hub, a course or builder mode). */
  boolean tick(ServerPlayer p){
-  if(t.p!=null&&t.p!=p){trial.stop();build=false;refill=0;}
+  if(t.p!=null&&t.p!=p){trial.stop();drills.stop();build=false;refill=0;}
   if(refill!=0){
    int i=refill;refill=0;
    if(p.isAlive()&&p==t.p&&i==selected()&&!build)equip(i,true);
@@ -292,10 +298,14 @@ public final class OrbitHub {
   t.frames++;
   if(p.level()!=t.w){t.travel(-1);return true;}
   if(p.containerMenu instanceof Library menu&&menu.selection!=0){
-   int k=menu.selection;p.closeContainer();if(k==100)visit();else if(k< -1)edit(-k-1);else if(k>0)t.loadPreset(k);
+   int k=menu.selection;p.closeContainer();if(k!=-1&&drills.active())t.travel(-1);if(k==100)visit();else if(k< -1)edit(-k-1);else if(k>0)t.loadPreset(k);
+  }
+  if(p.containerMenu instanceof DrillMenu menu&&menu.selection!=null){
+   String k=menu.selection;p.closeContainer();if(!k.isEmpty())drills.start(k);
   }
   Protection.player(p);t.journal.flush();
   if(trial.mode!=0){trial.tick();return true;}
+  if(drills.active()){drills.tick();return true;}
   if(p.getY()<59||Math.abs(p.getX())>43||Math.abs(p.getZ())>42){t.travel(-1);return true;}
   t.resist();
   if(t.frames%10==0){
@@ -330,6 +340,18 @@ public final class OrbitHub {
   return true;
  }
  /** The hub's action bar: where things are, and which kit you have. */
+ /** The /orbit guide's drill row (Lunge Swap only where spears exist). */
+ String[][] drillLinks(){
+  var list=new ArrayList<String[]>();
+  list.add(new String[]{"drills","Pick a drill from a menu."});
+  list.add(new String[]{"drill stunslam","Stun Slam: axe the shield down, then mace smash in the stun window."});
+  if(OrbitDrills.available("lungeswap"))list.add(new String[]{"drill lungeswap","Lunge Swap: spear lunge, then swap to finish."});
+  list.add(new String[]{"drill breachswap","Breach Swap: swap to a Breach mace on an armoured bot."});
+  list.add(new String[]{"drill elytramace","Elytra Mace: glide in and smash from height."});
+  list.add(new String[]{"drill clutch","Clutch: survive random falls and knockbacks."});
+  list.add(new String[]{"drill aim","Aim Trainer: flick targets. /drill aim tracking for tracking."});
+  return list.toArray(new String[0][]);
+ }
  void hint(ServerPlayer p){
   int k=selected();
   var text=Component.literal("ORBIT").withStyle(LIGHT_PURPLE,BOLD)

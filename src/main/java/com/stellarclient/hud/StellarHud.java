@@ -83,6 +83,7 @@ public final class StellarHud {
 		Stats.frame();
 		LEFT_CLICKS.update(mc.options.keyAttack);
 		RIGHT_CLICKS.update(mc.options.keyUse);
+		com.stellarclient.practice.DrillClicks.frame(mc);
 	}
 
 	private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
