@@ -1,4 +1,4 @@
-// Discord Rich Presence: "In the Stellar Launcher" while it's open, "Playing Minecraft 26.3" while a game runs.
+// Discord Rich Presence: "In the Stellar Launcher" while it's open, "In game · 26.3" while a game runs.
 // Talks to the Discord app directly over its local IPC pipe (no extra packages). Silent when Discord isn't
 // running: it tries again every so often and never logs or throws.
 const net = require('net');
@@ -185,7 +185,7 @@ function activity() {
   if (!game) return { ...base, details: 'In the Stellar Launcher', timestamps: { start: launcherStart } };
   const server = partyServer || game.joined;
   const where = !server ? 'Stellar Client' : /^singleplayer$/i.test(server) ? 'Singleplayer' : `On ${server}`;
-  return { ...base, details: `Playing Minecraft ${game.mcVersion}`.slice(0, 128), state: where.slice(0, 128), timestamps: { start: game.startedAt } };
+  return { ...base, details: `In game · ${game.mcVersion}`.slice(0, 128), state: where.slice(0, 128), timestamps: { start: game.startedAt } };
 }
 
 /** Sends the current activity (or connects first). */

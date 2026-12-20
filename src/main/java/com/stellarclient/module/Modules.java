@@ -53,6 +53,8 @@ public final class Modules {
 	public static final FocusModule FOCUS = new FocusModule();
 	public static final com.stellarclient.performance.TweaksModule TWEAKS = new com.stellarclient.performance.TweaksModule();
 	public static final com.stellarclient.performance.BackgroundFpsModule BACKGROUND_FPS = new com.stellarclient.performance.BackgroundFpsModule();
+	/** Listed on 1.21.x only (26.1 and newer have borderless fullscreen built in). */
+	public static final com.stellarclient.performance.BorderlessModule BORDERLESS = new com.stellarclient.performance.BorderlessModule();
 	public static final com.stellarclient.chat.ChatModule CHAT = new com.stellarclient.chat.ChatModule();
 	public static final com.stellarclient.chat.AutoTextModule AUTO_TEXT = new com.stellarclient.chat.AutoTextModule();
 	public static final com.stellarclient.connection.AutoReconnectModule AUTO_RECONNECT = new com.stellarclient.connection.AutoReconnectModule();
@@ -88,6 +90,8 @@ public final class Modules {
 	static {
 		ALL.add(BOOST);
 		ALL.add(BACKGROUND_FPS);
+		//? if <26.1
+		/*ALL.add(BORDERLESS);*/
 		ALL.add(TWEAKS);
 		ALL.add(FOCUS);
 		ALL.add(CROSSHAIR);

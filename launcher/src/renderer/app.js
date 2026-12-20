@@ -2182,7 +2182,7 @@ function viewSettings() {
         <div class="hint">Minecraft connects straight to this server when it starts.</div>
       </div>
       ${state.system.discordAvailable ? `<div class="opt-row set-item" data-k="discord rich presence status activity rpc">
-        <div class="grow"><div class="opt-title">Discord status</div><div class="opt-hint">Show "In the Stellar Launcher" and "Playing Minecraft" on your Discord profile, with the server you joined.</div></div>
+        <div class="grow"><div class="opt-title">Discord status</div><div class="opt-hint">Show "Playing Stellar Client" on your Discord profile, in the launcher and in game, with the server you joined.</div></div>
         <label class="switch-box"><input type="checkbox" id="discord-rpc" class="sr-only" role="switch" aria-label="Discord status" ${s.discordRpc !== false ? 'checked' : ''}><span class="switch ${s.discordRpc !== false ? 'on' : ''}" aria-hidden="true"></span></label>
       </div>` : ''}
       <div class="opt-row set-item" data-k="social friends party messages store privacy online">

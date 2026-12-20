@@ -49,6 +49,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("borderless".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Borderless fullscreen on 1.21.x (BorderlessTests).
+			BorderlessTests.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("looks".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The four-colour themes, developer-mode unlocks, Locator Heads and the PvP Styles item icons (LooksShots).
 			LooksShots.run(ctx);
@@ -2115,6 +2123,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				}
 			});
 			if (!title.startsWith("Stellar Client ")) throw new AssertionError("Window title doesn't start with Stellar Client: " + title);
+			if (title.contains("Minecraft")) throw new AssertionError("Window title still says Minecraft: " + title);
 			ctx.runOnClient(mc -> mc.reloadResourcePacks());
 			ctx.waitTicks(1);
 			ctx.takeScreenshot("stellar-90-loading");

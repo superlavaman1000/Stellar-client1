@@ -23,7 +23,7 @@ const DEFAULTS = {
   jvmArgs: '',
   joinServer: '',
   afterLaunch: 'keep',
-  /** Show "In the Stellar Launcher" / "Playing Minecraft" on your Discord profile. */
+  /** Show "In the Stellar Launcher" / "Playing Stellar Client" on your Discord profile. */
   discordRpc: true,
   /** Stellar Social (friends, party, messages, the Store). Off: the launcher never connects or sends anything. */
   social: true,
