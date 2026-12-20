@@ -22,7 +22,12 @@
     {
      "id": "pvp_optimizer",
      "tier": "essential",
-     "why": "Covers Totem Tweaks, Shield Statuses and the low-fire and low-shield parts of Overlay Tweaks: totem_pop, held_totem, no_explosions, fire_lower, shield_color, others_shields and shield_lower."
+     "why": "Covers Totem Tweaks, Shield Statuses and the low-fire part of Overlay Tweaks: totem_pop, held_totem, no_explosions, fire_lower, shield_color and others_shields."
+    },
+    {
+     "id": "lower_shield",
+     "tier": "recommended",
+     "why": "The low-shield part of Overlay Tweaks: your shield covers less of the screen."
     },
     {
      "id": "nametag_pops",
@@ -7559,7 +7564,12 @@
     {
      "id": "pvp_optimizer",
      "tier": "essential",
-     "why": "Holds fire_lower (lava and Flame keep you burning) and shield_lower."
+     "why": "Holds fire_lower (lava and Flame keep you burning)."
+    },
+    {
+     "id": "lower_shield",
+     "tier": "essential",
+     "why": "A lower shield, so blocking does not cover the lower-left of the screen."
     },
     {
      "id": "bow_charge",
@@ -7630,7 +7640,7 @@
    "tips": [
     "Tier-test-safe UHC profile: turn off pvp_optimizer 'Colour other players' shields too' (others_shields, on by default), freelook, and any other-player HP in damage_indicators.",
     "Fire: pvp_optimizer fire_lower around 30-50%.",
-    "Shield: pvp_optimizer shield_lower around 0.15-0.25, or a smaller shield in item_view, so the offhand shield stops covering the lower-left of the screen.",
+    "Shield: lower_shield around 0.15-0.25, or a smaller shield in item_view, so the offhand shield stops covering the lower-left of the screen.",
     "Damage tilt: hurt_camera (or vanilla Damage Tilt) at about 20-35%, so rod and arrow hits stay readable without wrecking bow or bucket aim.",
     "Lava: leave no_fog's lava toggle off for tier tests, since clear lava vision is grey.",
     "HUD by the hotbar: armor_status, durability_warning, item_counter (Golden Apple, Golden Head, Arrow, Water Bucket, Lava Bucket, Cobweb), potion_effects (Regen and Absorption timers) and cooldowns (shield)."
@@ -8654,7 +8664,7 @@
    "tips": [
     "Tier-test safety: in the SMP preset, set pvp_optimizer others_shields OFF (it is the Shield Status feature that PvP Max lists as disallowed on most tier-test servers), crosshair_indicators target_info OFF (enemy health…",
     "pvp_optimizer: totem_pop around 30-45% (0 hides it) and held_totem around 0.5-0.65x, so pops don't cover the enemy at the moment you need to see them.",
-    "pvp_optimizer: shield_lower around 0.15-0.25 and fire_lower around 30-50%.",
+    "lower_shield around 0.15-0.25 and pvp_optimizer fire_lower around 30-50%.",
     "Armor: armor_status as a HUD widget with percentages, and durability_warning at about 15-20%.",
     "Put the totem, gapple and pearl counters beside the hotbar, and add PotionCounter for drinkable Strength II, Speed II and Fire Resistance, which Stellar's splash/lingering-only potion counter misses.",
     "potion_alerts: warn about 5-10s before Strength or Speed run out."

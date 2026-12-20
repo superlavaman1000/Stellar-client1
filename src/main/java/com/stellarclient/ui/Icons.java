@@ -104,6 +104,7 @@ public final class Icons {
 		m.put("focus", "eye");
 		m.put("crosshair", "crosshair");
 		m.put("pvp_optimizer", "lightning");
+		m.put("lower_shield", "shield");
 		m.put("pvp_engine", "sword");
 		m.put("hit_color", "palette");
 		m.put("hit_effects", "sparkle");

@@ -23,8 +23,8 @@ public abstract class FirstPersonHandsMixin {
 	@Inject(method = "applyItemArmTransform", at = @At("TAIL"))
 	private void stellar$itemView(PoseStack poseStack, HumanoidArm arm, float inverseArmHeight, CallbackInfo ci) {
 		ItemViewModule view = Modules.ITEM_VIEW;
-		// PvP Optimizer: a lower shield.
-		float lower = Modules.PVP_OPTIMIZER.shieldOffset();
+		// Lower Shield.
+		float lower = Modules.LOWER_SHIELD.offset();
 		if (lower > 0 && view.drawing.is(net.minecraft.world.item.Items.SHIELD)) poseStack.translate(0, -lower, 0);
 		// PvP Optimizer: a smaller held totem, shrunk towards the bottom corner so it stays out of the way.
 		float totem = Modules.PVP_OPTIMIZER.heldTotemScale(view.drawing);
@@ -89,8 +89,8 @@ public abstract class FirstPersonHandsMixin {
 	@Inject(method = "applyItemArmTransform", at = @At("TAIL"))
 	private void stellar$itemView(PoseStack poseStack, HumanoidArm arm, float inverseArmHeight, CallbackInfo ci) {
 		ItemViewModule view = Modules.ITEM_VIEW;
-		// PvP Optimizer: a lower shield.
-		float lower = Modules.PVP_OPTIMIZER.shieldOffset();
+		// Lower Shield.
+		float lower = Modules.LOWER_SHIELD.offset();
 		if (lower > 0 && view.drawing.is(net.minecraft.world.item.Items.SHIELD)) poseStack.translate(0, -lower, 0);
 		// PvP Optimizer: a smaller held totem, shrunk towards the bottom corner so it stays out of the way.
 		float totem = Modules.PVP_OPTIMIZER.heldTotemScale(view.drawing);

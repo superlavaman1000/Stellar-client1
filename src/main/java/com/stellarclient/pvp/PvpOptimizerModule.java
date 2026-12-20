@@ -25,14 +25,13 @@ import net.minecraft.world.item.component.Weapon;
 //?}
 import net.minecraft.world.phys.AABB;
 
-/** PvP Optimizer: shield status colours, a lower shield, a lower fire overlay and no explosion particles. */
+/** PvP Optimizer: shield status colours, a lower fire overlay and no explosion particles. (Lower Shield is its own module.) */
 public class PvpOptimizerModule extends Module {
 	public static final int READY = 0xFF5BE37A;
 	public static final int DISABLED = 0xFFFF4D4D;
 
 	public final ModeSetting shieldColor = add(new ModeSetting("shield_color", "Shield colour", "Green and red",
 		"Green and red", "Red when disabled", "Off"));
-	public final NumberSetting shieldLower = add(new NumberSetting("shield_lower", "Shield lowered by", 0.15, 0, 0.5, 0.01, ""));
 	public final NumberSetting fireLower = add(new NumberSetting("fire_lower", "Fire overlay lowered by", 30, 0, 60, 5, "%"));
 	public final NumberSetting arrowFlame = add(new NumberSetting("flame_size", "Flame size on burning arrows", 50, 10, 100, 5, "%"));
 	public final BooleanSetting noExplosions = add(new BooleanSetting("no_explosions", "Hide explosion particles", true));
@@ -54,7 +53,7 @@ public class PvpOptimizerModule extends Module {
 
 	public PvpOptimizerModule() {
 		super("pvp_optimizer", "PvP Optimizer",
-			"Shields go green when ready and red when an axe disables them (yours, and other players' if you switch it on), a lower shield and fire, small flames on burning arrows, a smaller totem, and no explosion particles.",
+			"Shields go green when ready and red when an axe disables them (yours, and other players' if you switch it on), lower fire, small flames on burning arrows, a smaller totem, and no explosion particles.",
 			Category.PVP, false);
 	}
 
@@ -154,11 +153,6 @@ public class PvpOptimizerModule extends Module {
 	/** How big to draw a totem held in first person: 1 is vanilla. */
 	public float heldTotemScale(ItemStack stack) {
 		return enabled && stack.is(Items.TOTEM_OF_UNDYING) ? heldTotem.get().floatValue() : 1;
-	}
-
-	/** How far to lower your shield in first person. */
-	public float shieldOffset() {
-		return enabled ? shieldLower.get().floatValue() : 0;
 	}
 
 	/**

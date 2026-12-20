@@ -71,7 +71,7 @@ public final class ModuleGroups {
 		"auto_text", "auto_reconnect", "smart_disconnect", "scoreboard", "boss_bar", "titles", "tab_list", "toasts",
 		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset",
 		"kits", "emotes", "sounds", "clear_lava", "locator_heads",
-		"shield_fixes",
+		"shield_fixes", "lower_shield",
 		"server_version");
 
 	public static boolean isNew(Module m) {
@@ -139,6 +139,7 @@ public final class ModuleGroups {
 		Map.entry("totem_counter", "totems"),
 		Map.entry("pearl_counter", "pearls ender"),
 		Map.entry("pvp_optimizer", "1.8 hit delay"),
+		Map.entry("lower_shield", "low shield lowered shield smaller shield offhand position"),
 		Map.entry("shield_fixes", "shieldfixes shield fix block blocking animation raised shield sound axe break disable desync"),
 		Map.entry("item_view", "held item size item position"),
 		Map.entry("overlays", "fire overlay pumpkin"),
