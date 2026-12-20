@@ -1,7 +1,10 @@
 // ViaFabricPlus next to Stellar Client: lets Stellar (built for one Minecraft version) join servers on older
-// versions. It is a separate mod (GPL-3.0, by the ViaVersion team) that the launcher downloads from Modrinth into
-// every instance that starts with Stellar, the build for that instance's Minecraft version, and keeps up to
-// date. It is never bundled with Stellar. A copy the player put there themselves is left alone, never doubled.
+// versions. It is a separate mod (GPL-3.0, by the ViaVersion team). It is off unless the player switches it on
+// for the instance ("Join servers on other versions"): some servers kick players who use it, and Stellar now runs
+// on every version from 1.21 up, so most players simply pick the server's version. When on, the launcher
+// downloads the build for the instance's Minecraft version from Modrinth and keeps it up to date; when off, the
+// launcher's copy is turned off (renamed, not deleted). It is never bundled with Stellar. A copy the player put
+// there themselves is left alone, never doubled.
 const fs = require('fs');
 const path = require('path');
 const AdmZip = require('adm-zip');
@@ -49,22 +52,25 @@ function newestOf(versions) {
   return list.find((v) => v.version_type === 'release') || list[0] || null;
 }
 
+/** Is "Join servers on other versions" switched on for this instance? Off unless the player turned it on. */
+const wanted = (instance) => instance?.viaFabricPlus === true;
+
 /**
  * The decision, with no side effects. jars: jarsIn(the mods folder); tracked: trackedEntry(instance);
  * newest: newestOf(Modrinth's versions for the instance's Minecraft version and Fabric), or undefined when
- * Modrinth wasn't asked (offline). Returns { action, note }:
+ * Modrinth wasn't asked (offline); on: wanted(instance). Returns { action, note }:
  *   own          the player's own copy is there (on or off): left alone, nothing added
- *   off          the launcher's copy is turned off: the player's choice, left off
+ *   off          switched off for this instance: nothing installed, the launcher's copy turned off
  *   install      not there yet: download `newest`
  *   update       the launcher's copy is older than `newest` (or its file is gone): replace it
  *   current      the launcher's copy is the newest
  *   unavailable  no ViaFabricPlus for this Minecraft version yet (or Modrinth didn't answer)
  */
-function plan({ jars, tracked, newest }) {
+function plan({ jars, tracked, newest, on = true }) {
   const ours = tracked ? jars.find((j) => j.file === tracked.filename) : null;
   const own = jars.find((j) => j !== ours);
   if (own) return { action: 'own', note: `Using your own ViaFabricPlus (${own.file}); the launcher didn't add another.` };
-  if (ours && !ours.enabled) return { action: 'off', note: 'ViaFabricPlus is turned off in this instance, so Stellar joins servers on its own Minecraft version only.' };
+  if (!on) return { action: 'off', note: null };
   if (!newest) return { action: ours ? 'current' : 'unavailable', note: null };
   if (!ours) return { action: tracked ? 'update' : 'install', note: null };
   return { action: tracked.versionId === newest.id ? 'current' : 'update', note: null };
@@ -85,12 +91,26 @@ async function ensure(instanceId, progress = () => {}, deps = {}) {
   if (!instance || instance.loader !== 'fabric') return notes;
   const modsDir = path.join(instances.dir(instanceId), 'mods');
   let tracked = trackedEntry(instance);
-  const jars = jarsIn(modsDir);
+  let jars = jarsIn(modsDir);
+  const on = wanted(instance);
+  const ours = tracked ? jars.find((j) => j.file === tracked.filename) : null;
   // A tracked entry whose jar is gone and nothing else there: install again.
-  const first = plan({ jars, tracked, newest: undefined });
-  if (first.action === 'own' || first.action === 'off') {
+  const first = plan({ jars, tracked, newest: undefined, on });
+  if (first.action === 'own') {
     notes.push(first.note);
     return notes;
+  }
+  if (first.action === 'off') {
+    if (ours && ours.enabled) {
+      modrinth.setModEnabled(instanceId, tracked.filename, false);
+      notes.push('Turned off ViaFabricPlus: Stellar joins servers on its own Minecraft version. Switch on "Join servers on other versions" in the launcher to use it again.');
+    }
+    return notes;
+  }
+  // Switched on: the launcher's copy, if it was off, comes back on.
+  if (ours && !ours.enabled) {
+    modrinth.setModEnabled(instanceId, tracked.filename, true);
+    jars = jarsIn(modsDir);
   }
 
   let newest;
@@ -117,4 +137,28 @@ async function ensure(instanceId, progress = () => {}, deps = {}) {
   return notes;
 }
 
-module.exports = { ensure, plan, jarsIn, trackedEntry, newestOf, SLUG, PROJECT_ID, MOD_ID };
+/** For the switch: { on, own } (own: the file name of a copy the player put there themselves, or null). */
+function info(instanceId) {
+  const instance = instances.get(instanceId);
+  if (!instance) return { on: false, own: null };
+  const tracked = trackedEntry(instance);
+  const own = jarsIn(path.join(instances.dir(instanceId), 'mods')).find((j) => !tracked || j.file !== tracked.filename);
+  return { on: wanted(instance), own: own ? own.file : null };
+}
+
+/** The switch: remembers the choice (it stays through version switches) and turns the launcher's copy on or off now. */
+function setWanted(instanceId, on) {
+  const instance = instances.set(instanceId, { viaFabricPlus: Boolean(on) });
+  const tracked = trackedEntry(instance);
+  if (tracked) modrinth.setModEnabled(instanceId, tracked.filename, Boolean(on));
+  return info(instanceId);
+}
+
+/** The launcher's copy turned on or off by hand in the mods list counts as the switch too. */
+function followModSwitch(instanceId, filename, enabled) {
+  const instance = instances.get(instanceId);
+  const tracked = instance && trackedEntry(instance);
+  if (tracked && tracked.filename === String(filename).replace(/\.disabled$/, '')) instances.set(instanceId, { viaFabricPlus: Boolean(enabled) });
+}
+
+module.exports = { ensure, plan, info, setWanted, followModSwitch, wanted, jarsIn, trackedEntry, newestOf, SLUG, PROJECT_ID, MOD_ID };

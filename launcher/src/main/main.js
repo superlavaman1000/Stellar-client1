@@ -10,6 +10,7 @@ const { launchInstance, killInstance, activeIds } = require('./launch');
 const modrinth = require('./modrinth');
 const stellar = require('./stellar');
 const stellarAddon = require('./stellar-addon');
+const viafabricplus = require('./viafabricplus');
 const appearance = require('./appearance');
 const backgrounds = require('./backgrounds');
 const auth = require('./auth');
@@ -350,6 +351,13 @@ handle('stellar:setAddon', (_e, id, on) => {
   stellarAddon.setEnabled(id, Boolean(on));
   return stellarAddon.info(id);
 });
+// "Join servers on other versions": ViaFabricPlus, off unless switched on (viafabricplus.js).
+handle('stellar:via', (_e, id) => viafabricplus.info(id));
+handle('stellar:setVia', (_e, id, on) => {
+  const { running, installing } = activeIds();
+  if (running.includes(id) || installing.includes(id)) throw new Error('Close the game before changing this');
+  return viafabricplus.setWanted(id, Boolean(on));
+});
 
 // The Wardrobe: what you wear, in the game's file and on the Social server.
 handle('wardrobe:get', () => wardrobe.get());
@@ -364,7 +372,10 @@ handle('mods:list', (_e, id) => modrinth.listMods(id));
 handle('mods:install', tracked((_e, id, projectId) => modrinth.installMod(id, projectId)));
 handle('packs:install', tracked((_e, id, projectId, kind) => modrinth.installPack(id, projectId, kind)));
 handle('mods:remove', (_e, id, projectId) => modrinth.removeMod(id, projectId));
-handle('mods:setEnabled', (_e, id, filename, enabled) => modrinth.setModEnabled(id, filename, enabled));
+handle('mods:setEnabled', (_e, id, filename, enabled) => {
+  modrinth.setModEnabled(id, filename, enabled);
+  viafabricplus.followModSwitch(id, filename, enabled);
+});
 handle('mods:checkUpdates', (_e, id) => modrinth.checkUpdates(id));
 handle('mods:applyUpdates', tracked((_e, id, updates) =>
   modrinth.applyUpdates(id, updates, (p) => send('mods:progress', { id, ...p }))

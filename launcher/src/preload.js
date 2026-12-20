@@ -51,6 +51,8 @@ contextBridge.exposeInMainWorld('stellar', {
     supported: () => ipcRenderer.invoke('stellar:supported'),
     addon: (id) => ipcRenderer.invoke('stellar:addon', id),
     setAddon: (id, on) => ipcRenderer.invoke('stellar:setAddon', id, on),
+    via: (id) => ipcRenderer.invoke('stellar:via', id),
+    setVia: (id, on) => ipcRenderer.invoke('stellar:setVia', id, on),
     links: () => ipcRenderer.invoke('links:get'),
     news: () => ipcRenderer.invoke('news:get'),
     pvpStyles: () => ipcRenderer.invoke('pvp:styles'),

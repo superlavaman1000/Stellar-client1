@@ -11,12 +11,13 @@ const meta = (version) => ({ schemaVersion: 1, id: 'viafabricplus', version, dep
 const modrinthVersion = (id, number, type = 'release') => ({ id, version_number: number, version_type: type });
 
 /** A sandbox with one Fabric instance and stand-ins for Modrinth that record what they were asked. */
-function setup({ mcVersion = '26.3', builds = { '26.3': [modrinthVersion('v515', '5.1.5'), modrinthVersion('v514', '5.1.4')] } } = {}) {
+function setup({ mcVersion = '26.3', builds = { '26.3': [modrinthVersion('v515', '5.1.5'), modrinthVersion('v514', '5.1.4')] }, on = true } = {}) {
   const box = sandbox();
   const instances = box.load('instances');
   const via = box.load('viafabricplus');
   let inst = instances.create({ name: 'Stellar Client', mcVersion, loader: 'fabric' });
   inst = instances.update(inst.id, { loaderVersion: '0.20.1', stellar: true });
+  if (on !== null) inst = instances.set(inst.id, { viaFabricPlus: on });
   const modsDir = path.join(instances.dir(inst.id), 'mods');
   fs.mkdirSync(modsDir, { recursive: true });
   const calls = { compatibleVersions: [], installMod: [] };
@@ -61,8 +62,11 @@ test('plan: install, keep, update, and leave the player\'s own copy alone', () =
   assert.equal(plan({ jars: [{ file: 'viafabricplus-dev.jar', enabled: true }], tracked: null, newest }).action, 'own');
   assert.equal(plan({ jars: [{ file: 'viafabricplus-dev.jar', enabled: false }], tracked: null, newest }).action, 'own');
   assert.equal(plan({ jars: [{ file: 'ViaFabricPlus-5.1.4.jar', enabled: true }, { file: 'mine.jar', enabled: true }], tracked, newest }).action, 'own');
-  // The player turned ours off: it stays off.
-  assert.equal(plan({ jars: [{ file: 'ViaFabricPlus-5.1.4.jar', enabled: false }], tracked, newest }).action, 'off');
+  // Switched off for the instance: nothing installed, whatever is there.
+  assert.equal(plan({ jars: [], tracked: null, newest, on: false }).action, 'off');
+  assert.equal(plan({ jars: [{ file: 'ViaFabricPlus-5.1.4.jar', enabled: true }], tracked, newest, on: false }).action, 'off');
+  // The player's own copy is still theirs when it's off.
+  assert.equal(plan({ jars: [{ file: 'viafabricplus-dev.jar', enabled: true }], tracked: null, newest, on: false }).action, 'own');
   // No build for this Minecraft version, or Modrinth not asked.
   assert.equal(plan({ jars: [], tracked: null, newest: null }).action, 'unavailable');
   assert.equal(plan({ jars: [{ file: 'ViaFabricPlus-5.1.4.jar', enabled: true }], tracked, newest: undefined }).action, 'current');
@@ -133,14 +137,62 @@ test('a ViaFabricPlus the player already has is used, not doubled, and not touch
   t.box.cleanup();
 });
 
-test('the launcher\'s copy turned off stays off', async () => {
+test('off by default: a new instance gets no ViaFabricPlus, and Modrinth isn\'t asked', async () => {
+  const t = setup({ on: null });
+  assert.equal(t.via.info(t.id).on, false);
+  assert.deepEqual(await t.via.ensure(t.id, () => {}, t.deps), []);
+  assert.deepEqual(t.calls.compatibleVersions, []);
+  assert.deepEqual(t.calls.installMod, []);
+  assert.deepEqual(jarsOn(t.modsDir), []);
+  t.box.cleanup();
+});
+
+test('an instance that had it from an older launcher: the launcher\'s copy is turned off, not deleted', async () => {
+  const t = setup();
+  await t.via.ensure(t.id, () => {}, t.deps);
+  // what an older launcher left: the jar on and no choice stored
+  const inst = t.instances.get(t.id);
+  delete inst.viaFabricPlus;
+  fs.writeFileSync(path.join(t.instances.dir(t.id), 'instance.json'), JSON.stringify(inst));
+  const notes = await t.via.ensure(t.id, () => {}, t.deps);
+  assert.deepEqual(jarsOn(t.modsDir), ['ViaFabricPlus-5.1.5.jar.disabled']);
+  assert.match(notes.join(' '), /Turned off ViaFabricPlus/);
+  // and the next Play says nothing more
+  assert.deepEqual(await t.via.ensure(t.id, () => {}, t.deps), []);
+  t.box.cleanup();
+});
+
+test('the switch turns the launcher\'s copy on and off now, and the choice is remembered', async () => {
+  const t = setup();
+  await t.via.ensure(t.id, () => {}, t.deps);
+  assert.deepEqual(t.via.setWanted(t.id, false), { on: false, own: null });
+  assert.deepEqual(jarsOn(t.modsDir), ['ViaFabricPlus-5.1.5.jar.disabled']);
+  assert.deepEqual(await t.via.ensure(t.id, () => {}, t.deps), []);
+  assert.deepEqual(jarsOn(t.modsDir), ['ViaFabricPlus-5.1.5.jar.disabled']);
+  assert.equal(t.via.setWanted(t.id, true).on, true);
+  assert.deepEqual(jarsOn(t.modsDir), ['ViaFabricPlus-5.1.5.jar']);
+  t.box.cleanup();
+});
+
+test('switched on while the launcher\'s copy is off: it comes back on, not a second copy', async () => {
   const t = setup();
   await t.via.ensure(t.id, () => {}, t.deps);
   fs.renameSync(path.join(t.modsDir, 'ViaFabricPlus-5.1.5.jar'), path.join(t.modsDir, 'ViaFabricPlus-5.1.5.jar.disabled'));
-  const notes = await t.via.ensure(t.id, () => {}, t.deps);
+  await t.via.ensure(t.id, () => {}, t.deps);
   assert.deepEqual(t.calls.installMod, [PROJECT]);
-  assert.deepEqual(jarsOn(t.modsDir), ['ViaFabricPlus-5.1.5.jar.disabled']);
-  assert.match(notes.join(' '), /turned off/);
+  assert.deepEqual(jarsOn(t.modsDir), ['ViaFabricPlus-5.1.5.jar']);
+  t.box.cleanup();
+});
+
+test('turning the launcher\'s copy on or off in the mods list flips the switch too', async () => {
+  const t = setup();
+  await t.via.ensure(t.id, () => {}, t.deps);
+  t.via.followModSwitch(t.id, 'ViaFabricPlus-5.1.5.jar', false);
+  assert.equal(t.via.info(t.id).on, false);
+  t.via.followModSwitch(t.id, 'ViaFabricPlus-5.1.5.jar.disabled', true);
+  assert.equal(t.via.info(t.id).on, true);
+  t.via.followModSwitch(t.id, 'sodium.jar', false);
+  assert.equal(t.via.info(t.id).on, true);
   t.box.cleanup();
 });
 

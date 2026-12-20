@@ -30,6 +30,7 @@ const state = {
   signInError: null,
   mods: {}, // id -> [mods] for the open instance page
   addon: {}, // id -> "Add Stellar" for that instance: { on, ok, needs, message, installed, switchesLoader }
+  viaBusy: null, // instance id whose "Join servers on other versions" switch is being changed
   addonBusy: null, // instance id whose Add Stellar switch is being changed
   stellarVersion: '', // the Minecraft version Stellar Client is built for
   stellarVersions: null, // the version picker next to Launch: { current, versions: [{ version, family, available }], offline }
@@ -901,14 +902,16 @@ function stellarVersion() {
 }
 
 /**
- * Stellar runs on one Minecraft version and joins servers from 1.21 up to it through ViaFabricPlus, which the
- * launcher installs next to it (viafabricplus.js). The short line for that, and its tooltip.
+ * With "Join servers on other versions" on, Stellar joins servers from 1.21 up to its own version through
+ * ViaFabricPlus, which the launcher installs next to it (viafabricplus.js). Off by default. The short line for
+ * that, and its tooltip.
  */
+const viaOn = (inst) => Boolean(inst && inst.viaFabricPlus === true);
 function joinsText(mcVersion) {
   return `Joins 1.21\u2013${mcVersion} servers`;
 }
 function joinsTip(mcVersion) {
-  return `Stellar runs on Minecraft ${mcVersion} and joins servers on any version from 1.21 to ${mcVersion}, with every Stellar feature. The launcher installs ViaFabricPlus for this. In game, Auto finds each server\u2019s version; pick one under Edit on the server list or Server Version in the Stellar menu.`;
+  return `Stellar runs on Minecraft ${mcVersion} and joins servers on any version from 1.21 to ${mcVersion}, with every Stellar feature, through ViaFabricPlus ("Join servers on other versions" on this instance\u2019s page). In game, Auto finds each server\u2019s version; pick one under Edit on the server list or Server Version in the Stellar menu.`;
 }
 
 /**
@@ -1051,7 +1054,7 @@ function viewHome() {
       ${StellarHome.heroBackdrop()}
       <div class="hero-copy">
         <h1 class="sr-only">Stellar Client</h1>
-        <div class="hero-kicker"><span class="hero-greet">${esc(StellarHome.greeting(who.name))}</span><i></i>Minecraft ${esc(heroVersion)}${!target || target.stellar || target.addStellar ? `<i></i><span class="hero-joins" title="${esc(joinsTip(heroVersion))}">${esc(joinsText(heroVersion))}</span>` : ''}</div>
+        <div class="hero-kicker"><span class="hero-greet">${esc(StellarHome.greeting(who.name))}</span><i></i>Minecraft ${esc(heroVersion)}${viaOn(target || state.instances.find((i) => i.stellar)) && (!target || target.stellar || target.addStellar) ? `<i></i><span class="hero-joins" title="${esc(joinsTip(heroVersion))}">${esc(joinsText(heroVersion))}</span>` : ''}</div>
         <img src="wordmark.png" alt="" class="hero-wordmark">
         <p class="hero-tagline">Light Years Ahead.</p>
         <div class="hero-actions">
@@ -1263,7 +1266,7 @@ function viewInstance() {
   const chips = [
     `<span class="inst-chip">${inst.loader === 'fabric' ? 'Fabric' : 'Vanilla'}</span>`,
     `<span class="inst-chip">Minecraft ${esc(inst.mcVersion)}</span>`,
-    inst.stellar || (inst.addStellar && state.addon[inst.id]?.installed) ? `<span class="inst-chip" title="${esc(joinsTip(inst.mcVersion))}">${esc(joinsText(inst.mcVersion))}</span>` : '',
+    viaOn(inst) && (inst.stellar || (inst.addStellar && state.addon[inst.id]?.installed)) ? `<span class="inst-chip" title="${esc(joinsTip(inst.mcVersion))}">${esc(joinsText(inst.mcVersion))}</span>` : '',
     inst.loaderVersion ? `<span class="inst-chip">Loader ${esc(inst.loaderVersion)}</span>` : '',
     mods && mods.length ? `<span class="inst-chip">${mods.length} mod${mods.length > 1 ? 's' : ''}</span>` : '',
     status === 'running' ? '<span class="inst-chip is-live">In game</span>' : `<span class="inst-chip is-quiet">${esc(timeAgo(inst.lastPlayed))}</span>`,
@@ -1295,6 +1298,7 @@ function viewInstance() {
     ${progressHtml(inst.id)}
     ${state.errors[inst.id] ? `<div class="error-box row"><div class="grow">${esc(state.errors[inst.id])}</div>${state.diagnoses[inst.id] ? `<button class="btn btn-sm" data-action="diagnose">Stellar Diagnostics</button>` : ''}</div>` : ''}
     ${addonHtml(inst)}
+    ${viaHtml(inst)}
     ${inst.loader === 'fabric' ? modsSectionHtml(inst) : ''}
     <div class="section-head log-head">
       <h2>Game output ${status === 'running' ? '<span class="log-live">Live</span>' : ''}</h2>
@@ -1338,6 +1342,40 @@ function addonHtml(inst) {
       <div class="grow"><div class="opt-title">Add Stellar ${chip}</div><div class="opt-hint">${esc(text)}</div></div>
       <button class="switch ${a.on ? 'on' : ''}" role="switch" aria-checked="${a.on}" aria-label="Add Stellar Client to ${esc(inst.name)}" data-addon="${esc(inst.id)}" ${why ? `title="${esc(why)}"` : ''} ${a.ok && !busy ? '' : 'disabled'}></button>
     </section>`;
+}
+
+/** "Join servers on other versions": ViaFabricPlus for a Stellar instance, off unless switched on. */
+function viaHtml(inst) {
+  if (inst.loader !== 'fabric' || !(inst.stellar || (inst.addStellar && state.addon[inst.id]?.installed))) return '';
+  const on = viaOn(inst);
+  const busy = statusOf(inst.id) !== 'idle' || state.viaBusy === inst.id;
+  const text = on
+    ? `Joins servers on any version from 1.21 to ${inst.mcVersion} with ViaFabricPlus, kept up to date by the launcher. Some servers don\u2019t allow it: switch this off for those, or pick the server\u2019s version next to Launch.`
+    : `Stellar joins servers on Minecraft ${inst.mcVersion}, and servers that let newer players in. For a server on another version, pick that version next to Launch, or switch this on to use ViaFabricPlus (some servers don\u2019t allow it).`;
+  return `
+    <section class="panel addon-row${on ? ' is-on' : ''}" aria-label="Join servers on other versions">
+      <div class="grow"><div class="opt-title">Join servers on other versions ${on ? '<span class="inst-chip is-live">ViaFabricPlus on</span>' : ''}</div><div class="opt-hint">${esc(text)}</div></div>
+      <button class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="Join servers on other versions with ViaFabricPlus" data-via="${esc(inst.id)}" ${busy ? 'title="Close the game to change this" disabled' : ''}></button>
+    </section>`;
+}
+
+async function toggleVia(id) {
+  const inst = state.instances.find((i) => i.id === id);
+  if (!inst || state.viaBusy) return;
+  const next = !viaOn(inst);
+  state.viaBusy = id;
+  try {
+    await api.stellar.setVia(id, next);
+    Fx.play(next ? 'on' : 'off');
+    await reloadInstances();
+    toast(next ? 'ViaFabricPlus installs when you press Play. Stellar can then join servers on other versions.' : 'ViaFabricPlus is off. Stellar joins servers on its own Minecraft version.');
+    await loadMods(id);
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  } finally {
+    state.viaBusy = null;
+    if (state.view === 'instance' && state.instanceId === id) render();
+  }
 }
 
 async function loadAddon(id) {
@@ -3088,6 +3126,8 @@ async function toggleMod(filename) {
   const mod = (state.mods[id] || []).find((m) => m.filename === filename);
   try {
     await api.mods.setEnabled(id, filename, mod ? mod.enabled === false : true);
+    // ViaFabricPlus on or off here is the "Join servers on other versions" switch too
+    if (mod && mod.slug === 'viafabricplus') await reloadInstances();
     await loadMods(id);
   } catch (err) {
     toast(cleanError(err), 'error');
@@ -3358,7 +3398,7 @@ document.addEventListener('click', (e) => {
   if (state.accountMenu && (!e.target.closest('#account-chip') || e.target.closest('.account-menu'))) {
     queueMicrotask(() => setAccountMenu(false));
   }
-  const t = e.target.closest('#bell,[data-addon],[data-stellar-version],[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
+  const t = e.target.closest('#bell,[data-addon],[data-via],[data-stellar-version],[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -3384,6 +3424,10 @@ document.addEventListener('click', (e) => {
   }
   if (t.dataset.addon) {
     toggleAddon(t.dataset.addon);
+    return;
+  }
+  if (t.dataset.via) {
+    toggleVia(t.dataset.via);
     return;
   }
   if (t.dataset.stellarVersion) {
