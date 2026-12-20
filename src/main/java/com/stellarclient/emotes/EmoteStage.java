@@ -319,7 +319,7 @@ public final class EmoteStage {
 		}
 		RenderType type = RenderTypes.entityTranslucent(white ? CosmeticsLayer.WHITE : state.skin.body().texturePath());
 		int l = white ? LightCoordsUtil.FULL_BRIGHT : light;
-		//? if >=26.3 || <1.21.2 {
+		//? if >=26.3 || <1.21.4 {
 		collector.submitModel(model, state, ps, type, l, OverlayTexture.NO_OVERLAY, tint, null, 0);
 		//?} else
 		/*collector.submitModel(model, state, ps, type, l, OverlayTexture.NO_OVERLAY, tint, null, 0, null);*/
