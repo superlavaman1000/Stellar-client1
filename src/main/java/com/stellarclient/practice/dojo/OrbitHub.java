@@ -163,6 +163,7 @@ public final class OrbitHub {
     {"checkpoint","Back to your last checkpoint."},{"retry","Start the course again."}});
   links("Arenas",new String[][]{{"arena netherite","Protected platform."},{"arena mushroom","Mushroom fields. Dig to deepslate."},
     {"arena sand","Desert. Dig to deepslate."},{"arena forest","Forest. Dig to deepslate."}});
+  links("Maps",OrbitMaps.menu());
   links("Bot",new String[][]{{"spawnbot","Spawn FixzyTheBot in the arena."},{"removebot","Dismiss the bot."},{"resetarena","Restore the arena."},
     {"bot dummy","Stands still, takes knockback."},{"bot pinned","Locked in place."},{"bot hard","Fights back at full strength."},{"bot stats","Wins, losses and streak."}});
   links("Create",new String[][]{{"builder on","Creative building. Changes stay."},{"builder off","Back to play."},{"exportmap","Save a shareable ZIP of this map."}});
@@ -221,6 +222,7 @@ public final class OrbitHub {
    guide();
   }
   OrbitSigns.show(t.w,g);
+  OrbitMaps.hubSigns(this);
   return true;
  }
  void visit(){t.travel(-1);warp(g.gallery);t.bar("Open a chest to edit   /   Button beside it equips   /   /hub");}

@@ -55,7 +55,7 @@ public final class HubItems {
 		*///?}
 	}
 
-	static Identifier id(String s) {
+	public static Identifier id(String s) {
 		try {
 			return Identifier.parse(s);
 		} catch (RuntimeException e) {

@@ -150,6 +150,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("orbitmaps".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The fight maps (OrbitMapShots): built on first travel, then pictures; STELLAR_MAPS=city,oasis,dojo picks maps.
+			ctx.runOnClient(StellarClientGameTest::resetAll);
+			OrbitMapShots.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("versions".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Server Version (VersionsTests): with ViaFabricPlus passed in through -Dfabric.addMods, or without it.
 			ctx.runOnClient(StellarClientGameTest::resetAll);

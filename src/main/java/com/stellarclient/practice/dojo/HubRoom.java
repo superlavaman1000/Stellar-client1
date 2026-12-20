@@ -13,7 +13,8 @@ import static net.minecraft.world.level.block.Blocks.*;
 import static net.minecraft.world.item.DyeColor.*;
 
 final class HubRoom {
- static final String[] ARENAS={"netherite","mushroom","sand","forest"};
+ /** The four biome arenas, then the fight maps (OrbitMaps, areas 4 to 6). */
+ static final String[] ARENAS={"netherite","mushroom","sand","forest","city","oasis","dojo"};
  static final int[] GATES={-12,-6,6,12};
  static final String[] LABELS={"Armor","Protection","Blast prot.","Shield","Tracking","Behavior","Difficulty","Inf. totems"};
  static final String[][] VALUES={{"None","Diamond","Netherite"},{"Off","IV / all"},{"Off","Legs","Legs + boots"},{"Off","On"},{"Forward","Follow"},{"Still","Fight","Pinned"},{"Easy","Medium","Hard"},{"Off","On"}};
@@ -111,7 +112,8 @@ final class HubRoom {
  void docks(int a){
   for(int i=0;i<2;i++){
    var p=dock(a,i);
-   for(int y=-1;y<=1;y++)w.setBlock(p.offset(0,y,1),(y==1?SEA_LANTERN:DARK_PRISMARINE).defaultBlockState(),18);
+   var look=OrbitMaps.dock(a);
+   for(int y=-1;y<=1;y++)w.setBlock(p.offset(0,y,1),(look!=null?look[y==1?1:0]:y==1?SEA_LANTERN:DARK_PRISMARINE).defaultBlockState(),18);
    button(p,NORTH);
    sign(p.above(),NORTH,i==0?LIGHT_BLUE:ORANGE,"",i==0?"Return / hub":"Spawn bot",i==0?"/hub":"/spawnbot");
   }

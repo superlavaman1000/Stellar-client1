@@ -92,6 +92,7 @@ final class Training {
   say("Kits north  |  Supplies west  |  Bot east  |  Arenas south");
   links("Left click loads. Right click edits.","practicekits","kitroom");
   links("Travel","arena netherite","arena mushroom","arena sand","arena forest");
+  links("Maps","arena city","arena oasis","arena dojo");
   links("Duel","spawnbot","removebot","resetarena","hub");
   links("Still takes knockback. Pinned stays put.","bot dummy","bot pinned");
   links("Player","resistance on","resistance off","bot stats");
@@ -116,7 +117,7 @@ final class Training {
   if(action.equals("kitroom")||action.equals("workshop")){shop.visit();return;}
   if(action.equals("kits")){Library.open(this);return;}
   if(action.startsWith("preset")){loadPreset(Integer.parseInt(action.substring(6)));return;}
-  for(int i=0;i<4;i++)if(action.equals(ARENAS[i])){travel(i);return;}
+  for(int i=0;i<ARENAS.length;i++)if(action.equals(ARENAS[i])){travel(i);return;}
   switch(action){
    case "hub","traininghub" -> travel(-1);
    case "spawnbot","spawn" -> spawn();
@@ -159,6 +160,7 @@ final class Training {
  void travel(int to){
   if(orbit!=null&&orbit.travel(to))return;
   if(!p.isAlive())return;
+  if(OrbitMaps.map(to)&&!OrbitMaps.ready(this,to))return;
   p.closeContainer();p.stopRiding();p.stopUsingItem();remove();journal.reset();
   area=to;cool=0;
   int x=area<0?0:cx(area),z=area<0?0:Z+10;
@@ -172,7 +174,7 @@ final class Training {
   }else{
    room.docks(area);
    if(orbit==null)say(ARENAS[area].toUpperCase(Locale.ROOT)+"   /   Blue pad is yours. Red pad is "+Rival.NAME+"'s.");
-   bar(area==0?"Protected platform  /  Your builds can break":deep?"Breakable terrain down to deepslate  /  /resetarena restores it":"Breakable terrain  /  /resetarena restores it");
+   bar(OrbitMaps.map(area)?OrbitMaps.bar(area):area==0?"Protected platform  /  Your builds can break":deep?"Breakable terrain down to deepslate  /  /resetarena restores it":"Breakable terrain  /  /resetarena restores it");
    links("Practice","spawnbot","removebot","resetarena","hub");
   }
  }

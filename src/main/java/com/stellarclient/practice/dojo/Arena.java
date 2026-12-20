@@ -56,6 +56,7 @@ public final class Arena {
   int r=a==0?125:250;
   if(y<=floor(t,a,48)||x< -r||x>=r||z< -r||z>=r)return true;
   if(Math.abs(x)==4 && y<=67 && ((z==12 && y>=66)||(z==13 && y>=65)))return true;
+  if(OrbitMaps.map(a))return OrbitMaps.locked(a,x,y,z);
   if(a!=0)return false;
   var first=t.journal.before.get(pos.asLong());
   return first==null||!first.isAir();
@@ -250,7 +251,7 @@ public final class Arena {
    remove();owner=null;waiting=false;return;
   }
   var current=players.get(0);
-  if(training!=null){owner=current;training.tick(current);return;}
+  if(training!=null){owner=current;OrbitMaps.tick(training);training.tick(current);return;}
   if(dojo)Protection.player(current);
   if(owner!=null&&owner!=current&&active)finish(false);
   owner=current;

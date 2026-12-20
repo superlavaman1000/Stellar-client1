@@ -47,7 +47,7 @@ final class Changes {
  void newToken(){token="dojo."+UUID.randomUUID();}
  static int area(BlockPos p){
   if(Math.abs(p.getZ()-HubRoom.Z)>255)return -1;
-  for(int i=0;i<4;i++)if(Math.abs(p.getX()-HubRoom.cx(i))<=255)return i;
+  for(int i=0;i<HubRoom.ARENAS.length;i++)if(Math.abs(p.getX()-HubRoom.cx(i))<=255)return i;
   return -1;
  }
  /** Called before a block changes: keeps the contents of a block entity that is about to go. */

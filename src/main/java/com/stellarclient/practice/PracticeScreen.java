@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component;
 public class PracticeScreen extends UiScreen {
 	private static final String[][] FEATURES = {
 		{"backpack", "32 kits", "A gallery of chests you can edit"},
-		{"map-trifold", "4 arenas", "Dig to deepslate, all restored"},
+		{"map-trifold", "4 arenas + 3 maps", "City, oasis and dojo, all restored"},
 		{"person-arms-spread", "Sparring bot", "Wears your skin, shows its health"},
 		{"timer", "2 timed courses", "An ice boat lap and parkour"},
 	};
@@ -35,6 +35,7 @@ public class PracticeScreen extends UiScreen {
 			{"Back to hub", "hub", "arrow-counter-clockwise"}},
 		{{"Arenas"}, {"Netherite", "arena netherite", "fire"}, {"Mushroom", "arena mushroom", "drop"}, {"Sand", "arena sand", "sun-horizon"},
 			{"Forest", "arena forest", "tree-evergreen"}},
+		{{"Maps"}, {"City", "arena city", "train-simple"}, {"Desert oasis", "arena oasis", "sun-dim"}, {"Dojo", "arena dojo", "hand-fist"}},
 		{{"Bot"}, {"Spawn bot", "spawnbot", "user-plus"}, {"Remove bot", "removebot", "x"}, {"Reset arena", "resetarena", "arrow-counter-clockwise"},
 			{"Session stats", "bot stats", "chart-bar"}},
 		{{"Courses"}, {"Ice circuit", "ice", "flag"}, {"Parkour", "parkour", "sneaker-move"}, {"Checkpoint", "checkpoint", "map-pin"},
@@ -46,6 +47,7 @@ public class PracticeScreen extends UiScreen {
 			{"Back to hub", "hub", "arrow-counter-clockwise"}},
 		{{"Arenas"}, {"Netherite", "arena netherite", "fire"}, {"Mushroom", "arena mushroom", "drop"}, {"Sand", "arena sand", "sun-horizon"},
 			{"Forest", "arena forest", "tree-evergreen"}},
+		{{"Maps"}, {"City", "arena city", "train-simple"}, {"Desert oasis", "arena oasis", "sun-dim"}, {"Dojo", "arena dojo", "hand-fist"}},
 		{{"Bot"}, {"Spawn bot", "spawnbot", "user-plus"}, {"Remove bot", "removebot", "x"}, {"Bot options", "bot", "sliders-horizontal"},
 			{"Session stats", "bot stats", "chart-bar"}},
 		{{"Arena"}, {"Reset arena", "resetarena", "arrow-counter-clockwise"}, {"Resistance on", "resistance on", "shield-plus"},
@@ -156,7 +158,10 @@ public class PracticeScreen extends UiScreen {
 		boolean installed = minecraft != null && PracticeWorld.installed(minecraft);
 		orbit = previewShortcuts || minecraft != null && PracticeWorld.inOrbit(minecraft);
 		float pw = Math.min(w - 20, 460);
-		float ph = Math.min(h - 16, here ? 236 : 250);
+		// Four rows of shortcuts fit the usual height; each one more adds a row's height.
+		int rows = (orbit ? orbitLabels : rowLabels).size();
+		float rowH = TextRole.CAPTION.lineHeight() + 3 + Tokens.H_CONTROL + 9;
+		float ph = Math.min(h - 16, here ? 236 + Math.max(0, rows - 4) * rowH : 250);
 		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
 		float px = panel.x + Tokens.PAD_PANEL;
 		float cw = pw - Tokens.PAD_PANEL * 2;
