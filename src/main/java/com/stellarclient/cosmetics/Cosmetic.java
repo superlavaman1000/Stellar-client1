@@ -179,7 +179,19 @@ public enum Cosmetic {
 	EMOTE_STAR_JUMPS("Star Jumps", Slot.EMOTE, Rarity.EPIC, "Jumping jacks that keep going until you move.", false),
 	EMOTE_STAR_SHUFFLE("Star Shuffle", Slot.EMOTE, Rarity.LEGENDARY, "A side-to-side dance that loops until you move.", false),
 	EMOTE_ORBIT("Orbit", Slot.EMOTE, Rarity.LEGENDARY, "A spinning dance with your arms flung wide.", false),
-	EMOTE_SUPERNOVA("Supernova", Slot.EMOTE, Rarity.CELESTIAL, "Charge up, then burst into the air.", false);
+	EMOTE_SUPERNOVA("Supernova", Slot.EMOTE, Rarity.CELESTIAL, "Charge up, then burst into the air.", false),
+	EMOTE_SLEIGH_RIDE("Sleigh Ride", Slot.EMOTE, Rarity.LEGENDARY, "Glide along in a festive sleigh piled with gifts, bells jingling.", true),
+	EMOTE_JACK_IN_THE_BOX("Jack-in-the-Box", Slot.EMOTE, Rarity.EPIC, "Hide in a wrapped present that wobbles, then spring out of it.", true),
+	EMOTE_ASCENSION("Heavenly Ascension", Slot.EMOTE, Rarity.CELESTIAL, "Rise calmly into the air, wrapped in a radiant halo of light.", false),
+	EMOTE_AURA_SIT("Aura Sit", Slot.EMOTE, Rarity.LEGENDARY, "Float cross-legged in a slowly swirling aura.", false),
+	EMOTE_PADDLEBALL("Paddleball", Slot.EMOTE, Rarity.RARE, "Keep a ball on a string bouncing off your paddle.", false),
+	EMOTE_WORM("The Worm", Slot.EMOTE, Rarity.EPIC, "Drop to the floor and ripple along it like a wave.", false),
+	EMOTE_TOUCH_GRASS("Touching Grass", Slot.EMOTE, Rarity.RARE, "Kneel, pat a little tuft of grass, and breathe out.", false),
+	EMOTE_ROCK_PAPER_SCISSORS("Rock Paper Scissors", Slot.EMOTE, Rarity.RARE, "Shake on three, then throw rock, paper or scissors. Everyone sees the same throw.", false),
+	EMOTE_KINGLY_AURA("Kingly Aura", Slot.EMOTE, Rarity.CELESTIAL, "Stand tall and let out a crackling wave of pressure that cracks the ground.", false),
+	EMOTE_BEAST_SLIDE("Beast Slide", Slot.EMOTE, Rarity.EPIC, "A smooth sliding step from side to side, arms swinging.", false),
+	EMOTE_SHUFFLE_LINE("Shuffle Line", Slot.EMOTE, Rarity.EPIC, "Step right, step left, kick and turn, over and over.", false),
+	EMOTE_BULLET_DODGE("Bullet Dodge", Slot.EMOTE, Rarity.LEGENDARY, "Bend back in slow motion as shots streak past overhead.", false);
 
 	/** Where a cosmetic is worn; one cosmetic per slot. */
 	public enum Slot {
