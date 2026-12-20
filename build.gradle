@@ -106,6 +106,10 @@ loom {
 		matching { it.name == "clientGameTest" }.configureEach {
 			vmArg "-Dstellar.social.url=ws://127.0.0.1:1"
 			runDir = project.relativePath(gameTestDir)
+			// STELLAR_GAMETEST_MODS=<folder>: also load the mod jars in that folder (e.g. the launcher's optimization
+			// mods, STELLAR_GAMETEST_ONLY=optimizations). The test wipes its run folder, so a mods folder there is lost.
+			def extraMods = System.getenv('STELLAR_GAMETEST_MODS')
+			if (extraMods) vmArg "-Dfabric.addMods=${new File(extraMods).absolutePath}"
 		}
 	}
 }

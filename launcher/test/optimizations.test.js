@@ -69,7 +69,7 @@ test('the catalog: the Stellar profile\'s core mods are exactly the ones stellar
       assert.ok(n.why.length > 20, n.name);
       assert.ok(!offered.has(n.name.toLowerCase()), `${n.name} is both offered and not offered`);
     }
-    assert.ok(opt.NOT_OFFERED.some((n) => n.name === 'BadOptimizations'));
+    for (const name of ['BadOptimizations', 'ModernFix', 'C2ME', 'Krypton']) assert.ok(opt.NOT_OFFERED.some((n) => n.name === name), name);
   } finally {
     box.cleanup();
   }
@@ -88,8 +88,8 @@ test('info: looks up each mod for the instance\'s own Minecraft version and Fabr
     }
     assert.equal(row(info, 'sodium').available, true);
     assert.equal(row(info, 'sodium').reason, '');
-    assert.equal(row(info, 'modernfix').available, false);
-    assert.match(row(info, 'modernfix').reason, /No Fabric build for Minecraft 1\.21\.5/);
+    assert.equal(row(info, 'scalablelux').available, false);
+    assert.match(row(info, 'scalablelux').reason, /No Fabric build for Minecraft 1\.21\.5/);
     assert.match(row(info, 'sodium').icon, /^https:\/\/cdn\.modrinth\.com\//);
     assert.equal(row(info, 'sodium').installed, false);
     assert.equal(row(info, 'sodium').bundled, false, 'only the Stellar profile comes with Sodium');

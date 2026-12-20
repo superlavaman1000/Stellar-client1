@@ -174,9 +174,9 @@ function register() {
   handle('modrinth:search', () => ({ total: hits.length, hits }));
   handle('mods:list', (id) => require(path.join(MAIN, 'modrinth.js')).listMods(id));
   handle('game:active', () => ({ running: [], installing: [] }));
-  // The Optimizations tab: the real module, with Modrinth canned (ModernFix has no 26.3 build, as on Modrinth).
+  // The Optimizations tab: the real module, with Modrinth canned (on 1.21.4 two mods pretend to have no build, to show that).
   const optimizations = require(path.join(MAIN, 'optimizations.js'));
-  const noBuild = { '26.3': ['modernfix'], '1.21.4': ['sodium-extra', 'scalablelux'] };
+  const noBuild = { '1.21.4': ['sodium-extra', 'scalablelux'] };
   const cannedModrinth = {
     compatibleVersions: async (projectId, mc) => {
       const entry = optimizations.CATALOG.find((m) => m.projectId === projectId);

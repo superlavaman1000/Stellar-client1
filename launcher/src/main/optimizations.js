@@ -20,8 +20,9 @@ const API = 'https://api.modrinth.com/v2';
  * caution: a known risk, shown in amber; needs: another catalog mod it requires (installed with it).
  * core: what the Stellar profile installs on every launch. recommended: part of "Recommended set".
  *
- * Checked against Stellar 26.3 with every mod below loaded together and all mixins applied (gametest
- * "optimizations"): none clashes with Stellar's hooks.
+ * Checked with Stellar by loading every mod below together and applying all mixins up front (game test
+ * STELLAR_GAMETEST_ONLY=optimizations with STELLAR_GAMETEST_MODS=<folder of their jars>, on 26.3 and 26.1):
+ * none clashes with Stellar's hooks. The core five have shipped with the Stellar profile on every version.
  */
 const CATALOG = [
   {
@@ -66,11 +67,6 @@ const CATALOG = [
     what: 'Faster lighting when chunks load and blocks change.',
     caution: 'Early (alpha) builds. Turn it off if lighting looks wrong.',
   },
-  {
-    slug: 'modernfix', projectId: 'nmDcB62a', modIds: ['modernfix'], name: 'ModernFix',
-    what: 'Starts the game faster and uses less memory.',
-    caution: 'Changes how models and resource packs load. Turn it off if textures look wrong.',
-  },
 ];
 
 /** Well-known performance mods that are left out on purpose, and why. */
@@ -79,6 +75,7 @@ const NOT_OFFERED = [
   { name: 'Exordium', why: 'Draws the HUD at a lower frame rate, which breaks Stellar’s animated HUD.' },
   { name: 'C2ME', why: 'Rewrites world generation, which Stellar Orbit’s practice worlds hook into. It only speeds up singleplayer.' },
   { name: 'Krypton', why: 'Rewrites Minecraft’s network code, which ViaFabricPlus and Stellar’s connection tools rely on. It mainly helps servers.' },
+  { name: 'ModernFix', why: 'Changes how models and resource packs load, which Stellar\u2019s item, shield and cosmetic rendering hooks into; on Fabric it is only made for Minecraft 1.21.1, so it can\u2019t be checked on newer versions.' },
   { name: 'OptiFine / OptiFabric', why: 'Can’t run with Sodium or Stellar.' },
 ];
 
