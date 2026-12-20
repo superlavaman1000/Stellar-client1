@@ -25,7 +25,7 @@
   },
   "footer": {
     "tagline": "Client yang cepat dan rapi untuk Minecraft: Java Edition, semuanya disiapkan dari satu launcher. Gratis.",
-    "github": "Kode sumber di GitHub",
+    "github": "GitHub",
     "navLabel": "Footer",
     "product": "Stellar",
     "help": "Bantuan",
@@ -766,7 +766,7 @@
       },
       "safe": {
         "q": "Apakah Stellar aman?",
-        "a": "<p>Kode sumber Stellar terbuka untuk publik di <a href='{{v:repo_url}}' rel='noopener'>GitHub</a>, jadi siapa pun bisa melihat cara kerjanya, dan setiap installer dibuat dari kode itu oleh GitHub Actions. Proses masuk berlangsung di Microsoft: Stellar tidak pernah melihat kata sandimu. Stellar tidak punya iklan, analitik, atau pelacakan.</p><p>Unduh Stellar hanya dari situs ini atau <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Salinan dari tempat lain bisa saja sudah diubah.</p>"
+        "a": "<p>Setiap installer dibuat otomatis oleh GitHub Actions dan dirilis di <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Proses masuk berlangsung di Microsoft: Stellar tidak pernah melihat kata sandimu. Stellar tidak punya cheat, iklan, analitik, atau pelacakan. <a href='{{url:privacy}}'>Kebijakan Privasi</a> mencantumkan dengan tepat apa saja yang dikirim Stellar.</p><p>Unduh Stellar hanya dari situs ini atau <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>. Salinan dari tempat lain bisa saja sudah diubah.</p>"
       },
       "smartscreen": {
         "q": "Windows bilang \"Windows melindungi PC Anda\". Apa yang harus kulakukan?",
@@ -914,7 +914,7 @@
       "platformV": "Windows 10 dan 11 (64-bit), untuk Minecraft: Java Edition",
       "price": "Harga",
       "priceV": "Gratis",
-      "source": "Kode sumber"
+      "source": "GitHub"
     },
     "shots": {
       "title": "Screenshot",

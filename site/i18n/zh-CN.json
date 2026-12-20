@@ -25,7 +25,7 @@
   },
   "footer": {
     "tagline": "快速、简洁的 Minecraft: Java Edition 客户端，一个启动器搞定所有设置。完全免费。",
-    "github": "GitHub 上的源代码",
+    "github": "GitHub",
     "navLabel": "页脚",
     "product": "Stellar",
     "help": "帮助",
@@ -766,7 +766,7 @@
       },
       "safe": {
         "q": "Stellar 安全吗？",
-        "a": "<p>Stellar 的源代码公开在 <a href='{{v:repo_url}}' rel='noopener'>GitHub</a> 上，任何人都能查看它的工作原理，每个安装程序都由 GitHub Actions 从源代码构建。登录在 Microsoft 完成：Stellar 永远看不到你的密码。Stellar 没有广告、统计分析或追踪。</p><p>请只从本网站或 <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> 下载 Stellar。其他来源的副本可能被篡改过。</p>"
+        "a": "<p>每个安装程序都由 GitHub Actions 自动构建，并发布在 <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> 上。登录在 Microsoft 完成：Stellar 永远看不到你的密码。Stellar 没有作弊功能，也没有广告、统计分析或追踪。<a href='{{url:privacy}}'>隐私政策</a>列出了它发送的全部内容。</p><p>请只从本网站或 <a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a> 下载 Stellar。其他来源的副本可能被篡改过。</p>"
       },
       "smartscreen": {
         "q": "Windows 提示“Windows 已保护你的电脑”，怎么办？",
@@ -914,7 +914,7 @@
       "platformV": "Windows 10 和 11（64 位），适用于 Minecraft: Java Edition",
       "price": "价格",
       "priceV": "免费",
-      "source": "源代码"
+      "source": "GitHub"
     },
     "shots": {
       "title": "截图",

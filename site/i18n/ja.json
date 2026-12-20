@@ -25,7 +25,7 @@
   },
   "footer": {
     "tagline": "Minecraft: Java Edition向けの、速くてすっきりしたクライアント。ランチャーひとつで全部セットアップ。無料です。",
-    "github": "GitHubでソースを見る",
+    "github": "GitHub",
     "navLabel": "フッター",
     "product": "Stellar",
     "help": "ヘルプ",
@@ -766,7 +766,7 @@
       },
       "safe": {
         "q": "Stellarは安全？",
-        "a": "<p>Stellarのソースコードは<a href='{{v:repo_url}}' rel='noopener'>GitHub</a>で公開されているので、誰でも仕組みを確認できます。すべてのインストーラーはGitHub Actionsによってそのソースコードからビルドされています。サインインはMicrosoft上で行われ、Stellarがあなたのパスワードを見ることはありません。Stellarには広告もアクセス解析もトラッキングもありません。</p><p>Stellarはこのサイトか<a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>からのみダウンロードしてください。それ以外の場所にあるコピーは改ざんされているおそれがあります。</p>"
+        "a": "<p>すべてのインストーラーはGitHub Actionsによって自動でビルドされ、<a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>で公開されています。サインインはMicrosoft上で行われ、Stellarがあなたのパスワードを見ることはありません。Stellarにはチートも広告もアクセス解析もトラッキングもありません。Stellarが送信する内容は<a href='{{url:privacy}}'>プライバシーポリシー</a>にすべて記載しています。</p><p>Stellarはこのサイトか<a href='{{v:releases_url}}' rel='noopener'>GitHub Releases</a>からのみダウンロードしてください。それ以外の場所にあるコピーは改ざんされているおそれがあります。</p>"
       },
       "smartscreen": {
         "q": "「WindowsによってPCが保護されました」と表示されます。どうすればいい？",
@@ -914,7 +914,7 @@
       "platformV": "Windows 10/11（64ビット）、Minecraft: Java Edition向け",
       "price": "価格",
       "priceV": "無料",
-      "source": "ソースコード"
+      "source": "GitHub"
     },
     "shots": {
       "title": "スクリーンショット",
