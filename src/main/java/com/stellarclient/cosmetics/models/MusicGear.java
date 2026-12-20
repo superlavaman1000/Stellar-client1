@@ -200,8 +200,8 @@ public final class MusicGear {
 		Model m = new Model();
 		Model.Motion hover = (mm, t, move) -> {
 			mm.translate(0, wave(t, 70, 0) * 0.5f + kick(t) * 0.18f, 0);
-			// turned round to face you, its eyes looking back at you
-			PetKit.pivot(mm, -0.5, 6, 0, 180 + wave(t, 96, 1) * 4, 0, wave(t, 40, 0) * 2.5);
+			// facing the way you face, its eyes looking out ahead
+			PetKit.pivot(mm, -0.5, 6, 0, wave(t, 96, 1) * 4, 0, wave(t, 40, 0) * 2.5);
 		};
 		boombox((v, own) -> Floaters.part(m, v, scale).motion(own == null ? hover : Model.both(hover, own)));
 		m.floating(Floaters.HX, Floaters.HY, Floaters.HZ);
