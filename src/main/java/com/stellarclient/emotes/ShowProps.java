@@ -114,6 +114,8 @@ final class ShowProps {
 		if (pool <= 0) return;
 		float bx = 0, bz = -17;
 		s.ground();
+		// in the wardrobe's little window the beast would fill it: a smaller one, about your feet
+		if (s.menu()) s.at(0, -24, 0).scale(0.55f).at(0, 24, -6);
 		// The pool of shadow it rises from: a ragged dark disc on the ground, its edge rippling.
 		EmoteStage.Batch ground = s.batch(LIT);
 		float r = 21 * smooth(pool);

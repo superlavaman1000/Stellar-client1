@@ -58,6 +58,12 @@ public final class EmoteStage {
 	final Clip clip;
 	/** Drawn in a menu (wardrobe, store), where there's no ground to hide things under. */
 	final boolean preview;
+
+	/** In a menu's small preview window (not a picture): big props shrink so you stay in view. */
+	boolean menu() {
+		return preview && icon == null;
+	}
+
 	private final Matrix4f m4 = new Matrix4f();
 	private final Vector3f v = new Vector3f();
 
