@@ -23,6 +23,7 @@ const updater = require('./updater');
 const discord = require('./discord');
 const pvpStyles = require('./pvpstyles');
 const devmode = require('./devmode');
+const importer = require('./import');
 const { friendly } = require('./friendly');
 
 // Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
@@ -192,6 +193,32 @@ handle('instances:remove', (_e, id) => {
   instances.remove(id);
 });
 handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(id)));
+
+// Import instance (import.js): other launchers' instances, found in their usual folders or a folder/zip the
+// player picks. Only copies; the other launcher's files are never changed.
+handle('import:detect', () => {
+  importer.forget();
+  return importer.remember(importer.detect());
+});
+handle('import:pickFolder', async () => {
+  const res = await dialog.showOpenDialog(win, { title: 'Pick an instance folder (or a launcher\'s instances folder)', properties: ['openDirectory'] });
+  if (res.canceled || !res.filePaths[0]) return null;
+  return importer.remember(importer.readFolder(res.filePaths[0]));
+});
+handle('import:pickZip', async () => {
+  const res = await dialog.showOpenDialog(win, { title: 'Pick a zipped instance', properties: ['openFile'], filters: [{ name: 'Zipped instance', extensions: ['zip'] }] });
+  if (res.canceled || !res.filePaths[0]) return null;
+  const { items, cleanup } = importer.openZip(res.filePaths[0]);
+  return importer.remember(items, cleanup);
+});
+handle('import:run', tracked((_e, key, options) =>
+  importer.importByKey(key, {
+    name: typeof options?.name === 'string' ? options.name : undefined,
+    mcVersion: typeof options?.mcVersion === 'string' ? options.mcVersion : undefined,
+    onProgress: (p) => send('import:progress', { key, ...p }),
+  })
+));
+handle('import:done', () => importer.forget());
 
 handle('auth:status', () => auth.status());
 // Minecraft's default Steve skin, read from a downloaded game jar, for players without a skin of their own.
@@ -489,7 +516,10 @@ app.whenReady().then(() => {
   });
 });
 
-app.on('before-quit', () => discord.stop());
+app.on('before-quit', () => {
+  discord.stop();
+  importer.forget(); // a picked zip's temp folder
+});
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

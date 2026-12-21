@@ -1202,7 +1202,10 @@ function viewLibrary() {
   return `
     <div class="page-head">
       <h1>Library ${n ? `<span class="lib-count">${n}</span>` : ''}</h1>
-      <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+      <div class="row">
+        <button class="btn" data-action="import" title="Copy an instance from Prism, MultiMC, CurseForge, the Modrinth App, the Minecraft Launcher or another Stellar Launcher">${ICONS.download} Import</button>
+        <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+      </div>
     </div>
     ${tools}
     ${
@@ -1219,7 +1222,10 @@ function viewLibrary() {
             <div class="lib-empty-art" aria-hidden="true"><i></i><i></i><i></i></div>
             <h2>Your library is empty</h2>
             <p class="muted">An instance is its own Minecraft install with its own version, mods and worlds.</p>
-            <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+            <div class="row lib-empty-actions">
+              <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+              <button class="btn" data-action="import">${ICONS.download} Import from another launcher</button>
+            </div>
           </div>`
     }`;
 }
@@ -1513,6 +1519,19 @@ function optRowHtml(inst, m, i, locked) {
 /** The Optimizations tab: performance mods for this instance's version as switches, and "Recommended set". */
 function optimizationsHtml(inst) {
   const mods = state.mods[inst.id];
+  const p = optPartsHtml(inst);
+  return `
+    <div class="section-head">
+      <h2 class="mod-tabs-head">${modTabsHtml(inst, mods)}</h2>
+      <div class="row">${p.rec}</div>
+    </div>
+    ${p.intro}
+    ${p.list}
+    ${p.notOffered}`;
+}
+
+/** The pieces of the optimizations list for one instance: the Recommended set button, intro, rows, "Not offered". */
+function optPartsHtml(inst) {
   const data = state.opt[inst.id];
   const locked = statusOf(inst.id) !== 'idle';
   const recBusy = state.optBusy.has(`${inst.id}:recommended`);
@@ -1542,25 +1561,36 @@ function optimizationsHtml(inst) {
         <ul>${data.notOffered.map((n) => `<li><b>${esc(n.name)}</b> ${esc(n.why)}</li>`).join('')}</ul>
       </details>`
     : '';
-  return `
-    <div class="section-head">
-      <h2 class="mod-tabs-head">${modTabsHtml(inst, mods)}</h2>
-      <div class="row">
-        <button class="btn${missing ? ' btn-primary' : ''}" data-action="opt-recommended" title="${esc(recTitle)}" ${!data || data.error || locked || recBusy || !missing ? 'disabled' : ''}>${recLabel}</button>
-      </div>
-    </div>
-    ${intro ? `<p class="faint opt-intro">${intro}</p>` : ''}
-    <div class="panel mod-list opt-list">${body}</div>
-    ${notOffered}`;
+  return {
+    rec: `<button class="btn${missing ? ' btn-primary' : ''}" data-action="opt-recommended" title="${esc(recTitle)}" ${!data || data.error || locked || recBusy || !missing ? 'disabled' : ''}>${recLabel}</button>`,
+    intro: intro ? `<p class="faint opt-intro">${intro}</p>` : '',
+    list: `<div class="panel mod-list opt-list">${body}</div>`,
+    notOffered,
+  };
 }
 
+/** The instance the optimization switches act on: Browse > Optimizations' "Into" pick, else the open instance. */
+function optInstanceId() {
+  return state.view === 'browse' && state.browse.type === 'opt' ? state.browse.target : state.instanceId;
+}
+
+/** Is this instance's optimizations list on screen (its own page, or Browse > Optimizations)? */
+function optShowing(id) {
+  return (state.view === 'instance' && state.instanceId === id) || (state.view === 'browse' && state.browse.type === 'opt' && state.browse.target === id);
+}
+
+const optLoading = new Set(); // instance ids whose list is being fetched
 async function loadOptimizations(id) {
+  if (optLoading.has(id)) return;
+  optLoading.add(id);
   try {
     state.opt[id] = await api.optimizations.info(id);
   } catch (err) {
     state.opt[id] = { error: cleanError(err) };
+  } finally {
+    optLoading.delete(id);
   }
-  if (state.view === 'instance' && state.instanceId === id) render();
+  if (optShowing(id)) render();
 }
 
 async function toggleOptimization(id, slug) {
@@ -1608,7 +1638,7 @@ async function applyRecommendedOptimizations(id) {
 api.optimizations.onProgress(({ id, stage, done, total }) => {
   state.optProgress[id] = total && done < total ? `${stage} (${done + 1}/${total})` : stage;
   const btn = document.querySelector('[data-action="opt-recommended"]');
-  if (btn && state.view === 'instance' && state.instanceId === id) btn.innerHTML = `<span class="br-spin" aria-hidden="true"></span>${esc(state.optProgress[id])}`;
+  if (btn && optShowing(id)) btn.innerHTML = `<span class="br-spin" aria-hidden="true"></span>${esc(state.optProgress[id])}`;
 });
 
 const BROWSE_SORTS = [
@@ -1632,10 +1662,10 @@ function browseContext() {
   const b = state.browse;
   const fabricInstances = state.instances.filter((i) => i.loader === 'fabric');
   const targets = b.type === 'resourcepack' ? state.instances : fabricInstances;
-  const needsTarget = ['mod', 'resourcepack', 'shader', 'pvp'].includes(b.type);
+  const needsTarget = ['mod', 'resourcepack', 'shader', 'pvp', 'opt'].includes(b.type);
   if (needsTarget && (!b.target || !targets.some((i) => i.id === b.target))) {
     // PvP Styles start on the Stellar instance, where most players will want these mods.
-    b.target = (b.type === 'pvp' && targets.find((i) => i.stellar)?.id) || targets[0]?.id || null;
+    b.target = (['pvp', 'opt'].includes(b.type) && targets.find((i) => i.stellar)?.id) || targets[0]?.id || null;
   }
   const target = state.instances.find((i) => i.id === b.target);
   return { b, targets, needsTarget, target };
@@ -1779,9 +1809,11 @@ function viewBrowse() {
         <button type="button" data-type="modpack" aria-pressed="${b.type === 'modpack'}">Modpacks</button>
         <button type="button" data-type="resourcepack" aria-pressed="${b.type === 'resourcepack'}">Resource packs</button>
         <button type="button" data-type="shader" aria-pressed="${b.type === 'shader'}">Shaders</button>
+        <button type="button" data-type="opt" aria-pressed="${b.type === 'opt'}">${I['pvp-lightning']}Optimizations</button>
       </div>`;
 
   if (b.type === 'pvp') return viewPvpStyles(ctx, tabs);
+  if (b.type === 'opt') return viewBrowseOptimizations(ctx, tabs);
 
   const searching = b.loading && !b.appending;
   return `
@@ -1811,6 +1843,42 @@ function viewBrowse() {
       <div class="br-more" id="br-more">${browseMoreHtml(ctx)}</div>
       ${b.type === 'shader' ? '<div class="faint br-note">Shaders run on Iris. Stellar installs it for you with the first shader pack.</div>' : ''}
       <div class="faint br-note">Mods, modpacks, resource packs and shaders are provided by Modrinth.</div>
+    </div>`;
+}
+
+/**
+ * Browse > Optimizations: the same vetted performance mods as an instance's Optimizations tab (main/optimizations.js,
+ * with its compatibility rules), for the Fabric instance picked in "Into".
+ */
+function viewBrowseOptimizations(ctx, tabs) {
+  const { targets, target } = ctx;
+  const head = (tools) => `
+      <div class="page-head"><h1>Browse</h1></div>
+      <div class="br-sticky">
+        <div class="browse-bar">${tabs}</div>
+        ${tools}
+      </div>`;
+  if (!target)
+    return `
+    <div class="br-page opt-page">${head('')}
+      <div class="br-state">
+        <div class="br-state-art" aria-hidden="true">${ICONS.library}</div>
+        <h2>Optimizations need a Fabric instance</h2>
+        <p class="muted">Create one first, then come back to speed it up.</p>
+        <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+      </div>
+    </div>`;
+  if (!state.opt[target.id]) loadOptimizations(target.id);
+  const p = optPartsHtml(target);
+  const select = `<select id="browse-target" class="br-target" aria-label="Install into">${targets
+    .map((i) => `<option value="${esc(i.id)}" ${i.id === target.id ? 'selected' : ''}>Into: ${esc(i.name)} (${esc(i.mcVersion)})</option>`)
+    .join('')}</select>`;
+  return `
+    <div class="br-page opt-page">${head(`<div class="br-tools"><span class="grow"></span>${p.rec}${select}</div>`)}
+      ${p.intro}
+      ${p.list}
+      ${p.notOffered}
+      <div class="faint br-note">Optimization mods come from Modrinth. Only mods checked to work with Stellar are offered.</div>
     </div>`;
 }
 
@@ -2884,6 +2952,12 @@ async function runSearch(append = false) {
     loadPvpStyles();
     return;
   }
+  if (b.type === 'opt') {
+    // Not a search either: the vetted list for the picked instance (main/optimizations.js).
+    b.results = [];
+    if (b.target && !state.opt[b.target]) loadOptimizations(b.target);
+    return;
+  }
   const target = state.instances.find((i) => i.id === b.target);
   if (b.type !== 'modpack' && !target && !state.instances.some((i) => b.type === 'resourcepack' || i.loader === 'fabric')) {
     b.results = [];
@@ -3166,6 +3240,160 @@ async function openNewInstance() {
   document.getElementById('ni-create').addEventListener('click', create);
   nameInput.addEventListener('keydown', (e) => e.key === 'Enter' && create());
 }
+
+// ---------- Import instance (main/import.js) ----------
+// Lists the instances other launchers have on this PC, plus a folder or zip the player picks. Importing copies
+// mods, config, worlds, packs and options into a new instance; the other launcher's files are never changed.
+
+const importState = { items: null, error: null, busy: null, done: {}, failed: {}, versions: null, progress: {}, picks: {} };
+
+function importSummary(c) {
+  const bits = [];
+  const n = (count, one, many) => count && bits.push(`${count} ${count === 1 ? one : many}`);
+  n(c.mods, 'mod', 'mods');
+  n(c.saves, 'world', 'worlds');
+  n(c.resourcepacks, 'resource pack', 'resource packs');
+  n(c.shaderpacks, 'shader pack', 'shader packs');
+  if (c.options) bits.push('options');
+  return bits.join(' \u00b7 ') || 'Nothing to copy but its settings';
+}
+
+function importRowHtml(item, i) {
+  const s = importState;
+  const done = s.done[item.key];
+  const failed = s.failed[item.key];
+  const busy = s.busy === item.key;
+  const loader = item.loader === 'fabric' ? 'Fabric' : item.loader === 'vanilla' ? 'Vanilla' : { forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt' }[item.loader] || item.loader;
+  const needsVersion = !item.mcVersion;
+  const versionPick = needsVersion
+    ? `<select class="imp-version" data-import-version="${esc(item.key)}" aria-label="Minecraft version for ${esc(item.name)}">
+        <option value="">Minecraft version…</option>
+        ${(s.versions || []).map((v) => `<option value="${esc(v)}" ${s.picks[item.key] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+      </select>`
+    : '';
+  const p = s.progress[item.key];
+  let action;
+  if (done) action = `<button class="btn btn-sm" data-import-open="${esc(done)}">${ICONS.check} Open</button>`;
+  else if (busy) action = `<span class="faint imp-copying"><span class="br-spin" aria-hidden="true"></span>${p && p.total ? `${p.done}/${p.total} files` : 'Copying…'}</span>`;
+  else action = `<button class="btn btn-sm btn-primary" data-import-run="${esc(item.key)}" ${s.busy || (needsVersion && !s.picks[item.key]) ? 'disabled' : ''}>${ICONS.download} Import</button>`;
+  return `
+      <li class="mc-item imp-item${done ? ' is-done' : ''}" style="animation-delay:${Math.min(i, 10) * 30}ms">
+        <div class="tile imp-tile" style="${tileStyle(item.name)}">${initials(item.name)}</div>
+        <div class="grow">
+          <div class="mc-text"><b>${esc(item.name)}</b> <span class="faint">${esc(item.from)}${item.detail ? ` \u00b7 ${esc(item.detail)}` : ''}</span></div>
+          <div class="faint">${item.mcVersion ? `Minecraft ${esc(item.mcVersion)} \u00b7 ` : ''}${esc(loader)}${item.loaderVersion ? ` ${esc(item.loaderVersion)}` : ''} \u00b7 ${esc(importSummary(item.contents || {}))}</div>
+          ${(item.warnings || []).filter((w) => !(needsVersion && /Pick its Minecraft version/.test(w))).map((w) => `<div class="mc-note">${I.warning}<span>${esc(w)}</span></div>`).join('')}
+          ${failed ? `<div class="mc-note mc-error">${ICONS.x}<span>${esc(failed)}</span></div>` : ''}
+        </div>
+        ${versionPick}
+        ${action}
+      </li>`;
+}
+
+function importBodyHtml() {
+  const s = importState;
+  if (s.error) return `<div class="mc-note mc-error">${ICONS.x}<span>${esc(s.error)}</span></div>`;
+  if (!s.items) return '<p class="muted">Looking for other launchers\u2026</p>';
+  if (!s.items.length)
+    return '<p class="muted imp-none">No instances from Prism Launcher, CurseForge, the Modrinth App or the Minecraft Launcher were found in their usual folders. MultiMC and others keep them wherever they were unzipped: pick the folder below.</p>';
+  return `<ul class="mc-list imp-list">${s.items.map(importRowHtml).join('')}</ul>`;
+}
+
+function renderImport() {
+  const body = document.getElementById('imp-body');
+  if (body) body.innerHTML = importBodyHtml();
+  for (const b of document.querySelectorAll('#imp-pick-folder, #imp-pick-zip')) b.disabled = !!importState.busy;
+}
+
+async function openImport() {
+  Object.assign(importState, { items: null, error: null, busy: null, done: {}, failed: {}, progress: {}, picks: {} });
+  openModal(`
+    <div class="modal-head"><span class="modal-ico" aria-hidden="true">${ICONS.download}</span><div><div class="faint">Library</div><h2>Import an instance</h2></div></div>
+    <p class="muted">Copies mods, config, worlds, resource packs and options into a new instance. The other launcher\u2019s files stay exactly as they are, and account or login files are never copied.</p>
+    <div id="imp-body">${importBodyHtml()}</div>
+    <div class="modal-actions">
+      <button class="btn" id="imp-pick-folder">${ICONS.folder} Pick a folder\u2026</button>
+      <button class="btn" id="imp-pick-zip">${ICONS.folder} Pick a zip\u2026</button>
+      <span class="grow"></span>
+      <button class="btn" data-action="close-modal">Close</button>
+    </div>`);
+  document.querySelector('#modal-root .modal')?.classList.add('mc-modal', 'imp-modal');
+  const add = (items) => {
+    if (!items) return;
+    if (!items.length) {
+      toast('No Minecraft instance in there', 'error');
+      return;
+    }
+    importState.items = [...items, ...(importState.items || [])];
+    loadImportVersions();
+    renderImport();
+  };
+  document.getElementById('imp-pick-folder').addEventListener('click', () => api.importer.pickFolder().then(add, (err) => toast(cleanError(err), 'error')));
+  document.getElementById('imp-pick-zip').addEventListener('click', () => api.importer.pickZip().then(add, (err) => toast(cleanError(err), 'error')));
+  const body = document.getElementById('imp-body');
+  body.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-import-version]');
+    if (!sel) return;
+    importState.picks[sel.dataset.importVersion] = sel.value;
+    renderImport();
+  });
+  body.addEventListener('click', (e) => {
+    const run = e.target.closest('[data-import-run]');
+    const open = e.target.closest('[data-import-open]');
+    if (run && !run.disabled) runImport(run.dataset.importRun);
+    else if (open) {
+      closeModal();
+      go('instance', open.dataset.importOpen);
+    }
+  });
+  try {
+    importState.items = await api.importer.detect();
+    loadImportVersions();
+  } catch (err) {
+    importState.error = cleanError(err);
+  }
+  renderImport();
+}
+
+/** The Minecraft versions to pick from, for instances whose launcher doesn't say (only loaded when one needs it). */
+async function loadImportVersions() {
+  const s = importState;
+  if (s.versions || !(s.items || []).some((x) => !x.mcVersion)) return;
+  try {
+    s.versions = (await api.versions.list()).filter((v) => v.type === 'release').map((v) => v.id);
+  } catch {
+    s.versions = [];
+  }
+  renderImport();
+}
+
+async function runImport(key) {
+  const s = importState;
+  const item = (s.items || []).find((x) => x.key === key);
+  if (!item || s.busy) return;
+  s.busy = key;
+  delete s.failed[key];
+  renderImport();
+  try {
+    const res = await api.importer.run(key, { mcVersion: s.picks[key] || undefined });
+    s.done[key] = res.instance.id;
+    Fx.play('on');
+    toast(`${res.instance.name} imported: ${res.copied} ${res.copied === 1 ? 'file' : 'files'} copied${res.skippedPrivate ? ', account files left out' : ''}.`);
+    await reloadInstances();
+  } catch (err) {
+    s.failed[key] = cleanError(err);
+  } finally {
+    s.busy = null;
+    delete s.progress[key];
+  }
+  renderImport();
+}
+
+api.importer.onProgress(({ key, done, total }) => {
+  importState.progress[key] = { done, total };
+  const row = document.querySelector('.imp-copying');
+  if (row && importState.busy === key) row.innerHTML = `<span class="br-spin" aria-hidden="true"></span>${total ? `${done}/${total} files` : 'Copying\u2026'}`;
+});
 
 function confirmDelete(id) {
   const inst = state.instances.find((i) => i.id === id);
@@ -3625,7 +3853,7 @@ document.addEventListener('click', (e) => {
     Fx.play('tab');
     render();
     if (t.dataset.modTab === 'opt') loadOptimizations(id);
-  } else if (t.dataset.opt) toggleOptimization(state.instanceId, t.dataset.opt);
+  } else if (t.dataset.opt) toggleOptimization(optInstanceId(), t.dataset.opt);
   else if (t.dataset.updateMod) applyUpdates(t.dataset.updateMod);
   else if (t.dataset.social) socialSend(t.dataset.social, t.dataset.uuid ? { uuid: t.dataset.uuid } : t.dataset.id ? { id: t.dataset.id } : {});
   else if (t.dataset.selectFriend) {
@@ -3709,12 +3937,14 @@ document.addEventListener('click', (e) => {
     state.browse.target = state.instanceId;
     state.browse.results = null;
     go('browse');
-  } else if (t.dataset.action === 'opt-recommended') applyRecommendedOptimizations(state.instanceId);
+  } else if (t.dataset.action === 'opt-recommended') applyRecommendedOptimizations(optInstanceId());
   else if (t.dataset.action === 'opt-retry') {
-    delete state.opt[state.instanceId];
+    const id = optInstanceId();
+    delete state.opt[id];
     render();
-    loadOptimizations(state.instanceId);
+    loadOptimizations(id);
   } else if (t.dataset.action === 'new') openNewInstance();
+  else if (t.dataset.action === 'import') openImport();
   else if (t.dataset.action === 'close-modal') closeModal();
   else if (t.dataset.action === 'install-update') api.updater.install();
   else if (t.dataset.action === 'check-update') api.updater.check();

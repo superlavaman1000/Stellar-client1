@@ -31,6 +31,14 @@ contextBridge.exposeInMainWorld('stellar', {
     remove: (id) => ipcRenderer.invoke('instances:remove', id),
     openFolder: (id) => ipcRenderer.invoke('instances:openFolder', id),
   },
+  importer: {
+    detect: () => ipcRenderer.invoke('import:detect'),
+    pickFolder: () => ipcRenderer.invoke('import:pickFolder'),
+    pickZip: () => ipcRenderer.invoke('import:pickZip'),
+    run: (key, options) => ipcRenderer.invoke('import:run', key, options),
+    done: () => ipcRenderer.invoke('import:done'),
+    onProgress: listen('import:progress'),
+  },
   auth: {
     status: () => ipcRenderer.invoke('auth:status'),
     login: () => ipcRenderer.invoke('auth:login'),
