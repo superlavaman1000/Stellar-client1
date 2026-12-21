@@ -1,0 +1,9 @@
+{
+  "fps": 20,
+  "layers": [
+    {"image": "@art"},
+    {"image": "supporter_sheen", "blend": "add", "scroll": [-70, 0], "mask": "supporter_ring"},
+    {"image": "supporter_sheen", "blend": "add", "scroll": [55, 0], "mask": "supporter_bright", "opacity": 0.8},
+    {"image": "supporter_sparks", "blend": "add", "frames": 8, "frameTime": 0.45, "crossfade": true}
+  ]
+}

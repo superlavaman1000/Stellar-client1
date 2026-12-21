@@ -86,6 +86,15 @@ public class SoundsScreen extends UiScreen {
 				preview(com.stellarclient.hud.modules.LowHealthModule::playSound))).tooltip(lowHealthModule == null ? null : needs(lowHealthModule));
 		}
 
+		CollapsibleSection music = stack.add(new CollapsibleSection("Music"));
+		com.stellarclient.music.CustomMusicModule cm = Modules.CUSTOM_MUSIC;
+		music.row("Custom Music", new Toggle(() -> cm.enabled, v -> {
+			cm.setEnabled(v);
+			StellarConfig.save();
+		})).tooltip("Your own OGG, MP3 and WAV files instead of Minecraft's music. More options on the Custom Music page");
+		music.row("Volume", Slider.of(cm.volume)).tooltip("On top of Minecraft's Music slider");
+		music.row("Music folder", small(Button.secondary("Open folder", com.stellarclient.music.CustomMusic::openFolder)));
+
 		CollapsibleSection chat = stack.add(new CollapsibleSection("Chat and notifications"));
 		chat.row("Chat and notification sounds", Toggle.of(s.notifications)).tooltip("Mentions, private messages, friend and party toasts");
 		chat.row("Volume", Slider.of(s.notificationsVolume));

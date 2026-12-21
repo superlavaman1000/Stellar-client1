@@ -7,6 +7,7 @@ import com.stellarclient.input.Keybinds;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
+import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
@@ -18,6 +19,8 @@ public class EmotesModule extends Module {
 	public final BooleanSetting showOthers = add(new BooleanSetting("show_others", "Show other players' emotes", true));
 	public final BooleanSetting thirdPerson = add(new BooleanSetting("third_person_on", "Switch to third person while you emote", true));
 	// (Saved as "third_person_on": the old "third_person" was off by default, so everyone starts with it on once.)
+	/** How loud emotes' sounds are (yours and other players'); 0 turns them off. */
+	public final NumberSetting soundVolume = add(new NumberSetting("sound_volume", "Emote sounds", 60, 0, 100, 5, "%"));
 
 	/** The emote wheel key, shared with Minecraft's Controls screen. */
 	public final KeyMapping key = Keybinds.controls("key.stellar.emotes", InputConstants.KEY_B);
@@ -52,7 +55,7 @@ public class EmotesModule extends Module {
 		String hint = keyHint();
 		if (hint == null) return "No emote wheel key set (Controls). Pick the emotes on your wheel in the Wardrobe.";
 		return hint + " for the emote wheel, point at an emote and " + (holdMode() ? "let go" : "click")
-			+ ". Pick the eight on your wheel in the Wardrobe. Moving, attacking or taking damage stops an emote.";
+			+ ". Pick the eight on your wheel in the Wardrobe. Moving, attacking or taking damage stops an emote; rides go along with you as you walk.";
 	}
 
 	@Override

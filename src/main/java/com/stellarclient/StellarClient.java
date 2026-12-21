@@ -60,6 +60,7 @@ public class StellarClient implements ClientModInitializer {
 		//?}
 		Modules.CROSSHAIR.register();
 		Modules.CROSSHAIR_INDICATORS.register();
+		Modules.VISUAL_AUDIO.register();
 		Modules.BOW_CHARGE.register();
 		com.stellarclient.cosmetics.Auras.register();
 		CombatTracker.register();
@@ -128,6 +129,7 @@ public class StellarClient implements ClientModInitializer {
 		KeyMappingHelper.registerKeyMapping(Modules.FREELOOK.key);
 		KeyMappingHelper.registerKeyMapping(Modules.EMOTES.key);
 		KeyMappingHelper.registerKeyMapping(com.stellarclient.pvp.NametagPopsModule.RESET);
+		KeyMappingHelper.registerKeyMapping(com.stellarclient.music.CustomMusicModule.SKIP);
 		com.stellarclient.map.MapScanner.register();
 		com.stellarclient.cosmetics.sky.SkyRender.register();
 

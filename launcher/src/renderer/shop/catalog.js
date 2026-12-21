@@ -170,7 +170,7 @@ window.STELLAR_SHOP = {
       "name": "First 100",
       "slot": "cape",
       "rarity": "EXCLUSIVE",
-      "description": "Black velvet and gold leaf, worn only by the first hundred players of Stellar.",
+      "description": "A golden crowned S over a laurel, worn only by the first hundred players of Stellar.",
       "festive": false,
       "earned": "Given to the first 100 players to sign in to Stellar",
       "animated": true,
@@ -181,9 +181,31 @@ window.STELLAR_SHOP = {
       "name": "Stellar Tester",
       "slot": "cape",
       "rarity": "EXCLUSIVE",
-      "description": "The Stellar mark on a blueprint of the stars, for everyone who tested Stellar before launch.",
+      "description": "A glitching cyan S over glowing circuits, for everyone who tested Stellar before launch.",
       "festive": false,
       "earned": "Given to everyone who signs in to Stellar during the testing period",
+      "animated": true,
+      "price": null
+    },
+    {
+      "id": "SUPPORTER",
+      "name": "Supporter",
+      "slot": "cape",
+      "rarity": "EXCLUSIVE",
+      "description": "A violet S circled by an orbiting star above purple peaks, for players who support Stellar.",
+      "festive": false,
+      "earned": "Given to players who support Stellar by buying Stardust",
+      "animated": true,
+      "price": null
+    },
+    {
+      "id": "DISCORD_LINKED",
+      "name": "Discord Linked",
+      "slot": "cape",
+      "rarity": "EXCLUSIVE",
+      "description": "A glowing S between a chat bubble and a controller, with a pulsing online light.",
+      "festive": false,
+      "earned": "Given for linking your Discord account to Stellar (/link in the Stellar Discord)",
       "animated": true,
       "price": null
     },
@@ -1475,7 +1497,7 @@ window.STELLAR_SHOP = {
       "name": "Jackpot Dance",
       "slot": "emote",
       "rarity": "LEGENDARY",
-      "description": "A swaggering dance with a lucky pull of the lever: the reels spin, and the coins fly.",
+      "description": "A bouncy, swaggering victory dance on a quick beat, wrapped in a blazing, swirling green aura of luck.",
       "festive": false,
       "price": 500
     },
@@ -1493,7 +1515,7 @@ window.STELLAR_SHOP = {
       "name": "Sun God Laugh",
       "slot": "emote",
       "rarity": "CELESTIAL",
-      "description": "Burst into a glowing white form with cloud-like hair and laugh to the beat of a drum.",
+      "description": "Burst into a glowing white form with cloud-like hair and laugh your head off to the beat of a drum.",
       "festive": false,
       "price": 800
     },
@@ -1511,7 +1533,7 @@ window.STELLAR_SHOP = {
       "name": "Dragon Ride",
       "slot": "emote",
       "rarity": "CELESTIAL",
-      "description": "A long green dragon rises beneath you and carries you round in loops.",
+      "description": "A long green dragon rises beneath you and carries you round in loops, or along with you as you walk.",
       "festive": false,
       "price": 800
     },
@@ -1520,7 +1542,7 @@ window.STELLAR_SHOP = {
       "name": "Spaceship Ride",
       "slot": "emote",
       "rarity": "LEGENDARY",
-      "description": "Hop in a little toy spaceship and hover, bobbing, until you move.",
+      "description": "Hop in a little toy spaceship and hover, bobbing; walk and it flies you along, banking into turns.",
       "festive": false,
       "price": 500
     },
@@ -1547,7 +1569,7 @@ window.STELLAR_SHOP = {
       "name": "Sleigh Ride",
       "slot": "emote",
       "rarity": "LEGENDARY",
-      "description": "Glide along in a festive sleigh piled with gifts, bells jingling.",
+      "description": "Glide along in a festive sleigh piled with gifts, bells jingling; walk and it steers with you.",
       "festive": true,
       "price": 500
     },

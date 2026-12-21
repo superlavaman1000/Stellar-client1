@@ -23,6 +23,7 @@ const updater = require('./updater');
 const discord = require('./discord');
 const pvpStyles = require('./pvpstyles');
 const devmode = require('./devmode');
+const importer = require('./import');
 const { friendly } = require('./friendly');
 
 // Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
@@ -193,6 +194,32 @@ handle('instances:remove', (_e, id) => {
 });
 handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(id)));
 
+// Import instance (import.js): other launchers' instances, found in their usual folders or a folder/zip the
+// player picks. Only copies; the other launcher's files are never changed.
+handle('import:detect', () => {
+  importer.forget();
+  return importer.remember(importer.detect());
+});
+handle('import:pickFolder', async () => {
+  const res = await dialog.showOpenDialog(win, { title: 'Pick an instance folder (or a launcher\'s instances folder)', properties: ['openDirectory'] });
+  if (res.canceled || !res.filePaths[0]) return null;
+  return importer.remember(importer.readFolder(res.filePaths[0]));
+});
+handle('import:pickZip', async () => {
+  const res = await dialog.showOpenDialog(win, { title: 'Pick a zipped instance', properties: ['openFile'], filters: [{ name: 'Zipped instance', extensions: ['zip'] }] });
+  if (res.canceled || !res.filePaths[0]) return null;
+  const { items, cleanup } = importer.openZip(res.filePaths[0]);
+  return importer.remember(items, cleanup);
+});
+handle('import:run', tracked((_e, key, options) =>
+  importer.importByKey(key, {
+    name: typeof options?.name === 'string' ? options.name : undefined,
+    mcVersion: typeof options?.mcVersion === 'string' ? options.mcVersion : undefined,
+    onProgress: (p) => send('import:progress', { key, ...p }),
+  })
+));
+handle('import:done', () => importer.forget());
+
 handle('auth:status', () => auth.status());
 // Minecraft's default Steve skin, read from a downloaded game jar, for players without a skin of their own.
 // Small JSON files from the repo's data folder (badges, links): downloaded from GitHub,
@@ -216,11 +243,21 @@ async function repoData(name) {
 }
 // Stellar ranks and badges (data/badges.json).
 handle('badges:get', () => repoData('badges.json'));
-// Community links (data/links.json): only a real Discord invite gets through.
+// Community links (data/links.json): only a real Discord invite gets through. With none there, the invite the
+// Discord bot made and handed to Stellar Social (its /health) is used.
 handle('links:get', async () => {
+  const community = require('./community');
   const links = (await repoData('links.json')) || {};
   const discord = typeof links.discord === 'string' ? links.discord.trim() : '';
-  return { discord: /^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,32}$/.test(discord) ? discord : '' };
+  if (community.isInvite(discord)) return { discord };
+  const live = social.enabled() ? await community.health(social.url()) : null;
+  return { discord: live?.discord || '' };
+});
+// Home's "● 42 playing Stellar": the Social server's public count. null while it's offline or Social is off.
+handle('community:get', async () => {
+  if (!social.enabled()) return null;
+  const live = await require('./community').health(social.url());
+  return live && { online: live.online, playing: live.playing, discord: live.discord };
 });
 
 // The Home page's "What's new" cards (data/news.json). null: the launcher keeps its built-in list.
@@ -322,6 +359,8 @@ const SOCIAL_TYPES = new Set([
   'party_promote', 'party_chat',
   // the Stellar Store and Wardrobe
   'shop_buy', 'wallet_get', 'cosmetics_set',
+  // Link Discord: a one-time code for /link in the Stellar Discord, and whether it's linked
+  'discord_code', 'discord_get',
 ]);
 handle('updater:status', () => updater.status());
 handle('updater:check', () => updater.check());
@@ -491,7 +530,10 @@ app.whenReady().then(() => {
   });
 });
 
-app.on('before-quit', () => discord.stop());
+app.on('before-quit', () => {
+  discord.stop();
+  importer.forget(); // a picked zip's temp folder
+});
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

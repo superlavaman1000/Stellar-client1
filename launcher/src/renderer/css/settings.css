@@ -555,3 +555,16 @@
 .legal-links a { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-3); text-decoration: none; transition: color var(--t-hover); }
 .legal-links a svg { width: 13px; height: 13px; }
 .legal-links a:hover { color: var(--accent-pale); }
+
+/* ---------- Import instance ---------- */
+
+.modal.imp-modal { width: min(680px, 100%); }
+.imp-modal .modal-actions { align-items: center; }
+.imp-tile { width: 36px; height: 36px; flex: none; border-radius: var(--r-sm); font-size: 12px; display: grid; place-items: center; color: #fff; font-weight: 700; }
+.imp-item .grow .faint { font-size: 12.5px; }
+.imp-item .mc-note { margin-top: 4px; font-size: 12.5px; }
+.imp-item.is-done { background: rgba(87, 201, 87, 0.05); }
+.imp-version { width: 150px; height: 32px; flex: none; }
+.imp-copying { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12.5px; }
+.imp-none { margin-top: 14px; }
+.lib-empty-actions { justify-content: center; gap: 8px; flex-wrap: wrap; }
