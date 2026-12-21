@@ -133,7 +133,7 @@ final class RingedGiant extends SkyArt {
 
 	@Override
 	public void frame(SkyFrame f) {
-		f.layer(1, 0, 1);
+		f.layer(1, 0, f.under());
 		if (f.night > 0.01f) f.add(STARS, null, 1, 1, 1, f.night);
 		f.layer(2, 0, f.night);
 		f.layer(0, 0, f.day);

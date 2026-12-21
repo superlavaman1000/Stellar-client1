@@ -45,6 +45,14 @@ public final class SkyFrame {
 		draws.clear();
 	}
 
+	/**
+	 * The alpha for the night base layer drawn under the day one. Both fade out at the horizon, so a night layer at
+	 * full strength under a full day one would show through the fade as a dark band; it is gone by full day.
+	 */
+	public float under() {
+		return Math.min(1, night * 4);
+	}
+
 	/** Draws a panorama layer turned yaw degrees round the vertical (so its horizon fade stays put), at alpha. */
 	public void layer(int layer, float yaw, float alpha) {
 		if (alpha <= 0.002f) return;

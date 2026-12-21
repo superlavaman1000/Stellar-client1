@@ -41,7 +41,7 @@ public abstract class SkyArt {
 
 	/** What to draw this frame. By default the night panorama, then the day one fading in over it. */
 	public void frame(SkyFrame f) {
-		f.layer(1, 0, 1);
+		f.layer(1, 0, f.under());
 		f.layer(0, 0, f.day);
 	}
 
@@ -75,9 +75,42 @@ public abstract class SkyArt {
 		return 20;
 	}
 
-	/** The fog colour behind the sky's horizon in its picture (vanilla's, for the picture's time of day). */
+	/** The fog colour behind the sky's horizon in its picture: vanilla's, pulled towards the sky's as in the game. */
 	public int pictureFog(float night) {
-		return mix(0xFFC4D8F0, 0xFF0B0E16, night);
+		return mix(mix(0xFFC4D8F0, 0xFF0B0E16, night), fog(night), fogPull(night) * (1 - 0.45f * (1 - Math.abs(night * 2 - 1))));
+	}
+
+	/**
+	 * The colour the world's fog leans to under this sky (so distant terrain meets its horizon): by default the
+	 * average colour of the day and night layers just above the horizon.
+	 */
+	public int fog(float night) {
+		int[] h = horizon;
+		if (h == null) horizon = h = new int[] {average(0), average(1)};
+		return mix(h[0], h[1], night);
+	}
+
+	/** How far vanilla's fog colour is pulled to the sky's (0 none, 1 all the way) in clear weather. */
+	public static float fogPull(float night) {
+		return 0.8f - 0.3f * night;
+	}
+
+	private int[] horizon;
+
+	private int average(int layer) {
+		float r = 0, g = 0, b = 0;
+		int n = 0;
+		for (int i = 0; i < 96; i++) {
+			for (float y : new float[] {0.02f, 0.05f, 0.09f}) {
+				float[] d = dir((i + 0.5f) / 96, y);
+				int c = paint(layer, d[0], d[1], d[2]);
+				r += c >> 16 & 255;
+				g += c >> 8 & 255;
+				b += c & 255;
+				n++;
+			}
+		}
+		return rgb(Math.round(r / n), Math.round(g / n), Math.round(b / n));
 	}
 
 	/** The far hills under the picture's sky. */

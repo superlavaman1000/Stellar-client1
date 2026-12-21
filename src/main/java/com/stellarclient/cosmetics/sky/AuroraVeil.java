@@ -71,7 +71,7 @@ final class AuroraVeil extends SkyArt {
 
 	@Override
 	public void frame(SkyFrame f) {
-		f.layer(1, 0, 1);
+		f.layer(1, 0, f.under());
 		f.layer(0, 0, f.day);
 		float n = f.night, t = f.time;
 		if (n < 0.01f) return;

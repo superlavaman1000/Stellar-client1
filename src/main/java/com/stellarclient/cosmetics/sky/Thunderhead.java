@@ -75,7 +75,7 @@ final class Thunderhead extends SkyArt {
 	@Override
 	public void frame(SkyFrame f) {
 		float t = f.time, day = f.day;
-		f.layer(1, 0, 1);
+		f.layer(1, 0, f.under());
 		f.layer(0, 0, day);
 		float roll = t * 0.45f;
 		float shade = 0.32f + 0.68f * day;
@@ -127,7 +127,7 @@ final class Thunderhead extends SkyArt {
 	}
 
 	@Override
-	public int pictureFog(float night) {
+	public int fog(float night) {
 		return mix(0xFF8C939C, 0xFF14171C, night);
 	}
 

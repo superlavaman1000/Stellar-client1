@@ -65,7 +65,7 @@ final class NebulaTide extends SkyArt {
 	public void frame(SkyFrame f) {
 		float t = f.time;
 		float base = t * 0.1f;
-		f.layer(1, base, 1);
+		f.layer(1, base, f.under());
 		f.layer(0, base, f.day);
 		float n = f.night;
 		if (n > 0.01f) {

@@ -47,7 +47,7 @@ final class AmberHorizon extends SkyArt {
 
 	@Override
 	public void frame(SkyFrame f) {
-		f.layer(1, 0, 1);
+		f.layer(1, 0, f.under());
 		f.layer(0, 0, f.day);
 		if (f.night > 0.01f) f.add(STARS, null, 1, 1, 1, f.night * 0.8f * twinkle(f.time, 1.6f, 0, 0.3f));
 		float lit = 0.34f + 0.66f * f.day;

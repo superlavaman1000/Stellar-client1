@@ -62,20 +62,24 @@ final class SkiesShots {
 			ctx.runOnClient(mc -> SkyRender.testTime = Float.NaN);
 		}
 		if (picked == null) {
-			// rain greys the sky as it does vanilla's
 			wear(ctx, Cosmetic.AURORA_VEIL_SKY);
 			look(ctx, 180, -20);
+			// with Custom skies off: vanilla's sky (and vanilla's fog colour)
+			time(ctx, server, "6000");
+			ctx.runOnClient(mc -> Modules.COSMETICS.customSkies.set(false));
+			ctx.waitTicks(4);
+			snap(ctx, "skies-off");
+			ctx.runOnClient(mc -> Modules.COSMETICS.customSkies.set(true));
+			ctx.waitTicks(4);
+			snap(ctx, "skies-on");
+			// rain greys the sky as it does vanilla's
 			time(ctx, server, "18000");
 			server.runCommand("weather rain");
 			ctx.waitTicks(120);
 			snap(ctx, "skies-rain");
 			server.runCommand("weather clear");
-			// with Custom skies off: vanilla's sky
-			ctx.runOnClient(mc -> Modules.COSMETICS.customSkies.set(false));
-			ctx.waitTicks(4);
-			snap(ctx, "skies-off");
-			ctx.runOnClient(mc -> Modules.COSMETICS.customSkies.set(true));
-			// the End keeps its own sky
+			// the End keeps its own sky (creative: no fall damage landing there)
+			server.runCommand("gamemode creative @a");
 			server.runCommand("execute in minecraft:the_end run tp @a 100 80 0 180 -20");
 			ctx.waitTicks(100);
 			snap(ctx, "skies-end");
@@ -121,12 +125,13 @@ final class SkiesShots {
 		var server = world.getServer();
 		time(ctx, server, "6000");
 		server.runCommand("gamemode survival @a");
-		server.runCommand("effect give @a minecraft:resistance infinite 4 true");
 		server.runCommand("effect give @a minecraft:regeneration infinite 4 true");
 		ctx.runOnClient(mc -> {
 			Wardrobe.clear();
 			Wardrobe.toggle(Cosmetic.WHEEL_CROWN);
 			mc.player.setYRot(180);
+			mc.player.setXRot(0);
+			mc.player.xRotO = 0;
 			mc.player.setYHeadRot(180);
 			mc.player.setYBodyRot(180);
 			mc.player.yBodyRotO = 180;
@@ -136,7 +141,7 @@ final class SkiesShots {
 		ctx.takeScreenshot(TestScreenshotOptions.of("skies-crown-0-still").withSize(960, 720));
 		for (int hit = 1; hit <= 2; hit++) {
 			server.runCommand("damage @p 1");
-			ctx.waitFor(mc -> mc.player.hurtTime > 0);
+			ctx.waitFor(mc -> mc.player.hurtTime > 0, 100);
 			ctx.waitTicks(2);
 			ctx.takeScreenshot(TestScreenshotOptions.of("skies-crown-" + hit + "-turning").withSize(960, 720));
 			ctx.waitTicks(16);

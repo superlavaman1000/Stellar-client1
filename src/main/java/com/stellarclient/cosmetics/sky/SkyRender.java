@@ -28,6 +28,9 @@ public final class SkyRender {
 	private static float sunAngle = Float.NaN, rainBrightness = 1;
 	/** For tests: the sky's clock (seconds), or NaN for the real one. */
 	public static float testTime = Float.NaN;
+	/** When the sky was last drawn (nanoTime), and the night, rain and thunder it was drawn with. */
+	private static long lastDraw;
+	private static float lastNight, lastRain, lastThunder;
 
 	private record Painted(Cosmetic cosmetic, SkyArt art, SkyMesh mesh, int[] pixels, int height) {
 	}
@@ -77,6 +80,7 @@ public final class SkyRender {
 				for (int l = 0; l < art.layers(); l++) mesh.cube(l);
 				art.mesh(mesh);
 				mesh.bake();
+				art.fog(0); // works out its horizon colour here, off the render thread
 				return new Painted(c, art, mesh, atlas.paint(art), atlas.height);
 			});
 			return null;
@@ -133,6 +137,40 @@ public final class SkyRender {
 	}
 
 	/**
+	 * Pulls vanilla's fog colour (r, g, b from 0 to 1, changed in place) towards the horizon of the custom sky being
+	 * drawn, so distant terrain meets the sky without a band of vanilla blue. Only while the custom sky shows (so
+	 * never in the Nether or the End) and only in open air: the caller leaves water, lava and snow fog alone, and
+	 * Blindness and Darkness keep theirs.
+	 */
+	public static void tintFog(net.minecraft.client.Camera camera, org.joml.Vector4f color) {
+		float[] c = {color.x, color.y, color.z};
+		if (tintFog(camera, c)) color.set(c[0], c[1], c[2], color.w);
+	}
+
+	/** The same for loose r, g, b; returns whether it changed them. */
+	public static boolean tintFog(net.minecraft.client.Camera camera, float[] rgb) {
+		//? if >=26.4 {
+		/*if (camera.getFogType() != net.minecraft.world.level.material.FogType.NONE) return false;
+		*///?} else
+		if (camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return false;
+		SkyBuilt sky = ready();
+		if (sky == null || System.nanoTime() - lastDraw > 500_000_000L) return false;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null && (mc.player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
+			|| mc.player.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS))) return false;
+		float night = lastNight;
+		int c = sky.art.fog(night);
+		float dim = 1 - 0.28f * lastRain - 0.22f * lastThunder;
+		// as the sky itself: rain thins it towards vanilla's; dawn and dusk keep more of vanilla's sunrise glow
+		float twilight = 1 - Math.abs(night * 2 - 1);
+		float pull = SkyArt.fogPull(night) * (1 - 0.42f * lastRain - 0.2f * lastThunder) * (1 - 0.45f * twilight);
+		rgb[0] += ((c >> 16 & 255) / 255f * dim - rgb[0]) * pull;
+		rgb[1] += ((c >> 8 & 255) / 255f * dim - rgb[1]) * pull;
+		rgb[2] += ((c & 255) / 255f * dim - rgb[2]) * pull;
+		return true;
+	}
+
+	/**
 	 * Draws the sky. pass: vanilla's sky render pass (26.3 and newer, else null); frustum: the camera's turn when
 	 * the vertices must be turned by hand (1.21), else null. Returns false when there's no custom sky to draw.
 	 */
@@ -155,6 +193,10 @@ public final class SkyRender {
 		boolean animate = Modules.COSMETICS.animatedSkies.get();
 		float time = !Float.isNaN(testTime) ? testTime : animate ? (float) ((System.nanoTime() - START) / 1e9 % 7200.0) : 0;
 		FRAME.reset(time, 1 - day, rain, thunder, animate);
+		lastDraw = System.nanoTime();
+		lastNight = 1 - day;
+		lastRain = rain;
+		lastThunder = thunder;
 		sky.art.frame(FRAME);
 		SkyGpu.draw(sky, FRAME.draws(), pass, frustum);
 		return true;

@@ -51,7 +51,7 @@ final class PetalDusk extends SkyArt {
 
 	@Override
 	public void frame(SkyFrame f) {
-		f.layer(1, 0, 1);
+		f.layer(1, 0, f.under());
 		f.layer(0, 0, f.day);
 		float t = f.time, n = f.night;
 		if (n > 0.01f) f.add(STARS, null, 1, 1, 1, n * twinkle(t, 1.4f, 0, 0.3f));
