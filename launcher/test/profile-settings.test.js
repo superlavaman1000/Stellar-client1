@@ -140,3 +140,27 @@ test('instances keep their settings, copy themselves and take a picture', async 
     box.cleanup();
   }
 });
+
+test('Detect finds the Javas under the usual folders, each once, newest first', async () => {
+  const box = sandbox();
+  try {
+    const exe = process.platform === 'win32' ? 'javaw.exe' : 'java';
+    const make = (...parts) => {
+      const p = path.join(box.root, ...parts, 'bin', exe);
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, '');
+      return p;
+    };
+    const a = make('runtimes', 'java-runtime-delta', 'windows-x64', 'java-runtime-delta');
+    const b = make('modrinth', 'zulu17');
+    fs.mkdirSync(path.join(box.root, 'empty', 'nothing'), { recursive: true });
+    const places = [path.join(box.root, 'runtimes'), path.join(box.root, 'modrinth'), path.join(box.root, 'modrinth'), path.join(box.root, 'empty'), path.join(box.root, 'missing')];
+    assert.deepEqual(ps.findJavas(places).sort(), [a, b].sort());
+    const found = await ps.detectJavas({ places, test: async (p) => (p === a ? 'Java 21.0.7 (64-bit)' : p === b ? 'Java 17.0.2' : 'x') });
+    assert.deepEqual(found.map((j) => j.version), ['Java 21.0.7 (64-bit)', 'Java 17.0.2']);
+    const broken = await ps.detectJavas({ places, test: async () => { throw new Error('no'); } });
+    assert.deepEqual(broken, [], "Javas that don't run are left out");
+  } finally {
+    box.cleanup();
+  }
+});

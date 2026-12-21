@@ -73,7 +73,7 @@ FAQ_TEASER = ["allowed", "free", "smartscreen", "java"]
 
 # Feature groups: (id, icon, item ids, screenshots). Text lives in i18n features.<group>.*
 FEATURE_GROUPS = [
-    ("launcher", "rocket", ["play", "library", "browse", "modfix", "pvpstyles", "updates", "store", "friends"],
+    ("launcher", "rocket", ["play", "library", "profiles", "browse", "modfix", "pvpstyles", "updates", "store", "friends"],
      ["launcher-home", "launcher-library", "launcher-browse"]),
     ("hud", "layout", ["modules", "editor", "menu", "themes", "profiles", "serverhud"], ["hud-editor", "menu"]),
     ("map", "map", ["minimap", "worldmap", "waypoints", "beams", "slime", "nether"],

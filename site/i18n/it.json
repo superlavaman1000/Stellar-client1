@@ -332,6 +332,10 @@
           "friends": {
             "title": "Amici",
             "desc": "Vedi quali amici sono online ed entra nel server su cui stanno giocando, direttamente dal launcher."
+          },
+          "profiles": {
+            "title": "Impostazioni del profilo",
+            "desc": "Un pulsante Impostazioni su ogni profilo, come nella Modrinth App: nome e icona, duplica, versione di Minecraft e Fabric, ripara, memoria, Java (con Rileva), argomenti Java, variabili d'ambiente, dimensioni della finestra e hook di avvio."
           }
         }
       },
@@ -485,7 +489,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Combatti contro KremyryTheTrainer nel tuo mondo di allenamento. Scegli una modalità MCTiers con /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe o Mace): ricevete entrambi il kit MCTiers, combatte come si gioca quella modalità e diventa più forte a ogni round che vinci. Allenati con 6 esercizi (/drills) il cui livello segue i tuoi risultati e combatti su 3 mappe: City, Desert Oasis e Dojo. Il Concourse ha un pulsante per ogni arena, mappa, esercizio e percorso, tra cui 6 percorsi a tempo di parkour e su ghiaccio. Avvialo dal pulsante Practice del launcher."
+            "desc": "Combatti contro KremyryTheTrainer nel tuo mondo di allenamento. L'allenatore gioca come una persona: fa strafe, W-tap e jump reset in modo diverso ogni round, e ai livelli bassi commette errori da principiante. Scegli una modalità MCTiers con /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe o Mace): ricevete entrambi il kit MCTiers, combatte come si gioca quella modalità e diventa più forte a ogni round che vinci. Allenati con 6 esercizi (/drills) il cui livello segue i tuoi risultati e combatti su 3 mappe: City, Desert Oasis e Dojo. Il Concourse ha un pulsante per ogni arena, mappa, esercizio e percorso, tra cui 6 percorsi a tempo di parkour e su ghiaccio. Avvialo dal pulsante Practice del launcher."
           },
           "insights": {
             "title": "Stellar Insights",

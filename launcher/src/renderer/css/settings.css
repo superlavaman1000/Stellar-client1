@@ -569,41 +569,70 @@
 .imp-none { margin-top: 14px; }
 .lib-empty-actions { justify-content: center; gap: 8px; flex-wrap: wrap; }
 
-/* Profile settings (the Settings button on a profile): tabs on the left, the tab's settings on the right. */
-.modal.ps-modal { width: min(820px, 100%); }
-.ps-modal .modal-head .grow { min-width: 0; }
-.ps-modal .ps-head-tile { padding: 0; overflow: hidden; background: none; }
-.ps-modal .ps-head-tile .tile { width: 42px; height: 42px; border-radius: var(--r-sm); font-size: 14px; }
-.ps-layout { display: grid; grid-template-columns: 190px 1fr; gap: 20px; min-height: 380px; }
-.ps-tabs { display: flex; flex-direction: column; gap: 2px; padding-right: 14px; border-right: 1px solid var(--line); }
-.ps-tabs button { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-2); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.15s, color 0.15s; }
-.ps-tabs button svg { width: 16px; height: 16px; flex: none; opacity: 0.8; }
+/* Profile settings (the Settings button on a profile), laid out like the Modrinth App's instance settings. */
+.modal.ps-modal { width: min(880px, 100%); padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: min(720px, calc(100vh - 60px)); }
+.ps-top { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.ps-top h2 { flex: 1; min-width: 0; margin: 0; font-size: 21px; display: flex; align-items: center; gap: 12px; white-space: nowrap; overflow: hidden; }
+.ps-crumb { color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
+.ps-chev { color: var(--text-3); font-weight: 400; }
+.ps-close { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-2); background: rgba(var(--tint), 0.05); color: var(--text-2); cursor: pointer; }
+.ps-close:hover { background: rgba(var(--tint), 0.1); color: var(--text-hi); }
+.ps-close svg { width: 16px; height: 16px; }
+.ps-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px 1fr; }
+.ps-tabs { display: flex; flex-direction: column; gap: 2px; padding: 14px 14px; border-right: 1px solid var(--line); overflow-y: auto; }
+.ps-group { padding: 10px 6px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.ps-group:first-child { padding-top: 0; }
+.ps-tabs button { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--text-2); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.ps-tabs button svg { width: 18px; height: 18px; flex: none; }
 .ps-tabs button:hover { background: rgba(var(--tint), 0.05); color: var(--text); }
-.ps-tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--text-hi); }
-.ps-tabs button[aria-selected="true"] svg { color: var(--accent); opacity: 1; }
-.ps-body { min-width: 0; }
-.ps-body > .field:first-child, .ps-body > .ps-row:first-child { margin-top: 0; }
-.ps-row { padding: 14px 0; border-top: 1px solid var(--line); }
-.ps-body > .ps-row:first-child { border-top: 0; padding-top: 0; }
-.ps-row-head { display: flex; align-items: center; gap: 16px; }
-.ps-row-body { margin-top: 12px; transition: opacity 0.15s; }
-.ps-row-body[inert] { opacity: 0.4; }
-.ps-row-body .field:last-child { margin-bottom: 0; }
-.ps-sub { margin-bottom: 12px; }
+.ps-tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
+.ps-body { min-width: 0; padding: 20px 24px 26px; overflow-y: auto; }
+.ps-body h3 { margin: 0 0 10px; font-size: 15.5px; color: var(--text-hi); }
+.ps-body h3:not(:first-child) { margin-top: 24px; }
+.ps-field { margin-bottom: 20px; }
+.ps-label { margin-bottom: 6px; font-weight: 700; font-size: 14px; color: var(--text-hi); }
+.ps-field > .opt-hint { margin: -3px 0 8px; }
+.ps-after { margin-top: 7px; }
+.ps-ok { color: var(--good-text, #86efac); }
+.ps-general { display: flex; gap: 24px; align-items: flex-start; }
+.ps-general > .grow { min-width: 0; }
+.ps-icon-card { display: flex; gap: 10px; flex: none; }
+.ps-icon .tile { width: 112px; height: 112px; border-radius: 16px; font-size: 32px; }
+.ps-icon-btns { display: flex; flex-direction: column; gap: 6px; }
+.ps-info { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 12px; background: rgba(var(--tint), 0.03); border: 1px solid var(--line-2); }
+.ps-info > div { display: flex; justify-content: space-between; gap: 16px; }
+.ps-info span { color: var(--text-2); }
+.ps-info b { color: var(--text-hi); }
+.ps-body > .ps-info + .btn, .ps-body > .ps-info + .ps-edit { margin-top: 12px; }
+.btn-warn { background: #f59e0b; border-color: transparent; color: #1a1206; }
+.btn-warn:hover:not(:disabled) { background: #fbbf24; }
+.ps-warn { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; color: var(--text-2); font-size: 12.5px; }
+.ps-warn svg { width: 16px; height: 16px; flex: none; color: #f59e0b; margin-top: 1px; }
+.ps-edit { margin-top: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(var(--tint), 0.02); }
+.ps-edit .ps-field { margin-bottom: 12px; }
+.ps-edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .ps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
-.ps-java { gap: 8px; flex-wrap: nowrap; }
-.ps-java input { flex: 1; min-width: 0; }
-.ps-test { margin-top: 8px; }
-.ps-icon-row { gap: 10px; align-items: center; }
-.ps-icon .tile { width: 56px; height: 56px; border-radius: var(--r); font-size: 18px; }
-.ps-facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 18px; padding: 12px 14px; border-radius: var(--r); background: rgba(var(--tint), 0.03); border: 1px solid var(--line); }
-.ps-facts > div { display: flex; flex-direction: column; gap: 2px; }
-.ps-facts b { color: var(--text-hi); }
 .ps-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ps-chips .chip-btn.is-on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.ps-apply { margin-top: 4px; margin-bottom: 8px; }
-.ps-body textarea { width: 100%; min-height: 84px; padding: 10px 12px; resize: vertical; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 12.5px; }
-@media (max-width: 720px) {
+.ps-sec-head { display: flex; align-items: center; gap: 8px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.ps-sec-head h3 { margin: 0 0 2px; }
+.ps-fields { border: 0; margin: 0; padding: 0; min-width: 0; transition: opacity 0.15s; }
+.ps-fields:disabled { opacity: 0.45; }
+.ps-mem { gap: 10px; align-items: center; flex-wrap: nowrap; }
+.ps-mem input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.ps-mem .ps-mem-box { width: 84px; flex: none; text-align: right; }
+.mem-warn.is-on { display: block; margin-top: 8px; }
+.ps-java { gap: 8px; flex-wrap: nowrap; }
+.ps-java input { flex: 1; min-width: 0; }
+.ps-javas { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.ps-java-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line-2); background: rgba(var(--tint), 0.03); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ps-java-pick span { color: var(--text-3); font-size: 11.5px; word-break: break-all; }
+.ps-java-pick:hover, .ps-java-pick.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.ps-toggle-row { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.ps-body textarea { width: 100%; min-height: 70px; padding: 10px 12px; resize: vertical; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 12.5px; }
+@media (max-width: 760px) {
   .ps-layout { grid-template-columns: 1fr; }
-  .ps-tabs { flex-direction: row; flex-wrap: wrap; border-right: 0; padding-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .ps-tabs { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); }
+  .ps-group { display: none; }
+  .ps-general { flex-direction: column-reverse; }
 }

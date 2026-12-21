@@ -332,6 +332,10 @@
           "friends": {
             "title": "Friends",
             "desc": "See which friends are online and join the server they're playing on, right from the launcher."
+          },
+          "profiles": {
+            "title": "Profile settings",
+            "desc": "A Settings button on every profile, like the Modrinth App's: name and icon, duplicate, Minecraft and Fabric version, repair, memory, Java (with Detect), Java arguments, environment variables, window size and launch hooks."
           }
         }
       },
@@ -485,7 +489,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Fight KremyryTheTrainer in your own practice world. Pick an MCTiers mode with /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe or Mace): you both get the MCTiers kit, it fights the way that mode is played, and it gets harder each round you win. Train with 6 drills (/drills) whose levels follow how you do, and fight on 3 maps: City, Desert Oasis and Dojo. The Concourse has a button for every arena, map, drill and course, including 6 timed parkour and ice courses. Start it from the launcher's Practice button."
+            "desc": "Fight KremyryTheTrainer in your own practice world. The trainer plays like a person: it strafes, W-taps and jump-resets differently every round, and weaker levels make beginner mistakes. Pick an MCTiers mode with /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe or Mace): you both get the MCTiers kit, it fights the way that mode is played, and it gets harder each round you win. Train with 6 drills (/drills) whose levels follow how you do, and fight on 3 maps: City, Desert Oasis and Dojo. The Concourse has a button for every arena, map, drill and course, including 6 timed parkour and ice courses. Start it from the launcher's Practice button."
           },
           "insights": {
             "title": "Stellar Insights",

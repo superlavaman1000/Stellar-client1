@@ -183,4 +183,70 @@ function testJava(javaPath, spawnFn = spawn) {
   });
 }
 
-module.exports = { EMPTY, apply, effective, windowArgs, words, command, hookEnv, runHook, testJava };
+/**
+ * Folders where Java is usually found on this PC: the launcher's own downloads, Minecraft's, the Modrinth App's,
+ * and JDKs installed in Program Files or named by JAVA_HOME. Each is searched a few levels deep for bin\javaw.
+ */
+function javaPlaces(env = process.env) {
+  const path = require('path');
+  const out = [];
+  const add = (...parts) => parts.every(Boolean) && out.push(path.join(...parts));
+  try {
+    add(require('./paths').runtimes());
+  } catch {
+    // no launcher folder (tests)
+  }
+  add(env.APPDATA, '.minecraft', 'runtime');
+  add(env.APPDATA, 'ModrinthApp', 'meta', 'java_versions');
+  add(env.LOCALAPPDATA, 'Packages', 'Microsoft.4297127D64EC6_8wekyb3d8bbwe', 'LocalCache', 'Local', 'runtime');
+  for (const base of [env.ProgramFiles, env['ProgramFiles(x86)']]) {
+    for (const vendor of ['Java', 'Eclipse Adoptium', 'Zulu', 'Microsoft', 'Amazon Corretto', 'BellSoft', 'Semeru']) add(base, vendor);
+  }
+  if (env.JAVA_HOME) out.push(env.JAVA_HOME);
+  return out;
+}
+
+/** Every java(w) found under these folders (up to 5 levels down), each once. */
+function findJavas(places, fsImpl = require('fs')) {
+  const path = require('path');
+  const exe = process.platform === 'win32' ? 'javaw.exe' : 'java';
+  const found = new Set();
+  const walk = (dir, depth) => {
+    const candidate = path.join(dir, 'bin', exe);
+    try {
+      if (fsImpl.statSync(candidate).isFile()) {
+        found.add(candidate);
+        return;
+      }
+    } catch {
+      // not here
+    }
+    if (depth <= 0) return;
+    let entries = [];
+    try {
+      entries = fsImpl.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) if (e.isDirectory()) walk(path.join(dir, e.name), depth - 1);
+  };
+  for (const place of places) walk(place, 5);
+  return [...found];
+}
+
+/** The Javas on this PC that run, with their versions, newest first: [{ path, version }]. */
+async function detectJavas({ places = javaPlaces(), test = testJava } = {}) {
+  const results = await Promise.all(
+    findJavas(places).slice(0, 24).map(async (p) => {
+      try {
+        return { path: p, version: await test(p) };
+      } catch {
+        return null;
+      }
+    })
+  );
+  const major = (v) => Number(/Java (\d+)/.exec(v)?.[1] || 0);
+  return results.filter(Boolean).sort((a, b) => major(b.version) - major(a.version));
+}
+
+module.exports = { EMPTY, apply, effective, windowArgs, words, command, hookEnv, runHook, testJava, javaPlaces, findJavas, detectJavas };

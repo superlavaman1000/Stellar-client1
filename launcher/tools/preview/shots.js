@@ -179,6 +179,7 @@ function register() {
   handle('instances:clearIcon', (id) => instances.setIcon(id, null));
   handle('instances:pickJava', () => null);
   handle('instances:testJava', () => 'Java 21.0.5 (64-bit)');
+  handle('instances:detectJava', () => [{ path: 'C:\\Program Files\\Eclipse Adoptium\\jdk-25\\bin\\javaw.exe', version: 'Java 25.0.1 (64-bit)' }, { path: 'C:\\Users\\You\\AppData\\Roaming\\.minecraft\\runtime\\java-runtime-delta\\bin\\javaw.exe', version: 'Java 21.0.7 (64-bit)' }]);
   handle('instances:setVersion', (id) => instances.get(id));
   handle('versions:fabricLoaders', () => [{ version: '0.20.1', stable: true }, { version: '0.20.0', stable: true }, { version: '0.20.2-beta.1', stable: false }]);
   handle('auth:status', () => ({ configured: true, dev: false, offline: true, account: null, accounts: [] }));
@@ -259,6 +260,9 @@ const SCENARIOS = [
   { name: 'default-profile-window', run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'window')`, wait: 1200 },
   { name: 'default-profile-java', run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'java')`, wait: 1200 },
   { name: 'default-profile-hooks', run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'hooks')`, wait: 1200 },
+  { name: 'default-profile-install-edit', run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'install'); setTimeout(() => document.querySelector('[data-ps-action=edit]')?.click(), 400)`, wait: 1800 },
+  { name: 'default-profile-java-detect', run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'java'); setTimeout(() => document.querySelector('[data-ps-action=java-detect]')?.click(), 400)`, wait: 1600 },
+  { name: 'default-profile-window-default', run: () => `go('instance', ${JSON.stringify(ids.stellar)}); openProfileSettings(${JSON.stringify(ids.stellar)}, 'window')`, wait: 1200 },
   { name: 'default-profile-stellar-install', run: () => `go('instance', ${JSON.stringify(ids.stellar)}); openProfileSettings(${JSON.stringify(ids.stellar)}, 'install')`, wait: 1600 },
   { name: 'daylight-profile-java', look: { theme: 'daylight' }, run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'java')`, wait: 1200 },
   { name: 'default-browse', run: "state.browse.type = 'mod'; go('browse')" },

@@ -332,6 +332,10 @@
           "friends": {
             "title": "Bạn bè",
             "desc": "Xem bạn bè nào đang online và vào server họ đang chơi, ngay từ launcher."
+          },
+          "profiles": {
+            "title": "Cài đặt hồ sơ",
+            "desc": "Nút Cài đặt trên mọi hồ sơ, giống Modrinth App: tên và biểu tượng, nhân bản, phiên bản Minecraft và Fabric, sửa chữa, bộ nhớ, Java (có Dò tìm), tham số Java, biến môi trường, kích thước cửa sổ và launch hook."
           }
         }
       },
@@ -485,7 +489,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Đấu với KremyryTheTrainer trong thế giới luyện tập của riêng bạn. Chọn một chế độ MCTiers bằng /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe hoặc Mace): cả hai nhận kit MCTiers, bot đánh đúng kiểu của chế độ đó và mạnh hơn sau mỗi hiệp bạn thắng. Luyện với 6 bài tập (/drills) có cấp độ theo sát phong độ của bạn và đấu trên 3 bản đồ: City, Desert Oasis và Dojo. Concourse có nút cho mọi đấu trường, bản đồ, bài tập và đường chạy, gồm 6 đường parkour và băng có tính giờ. Mở từ nút Practice của launcher."
+            "desc": "Đấu với KremyryTheTrainer trong thế giới luyện tập của riêng bạn. Huấn luyện viên chơi như người thật: strafe, W-tap và jump reset khác nhau mỗi hiệp, và ở cấp thấp thì mắc lỗi của người mới. Chọn một chế độ MCTiers bằng /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe hoặc Mace): cả hai nhận kit MCTiers, bot đánh đúng kiểu của chế độ đó và mạnh hơn sau mỗi hiệp bạn thắng. Luyện với 6 bài tập (/drills) có cấp độ theo sát phong độ của bạn và đấu trên 3 bản đồ: City, Desert Oasis và Dojo. Concourse có nút cho mọi đấu trường, bản đồ, bài tập và đường chạy, gồm 6 đường parkour và băng có tính giờ. Mở từ nút Practice của launcher."
           },
           "insights": {
             "title": "Stellar Insights",

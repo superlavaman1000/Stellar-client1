@@ -3263,18 +3263,16 @@ async function loadMods(id) {
 }
 
 // ---------- profile settings ----------
-// The Settings button on a profile, like the Modrinth App's instance settings: General, Installation, Window,
-// Java and memory, Launch hooks. Each setting is off until switched on, and then wins over the launcher's
-// Settings for this profile only (main/profile-settings.js). Changes save as you make them.
+// The Settings button on a profile, laid out like the Modrinth App's instance settings: "<profile> > Settings",
+// Profile (General, Installation) and Game (Java and memory, Window, Launch hooks) tabs. A Game tab uses the
+// launcher's Settings until you press Customize, and then only for this profile (main/profile-settings.js).
+// Changes save as you make them.
 
-const PS_TABS = [
-  ['general', 'General', 'settings'],
-  ['install', 'Installation', 'download'],
-  ['window', 'Window', 'library'],
-  ['java', 'Java and memory', 'repair'],
-  ['hooks', 'Launch hooks', 'play'],
+const PS_GROUPS = [
+  ['Profile', [['general', 'General', 'about'], ['install', 'Installation', 'repair']]],
+  ['Game', [['java', 'Java and memory', 'advanced'], ['window', 'Window', 'appearance'], ['hooks', 'Launch hooks', 'game']]],
 ];
-const ps = { id: null, tab: 'general', javaOn: false, install: null, javaTest: '' };
+const ps = { id: null, tab: 'general', install: null, editing: false, javaTest: '', javas: null, detecting: false };
 
 function psInst() {
   return state.instances.find((i) => i.id === ps.id);
@@ -3284,148 +3282,146 @@ function psOwn(inst) {
   return { window: null, javaPath: null, memoryMb: null, gcPreset: null, javaArgs: null, env: null, hooks: null, ...(inst.settings || {}) };
 }
 
-/** A row: title and hint on the left, a switch on the right; body (the setting itself) below when given. */
-function psRow(key, title, hint, on, body = '') {
-  return `<div class="ps-row${on ? ' is-on' : ''}">
-    <div class="ps-row-head">
-      <div class="grow"><div class="opt-title">${esc(title)}</div><div class="opt-hint">${hint}</div></div>
-      <button type="button" class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${esc(title)}" data-ps-toggle="${key}"></button>
-    </div>
-    ${body ? `<div class="ps-row-body"${on ? '' : ' inert'}>${body}</div>` : ''}
-  </div>`;
+/** A Game tab's head: what it's using, and Launcher settings / Customize (or Use launcher settings). */
+function psHead(title, custom, group) {
+  return `<div class="ps-sec-head">
+      <div class="grow"><h3>${esc(title)}</h3><div class="opt-hint">${custom ? 'Customized for this profile.' : 'Using the defaults from your launcher settings.'}</div></div>
+      <button type="button" class="btn btn-sm" data-ps-action="app-settings">${ICONS.settings} Launcher settings</button>
+      ${custom
+        ? `<button type="button" class="btn btn-sm" data-ps-reset="${group}">Use launcher settings</button>`
+        : `<button type="button" class="btn btn-sm btn-primary" data-ps-custom="${group}">${ICONS.settings} Customize</button>`}
+    </div>`;
+}
+
+function psField(label, hint, control) {
+  return `<div class="ps-field"><div class="ps-label">${esc(label)}</div>${hint ? `<div class="opt-hint">${hint}</div>` : ''}${control}</div>`;
 }
 
 function psGeneral(inst) {
   const busy = statusOf(inst.id) !== 'idle';
-  return `
-    <div class="field">
-      <label>Icon</label>
-      <div class="row ps-icon-row">
-        <div class="ps-icon">${tileHtml(inst, true)}</div>
-        <button type="button" class="btn btn-sm" data-ps-action="icon">${ICONS.folder} Choose a picture</button>
+  return `<div class="ps-general">
+    <div class="grow">
+      ${psField('Name', '', `<input type="text" id="ps-name" value="${esc(inst.name)}" maxlength="40" spellcheck="false" data-ps-field="name">`)}
+      ${psField('Duplicate', '', `<button type="button" class="btn btn-sm" data-ps-action="duplicate" ${busy ? 'disabled title="Close the game first"' : ''}>${I.copy} Duplicate</button>
+        <div class="opt-hint ps-after">Creates a copy of this profile, including worlds, configs, mods and settings.${inst.stellar ? ' The copy is a normal profile with Add Stellar on.' : ''}</div>`)}
+      ${psField('Delete profile', '', `<button type="button" class="btn btn-sm btn-danger-solid" data-ps-action="delete" ${busy ? 'disabled title="Close the game first"' : ''}>${ICONS.trash} Delete profile</button>
+        <div class="opt-hint ps-after">Permanently deletes this profile from your PC, including your worlds, configs and everything installed. Once deleted it can't be recovered.</div>`)}
+    </div>
+    <div class="ps-icon-card">
+      <div class="ps-icon">${tileHtml(inst, true)}</div>
+      <div class="ps-icon-btns">
+        <button type="button" class="btn btn-sm" data-ps-action="icon">${ICONS.download} Upload</button>
         ${inst.icon ? '<button type="button" class="btn btn-sm" data-ps-action="icon-clear">Remove</button>' : ''}
       </div>
     </div>
-    <div class="field">
-      <label for="ps-name">Name</label>
-      <input type="text" id="ps-name" value="${esc(inst.name)}" maxlength="40" spellcheck="false" data-ps-field="name">
-    </div>
-    <div class="ps-row"><div class="ps-row-head">
-      <div class="grow"><div class="opt-title">Duplicate</div><div class="opt-hint">A copy of this profile with the same mods, worlds, packs and settings.${inst.stellar ? ' The copy is a normal profile with Add Stellar on.' : ''}</div></div>
-      <button type="button" class="btn btn-sm" data-ps-action="duplicate" ${busy ? 'disabled title="Close the game first"' : ''}>Duplicate</button>
-    </div></div>
-    <div class="ps-row"><div class="ps-row-head">
-      <div class="grow"><div class="opt-title">Delete</div><div class="opt-hint">Removes the profile's folder: its worlds, mods and settings.</div></div>
-      <button type="button" class="btn btn-sm btn-danger" data-ps-action="delete" ${busy ? 'disabled title="Close the game first"' : ''}>${ICONS.trash} Delete</button>
-    </div></div>`;
+  </div>`;
 }
 
 function psInstall(inst) {
   const busy = statusOf(inst.id) !== 'idle';
-  const head = `<div class="ps-facts">
-      <div><span class="faint">Minecraft</span><b>${esc(inst.mcVersion)}</b></div>
-      <div><span class="faint">Loader</span><b>${inst.loader === 'fabric' ? 'Fabric' : 'Vanilla'}</b></div>
-      ${inst.loader === 'fabric' ? `<div><span class="faint">Fabric Loader</span><b>${esc(inst.loaderVersion || 'Newest')}</b></div>` : ''}
+  const info = `<h3>Installation info</h3>
+    <div class="ps-info">
+      <div><span>Platform</span><b>${inst.loader === 'fabric' ? 'Fabric' : 'Vanilla'}</b></div>
+      <div><span>Game version</span><b>${esc(inst.mcVersion)}</b></div>
+      ${inst.loader === 'fabric' ? `<div><span>Fabric version</span><b>${esc(inst.loaderVersion || 'Newest')}</b></div>` : ''}
+      ${inst.stellar || inst.addStellar ? '<div><span>Stellar Client</span><b>Kept up to date</b></div>' : ''}
     </div>`;
-  const repair = `<div class="ps-row"><div class="ps-row-head">
-      <div class="grow"><div class="opt-title">Repair</div><div class="opt-hint">Checks every game file and downloads damaged or missing ones again.</div></div>
-      <button type="button" class="btn btn-sm" data-ps-action="repair" ${busy ? 'disabled title="Close the game first"' : ''}>${ICONS.repair} Repair</button>
-    </div></div>`;
-  if (inst.stellar) {
-    const info = state.stellarVersions;
-    const list = info
-      ? info.versions
-          .filter((v) => v.available || v.version === info.current)
-          .map((v) => `<button type="button" class="chip-btn${v.version === info.current ? ' is-on' : ''}" data-stellar-version="${esc(v.version)}" ${busy ? 'disabled' : ''}>${esc(v.version)}</button>`)
-          .join('')
+  const repair = `<h3>Repair profile</h3>
+    <button type="button" class="btn btn-sm" data-ps-action="repair" ${busy ? 'disabled title="Close the game first"' : ''}>${ICONS.repair} Repair</button>
+    <div class="opt-hint ps-after">Checks every Minecraft file for damage and downloads broken or missing ones again. Try it when the game won't start because of the launcher.</div>`;
+  let edit = '';
+  if (!ps.editing) {
+    edit = `<button type="button" class="btn btn-sm btn-warn" data-ps-action="edit" ${busy ? 'disabled title="Close the game first"' : ''}>${I.pen} Edit</button>
+      <div class="ps-warn">${I.warning || ''}<span>${inst.stellar ? 'Switching Minecraft version installs Stellar, Fabric and your mods for that version. Your worlds stay.' : 'We don\u2019t recommend changing the installation after installing mods. If you do, the mod fixer checks your mods when you press Play.'}</span></div>`;
+  } else if (inst.stellar) {
+    const sv = state.stellarVersions;
+    const chips = sv
+      ? sv.versions.filter((v) => v.available || v.version === sv.current)
+          .map((v) => `<button type="button" class="chip-btn${v.version === sv.current ? ' is-on' : ''}" data-stellar-version="${esc(v.version)}">${esc(v.version)}</button>`).join('')
       : '<span class="muted">Loading versions…</span>';
-    return `${head}
-      <div class="field"><label>Minecraft version</label><div class="ps-chips">${list}</div>
-      <div class="hint">Stellar Client is made for each of these. The launcher installs Stellar, Fabric and your mods for the one you pick. Your worlds stay.</div></div>
-      ${repair}`;
+    edit = `<div class="ps-edit">${psField('Minecraft version', 'Stellar Client is made for each of these.', `<div class="ps-chips">${chips}</div>`)}
+      <div class="ps-edit-actions"><button type="button" class="btn btn-sm" data-ps-action="edit-cancel">Done</button></div></div>`;
+  } else {
+    const d = ps.install;
+    let form = '<span class="muted">Loading versions…</span>';
+    if (d && d.error) form = `<div class="error-box">${esc(d.error)}</div>`;
+    else if (d && d.versions) {
+      const games = d.loader === 'fabric' ? d.versions.filter((v) => d.fabricGames.includes(v)) : d.versions;
+      const loaders = d.loaders || [];
+      const same = d.mc === inst.mcVersion && d.loader === inst.loader && (d.loader !== 'fabric' || d.lv === inst.loaderVersion);
+      form = `<div class="ps-grid">
+          ${psField('Platform', '', `<select id="ps-loader" data-ps-install="loader"><option value="vanilla" ${d.loader === 'vanilla' ? 'selected' : ''}>Vanilla</option><option value="fabric" ${d.loader === 'fabric' ? 'selected' : ''}>Fabric</option></select>`)}
+          ${psField('Game version', '', `<select id="ps-mc" data-ps-install="mc">${games.map((v) => `<option ${v === d.mc ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`)}
+          ${d.loader === 'fabric' ? psField('Fabric version', '', `<select id="ps-lv" data-ps-install="lv">${loaders.length ? loaders.map((l) => `<option value="${esc(l.version)}" ${l.version === d.lv ? 'selected' : ''}>${esc(l.version)}${l.stable ? '' : ' (beta)'}</option>`).join('') : '<option value="">Newest</option>'}</select>`) : ''}
+        </div>
+        <div class="ps-edit-actions">
+          <button type="button" class="btn btn-sm" data-ps-action="edit-cancel">Cancel</button>
+          <button type="button" class="btn btn-sm btn-primary" data-ps-action="install" ${same ? 'disabled' : ''}>Save installation</button>
+        </div>`;
+    }
+    edit = `<div class="ps-edit">${form}</div>`;
   }
-  const d = ps.install;
-  let form = '<span class="muted">Loading versions…</span>';
-  if (d && d.error) form = `<div class="error-box">${esc(d.error)}</div>`;
-  else if (d && d.versions) {
-    const games = d.loader === 'fabric' ? d.versions.filter((v) => d.fabricGames.includes(v)) : d.versions;
-    const loaders = d.loaders || [];
-    form = `
-      <div class="ps-grid">
-        <div class="field"><label for="ps-loader">Loader</label>
-          <select id="ps-loader" data-ps-install="loader">
-            <option value="vanilla" ${d.loader === 'vanilla' ? 'selected' : ''}>Vanilla</option>
-            <option value="fabric" ${d.loader === 'fabric' ? 'selected' : ''}>Fabric</option>
-          </select></div>
-        <div class="field"><label for="ps-mc">Minecraft version</label>
-          <select id="ps-mc" data-ps-install="mc">${games.map((v) => `<option ${v === d.mc ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
-        ${d.loader === 'fabric' ? `<div class="field"><label for="ps-lv">Fabric Loader</label>
-          <select id="ps-lv" data-ps-install="lv">${loaders.length ? loaders.map((l) => `<option value="${esc(l.version)}" ${l.version === d.lv ? 'selected' : ''}>${esc(l.version)}${l.stable ? '' : ' (beta)'}</option>`).join('') : '<option value="">Newest</option>'}</select></div>` : ''}
-      </div>
-      <div class="hint">Mods made for another version are checked when you press Play, and the mod fixer offers the right ones. A world opened in a newer Minecraft can't go back to an older one.</div>
-      <div class="modal-actions ps-apply"><button type="button" class="btn btn-primary" data-ps-action="install" ${busy || (d.mc === inst.mcVersion && d.loader === inst.loader && (d.loader !== 'fabric' || d.lv === inst.loaderVersion)) ? 'disabled' : ''}>Change installation</button></div>`;
-  }
-  return `${head}${form}${repair}`;
-}
-
-function psWindow(inst) {
-  const w = psOwn(inst).window;
-  const on = Boolean(w);
-  const v = w || { fullscreen: false, width: 854, height: 480 };
-  return psRow('window', 'Custom window size', 'The game window this profile opens with. Off: Minecraft\u2019s own size.', on, `
-    <div class="ps-row-head ps-sub">
-      <div class="grow"><div class="opt-title">Fullscreen</div><div class="opt-hint">Start the game in fullscreen.</div></div>
-      <button type="button" class="switch ${v.fullscreen ? 'on' : ''}" role="switch" aria-checked="${v.fullscreen}" aria-label="Fullscreen" data-ps-toggle="fullscreen"></button>
-    </div>
-    <div class="ps-grid">
-      <div class="field"><label for="ps-w">Width</label><input type="text" inputmode="numeric" id="ps-w" value="${v.width}" data-ps-field="width"></div>
-      <div class="field"><label for="ps-h">Height</label><input type="text" inputmode="numeric" id="ps-h" value="${v.height}" data-ps-field="height"></div>
-    </div>`);
+  return `${info}${edit}${repair}`;
 }
 
 function psJava(inst) {
   const o = psOwn(inst);
   const s = state.settings || {};
+  const custom = ['javaPath', 'memoryMb', 'gcPreset', 'javaArgs', 'env'].some((k) => o[k] !== null);
   const total = state.totalMemMb || 8192;
-  const memMax = Math.max(2048, Math.floor((total * 0.75) / 512) * 512);
   const mem = o.memoryMb ?? s.memoryMb ?? 4096;
-  const javaOn = o.javaPath !== null || ps.javaOn;
-  const envText = o.env ? Object.entries(o.env).map(([k, v]) => `${k}=${v}`).join('\n') : '';
   const gc = o.gcPreset ?? s.gcPreset ?? 'optimized';
-  return [
-    psRow('java', 'Custom Java installation', `Off: ${s.javaPath ? 'the Java from Settings' : 'the launcher downloads the right Java for this Minecraft version'}.`, javaOn, `
-      <div class="row ps-java">
-        <input type="text" id="ps-java" value="${esc(o.javaPath || '')}" placeholder="C:\\Program Files\\Java\\jdk-21\\bin\\javaw.exe" spellcheck="false" data-ps-field="javaPath">
+  const envText = o.env ? Object.entries(o.env).map(([k, v]) => `${k}=${v}`).join('\n') : '';
+  const javaList = ps.javas && ps.javas.length
+    ? `<div class="ps-javas">${ps.javas.map((j) => `<button type="button" class="ps-java-pick${j.path === o.javaPath ? ' is-on' : ''}" data-ps-java="${esc(j.path)}"><b>${esc(j.version)}</b><span>${esc(j.path)}</span></button>`).join('')}</div>`
+    : ps.javas ? '<div class="opt-hint ps-after">No Java found on this PC. The launcher downloads the right one by itself.</div>' : '';
+  return `${psHead('Java and memory settings', custom, 'java')}
+    <fieldset class="ps-fields" ${custom ? '' : 'disabled'}>
+      ${psField('Memory allocation', '', `<div class="row ps-mem">
+        <span class="faint">1 GB</span>
+        <input type="range" id="ps-mem" min="1024" max="${Math.max(2048, Math.floor(total / 512) * 512)}" step="512" value="${mem}" data-ps-field="memoryMb">
+        <span class="faint">${(total / 1024).toFixed(1)} GB</span>
+        <input type="text" inputmode="numeric" class="ps-mem-box" id="ps-mem-box" value="${mem}" data-ps-field="memoryBox" aria-label="Memory in MB"><span class="faint">MB</span>
+      </div>${mem > total / 2 ? '<div class="mem-warn is-on">More than half your memory. Windows may slow down while you play.</div>' : ''}`)}
+      ${psField('Java installation', o.javaPath ? '' : 'Empty: the launcher downloads the right Java for this Minecraft version.', `<div class="row ps-java">
+        <input type="text" id="ps-java" value="${esc(o.javaPath || '')}" placeholder="Automatic" spellcheck="false" data-ps-field="javaPath">
+        <button type="button" class="btn btn-sm" data-ps-action="java-detect">${ICONS.browse} ${ps.detecting ? 'Detecting…' : 'Detect'}</button>
         <button type="button" class="btn btn-sm" data-ps-action="java-browse">${ICONS.folder} Browse</button>
-        <button type="button" class="btn btn-sm" data-ps-action="java-test">Test</button>
-      </div>
-      ${ps.javaTest ? `<div class="hint ps-test">${esc(ps.javaTest)}</div>` : ''}`),
-    psRow('mem', 'Custom memory', `Off: ${((s.memoryMb || 4096) / 1024).toFixed(1)} GB from Settings.`, o.memoryMb !== null, `
-      <div class="row mem-row">
-        <div class="range-wrap mem-range"><input type="range" id="ps-mem" min="1024" max="${memMax}" step="512" value="${Math.min(mem, memMax)}" data-ps-field="memoryMb"></div>
-        <span class="mem-value" id="ps-mem-value">${(mem / 1024).toFixed(1)} GB</span>
-      </div>`),
-    psRow('args', 'Custom Java arguments', `Used instead of the ones from Settings${s.jvmArgs ? ` (${esc(s.jvmArgs)})` : ''}. Each one starts with "-".`, o.javaArgs !== null, `
-      <input type="text" id="ps-args" value="${esc(o.javaArgs ?? s.jvmArgs ?? '')}" placeholder="e.g. -XX:+AlwaysPreTouch" spellcheck="false" data-ps-field="javaArgs">`),
-    psRow('gc', 'Custom Java performance', 'How Java collects garbage for this profile.', o.gcPreset !== null, `
-      <select id="ps-gc" data-ps-field="gcPreset">
+        <button type="button" class="btn btn-sm" data-ps-action="java-test" ${o.javaPath ? '' : 'disabled'}>Test</button>
+      </div>${ps.javaTest ? `<div class="opt-hint ps-after ${/^Works/.test(ps.javaTest) ? 'ps-ok' : ''}">${esc(ps.javaTest)}</div>` : ''}${javaList}`)}
+      ${psField('Java arguments', 'Each one starts with "-".', `<input type="text" id="ps-args" value="${esc(o.javaArgs ?? s.jvmArgs ?? '')}" placeholder="Enter Java arguments…" spellcheck="false" data-ps-field="javaArgs">`)}
+      ${psField('Environment variables', 'One per line, KEY=value.', `<textarea id="ps-env" rows="3" spellcheck="false" placeholder="Enter environment variables…" data-ps-field="env">${esc(envText)}</textarea>`)}
+      ${psField('Java performance', 'How Java collects garbage. Its pauses are a common cause of stutters in fights.', `<select id="ps-gc" data-ps-field="gcPreset">
         <option value="optimized" ${gc === 'optimized' ? 'selected' : ''}>Optimized: tuned G1 for fewer stutters (recommended)</option>
         <option value="lowlatency" ${gc === 'lowlatency' ? 'selected' : ''}>Low latency: ZGC, smoothest frames, uses more memory</option>
         <option value="default" ${gc === 'default' ? 'selected' : ''}>Java defaults</option>
-      </select>`),
-    psRow('env', 'Environment variables', 'Set for the game when it starts. One per line, KEY=value.', o.env !== null, `
-      <textarea id="ps-env" rows="4" spellcheck="false" placeholder="e.g. __GL_THREADED_OPTIMIZATIONS=0" data-ps-field="env">${esc(envText)}</textarea>`),
-  ].join('');
+      </select>`)}
+    </fieldset>`;
+}
+
+function psWindow(inst) {
+  const w = psOwn(inst).window;
+  const v = w || { fullscreen: false, width: 854, height: 480 };
+  return `${psHead('Window settings', Boolean(w), 'window')}
+    <fieldset class="ps-fields" ${w ? '' : 'disabled'}>
+      <div class="ps-toggle-row"><div class="grow"><div class="ps-label">Fullscreen</div><div class="opt-hint">Make the game start in fullscreen when launched.</div></div>
+        <button type="button" class="switch ${v.fullscreen ? 'on' : ''}" role="switch" aria-checked="${v.fullscreen}" aria-label="Fullscreen" data-ps-toggle="fullscreen"></button></div>
+      ${psField('Width', 'The width of the game window when launched.', `<input type="text" inputmode="numeric" id="ps-w" value="${v.width}" data-ps-field="width">`)}
+      ${psField('Height', 'The height of the game window when launched.', `<input type="text" inputmode="numeric" id="ps-h" value="${v.height}" data-ps-field="height">`)}
+    </fieldset>`;
 }
 
 function psHooks(inst) {
   const h = psOwn(inst).hooks;
   const v = h || { pre: '', wrapper: '', post: '' };
   const vars = /Windows/.test(navigator.userAgent) ? '%INST_DIR%, %INST_NAME%, %INST_ID% and %INST_JAVA%' : '$INST_DIR, $INST_NAME, $INST_ID and $INST_JAVA';
-  return psRow('hooks', 'Custom launch hooks', `Commands run for this profile, in its folder. They can use ${vars}.`, Boolean(h), `
-    <div class="field"><label for="ps-pre">Pre-launch</label><input type="text" id="ps-pre" value="${esc(v.pre)}" placeholder="Runs before the game starts. If it fails, the game doesn't start." spellcheck="false" data-ps-field="pre"></div>
-    <div class="field"><label for="ps-wrap">Wrapper</label><input type="text" id="ps-wrap" value="${esc(v.wrapper)}" placeholder="Starts Java through this program, e.g. a profiler." spellcheck="false" data-ps-field="wrapper"></div>
-    <div class="field"><label for="ps-post">Post-exit</label><input type="text" id="ps-post" value="${esc(v.post)}" placeholder="Runs after the game closes." spellcheck="false" data-ps-field="post"></div>`);
+  return `${psHead('Launch hooks', Boolean(h), 'hooks')}
+    <div class="opt-hint ps-after">Commands run in this profile's folder. They can use ${vars}.</div>
+    <fieldset class="ps-fields" ${h ? '' : 'disabled'}>
+      ${psField('Pre-launch', 'Ran before the game is launched. If it fails, the game doesn\u2019t start.', `<input type="text" id="ps-pre" value="${esc(v.pre)}" placeholder="Enter pre-launch command…" spellcheck="false" data-ps-field="pre">`)}
+      ${psField('Wrapper', 'Wrapper command for launching Minecraft (Java and its arguments go after it).', `<input type="text" id="ps-wrap" value="${esc(v.wrapper)}" placeholder="Enter wrapper command…" spellcheck="false" data-ps-field="wrapper">`)}
+      ${psField('Post-exit', 'Ran after the game closes.', `<input type="text" id="ps-post" value="${esc(v.post)}" placeholder="Enter post-exit command…" spellcheck="false" data-ps-field="post">`)}
+    </fieldset>`;
 }
 
 function psBodyHtml(inst) {
@@ -3440,8 +3436,7 @@ function psRender() {
   const inst = psInst();
   const modal = document.querySelector('#modal-root .ps-modal');
   if (!inst || !modal) return;
-  modal.querySelector('.ps-title').textContent = inst.name;
-  modal.querySelector('.ps-head-tile').innerHTML = tileHtml(inst);
+  modal.querySelector('.ps-crumb').textContent = inst.name;
   for (const b of modal.querySelectorAll('[data-ps-tab]')) b.setAttribute('aria-selected', String(b.dataset.psTab === ps.tab));
   const body = modal.querySelector('#ps-body');
   const focused = document.activeElement?.id;
@@ -3502,31 +3497,33 @@ async function psLoadLoaders() {
 async function openProfileSettings(id, tab = 'general') {
   if (!state.settings) state.settings = await api.settings.get().catch(() => ({}));
   if (!state.totalMemMb) state.totalMemMb = (await api.settings.system().catch(() => ({}))).totalMemMb;
-  Object.assign(ps, { id, tab, javaOn: false, install: null, javaTest: '' });
+  Object.assign(ps, { id, tab, install: null, editing: false, javaTest: '', javas: null, detecting: false });
   const inst = psInst();
   if (!inst) return;
   openModal(`
-    <div class="modal-head"><span class="modal-ico ps-head-tile" aria-hidden="true">${tileHtml(inst)}</span><div class="grow"><div class="faint">Profile settings</div><h2 class="ps-title">${esc(inst.name)}</h2></div>
-      <button type="button" class="btn btn-sm btn-icon-sm" data-action="close-modal" aria-label="Close">${ICONS.x}</button></div>
+    <div class="ps-top"><h2><span class="ps-crumb">${esc(inst.name)}</span><span class="ps-chev" aria-hidden="true">\u203A</span>Settings</h2>
+      <button type="button" class="ps-close" data-action="close-modal" aria-label="Close">${ICONS.x}</button></div>
     <div class="ps-layout">
       <nav class="ps-tabs" role="tablist" aria-label="Profile settings">
-        ${PS_TABS.map(([k, label, ic]) => `<button type="button" role="tab" data-ps-tab="${k}" aria-selected="${k === tab}">${ICONS[ic] || ''}<span>${label}</span></button>`).join('')}
+        ${PS_GROUPS.map(([group, tabs]) => `<div class="ps-group">${group}</div>${tabs.map(([k, label, ic]) => `<button type="button" role="tab" data-ps-tab="${k}" aria-selected="${k === tab}">${I[ic] || ''}<span>${label}</span></button>`).join('')}`).join('')}
       </nav>
       <div class="ps-body" id="ps-body" role="tabpanel"></div>
     </div>`);
   const modal = document.querySelector('#modal-root .modal');
   modal.classList.add('ps-modal');
   psRender();
-  if (tab === 'install') psLoadInstall(inst);
   modal.addEventListener('click', psClick);
   modal.addEventListener('change', psChange);
   modal.addEventListener('input', (e) => {
-    if (e.target.id === 'ps-mem') document.getElementById('ps-mem-value').textContent = `${(Number(e.target.value) / 1024).toFixed(1)} GB`;
+    if (e.target.id === 'ps-mem') {
+      const box = document.getElementById('ps-mem-box');
+      if (box) box.value = e.target.value;
+    }
   });
 }
 
 async function psClick(e) {
-  const t = e.target.closest('[data-ps-tab],[data-ps-toggle],[data-ps-action]');
+  const t = e.target.closest('[data-ps-tab],[data-ps-toggle],[data-ps-action],[data-ps-custom],[data-ps-reset],[data-ps-java]');
   if (!t || t.disabled) return;
   const inst = psInst();
   if (!inst) return;
@@ -3535,39 +3532,40 @@ async function psClick(e) {
   if (t.dataset.psTab) {
     if (ps.tab === t.dataset.psTab) return;
     ps.tab = t.dataset.psTab;
+    ps.editing = false;
     Fx.play('tab');
     psRender();
-    if (ps.tab === 'install' && !ps.install) psLoadInstall(inst);
     return;
   }
-  const key = t.dataset.psToggle;
-  if (key === 'window') return psSave({ window: o.window ? null : { fullscreen: false, width: 854, height: 480 } });
-  if (key === 'fullscreen') return psSave({ window: { ...(o.window || { width: 854, height: 480 }), fullscreen: !o.window?.fullscreen } });
-  if (key === 'java') {
-    if (o.javaPath !== null || ps.javaOn) {
-      ps.javaOn = false;
-      ps.javaTest = '';
-      return psSave({ javaPath: null });
-    }
-    ps.javaOn = true;
-    psRender();
-    document.getElementById('ps-java')?.focus();
-    return;
+  // Customize: start from what the launcher's Settings use now. Use launcher settings: back to them.
+  const custom = t.dataset.psCustom;
+  if (custom === 'java') return psSave({ memoryMb: s.memoryMb || 4096, javaArgs: s.jvmArgs || '', gcPreset: s.gcPreset || 'optimized', env: {} });
+  if (custom === 'window') return psSave({ window: { fullscreen: false, width: 854, height: 480 } });
+  if (custom === 'hooks') return psSave({ hooks: { pre: '', wrapper: '', post: '' } });
+  const reset = t.dataset.psReset;
+  if (reset === 'java') {
+    ps.javaTest = '';
+    return psSave({ javaPath: null, memoryMb: null, gcPreset: null, javaArgs: null, env: null });
   }
-  if (key === 'mem') return psSave({ memoryMb: o.memoryMb !== null ? null : s.memoryMb || 4096 });
-  if (key === 'args') return psSave({ javaArgs: o.javaArgs !== null ? null : s.jvmArgs || '' });
-  if (key === 'gc') return psSave({ gcPreset: o.gcPreset !== null ? null : s.gcPreset || 'optimized' });
-  if (key === 'env') return psSave({ env: o.env !== null ? null : {} });
-  if (key === 'hooks') return psSave({ hooks: o.hooks ? null : { pre: '', wrapper: '', post: '' } });
+  if (reset === 'window') return psSave({ window: null });
+  if (reset === 'hooks') return psSave({ hooks: null });
+  if (t.dataset.psJava) {
+    ps.javaTest = '';
+    ps.javas = null;
+    return psSave({ javaPath: t.dataset.psJava });
+  }
+  if (t.dataset.psToggle === 'fullscreen') return psSave({ window: { ...(o.window || { width: 854, height: 480 }), fullscreen: !o.window?.fullscreen } });
 
   const action = t.dataset.psAction;
   try {
     if (action === 'icon') {
       const saved = await api.instances.pickIcon(ps.id);
       if (saved) await reloadInstances();
+      render();
     } else if (action === 'icon-clear') {
       await api.instances.clearIcon(ps.id);
       await reloadInstances();
+      render();
     } else if (action === 'duplicate') {
       t.disabled = true;
       t.classList.add('busy');
@@ -3585,6 +3583,26 @@ async function psClick(e) {
       closeModal();
       play(inst.id, { repair: true });
       return;
+    } else if (action === 'app-settings') {
+      closeModal();
+      go('settings');
+      return;
+    } else if (action === 'edit') {
+      ps.editing = true;
+      psRender();
+      psLoadInstall(inst);
+      return;
+    } else if (action === 'edit-cancel') {
+      ps.editing = false;
+      ps.install = null;
+    } else if (action === 'java-detect') {
+      ps.detecting = true;
+      psRender();
+      try {
+        ps.javas = await api.instances.detectJava();
+      } finally {
+        ps.detecting = false;
+      }
     } else if (action === 'java-browse') {
       const picked = await api.instances.pickJava();
       if (picked) {
@@ -3592,11 +3610,10 @@ async function psClick(e) {
         return psSave({ javaPath: picked });
       }
     } else if (action === 'java-test') {
-      const p = document.getElementById('ps-java')?.value || o.javaPath || '';
       ps.javaTest = 'Testing…';
       psRender();
       try {
-        ps.javaTest = `Works: ${await api.instances.testJava(p)}`;
+        ps.javaTest = `Works: ${await api.instances.testJava(o.javaPath || '')}`;
       } catch (err) {
         ps.javaTest = cleanError(err);
       }
@@ -3608,8 +3625,8 @@ async function psClick(e) {
       await reloadInstances();
       delete state.mods[ps.id];
       toast(`${inst.name} is now ${d.loader === 'fabric' ? 'Fabric' : 'Vanilla'} ${d.mc}. Press Play to install it.`);
+      ps.editing = false;
       ps.install = null;
-      psLoadInstall(psInst());
       render();
     }
   } catch (err) {
@@ -3649,8 +3666,8 @@ async function psChange(e) {
     psSave({ window: { ...(o.window || { fullscreen: false, width: 854, height: 480 }), [f]: t.value } });
   } else if (f === 'javaPath') {
     ps.javaTest = '';
-    if (t.value.trim()) psSave({ javaPath: t.value });
-  } else if (f === 'memoryMb') psSave({ memoryMb: Number(t.value) });
+    psSave({ javaPath: t.value.trim() ? t.value : null });
+  } else if (f === 'memoryMb' || f === 'memoryBox') psSave({ memoryMb: Number(t.value) });
   else if (f === 'javaArgs') psSave({ javaArgs: t.value });
   else if (f === 'gcPreset') psSave({ gcPreset: t.value });
   else if (f === 'env') psSave({ env: t.value });

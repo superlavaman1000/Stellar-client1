@@ -332,6 +332,10 @@
           "friends": {
             "title": "Vrienden",
             "desc": "Zie welke vrienden online zijn en join de server waarop ze spelen, direct vanuit de launcher."
+          },
+          "profiles": {
+            "title": "Profielinstellingen",
+            "desc": "Een Instellingen-knop op elk profiel, zoals in de Modrinth App: naam en icoon, dupliceren, Minecraft- en Fabric-versie, repareren, geheugen, Java (met Detecteren), Java-argumenten, omgevingsvariabelen, venstergrootte en launch hooks."
           }
         }
       },
@@ -485,7 +489,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Vecht tegen KremyryTheTrainer in je eigen oefenwereld. Kies een MCTiers-modus met /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe of Mace): jullie krijgen allebei de MCTiers-kit, hij vecht zoals die modus gespeeld wordt en wordt sterker met elke ronde die je wint. Train met 6 drills (/drills) waarvan het niveau meegaat met hoe je het doet, en vecht op 3 maps: City, Desert Oasis en Dojo. De Concourse heeft een knop voor elke arena, map, drill en baan, waaronder 6 parkour- en ijsbanen op tijd. Start het met de Practice-knop in de launcher."
+            "desc": "Vecht tegen KremyryTheTrainer in je eigen oefenwereld. De trainer speelt als een mens: hij strafet, W-tapt en jump-resett elke ronde anders, en op lage niveaus maakt hij beginnersfouten. Kies een MCTiers-modus met /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe of Mace): jullie krijgen allebei de MCTiers-kit, hij vecht zoals die modus gespeeld wordt en wordt sterker met elke ronde die je wint. Train met 6 drills (/drills) waarvan het niveau meegaat met hoe je het doet, en vecht op 3 maps: City, Desert Oasis en Dojo. De Concourse heeft een knop voor elke arena, map, drill en baan, waaronder 6 parkour- en ijsbanen op tijd. Start het met de Practice-knop in de launcher."
           },
           "insights": {
             "title": "Stellar Insights",

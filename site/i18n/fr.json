@@ -332,6 +332,10 @@
           "friends": {
             "title": "Amis",
             "desc": "Voyez quels amis sont en ligne et rejoignez leur serveur, directement depuis le launcher."
+          },
+          "profiles": {
+            "title": "Paramètres du profil",
+            "desc": "Un bouton Paramètres sur chaque profil, comme dans la Modrinth App : nom et icône, dupliquer, version de Minecraft et de Fabric, réparer, mémoire, Java (avec Détecter), arguments Java, variables d'environnement, taille de fenêtre et hooks de lancement."
           }
         }
       },
@@ -485,7 +489,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Affrontez KremyryTheTrainer dans votre propre monde d'entraînement. Choisissez un mode MCTiers avec /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe ou Mace) : vous recevez tous les deux le kit MCTiers, il se bat comme on joue ce mode et devient plus fort à chaque manche que vous gagnez. Entraînez-vous avec 6 exercices (/drills) dont le niveau suit vos résultats, et combattez sur 3 cartes : City, Desert Oasis et Dojo. Le Concourse a un bouton pour chaque arène, carte, exercice et parcours, dont 6 parcours chronométrés de parkour et sur glace. Lancez-le avec le bouton Practice du launcher."
+            "desc": "Affrontez KremyryTheTrainer dans votre propre monde d'entraînement. L'entraîneur joue comme une personne : il strafe, fait des W-taps et des jump resets différemment à chaque manche, et aux niveaux faibles il fait des erreurs de débutant. Choisissez un mode MCTiers avec /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe ou Mace) : vous recevez tous les deux le kit MCTiers, il se bat comme on joue ce mode et devient plus fort à chaque manche que vous gagnez. Entraînez-vous avec 6 exercices (/drills) dont le niveau suit vos résultats, et combattez sur 3 cartes : City, Desert Oasis et Dojo. Le Concourse a un bouton pour chaque arène, carte, exercice et parcours, dont 6 parcours chronométrés de parkour et sur glace. Lancez-le avec le bouton Practice du launcher."
           },
           "insights": {
             "title": "Stellar Insights",

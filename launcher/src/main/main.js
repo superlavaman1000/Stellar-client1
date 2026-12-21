@@ -230,6 +230,7 @@ handle('instances:pickJava', async () => {
   });
   return res.canceled ? null : res.filePaths[0] || null;
 });
+handle('instances:detectJava', () => profileSettings.detectJavas());
 handle('instances:testJava', (_e, javaPath) => profileSettings.testJava(String(javaPath || '').trim().replace(/^"(.*)"$/, '$1')));
 // Installation: another Minecraft version, Vanilla or Fabric, and the Fabric Loader (not the Stellar profile,
 // which switches with the version picker next to Play).
