@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetics",
-          "desc": "Capes, hats, pets, auras, item skins, skies and emotes, earned with Stardust from playing. No real money."
+          "desc": "Capes, hats, pets, auras, shield skins, skies and emotes, earned with Stardust from playing. No real money."
         },
         "tools": {
           "title": "Configs & tools",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Wardrobe",
-            "desc": "Capes, hats, back items, pets, auras, shield skins, weapon, tool and elytra skins, custom skies and emotes, with a 3D preview of your player."
+            "desc": "Capes, hats, back items, pets, auras, shield skins, custom skies and emotes, with a 3D preview of your player."
           },
           "stardust": {
             "title": "Stardust",

@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetics",
-          "desc": "Umhänge, Hüte, Pets, Auren, Item-Skins, Himmel und Emotes, verdient mit Stardust durchs Spielen. Kein echtes Geld."
+          "desc": "Umhänge, Hüte, Pets, Auren, Schild-Skins, Himmel und Emotes, verdient mit Stardust durchs Spielen. Kein echtes Geld."
         },
         "tools": {
           "title": "Configs & Tools",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Garderobe",
-            "desc": "Umhänge, Hüte, Rückenitems, Pets, Auren, Schild-Skins, Waffen-, Werkzeug- und Elytra-Skins, eigene Himmel und Emotes, mit einer 3D-Vorschau deines Spielers."
+            "desc": "Umhänge, Hüte, Rückenitems, Pets, Auren, Schild-Skins, eigene Himmel und Emotes, mit einer 3D-Vorschau deines Spielers."
           },
           "stardust": {
             "title": "Stardust",

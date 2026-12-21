@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosméticos",
-          "desc": "Capas, sombreros, mascotas, auras, skins de objetos, cielos y emotes, que se consiguen con Stardust jugando. Sin dinero real."
+          "desc": "Capas, sombreros, mascotas, auras, skins de escudo, cielos y emotes, que se consiguen con Stardust jugando. Sin dinero real."
         },
         "tools": {
           "title": "Configs y utilidades",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Guardarropa",
-            "desc": "Capas, sombreros, objetos de espalda, mascotas, auras, skins de escudo, skins de armas, herramientas y élitros, cielos personalizados y emotes, con una vista previa 3D de tu jugador."
+            "desc": "Capas, sombreros, objetos de espalda, mascotas, auras, skins de escudo, cielos personalizados y emotes, con una vista previa 3D de tu jugador."
           },
           "stardust": {
             "title": "Stardust",

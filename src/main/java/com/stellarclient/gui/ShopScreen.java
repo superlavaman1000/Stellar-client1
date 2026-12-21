@@ -54,11 +54,6 @@ public class ShopScreen extends UiScreen {
 		PETS("Pets", Cosmetic.Slot.PET),
 		AURAS("Auras", Cosmetic.Slot.AURA),
 		SHIELDS("Shields", Cosmetic.Slot.SHIELD),
-		SWORDS("Swords", Cosmetic.Slot.SWORD),
-		AXES("Axes", Cosmetic.Slot.AXE),
-		PICKAXES("Pickaxes", Cosmetic.Slot.PICKAXE),
-		MACES("Maces", Cosmetic.Slot.MACE),
-		ELYTRA("Elytra", Cosmetic.Slot.ELYTRA),
 		TRIMS("Trims", Cosmetic.Slot.TRIM),
 		SKIES("Skies", Cosmetic.Slot.SKY),
 		EMOTES("Emotes", Cosmetic.Slot.EMOTE);
@@ -191,7 +186,7 @@ public class ShopScreen extends UiScreen {
 		empty.setText(hideOwned ? "You own everything here!" : "Nothing here yet.");
 		long count = tab == Tab.FEATURED ? Arrays.stream(Cosmetic.values()).filter(c -> c.festive).count()
 			: Arrays.stream(Cosmetic.values()).filter(c -> c.slot == tab.slot).count();
-		subtitle.setText(count + (tab == Tab.FEATURED ? " holiday items" : (tab == Tab.BACK ? " back items" : tab == Tab.SHIELDS ? " shield skins" : tab.slot == Cosmetic.Slot.ELYTRA || com.stellarclient.cosmetics.items.ItemSkins.isItemSlot(tab.slot) ? " " + StoreUi.singular(tab.slot).toLowerCase(Locale.ROOT) + "s" : tab == Tab.TRIMS ? " armor trims" : " " + tab.label.toLowerCase(Locale.ROOT))));
+		subtitle.setText(count + (tab == Tab.FEATURED ? " holiday items" : (tab == Tab.BACK ? " back items" : tab == Tab.SHIELDS ? " shield skins" : tab == Tab.TRIMS ? " armor trims" : " " + tab.label.toLowerCase(Locale.ROOT))));
 		if (width > 0) layout(width, height);
 	}
 
@@ -205,8 +200,6 @@ public class ShopScreen extends UiScreen {
 			case PET -> 330;
 			case HAT, AURA, TRIM, EMOTE -> 20;
 			case SHIELD -> 35;
-			case SWORD, AXE, PICKAXE, MACE -> 290;
-			case ELYTRA -> 160;
 			case SKY -> 20;
 		};
 		SpinController s = avatar.spinner();

@@ -161,23 +161,6 @@ public enum Cosmetic {
 	CLOUDS_SHIELD("Clouds", Slot.SHIELD, Rarity.RARE, "Puffy white clouds drifting across a bright blue sky.", false),
 	DHARMA_WHEEL_SHIELD("Dharma Wheel", Slot.SHIELD, Rarity.CELESTIAL, "An ornate golden wheel of eight spokes that turns a spoke at a time, with a flash of light.", false),
 
-	// ---- Weapon and tool skins: your swords, axes, pickaxes and mace drawn as another model (see items/ItemSkins; made by tools/itemskins) ----
-	STARFORGED_SWORD("Starforged", Slot.SWORD, Rarity.CELESTIAL, "A crystal blade full of drifting stars, edged in cyan light, on a crescent silver guard.", false),
-	EMBERFANG_SWORD("Emberfang", Slot.SWORD, Rarity.LEGENDARY, "Serrated obsidian veined with lava that flows to the tip, on a guard of golden flame.", false),
-	FROSTBITE_SWORD("Frostbite", Slot.SWORD, Rarity.EPIC, "A blade of clear ice bristling with frost crystals, a cold light running up its length.", false),
-	BLOSSOM_SWORD("Blossom Edge", Slot.SWORD, Rarity.RARE, "A single-edged steel blade with a wavy temper line and blossom petals by its round gold guard.", false),
-	RUNECLEAVER_AXE("Runecleaver", Slot.AXE, Rarity.LEGENDARY, "A bearded war axe of dark steel whose runes pulse with blue light, on a bronze-banded haft.", false),
-	FRONTIER_AXE("Frontier Hatchet", Slot.AXE, Rarity.RARE, "A broad honed steel head on a hickory handle, leather-wrapped under the head.", false),
-	GEODE_PICKAXE("Geode Breaker", Slot.PICKAXE, Rarity.EPIC, "A stone pick grown over with glowing amethyst crystals that glint as you swing.", false),
-	PROSPECTOR_PICKAXE("Prospector", Slot.PICKAXE, Rarity.RARE, "A polished brass pick with copper points on a banded ash handle.", false),
-	THUNDERHEAD_MACE("Thunderhead", Slot.MACE, Rarity.LEGENDARY, "A flanged head of storm-grey stone with lightning crackling across it, capped in gold.", false),
-
-	// ---- Elytra skins: your elytra wings painted another way (see items/ElytraSkins) ----
-	STARGAZER_ELYTRA("Stargazer", Slot.ELYTRA, Rarity.CELESTIAL, "Wings of night sky: a drifting nebula, twinkling stars and a shooting star now and then.", false),
-	EMBER_PLUME_ELYTRA("Ember Plume", Slot.ELYTRA, Rarity.LEGENDARY, "Feathers of fire that glow from the tips in and flicker as you fly.", false),
-	AURORA_ELYTRA("Aurora Veil", Slot.ELYTRA, Rarity.EPIC, "Ribbons of green and violet light rippling across dark wings.", false),
-	RAVEN_ELYTRA("Raven", Slot.ELYTRA, Rarity.RARE, "Glossy black feathers with a blue-green sheen.", false),
-
 	// ---- Skies: replace the overworld sky, for you only (see sky/Skies and sky/SkyRender) ----
 	BOREALIS_SKY("Borealis", Slot.SKY, Rarity.CELESTIAL, "Curtains of green and violet light ripple and drift across a clear polar night. By day, a crisp arctic blue.", false),
 	NEBULA_TIDE_SKY("Nebula Tide", Slot.SKY, Rarity.CELESTIAL, "Clouds of rose, violet and teal gas drift slowly overhead, a glowing veil sliding the other way across them.", false),
@@ -255,12 +238,6 @@ public enum Cosmetic {
 		PET("Pets"),
 		AURA("Auras"),
 		SHIELD("Shields"),
-		/** Weapon and tool skins (see items/ItemSkins): one per kind of item. */
-		SWORD("Swords"),
-		AXE("Axes"),
-		PICKAXE("Pickaxes"),
-		MACE("Maces"),
-		ELYTRA("Elytra"),
 		TRIM("Trims"),
 		/** Seen only by you: replaces the overworld sky (sky/SkyRender). */
 		SKY("Skies"),

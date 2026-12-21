@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Kosmetyki",
-          "desc": "Peleryny, czapki, zwierzaki, aury, skiny przedmiotów, niebo i emotki, zdobywane za Stardust z grania. Bez prawdziwych pieniędzy."
+          "desc": "Peleryny, czapki, zwierzaki, aury, skiny tarcz, niebo i emotki, zdobywane za Stardust z grania. Bez prawdziwych pieniędzy."
         },
         "tools": {
           "title": "Configi i narzędzia",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Garderoba",
-            "desc": "Peleryny, czapki, przedmioty na plecy, zwierzaki, aury, skiny tarcz, skiny broni, narzędzi i elytry, własne niebo i emotki, z podglądem 3D twojej postaci."
+            "desc": "Peleryny, czapki, przedmioty na plecy, zwierzaki, aury, skiny tarcz, własne niebo i emotki, z podglądem 3D twojej postaci."
           },
           "stardust": {
             "title": "Stardust",

@@ -33,7 +33,6 @@ public final class PreviewAvatar {
 	// Item stacks can only be made once a world has loaded the item data, so they are made on first use.
 	private static net.minecraft.world.item.ItemStack shieldStack;
 	private static net.minecraft.world.item.ItemStack[] armorStacks;
-	private static net.minecraft.world.item.ItemStack elytraStack;
 
 	/** True when the preview can hold items (false on the title screen before any world was joined). */
 	public static boolean canHoldItems() {
@@ -77,12 +76,8 @@ public final class PreviewAvatar {
 	 */
 	public static Cosmetic pictureInstead(Cosmetic tryOn) {
 		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
-		boolean items = com.stellarclient.cosmetics.items.ItemSkins.isItemSlot(show);
-		if (show != Cosmetic.Slot.SHIELD && show != Cosmetic.Slot.TRIM && show != Cosmetic.Slot.ELYTRA && !items) return null;
+		if (show != Cosmetic.Slot.SHIELD && show != Cosmetic.Slot.TRIM) return null;
 		Cosmetic c = tryOn != null ? tryOn : Wardrobe.equipped(show);
-		// no skinned item models to hold before 1.21.4
-		//? if <1.21.4
-		/*if (items) return c;*/
 		return c == null || canHoldItems() ? null : c;
 	}
 
@@ -200,37 +195,6 @@ public final class PreviewAvatar {
 			state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
 			*///?}
 		}
-		//? if >=1.21.4 {
-		net.minecraft.world.item.ItemStack held = show == null ? null : com.stellarclient.cosmetics.items.ItemSkins.previewStack(wearing(show));
-		if (held != null) {
-			// the weapon or tool in the right hand, already wearing the skin
-			//? if >=1.21.11 {
-			Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.rightHandItemState, held,
-				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, null, null, 0);
-			state.rightHandItemStack = held;
-			//?} elif !=1.21.4 {
-			/*Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.rightHandItem, held,
-				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, null, null, 0);
-			*///?} else {
-			/*Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.rightHandItem, held,
-				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, false, null, null, 0);
-			*///?}
-			state.rightArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.ITEM;
-		}
-		//?}
-		//? if >=1.21.2 {
-		Cosmetic wings = show == Cosmetic.Slot.ELYTRA ? wearing(Cosmetic.Slot.ELYTRA) : null;
-		if (wings != null && canHoldItems()) {
-			// elytra on the back, spread a little, painted with the skin
-			if (elytraStack == null) elytraStack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ELYTRA);
-			state.chestEquipment = elytraStack;
-			Identifier id = com.stellarclient.cosmetics.items.ElytraSkins.texture(wings);
-			if (id != null) state.skin = com.stellarclient.cosmetics.items.ElytraSkins.withWings(state.skin, id);
-			state.elytraRotX = 0.35F;
-			state.elytraRotY = 0.08F;
-			state.elytraRotZ = -0.75F;
-		}
-		//?}
 		if (show == Cosmetic.Slot.TRIM && wearing(Cosmetic.Slot.TRIM) != null && canHoldItems()) {
 			state.headEquipment = armorStacks[0];
 			state.chestEquipment = armorStacks[1];

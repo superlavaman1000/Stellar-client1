@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetici",
-          "desc": "Mantelli, cappelli, pet, aure, skin per oggetti, cieli ed emote, ottenuti con la Stardust giocando. Niente soldi veri."
+          "desc": "Mantelli, cappelli, pet, aure, skin per scudo, cieli ed emote, ottenuti con la Stardust giocando. Niente soldi veri."
         },
         "tools": {
           "title": "Config e strumenti",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Guardaroba",
-            "desc": "Mantelli, cappelli, oggetti sulla schiena, pet, aure, skin per scudo, skin per armi, attrezzi ed elitre, cieli personalizzati ed emote, con un'anteprima 3D del tuo giocatore."
+            "desc": "Mantelli, cappelli, oggetti sulla schiena, pet, aure, skin per scudo, cieli personalizzati ed emote, con un'anteprima 3D del tuo giocatore."
           },
           "stardust": {
             "title": "Stardust",

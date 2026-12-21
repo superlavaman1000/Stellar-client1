@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Kozmetikler",
-          "desc": "Pelerinler, şapkalar, evcil hayvanlar, auralar, eşya skinleri, gökyüzleri ve emote'lar, oynayarak kazandığın Stardust ile. Gerçek para yok."
+          "desc": "Pelerinler, şapkalar, evcil hayvanlar, auralar, kalkan skinleri, gökyüzleri ve emote'lar, oynayarak kazandığın Stardust ile. Gerçek para yok."
         },
         "tools": {
           "title": "Config'ler ve araçlar",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Gardırop",
-            "desc": "Pelerinler, şapkalar, sırt eşyaları, evcil hayvanlar, auralar, kalkan skinleri, silah, alet ve elytra skinleri, özel gökyüzleri ve emote'lar, oyuncunun 3D önizlemesiyle."
+            "desc": "Pelerinler, şapkalar, sırt eşyaları, evcil hayvanlar, auralar, kalkan skinleri, özel gökyüzleri ve emote'lar, oyuncunun 3D önizlemesiyle."
           },
           "stardust": {
             "title": "Stardust",

@@ -180,7 +180,7 @@ public final class ShieldSkins {
 		if (heldBy != NOBODY) {
 			if (mc.level == null || mc.player == null) return null;
 			if (heldBy == mc.player.getId()) return Wardrobe.equipped(Cosmetic.Slot.SHIELD);
-			if (!com.stellarclient.cosmetics.items.ItemSkins.othersShown()) return null;
+			if (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics()) return null;
 			Entity entity = mc.level.getEntity(heldBy);
 			return entity == null ? null : RemoteCosmetics.equipped(entity, Cosmetic.Slot.SHIELD);
 		}

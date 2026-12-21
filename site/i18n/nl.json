@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetics",
-          "desc": "Capes, hoeden, pets, aura's, itemskins, luchten en emotes, verdiend met Stardust door te spelen. Geen echt geld."
+          "desc": "Capes, hoeden, pets, aura's, schildskins, luchten en emotes, verdiend met Stardust door te spelen. Geen echt geld."
         },
         "tools": {
           "title": "Configs & tools",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Garderobe",
-            "desc": "Capes, hoeden, rugitems, pets, aura's, schildskins, wapen-, gereedschap- en elytraskins, eigen luchten en emotes, met een 3D-voorbeeld van je speler."
+            "desc": "Capes, hoeden, rugitems, pets, aura's, schildskins, eigen luchten en emotes, met een 3D-voorbeeld van je speler."
           },
           "stardust": {
             "title": "Stardust",

@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosméticos",
-          "desc": "Capas, chapéus, pets, auras, skins de itens, céus e emotes, ganhos com Stardust jogando. Sem dinheiro real."
+          "desc": "Capas, chapéus, pets, auras, skins de escudo, céus e emotes, ganhos com Stardust jogando. Sem dinheiro real."
         },
         "tools": {
           "title": "Configs e ferramentas",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Guarda-roupa",
-            "desc": "Capas, chapéus, itens nas costas, pets, auras, skins de escudo, skins de armas, ferramentas e élitros, céus personalizados e emotes, com uma prévia 3D do seu jogador."
+            "desc": "Capas, chapéus, itens nas costas, pets, auras, skins de escudo, céus personalizados e emotes, com uma prévia 3D do seu jogador."
           },
           "stardust": {
             "title": "Stardust",

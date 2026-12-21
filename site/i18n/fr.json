@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmétiques",
-          "desc": "Capes, chapeaux, familiers, auras, skins d'objets, ciels et emotes, gagnés avec la Stardust en jouant. Sans argent réel."
+          "desc": "Capes, chapeaux, familiers, auras, skins de bouclier, ciels et emotes, gagnés avec la Stardust en jouant. Sans argent réel."
         },
         "tools": {
           "title": "Configs et outils",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Garde-robe",
-            "desc": "Capes, chapeaux, objets de dos, familiers, auras, skins de bouclier, skins d'armes, d'outils et d'élytres, ciels personnalisés et emotes, avec un aperçu 3D de votre joueur."
+            "desc": "Capes, chapeaux, objets de dos, familiers, auras, skins de bouclier, ciels personnalisés et emotes, avec un aperçu 3D de votre joueur."
           },
           "stardust": {
             "title": "Stardust",

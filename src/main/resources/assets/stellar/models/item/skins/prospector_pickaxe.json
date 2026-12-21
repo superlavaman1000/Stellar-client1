@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "stellar:item/skins/prospector_pickaxe",
-    "layer1": "stellar:item/skins/prospector_pickaxe_gem"
-  }
-}

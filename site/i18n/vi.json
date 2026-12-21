@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetic",
-          "desc": "Áo choàng, mũ, thú cưng, hào quang, skin vật phẩm, bầu trời và biểu cảm, nhận bằng Stardust khi chơi. Không dùng tiền thật."
+          "desc": "Áo choàng, mũ, thú cưng, hào quang, skin khiên, bầu trời và biểu cảm, nhận bằng Stardust khi chơi. Không dùng tiền thật."
         },
         "tools": {
           "title": "Config & công cụ",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Tủ đồ",
-            "desc": "Áo choàng, mũ, vật phẩm sau lưng, thú cưng, hào quang, skin khiên, skin vũ khí, công cụ và elytra, bầu trời tùy chỉnh và biểu cảm, kèm bản xem trước 3D nhân vật của bạn."
+            "desc": "Áo choàng, mũ, vật phẩm sau lưng, thú cưng, hào quang, skin khiên, bầu trời tùy chỉnh và biểu cảm, kèm bản xem trước 3D nhân vật của bạn."
           },
           "stardust": {
             "title": "Stardust",

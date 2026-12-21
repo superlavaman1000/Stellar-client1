@@ -25,8 +25,6 @@
 		"InventoryStyleGraphicsMixin",
 		"InventoryStyleScreenMixin",
 		"AvatarRendererMixin",
-		"ItemModelResolverMixin",
-		"WingsLayerMixin",
 		"PlayerModelMixin",
 		"BossHealthOverlayAccessor",
 		"SpriteContentsAccessor",

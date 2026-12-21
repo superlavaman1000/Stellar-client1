@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Kosmetik",
-          "desc": "Jubah, topi, pet, aura, skin item, langit, dan emote, didapat dengan Stardust dari bermain. Tanpa uang sungguhan."
+          "desc": "Jubah, topi, pet, aura, skin perisai, langit, dan emote, didapat dengan Stardust dari bermain. Tanpa uang sungguhan."
         },
         "tools": {
           "title": "Config & alat",
@@ -541,7 +541,7 @@
         "items": {
           "wardrobe": {
             "title": "Lemari",
-            "desc": "Jubah, topi, item punggung, pet, aura, skin perisai, skin senjata, alat dan elytra, langit kustom, dan emote, dengan pratinjau 3D karaktermu."
+            "desc": "Jubah, topi, item punggung, pet, aura, skin perisai, langit kustom, dan emote, dengan pratinjau 3D karaktermu."
           },
           "stardust": {
             "title": "Stardust",
