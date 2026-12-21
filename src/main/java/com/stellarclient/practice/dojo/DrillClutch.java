@@ -25,6 +25,15 @@ final class DrillClutch extends Drill {
  DrillClutch(OrbitDrills d){super(d);}
  @Override String id(){return "clutch";}
  @Override String goal(){return "Survive the fall: water bucket, cobweb, ladder or wind charge before you land.";}
+ static final int[][] HEIGHTS={{10,11},{14,24},{30,21}};
+ @Override List<Opt> options(){
+  return List.of(
+   new Opt("kind","Falls",0,"Which falls come up: a mix, or one kind every round.","Mixed","Drop","Wall drop","Knockback"),
+   new Opt("height","Height",1,"How far you fall (Knockback is always off the pillar).","Low (10-20)","Mixed (14-37)","High (30-50)"),
+   new Opt("items","Items",0,"What you get to clutch with.","All of them","Water bucket only","No water bucket"),
+   new Opt("timer","Countdown",1,"The wait on the pad before each fall.","1 s","2 s","3 s"));
+ }
+ @Override boolean fallDamage(){return true;}
  @Override int size(){return 16;}
  @Override void build(){
   d.fill(8,1,-1,10,PILLAR,1,Blocks.STONE_BRICKS);
@@ -43,9 +52,14 @@ final class DrillClutch extends Drill {
   return (kinds()==1?"drops":kinds()==2?"drops and wall drops":"drops, wall drops and knockback")+" of "+lo()+"-"+(lo()+span()-1)+" blocks"
    +(allowed()<4?", "+allowed()+" clutch item"+(allowed()==1?"":"s")+" a round":"");
  }
- /** Picks this round's items: always at least one that works for this fall (a ladder needs the wall). */
+ /**
+  * Picks this round's items. A setting other than "All of them" decides; otherwise the level does, always with at
+  * least one item that works for this fall (a ladder needs the wall).
+  */
  void pickItems(){
   items.clear();
+  if(opt("items")==1){items.add(0);return;}
+  if(opt("items")==2){items.addAll(List.of(1,2));if(wind())items.add(3);return;}
   var all=new ArrayList<>(List.of(0,1,2,3));
   if(!wind())all.remove(Integer.valueOf(3));
   if(allowed()>=all.size()){items.addAll(all);return;}
@@ -70,8 +84,11 @@ final class DrillClutch extends Drill {
  @Override void begin(){ready();}
  void ready(){
   d.undo(false);
-  phase=0;timer=40;settle=0;left=false;
-  kind=rng.nextInt(kinds());height=kind==2?PILLAR:lo()+rng.nextInt(span());
+  phase=0;timer=20*(1+opt("timer"));settle=0;left=false;
+  // Mixed falls and heights follow the level; a fixed setting is kept as it is.
+  kind=opt("kind")==0?rng.nextInt(kinds()):opt("kind")-1;
+  var h=HEIGHTS[opt("height")];
+  height=kind==2?PILLAR:opt("height")==1?lo()+rng.nextInt(span()):h[0]+rng.nextInt(h[1]);
   pickItems();kit();d.sync();
   d.tp(0,1,0,180,0);
   var names=new StringBuilder();for(int i:items)names.append(names.length()==0?"":" + ").append(ITEM_NAMES[i]);

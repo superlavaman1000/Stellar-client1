@@ -107,7 +107,8 @@ final class Training {
   t.command(action);return 1;
  }
  void say(String s){if(orbit!=null){orbit.tell(s);return;}p.sendSystemMessage(Component.literal("DOJO   ").withStyle(AQUA,BOLD).append(Component.literal(s).withStyle(WHITE).withStyle(st->st.withBold(false))));}
- void bar(String s){p.sendSystemMessage(Component.literal(s).withStyle(AQUA),true);}
+ /** The practice text above the hotbar (in Stellar Orbit as its Info text setting says: OrbitPrefs). */
+ void bar(String s){if(orbit!=null){orbit.prefs.show(p,Component.literal(s).withStyle(AQUA));return;}p.sendSystemMessage(Component.literal(s).withStyle(AQUA),true);}
  void links(String label,String... cmds){
   var text=Component.literal(label+"  ").withStyle(GRAY);
   for(String c:cmds)text.append(Component.literal("["+c.replace("arena ","").replace("duel ","")+"] ").withStyle(AQUA).withStyle(st->st.withClickEvent(new ClickEvent.RunCommand("/"+c))));
@@ -372,7 +373,10 @@ final class Training {
    if(p.getY()<60||p.level()!=w){travel(-1);return;}
    if(p.getZ()<=-25){
     shop.tick();
-    if(frames%40==0)p.sendSystemMessage(Component.literal("Hover + ").append(Component.keybind("key.swapOffhand")).append(" doubles   |   /more 16   |   /hub").withStyle(AQUA),true);
+    if(frames%40==0){
+     var hint=Component.literal("Hover + ").append(Component.keybind("key.swapOffhand")).append(" doubles   |   /more 16   |   /hub").withStyle(AQUA);
+     if(orbit!=null)orbit.prefs.show(p,hint);else p.sendSystemMessage(hint,true);
+    }
     return;
    }
    room.items.refill();controls();

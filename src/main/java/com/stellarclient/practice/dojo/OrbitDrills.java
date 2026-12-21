@@ -35,7 +35,7 @@ import static net.minecraft.ChatFormatting.*;
 public final class OrbitDrills {
  /** The range: floor top at Y (you stand at Y+1), centred on X, Z. In the arenas' z band, so blocks are journalled. */
  static final int X=-1536,Y=64,Z=768,REACH=64;
- static final String FILE="drill_range.bin",BEST="drill_best.txt";
+ static final String FILE="drill_range.bin",BEST="drill_best.txt",SETTINGS="drill_settings.txt",GEAR="drill_gear.json";
  static final String[] IDS={"stunslam","lungeswap","breachswap","elytramace","clutch","aim","aimtracking"};
  static final String[] NAMES={"Stun Slam","Lunge Swap","Breach Swap","Elytra Mace","Clutch","Aim Trainer","Aim Tracking"};
  final OrbitHub s;final Training t;final Path dir;
@@ -50,19 +50,32 @@ public final class OrbitDrills {
  /** Your gear from before the drill. */
  List<ItemStack> saved;int savedSlot;
  final Map<String,Integer> best=new HashMap<>();
+ /** Every drill's settings ("stunslam.start" to the index of its value), from drill_settings.txt. */
+ final Map<String,Integer> settings=new TreeMap<>();
  int age;
  /** The last judged attempt, for tests: "TITLE / subtitle". */
- String last="";
+ String last="";boolean lastGood;
+ /** The hold you are in (DrillHold token, 0: none), where it holds you and since when (drill age). */
+ int hold,holdSince;
+ Vec3 anchor;float anchorYaw,anchorPitch;
+ /** The drill whose settings changed while it ran: it starts over when the menu closes. */
+ String restart;
 
  OrbitDrills(OrbitHub s){
   this.s=s;t=s.t;dir=s.dir;
-  DrillInput.disarm();
+  DrillInput.disarm();DrillHold.clear();
   try{
    var f=dir.resolve(BEST);
    if(Files.isRegularFile(f))for(String line:Files.readAllLines(f)){
     var kv=line.trim().split(" ");if(kv.length==2)best.put(kv[0],Integer.parseInt(kv[1]));
    }
   }catch(Exception e){best.clear();}
+  try{
+   var f=dir.resolve(SETTINGS);
+   if(Files.isRegularFile(f))for(String line:Files.readAllLines(f)){
+    var kv=line.trim().split(" ");if(kv.length==2)settings.put(kv[0],Integer.parseInt(kv[1]));
+   }
+  }catch(Exception e){settings.clear();}
  }
 
  // ------------------------------------------------------------------ what exists
@@ -71,6 +84,8 @@ public final class OrbitDrills {
  static Block concrete(String color){return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(color+"_concrete"));}
  static boolean site(BlockPos p){return Math.abs(p.getX()-X)<=REACH&&Math.abs(p.getZ()-Z)<=REACH;}
  /** True when the running Minecraft has what the drill needs (Lunge Swap: spears, 1.21.11+). */
+ /** Whether a drill has levels (Breach Swap is judged on the swap's tick alone). */
+ static boolean leveled(String id){return !id.equals("breachswap");}
  public static boolean available(String id){
   if(id.equals("lungeswap"))return com.stellarclient.practice.hub.HubItems.item("minecraft:netherite_spear");
   return true;
@@ -83,16 +98,28 @@ public final class OrbitDrills {
  static void register(CommandDispatcher<CommandSourceStack> d){
   d.register(Commands.literal("drills").executes(c->run(c.getSource(),"menu")));
   var node=Commands.literal("drill").executes(c->run(c.getSource(),"menu"));
-  for(String id:new String[]{"stunslam","lungeswap","breachswap","elytramace","clutch"})node.then(Commands.literal(id).executes(c->run(c.getSource(),id)));
+  for(String id:new String[]{"stunslam","lungeswap","breachswap","elytramace","clutch"})
+   node.then(Commands.literal(id).executes(c->run(c.getSource(),id)).then(Commands.literal("settings").executes(c->run(c.getSource(),"settings:"+id))));
   node.then(Commands.literal("aim").executes(c->run(c.getSource(),"aim"))
-   .then(Commands.literal("flick").executes(c->run(c.getSource(),"aim")))
-   .then(Commands.literal("tracking").executes(c->run(c.getSource(),"aimtracking"))));
-  for(String a:new String[]{"stop","reset","stats"})node.then(Commands.literal(a).executes(c->run(c.getSource(),a)));
-  // /drill level 4: start the running drill at that level (it still adapts from there).
+   .then(Commands.literal("settings").executes(c->run(c.getSource(),"settings:aim")))
+   .then(Commands.literal("flick").executes(c->run(c.getSource(),"aim")).then(Commands.literal("settings").executes(c->run(c.getSource(),"settings:aim"))))
+   .then(Commands.literal("tracking").executes(c->run(c.getSource(),"aimtracking")).then(Commands.literal("settings").executes(c->run(c.getSource(),"settings:aimtracking")))));
+  for(String a:new String[]{"stop","reset","stats","settings"})node.then(Commands.literal(a).executes(c->run(c.getSource(),a)));
+  // /drill level 4: put the running drill at that level (it still adapts from there).
   node.then(Commands.literal("level").executes(c->run(c.getSource(),"level"))
    .then(Commands.argument("level",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,DrillScore.MAX_LEVEL))
     .executes(c->run(c.getSource(),"level"+com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"level")))));
   d.register(node);
+  // Stellar Orbit's practice settings: ping practice and the info text. /orbitsettings opens the menu page.
+  var prefs=Commands.literal("orbitsettings").executes(c->run(c.getSource(),"prefs"));
+  prefs.then(Commands.literal("ping").executes(c->run(c.getSource(),"ping:next"))
+   .then(Commands.literal("next").executes(c->run(c.getSource(),"ping:next")))
+   .then(Commands.argument("ms",com.mojang.brigadier.arguments.IntegerArgumentType.integer(0,300))
+    .executes(c->run(c.getSource(),"ping:"+com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"ms")))));
+  var info=Commands.literal("info").executes(c->run(c.getSource(),"info:next"));
+  for(String v:new String[]{"next","bar","panel","off"})info.then(Commands.literal(v).executes(c->run(c.getSource(),"info:"+v)));
+  prefs.then(info);
+  d.register(prefs);
  }
  static int run(CommandSourceStack src,String action){
   var t=Arena.training(src.getServer());var s=t==null?null:t.orbit;
@@ -104,7 +131,9 @@ public final class OrbitDrills {
  }
  void command(String a){
   switch(a){
-   case "menu"->DrillMenu.open(this);
+   case "menu"->DrillMenu.open(this,null);
+   case "settings"->DrillMenu.open(this,active()?drill.id():null);
+   case "prefs"->DrillMenu.open(this,DrillMenu.PREFS);
    case "stop"->{if(active())t.travel(-1);else s.tell("No drill is running. /drills to pick one.");}
    case "reset"->{if(active())start(drill.id());else s.tell("Start a drill first: /drills");}
    case "level"->{
@@ -118,11 +147,49 @@ public final class OrbitDrills {
    default->{
     if(a.startsWith("level")&&a.length()>5){
      if(!active()){s.tell("Start a drill first: /drills");return;}
+     if(!drill.levels()){s.tell(name(drill.id())+" has no levels: it's judged the same way every time.");return;}
      drill.level=Integer.parseInt(a.substring(5));drill.recent.clear();saveLevel(drill.id(),drill.level);
      s.tell(name(drill.id())+"   Level "+drill.level+levelText(drill));drill.leveled();show();
+    }else if(a.startsWith("settings:"))DrillMenu.open(this,a.substring(9));
+    else if(a.startsWith("ping:")){
+     var prefs=s.prefs;
+     if(a.equals("ping:next"))prefs.stepPing(1);else prefs.setPing(Integer.parseInt(a.substring(5)));
+     s.tell("Ping practice   "+OrbitPrefs.ping(prefs.ping)+(prefs.ping>0?"   Everything you send reaches this world "+prefs.ping+" ms late.":""));
+    }else if(a.startsWith("info:")){
+     var prefs=s.prefs;String v=a.substring(5);
+     if(v.equals("next"))prefs.stepInfo(1);else{prefs.info=v.equals("panel")?OrbitPrefs.PANEL:v.equals("off")?OrbitPrefs.OFF:OrbitPrefs.BAR;prefs.stepInfo(0);}
+     s.tell("Info text   "+OrbitPrefs.INFO[prefs.info]);
     }else start(a);
    }
   }
+ }
+
+ // ------------------------------------------------------------------ settings
+
+ /** A drill's setting (see Drill.opt). */
+ int setting(Drill drill,String key){
+  for(var o:drill.options())if(o.key().equals(key)){
+   Integer v=settings.get(drill.id()+"."+key);
+   return v==null||v<0||v>=o.values().length?o.def():v;
+  }
+  return 0;
+ }
+ /** Changes a drill's setting by step (1 next, -1 previous; 0 puts it back to its default) and saves. */
+ void change(Drill drill,Drill.Opt o,int step){
+  String k=drill.id()+"."+o.key();
+  int v=step==0?o.def():Math.floorMod(setting(drill,o.key())+step,o.values().length);
+  if(v==o.def())settings.remove(k);else settings.put(k,v);
+  var lines=new ArrayList<String>();
+  for(var e:settings.entrySet())lines.add(e.getKey()+" "+e.getValue());
+  try{if(lines.isEmpty())Files.deleteIfExists(dir.resolve(SETTINGS));else Files.write(dir.resolve(SETTINGS),lines);}
+  catch(IOException e){s.tell("Could not save the drill settings.");}
+  if(drill!=null&&this.drill!=null&&this.drill.id().equals(drill.id()))restart=drill.id();
+ }
+ /** One line for the menu: the drill's settings that differ from the defaults. */
+ String summary(String id){
+  var x=create(this,id);var parts=new ArrayList<String>();
+  for(var o:x.options()){int v=setting(x,o.key());if(v!=o.def())parts.add(o.label()+": "+o.values()[v]);}
+  return parts.isEmpty()?"Default settings":String.join(", ",parts);
  }
 
  // ------------------------------------------------------------------ starting and stopping
@@ -151,6 +218,7 @@ public final class OrbitDrills {
   var inv=p.getInventory();saved=new ArrayList<>();
   for(int i=0;i<inv.getContainerSize();i++)saved.add(inv.getItem(i).copy());
   savedSlot=p.getInventory().getSelectedSlot();
+  saveGear();
   t.select(0);for(int j=1;j<=5;j++)p.removeTag("orbit.custom."+j);
   p.setGameMode(GameType.SURVIVAL);
   p.removeAllEffects();
@@ -176,34 +244,122 @@ public final class OrbitDrills {
   // The goal is a sentence; it goes to chat, the title stays short enough for any window.
   title(name(id).toUpperCase(Locale.ROOT),AQUA,"");
   s.tell(name(id)+"   /   "+drill.goal());
-  s.tell("Level "+drill.level+"/"+DrillScore.MAX_LEVEL+levelText(drill)+"   "+DrillScore.LEVEL_UP+" good out of "+DrillScore.LEVEL_WINDOW+" raises it, "+DrillScore.LEVEL_DOWN+" misses lower it.");
+  if(drill.levels())s.tell("Level "+drill.level+"/"+DrillScore.MAX_LEVEL+levelText(drill)+"   "+DrillScore.LEVEL_UP+" good out of "+DrillScore.LEVEL_WINDOW+" raises it, "+DrillScore.LEVEL_DOWN+" misses lower it.");
   s.links("Drill",new String[][]{{"retry","Start this drill over (clears its stats)."},{"drills","Pick another drill."},{"hub","Leave the drill. Your own gear comes back."}});
   show();save();
  }
  /** Ends the drill: the range back as it was, bots and targets gone, your own gear back. */
- void stop(){
+ void stop(){stop(t.p);}
+ /** Ends the drill, your gear going back to this player (after a respawn the new one, not the one that died). */
+ void stop(ServerPlayer p){
   if(drill!=null){try{drill.end();}catch(RuntimeException e){com.stellarclient.StellarClient.LOGGER.warn("Drill cleanup",e);}}
-  drill=null;
+  drill=null;restart=null;
+  unhold();DrillHold.clear();
   removeBots();
   for(var e:props)if(!e.isRemoved())e.discard();
   props.clear();
   DrillInput.disarm();
   if(bossbar!=null){bossbar.removeAllPlayers();bossbar=null;}
+  s.prefs.top(List.of());
   undo(true);
-  var p=t.p;
+  // The game closed during a drill: your gear from before it is in drill_gear.json.
+  if(saved==null&&p!=null)loadGear();
   if(saved!=null&&p!=null){
    var inv=p.getInventory();inv.clearContent();
    for(int i=0;i<Math.min(saved.size(),inv.getContainerSize());i++)inv.setItem(i,saved.get(i));
    p.getInventory().setSelectedSlot(savedSlot);p.connection.send(new ClientboundSetHeldSlotPacket(savedSlot));
    p.inventoryMenu.broadcastChanges();
+   try{Files.deleteIfExists(dir.resolve(GEAR));}catch(IOException e){com.stellarclient.StellarClient.LOGGER.warn("Couldn't remove "+GEAR,e);}
   }
   saved=null;
  }
+ /** Your gear from before the drill, also on disk until it is back (so quitting mid-drill never loses it). */
+ void saveGear(){
+  try{
+   var ops=t.server.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+   var json=new com.google.gson.JsonObject();var items=new com.google.gson.JsonObject();
+   json.addProperty("slot",savedSlot);
+   for(int i=0;i<saved.size();i++){
+    var st=saved.get(i);if(st.isEmpty())continue;
+    int slot=i;ItemStack.CODEC.encodeStart(ops,st).result().ifPresent(el->items.add(""+slot,el));
+   }
+   json.add("items",items);
+   Files.writeString(dir.resolve(GEAR),json.toString());
+  }catch(RuntimeException|IOException e){com.stellarclient.StellarClient.LOGGER.warn("Couldn't save your gear for the drill",e);}
+ }
+ void loadGear(){
+  var f=dir.resolve(GEAR);
+  if(!Files.isRegularFile(f))return;
+  try{
+   var ops=t.server.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+   var json=com.google.gson.JsonParser.parseString(Files.readString(f)).getAsJsonObject();
+   var inv=t.p.getInventory();
+   var list=new ArrayList<ItemStack>();
+   for(int i=0;i<inv.getContainerSize();i++)list.add(ItemStack.EMPTY);
+   for(var e:json.getAsJsonObject("items").entrySet()){
+    int slot=Integer.parseInt(e.getKey());
+    if(slot>=0&&slot<list.size())list.set(slot,ItemStack.CODEC.parse(ops,e.getValue()).result().orElse(ItemStack.EMPTY));
+   }
+   saved=list;savedSlot=Math.max(0,Math.min(8,json.get("slot").getAsInt()));
+   s.tell("Your gear from before the drill is back.");
+  }catch(RuntimeException|IOException e){
+   com.stellarclient.StellarClient.LOGGER.warn("Couldn't read "+GEAR,e);
+   try{Files.deleteIfExists(f);}catch(IOException ignored){}
+  }
+ }
+
+ // ------------------------------------------------------------------ holding you in the air
+
+ /**
+  * Holds you still at (dx, dy, dz) on the range, looking yaw/pitch: no gravity, no movement, no knockback (your
+  * own game skips your movement while held, see DrillHold). release: the inputs that let you go (DrillHold.RELEASE_*),
+  * 0 to stay held until the drill lets go.
+  */
+ void hold(double dx,double dy,double dz,float yaw,float pitch,int release){
+  tp(dx,dy,dz,yaw,pitch);
+  anchor=t.p.position();anchorYaw=yaw;anchorPitch=pitch;
+  hold=DrillHold.hold(t.server,release);holdSince=age;
+ }
+ /** Lets go of you (you fall, move and glide again from where you are). */
+ void unhold(){if(hold!=0){DrillHold.free();hold=0;anchor=null;}}
+ boolean held(){return hold!=0;}
+ void holdTick(){
+  if(hold==0)return;
+  var p=t.p;
+  String by=DrillHold.releasedBy(hold);
+  if(by!=null||!DrillHold.held()){hold=0;anchor=null;if(drill!=null)drill.released(by==null?"":by);return;}
+  p.resetFallDistance();p.setDeltaMovement(Vec3.ZERO);
+  // Your game holds you; this only catches a hold that didn't take (you moved off anyway): back into place.
+  if(anchor!=null&&age-holdSince>10&&p.position().distanceToSqr(anchor)>4){
+   tp(anchor.x-X-.5,anchor.y-Y,anchor.z-Z-.5,p.getYRot(),p.getXRot());holdSince=age;
+  }
+ }
+
+ // ------------------------------------------------------------------ hooks (mixins)
+
+ /** A spear jab by this player (mixin.DrillStabMixin, 1.21.11+), before its Lunge dash. */
+ public static void stab(net.minecraft.world.entity.LivingEntity who){
+  if(!(who instanceof ServerPlayer p)||p instanceof Rival)return;
+  var d=get(p.level().getServer());
+  if(d!=null&&d.drill!=null&&d.t.p==p&&p.level().getServer().isSameThread())d.drill.stab();
+ }
+ /** No fall damage on the range (except in Clutch, where a hard landing is the miss). mixin.DrillHoldMixin */
+ public static boolean noFall(net.minecraft.world.entity.LivingEntity who){
+  if(!(who instanceof ServerPlayer p)||p instanceof Rival)return false;
+  var server=p.level().getServer();
+  if(server==null||!server.isSameThread())return false;
+  var d=get(server);
+  return d!=null&&d.drill!=null&&d.t.p==p&&!d.drill.fallDamage();
+ }
+
  void tick(){
   var p=t.p;
   if(p.level()!=t.w){t.travel(-1);return;}
+  if(restart!=null&&p.containerMenu==p.inventoryMenu){String id=restart;restart=null;start(id);return;}
   age++;
   var food=p.getFoodData();food.setFoodLevel(20);food.setSaturation(5);
+  holdTick();
+  if(drill==null)return;
   for(var b:bots)if(b.isAlive()&&!b.isRemoved())b.think(p,0,drill.shield(),true);
   if(p.getY()<Y-12)drill.offRange();
   else{drill.age++;drill.tick();}
@@ -296,10 +452,12 @@ public final class OrbitDrills {
  // ------------------------------------------------------------------ the bot, items, messages
 
  /** A pinned KremyryTheTrainer at (dx, dz) on the floor that faces you and reports every hit to the drill. */
- Rival bot(int dx,int dz,float yaw,Item[] armor,boolean protection,boolean shield){
+ Rival bot(int dx,int dz,float yaw,Item[] armor,boolean protection,boolean shield){return bot(dx+.5,1,dz+.5,yaw,armor,protection,shield);}
+ /** The same bot held at (dx, dy, dz) from the range's corner block (dy 1 stands on the floor; higher holds it in the air). */
+ Rival bot(double dx,double dy,double dz,float yaw,Item[] armor,boolean protection,boolean shield){
   removeBots();
-  var pos=new Vec3(X+dx+.5,Y+1,Z+dz+.5);
-  t.w.getChunk((X+dx)>>4,(Z+dz)>>4);
+  var pos=new Vec3(X+dx,Y+dy,Z+dz);
+  t.w.getChunk(net.minecraft.util.Mth.floor(pos.x)>>4,net.minecraft.util.Mth.floor(pos.z)>>4);
   var b=new Rival(t.w,pos,yaw,true);
   b.practice=true;b.tracking=true;b.fixed=pos;
   if(armor!=null)for(int j=0;j<4;j++){
@@ -398,12 +556,19 @@ public final class OrbitDrills {
  void show(){
   if(bossbar==null||drill==null)return;
   var name=Component.literal(name(drill.id()).toUpperCase(Locale.ROOT)).withStyle(AQUA,BOLD)
-   .append(Component.literal("   LV "+drill.level+(drill.recent.isEmpty()?"":" "+drill.dots())).withStyle(GOLD).withStyle(v->v.withBold(true)))
+   .append(Component.literal(drill.levels()?"   LV "+drill.level+(drill.recent.isEmpty()?"":" "+drill.dots()):"").withStyle(GOLD).withStyle(v->v.withBold(true)))
    .append(Component.literal("   "+drill.stats()).withStyle(WHITE).withStyle(v->v.withBold(false)));
   var extra=drill.extra();
   if(!extra.isEmpty())name.append(Component.literal("   "+extra).withStyle(YELLOW).withStyle(v->v.withBold(false)));
   bossbar.setName(name);bossbar.setProgress(Math.max(0f,Math.min(1f,drill.progress())));
   if(!bossbar.getPlayers().contains(t.p)){bossbar.removeAllPlayers();bossbar.addPlayer(t.p);}
+  // The side panel (Info text: Side panel) shows the same: the drill, its stats, the last result.
+  var top=new ArrayList<Component>();
+  top.add(Component.literal(name(drill.id())).withStyle(LIGHT_PURPLE,BOLD));
+  for(String part:drill.stats().split(" {3}"))if(!part.isBlank())top.add(Component.literal(part.trim()).withStyle(WHITE));
+  for(String part:extra.split(" {3}"))if(!part.isBlank())top.add(Component.literal(part.trim()).withStyle(YELLOW));
+  if(!last.isEmpty())top.add(Component.literal(last.split(" / ")[0]).withStyle(lastGood?GREEN:RED));
+  s.prefs.top(top);
  }
 
  // ------------------------------------------------------------------ for tests
@@ -416,6 +581,33 @@ public final class OrbitDrills {
   if(d.drill==null)return "drill=none journal="+d.before.size();
   var x=d.drill;
   return "drill="+x.id()+" level="+x.level+" tries="+x.tries+" wins="+x.wins+" streak="+x.streak+" "+x.debug()+" last="+d.last.replace(' ','_');
+ }
+ /** A drill's settings for the test: "key=index" pairs, in menu order. */
+ public static String options(MinecraftServer server,String id){
+  var d=get(server);if(d==null)return "none";
+  var x=create(d,id);var parts=new ArrayList<String>();
+  for(var o:x.options())parts.add(o.key()+"="+d.setting(x,o.key()));
+  return String.join(",",parts);
+ }
+ /** Sets a drill's setting for the test, as the menu would (step from the default, so 0 is the default). */
+ public static void setting(MinecraftServer server,String id,String key,int value){
+  var d=get(server);if(d==null)return;
+  var x=create(d,id);
+  for(var o:x.options())if(o.key().equals(key)){d.change(x,o,0);for(int i=0;i<Math.floorMod(value-o.def(),o.values().length);i++)d.change(x,o,1);}
+ }
+ /** Every drill's settings back to the defaults (for the test). */
+ public static void defaults(MinecraftServer server){
+  var d=get(server);if(d==null)return;
+  d.settings.clear();
+  try{Files.deleteIfExists(d.dir.resolve(SETTINGS));}catch(IOException e){d.s.tell("Could not save the drill settings.");}
+ }
+ /** Where you are held, or null when no drill holds you. */
+ public static Vec3 anchor(MinecraftServer server){var d=get(server);return d==null||d.hold==0?null:d.anchor;}
+ /** Ping practice and the info text for the test: sets them (ping -1 and info -1 leave them). */
+ public static void prefs(MinecraftServer server,int ping,int info){
+  var d=get(server);if(d==null)return;
+  if(ping>=0)d.s.prefs.setPing(ping);
+  if(info>=0){d.s.prefs.info=info;d.s.prefs.stepInfo(0);}
  }
  /** Where the drill's current target is (bot, target block or tracking target), or null. */
  public static Vec3 target(MinecraftServer server){

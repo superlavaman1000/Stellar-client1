@@ -128,6 +128,43 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("outlines".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Hold the player list key and mobs glow: red for hostile, green for other creatures (EntityOutlines).
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				var server = world.getServer();
+				server.runCommand("time set noon");
+				server.runCommand("fill -8 99 -2 8 99 14 minecraft:grass_block");
+				server.runCommand("fill -8 100 -2 8 110 14 minecraft:air");
+				server.runCommand("tp @a 0 100 0 0 10");
+				server.runCommand("summon zombie -2 100 7 {NoAI:1b,PersistenceRequired:1b}");
+				server.runCommand("summon cow 2 100 7 {NoAI:1b}");
+				server.runCommand("fill -5 100 4 5 102 4 minecraft:stone_bricks");
+				ctx.runOnClient(mc -> {
+					com.stellarclient.map.MinimapModule.instance().setEnabled(true);
+					if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+				});
+				ctx.waitTicks(20);
+				int before = ctx.computeOnClient(mc -> (int) java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+					.filter(mc::shouldEntityAppearGlowing).count());
+				if (before != 0) throw new AssertionError("Mobs glow before the key is held: " + before);
+				ctx.getInput().holdKey(options -> options.keyPlayerList);
+				ctx.waitTicks(4);
+				int held = ctx.computeOnClient(mc -> (int) java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+					.filter(mc::shouldEntityAppearGlowing).count());
+				int zombieColor = ctx.computeOnClient(mc -> java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+					.filter(e -> e instanceof net.minecraft.world.entity.monster.Enemy).findFirst().map(net.minecraft.world.entity.Entity::getTeamColor).orElse(-1));
+				ctx.takeScreenshot("outlines-held");
+				ctx.getInput().releaseKey(options -> options.keyPlayerList);
+				if (held != 2) throw new AssertionError("Mobs glowing with the key held: " + held);
+				if (zombieColor != com.stellarclient.map.EntityOutlines.HOSTILE) throw new AssertionError("Zombie outline colour: " + Integer.toHexString(zombieColor));
+			}
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("hudqa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// HUD and menu search checks (QaHudTests); STELLAR_QA=user,search,potions,modules picks parts.
 			QaHudTests.run(ctx);
@@ -145,6 +182,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			// Stellar Orbit, the built-in Combat Hub (OrbitTests); orbitcompat runs with the Orbit add-on jars in mods.
 			ctx.runOnClient(StellarClientGameTest::resetAll);
 			OrbitTests.run(ctx, "orbitcompat".equals(System.getenv("STELLAR_GAMETEST_ONLY")));
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		if ("orbitcourses".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The Concourse and the themed courses (OrbitCourseShots): built on first visit, then checks and pictures.
+			ctx.runOnClient(StellarClientGameTest::resetAll);
+			OrbitCourseShots.run(ctx);
 			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
@@ -366,6 +412,20 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		//? if >=1.21.4 {
+		if ("itemskins".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Weapon, tool and elytra skins: held, swung, enchanted, on every tier, gliding, on another player, Wardrobe and Store (ItemSkinShots).
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				ItemSkinShots.run(ctx, world);
+			}
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		//?}
 		if ("shieldanim".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Every shield skin moves: third person shots at several moments, frames change, and stay still when turned off.
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
@@ -381,6 +441,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		if ("shieldfix".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Shield Fixes: another player's raised shield, the lost-used-item bug, raise delay and instant shield sounds (ShieldFixTests).
 			ShieldFixTests.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		if ("extras".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Your own title-screen picture, Custom Music and Visual Sounds (ExtrasTests).
+			ctx.runOnClient(StellarClientGameTest::resetAll);
+			ExtrasTests.run(ctx);
 			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
 			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
 			ctx.waitTicks(2);
@@ -2158,7 +2227,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				}
 			});
 			if (!title.startsWith("Stellar Client ")) throw new AssertionError("Window title doesn't start with Stellar Client: " + title);
-			if (title.contains("Minecraft")) throw new AssertionError("Window title still says Minecraft: " + title);
+			// Medal and other clip recorders find the game by the word Minecraft in the title.
+			if (!title.contains("Minecraft")) throw new AssertionError("Window title lost the word Minecraft (Medal won't see the game): " + title);
 			ctx.runOnClient(mc -> mc.reloadResourcePacks());
 			ctx.waitTicks(1);
 			ctx.takeScreenshot("stellar-90-loading");

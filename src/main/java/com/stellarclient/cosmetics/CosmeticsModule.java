@@ -6,7 +6,7 @@ import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
 
-/** Shows the cosmetics you wear in the Wardrobe (capes, hats, back items, pets, auras, shield skins, armor trims), and other Stellar players' too. */
+/** Shows the cosmetics you wear in the Wardrobe (capes, hats, back items, pets, auras, shield, weapon, tool and elytra skins, armor trims), and other Stellar players' too. */
 public class CosmeticsModule extends Module {
 	public final BooleanSetting showOthers = add(new BooleanSetting("show_others", "Show other players' cosmetics", true));
 	public final BooleanSetting flowingCapes = add(new BooleanSetting("flowing_capes", "Flowing capes", true));
@@ -19,10 +19,13 @@ public class CosmeticsModule extends Module {
 
 	public final BooleanSetting shieldSkins = add(new BooleanSetting("shield_skins", "Show shield skins", true));
 	public final BooleanSetting animatedShieldSkins = add(new BooleanSetting("animated_shield_skins", "Animated shield skins", true));
+	public final BooleanSetting itemSkins = add(new BooleanSetting("item_skins", "Show weapon, tool and elytra skins", true));
+	/** Off: other players' weapons, tools, elytra and shields look vanilla (for tier tests), your own still wear your skins. */
+	public final BooleanSetting othersItemSkins = add(new BooleanSetting("others_item_skins", "Other players' weapon, tool, elytra and shield skins", true));
 	public final BooleanSetting armorTrims = add(new BooleanSetting("armor_trims", "Show cosmetic armor trims", true));
 
 	public CosmeticsModule() {
-		super("cosmetics", "Cosmetics", "Show your Stellar capes, hats, wings, pets, auras, shield skins and armor trims. Open the Wardrobe or the Shop to choose them.",
+		super("cosmetics", "Cosmetics", "Show your Stellar capes, hats, wings, pets, auras, shield, weapon, tool and elytra skins and armor trims. Open the Wardrobe or the Shop to choose them.",
 			Category.COSMETICS, true);
 	}
 

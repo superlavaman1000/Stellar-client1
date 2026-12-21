@@ -79,7 +79,7 @@ public final class DrillScore {
  /** Aim Trainer: ticks a flick target stays at a level. */
  public static int flickTimeout(int level){return pick(level,60,52,46,40,35,31,27,24,21,18);}
  /** Aim Tracking: how fast the target moves at a level (1 = the old fixed speed). */
- public static double trackSpeed(int level){return new double[]{.55,.65,.75,.85,.95,1.05,1.15,1.3,1.45,1.6}[Math.max(1,Math.min(10,level))-1];}
+ public static double trackSpeed(int level){return new double[]{1,1.08,1.16,1.24,1.32,1.4,1.48,1.56,1.63,1.7}[Math.max(1,Math.min(10,level))-1];}
  /** Aim Tracking: share of a second on target (tenths of a percent) that counts as a good second. */
  public static final int TRACK_GOOD=600;
  static int pick(int level,int... perLevel){return perLevel[Math.max(1,Math.min(level,perLevel.length))-1];}

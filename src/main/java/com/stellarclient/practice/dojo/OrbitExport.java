@@ -18,7 +18,7 @@ final class OrbitExport {
  private OrbitExport(){}
  static final String NAME="Stellar Orbit";
  static final String PREFIX="saves/"+NAME+"/";
- static final List<String> FILES=List.of("combat_hub.txt","orbit_hub.txt","summit.txt","deepslate.txt","restock.cfg","training.cfg","icon.png",
+ static final List<String> FILES=List.of("combat_hub.txt","orbit_hub.txt","summit.txt","deepslate.txt","restock.cfg","training.cfg","icon.png","stellar_maps.txt",
    "data/minecraft/world_gen_settings.dat","data/minecraft/game_rules.dat","data/minecraft/weather.dat","data/minecraft/world_clocks.dat");
  static void entry(ZipOutputStream z,String name,Path file)throws IOException{
   if(!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS))throw new IOException("Missing file "+file.getFileName());

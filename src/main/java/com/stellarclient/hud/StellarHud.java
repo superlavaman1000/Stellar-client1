@@ -100,6 +100,8 @@ public final class StellarHud {
 		for (HudModule module : MODULES) {
 			if (module.enabled) module.renderScreenOverlay(g, mc);
 		}
+		// Stellar Orbit's practice text as a side panel, when that is its Info text setting.
+		com.stellarclient.practice.OrbitPanel.render(g, mc);
 		for (HudModule module : MODULES) {
 			if (module instanceof com.stellarclient.serverhud.VanillaHudElement) continue; // drawn in Minecraft's layer (ServerHud)
 			if (module.enabled && !com.stellarclient.module.Modules.FOCUS.hides(module) && module.shouldRender(mc)) {

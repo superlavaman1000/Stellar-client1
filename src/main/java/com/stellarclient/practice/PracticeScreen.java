@@ -27,7 +27,7 @@ public class PracticeScreen extends UiScreen {
 		{"backpack", "32 kits", "A gallery of chests you can edit"},
 		{"map-trifold", "4 arenas + 3 maps", "City, oasis and dojo, all restored"},
 		{"person-arms-spread", "Sparring bot", "Wears your skin, shows its health"},
-		{"timer", "2 courses, 6 drills", "Ice lap, parkour, mace and aim drills"},
+		{"timer", "7 courses, 7 drills", "Ice races, parkour, mace and aim drills"},
 	};
 	/** Inside Stellar Orbit. */
 	private static final String[][][] ORBIT_SHORTCUTS = {
@@ -38,11 +38,16 @@ public class PracticeScreen extends UiScreen {
 		{{"Maps"}, {"City", "arena city", "train-simple"}, {"Desert oasis", "arena oasis", "sun-dim"}, {"Dojo", "arena dojo", "hand-fist"}},
 		{{"Bot"}, {"Spawn bot", "spawnbot", "user-plus"}, {"Remove bot", "removebot", "x"}, {"Reset arena", "resetarena", "arrow-counter-clockwise"},
 			{"Session stats", "bot stats", "chart-bar"}},
-		{{"Courses"}, {"Ice circuit", "ice", "flag"}, {"Parkour", "parkour", "sneaker-move"}, {"Checkpoint", "checkpoint", "map-pin"},
-			{"All commands", "orbit", "info"}},
+		{{"Parkour"}, {"Starfall", "parkour", "sparkle"}, {"Outer space", "parkour space", "rocket-launch"}, {"Rooftops", "parkour rooftops", "sneaker-move"},
+			{"Ancient city", "parkour ancient", "skull"}},
+		{{"Races"}, {"Nova circuit", "ice", "flag"}, {"Sakura circuit", "ice sakura", "flag"}, {"Summit descent", "ice summit", "tree-evergreen"},
+			{"Concourse", "concourse", "map-pin-area"}},
 		// Three drills here; All drills opens the drill menu with all of them (lunge swap, breach swap, aim tracking...).
 		{{"Drills"}, {"Stun slam", "drill stunslam", "shield-warning"}, {"Elytra mace", "drill elytramace", "airplane-tilt"},
 			{"Aim trainer", "drill aim", "crosshair"}, {"All drills", "drills", "squares-four"}},
+		// Practice settings for all of Orbit: ping practice and the info text. The two in the middle change it in place.
+		{{"Practice"}, {"Settings", "orbitsettings", "sliders-horizontal"}, {"Ping", "orbitsettings ping next", "cell-signal-high"},
+			{"Info text", "orbitsettings info next", "chat-centered-text"}, {"Drill settings", "drill settings", "gear-six"}},
 	};
 	/** Inside an older Combat Hub map. */
 	private static final String[][][] SHORTCUTS = {
@@ -125,8 +130,34 @@ public class PracticeScreen extends UiScreen {
 	}
 
 	private void run(String command) {
+		// The ping and info text buttons change the setting and stay here, showing the new value.
+		if (command.endsWith(" next")) {
+			PracticeWorld.command(minecraft, command);
+			return;
+		}
 		minecraft.gui.setScreen(null);
 		PracticeWorld.command(minecraft, command);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		prefs();
+	}
+
+	/** The ping and info text buttons show what is set now. */
+	private void prefs() {
+		if (minecraft == null) return;
+		var server = minecraft.getSingleplayerServer();
+		for (List<Button> row : orbitButtons) for (Button b : row) {
+			String t = b.text();
+			if (t.startsWith("Ping")) {
+				int ms = com.stellarclient.practice.dojo.OrbitPrefs.pingMs(server);
+				b.setText(ms == 0 ? "Ping: off" : "Ping: " + ms + " ms");
+			} else if (t.startsWith("Info")) {
+				b.setText("Info: " + new String[] {"bar", "panel", "off"}[com.stellarclient.practice.dojo.OrbitPrefs.info(server)]);
+			}
+		}
 	}
 
 	/** Asks before installing a fresh Combat Hub (the Reset map button; public for the game test). */
@@ -160,6 +191,7 @@ public class PracticeScreen extends UiScreen {
 	@Override
 	protected void layout(int w, int h) {
 		here = previewShortcuts || minecraft != null && PracticeWorld.inPracticeWorld(minecraft);
+		prefs();
 		boolean installed = minecraft != null && PracticeWorld.installed(minecraft);
 		orbit = previewShortcuts || minecraft != null && PracticeWorld.inOrbit(minecraft);
 		float pw = Math.min(w - 20, 460);
@@ -208,19 +240,34 @@ public class PracticeScreen extends UiScreen {
 			tip.bounds(px, panel.bottom() - 8 - TextRole.CAPTION.lineHeight(), cw, TextRole.CAPTION.lineHeight());
 		} else {
 			float gap = 6;
-			float bw = (cw - gap * 3) / 4f;
 			float y = top;
 			List<TextBlock> labels = orbit ? orbitLabels : rowLabels;
 			List<List<Button>> buttonRows = orbit ? orbitButtons : rowButtons;
 			// Rows close up on a short window (five rows in Orbit) so the last one stays above the hint.
 			float room = panel.bottom() - 10 - TextRole.CAPTION.lineHeight() - top;
-			float after = Math.max(3, Math.min(9, room / labels.size() - TextRole.CAPTION.lineHeight() - 3 - Tokens.H_CONTROL));
-			for (int r = 0; r < labels.size(); r++) {
+			int n = labels.size();
+			float stacked = n * (TextRole.CAPTION.lineHeight() + 3 + Tokens.H_CONTROL + 3);
+			// Too short even then (seven rows in Orbit on a small window): each label goes left of its buttons.
+			boolean inline = stacked > room;
+			if (inline && n * (Tokens.H_CONTROL + 2) > room) {
+				hint.visible = orbitHint.visible = false;
+				room = panel.bottom() - 8 - top;
+			}
+			float lw = 0;
+			if (inline) for (TextBlock t : labels) lw = Math.max(lw, t.prefWidth() + 8);
+			float rowW = (cw - lw - gap * 3) / 4f;
+			float after = inline ? Math.max(2, Math.min(9, room / n - Tokens.H_CONTROL))
+				: Math.max(3, Math.min(9, room / n - TextRole.CAPTION.lineHeight() - 3 - Tokens.H_CONTROL));
+			for (int r = 0; r < n; r++) {
 				TextBlock label = labels.get(r);
-				label.bounds(px, y, cw, TextRole.CAPTION.lineHeight());
-				y = label.bottom() + 3;
+				if (inline) {
+					label.bounds(px, y + (Tokens.H_CONTROL - TextRole.CAPTION.lineHeight()) / 2f, lw, TextRole.CAPTION.lineHeight());
+				} else {
+					label.bounds(px, y, cw, TextRole.CAPTION.lineHeight());
+					y = label.bottom() + 3;
+				}
 				List<Button> row = buttonRows.get(r);
-				for (int i = 0; i < row.size(); i++) row.get(i).bounds(px + i * (bw + gap), y, bw, Tokens.H_CONTROL);
+				for (int i = 0; i < row.size(); i++) row.get(i).bounds(px + lw + i * (rowW + gap), y, rowW, Tokens.H_CONTROL);
 				y += Tokens.H_CONTROL + after;
 			}
 			hint.bounds(px, panel.bottom() - 8 - TextRole.CAPTION.lineHeight(), cw, TextRole.CAPTION.lineHeight());

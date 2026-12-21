@@ -28,6 +28,19 @@ public final class EmoteClips {
 		return Pose.rest();
 	}
 
+	/**
+	 * The rides: they keep going while you walk, run and turn, facing and banking with your movement (only the
+	 * picture moves: you walk at your normal speed, on the ground).
+	 */
+	public static boolean steerable(Cosmetic c) {
+		return c == Cosmetic.EMOTE_DRAGON_RIDE || c == Cosmetic.EMOTE_SPACESHIP_RIDE || c == Cosmetic.EMOTE_SLEIGH_RIDE;
+	}
+
+	/** How far a ride banks into a turn (degrees, to its right) from a pose's movement channels. */
+	static float bank(float[] p, float perDegree, float max) {
+		return Math.max(-max, Math.min(max, p[Pose.TURN] * perDegree)) * p[Pose.MOTION];
+	}
+
 	static {
 		CLIPS.put(Cosmetic.EMOTE_WAVE, wave());
 		CLIPS.put(Cosmetic.EMOTE_CLAP, clap());

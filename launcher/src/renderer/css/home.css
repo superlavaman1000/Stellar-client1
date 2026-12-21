@@ -284,3 +284,27 @@
 #launch.launch-flare::after { animation: launch-ring 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes launch-ring { from { opacity: 1; transform: scale(0.3); } to { opacity: 0; transform: scale(5); } }
 .launch-flare .launch-wordmark { animation: launch-pop 0.6s var(--ease); }
+
+/* ---- "● 42 playing Stellar" in the hero ---- */
+.players-online { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.po-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16); animation: live 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .po-dot { animation: none; } }
+
+/* ---- Discord banner: Join and Link Discord ---- */
+.discord-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+.discord-banner .discord-join { text-decoration: none; }
+.discord-link { flex: none; background: rgba(88, 101, 242, 0.12); border: 1px solid rgba(120, 132, 255, 0.55); color: var(--text); }
+.discord-link:hover { background: rgba(88, 101, 242, 0.35); }
+.discord-reward { margin-left: 4px; color: #818cf8; font-weight: 600; font-size: 12px; }
+.discord-banner.is-linked .discord-copy strong { display: inline-flex; align-items: center; gap: 6px; }
+.discord-banner.is-linked .discord-copy strong svg { width: 15px; height: 15px; color: var(--good); }
+
+/* ---- the Link Discord dialog ---- */
+.dl-body { min-width: min(420px, 80vw); }
+.dl-steps { margin: 12px 0 8px; padding-left: 20px; line-height: 1.7; color: var(--text-2); }
+.dl-steps a { color: #818cf8; }
+.dl-code-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 8px; }
+.dl-code {
+  flex: 1; padding: 12px 14px; border-radius: var(--r); background: rgba(88, 101, 242, 0.14); border: 1px solid rgba(120, 132, 255, 0.45);
+  font: 600 18px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.06em; user-select: all; color: var(--text);
+}

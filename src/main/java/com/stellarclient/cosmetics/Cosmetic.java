@@ -36,8 +36,10 @@ public enum Cosmetic {
 	TORII("Torii", Slot.CAPE, Rarity.RARE, "A pixel-art torii gate standing in misty water.", "torii", false),
 	GOLDEN_HOUR("Golden Hour", Slot.CAPE, Rarity.UNCOMMON, "Pixel-art sunlight sparkling on the sea.", "golden_hour", false),
 	// Earned capes: never sold. Stellar Social decides who has them (AWARDS in server/src/stardust.js); the last text says how.
-	FIRST_100("First 100", Slot.CAPE, Rarity.EXCLUSIVE, "Black velvet and gold leaf, worn only by the first hundred players of Stellar.", "first_100", false, "Given to the first 100 players to sign in to Stellar"),
-	STELLAR_TESTER("Stellar Tester", Slot.CAPE, Rarity.EXCLUSIVE, "The Stellar mark on a blueprint of the stars, for everyone who tested Stellar before launch.", "stellar_tester", false, "Given to everyone who signs in to Stellar during the testing period"),
+	FIRST_100("First 100", Slot.CAPE, Rarity.EXCLUSIVE, "A golden crowned S over a laurel, worn only by the first hundred players of Stellar.", "first_100", false, "Given to the first 100 players to sign in to Stellar"),
+	STELLAR_TESTER("Stellar Tester", Slot.CAPE, Rarity.EXCLUSIVE, "A glitching cyan S over glowing circuits, for everyone who tested Stellar before launch.", "stellar_tester", false, "Given to everyone who signs in to Stellar during the testing period"),
+	SUPPORTER("Supporter", Slot.CAPE, Rarity.EXCLUSIVE, "A violet S circled by an orbiting star above purple peaks, for players who support Stellar.", "supporter", false, "Given to players who support Stellar by buying Stardust"),
+	DISCORD_LINKED("Discord Linked", Slot.CAPE, Rarity.EXCLUSIVE, "A glowing S between a chat bubble and a controller, with a pulsing online light.", "discord_linked", false, "Given for linking your Discord account to Stellar (/link in the Stellar Discord)"),
 	// Animated capes: layers and timing in textures/cosmetics/capes/anim (painted by tools/capes/CapeAnimated.java, played by CapeAnimations).
 	GALAXY_DRIFT("Drifting Galaxy", Slot.CAPE, Rarity.CELESTIAL, "A spiral galaxy among stars that drift and twinkle.", "galaxy_drift", false),
 	MOLTEN("Molten", Slot.CAPE, Rarity.LEGENDARY, "Lava flowing under a crust of cracked black rock.", "molten", false),
@@ -157,6 +159,23 @@ public enum Cosmetic {
 	CLOUDS_SHIELD("Clouds", Slot.SHIELD, Rarity.RARE, "Puffy white clouds drifting across a bright blue sky.", false),
 	DHARMA_WHEEL_SHIELD("Dharma Wheel", Slot.SHIELD, Rarity.CELESTIAL, "An ornate golden wheel of eight spokes that turns a spoke at a time, with a flash of light.", false),
 
+	// ---- Weapon and tool skins: your swords, axes, pickaxes and mace drawn as another model (see items/ItemSkins; made by tools/itemskins) ----
+	STARFORGED_SWORD("Starforged", Slot.SWORD, Rarity.CELESTIAL, "A crystal blade full of drifting stars, edged in cyan light, on a crescent silver guard.", false),
+	EMBERFANG_SWORD("Emberfang", Slot.SWORD, Rarity.LEGENDARY, "Serrated obsidian veined with lava that flows to the tip, on a guard of golden flame.", false),
+	FROSTBITE_SWORD("Frostbite", Slot.SWORD, Rarity.EPIC, "A blade of clear ice bristling with frost crystals, a cold light running up its length.", false),
+	BLOSSOM_SWORD("Blossom Edge", Slot.SWORD, Rarity.RARE, "A single-edged steel blade with a wavy temper line and blossom petals by its round gold guard.", false),
+	RUNECLEAVER_AXE("Runecleaver", Slot.AXE, Rarity.LEGENDARY, "A bearded war axe of dark steel whose runes pulse with blue light, on a bronze-banded haft.", false),
+	FRONTIER_AXE("Frontier Hatchet", Slot.AXE, Rarity.RARE, "A broad honed steel head on a hickory handle, leather-wrapped under the head.", false),
+	GEODE_PICKAXE("Geode Breaker", Slot.PICKAXE, Rarity.EPIC, "A stone pick grown over with glowing amethyst crystals that glint as you swing.", false),
+	PROSPECTOR_PICKAXE("Prospector", Slot.PICKAXE, Rarity.RARE, "A polished brass pick with copper points on a banded ash handle.", false),
+	THUNDERHEAD_MACE("Thunderhead", Slot.MACE, Rarity.LEGENDARY, "A flanged head of storm-grey stone with lightning crackling across it, capped in gold.", false),
+
+	// ---- Elytra skins: your elytra wings painted another way (see items/ElytraSkins) ----
+	STARGAZER_ELYTRA("Stargazer", Slot.ELYTRA, Rarity.CELESTIAL, "Wings of night sky: a drifting nebula, twinkling stars and a shooting star now and then.", false),
+	EMBER_PLUME_ELYTRA("Ember Plume", Slot.ELYTRA, Rarity.LEGENDARY, "Feathers of fire that glow from the tips in and flicker as you fly.", false),
+	AURORA_ELYTRA("Aurora Veil", Slot.ELYTRA, Rarity.EPIC, "Ribbons of green and violet light rippling across dark wings.", false),
+	RAVEN_ELYTRA("Raven", Slot.ELYTRA, Rarity.RARE, "Glossy black feathers with a blue-green sheen.", false),
+
 	// ---- Armor trims: a pattern over the armor you wear, in the colour you pick (see trim/TrimPatterns and trim/ArmorTrims) ----
 	TRIM_EDGELINE("Edgeline", Slot.TRIM, Rarity.UNCOMMON, "A clean line along the top and bottom edge of every plate.", false),
 	TRIM_CHEVRON("Chevron", Slot.TRIM, Rarity.UNCOMMON, "Stacked V stripes down every plate.", false),
@@ -194,15 +213,15 @@ public enum Cosmetic {
 	EMOTE_MOONWALK("Moonwalk", Slot.EMOTE, Rarity.EPIC, "Glide smoothly backwards, spin, and glide back again until you move.", false),
 	EMOTE_CONGA("Conga", Slot.EMOTE, Rarity.RARE, "Hands on an invisible shoulder: step, step, step, kick, until you move.", false),
 	EMOTE_POWER_SURGE("Power Surge", Slot.EMOTE, Rarity.CELESTIAL, "Crouch and roar as golden power floods in: glowing spiky hair and a crackling gold aura.", false),
-	EMOTE_JACKPOT_DANCE("Jackpot Dance", Slot.EMOTE, Rarity.LEGENDARY, "A swaggering dance with a lucky pull of the lever: the reels spin, and the coins fly.", false),
+	EMOTE_JACKPOT_DANCE("Jackpot Dance", Slot.EMOTE, Rarity.LEGENDARY, "A bouncy, swaggering victory dance on a quick beat, wrapped in a blazing, swirling green aura of luck.", false),
 	EMOTE_SHADOW_CLONES("Shadow Clones", Slot.EMOTE, Rarity.LEGENDARY, "A hand sign and a puff of smoke: four copies of you appear, strike a pose, and vanish.", false),
-	EMOTE_SUN_GOD_LAUGH("Sun God Laugh", Slot.EMOTE, Rarity.CELESTIAL, "Burst into a glowing white form with cloud-like hair and laugh to the beat of a drum.", false),
+	EMOTE_SUN_GOD_LAUGH("Sun God Laugh", Slot.EMOTE, Rarity.CELESTIAL, "Burst into a glowing white form with cloud-like hair and laugh your head off to the beat of a drum.", false),
 	EMOTE_JELLY_TIME("Jelly Time", Slot.EMOTE, Rarity.EPIC, "A wobbly, arms-in-the-air dance that loops until you move.", false),
-	EMOTE_DRAGON_RIDE("Dragon Ride", Slot.EMOTE, Rarity.CELESTIAL, "A long green dragon rises beneath you and carries you round in loops.", false),
-	EMOTE_SPACESHIP_RIDE("Spaceship Ride", Slot.EMOTE, Rarity.LEGENDARY, "Hop in a little toy spaceship and hover, bobbing, until you move.", false),
+	EMOTE_DRAGON_RIDE("Dragon Ride", Slot.EMOTE, Rarity.CELESTIAL, "A long green dragon rises beneath you and carries you round in loops, or along with you as you walk.", false),
+	EMOTE_SPACESHIP_RIDE("Spaceship Ride", Slot.EMOTE, Rarity.LEGENDARY, "Hop in a little toy spaceship and hover, bobbing; walk and it flies you along, banking into turns.", false),
 	EMOTE_DOOMSCROLLING("Doomscrolling", Slot.EMOTE, Rarity.RARE, "Hunch over your phone and scroll, with the odd laugh and gasp.", false),
 	EMOTE_POPCORN("Popcorn", Slot.EMOTE, Rarity.EPIC, "Sit down with a bucket of popcorn and enjoy the show.", false),
-	EMOTE_SLEIGH_RIDE("Sleigh Ride", Slot.EMOTE, Rarity.LEGENDARY, "Glide along in a festive sleigh piled with gifts, bells jingling.", true),
+	EMOTE_SLEIGH_RIDE("Sleigh Ride", Slot.EMOTE, Rarity.LEGENDARY, "Glide along in a festive sleigh piled with gifts, bells jingling; walk and it steers with you.", true),
 	EMOTE_JACK_IN_THE_BOX("Jack-in-the-Box", Slot.EMOTE, Rarity.EPIC, "Hide in a wrapped present that wobbles, then spring out of it.", true),
 	EMOTE_ASCENSION("Heavenly Ascension", Slot.EMOTE, Rarity.CELESTIAL, "Rise calmly into the air, wrapped in a radiant halo of light.", false),
 	EMOTE_AURA_SIT("Aura Sit", Slot.EMOTE, Rarity.LEGENDARY, "Float cross-legged in a slowly swirling aura.", false),
@@ -223,6 +242,12 @@ public enum Cosmetic {
 		PET("Pets"),
 		AURA("Auras"),
 		SHIELD("Shields"),
+		/** Weapon and tool skins (see items/ItemSkins): one per kind of item. */
+		SWORD("Swords"),
+		AXE("Axes"),
+		PICKAXE("Pickaxes"),
+		MACE("Maces"),
+		ELYTRA("Elytra"),
 		TRIM("Trims"),
 		/** Not worn: emotes you own go on the emote wheel (com.stellarclient.emotes.EmoteWheel). */
 		EMOTE("Emotes");

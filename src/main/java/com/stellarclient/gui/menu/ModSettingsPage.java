@@ -231,6 +231,7 @@ public final class ModSettingsPage extends Node {
 		if (s instanceof ColorSetting c) {
 			return new ColorSwatch(c::raw, c::set).withAlpha().chroma(c::chroma, c::setChroma);
 		}
+		if (s instanceof com.stellarclient.setting.ActionSetting a) return Button.secondary(a.label(), a::run);
 		if (s instanceof ModeSetting mode) {
 			Segmented seg = Segmented.of(mode);
 			if (mode.options().size() <= 3 && seg.prefWidth() <= 120) return seg;

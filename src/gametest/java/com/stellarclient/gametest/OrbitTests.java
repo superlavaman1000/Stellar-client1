@@ -378,9 +378,9 @@ final class OrbitTests {
 		check("/ice puts you in a boat (Stellar's course)", boat.equals("true"), boat);
 		ctx.takeScreenshot("orbitcompat-03-ice");
 		run(ctx, "hub", 10);
-		run(ctx, "parkour", 10);
+		run(ctx, "parkour classic", 10);
 		double y = server(ctx, p -> p.getY());
-		check("/parkour (Stellar's)", y == 67, y);
+		check("/parkour classic (Stellar's)", y == 67, y);
 		run(ctx, "hub", 10);
 		clean(ctx);
 		ctx.takeScreenshot("orbitcompat-04-hub");
@@ -826,9 +826,9 @@ final class OrbitTests {
 	// ------------------------------------------------------------------ parkour
 
 	private static void parkour(ClientGameTestContext ctx) {
-		run(ctx, "parkour", 10);
+		run(ctx, "parkour classic", 10);
 		double start = server(ctx, p -> p.getY());
-		check("/parkour", start == 67, start);
+		check("/parkour classic", start == 67, start);
 		look(ctx, 0, 15);
 		ctx.waitTicks(20);
 		clean(ctx);
@@ -1046,12 +1046,23 @@ final class OrbitTests {
 		}
 		check("the mod ships the hub data", data != null, data == null ? "missing" : data.chunks.size() + " chunks, " + data.header.get("minecraft").getAsString());
 		if (data == null) return;
+		// The PLAY wall's map signs (OrbitMaps.hubSigns) and Concourse signs (OrbitConcourse.hall) go up whenever you reach
+		// the hub, on top of the data: take them down to compare, then back up with /hub.
+		server(ctx, p -> {
+			for (int x = -3; x <= 3; x++) for (int y = 68; y <= 69; y++) {
+				var pos = new net.minecraft.core.BlockPos(x, y, 12);
+				if (p.level().getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.WallSignBlock)
+					p.level().setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+			}
+			return null;
+		}, 400);
 		List<String> diff = server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000);
 		// The MCTiers kit chests are rewritten on the first visit (OrbitHub.updateKits): only their contents may differ.
 		var kitChunks = com.stellarclient.practice.dojo.OrbitHub.kitChunks();
 		diff = new ArrayList<>(diff);
 		diff.removeIf(d -> d.contains("block entities differ") && kitChunks.contains(d.replaceFirst("^chunk (-?\\d+,-?\\d+):.*$", "$1")));
 		// 1.21.11 and newer have everything the hub holds; older versions list what they left out, each with the version it needs.
+		run(ctx, "hub", 10);
 		boolean complete = HubVersions.compare(HubVersions.running(), "1.21.11") >= 0;
 		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
 		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));

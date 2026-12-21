@@ -72,7 +72,7 @@ public final class ModuleGroups {
 		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset",
 		"kits", "emotes", "sounds", "clear_lava", "locator_heads",
 		"shield_fixes", "lower_shield",
-		"server_version");
+		"server_version", "custom_music", "visual_audio");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -97,6 +97,8 @@ public final class ModuleGroups {
 	public static final Map<String, String> ALIASES = Map.ofEntries(
 		Map.entry("toggle_sprint", "togglesprint auto sprint ts"),
 		Map.entry("sounds", "sound audio volume hit sounds click ui sound pack mute notification"),
+		Map.entry("custom_music", "music songs mp3 ogg wav playlist background soundtrack player audio own tracks"),
+		Map.entry("visual_audio", "visualize sound effects visual sound subtitles accessibility deaf hearing footsteps radar audio indicators"),
 		Map.entry("toggle_sneak", "togglesneak auto sneak crouch shift"),
 		Map.entry("fullbright", "gamma brightness night vision light"),
 		Map.entry("zoom", "optifine zoom spyglass"),
