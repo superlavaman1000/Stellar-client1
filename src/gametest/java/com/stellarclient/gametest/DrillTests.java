@@ -923,9 +923,62 @@ final class DrillTests {
 		ctx.runOnClient(mc -> mc.options.keyUse.setDown(false));
 		check("the Axe bot breaks your shield with the axe", s.get("used").contains("axe:"), s.get("line") + " blocking " + blocked);
 
+		human(ctx);
+
 		run(ctx, "hub", 20);
 		s = duel(ctx);
 		check("/hub ends the duel", "none".equals(s.get("mode")) && "-1".equals(s.get("area")), s.get("line"));
+	}
+	private static int count(Map<String, String> s, String what) {
+		for (String part : s.get("used").split(",")) if (part.startsWith(what + ":")) return Integer.parseInt(part.substring(what.length() + 1));
+		return 0;
+	}
+
+	/** Watches the Sword bot fight you for a while (you hit it whenever you can); returns its strafe spells. */
+	private static List<Integer> watch(ClientGameTestContext ctx, int ticks) {
+		List<Integer> spells = new ArrayList<>();
+		int key = 0, len = 0;
+		for (int t = 0; t < ticks; t++) {
+			final int tick = t;
+			int now = server(ctx, p -> {
+				Player b = bot(p);
+				if (b == null) return 9;
+				b.setHealth(b.getMaxHealth());
+				// You swing whenever it's in reach (3 blocks to its hitbox) and your sword is charged.
+				if (p.getAttackStrengthScale(.5f) > .95f && p.getEyePosition().distanceTo(b.getBoundingBox().getCenter()) < 3.4) { p.attack(b); p.resetAttackStrengthTicker(); }
+				return b.xxa > .1f ? 1 : b.xxa < -.1f ? -1 : 0;
+			});
+			if (now == 9) break;
+			if (now == key) len++;
+			else { if (key != 0 && len > 0) spells.add(len); key = now; len = 1; }
+			ctx.waitTick();
+		}
+		return spells;
+	}
+
+	/** The bot plays like a person: varied strafes, W-taps, jump resets; a weak bot makes beginner's mistakes. */
+	private static void human(ClientGameTestContext ctx) {
+		start(ctx, "sword");
+		act(ctx, p -> com.stellarclient.practice.dojo.OrbitHub.botSkill(p.level().getServer(), 9));
+		act(ctx, p -> { Player b = bot(p); if (b != null) go(p, b.getX(), b.getY(), b.getZ() + 5, 180, 0); });
+		List<Integer> spells = watch(ctx, 400);
+		Map<String, String> s = duel(ctx);
+		long lengths = spells.stream().distinct().count();
+		check("a skill 9 bot lands hits", count(s, "hit") >= 4, s.get("line"));
+		check("it strafes in spells of different lengths, not one rhythm", spells.size() >= 6 && lengths >= 4, spells);
+		check("it lets go of W after a sprint hit (W-tap or S-tap)", count(s, "wtap") + count(s, "stap") >= 1, s.get("line"));
+		check("it jumps to reset your knockback", count(s, "jumpreset") >= 1, s.get("line"));
+		check("it flips its strafe when you hit it", count(s, "switch") >= 1, s.get("line"));
+		check("it makes no beginner's mistakes", count(s, "whiff") + count(s, "hesitate") == 0, s.get("line"));
+
+		start(ctx, "sword");
+		act(ctx, p -> com.stellarclient.practice.dojo.OrbitHub.botSkill(p.level().getServer(), 1));
+		act(ctx, p -> { Player b = bot(p); if (b != null) go(p, b.getX(), b.getY(), b.getZ() + 5, 180, 0); });
+		watch(ctx, 400);
+		Map<String, String> w = duel(ctx);
+		check("a skill 1 bot messes up: stops to think or swings at the air", count(w, "hesitate") + count(w, "whiff") >= 1, w.get("line"));
+		check("and does fewer W-taps and jump resets than skill 9",
+			count(w, "wtap") + count(w, "stap") + count(w, "jumpreset") < count(s, "wtap") + count(s, "stap") + count(s, "jumpreset"), w.get("line") + " vs " + s.get("line"));
 	}
 }
 //?}

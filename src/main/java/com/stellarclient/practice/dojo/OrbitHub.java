@@ -279,6 +279,11 @@ public final class OrbitHub {
   for(int id:TIER_KITS)for(var b:new BlockPos[]{OrbitGallery.HALL.kit(id).first(),OrbitGallery.HALL.kit(id).second()})out.add((b.getX()>>4)+","+(b.getZ()>>4));
   return out;
  }
+ /** For the game tests: sets the duel bot's skill, 1 to 10 (this mode's level, and the bot in the arena now). */
+ public static void botSkill(MinecraftServer server,double skill){
+  var o=get(server);if(o==null)return;
+  o.t.skills[o.t.mode]=skill;if(o.t.bot!=null)o.t.bot.skill=skill;
+ }
  /** For the game tests: the kit duel ("mode set next bot-health bot-mainhand used..."). */
  public static String duelState(MinecraftServer server){
   var o=get(server);if(o==null)return "no hub";

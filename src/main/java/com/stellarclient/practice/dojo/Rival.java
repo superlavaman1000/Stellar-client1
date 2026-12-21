@@ -43,11 +43,30 @@ public final class Rival extends ServerPlayer {
   else if(getOffhandItem().isEmpty())setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.TOTEM_OF_UNDYING));
  }
 
- private int delay, change, side=1, combo, retreat;
+ private int delay,critAt;
+ // ---- How a person fights (see think): what it has seen of you, its aim, keys and habits.
+ /** Where it saw your eyes, newest last: it reacts to where you were a few ticks ago, like a person. */
+ private final ArrayDeque<Vec3> seen=new ArrayDeque<>();
+ /** Its aim wanders off your centre by this much (degrees), and its mouse has some speed. */
+ private float aimYaw,aimPitch,yawSpeed;
+ /** The strafe key it holds (-1 A, 0 none, 1 D), for how many more ticks, and the pattern (0 straight, 1 ADAD, 2 circle). */
+ private int strafeKey,strafeLeft,pattern;
+ /** Ticks left with W let go after a hit (W-tap), or holding S (S-tap). */
+ private int wtap,stap;
+ /** A sprint hit stops sprinting; like a person it has to let go of W before it can sprint again. */
+ private boolean sprintLock;
+ /** You just hit it (read by the next think), the tick it noticed, and the tick it will jump to reset that knockback (-1: it won't). */
+ private boolean hurtNew;
+ private int hurtAt=-100,jumpAt=-1;
+ /** Ticks it stands there doing nothing (a beginner thinking), and its click: the charge it clicks at and how late it is. */
+ private int pause,readyFor,late;
+ private double clickAt=1;
+ private boolean critRolled,critTry;
+ /** Its playstyle for this round, 0 careful spacer to 1 rusher, and how much it likes to crit and strafe in circles. */
+ private final double style,critLove,circles;
  /**
   * Adaptive skill, 1 to 10 (0: off, the fixed Easy / Medium / Hard levels are used). Easy is about 1.5, Medium 4.5,
-  * Hard 8; past that it turns faster, strafes harder and crits every exchange. It never reaches further than a
-  * player can, clicks faster than the attack cooldown allows or aims through walls.
+  * Hard 8. See think for how it plays.
   */
  double skill;
  /** Skill of the adaptive bot, for the duel bar and tests. */
@@ -68,6 +87,7 @@ public final class Rival extends ServerPlayer {
   *///?} else
   boolean hit=ready && super.hurtServer(w,source,damage);
   if(ready&&watcher!=null)watcher.hurt(source,before-getHealth(),shield);
+  if(hit&&ready)hurtNew=true;
   return hit;
  }
  /** A practice drill listening to this bot's hits: what hit it, the health it lost, and whether its shield was up. */
@@ -79,6 +99,7 @@ public final class Rival extends ServerPlayer {
  Rival(ServerLevel w,Vec3 pos,float heading,boolean trainer) {
   super(w.getServer(),w,new GameProfile(ID,trainer?TRAINER:NAME),ClientInformation.createDefault());
   shown=trainer?TRAINER_NAME:NAME;
+  style=rng.nextDouble();critLove=.6+.8*rng.nextDouble();circles=rng.nextDouble();
   connection=new ServerGamePacketListenerImpl(w.getServer(),new net.minecraft.network.Connection(PacketFlow.SERVERBOUND),this,
       CommonListenerCookie.createInitial(getGameProfile(),false)){
    // A local opponent has no socket. Reapply melee velocity the same way a client would.
@@ -175,27 +196,85 @@ public final class Rival extends ServerPlayer {
   //?} else
   /*swing(InteractionHand.MAIN_HAND,true);*/
  }
+ /** Counts what it did (W-taps, jump resets, whiffs...) next to its kit tricks, for the game tests. */
+ private void count(String what){if(kit!=null)kit.count(what);}
+ /** A click at the air: the swing, and the attack charge starts over (how spam clicking costs a person damage). */
+ private void whiff(){
+  //? if >=26.3 {
+  swingAndResetAttackStrength(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
+  //?} else
+  /*swing(InteractionHand.MAIN_HAND,true);resetAttackStrengthTicker();*/
+ }
+ /**
+  * One tick of fighting. Level 0 is the drills' bot (stands, blocks, turns to you), 1 to 3 the fixed Easy, Medium
+  * and Hard, and skill (1 to 10) the adaptive bot. Easy is about skill 2, Medium 5, Hard 8.
+  *
+  * <p>It plays like a person, with the habits good players have and the mistakes weaker ones make:
+  * <ul>
+  * <li>It reacts to where you were a few ticks ago (7 ticks at skill 1, 2 at skill 10); good bots lead you.</li>
+  * <li>Its mouse turns smoothly, wanders a little off your centre and overshoots big flicks; weaker bots wander more.</li>
+  * <li>Strafing comes in spells of random length: ADAD, long circle strafes, or straight in; it flips when you hit it
+  * or it walks into a wall. Every round the bot gets a new playstyle (careful spacer or rusher, crits, circles).</li>
+  * <li>A sprint hit stops sprinting, so it has to let go of W to sprint again: good bots W-tap or S-tap right after
+  * each hit; weaker bots often forget and lose their sprint knockback.</li>
+  * <li>When you hit it, good bots jump on time (a jump reset) to take less knockback.</li>
+  * <li>Good bots space at the edge of reach while their swing charges, then step in; weaker bots crowd you.</li>
+  * <li>Weaker bots also stop to think, click early (weak hits), swing at the air, and jump at bad times.</li>
+  * </ul>
+  * It never reaches further than a player can, swings faster than the attack charge allows or aims through walls.
+  */
  void think(ServerPlayer target,int level,boolean shield,boolean ready){
-  Vec3 delta=target.getEyePosition().subtract(getEyePosition());
-  double range=delta.horizontalDistance();
-  float aim=(float)Math.toDegrees(Math.atan2(-delta.x,delta.z));
-  float pitch=(float)-Math.toDegrees(Math.atan2(delta.y,range));
-  double s=skill;
-  float turn=s>0?(float)(10+5.5*s):level==3?48:level==2?26:14;
-  if(tracking){setYRot(getYRot()+Mth.clamp(Mth.wrapDegrees(aim-getYRot()),-turn,turn));
-  setXRot(getXRot()+Mth.clamp(pitch-getXRot(),-20,20));
-  }else{setYRot(0);setXRot(0);}
-  setYHeadRot(getYRot());setYBodyRot(getYRot());
-  setJumping(false);
-  if(!ready||level==0||!target.isAlive()||target.isCreative()||target.isSpectator()){
+  if(level==0||!ready||!target.isAlive()||target.isCreative()||target.isSpectator()){
+   Vec3 delta=target.getEyePosition().subtract(getEyePosition());
+   float aim=(float)Math.toDegrees(Math.atan2(-delta.x,delta.z));
+   float pitch=(float)-Math.toDegrees(Math.atan2(delta.y,delta.horizontalDistance()));
+   float turn=skill>0?(float)(10+5.5*skill):level==3?48:level==2?26:14;
+   if(tracking){setYRot(getYRot()+Mth.clamp(Mth.wrapDegrees(aim-getYRot()),-turn,turn));
+   setXRot(getXRot()+Mth.clamp(pitch-getXRot(),-20,20));
+   }else{setYRot(0);setXRot(0);}
+   setYHeadRot(getYRot());setYBodyRot(getYRot());
+   setJumping(false);seen.clear();hurtNew=false;
    if(practice&&shield&&ready&&level==0&&!isUsingItem()&&getOffhandItem().is(Items.SHIELD)&&!getCooldowns().isOnCooldown(getOffhandItem()))startUsingItem(InteractionHand.OFF_HAND);
    move(0,0,false);return;
   }
+  final double e=skill>0?skill:level==1?2:level==2?5:8;
+  final double weak=(10-e)/9; // 1 at skill 1, 0 at skill 10: how much it messes up
 
-  if(--change<=0||horizontalCollision){side=-side;change=9+rng.nextInt(13);}
-  if(delay>0)delay--;
-  if(retreat>0)retreat--;
-  boolean lined=!tracking||Math.abs(Mth.wrapDegrees(aim-getYRot()))<24;
+  // ---- What it sees: you, a reaction time ago. Good bots lead where you are heading.
+  seen.addLast(target.getEyePosition());
+  int react=(int)Math.round(Mth.clamp(7.2-.52*e,2,7));
+  while(seen.size()>react+2)seen.removeFirst();
+  var it=seen.descendingIterator();
+  Vec3 newest=it.next(),view=newest,before=newest;
+  for(int i=0;i<react&&it.hasNext();i++){before=view;view=it.next();}
+  Vec3 heading=before.subtract(view);
+  Vec3 goal=view.add(heading.scale(react*Math.min(1,e/9.0)));
+
+  Vec3 delta=goal.subtract(getEyePosition());
+  double range=target.getEyePosition().subtract(getEyePosition()).horizontalDistance();
+  double seenRange=delta.horizontalDistance();
+
+  // ---- The mouse: a smooth turn toward you, wandering off centre, overshooting big flicks.
+  aimYaw=aimYaw*.92f+(float)(rng.nextGaussian()*1.5*weak);
+  aimPitch=aimPitch*.9f+(float)(rng.nextGaussian()*.8*weak);
+  float aim=(float)Math.toDegrees(Math.atan2(-delta.x,delta.z))+aimYaw;
+  float pitch=(float)-Math.toDegrees(Math.atan2(delta.y,seenRange))+aimPitch;
+  float error=Mth.wrapDegrees(aim-getYRot());
+  float gain=(float)(.32+.065*e);
+  if(Math.abs(error)>30&&rng.nextDouble()<.5*weak)gain*=1.3f; // overshoot
+  float want=Mth.clamp(error*gain,-(float)(10+5.5*e),(float)(10+5.5*e));
+  yawSpeed+=(want-yawSpeed)*(float)(.55+.045*e);
+  yawSpeed+=(float)(rng.nextGaussian()*.35*weak);
+  if(tracking){setYRot(getYRot()+yawSpeed);
+  setXRot(Mth.clamp(getXRot()+Mth.clamp((pitch-getXRot())*gain,-20,20),-90,90));
+  }else{setYRot(0);setXRot(0);}
+  setYHeadRot(getYRot());setYBodyRot(getYRot());
+  setJumping(false);
+
+  float trueAim=(float)Math.toDegrees(Math.atan2(-(target.getX()-getX()),target.getZ()-getZ()));
+  float off=Math.abs(Mth.wrapDegrees(trueAim-getYRot()));
+  // On target: your hitbox (0.3 each side, a little more for the swing) as seen from where it stands.
+  boolean lined=!tracking||off<Math.toDegrees(Math.atan2(.55,Math.max(.6,range)));
   //? if !=1.21.4 {
   //? if <1.21.2 {
   /*boolean close=target.getBoundingBox().distanceToSqr(getEyePosition())<=9.0;
@@ -211,40 +290,108 @@ public final class Rival extends ServerPlayer {
   /*boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);
   *///?}
   // With a kit, its tricks come first (healing, combos, crystals, a shot from range); they skip the melee below.
-  if(kit!=null)kit.act(target,range,close,s>0?s:level==1?2:level==2?5:8);
+  if(kit!=null)kit.act(target,range,close,e);
   boolean busy=kit!=null&&kit.busy;
-  boolean block=!busy&&shield && getOffhandItem().is(Items.SHIELD) && range<4.1 && delay>5 && (kit==null&&practice||(s>0?s>=3:level>=2)) && !getCooldowns().isOnCooldown(getOffhandItem());
+  float charge=getAttackStrengthScale(.5f);
+
+  boolean block=!busy&&shield && getOffhandItem().is(Items.SHIELD) && range<4.1 && charge<.6f && (kit==null&&practice||e>=3) && !getCooldowns().isOnCooldown(getOffhandItem());
   if(block&&!isUsingItem())startUsingItem(InteractionHand.OFF_HAND);
   if(!block&&!busy&&isUsingItem()&&getUsedItemHand()==InteractionHand.OFF_HAND&&getOffhandItem().is(Items.SHIELD))stopUsingItem();
-  boolean crits=s>0?s>=6&&(s>=9||combo%(s>=7.5?2:3)==1):level==3&&combo%3==1;
-  if(crits&&onGround()&&range>2.3&&range<4.45&&delay<=6&&!crit){
-   crit=true;setJumping(true);
+
+  // ---- You hit it: flip the strafe (most players do), and maybe jump to reset the knockback.
+  if(hurtNew){
+   hurtNew=false;hurtAt=tickCount;
+   if(rng.nextDouble()<.35+.05*e){strafeKey=strafeKey==0?(rng.nextBoolean()?1:-1):-strafeKey;strafeLeft=4+rng.nextInt(8);count("switch");}
+   jumpAt=-1;
+   if(e>=2.5&&rng.nextDouble()<Math.min(.9,.06+.085*e))
+    jumpAt=tickCount+(e>=8?0:e>=5?rng.nextInt(2):rng.nextInt(3));
+  }
+  boolean jumpReset=jumpAt>=0&&tickCount>=jumpAt&&onGround()&&!busy;
+  if(jumpReset){setJumping(true);jumpAt=-1;if(tickCount-hurtAt<=2)count("jumpreset");}
+  else if(jumpAt>=0&&tickCount>jumpAt+3)jumpAt=-1;
+
+  // ---- Strafing: spells of random length, picked by skill and playstyle.
+  if(--strafeLeft<=0||horizontalCollision&&strafeKey!=0){
+   double r=rng.nextDouble();
+   if(e<2.5&&r<.7||r<.12*weak+.04){pattern=0;strafeKey=0;strafeLeft=8+rng.nextInt(e<3?30:14);}
+   else if(r<.5+.25*(1-circles)){pattern=1;strafeKey=strafeKey==0?(rng.nextBoolean()?1:-1):-strafeKey;strafeLeft=2+rng.nextInt(e>=6?5:8);}
+   else{pattern=2;strafeKey=rng.nextDouble()<.7&&strafeKey!=0?-strafeKey:(rng.nextBoolean()?1:-1);strafeLeft=10+rng.nextInt(20);}
+   if(e<5&&rng.nextDouble()<.25*weak)strafeLeft+=10; // keeps doing the same thing too long
+  }
+  if(range>7)strafeKey=pattern==2&&e>=5?strafeKey:0;
+
+  // ---- A beginner stops to think now and then; that's when you get free hits.
+  if(pause>0){pause--;move(0,0,false);return;}
+  if(!busy&&e<5&&rng.nextDouble()<.006*(5-e)){pause=5+rng.nextInt(12);count("hesitate");}
+
+  // ---- Its click: it waits for its swing to charge (weaker bots click early or late), then swings when it's on you.
+  if(charge>=clickAt)readyFor++;
+  boolean swingReady=charge>=clickAt&&readyFor>late;
+  if(!critRolled&&charge>.55f){critRolled=true;critTry=e>=3&&rng.nextDouble()<Math.min(.9,(.07*e-.1)*critLove);}
+
+  // ---- Feet: close in when its swing is (nearly) ready, hold the edge of reach while it charges.
+  float forward;
+  double edge=3.1+.4*(1-style);
+  if(range>edge+.6||swingReady||charge>.8f)forward=1;
+  else if(e<4)forward=range>1.6?1:0;          // crowds you
+  else if(range<2.3-.6*style)forward=-1;      // too close: back off a step
+  else forward=style>.6?.5f:0;
+  if(wtap>0){wtap--;forward=0;}
+  if(stap>0){stap--;forward=-1;}
+  if(busy&&kit.back)forward=-.9f;
+  if(!lined&&off>60)forward=.05f;             // turning round first
+  if(jumpReset)forward=1;
+  float strafe=strafeKey*(e<2.5?.6f:1f);
+  if(block){forward*=.25f;strafe*=.25f;}
+  if(e<3)forward*=.85f;
+
+  // A crit: a jump when it's close and about ready, the hit on the way down (no sprint in the air, so no sprint knockback).
+  if(critTry&&onGround()&&range>2.2&&range<4.3&&charge>.72f&&!crit&&!block&&!busy){crit=true;critAt=tickCount;setJumping(true);}
+  if(crit&&(range>5||tickCount-critAt>14))crit=false; // landed without the hit
+  // A beginner jumps at the wrong time; a good one sprint-jumps to close a long gap.
+  if(!crit&&onGround()&&!busy){
+   if(e<4&&rng.nextDouble()<.012*weak)setJumping(true);
+   else if(e>=4&&range>6&&range<14&&lined&&rng.nextDouble()<.05){setJumping(true);count("hop");}
   }
   if(horizontalCollision&&range>3&&onGround())setJumping(true);
-  if(range>5||delay>6)crit=false;
-  float strafe=s>0?(s<2?0:side*(range>5?0.16f:(float)Math.min(.85,.09*s))):level==1?0:side*(range>5?0.16f:level==2?0.48f:0.72f);
-  float forward=range>2.7?1:range<1.75?-.7f:.22f;
-  if(retreat>0&&range<3.0)forward=-.85f;
-  if(busy&&kit.back)forward=-.9f;
-  if(!lined)forward=.05f;
-  if(block){forward*=.25f;strafe*=.25f;}
-  if(s>0?s<3:level==1)forward*=.78f;
+
+  if(forward<=.5f)sprintLock=false;
+  boolean sprint=!sprintLock&&forward>.6f&&!crit&&!block&&(e>=2||rng.nextDouble()<.5);
   if(!tracking){
-   double angle=Math.toRadians(aim-getYRot());
+   double angle=Math.toRadians(trueAim-getYRot());
    float f=(float)(Math.cos(angle)*forward+Math.sin(angle)*strafe);
    strafe=(float)(Math.cos(angle)*strafe-Math.sin(angle)*forward);forward=f;
   }
-  move(forward,strafe,(s>0?s>=2.5:level>1)&&forward>.6f&&!crit&&!block);
-  if(!block&&!busy&&lined&&close&&delay==0&&getAttackStrengthScale(.5f)>.97f&&hasLineOfSight(target)
-     &&(!crit||getDeltaMovement().y<0||onGround()&&!jumping)){
+  move(forward,strafe,sprint);
+
+  if(block||busy||delay>0){if(delay>0)delay--;return;}
+  boolean falling=!crit||getDeltaMovement().y<0&&!onGround()||onGround()&&!jumping&&e<5&&rng.nextDouble()<.5;
+  if(swingReady&&lined&&close&&falling&&hasLineOfSight(target)){
+   boolean wasSprinting=isSprinting();
+   boolean critHit=crit&&!onGround()&&getDeltaMovement().y<0;
+   boolean axeOnShield=kit!=null&&target.isBlocking()&&BotKit.axe(getMainHandItem());
    attack(target);
+   if(axeOnShield&&!target.isBlocking())count("axe"); // the axe knocked the shield down
    //? if >=26.3 {
    swingAndResetAttackStrength(InteractionHand.MAIN_HAND,SwingAnimation.DEFAULT,true);
    //?} else
    /*swing(InteractionHand.MAIN_HAND,true);resetAttackStrengthTicker();*/
-   combo++;crit=false;
-   delay=(int)Math.ceil(getCurrentItemAttackStrengthDelay())+(s>0?(int)Math.max(0,Math.round(13-1.6*s)):level==1?12:level==2?3:0);
-   retreat=s>0?(s>=7?4:s>=4?2:0):level==3?4:level==2?2:0;
+   count("hit");if(critHit)count("crit");
+   crit=false;critRolled=false;readyFor=0;
+   delay=1;
+   // The next click: good bots click right on full charge, weaker ones early (a weak hit) or late.
+   clickAt=e>=7?.94+.06*rng.nextDouble():Math.max(.5,1-rng.nextDouble()*.5*weak*weak*1.3);
+   late=(int)Math.max(0,Math.round(rng.nextGaussian()*(.5+1.6*weak)+5.5*weak));
+   // A sprint hit ends the sprint. Good bots let go of W at once (W-tap), careful ones step back (S-tap).
+   if(wasSprinting){
+    sprintLock=true;
+    if(e>=2.5&&rng.nextDouble()<Math.min(.95,.2+.08*e)){
+     if(style<.4&&e>=5&&rng.nextDouble()<.6){stap=1+rng.nextInt(e>=8?2:3);count("stap");}
+     else{wtap=1+rng.nextInt(e>=7?2:3);count("wtap");}
+    }
+   }
+  }else if(!busy&&!lined&&range<4.5&&charge>.3f&&rng.nextDouble()<.06*weak*weak){
+   whiff();readyFor=0;count("whiff");
   }
  }
 }
