@@ -16,6 +16,7 @@ const WD_TABS = [
   ['mace', 'Maces'],
   ['elytra', 'Elytra'],
   ['trim', 'Trims'],
+  ['sky', 'Skies'],
 ];
 // Trim colours, as the game names them (cosmetics/trim/TrimColor.java). No colour picked = each trim's own.
 const WD_TRIM_COLORS = [
@@ -23,7 +24,7 @@ const WD_TRIM_COLORS = [
   ['EMBER', 'Ember', '#ff8a1f'], ['EMERALD', 'Emerald', '#2fd67a'], ['AQUA', 'Aqua', '#3fd9e6'], ['SAPPHIRE', 'Sapphire', '#3f7bf0'],
   ['AMETHYST', 'Amethyst', '#a865f0'], ['ROSE', 'Rose', '#f58ab8'], ['ONYX', 'Onyx', '#3a3d4a'], ['PEARL', 'Pearl', '#f4f1ea'],
 ];
-const WD_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back', pet: 'Pet', aura: 'Aura', shield: 'Shield', sword: 'Sword', axe: 'Axe', pickaxe: 'Pickaxe', mace: 'Mace', elytra: 'Elytra', trim: 'Trim' };
+const WD_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back', pet: 'Pet', aura: 'Aura', shield: 'Shield', sword: 'Sword', axe: 'Axe', pickaxe: 'Pickaxe', mace: 'Mace', elytra: 'Elytra', trim: 'Trim', sky: 'Sky' };
 const wardrobe = { equipped: {}, slot: 'cape', loaded: false, preview: null, saving: false };
 
 // ---------- the 3D stage ----------
@@ -182,10 +183,10 @@ function viewWardrobe() {
     ? `<div class="wd-more"><h3>Try on, then get it in the Store</h3><span class="faint">${locked.length}</span></div>
        <div class="wd-grid">${locked.map((it, i) => wdCard(it, i + owned.length + 1, false)).join('')}</div>`
     : '';
-  // Shields and trims are drawn by the game, so here they are picked from their pictures.
-  const inGame = ['shield', 'trim', 'sword', 'axe', 'pickaxe', 'mace', 'elytra'].includes(slot);
+  // Shields, trims, weapon/tool/elytra skins and skies are drawn by the game, so here they are picked from their pictures.
+  const inGame = ['shield', 'trim', 'sword', 'axe', 'pickaxe', 'mace', 'elytra', 'sky'].includes(slot);
   const inGameNote = { shield: 'Shield skins show on the shield you hold in game.', trim: 'Trims show on the armor you wear in game.',
-    elytra: 'Elytra skins show on your elytra wings in game.' }[slot] || 'Weapon and tool skins show on every ' + slot + ' you hold in game, from wood to netherite.';
+    elytra: 'Elytra skins show on your elytra wings in game.', sky: 'Skies replace the overworld sky on your screen only.' }[slot] || 'Weapon and tool skins show on every ' + slot + ' you hold in game, from wood to netherite.';
   const colour = wardrobe.equipped.trim_color || '';
   const colours = slot === 'trim'
     ? `<div class="wd-colours" role="group" aria-label="Trim colour"><span class="wd-colours-label">Colour</span>

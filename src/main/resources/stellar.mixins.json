@@ -16,6 +16,8 @@
 		"KeyMappingClicksAccessor",
 		"WindowIconMixin",
 		"LevelRenderHooksMixin",
+		"CustomSkyFogMixin",
+		"CustomSkyMixin",
 		"HitboxesLegacyMixin",
 		"AbstractContainerScreenMixin",
 		"AbstractContainerScreenAccessor",

@@ -52,6 +52,7 @@ public final class StoreUi {
 			case MACE -> "Mace skin";
 			case ELYTRA -> "Elytra skin";
 			case TRIM -> "Armor trim";
+			case SKY -> "Sky";
 			case EMOTE -> "Emote";
 		};
 	}
@@ -83,6 +84,7 @@ public final class StoreUi {
 			Paint.image(g, c.artTexture(), x, y, w, h, r, 0, v0, 1, v0 + vSpan, 0xFFFFFFFF);
 			return;
 		}
+		if (c.slot == Cosmetic.Slot.SKY && cover(g, com.stellarclient.cosmetics.sky.SkyIcons.card(c), 1, x, y, w, h, r)) return;
 		Paint.gradientV(g, x, y, w, h, r, Theme.withAlpha(rc, 0x14), Theme.withAlpha(rc, 0x40));
 		Paint.glow(g, x + w / 2f, y + h * 0.55f, w * 0.38f, h * 0.38f, Theme.withAlpha(rc, 0x30));
 		Identifier icon = CosmeticIcons.icon(c);
@@ -92,6 +94,36 @@ public final class StoreUi {
 		} else {
 			Icons.drawCentered(g, Icons.SPARKLE, Icons.Weight.FILL, x + w / 2f, y + h / 2f, Math.min(w, h) * 0.3f, Theme.withAlpha(rc, 0x90));
 		}
+	}
+
+	/** Fills the box with a picture of the given aspect (width / height), cropped to fit; false if it isn't ready. */
+	private static boolean cover(GuiGraphicsExtractor g, Identifier picture, float aspect, float x, float y, float w, float h, float r) {
+		if (picture == null) return false;
+		float box = w / h;
+		float u0 = 0, u1 = 1, v0 = 0, v1 = 1;
+		if (box > aspect) {
+			float span = aspect / box;
+			v0 = (1 - span) / 2f;
+			v1 = v0 + span;
+		} else {
+			float span = box / aspect;
+			u0 = (1 - span) / 2f;
+			u1 = u0 + span;
+		}
+		Paint.image(g, picture, x, y, w, h, r, u0, v0, u1, v1, 0xFFFFFFFF);
+		return true;
+	}
+
+	/**
+	 * The stage behind your player when a sky is on show: the sky's tall picture, darkened at the foot so the
+	 * player stands out. False (draw the usual stage) for anything else, or while the picture is being drawn.
+	 */
+	public static boolean skyStage(GuiGraphicsExtractor g, Cosmetic c, float x, float y, float w, float h, float r) {
+		if (c == null || c.slot != Cosmetic.Slot.SKY) return false;
+		Identifier picture = com.stellarclient.cosmetics.sky.SkyIcons.stage(c);
+		if (!cover(g, picture, com.stellarclient.cosmetics.sky.SkyIcons.STAGE_W / (float) com.stellarclient.cosmetics.sky.SkyIcons.STAGE_H, x, y, w, h, r)) return false;
+		Paint.gradientV(g, x, y + h * 0.55f, w, h * 0.45f, r, 0x00000000, 0x70000000);
+		return true;
 	}
 
 	/** A cosmetic's hover text: its description, and for an earned one how it's earned (and your note on it). */

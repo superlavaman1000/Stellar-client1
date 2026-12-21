@@ -104,6 +104,18 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("skies".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Every custom sky by day, dusk and night, the store and wardrobe, and the wheel crown turning when hit (SkiesShots).
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				SkiesShots.run(ctx, world);
+			}
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("hats".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Every hat from five sides, over a helmet, in the store and wardrobe, with its size logged (HatShots).
 			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

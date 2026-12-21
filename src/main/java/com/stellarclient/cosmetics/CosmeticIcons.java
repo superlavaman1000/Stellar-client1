@@ -16,7 +16,7 @@ import net.minecraft.resources.Identifier;
 /**
  * Pictures of cosmetics for shop and wardrobe cards: capes show their art, hats, back items, pets and
  * shield skins a rendered three-quarter view of their model, auras a little scene of their particles, armor
- * trims a suit of armor wearing them. The same pictures are
+ * trims a suit of armor wearing them, skies a view of the sky over far hills. The same pictures are
  * exported for the launcher's shop.
  */
 public final class CosmeticIcons {
@@ -29,6 +29,8 @@ public final class CosmeticIcons {
 	/** A square icon texture (SIZE x SIZE) for a hat, back item, pet or aura; null for capes or while building. */
 	public static Identifier icon(Cosmetic c) {
 		if (c.slot == Cosmetic.Slot.CAPE) return null;
+		// skies are painted off the render thread, then kept
+		if (c.slot == Cosmetic.Slot.SKY) return com.stellarclient.cosmetics.sky.SkyIcons.card(c);
 		// weapon and tool skins have their picture made with them (tools/itemskins)
 		if (com.stellarclient.cosmetics.items.ItemSkins.isItemSlot(c.slot)) return itemSkinPicture(c);
 		Identifier existing = ICONS.get(c);
@@ -55,6 +57,7 @@ public final class CosmeticIcons {
 	public static final int EXPORT_SIZE = 256;
 
 	static NativeImage build(Cosmetic c, int size) {
+		if (c.slot == Cosmetic.Slot.SKY) return com.stellarclient.cosmetics.sky.SkyIcons.export(c, size);
 		int[] px;
 		if (c.slot == Cosmetic.Slot.AURA) {
 			px = AuraIcons.draw(c, size);

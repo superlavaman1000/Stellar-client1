@@ -60,6 +60,7 @@ public class ShopScreen extends UiScreen {
 		MACES("Maces", Cosmetic.Slot.MACE),
 		ELYTRA("Elytra", Cosmetic.Slot.ELYTRA),
 		TRIMS("Trims", Cosmetic.Slot.TRIM),
+		SKIES("Skies", Cosmetic.Slot.SKY),
 		EMOTES("Emotes", Cosmetic.Slot.EMOTE);
 
 		final String label;
@@ -206,6 +207,7 @@ public class ShopScreen extends UiScreen {
 			case SHIELD -> 35;
 			case SWORD, AXE, PICKAXE, MACE -> 290;
 			case ELYTRA -> 160;
+			case SKY -> 20;
 		};
 		SpinController s = avatar.spinner();
 		if (instant) s.set(want);
@@ -534,9 +536,10 @@ public class ShopScreen extends UiScreen {
 			int target = selected != null ? selected.rarity.color() : Tokens.accent();
 			light = light == 0 || !Tokens.motion() ? target : Theme.mix(light, target, 1f - (float) Math.exp(-c.dt / 160f));
 			float r = Tokens.R_PANEL;
-			Paint.gradientV(c.g, x, y, w, h, r, Tokens.SURFACE, Theme.mix(Tokens.SURFACE, light, 0.14f));
+			boolean sky = StoreUi.skyStage(c.g, selected, x, y, w, h, r);
+			if (!sky) Paint.gradientV(c.g, x, y, w, h, r, Tokens.SURFACE, Theme.mix(Tokens.SURFACE, light, 0.14f));
 			Paint.outline(c.g, x, y, w, h, r, 1, isHovered() || avatar.isHovered() ? Theme.withAlpha(light, 0x50) : Tokens.CARD_OUTLINE);
-			for (int i = 0; i < 12; i++) {
+			for (int i = 0; i < (sky ? 0 : 12); i++) {
 				int seed = 11 + i * 41;
 				float sx = x + 6 + (seed * 53 % 997) / 997f * (w - 12);
 				float sy = y + 6 + (seed * 71 % 991) / 991f * (h * 0.6f);
