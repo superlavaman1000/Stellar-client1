@@ -27,7 +27,9 @@ import static com.stellarclient.practice.dojo.OrbitRoutes.*;
 final class OrbitTrial {
  static final String TAG="fixzy.orbit.course";
  final OrbitHub s;final Training t;
- int mode,gate,ticks,hold,retries,cool;
+ int mode,gate,ticks,hold,retries,cool,padTicks;
+ /** A launch pad that pushed you up last tick: the push across comes now. */
+ int[] launch;
  boolean running,finished;
  final int[] best={0,0,0};
  /** The themed course running in mode 3, and its best times. */
@@ -95,7 +97,7 @@ final class OrbitTrial {
  }
  int[] point(int i){return mode==3?course.points[i]:(mode==1?RACE:JUMP)[i];}
  void respawn(){
-  remove();
+  remove();launch=null;
   int[] q=point(gate);
   s.warp(q[0],q[1]+(mode==2?1:0),q[2],q[3]);hold=8;
   if(race()){
@@ -226,15 +228,23 @@ final class OrbitTrial {
    }
   }else{
    if(hold==0&&(p.getY()<c.points[gate][4]||out)){retry(false);return;}
+   if(launch!=null){
+    var l=launch;launch=null;
+    p.setDeltaMovement(new Vec3(l[3]/1000.0,(l[4]/1000.0-0.08)*0.98,l[5]/1000.0));
+    p.connection.send(new ClientboundSetEntityMotionPacket(p));
+   }
+   boolean onPad=false;
    for(var l:c.lifts){
     if(cool>0||!p.onGround())break;
-    if(p.getBlockY()-1==l[1]&&Math.floor(p.getX())==l[0]&&Math.floor(p.getZ())==l[2]){
-     p.setDeltaMovement(new Vec3(l[3]/1000.0,l[4]/1000.0,l[5]/1000.0));
+    if(p.getBlockY()-1==l[1]&&Math.floor(p.getX())==l[0]&&Math.floor(p.getZ())==l[2]&&++padTicks>=2){
+     // straight up first, then across once off the ground (on the ground the first tick of a push is slowed by friction)
+     p.setDeltaMovement(new Vec3(0,l[4]/1000.0,0));launch=l;
      p.connection.send(new ClientboundSetEntityMotionPacket(p));
      p.connection.send(new ClientboundSoundPacket(net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.FIREWORK_ROCKET_LAUNCH),net.minecraft.sounds.SoundSource.PLAYERS,p.getX(),p.getY(),p.getZ(),.8f,1.2f,0));
-     cool=15;break;
+     cool=15;padTicks=0;onPad=true;break;
     }
    }
+   if(!onPad&&(!p.onGround()||c.lifts.length==0||!standing(p)))padTicks=0;
    var n=c.points[gate+1];
    if(p.onGround()&&Math.abs(p.getX()-n[0]-.5)<=n[5]+.8&&Math.abs(p.getZ()-n[2]-.5)<=n[5]+.8&&Math.abs(p.getY()-n[1])<.6){
     gate++;
@@ -248,6 +258,11 @@ final class OrbitTrial {
    p.sendSystemMessage(hint.append("    /checkpoint   /retry   /hub").withStyle(AQUA),true);
   }
   if(t.frames%2==0)show();
+ }
+ /** On one of the course's launch pads. */
+ boolean standing(net.minecraft.server.level.ServerPlayer p){
+  for(var l:course.lifts)if(p.getBlockY()-1==l[1]&&Math.floor(p.getX())==l[0]&&Math.floor(p.getZ())==l[2])return true;
+  return false;
  }
  /** After the finish: a fall puts you back on the finish. */
  void respawnFinish(){
