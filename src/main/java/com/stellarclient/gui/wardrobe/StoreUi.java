@@ -46,6 +46,11 @@ public final class StoreUi {
 			case PET -> "Pet";
 			case AURA -> "Aura";
 			case SHIELD -> "Shield skin";
+			case SWORD -> "Sword skin";
+			case AXE -> "Axe skin";
+			case PICKAXE -> "Pickaxe skin";
+			case MACE -> "Mace skin";
+			case ELYTRA -> "Elytra skin";
 			case TRIM -> "Armor trim";
 			case EMOTE -> "Emote";
 		};

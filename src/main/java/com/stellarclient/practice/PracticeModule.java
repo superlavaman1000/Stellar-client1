@@ -28,6 +28,7 @@ public class PracticeModule extends Module {
 	@Override
 	public void tick(Minecraft mc) {
 		PracticeWorld.tick(mc);
+		PingPractice.tick(mc);
 		if (!launchHandled && (mc.gui.screen() instanceof TitleScreen || mc.gui.screen() instanceof com.stellarclient.gui.StellarTitleScreen)) {
 			launchHandled = true;
 			PracticeWorld.open(mc);

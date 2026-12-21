@@ -196,7 +196,7 @@ final class OrbitTrial {
   }
   if(!running&&t.frames%20==0){
    var hint=mode==1?Component.literal("Hold ").append(Component.keybind("key.forward")).append(" to drive"):Component.literal("Jump to the next pad");
-   p.sendSystemMessage(hint.append("    /checkpoint   /retry   /hub").withStyle(AQUA),true);
+   s.prefs.show(p,hint.append("    /checkpoint   /retry   /hub").withStyle(AQUA));
   }
   if(t.frames%2==0)show();
  }

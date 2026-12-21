@@ -40,8 +40,8 @@ public final class OrbitConcourse {
   new Station(0,6,"arena oasis","cut_red_sandstone","MAP 06","Desert Oasis","Palms and a","well-house"),
   new Station(0,7,"arena dojo","cherry_planks","MAP 07","Dojo","Koi pond and","pagodas"),
   new Station(0,8,"botlab","target","BOT LAB","Bot settings","in the Hall",""),
-  new Station(0,9,null,"bookshelf","IN AN ARENA","/spawnbot","/resetarena","/hub to return"),
-  new Station(1,0,null,"bookshelf","DRILLS","Swap to a","drill kit; /hub","gives gear back"),
+  new Station(0,9,"orbitsettings","comparator","PRACTICE","Settings","Ping practice,","info text"),
+  new Station(1,0,null,"bookshelf","DRILLS","Button: start","Sign: settings","/hub to leave"),
   new Station(1,1,"drill stunslam","orange_glazed_terracotta","DRILL","Stun Slam","Axe, then mace",""),
   new Station(1,2,"drill lungeswap","cyan_glazed_terracotta","DRILL","Lunge Swap","Spear lunge,","swap to finish"),
   new Station(1,3,"drill breachswap","purple_glazed_terracotta","DRILL","Breach Swap","Breach mace on","armour"),
@@ -50,7 +50,7 @@ public final class OrbitConcourse {
   new Station(1,6,"drill aim","red_glazed_terracotta","DRILL","Aim: Flick","Snap to targets",""),
   new Station(1,7,"drill aim tracking","magenta_glazed_terracotta","DRILL","Aim: Tracking","Follow a target",""),
   new Station(1,8,"drills","white_glazed_terracotta","ALL DRILLS","Drill menu","",""),
-  new Station(1,9,null,"bookshelf","IN A DRILL","/retry restarts","/drill stats","/hub to leave"),
+  new Station(1,9,"drill settings","comparator","DRILLS","Settings","for every drill",""),
   new Station(2,0,null,"bookshelf","PARKOUR","A fall takes you","back to your","checkpoint"),
   new Station(2,1,"course starfall","amethyst_block","PARKOUR","Starfall","Crystal spiral",""),
   new Station(2,2,"course space","crying_obsidian","PARKOUR","Outer Space","Low gravity",""),
@@ -164,7 +164,12 @@ public final class OrbitConcourse {
   if(!inside(p))return false;
   var h=OrbitHub.get(p.level().getServer());
   if(h==null||h.t.p!=p)return false;
-  for(var st:STATIONS)if(st.cmd!=null&&(pos.equals(sign(st))||pos.equals(button(st)))){h.concourse.run(st);return true;}
+  for(var st:STATIONS)if(st.cmd!=null&&(pos.equals(sign(st))||pos.equals(button(st)))){
+   // a drill's sign opens its settings (the button starts it), as in the drill menu
+   if(pos.equals(sign(st))&&st.cmd.startsWith("drill ")&&!st.cmd.equals("drill settings"))h.t.server.getCommands().performPrefixedCommand(p.createCommandSourceStack(),st.cmd+" settings");
+   else h.concourse.run(st);
+   return true;
+  }
   return false;
  }
 
