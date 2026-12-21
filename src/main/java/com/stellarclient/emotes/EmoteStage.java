@@ -64,6 +64,11 @@ public final class EmoteStage {
 		return preview && icon == null;
 	}
 
+	/** Building the emote's still picture: moving light (batches, see-through copies) doesn't show in it. */
+	boolean picture() {
+		return icon != null;
+	}
+
 	private final Matrix4f m4 = new Matrix4f();
 	private final Vector3f v = new Vector3f();
 

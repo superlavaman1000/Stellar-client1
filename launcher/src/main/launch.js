@@ -217,6 +217,8 @@ async function launchInstance(id, events, options = {}) {
     }
 
     const args = buildArgs(version, install, account, gameDir, config.memoryMb, config.gcPreset);
+    // Discord shows Stellar Client from the launcher's Rich Presence; Fabric's hint would make it say Minecraft instead.
+    if (withStellar && require('./discord').enabled()) require('./discord-hint').dropDiscordGameHint(args);
     // Tell Stellar Client where Stellar Social runs.
     if (withStellar && social.enabled() && social.url()) args.unshift(`-Dstellar.social.url=${social.url()}`);
     // Social switched off in the launcher: the game mustn't connect on its own either.

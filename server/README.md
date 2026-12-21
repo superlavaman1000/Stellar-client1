@@ -24,7 +24,20 @@ Earned capes are never sold; the server alone decides who has them (`AWARDS` in 
 - **First 100**: the first 100 accounts that ever signed in. Every account gets a join number the first time it signs in (`joined` in the data file, next to the running `joinCount`), numbers are never reused, and accounts from before join numbers are numbered in the order they appear in the file, which is the order they first signed in.
 - **Stellar Tester**: written to the account (`awards`) when it signs in while `STELLAR_TESTER_CAPE` is on.
 
-Data is kept in `server/data/users.json`. `GET /health` returns `{ok, online, dev}`.
+Data is kept in `server/data/users.json`. `GET /health` returns `{ok, online, playing, dev, discord}`: everyone with Stellar open, those in the game, and the Discord invite once the bot has reported one. The launcher's Home shows `online` as "● 42 playing Stellar" and uses `discord` for its Join Discord button when `data/links.json` has no invite.
+
+## Linking Discord
+
+- **Stellar Discord** (`src/link.js`): in the launcher, "Link Discord" sends `discord_code` and gets a 6-character code (10 minutes).
+- The player types `/link code:<code>` in the Stellar Discord. The Discord bot then calls `POST /discord/claim {discordId, discordName, code}`.
+- One Discord account links one Minecraft account, for good. The account gets 1000 Stardust and the earned cape `DISCORD_LINKED` once, and its wallet is pushed right away if it's online. Linked launchers are told with `{t: 'discord', linked}`.
+- The bot also reports its permanent invite with `POST /discord/invite {url}`.
+- Both bot calls need `Authorization: Bearer <secret>`. The server makes the secret the first time it starts, in `server/data/link-secret.txt` (git-ignored with the rest of `data/`), and the bot reads that file.
+- Calls that come through the Cloudflare tunnel are refused, so only the bot on this PC (calling `127.0.0.1`) can link accounts.
+- Limits:
+  - 6 code requests per account per 10 minutes;
+  - 8 failed `/link` tries per Discord account per 10 minutes;
+  - 120 failed tries from everyone together per minute.
 
 Put it behind a TLS proxy (wss://) and point the client at it with `-Dstellar.social.url=wss://…` or `STELLAR_SOCIAL_URL`, or set `SocialClient.DEFAULT_URL` before a release.
 

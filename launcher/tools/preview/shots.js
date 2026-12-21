@@ -98,6 +98,8 @@ const social = {
   partyChat: [],
   reply: null,
   wallet: { stardust: 12500, owned: [], earnedToday: 120, dailyCap: 600, perMinute: 2, streak: 3 },
+  discord: { linked: null },
+  discordCode: null,
 };
 
 const versions = ['26.3', '26.2', '26.1', '1.21.4', '1.20.1', '1.8.9'].map((id, i) => ({ id, type: 'release', releaseTime: new Date(Date.now() - i * 90 * 24 * HOUR).toISOString() }));
@@ -143,7 +145,8 @@ function register() {
   handle('instances:remove', (id) => instances.remove(id));
   handle('auth:status', () => ({ configured: true, dev: false, offline: true, account: null, accounts: [] }));
   handle('badges:get', () => ({ players: {} }));
-  handle('links:get', () => ({ discord: '' }));
+  handle('links:get', () => ({ discord: 'https://discord.gg/preview' }));
+  handle('community:get', () => ({ online: 1287, playing: 912, discord: 'https://discord.gg/preview' }));
   handle('news:get', () => null);
   // The bundled catalogue, offline (the launcher's own copy, never GitHub).
   handle('pvp:styles', () => {
@@ -267,6 +270,9 @@ const SCENARIOS = [
   { name: 'library-list', look: { libraryView: 'list' }, run: "go('library')" },
   { name: 'library-list-daylight', look: { libraryView: 'list', theme: 'daylight', sidebar: 'icons' }, run: "go('library')" },
   { name: 'small-window', size: [960, 600], look: { sidebar: 'expanded' }, run: "go('settings')" },
+  { name: 'home-discord', run: "refreshCommunity(); document.getElementById('view').scrollTo({ top: 250, behavior: 'instant' })" },
+  { name: 'home-discord-code', run: "refreshCommunity(); state.social.discordCode = { code: 'K7PQ2M', expiresAt: Date.now() + 581000 }; openDiscordLink()" },
+  { name: 'home-discord-linked-daylight', look: { theme: 'daylight' }, run: "state.social.discord = { linked: { id: '1', name: 'novastrike' } }; refreshCommunity(); render(); document.getElementById('view').scrollTo({ top: 250, behavior: 'instant' })" },
 ];
 
 // ---------- running them ----------

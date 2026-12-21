@@ -21,7 +21,13 @@ public final class Pose {
 	static final int CAPE = 25;
 	/** How much the head still follows where the player looks: 0 (full) to 1 (not at all). */
 	static final int HEAD_FREE = 26;
-	static final int SIZE = 27;
+	/**
+	 * Not a pose: how the player is moving, for the rides you can steer (written by {@link Emotes}, read by the clip's layer
+	 * and the props). MOTION is 0 standing to 1 walking or running, TURN how fast the body turns (degrees a tick, + to
+	 * its right), HEADING which way it moves compared with where the body faces (degrees, + to its right).
+	 */
+	static final int MOTION = 27, TURN = 28, HEADING = 29;
+	static final int SIZE = 30;
 
 	final float[] v = new float[SIZE];
 

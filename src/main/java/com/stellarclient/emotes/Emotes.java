@@ -24,9 +24,10 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Plays emotes: on your own player (seen in third person), on other Stellar players near you (their emote
- * start arrives through Stellar Social) and on the menu preview. Emotes only change how the model is drawn:
- * nothing is sent to the Minecraft server and the player doesn't move. Any emote stops as soon as its player
- * moves, is hurt, attacks or uses an item, so it can't get in the way of a fight.
+ * start arrives through Stellar Social) and on the menu preview. Emotes only change how the model is drawn
+ * (and play a few sounds near the player): nothing is sent to the Minecraft server. Any emote stops as soon as
+ * its player is hurt, attacks or uses an item, so it can't get in the way of a fight, and all but the rides
+ * stop when the player moves. The rides go along with a walking player, who walks at their normal speed.
  */
 public final class Emotes {
 	/** Ticks to blend into an emote, out of one that finishes, and out of one that is cut short. */
@@ -50,12 +51,37 @@ public final class Emotes {
 		/** Where the player stood once it had settled; moving away from here stops the emote. */
 		double x, y, z;
 		boolean anchored;
+		/** A ride's steering (see {@link Pose#MOTION}): this tick's and last tick's, to blend between. */
+		float motion, turn, heading, motionO, turnO, headingO;
+		/** The time into the emote up to which its sounds have played. */
+		float heard = -1;
 
 		Playback(Cosmetic emote, Clip clip, float start, int seed) {
 			this.emote = emote;
 			this.clip = clip;
 			this.start = start;
 			this.seed = seed;
+		}
+
+		/** Follows how its player moves and turns, smoothed so the ride eases into a turn and out of it. */
+		void steer(LivingEntity e) {
+			motionO = motion;
+			turnO = turn;
+			headingO = heading;
+			double dx = e.getX() - e.xo, dz = e.getZ() - e.zo;
+			double speed = Math.sqrt(dx * dx + dz * dz);
+			motion += ((float) Math.min(1, speed / 0.15) - motion) * 0.2f;
+			float bodyTurn = net.minecraft.util.Mth.wrapDegrees(e.yBodyRot - e.yBodyRotO);
+			turn += (Math.max(-20, Math.min(20, bodyTurn)) - turn) * 0.25f;
+			float aim = 0;
+			if (speed > 0.03) {
+				// Which way it is really going, compared with the body (which only turns part way when strafing).
+				float way = (float) Math.toDegrees(Math.atan2(-dx, dz));
+				aim = net.minecraft.util.Mth.wrapDegrees(way - e.yBodyRot);
+				if (Math.abs(aim) > 110) aim = net.minecraft.util.Mth.wrapDegrees(aim + 180); // backing up: it reverses
+				aim = Math.max(-90, Math.min(90, aim));
+			}
+			heading += (aim - heading) * 0.15f;
 		}
 	}
 
@@ -64,7 +90,7 @@ public final class Emotes {
 	private static final Map<UUID, Long> LAST_FROM = new HashMap<>();
 	private static Playback preview;
 	private static long lastStarted;
-	private static CameraType cameraBefore;
+	private static CameraType cameraBefore, cameraSet;
 	private static final float[] SCRATCH = new float[Pose.SIZE];
 
 	private Emotes() {
@@ -135,7 +161,9 @@ public final class Emotes {
 		}
 		sampledTime = t;
 		if (w <= 0) return 0;
-		p.clip.sample(t, out);
+		// a ride's steering, blended between ticks like everything else drawn
+		float f = age - (float) Math.floor(age);
+		p.clip.sample(t, out, p.motionO + (p.motion - p.motionO) * f, p.turnO + (p.turn - p.turnO) * f, p.headingO + (p.heading - p.headingO) * f);
 		if (time != null) time[0] = t;
 		return w;
 	}
@@ -154,7 +182,7 @@ public final class Emotes {
 		if (w <= 0) return;
 		// The preview shows a new throw (rock, paper or scissors...) each time it replays.
 		int seed = p == preview ? p.seed + sampledRound : p.seed;
-		EmoteExtras.submit(extras, sampledTime, w, seed, poseStack, collector, light, model.head, model.body, model.rightArm, model.leftArm);
+		EmoteExtras.submit(extras, sampledTime, w, seed, SCRATCH, poseStack, collector, light, model.head, model.body, model.rightArm, model.leftArm);
 	}
 
 	private static float smooth(float f) {
@@ -211,7 +239,8 @@ public final class Emotes {
 		lastStarted = System.currentTimeMillis();
 		if (!was && Modules.EMOTES.thirdPerson.get() && mc.options.getCameraType().isFirstPerson()) {
 			cameraBefore = mc.options.getCameraType();
-			mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+			cameraSet = CameraType.THIRD_PERSON_FRONT;
+			mc.options.setCameraType(cameraSet);
 		}
 		send(mc, emote, seed);
 		return null;
@@ -234,8 +263,9 @@ public final class Emotes {
 	private static void restoreCamera(Minecraft mc) {
 		if (cameraBefore == null) return;
 		// Only if the camera is still where we put it: pressing the perspective key meanwhile wins.
-		if (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT) mc.options.setCameraType(cameraBefore);
+		if (mc.options.getCameraType() == cameraSet) mc.options.setCameraType(cameraBefore);
 		cameraBefore = null;
+		cameraSet = null;
 	}
 
 	/** Tells Stellar Social which players near you should see the emote (null: that it stopped). */
@@ -334,9 +364,20 @@ public final class Emotes {
 				continue;
 			}
 			if (p.stopAt >= 0) continue;
-			boolean cut = !living.isAlive() || busy(living) || mine && (!Modules.EMOTES.enabled || moving(mc.player) || !living.onGround());
+			boolean ride = EmoteClips.steerable(p.emote);
+			if (ride) p.steer(living);
+			EmoteSounds.play(p.emote, p.clip, p.heard, t, living, p.seed, p.motion);
+			p.heard = t;
+			boolean cut = !living.isAlive() || busy(living)
+				|| mine && (!Modules.EMOTES.enabled || (ride ? fighting(mc.player) : moving(mc.player) || !living.onGround()));
+			if (mine && ride && !cut && cameraSet == CameraType.THIRD_PERSON_FRONT && p.motion > 0.3f
+				&& mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT) {
+				// riding off somewhere: look where you're going, from behind
+				cameraSet = CameraType.THIRD_PERSON_BACK;
+				mc.options.setCameraType(cameraSet);
+			}
 			// A player who was walking takes a few ticks to come to rest; after that, any drift ends the emote.
-			if (!cut && t >= 6) {
+			if (!cut && !ride && t >= 6) {
 				if (!p.anchored) {
 					p.anchored = true;
 					p.x = living.getX();
@@ -363,16 +404,39 @@ public final class Emotes {
 
 	/** A movement, attack or use key is down. */
 	private static boolean moving(LocalPlayer player) {
-		Minecraft mc = Minecraft.getInstance();
 		Input in = player.input.keyPresses;
-		return in.forward() || in.backward() || in.left() || in.right() || in.jump() || in.shift()
-			|| mc.gui.screen() == null && (mc.options.keyAttack.isDown() || mc.options.keyUse.isDown());
+		return in.forward() || in.backward() || in.left() || in.right() || in.jump() || in.shift() || fighting(player);
+	}
+
+	/** The attack or use key is down (sneaking ends a ride too: see {@link #busy}). */
+	private static boolean fighting(LocalPlayer player) {
+		Minecraft mc = Minecraft.getInstance();
+		return player.input.keyPresses.shift() || mc.gui.screen() == null && (mc.options.keyAttack.isDown() || mc.options.keyUse.isDown());
 	}
 
 	/** Game tests: what an entity is playing, and for how many ticks. */
 	public static String stateForTest(Entity entity) {
 		Playback p = ACTIVE.get(entity.getId());
 		return p == null ? "none" : p.emote.name() + (p.stopAt >= 0 ? " stopping" : "");
+	}
+
+	/** Game tests: how much a ride thinks its player is moving (0 to 1), or -1 when it isn't playing one. */
+	public static float motionForTest(Entity entity) {
+		Playback p = ACTIVE.get(entity.getId());
+		return p == null ? -1 : p.motion;
+	}
+
+	/** Game tests: whether every emote has sounds, and that sounds in a loop come round again (null if fine). */
+	public static String soundsForTest() {
+		for (Cosmetic c : Cosmetic.values()) {
+			if (c.slot == Cosmetic.Slot.EMOTE && EmoteSounds.countForTest(c) == 0) return c + " has no sounds";
+		}
+		// a sound at 30 in a loop from 14, 80 long: heard at 30, then at 110, not in between
+		if (!EmoteSounds.heard(30, 29, 30, 14, 80) || EmoteSounds.heard(30, 30, 109, 14, 80) || !EmoteSounds.heard(30, 109, 110, 14, 80)
+			|| EmoteSounds.heard(5, 80, 200, 14, 80)) {
+			return "sound timing is off";
+		}
+		return null;
 	}
 
 	/** Game tests: lets the next emote start straight away. */
