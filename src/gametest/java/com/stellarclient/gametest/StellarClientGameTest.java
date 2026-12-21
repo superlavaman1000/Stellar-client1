@@ -377,6 +377,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("extras".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Your own title-screen picture, Custom Music and Visual Sounds (ExtrasTests).
+			ctx.runOnClient(StellarClientGameTest::resetAll);
+			ExtrasTests.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("optimizations".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The menu's Optimizations tab, and every mixin applied next to the optimization mods in the mods folder (OptimizationsTests).
 			OptimizationsTests.run(ctx);
