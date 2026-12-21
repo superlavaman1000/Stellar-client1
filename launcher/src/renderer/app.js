@@ -1071,7 +1071,7 @@ function viewHome() {
           ${target && target.stellar && status === 'idle' ? `<button class="btn btn-square" data-practice="${esc(target.id)}" title="Practice: Stellar Orbit, the Combat Hub" aria-label="Practice">${ICONS.swords}</button>` : ''}
           ${target ? '' : `<button class="btn btn-square" data-action="practice-stellar" title="Practice: Stellar Orbit, the Combat Hub" aria-label="Practice">${ICONS.swords}</button>`}
         </div>
-        <div class="hero-status"><span class="state-dot ${ready[0]}"></span>${ready[1]}${memory ? `<i></i>${esc(memory)}` : ''}${friendsOnline ? `<i></i><button class="link" data-nav="friends">${friendsOnline} ${friendsOnline === 1 ? 'friend' : 'friends'} online</button>` : ''}${target ? `<i></i><button class="link" data-open="${esc(target.id)}">Instance details</button>` : ''}</div>
+        <div class="hero-status"><span class="state-dot ${ready[0]}"></span>${ready[1]}${memory ? `<i></i>${esc(memory)}` : ''}${friendsOnline ? `<i></i><button class="link" data-nav="friends">${friendsOnline} ${friendsOnline === 1 ? 'friend' : 'friends'} online</button>` : ''}${playersOnline()}${target ? `<i></i><button class="link" data-open="${esc(target.id)}">Instance details</button>` : ''}</div>
         ${error ? `<div class="error-box">${esc(error)}</div>` : ''}
       </div>
       <div class="hero-stage" title="Drag to spin">
@@ -1083,7 +1083,7 @@ function viewHome() {
         </div>
       </div>
     </section>
-    ${state.links?.discord ? discordBanner() : ''}
+    ${state.links?.discord || (state.social.status === 'online' && state.social.discord) ? discordBanner() : ''}
     ${sections.quickPlay ? `<section class="home-section">
       <div class="section-head"><h2>Jump back in</h2>${state.instances.length ? '<button class="link" data-nav="library">View library</button>' : ''}</div>
       ${
@@ -1151,20 +1151,192 @@ function homeStats() {
     </section>`;
 }
 
-/** The "Join our Discord" banner on Home, shown once data/links.json has an invite. */
+/** Stardust for linking Discord (the server gives it; this is only the label). */
+const DISCORD_LINK_REWARD = 1000;
+
+/**
+ * The Discord banner on Home: "Join Discord" once there's an invite (data/links.json, or the one the bot
+ * handed to Stellar Social), "Link Discord" for the reward while signed in to Social, and "Linked as" after.
+ */
 function discordBanner() {
   const icon = document.getElementById('discord-btn')?.querySelector('svg')?.outerHTML || '';
+  const invite = state.links?.discord || '';
+  const so = state.social;
+  const linked = so.discord?.linked || null;
+  const canLink = so.status === 'online' && !!so.discord && !linked;
+  const title = linked ? `Linked as ${linked.name}` : 'Join the Stellar Discord';
+  const copy = linked
+    ? 'Your Discord is linked to Stellar. Updates first, giveaways, beta builds and people to play with.'
+    : canLink
+      ? `Updates first, giveaways, beta builds and support. Link your account for ${DISCORD_LINK_REWARD.toLocaleString()} Stardust and the Discord cape.`
+      : 'Updates first, giveaways, beta builds, support and people to play with.';
   return `
     <section class="home-section">
-      <a class="discord-banner" href="${esc(state.links.discord)}" target="_blank" rel="noopener">
+      <div class="discord-banner${linked ? ' is-linked' : ''}">
         <span class="discord-logo">${icon}</span>
         <span class="discord-copy">
-          <strong>Join the Stellar Discord</strong>
-          <span>Updates first, giveaways, beta builds, support and people to play with.</span>
+          <strong>${linked ? `${ICONS.check || ''}` : ''}${esc(title)}</strong>
+          <span>${esc(copy)}</span>
         </span>
-        <span class="btn discord-join">Join Discord</span>
-      </a>
+        <span class="discord-actions">
+          ${canLink ? `<button class="btn discord-link" data-action="discord-link" data-sound="open">Link Discord <span class="discord-reward">+${DISCORD_LINK_REWARD.toLocaleString()} ✦</span></button>` : ''}
+          ${invite ? `<a class="btn discord-join" href="${esc(invite)}" target="_blank" rel="noopener">${linked ? 'Open Discord' : 'Join Discord'}</a>` : ''}
+        </span>
+      </div>
     </section>`;
+}
+
+// ---------- Link Discord ----------
+
+/** The Link Discord dialog's contents for the current code (or the result). */
+function discordLinkBody() {
+  const so = state.social;
+  const linked = so.discord?.linked;
+  const invite = state.links?.discord || '';
+  if (linked) {
+    return `
+      <h2>Discord linked</h2>
+      <p class="muted">Linked as <strong>${esc(linked.name)}</strong>. ${DISCORD_LINK_REWARD.toLocaleString()} Stardust and the Discord cape are yours: find the cape in Cosmetics.</p>
+      <div class="modal-actions"><button class="btn btn-primary" data-action="close-modal" data-autofocus>Done</button></div>`;
+  }
+  if (so.status !== 'online') {
+    return `
+      <h2>Link your Discord</h2>
+      <p class="muted">Stellar Social isn't connected right now. Try again in a moment.</p>
+      <div class="modal-actions"><button class="btn" data-action="close-modal">Close</button></div>`;
+  }
+  const c = so.discordCode;
+  if (!c) {
+    return `
+      <h2>Link your Discord</h2>
+      <p class="muted">Getting your code…</p>
+      <div class="modal-actions"><button class="btn" data-action="close-modal">Cancel</button></div>`;
+  }
+  const left = c.expiresAt - Date.now();
+  if (left <= 0) {
+    return `
+      <h2>Link your Discord</h2>
+      <p class="muted">That code expired. Get a new one and use it within 10 minutes.</p>
+      <div class="modal-actions">
+        <button class="btn" data-action="close-modal">Close</button>
+        <button class="btn btn-primary" data-action="discord-link-new" data-autofocus>Get a new code</button>
+      </div>`;
+  }
+  return `
+    <h2>Link your Discord</h2>
+    <p class="muted">Get ${DISCORD_LINK_REWARD.toLocaleString()} Stardust and the Discord cape, once per account.</p>
+    <ol class="dl-steps">
+      <li>${invite ? `<a href="${esc(invite)}" target="_blank" rel="noopener">Join the Stellar Discord</a>` : 'Join the Stellar Discord'}.</li>
+      <li>Type this in any channel there:</li>
+    </ol>
+    <div class="dl-code-row">
+      <code class="dl-code" id="dl-command">/link code:${esc(c.code)}</code>
+      <button class="btn btn-sm" data-action="discord-copy" data-copy="/link code:${esc(c.code)}" data-autofocus>Copy</button>
+    </div>
+    <div class="hint" id="dl-timer">${esc(discordCodeLeft(left))}</div>
+    <div class="modal-actions"><button class="btn" data-action="close-modal">Close</button></div>`;
+}
+
+/** "Expires in 9:41" */
+function discordCodeLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `Expires in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. This window updates by itself once you're linked.`;
+}
+
+let discordLinkTimer = null;
+let discordLinkShown = '';
+
+/** Redraws the open Link Discord dialog when what it shows changed; the countdown ticks in place. */
+function refreshDiscordLink() {
+  const body = document.getElementById('dl-body');
+  if (!body) {
+    clearInterval(discordLinkTimer);
+    discordLinkTimer = null;
+    return;
+  }
+  const so = state.social;
+  const c = so.discordCode;
+  const key = `${so.status}|${so.discord?.linked?.name || ''}|${c ? c.code : ''}|${c && c.expiresAt <= Date.now() ? 'x' : ''}`;
+  if (key !== discordLinkShown) {
+    discordLinkShown = key;
+    body.innerHTML = discordLinkBody();
+    body.querySelector('[data-autofocus]')?.focus();
+  } else if (c) {
+    const timer = document.getElementById('dl-timer');
+    if (timer) timer.textContent = discordCodeLeft(c.expiresAt - Date.now());
+  }
+}
+
+/** Link Discord: asks the server for a one-time code and shows it with what to type in the Discord. */
+async function openDiscordLink(fresh = false) {
+  const c = state.social.discordCode;
+  // A code that is still good is shown again; the server also hands out the same one.
+  if (fresh || !c || c.expiresAt - Date.now() < 60000) {
+    if (!(await socialSend('discord_code', {}))) return;
+  }
+  if (!document.getElementById('dl-body')) {
+    discordLinkShown = '';
+    openModal('<div id="dl-body" class="dl-body"></div>');
+  }
+  refreshDiscordLink();
+  clearInterval(discordLinkTimer);
+  discordLinkTimer = setInterval(refreshDiscordLink, 1000);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied. Paste it in the Stellar Discord.');
+  } catch {
+    toast("Couldn't copy it. Type it in the Discord instead.", 'error');
+  }
+}
+
+// ---------- players online ----------
+
+/** "● 42 playing Stellar" in the Home hero, from the Social server. Nothing while it's offline. */
+function playersOnline() {
+  const c = state.community;
+  if (!c || !Number.isInteger(c.online) || c.online < 1) return '';
+  return `<i></i><span class="players-online" id="players-online" title="${esc(playersOnlineTip(c))}"><span class="po-dot" aria-hidden="true"></span>${esc(playersOnlineText(c))}</span>`;
+}
+const playersOnlineText = (c) => `${c.online.toLocaleString()} playing Stellar`;
+const playersOnlineTip = (c) =>
+  Number.isInteger(c.playing) ? `${c.playing.toLocaleString()} in game right now, ${(c.online - c.playing).toLocaleString()} in the launcher` : 'People with Stellar open right now';
+
+/** Asks the Social server how many are on (every minute); updates the Home hero in place. */
+async function refreshCommunity() {
+  let c = null;
+  try {
+    c = await api.stellar.community();
+  } catch {
+    c = null;
+  }
+  const before = state.community ? playersOnline() : '';
+  state.community = c;
+  // The invite the Discord bot handed to Social, when data/links.json has none.
+  if (c?.discord && !state.links?.discord) {
+    state.links = { ...(state.links || {}), discord: c.discord };
+    showDiscordButton();
+    if (state.view === 'home') return render();
+  }
+  if (state.view !== 'home') return;
+  const now = c ? playersOnline() : '';
+  if (now === before) return;
+  const el = document.getElementById('players-online');
+  if (el && c && now) {
+    el.title = playersOnlineTip(c);
+    el.lastChild.textContent = playersOnlineText(c);
+  } else render();
+}
+
+/** The Discord button in the title bar, once there's an invite. */
+function showDiscordButton() {
+  const btn = document.getElementById('discord-btn');
+  if (btn && state.links?.discord) {
+    btn.href = state.links.discord;
+    btn.hidden = false;
+  }
 }
 
 // Three rows: the Library's list view (drawn here; the icon set has no plain "rows").
@@ -3718,6 +3890,9 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.action === 'close-modal') closeModal();
   else if (t.dataset.action === 'install-update') api.updater.install();
   else if (t.dataset.action === 'check-update') api.updater.check();
+  else if (t.dataset.action === 'discord-link') openDiscordLink();
+  else if (t.dataset.action === 'discord-link-new') openDiscordLink(true);
+  else if (t.dataset.action === 'discord-copy') copyText(t.dataset.copy || '');
   else if (t.dataset.action === 'remove-friend-yes') {
     socialSend('friend_remove', { uuid: t.dataset.uuid });
     closeModal();
@@ -3808,9 +3983,15 @@ api.updater.onStatus((u) => {
 /** What the Store and Cosmetics pages show from Social: whether it's online and the wallet (Stardust, owned items). */
 const walletKey = (snap) => `${snap.status}|${JSON.stringify(snap.wallet || null)}`;
 
+/** What the Home Discord banner shows from Social: whether linking is possible, and who is linked. */
+const discordKey = (snap) => `${snap.status === 'online'}|${snap.discord ? snap.discord.linked?.name || '-' : ''}`;
+
 api.social.onUpdate((snap) => {
   const walletChanged = walletKey(snap) !== walletKey(state.social);
+  const discordChanged = discordKey(snap) !== discordKey(state.social);
   state.social = snap;
+  refreshDiscordLink();
+  if (discordChanged && state.view === 'home') return render();
   if (state.socialSelected && !snap.friends.some((f) => f.uuid === state.socialSelected)) state.socialSelected = null;
   // The Store and Cosmetics re-render (and their cards deal in again) only when the wallet or the
   // connection changed, not on every friend coming and going.
@@ -3832,6 +4013,7 @@ api.social.onNotify((n) => {
     server_invite: `${who} invited you to play on ${n.server}`,
     join_request: `${who} wants to join you`,
     stardust_daily: n.amount ? `Daily bonus: +${n.amount} Stardust${n.streak > 1 ? ` (${n.streak}-day streak)` : ''}` : null,
+    discord_linked: `Discord linked as ${n.name}: +${Number(n.amount || 0).toLocaleString()} Stardust and the Discord cape`,
     dm: state.view === 'friends' && state.socialSelected === n.who?.uuid ? null : `${who}: ${n.text}`,
     ok: n.text,
     error: n.text,
@@ -3988,14 +4170,14 @@ async function boot() {
   state.auth = auth;
   state.defaultSkin = await api.auth.defaultSkin().catch(() => null);
   api.stellar.links().then((l) => {
-    state.links = l || {};
-    const btn = document.getElementById('discord-btn');
-    if (btn && state.links.discord) {
-      btn.href = state.links.discord;
-      btn.hidden = false;
-    }
+    // An invite already learned from Social's count (refreshCommunity) stays when links.json has none.
+    state.links = { ...(state.links || {}), ...(l && l.discord ? l : {}) };
+    showDiscordButton();
     render();
   }).catch(() => {});
+  // "● 42 playing Stellar": soon after start (Social looks up its address first), then every minute.
+  setTimeout(refreshCommunity, 4000);
+  setInterval(refreshCommunity, 60000);
   api.stellar.news().then((list) => {
     if (!Array.isArray(list) || !list.length) return;
     // {storeCount} and {festiveCount} in the remote text read the live Store catalog.
