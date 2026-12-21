@@ -120,6 +120,20 @@ public class AvatarRendererMixin {
 		*///?}
 		state.showCape = true;
 	}
+
+	/** Elytra skins: the wings' texture (after the cape's, which the wings would show otherwise). */
+	//? if !=1.21.4 {
+	//? if >=1.21.2
+	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
+	private void stellar$wings(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
+	//?} else {
+	/*@Inject(method = "extractRenderState(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;F)V", at = @At("TAIL"))
+	private void stellar$wings(AbstractClientPlayer entity, PlayerRenderState state, float partialTicks, CallbackInfo ci) {
+	*///?}
+		if (!Modules.COSMETICS.enabled) return;
+		var wings = com.stellarclient.cosmetics.items.ElytraSkins.wings(entity, state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA));
+		if (wings != null) state.skin = com.stellarclient.cosmetics.items.ElytraSkins.withWings(state.skin, wings);
+	}
 }
 //?} else {
 /*import com.stellarclient.badges.Badges;
@@ -171,6 +185,14 @@ public class AvatarRendererMixin {
 		PlayerSkin skin = state.skin;
 		state.skin = new PlayerSkin(skin.texture(), skin.textureUrl(), id, id, skin.model(), skin.secure());
 		state.showCape = true;
+	}
+
+	// Elytra skins: the wings' texture (after the cape's, which the wings would show otherwise).
+	@Inject(method = "extractRenderState(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;F)V", at = @At("TAIL"))
+	private void stellar$wings(AbstractClientPlayer entity, PlayerRenderState state, float partialTicks, CallbackInfo ci) {
+		if (!Modules.COSMETICS.enabled) return;
+		var wings = com.stellarclient.cosmetics.items.ElytraSkins.wings(entity, state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA));
+		if (wings != null) state.skin = com.stellarclient.cosmetics.items.ElytraSkins.withWings(state.skin, wings);
 	}
 }
 *///?}

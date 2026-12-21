@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "stellar:item/skins/frostbite_sword",
+    "layer1": "stellar:item/skins/frostbite_sword_gem"
+  }
+}
