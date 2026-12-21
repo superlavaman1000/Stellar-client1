@@ -241,8 +241,7 @@ public class WardrobeScreen extends UiScreen {
 			tryOnTurned = true;
 			SpinController s = avatar.spinner();
 			float want = showAngle(tryOn.slot);
-			// a held weapon points at you from the front, so those always turn to the side
-			if (!s.dragging() && (angleBetween(s.angle(), want) > 95 || com.stellarclient.cosmetics.items.ItemSkins.isItemSlot(tryOn.slot))) s.glideTo(want);
+			if (!s.dragging() && angleBetween(s.angle(), want) > 95) s.glideTo(want);
 		}
 		if (tryOn == null) tryOnTurned = false;
 		return tryOn;
