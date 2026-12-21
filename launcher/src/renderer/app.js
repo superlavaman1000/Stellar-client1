@@ -2933,6 +2933,9 @@ function updateText() {
     ready: `Version ${u.version} is ready to install.`,
     waiting: `Version ${u.version} is ready. It installs when your game closes.`,
     restarting: `Restarting to update to ${u.version}…`,
+    blocked: u.blocked
+      ? `Windows didn't let version ${u.version} install yet, so you're still on this version. It tries again the next time the launcher opens.`
+      : `Version ${u.version} couldn't start installing. It tries again the next time the launcher opens.`,
     error: u.error || "Couldn't check for updates right now. Try again later.",
   }[u.status] || 'Updates install automatically.';
 }
@@ -4688,6 +4691,7 @@ api.updater.onStatus((u) => {
   const was = state.update.status;
   state.update = u;
   if (u.status === 'waiting' && was !== 'waiting') toast(`Stellar Launcher ${u.version} is ready. It will restart to update when your game closes.`);
+  if (u.status === 'blocked' && was !== 'blocked') toast(`Windows didn't let Stellar Launcher ${u.version} install yet. You can keep using this version; it tries again next time.`);
   renderUpdate();
   if (state.view === 'settings') render();
 });

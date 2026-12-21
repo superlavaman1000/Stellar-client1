@@ -26,6 +26,8 @@ let updater = null;
 let isBusy = () => false;
 let waitTimer = null;
 let restarting = false;
+// The version Windows wouldn't let install this session: tried again the next time the launcher opens.
+let blockedVersion = null;
 
 function set(patch) {
   state = { ...state, ...patch };
@@ -47,17 +49,27 @@ function start(onChange, opts = {}) {
   updater.autoDownload = true;
   updater.autoInstallOnAppQuit = true;
   updater.on('checking-for-update', () => {
-    if (!restarting && state.status !== 'ready' && state.status !== 'waiting') set({ status: 'checking', error: null });
+    if (!restarting && !['ready', 'waiting', 'blocked'].includes(state.status)) set({ status: 'checking', error: null });
   });
-  updater.on('update-available', (info) => set({ status: 'downloading', version: info.version, percent: 0 }));
-  updater.on('update-not-available', () => set({ status: 'current' }));
-  updater.on('download-progress', (p) => set({ status: 'downloading', percent: Math.round(p.percent) }));
+  updater.on('update-available', (info) => {
+    if (info.version !== blockedVersion) set({ status: 'downloading', version: info.version, percent: 0 });
+  });
+  updater.on('update-not-available', () => {
+    if (state.status !== 'blocked') set({ status: 'current' });
+  });
+  updater.on('download-progress', (p) => {
+    if (state.status !== 'blocked') set({ status: 'downloading', percent: Math.round(p.percent) });
+  });
   updater.on('update-downloaded', (info) => {
+    if (info.version === blockedVersion) {
+      set({ status: 'blocked', version: info.version });
+      return;
+    }
     set({ status: 'ready', version: info.version, percent: 100 });
     restartWhenFree();
   });
   updater.on('error', (err) => {
-    if (!restarting) set({ status: 'error', error: updateError(err) });
+    if (!restarting && state.status !== 'blocked') set({ status: 'error', error: updateError(err) });
   });
   check();
   setInterval(check, CHECK_EVERY_MS);
@@ -91,8 +103,30 @@ function restartNow() {
   if (restarting || !updater) return;
   restarting = true;
   set({ status: 'restarting' });
-  // Silent install (no installer window), then start the new launcher.
-  setTimeout(() => updater.quitAndInstall(true, true), RESTART_DELAY_MS);
+  // Silent install (no installer window), then start the new launcher. The launcher only closes once
+  // Windows has actually started the installer (see update-install.js).
+  setTimeout(() => {
+    const file = updater.installerPath;
+    if (!file) {
+      restarting = false;
+      set({ status: 'error', error: "Couldn't install the update. Try again later." });
+      return;
+    }
+    // This launcher starts the installer itself, so electron-updater mustn't start it again on quit.
+    updater.autoInstallOnAppQuit = false;
+    require('./update-install')
+      .startInstaller(file)
+      .then(() => app.quit())
+      .catch((err) => {
+        restarting = false;
+        blockedVersion = state.version;
+        const blocked = require('./update-install').isBlocked(err);
+        console.warn('[Stellar] Update installer did not start:', err?.code || '', String(err?.message || err).split('\n')[0]);
+        // Stay open on this version. The next check (every 10 minutes, or the next time the launcher opens)
+        // tries again: Windows often allows a new release once it has seen more people install it.
+        set({ status: 'blocked', blocked, error: null });
+      });
+  }, RESTART_DELAY_MS);
 }
 
 function check() {

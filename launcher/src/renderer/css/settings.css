@@ -346,6 +346,7 @@
 .upd-checking, .upd-downloading { background: var(--accent-2); animation: upd-pulse 1s ease-in-out infinite; }
 .upd-ready { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 .upd-error { background: var(--bad); }
+.upd-blocked { background: var(--warn, #e8b04a); }
 .upd-dev { background: var(--warn); }
 @keyframes upd-pulse { 50% { opacity: 0.35; } }
 
