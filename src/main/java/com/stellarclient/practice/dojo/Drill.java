@@ -11,7 +11,39 @@ import static net.minecraft.ChatFormatting.*;
 abstract class Drill {
  final OrbitDrills d;final Training t;
  int age,tries,wins,streak,bestStreak;
+ /** The level, 1 (easiest) to DrillScore.MAX_LEVEL; it follows how you do (adapt) and is kept between sessions. */
+ int level=1;
+ /** Attempts since the level last changed, newest last (true: good), at most DrillScore.LEVEL_WINDOW. */
+ final java.util.ArrayDeque<Boolean> recent=new java.util.ArrayDeque<>();
  Drill(OrbitDrills d){this.d=d;t=d.t;}
+ /** This level's value from a table with one entry per level (the last entry also covers any level past it). */
+ int lv(int... perLevel){return perLevel[Math.min(level,perLevel.length)-1];}
+ double lv(double... perLevel){return perLevel[Math.min(level,perLevel.length)-1];}
+ /** What this level asks of you, for the level-up message ("window 350 ms"). Empty: nothing to say. */
+ String levelInfo(){return "";}
+ /** Called after the level changed, before the next attempt (a drill can rebuild or move its bot). */
+ void leveled(){}
+ /**
+  * Counts one attempt towards the level: DrillScore.LEVEL_UP good ones among the last LEVEL_WINDOW raise it,
+  * LEVEL_DOWN misses among them lower it. Either way the window starts over, so one level change needs fresh
+  * attempts at the new level. Holds you near the 70-80% success that keeps a drill hard but learnable.
+  */
+ void adapt(boolean good){
+  recent.addLast(good);
+  while(recent.size()>DrillScore.LEVEL_WINDOW)recent.removeFirst();
+  int change=DrillScore.levelChange(recent,level);
+  if(change==0)return;
+  level+=change;recent.clear();
+  d.saveLevel(id(),level);
+  d.levelUp(this,change>0);
+  leveled();
+ }
+ /** The last attempts as dots for the boss bar: filled for good, hollow for missed. */
+ String dots(){
+  var b=new StringBuilder();
+  for(boolean g:recent)b.append(g?"\u25cf":"\u25cb");
+  return b.toString();
+ }
  ServerPlayer p(){return t.p;}
  /** The current tick in hurt(): hits arrive with the packets, before this tick's tick() counts age up. */
  int now(){return age+1;}
@@ -44,6 +76,7 @@ abstract class Drill {
   tries++;
   if(good){wins++;streak++;bestStreak=Math.max(bestStreak,streak);}else streak=0;
   verdict(good,big,sub);
+  adapt(good);
  }
  /** Shows a verdict without counting it. */
  void verdict(boolean good,String big,String sub){

@@ -19,6 +19,12 @@ final class DrillStunSlam extends Drill {
  @Override String id(){return "stunslam";}
  @Override String goal(){return "Drop from the ledge, axe the shield down, then mace smash before you land.";}
  @Override boolean shield(){return true;}
+ int window(){return DrillScore.stunWindow(level);}
+ @Override String levelInfo(){
+  return "window "+DrillScore.ms(window())+(level>=4?", the bot moves up to "+DrillScore.one(offset())+" blocks":"");
+ }
+ /** From level 4 the bot stands somewhere new each attempt, up to this far sideways: you steer the drop. */
+ double offset(){return Math.min(2.5,Math.max(0,(level-3)*.45));}
  @Override void build(){
   // The ledge: a 3x3 pillar five blocks high, its north edge 1.5 blocks from the bot.
   d.fill(-1,1,2,1,4,4,Blocks.POLISHED_DEEPSLATE);
@@ -37,6 +43,11 @@ final class DrillStunSlam extends Drill {
  }
  void reset(){
   d.refresh(bot());
+  var b=bot();
+  if(b!=null){
+   double dx=offset()==0?0:(java.util.concurrent.ThreadLocalRandom.current().nextDouble()*2-1)*offset();
+   b.fixed=new net.minecraft.world.phys.Vec3(OrbitDrills.X+.5+dx,OrbitDrills.Y+1,OrbitDrills.Z+.5);b.snapTo(b.fixed);
+  }
   disabled=-1;judged=false;airborne=false;peak=0;rest=0;
   d.tp(0,6,3,180,20);
  }
@@ -52,7 +63,7 @@ final class DrillStunSlam extends Drill {
    if(!judged&&disabled>=0)fail("TOO LATE","You landed before the mace hit.");
   }
   // The shield is back before you hit: the window is long gone.
-  if(!judged&&disabled>=0&&!isDown&&age-disabled>DrillScore.STUN_WINDOW)fail("TOO LATE","The shield came back up.");
+  if(!judged&&disabled>=0&&!isDown&&age-disabled>window())fail("TOO LATE","The shield came back up.");
   if(judged&&++rest>=30&&p.onGround())reset();
   if(!judged&&age%40==0&&disabled<0)d.bar("Axe the shield while you fall, then swap to the mace");
  }
@@ -68,12 +79,12 @@ final class DrillStunSlam extends Drill {
   int gap=now()-disabled;
   if(height<1.5){fail("NO SMASH","Hit while falling at least 1.5 blocks.");return;}
   judged=true;rest=0;lastGap=gap;
-  String rating=DrillScore.stunSlam(gap);
+  String rating=DrillScore.stunSlam(gap,window());
   String sub=rating+"   "+DrillScore.ms(gap)+" after the disable   "+DrillScore.one(dealt)+" damage   "+DrillScore.one(height)+" blocks";
-  if(DrillScore.stunHit(gap)){
+  if(DrillScore.stunHit(gap,window())){
    judge(true,"STUN SLAM",sub);
    d.personalBest(id(),streak);
-  }else judge(false,"TOO LATE",sub+" (window "+DrillScore.ms(DrillScore.STUN_WINDOW)+")");
+  }else judge(false,"TOO LATE",sub+" (window "+DrillScore.ms(window())+")");
  }
  @Override String extra(){return lastGap>=0?"Last "+DrillScore.ms(lastGap):"";}
  @Override String debug(){return "disabled="+disabled+" judged="+judged+" gap="+lastGap;}

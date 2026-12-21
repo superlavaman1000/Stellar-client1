@@ -42,6 +42,23 @@ final class DrillTests {
 	private DrillTests() {
 	}
 
+	static void runDuels(ClientGameTestContext ctx) {
+		ctx.runOnClient(PracticeWorld::open);
+		boolean in = waitFor(ctx, () -> {
+			Minecraft mc = Minecraft.getInstance();
+			return mc.player != null && mc.level != null && mc.gui.screen() == null && PracticeWorld.inPracticeWorld(mc);
+		}, 12000);
+		check("Practice opens the hub", in, in);
+		if (in) {
+			ctx.waitTicks(60);
+			section("kit duels", () -> duels(ctx));
+			ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
+			waitFor(ctx, () -> Minecraft.getInstance().getSingleplayerServer() == null, 600);
+			ctx.waitTicks(20);
+		}
+		finish();
+	}
+
 	static void run(ClientGameTestContext ctx) {
 		section("scoring", DrillTests::scoring);
 		ctx.runOnClient(PracticeWorld::open);
@@ -71,6 +88,7 @@ final class DrillTests {
 		section("aim tracking", () -> aimTracking(ctx));
 		section("menu and screen", () -> screens(ctx));
 		section("leaving", () -> leaving(ctx));
+		section("kit duels", () -> duels(ctx));
 		// Out of the world, so the test ends with no server running.
 		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
 		waitFor(ctx, () -> Minecraft.getInstance().getSingleplayerServer() == null, 600);
@@ -208,6 +226,21 @@ final class DrillTests {
 			&& DrillScore.flickPoints(5000) == 10, DrillScore.flickPoints(650));
 		check("tracking score and percent", DrillScore.trackingScore(1, 2) == 500 && DrillScore.trackingScore(0, 0) == 0
 			&& DrillScore.percent(5, 6) == 83 && DrillScore.percent(1, 0) == 0, DrillScore.trackingScore(3, 4));
+		// Levels: 4 good of the last 5 raise it, 3 misses lower it, and it stays between 1 and 10.
+		check("levels: 4 of 5 good goes up, 3 misses go down, 1..10", DrillScore.levelChange(java.util.List.of(true, true, false, true, true), 3) == 1
+			&& DrillScore.levelChange(java.util.List.of(false, true, false, false), 3) == -1
+			&& DrillScore.levelChange(java.util.List.of(true, true, true), 3) == 0
+			&& DrillScore.levelChange(java.util.List.of(true, true, true, true), 10) == 0
+			&& DrillScore.levelChange(java.util.List.of(false, false, false), 1) == 0, "ok");
+		boolean harder = true;
+		for (int l = 2; l <= DrillScore.MAX_LEVEL; l++) harder &= DrillScore.stunWindow(l) < DrillScore.stunWindow(l - 1)
+			&& DrillScore.lungeWindow(l) < DrillScore.lungeWindow(l - 1) && DrillScore.breachWindow(l) < DrillScore.breachWindow(l - 1)
+			&& DrillScore.elytraHeight(l) > DrillScore.elytraHeight(l - 1) && DrillScore.flickTimeout(l) < DrillScore.flickTimeout(l - 1)
+			&& DrillScore.trackSpeed(l) > DrillScore.trackSpeed(l - 1);
+		check("every level is harder than the one before", harder, "ok");
+		check("breach window never inside the hurt cooldown", DrillScore.breachWindow(DrillScore.MAX_LEVEL) >= DrillScore.HURT_COOLDOWN + 2, DrillScore.breachWindow(10));
+		check("level-window stun slam ratings", DrillScore.stunSlam(3, 2).equals("Too late") && DrillScore.stunSlam(2, 2).equals("Good")
+			&& DrillScore.stunSlam(12, 14).equals("Late") && DrillScore.stunHit(14, 14) && !DrillScore.stunHit(3, 2), "ok");
 	}
 
 	// ------------------------------------------------------------------ versions
@@ -220,6 +253,9 @@ final class DrillTests {
 			Map<String, String> s = state(ctx);
 			check("/drill lungeswap is refused without spears", !"lungeswap".equals(s.get("drill")), s.get("line"));
 		}
+		// The Orbit kit chests were rewritten to the MCTiers kits on the first visit.
+		String kits = server(ctx, p -> com.stellarclient.practice.dojo.OrbitHub.kitCheck(p.level().getServer()));
+		check("every MCTiers kit chest matches its kit", kits.matches("(\\d+)/\\1") && !kits.startsWith("0/"), kits);
 	}
 
 	// ------------------------------------------------------------------ stun slam
@@ -261,6 +297,15 @@ final class DrillTests {
 		ctx.waitTicks(3);
 		s = state(ctx);
 		check("mace into the raised shield: too early", num(s, "tries") == 2 && num(s, "wins") == 1 && s.get("last").startsWith("TOO_EARLY"), s.get("line"));
+		run(ctx, "drill level 6", 5);
+		s = state(ctx);
+		check("/drill level 6 sets the level", num(s, "level") == 6, s.get("line"));
+		run(ctx, "drill stunslam", 40);
+		s = state(ctx);
+		check("the level is kept when the drill starts again", num(s, "level") == 6, s.get("line"));
+		run(ctx, "drill level 1", 5);
+		s = state(ctx);
+		check("/drill level 1 goes back to the easiest", num(s, "level") == 1, s.get("line"));
 	}
 
 	// ------------------------------------------------------------------ lunge swap
@@ -491,6 +536,118 @@ final class DrillTests {
 			return solid + "";
 		});
 		check("nothing of the drills is left on the range", range.equals("0"), range);
+	}
+
+	// ------------------------------------------------------------------ kit duels against the bot
+
+	private static Map<String, String> duel(ClientGameTestContext ctx) {
+		String line = server(ctx, p -> com.stellarclient.practice.dojo.OrbitHub.duelState(p.level().getServer()));
+		Map<String, String> m = new HashMap<>();
+		for (String part : line.split(" ")) {
+			int eq = part.indexOf('=');
+			if (eq > 0) m.put(part.substring(0, eq), part.substring(eq + 1));
+		}
+		m.put("line", line);
+		return m;
+	}
+
+	private static String id(ItemStack s) {
+		return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+	}
+
+	/** Waits (up to ticks) until the bot has done something, like "smash"; returns the last state. */
+	private static Map<String, String> until(ClientGameTestContext ctx, String what, int ticks) {
+		Map<String, String> s = duel(ctx);
+		for (int i = 0; i < ticks / 10 && !s.get("used").contains(what + ":"); i++) {
+			ctx.waitTicks(10);
+			s = duel(ctx);
+		}
+		return s;
+	}
+
+	private static void start(ClientGameTestContext ctx, String mode) {
+		run(ctx, "duel " + mode, 5);
+		// Resistance V: the bot can't win the round while the test watches it fight.
+		act(ctx, p -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, -1, 4)));
+		ctx.waitTicks(75);
+	}
+
+	private static void duels(ClientGameTestContext ctx) {
+		start(ctx, "mace");
+		Map<String, String> s = duel(ctx);
+		check("/duel mace: arena, Mace kit, the bot spawns with it", "mace".equals(s.get("mode")) && !"none".equals(s.get("bot")) && !"-1".equals(s.get("area")), s.get("line"));
+		String kit = server(ctx, p -> {
+			Player b = bot(p);
+			return id(p.getInventory().getItem(7)) + " " + (b == null ? "-" : id(b.getInventory().getItem(4)) + " " + id(b.getInventory().getItem(7)));
+		});
+		String tag = ctx.computeOnClient(mc -> mc.level.players().stream().filter(p -> p != mc.player)
+			.map(p -> com.stellarclient.practice.BotLook.health(p, p.getDisplayName()).getString()).findFirst().orElse("none"));
+		String named = server(ctx, p -> { Player b = bot(p); return b == null ? "none" : b.getName().getString(); });
+		check("the trainer is KremyryTheTrainer (name tag and chat)", tag.startsWith("KremyryTheTrainer") && named.equals("KremyryTheTrainer"), tag + " / " + named);
+		check("you and the bot both carry the Mace kit", kit.equals("minecraft:mace minecraft:wind_charge minecraft:mace"), kit);
+		double top = 0;
+		for (int i = 0; i < 50 && !s.get("used").contains("smash:"); i++) {
+			ctx.waitTicks(10);
+			s = duel(ctx);
+			try { top = Math.max(top, Double.parseDouble(s.getOrDefault("y", "0"))); } catch (NumberFormatException e) { }
+		}
+		check("the Mace bot jumps with a wind charge", s.get("used").contains("wind:"), s.get("line") + " top y " + top);
+		check("and smashes you with the mace on the way down", s.get("used").contains("smash:"), s.get("line") + " top y " + top);
+
+		// A round: the bot dies, you win 1-0, it is one step harder, and the next round starts by itself.
+		String before = duel(ctx).get("skill");
+		act(ctx, p -> { Player b = bot(p); if (b != null) b.setHealth(0); });
+		ctx.waitTicks(10);
+		s = duel(ctx);
+		check("killing the bot wins the round 1-0", "1-0".equals(s.get("set")) && "none".equals(s.get("bot")) && num(s, "next") > 0, s.get("line"));
+		check("a round win makes the bot one step harder", Double.parseDouble(s.get("skill")) == Double.parseDouble(before) + 1, before + " -> " + s.get("skill"));
+		ctx.waitTicks(75);
+		s = duel(ctx);
+		check("the next round starts by itself", !"none".equals(s.get("bot")) && "mace".equals(s.get("mode")), s.get("line"));
+		// You lose a round: back in the arena with a fresh kit, 1-1, one step easier again.
+		act(ctx, p -> { p.setHealth(0); p.die(p.damageSources().genericKill()); });
+		ctx.waitTicks(30);
+		ctx.runOnClient(mc -> { if (mc.player != null && !mc.player.isAlive()) mc.player.respawn(); });
+		waitFor(ctx, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.isAlive(), 200);
+		ctx.waitTicks(10);
+		s = duel(ctx);
+		String mace = server(ctx, p -> id(p.getInventory().getItem(7)));
+		check("losing a round puts you back in the arena, 1-1, with the kit", "1-1".equals(s.get("set")) && !"-1".equals(s.get("area")) && mace.equals("minecraft:mace"), s.get("line") + " slot 8 " + mace);
+		check("a round loss makes it one step easier", Double.parseDouble(s.get("skill")) == Double.parseDouble(before), before + " -> " + s.get("skill"));
+
+		// Pot: low on health, it throws Healing II at its feet.
+		start(ctx, "pot");
+		act(ctx, p -> { Player b = bot(p); if (b != null) b.setHealth(5); });
+		s = until(ctx, "pot", 60);
+		check("the Pot bot splashes Healing II when it's low", s.get("used").contains("pot:"), s.get("line"));
+
+		// UHC: it shoots from range at the start, eats a golden apple when it's low.
+		start(ctx, "uhc");
+		s = until(ctx, "arrow", 120);
+		check("the UHC bot shoots its crossbow from range", s.get("used").contains("arrow:"), s.get("line"));
+		act(ctx, p -> { Player b = bot(p); if (b != null) { b.setHealth(6); go(p, b.getX() + 8, b.getY(), b.getZ(), 90, 0); } });
+		s = until(ctx, "gapple", 80);
+		check("the UHC bot eats a golden apple when it's low", s.get("used").contains("gapple:"), s.get("line"));
+
+		// Crystal: obsidian beside you, a crystal on it, popped.
+		start(ctx, "crystal");
+		s = until(ctx, "crystal", 400);
+		check("the Crystal bot places and pops crystals next to you", s.get("used").contains("crystal:"), s.get("line"));
+
+		// Axe: your shield up, it switches to the axe and disables it.
+		start(ctx, "axe");
+		act(ctx, p -> { Player b = bot(p); if (b != null) go(p, b.getX(), b.getY(), b.getZ() + 2.5, 180, 0); });
+		// Hold the shield up the way you would: the use key down.
+		ctx.runOnClient(mc -> mc.options.keyUse.setDown(true));
+		for (int i = 0; i < 30 && !duel(ctx).get("used").contains("axe:"); i++) ctx.waitTicks(5);
+		s = duel(ctx);
+		String blocked = server(ctx, p -> p.isBlocking() + " cooldown " + p.getCooldowns().isOnCooldown(p.getOffhandItem()));
+		ctx.runOnClient(mc -> mc.options.keyUse.setDown(false));
+		check("the Axe bot breaks your shield with the axe", s.get("used").contains("axe:"), s.get("line") + " blocking " + blocked);
+
+		run(ctx, "hub", 20);
+		s = duel(ctx);
+		check("/hub ends the duel", "none".equals(s.get("mode")) && "-1".equals(s.get("area")), s.get("line"));
 	}
 }
 //?}

@@ -88,6 +88,10 @@ public final class OrbitDrills {
    .then(Commands.literal("flick").executes(c->run(c.getSource(),"aim")))
    .then(Commands.literal("tracking").executes(c->run(c.getSource(),"aimtracking"))));
   for(String a:new String[]{"stop","reset","stats"})node.then(Commands.literal(a).executes(c->run(c.getSource(),a)));
+  // /drill level 4: start the running drill at that level (it still adapts from there).
+  node.then(Commands.literal("level").executes(c->run(c.getSource(),"level"))
+   .then(Commands.argument("level",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,DrillScore.MAX_LEVEL))
+    .executes(c->run(c.getSource(),"level"+com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"level")))));
   d.register(node);
  }
  static int run(CommandSourceStack src,String action){
@@ -103,11 +107,21 @@ public final class OrbitDrills {
    case "menu"->DrillMenu.open(this);
    case "stop"->{if(active())t.travel(-1);else s.tell("No drill is running. /drills to pick one.");}
    case "reset"->{if(active())start(drill.id());else s.tell("Start a drill first: /drills");}
+   case "level"->{
+    if(active())s.tell(name(drill.id())+"   Level "+drill.level+"/"+DrillScore.MAX_LEVEL+levelText(drill)+"   /drill level 1-"+DrillScore.MAX_LEVEL+" to pick one");
+    else s.tell("Start a drill first: /drills");
+   }
    case "stats"->{
     if(active())s.tell(name(drill.id())+"   "+drill.stats());
     else for(int i=0;i<IDS.length;i++)if(best.containsKey(IDS[i]))s.tell(NAMES[i]+"   best "+best.get(IDS[i]));
    }
-   default->start(a);
+   default->{
+    if(a.startsWith("level")&&a.length()>5){
+     if(!active()){s.tell("Start a drill first: /drills");return;}
+     drill.level=Integer.parseInt(a.substring(5));drill.recent.clear();saveLevel(drill.id(),drill.level);
+     s.tell(name(drill.id())+"   Level "+drill.level+levelText(drill));drill.leveled();show();
+    }else start(a);
+   }
   }
  }
 
@@ -133,6 +147,7 @@ public final class OrbitDrills {
   t.travel(-1);
   var p=t.p;if(!p.isAlive())return;
   drill=create(this,id);age=0;last="";
+  drill.level=level(id);
   var inv=p.getInventory();saved=new ArrayList<>();
   for(int i=0;i<inv.getContainerSize();i++)saved.add(inv.getItem(i).copy());
   savedSlot=p.getInventory().getSelectedSlot();
@@ -161,6 +176,7 @@ public final class OrbitDrills {
   // The goal is a sentence; it goes to chat, the title stays short enough for any window.
   title(name(id).toUpperCase(Locale.ROOT),AQUA,"");
   s.tell(name(id)+"   /   "+drill.goal());
+  s.tell("Level "+drill.level+"/"+DrillScore.MAX_LEVEL+levelText(drill)+"   "+DrillScore.LEVEL_UP+" good out of "+DrillScore.LEVEL_WINDOW+" raises it, "+DrillScore.LEVEL_DOWN+" misses lower it.");
   s.links("Drill",new String[][]{{"retry","Start this drill over (clears its stats)."},{"drills","Pick another drill."},{"hub","Leave the drill. Your own gear comes back."}});
   show();save();
  }
@@ -279,12 +295,12 @@ public final class OrbitDrills {
 
  // ------------------------------------------------------------------ the bot, items, messages
 
- /** A pinned FixzyTheBot at (dx, dz) on the floor that faces you and reports every hit to the drill. */
+ /** A pinned KremyryTheTrainer at (dx, dz) on the floor that faces you and reports every hit to the drill. */
  Rival bot(int dx,int dz,float yaw,Item[] armor,boolean protection,boolean shield){
   removeBots();
   var pos=new Vec3(X+dx+.5,Y+1,Z+dz+.5);
   t.w.getChunk((X+dx)>>4,(Z+dz)>>4);
-  var b=new Rival(t.w,pos,yaw);
+  var b=new Rival(t.w,pos,yaw,true);
   b.practice=true;b.tracking=true;b.fixed=pos;
   if(armor!=null)for(int j=0;j<4;j++){
    var stack=new ItemStack(armor[j]);
@@ -356,15 +372,33 @@ public final class OrbitDrills {
   Integer old=best.get(id);
   if(old!=null&&old>=value)return false;
   best.put(id,value);
+  write();
+  return true;
+ }
+ /** drill_best.txt: the bests ("stunslam 12") and the levels ("level.stunslam 4"). */
+ void write(){
   var lines=new ArrayList<String>();
   for(var e:best.entrySet())lines.add(e.getKey()+" "+e.getValue());
   Collections.sort(lines);
-  try{Files.write(dir.resolve(BEST),lines);}catch(IOException e){s.tell("Could not save your best.");}
-  return true;
+  try{Files.write(dir.resolve(BEST),lines);}catch(IOException e){s.tell("Could not save your drill progress.");}
+ }
+ /** The level a drill starts at: where you left it, or 1. */
+ int level(String id){Integer v=best.get("level."+id);return v==null?1:Math.max(1,Math.min(DrillScore.MAX_LEVEL,v));}
+ void saveLevel(String id,int level){best.put("level."+id,level);write();}
+ static String levelText(Drill x){var info=x.levelInfo();return info.isEmpty()?"":"   "+info;}
+ /** The level went up or down: a title, a sound and what the new level asks. */
+ void levelUp(Drill x,boolean up){
+  var p=t.p;
+  p.connection.send(new ClientboundSoundPacket(up?net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME:net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS,
+    net.minecraft.sounds.SoundSource.PLAYERS,p.getX(),p.getY(),p.getZ(),.7f,up?1.2f:.5f,0));
+  s.tell((up?"Level up! ":"Level down: ")+"Level "+x.level+"/"+DrillScore.MAX_LEVEL+levelText(x)
+    +(up?"":"   Get "+DrillScore.LEVEL_UP+" of the next "+DrillScore.LEVEL_WINDOW+" to go back up."));
+  bar((up?"LEVEL UP   ":"LEVEL DOWN   ")+"Level "+x.level+levelText(x));
  }
  void show(){
   if(bossbar==null||drill==null)return;
   var name=Component.literal(name(drill.id()).toUpperCase(Locale.ROOT)).withStyle(AQUA,BOLD)
+   .append(Component.literal("   LV "+drill.level+(drill.recent.isEmpty()?"":" "+drill.dots())).withStyle(GOLD).withStyle(v->v.withBold(true)))
    .append(Component.literal("   "+drill.stats()).withStyle(WHITE).withStyle(v->v.withBold(false)));
   var extra=drill.extra();
   if(!extra.isEmpty())name.append(Component.literal("   "+extra).withStyle(YELLOW).withStyle(v->v.withBold(false)));
@@ -381,7 +415,7 @@ public final class OrbitDrills {
   if(d==null)return "none";
   if(d.drill==null)return "drill=none journal="+d.before.size();
   var x=d.drill;
-  return "drill="+x.id()+" tries="+x.tries+" wins="+x.wins+" streak="+x.streak+" "+x.debug()+" last="+d.last.replace(' ','_');
+  return "drill="+x.id()+" level="+x.level+" tries="+x.tries+" wins="+x.wins+" streak="+x.streak+" "+x.debug()+" last="+d.last.replace(' ','_');
  }
  /** Where the drill's current target is (bot, target block or tracking target), or null. */
  public static Vec3 target(MinecraftServer server){

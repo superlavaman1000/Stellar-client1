@@ -21,6 +21,8 @@ final class DrillElytraMace extends Drill {
  @Override String id(){return "elytramace";}
  @Override String goal(){return "Glide from the tower, swap to the chestplate above the bot and mace smash it.";}
  @Override int size(){return 24;}
+ double needed(){return DrillScore.elytraHeight(level);}
+ @Override String levelInfo(){return "smash from "+DrillScore.one(needed())+"+ blocks";}
  @Override void build(){
   d.fill(0,1,TZ,0,TOWER-1,TZ,Blocks.QUARTZ_PILLAR);
   d.fill(-2,TOWER,TZ-2,2,TOWER,TZ+2,Blocks.SMOOTH_QUARTZ);
@@ -78,6 +80,11 @@ final class DrillElytraMace extends Drill {
   if(p.isFallFlying()){d.bar("Still gliding: swap the elytra for the chestplate before you hit");return;}
   if(height<1.5){d.bar("Not a smash: hit while falling");return;}
   judged=true;rest=0;
+  if(height<needed()){
+   lastPoints=0;
+   judge(false,"TOO LOW","Smashed from "+DrillScore.one(height)+" blocks. Level "+level+" needs "+DrillScore.one(needed())+": swap off the elytra higher up.");
+   return;
+  }
   int points=DrillScore.elytraPoints(height,dealt);lastPoints=points;
   bestDamage=Math.max(bestDamage,dealt);
   boolean record=d.personalBest(id(),points);

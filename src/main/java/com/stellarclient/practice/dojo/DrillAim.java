@@ -32,6 +32,16 @@ final class DrillAim extends Drill {
  double phase1,phase2;
  int lastScore=-1;
  DrillAim(OrbitDrills d,boolean tracking){super(d);this.tracking=tracking;}
+ /** Tracking: where along its path the target is (seconds at speed 1), and the on-target totals at the last check. */
+ double clock;long lastOn,lastTotal;
+ int timeout(){return DrillScore.flickTimeout(level);}
+ /** Flick targets spread wider as the level goes up: half-width and top row on the wall. */
+ int spreadX(){return Math.min(10,3+level);}
+ int top(){return Math.min(12,5+level);}
+ @Override String levelInfo(){
+  return tracking?"target speed "+DrillScore.one(DrillScore.trackSpeed(level))+"x, "+DrillScore.TRACK_GOOD/10+"% on target each second"
+   :"targets last "+DrillScore.ms(timeout())+", spread "+(2*spreadX()+1)+" blocks wide";
+ }
  @Override String id(){return tracking?"aimtracking":"aim";}
  @Override String goal(){return tracking?"Keep your crosshair on the glowing target for 20 seconds."
   :"Click each target as fast as you can: "+DrillScore.FLICK_TARGETS+" targets.";}
@@ -63,7 +73,7 @@ final class DrillAim extends Drill {
   removeTarget();
   if(spawned>=DrillScore.FLICK_TARGETS){finish();return;}
   BlockPos pos;
-  do pos=d.at(rng.nextInt(21)-10,2+rng.nextInt(11),WALL+1);
+  do pos=d.at(rng.nextInt(2*spreadX()+1)-spreadX(),2+rng.nextInt(top()-1),WALL+1);
   while(target!=null&&pos.distManhattan(target)<4);
   target=pos;spawned++;
   d.put(pos,Blocks.TARGET.defaultBlockState());
@@ -89,7 +99,7 @@ final class DrillAim extends Drill {
   var to=from.add(new Vec3(c.dx(),c.dy(),c.dz()).scale(64));
   if(new AABB(target).inflate(.04).clip(from,to).isEmpty()){d.click(.5f);return false;}
   long ms=Math.max(0,(c.nanos()-shown)/1_000_000L);
-  hits++;reactions+=ms;fastest=fastest<0?(int)ms:Math.min(fastest,(int)ms);
+  hits++;reactions+=ms;adapt(true);fastest=fastest<0?(int)ms:Math.min(fastest,(int)ms);
   points+=DrillScore.flickPoints(ms);
   var at=Vec3.atCenterOf(target);
   t.w.sendParticles(ParticleTypes.CRIT,at.x,at.y,at.z,14,.3,.3,.3,.25);
@@ -111,13 +121,13 @@ final class DrillAim extends Drill {
   ball.setNoAi(true);ball.setNoGravity(true);ball.setSilent(true);ball.setGlowingTag(true);
   ball.addTag("stellar.drill");
   phase1=rng.nextDouble()*6;phase2=rng.nextDouble()*6;
+  clock=0;lastOn=lastTotal=0;
   var at=path(0);
   ball.snapTo(at.x,at.y,at.z,0,0);
   t.w.addFreshEntity(ball);d.props.add(ball);
  }
  /** Where the tracking target is at tick i: two sine sweeps that speed up and slow down. */
- Vec3 path(int i){
-  double s=i/20.0;
+ Vec3 path(double s){
   double x=8.5*Math.sin(s*1.35+phase1+.6*Math.sin(s*.7));
   double y=6.5+4*Math.sin(s*1.9+phase2);
   return new Vec3(OrbitDrills.X+.5+x,OrbitDrills.Y+y,OrbitDrills.Z+WALL+2.5);
@@ -128,13 +138,20 @@ final class DrillAim extends Drill {
   if(done){if(age%40==0)d.bar("/retry for another round   /hub to leave");return;}
   DrillInput.Click c;
   while((c=DrillInput.queue.poll())!=null)shot(c);
-  if(target!=null&&age-born>DrillScore.FLICK_TIMEOUT){expired++;d.click(.6f);next();}
+  if(target!=null&&age-born>timeout()){expired++;d.click(.6f);adapt(false);next();}
  }
  void trackTick(){
   if(ball==null||ball.isRemoved()){if(!done)spawnBall();if(ball!=null)DrillInput.track=ball.getId();return;}
   if(done){if(age%40==0)d.bar("/retry for another round   /hub to leave");return;}
   run++;
-  var at=path(run);
+  clock+=DrillScore.trackSpeed(level)/20.0;
+  var at=path(clock);
+  // Every second: on target long enough is a good second; the level (and the speed) follows.
+  if(run%20==0){
+   long on=DrillInput.on.get(),total=DrillInput.total.get();
+   if(total>lastTotal)adapt(DrillScore.trackingScore(on-lastOn,total-lastTotal)>=DrillScore.TRACK_GOOD);
+   lastOn=on;lastTotal=total;
+  }
   ball.setPos(at.x,at.y,at.z);
   if(run>=DrillScore.TRACK_TICKS){
    done=true;DrillInput.track=-1;

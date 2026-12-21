@@ -17,7 +17,7 @@ final class HubRoom {
  static final String[] ARENAS={"netherite","mushroom","sand","forest","city","oasis","dojo"};
  static final int[] GATES={-12,-6,6,12};
  static final String[] LABELS={"Armor","Protection","Blast prot.","Shield","Tracking","Behavior","Difficulty","Inf. totems"};
- static final String[][] VALUES={{"None","Diamond","Netherite"},{"Off","IV / all"},{"Off","Legs","Legs + boots"},{"Off","On"},{"Forward","Follow"},{"Still","Fight","Pinned"},{"Easy","Medium","Hard"},{"Off","On"}};
+ static final String[][] VALUES={{"None","Diamond","Netherite"},{"Off","IV / all"},{"Off","Legs","Legs + boots"},{"Off","On"},{"Forward","Follow"},{"Still","Fight","Pinned"},{"Easy","Medium","Hard","Adaptive"},{"Off","On"}};
  static final String[] KEYS={"armor","protection","blast","shield","tracking","behavior","difficulty","totems"};
  static int cx(int arena){return 768+1536*arena;}
  static final int Z=768;

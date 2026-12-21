@@ -1,4 +1,5 @@
 package com.stellarclient.practice.dojo;
+import java.util.*;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -30,21 +31,51 @@ final class DrillClutch extends Drill {
   d.fill(8,PILLAR,-1,10,PILLAR,1,Blocks.SMOOTH_QUARTZ);
   d.put(0,0,0,OrbitDrills.concrete("lime"));
  }
+ /** The items you get this round (indexes into ITEMS); from level 6 only some of them. */
+ static final String[] ITEM_NAMES={"Water","Web","Ladder","Wind"};
+ final List<Integer> items=new ArrayList<>(List.of(0,1,2,3));
+ int lo(){return lv(10,12,14,16,18,20,22,24,26,28);}
+ int span(){return lv(6,8,10,12,14,16,18,20,22,24);}
+ /** Which falls this level has: 1 Drop only, 2 Drop and Wall drop, 3 all three. */
+ int kinds(){return level<=2?1:level<=4?2:3;}
+ int allowed(){return level<=5?4:level<=7?2:1;}
+ @Override String levelInfo(){
+  return (kinds()==1?"drops":kinds()==2?"drops and wall drops":"drops, wall drops and knockback")+" of "+lo()+"-"+(lo()+span()-1)+" blocks"
+   +(allowed()<4?", "+allowed()+" clutch item"+(allowed()==1?"":"s")+" a round":"");
+ }
+ /** Picks this round's items: always at least one that works for this fall (a ladder needs the wall). */
+ void pickItems(){
+  items.clear();
+  var all=new ArrayList<>(List.of(0,1,2,3));
+  if(!wind())all.remove(Integer.valueOf(3));
+  if(allowed()>=all.size()){items.addAll(all);return;}
+  var useful=new ArrayList<>(all);if(kind!=1)useful.remove(Integer.valueOf(2));
+  java.util.Collections.shuffle(useful,rng);
+  items.add(useful.get(0));
+  java.util.Collections.shuffle(all,rng);
+  for(int i:all)if(items.size()<allowed()&&!items.contains(i))items.add(i);
+  java.util.Collections.sort(items);
+ }
  static boolean wind(){return com.stellarclient.practice.hub.HubItems.item("minecraft:wind_charge");}
  @Override void kit(){
   var inv=p().getInventory();inv.clearContent();
-  d.give(0,WATER_BUCKET,1);
-  d.give(1,COBWEB,8);
-  d.give(2,LADDER,16);
-  if(wind())d.give(3,WIND_CHARGE,8);
+  int slot=0;
+  for(int i:items){
+   if(i==0)d.give(slot++,WATER_BUCKET,1);
+   else if(i==1)d.give(slot++,COBWEB,8);
+   else if(i==2)d.give(slot++,LADDER,16);
+   else if(wind())d.give(slot++,WIND_CHARGE,8);
+  }
  }
  @Override void begin(){ready();}
  void ready(){
-  d.undo(false);kit();d.sync();
+  d.undo(false);
   phase=0;timer=40;settle=0;left=false;
-  kind=rng.nextInt(3);height=kind==2?PILLAR:14+rng.nextInt(24);
+  kind=rng.nextInt(kinds());height=kind==2?PILLAR:lo()+rng.nextInt(span());
+  pickItems();kit();d.sync();
   d.tp(0,1,0,180,0);
-  d.title("GET READY",net.minecraft.ChatFormatting.AQUA,"Next: "+KINDS[kind]+"   "+height+" blocks");
+  var names=new StringBuilder();for(int i:items)names.append(names.length()==0?"":" + ").append(ITEM_NAMES[i]);
+  d.title("GET READY",net.minecraft.ChatFormatting.AQUA,"Next: "+KINDS[kind]+"   "+height+" blocks"+(allowed()<4?"   "+names:""));
  }
  int count(net.minecraft.world.item.Item item){return p().getInventory().countItem(item);}
  void launch(){

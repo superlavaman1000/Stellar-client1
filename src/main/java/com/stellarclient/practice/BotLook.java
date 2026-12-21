@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 import static net.minecraft.ChatFormatting.*;
 
 /**
- * How the practice bot, FixzyTheBot, looks on your screen: it wears your own skin (in singleplayer, where
+ * How the practice bot (FixzyTheBot, or KremyryTheTrainer in the practice hub) looks on your screen: it wears your own skin (in singleplayer, where
  * it is your local sparring partner) and its name tag shows its health. These were the Fixzy-Orbit and
  * Fixzy-Hearts add-ons; when those jars are still installed they do it instead.
  */
@@ -18,6 +18,12 @@ public final class BotLook {
 	/** The bot's identity, the same as in Rival. */
 	public static final UUID BOT = UUID.fromString("ce83e929-2c0a-3d26-88bf-537e72f289dc");
 	public static final String NAME = "FixzyTheBot";
+	/** In the practice hub it is the trainer: KremyryTrainer underneath (16 characters at most), KremyryTheTrainer on its name tag. */
+	public static final String TRAINER = "KremyryTrainer", TRAINER_NAME = "KremyryTheTrainer";
+
+	private static boolean bot(String name) {
+		return NAME.equals(name) || TRAINER.equals(name);
+	}
 
 	private BotLook() {
 	}
@@ -29,13 +35,17 @@ public final class BotLook {
 
 	/** Your skin for the bot's player info, or null to leave it alone. */
 	public static PlayerSkin skin(PlayerInfo info) {
-		if (OrbitAddons.LOOK || !BOT.equals(info.getProfile().id()) || !NAME.equals(info.getProfile().name()) || !local()) return null;
+		if (OrbitAddons.LOOK || !BOT.equals(info.getProfile().id()) || !bot(info.getProfile().name()) || !local()) return null;
 		return Minecraft.getInstance().player.getSkin();
 	}
 
 	/** The bot's name tag with its health: a heart, current/max HP and any absorption. */
 	public static Component health(Avatar avatar, Component nameTag) {
-		if (nameTag == null || OrbitAddons.HEARTS || !BOT.equals(avatar.getUUID()) || !NAME.equals(avatar.getName().getString()) || !local()) return nameTag;
+		if (nameTag == null || !BOT.equals(avatar.getUUID()) || !local()) return nameTag;
+		String name = avatar.getName().getString();
+		if (!bot(name)) return nameTag;
+		if (TRAINER.equals(name)) nameTag = Component.literal(TRAINER_NAME).withStyle(nameTag.getStyle());
+		if (OrbitAddons.HEARTS) return nameTag;
 		int hp = (int) Math.ceil(avatar.getHealth()), max = (int) Math.ceil(avatar.getMaxHealth()), extra = (int) Math.ceil(avatar.getAbsorptionAmount());
 		var color = hp * 4 <= max ? RED : hp * 2 <= max ? YELLOW : GREEN;
 		var tag = Component.empty().append(nameTag)

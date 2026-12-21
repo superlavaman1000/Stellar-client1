@@ -12,7 +12,7 @@ public final class Stats {
 
 	private static double speed;
 	private static double cpu = -1;
-	private static int cpuTimer;
+	private static long cpuSampleNs, cpuTimeNs;
 	private static long lastFrameNs;
 
 	private Stats() {
@@ -23,12 +23,6 @@ public final class Stats {
 			double dx = mc.player.getX() - mc.player.xo;
 			double dz = mc.player.getZ() - mc.player.zo;
 			speed = Math.sqrt(dx * dx + dz * dz) * 20;
-		}
-		if (--cpuTimer <= 0) {
-			cpuTimer = 20;
-			if (ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean os) {
-				cpu = os.getProcessCpuLoad();
-			}
 		}
 	}
 
@@ -47,8 +41,23 @@ public final class Stats {
 		return speed;
 	}
 
-	/** This process's CPU use, 0..1, or -1 when the platform doesn't report it. */
+	/**
+	 * This process's share of the whole CPU over the last second, 0..1, or -1 when it isn't known (yet).
+	 * Worked out from the CPU time used, and only while something shows it. Don't use getProcessCpuLoad() here:
+	 * on Windows it can take over half a second per call, which froze the game once a second.
+	 */
 	public static double cpu() {
+		long now = System.nanoTime();
+		if (cpuSampleNs != 0 && now - cpuSampleNs < 1_000_000_000L) return cpu;
+		long used = ManagementFactory.getOperatingSystemMXBean() instanceof com.sun.management.OperatingSystemMXBean os
+			? os.getProcessCpuTime() : -1;
+		if (used < 0) cpu = -1;
+		else if (cpuSampleNs != 0) {
+			double share = (double) (used - cpuTimeNs) / (now - cpuSampleNs) / Runtime.getRuntime().availableProcessors();
+			cpu = Math.max(0, Math.min(1, share));
+		}
+		cpuSampleNs = now;
+		cpuTimeNs = used;
 		return cpu;
 	}
 

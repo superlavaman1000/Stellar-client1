@@ -14,9 +14,9 @@ import static net.minecraft.world.item.Items.*;
 final class Library extends ChestMenu {
  static final int[] SLOTS={1,2,3,4,5,6,7,8,10,11,12,13,14,15,19,20,21,22,23,24,28,29,30,31,32,33,37,38,39,40,41,43};
  static final String[] NOTES={
-  "LT3  /  14 totems, crystals and anchors","Protection III and a plain sword","Dual ranged, web and bucket kit",
-  "24 heals and 9 buff potions","Fire Aspect II and 15 heals","Two swords and a spare shield","Plain armor, axe and shield",
-  "Density IV and Breach III","Below HT3  /  11 carts, no elytra","LT3  /  12 totems, diamond armor",
+  "MCTiers kit  /  16 totems, crystals, anchors, mace","MCTiers kit  /  Prot IV/III and an Unbreaking sword","MCTiers kit  /  buckets, webs, golden heads",
+  "MCTiers kit  /  26 Healing II and 9 buffs","MCTiers kit  /  22 heals, 2 totems, 64 gapples","MCTiers kit  /  two swords, axe, 27 buffs","MCTiers kit  /  plain armor, axe and shield",
+  "MCTiers kit  /  Breach IV and Density V maces","Below HT3  /  11 carts, no elytra","LT3  /  12 totems, diamond armor",
   "15 Harming II and mixed debuffs","Elytra only, with three rocket durations","Permanent Speed II and iron leggings",
   "256 spawn eggs and 15 Wind Charged","Buckets, webs, TNT and tools","Swift Sneak III and Feather Falling IV",
   "Infinity bow and one arrow","Below HT3  /  8 totems and 3 bed boxes","Two full sets of diamond armor",

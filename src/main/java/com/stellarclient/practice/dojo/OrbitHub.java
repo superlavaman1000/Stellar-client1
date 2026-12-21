@@ -77,7 +77,8 @@ public final class OrbitHub {
   var s=get(p.level());
   //? if >1.21.2 <1.21.6
   /*var s=get(p.serverLevel());*/
-  if(s!=null&&s.t.p==p&&!s.build&&s.t.area>=0&&!s.t.server.isPublished())s.refill=s.selected();
+  // Not in a kit duel: there the bot has no refills either.
+  if(s!=null&&s.t.p==p&&!s.build&&s.t.area>=0&&s.t.mode==0&&!s.t.server.isPublished())s.refill=s.selected();
  }
  /** Opens an enabled supply chest's copy. False: let the chest open normally. */
  public static boolean take(ServerPlayer p,BlockPos pos){
@@ -150,7 +151,7 @@ public final class OrbitHub {
  void links(String label,String[][] cmds){
   var text=Component.literal(String.format(Locale.ROOT,"%-9s",label)).withStyle(GRAY);
   for(String[] c:cmds){
-   String shown=c[0].replace("arena ","").replace("bot ","").replace("drill ","");
+   String shown=c[0].replace("arena ","").replace("bot ","").replace("drill ","").replace("duel ","");
    text.append(Component.literal("["+shown+"] ").withStyle(AQUA).withStyle(st->st
      .withClickEvent(new ClickEvent.RunCommand("/"+c[0]))
      .withHoverEvent(new HoverEvent.ShowText(Component.literal("/"+c[0]).withStyle(AQUA).append(Component.literal("\n"+c[1]).withStyle(GRAY))))));
@@ -168,7 +169,8 @@ public final class OrbitHub {
   links("Arenas",new String[][]{{"arena netherite","Protected platform."},{"arena mushroom","Mushroom fields. Dig to deepslate."},
     {"arena sand","Desert. Dig to deepslate."},{"arena forest","Forest. Dig to deepslate."}});
   links("Maps",OrbitMaps.menu());
-  links("Bot",new String[][]{{"spawnbot","Spawn FixzyTheBot in the arena."},{"removebot","Dismiss the bot."},{"resetarena","Restore the arena."},
+  links("Duel",duelLinks());
+  links("Bot",new String[][]{{"spawnbot","Spawn KremyryTheTrainer in the arena."},{"removebot","Dismiss the bot."},{"resetarena","Restore the arena."},
     {"bot dummy","Stands still, takes knockback."},{"bot pinned","Locked in place."},{"bot hard","Fights back at full strength."},{"bot stats","Wins, losses and streak."}});
   links("Create",new String[][]{{"builder on","Creative building. Changes stay."},{"builder off","Back to play."},{"exportmap","Save a shareable ZIP of this map."}});
  }
@@ -207,6 +209,70 @@ public final class OrbitHub {
    tell("Builder OFF. Your changes are saved.");
   }
  }
+ /**
+  * The kit chests that follow MCTiers' test kits (Loadout builds them). When KITS_VERSION goes up, Stellar writes
+  * them into this world's chests once (kits_version.txt remembers it), so an update reaches maps made before it.
+  * The five custom chests are never touched, and between updates any edit you make to a kit chest stays.
+  */
+ static final int KITS_VERSION=1;
+ static final int[] TIER_KITS={1,2,3,4,5,6,7,8};
+ void updateKits(){
+  var f=dir.resolve("kits_version.txt");
+  int have=0;
+  try{if(Files.isRegularFile(f))have=Integer.parseInt(Files.readString(f).trim());}catch(IOException|NumberFormatException e){have=0;}
+  if(have>=KITS_VERSION)return;
+  int n=0;
+  for(int id:TIER_KITS){
+   if(needs.containsKey(id))continue;
+   var station=g.kit(id);
+   t.w.getChunk(station.first().getX()>>4,station.first().getZ()>>4);
+   var c=t.shop.contents(station);
+   if(c==null||c.getContainerSize()!=54)continue;
+   Loadout kit;
+   try{kit=new Loadout(t.room.items,id);}catch(RuntimeException e){com.stellarclient.StellarClient.LOGGER.warn("Kit "+id,e);continue;}
+   c.clearContent();
+   for(int j=0;j<kit.bag.size();j++)c.setItem(j,kit.bag.get(j).copy());
+   for(int j=0;j<4;j++)c.setItem(36+j,kit.armor[j].copy());
+   c.setItem(40,kit.off.copy());c.setChanged();n++;
+  }
+  try{Files.writeString(f,Integer.toString(KITS_VERSION));}catch(IOException e){com.stellarclient.StellarClient.LOGGER.warn("kits_version.txt",e);}
+  if(n>0)tell("Kits updated to match MCTiers' test kits ("+n+" kits). Your custom kits are unchanged.");
+ }
+ /** For the game tests: the chunks ("x,z") holding the MCTiers kit chests that updateKits rewrites. */
+ public static Set<String> kitChunks(){
+  var out=new TreeSet<String>();
+  for(int id:TIER_KITS)for(var b:new BlockPos[]{OrbitGallery.HALL.kit(id).first(),OrbitGallery.HALL.kit(id).second()})out.add((b.getX()>>4)+","+(b.getZ()>>4));
+  return out;
+ }
+ /** For the game tests: the kit duel ("mode set next bot-health bot-mainhand used..."). */
+ public static String duelState(MinecraftServer server){
+  var o=get(server);if(o==null)return "no hub";
+  var t=o.t;var b=t.bot;
+  var did=new StringBuilder();t.used.forEach((k,v)->did.append(k).append(':').append(v).append(','));
+  return "area="+t.area+" used="+did+" mode="+(t.mode>0?BotKit.MODES[t.mode]:"none")+" skill="+t.skills[t.mode]+" set="+t.set[0]+"-"+t.set[1]+" next="+t.next
+    +" bot="+(b==null?"none":(int)Math.ceil(b.getHealth())+" holding="+net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(b.getMainHandItem().getItem()).getPath()
+    +" off="+net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(b.getOffhandItem().getItem()).getPath()
+    +" y="+String.format(java.util.Locale.ROOT,"%.1f",b.getY())+(b.kit==null?" kit=none":" acts="+b.kit.acts+" range="+String.format(java.util.Locale.ROOT,"%.1f",b.kit.lastRange)));
+ }
+ /** For the game tests: how many MCTiers kit chests hold exactly what Loadout builds, as "matching/checked". */
+ public static String kitCheck(MinecraftServer server){
+  var o=get(server);
+  if(o==null)return "no hub";
+  int ok=0,all=0;
+  for(int id:TIER_KITS){
+   if(o.needs.containsKey(id))continue;
+   var c=o.t.shop.contents(o.g.kit(id));
+   if(c==null)continue;
+   all++;
+   var kit=new Loadout(o.t.room.items,id);
+   boolean same=true;
+   for(int j=0;j<36;j++)same&=net.minecraft.world.item.ItemStack.matches(c.getItem(j),j<kit.bag.size()?kit.bag.get(j):net.minecraft.world.item.ItemStack.EMPTY);
+   for(int j=0;j<4;j++)same&=net.minecraft.world.item.ItemStack.matches(c.getItem(36+j),kit.armor[j]);
+   same&=net.minecraft.world.item.ItemStack.matches(c.getItem(40),kit.off);
+   if(same)ok++;
+  }
+  return ok+"/"+all;
+ }
  /** Training.travel: arenas (to>=0) stay Training's; the hub is Orbit's. */
  boolean travel(int to){
   drills.stop();build=false;trial.stop();refill=0;
@@ -219,7 +285,7 @@ public final class OrbitHub {
     g.build(t);
     try{Files.delete(dir.resolve("setup.flag"));}catch(IOException e){throw new UncheckedIOException(e);}
    }
-   g.settings(t);trial.cleanBoats();
+   g.settings(t);trial.cleanBoats();updateKits();
    p.connection.send(new ClientboundSetTitlesAnimationPacket(10,50,15));
    p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("Combat Hub   /   /orbit for every command").withStyle(GRAY)));
    p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("STELLAR ORBIT").withStyle(LIGHT_PURPLE,BOLD)));
@@ -340,6 +406,15 @@ public final class OrbitHub {
   return true;
  }
  /** The hub's action bar: where things are, and which kit you have. */
+ /** The /orbit guide's duel row: one click for each MCTiers mode, kits and set included. */
+ String[][] duelLinks(){
+  var list=new ArrayList<String[]>();
+  for(int i=1;i<BotKit.MODES.length;i++){
+   if(needs.containsKey(i))continue;
+   list.add(new String[]{"duel "+BotKit.MODES[i],Loadout.NAMES[i-1]+": you and the bot both get the MCTiers kit. First to "+BotKit.FT[i]+" rounds; the bot gets better as you win."});
+  }
+  return list.toArray(new String[0][]);
+ }
  /** The /orbit guide's drill row (Lunge Swap only where spears exist). */
  String[][] drillLinks(){
   var list=new ArrayList<String[]>();

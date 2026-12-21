@@ -368,7 +368,7 @@ final class OrbitTests {
 		check("deepslate digging (add-on)", deep.endsWith(" true"), deep);
 		run(ctx, "spawnbot", 40);
 		String bot = ctx.computeOnClient(mc -> mc.level.players().stream().filter(p -> p != mc.player).map(p -> p.getGameProfile().name()).findFirst().orElse("none"));
-		check("bot spawns (add-on)", bot.equals("FixzyTheBot"), bot);
+		check("bot spawns (add-on)", bot.equals("KremyryTrainer"), bot);
 		faceBot(ctx);
 		ctx.takeScreenshot("orbitcompat-02-arena-bot");
 		run(ctx, "removebot", 4);
@@ -448,7 +448,8 @@ final class OrbitTests {
 		check("the kit 1 button equips kit 1", pressed.equals("true"), pressed);
 		boolean editor = server(ctx, p -> {
 			command(p, "editkit 1");
-			boolean sword = p.containerMenu.getSlot(2).getItem().is(Items.NETHERITE_SWORD);
+			// MCTiers' Crystal layout: the sword in the first hotbar slot.
+			boolean sword = p.containerMenu.getSlot(0).getItem().is(Items.NETHERITE_SWORD);
 			return sword;
 		});
 		ctx.waitTicks(10);
@@ -622,7 +623,7 @@ final class OrbitTests {
 			check("arena " + ARENAS[a] + ": mining " + (a > 0 ? "allowed down to deepslate" : "blocked") + ", reset restores", dig.equals(a > 0 ? "true true/true true" : "false - true"), dig);
 			run(ctx, "spawnbot", 30);
 			String bot = ctx.computeOnClient(mc -> mc.level.players().stream().filter(p -> p != mc.player).map(p -> p.getGameProfile().name()).findFirst().orElse("none"));
-			check("arena " + ARENAS[a] + ": the bot", bot.equals("FixzyTheBot"), bot);
+			check("arena " + ARENAS[a] + ": the bot", bot.equals("KremyryTrainer"), bot);
 			if (i == 1 || i == 3) {
 				ctx.waitTicks(30);
 				faceBot(ctx);
@@ -1046,6 +1047,10 @@ final class OrbitTests {
 		check("the mod ships the hub data", data != null, data == null ? "missing" : data.chunks.size() + " chunks, " + data.header.get("minecraft").getAsString());
 		if (data == null) return;
 		List<String> diff = server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000);
+		// The MCTiers kit chests are rewritten on the first visit (OrbitHub.updateKits): only their contents may differ.
+		var kitChunks = com.stellarclient.practice.dojo.OrbitHub.kitChunks();
+		diff = new ArrayList<>(diff);
+		diff.removeIf(d -> d.contains("block entities differ") && kitChunks.contains(d.replaceFirst("^chunk (-?\\d+,-?\\d+):.*$", "$1")));
 		// 1.21.11 and newer have everything the hub holds; older versions list what they left out, each with the version it needs.
 		boolean complete = HubVersions.compare(HubVersions.running(), "1.21.11") >= 0;
 		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));

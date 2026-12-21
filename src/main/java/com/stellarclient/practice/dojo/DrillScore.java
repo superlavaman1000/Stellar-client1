@@ -25,11 +25,20 @@ public final class DrillScore {
   if(gap<=4)return "Good";
   return gap<=STUN_WINDOW?"Late":"Too late";
  }
- public static boolean stunHit(int gap){return gap>=0&&gap<=STUN_WINDOW;}
+ public static boolean stunHit(int gap){return stunHit(gap,STUN_WINDOW);}
+ public static boolean stunHit(int gap,int window){return gap>=0&&gap<=window;}
+ /** Stun Slam rating with the window of the drill's level. */
+ public static String stunSlam(int gap,int window){
+  if(gap<0)return "Too early";
+  if(gap<=1)return "Perfect";
+  if(gap<=Math.min(4,window))return "Good";
+  return gap<=window?"Late":"Too late";
+ }
 
  /** Lunge Swap rating for the ticks from the lunge to the finishing hit (negative: no hit). */
- public static String lungeSwap(int hit){
-  if(hit<0||hit>LUNGE_WINDOW)return "Missed";
+ public static String lungeSwap(int hit){return lungeSwap(hit,LUNGE_WINDOW);}
+ public static String lungeSwap(int hit,int window){
+  if(hit<0||hit>window)return "Missed";
   if(hit<=4)return "Perfect";
   return hit<=8?"Good":"Slow";
  }
@@ -48,6 +57,32 @@ public final class DrillScore {
  public static int flickPoints(long ms){return (int)Math.max(10,Math.min(100,100-(ms-250)/8));}
  /** Tracking score: tenths of a percent of the time on target. */
  public static int trackingScore(long onNanos,long totalNanos){return totalNanos<=0?0:(int)Math.round(1000.0*onNanos/totalNanos);}
+
+ /** Drill levels: 1 to MAX_LEVEL. Up after LEVEL_UP good attempts among the last LEVEL_WINDOW, down after LEVEL_DOWN misses. */
+ public static final int MAX_LEVEL=10,LEVEL_WINDOW=5,LEVEL_UP=4,LEVEL_DOWN=3;
+ /** +1, -1 or 0: what the last attempts (oldest first, true: good) do to the level. */
+ public static int levelChange(Iterable<Boolean> recent,int level){
+  int good=0,bad=0;
+  for(boolean g:recent)if(g)good++;else bad++;
+  if(good>=LEVEL_UP&&level<MAX_LEVEL)return 1;
+  if(bad>=LEVEL_DOWN&&level>1)return -1;
+  return 0;
+ }
+ /** Stun Slam window (ticks after the disable) at a level. */
+ public static int stunWindow(int level){return pick(level,14,12,10,8,7,6,5,4,3,2);}
+ /** Lunge Swap window (ticks after the lunge) at a level. */
+ public static int lungeWindow(int level){return pick(level,30,24,20,16,13,11,9,8,7,6);}
+ /** Breach Swap window (ticks after the opening hit) at a level; never below the hurt cooldown plus two ticks. */
+ public static int breachWindow(int level){return pick(level,40,34,30,26,22,20,18,16,14,12);}
+ /** Elytra Mace: the fall (blocks) a smash needs at a level. */
+ public static double elytraHeight(int level){return pick(level,2,4,6,8,10,12,14,16,18,20);}
+ /** Aim Trainer: ticks a flick target stays at a level. */
+ public static int flickTimeout(int level){return pick(level,60,52,46,40,35,31,27,24,21,18);}
+ /** Aim Tracking: how fast the target moves at a level (1 = the old fixed speed). */
+ public static double trackSpeed(int level){return new double[]{.55,.65,.75,.85,.95,1.05,1.15,1.3,1.45,1.6}[Math.max(1,Math.min(10,level))-1];}
+ /** Aim Tracking: share of a second on target (tenths of a percent) that counts as a good second. */
+ public static final int TRACK_GOOD=600;
+ static int pick(int level,int... perLevel){return perLevel[Math.max(1,Math.min(level,perLevel.length))-1];}
 
  public static int percent(int part,int whole){return whole<=0?0:Math.round(100f*part/whole);}
  public static String ms(int ticks){return ticks*50+" ms";}

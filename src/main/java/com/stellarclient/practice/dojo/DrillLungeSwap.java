@@ -19,6 +19,8 @@ final class DrillLungeSwap extends Drill {
  Vec3 last;
  DrillLungeSwap(OrbitDrills d){super(d);}
  @Override String id(){return "lungeswap";}
+ int window(){return DrillScore.lungeWindow(level);}
+ @Override String levelInfo(){return "finish within "+DrillScore.ms(window())+" of the lunge";}
  @Override String goal(){return "Lunge at the bot with the spear, swap weapons mid-dash and finish the hit.";}
  @Override void build(){
   // The lane: a light strip from the start pad to the bot.
@@ -53,8 +55,8 @@ final class DrillLungeSwap extends Drill {
   if(lunge>=0&&!judged){
    speed=Math.max(speed,v);
    if(swap<0&&!spearNow)swap=age;
-   if(age-lunge>DrillScore.LUNGE_WINDOW)
-    finish(false,"MISSED",jabbed&&swap<0?"Only the spear hit. Swap to another weapon to finish.":"No finishing hit within "+DrillScore.ms(DrillScore.LUNGE_WINDOW)+" of the lunge"+(swap>=0?" (swapped after "+DrillScore.ms(swap-lunge)+")":"."));
+   if(age-lunge>window())
+    finish(false,"MISSED",jabbed&&swap<0?"Only the spear hit. Swap to another weapon to finish.":"No finishing hit within "+DrillScore.ms(window())+" of the lunge"+(swap>=0?" (swapped after "+DrillScore.ms(swap-lunge)+")":"."));
   }
   wasSpear=spearNow;
   if(judged&&++rest>=30)reset();
@@ -69,7 +71,7 @@ final class DrillLungeSwap extends Drill {
   int hit=now()-lunge;
   if(swap<0)swap=now();
   lastHit=hit;
-  String rating=DrillScore.lungeSwap(hit);
+  String rating=DrillScore.lungeSwap(hit,window());
   String sub=rating+"   swap "+DrillScore.ms(swap-lunge)+"   hit "+DrillScore.ms(hit)+" after the lunge   "+DrillScore.one(dealt)+" damage   "+p.getMainHandItem().getHoverName().getString();
   boolean good=!rating.equals("Missed");
   finish(good,good?"Lunge swap".toUpperCase(java.util.Locale.ROOT):"TOO SLOW",sub);

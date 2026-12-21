@@ -17,6 +17,8 @@ final class DrillBreachSwap extends Drill {
  @Override String id(){return "breachswap";}
  @Override String goal(){return "Hit with the sword, swap to the Breach mace and land the armour-piercing hit.";}
  @Override int size(){return 10;}
+ int window(){return DrillScore.breachWindow(level);}
+ @Override String levelInfo(){return "mace hit within "+DrillScore.ms(window())+" of the opening hit";}
  @Override void build(){d.put(0,0,0,OrbitDrills.concrete("red"));d.put(0,0,3,OrbitDrills.concrete("lime"));}
  @Override void kit(){
   var inv=p().getInventory();inv.clearContent();
@@ -33,9 +35,9 @@ final class DrillBreachSwap extends Drill {
   var p=p();
   if(opened>=0){
    if(swapped<0&&holds(p,MACE))swapped=age;
-   if(age-opened>DrillScore.BREACH_WINDOW){
+   if(age-opened>window()){
     opened=-1;
-    judge(false,"NO BREACH HIT","Swap to the mace and hit within "+DrillScore.ms(DrillScore.BREACH_WINDOW)+" of the opening hit.");
+    judge(false,"NO BREACH HIT","Swap to the mace and hit within "+DrillScore.ms(window())+" of the opening hit.");
     d.refresh(bot());
    }
   }else if(age%40==0)d.bar("Open with the sword, then swap to the Breach mace");
@@ -49,7 +51,9 @@ final class DrillBreachSwap extends Drill {
   boolean landed=dealt>.01f;
   String rating=DrillScore.breachSwap(gap,landed);
   lastGap=gap;opened=-1;
-  if(landed){
+  if(landed&&gap>window()){
+   judge(false,"TOO SLOW",DrillScore.ms(gap)+" after the opening hit. Level "+level+" needs "+DrillScore.ms(window())+".");
+  }else if(landed){
    bestHit=Math.max(bestHit,dealt);
    judge(true,"BREACH HIT",rating+"   "+DrillScore.one(dealt)+" damage through netherite   swap "+DrillScore.ms(swap)+"   "+DrillScore.ms(gap)+" after the opening hit");
    d.personalBest(id(),streak);

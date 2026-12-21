@@ -23,7 +23,9 @@ import static net.minecraft.ChatFormatting.*;
 
 public final class Arena {
  private static final Map<MinecraftServer,WeakReference<Arena>> sessions=Collections.synchronizedMap(new WeakHashMap<>());
- private static final String[] modes={"dummy","easy","normal","hard"};
+ private static final String[] modes={"dummy","easy","normal","hard","adaptive"};
+ /** The adaptive rival's skill (1-10): up one after you win a round, down one after you lose. */
+ private double skill=3;
  private static final String[] kits={"sword","shield","heavy"};
  private final MinecraftServer server;
  private final boolean dojo;
@@ -110,7 +112,7 @@ public final class Arena {
  }
  public static void register(CommandDispatcher<CommandSourceStack> dispatcher){
   var node=Commands.literal("bot").executes(c->run(c.getSource(),"help"));
-  for(String action:"spawn stop reset easy normal hard dummy sword shield heavy auto stats help".split(" "))
+  for(String action:"spawn stop reset easy normal hard adaptive dummy sword shield heavy auto stats help".split(" "))
    node.then(Commands.literal(action).executes(c->run(c.getSource(),action)));
   dispatcher.register(node);Training.register(dispatcher);OrbitHub.register(dispatcher);
  }
@@ -134,7 +136,7 @@ public final class Arena {
  }
  private void help(){
   message("Click a choice in chat. /bot opens these controls.");
-  buttons("Rival","dummy","easy","normal","hard");
+  buttons("Rival","dummy","easy","normal","hard","adaptive");
   buttons("Gear","sword","shield","heavy");
   buttons("Round","spawn","stop","stats","auto");
   if(dojo)message("Hold the star in slot 9 to pause. Gear changes start a fresh round.");
@@ -241,6 +243,10 @@ public final class Arena {
  private void finish(boolean won){
   remove();
   if(won){wins++;best=Math.max(best,++streak);}else{losses++;streak=0;}
+  if(level==4){
+   double before=skill;skill=Math.max(1,Math.min(10,skill+(won?1:-1)));
+   if(skill!=before)message((won?"Stepping up: ":"Easing off: ")+Rival.skillName(skill));
+  }
   title(won?"VICTORY":"DEFEAT",won?GREEN:RED,29);
   message((won?"Win":"Loss")+"  /  "+elapsed/20+"s  /  "+hits+" hits dealt, "+received+" taken  /  best combo "+peak+"  /  streak "+streak);
   waiting=auto;timer=70;
@@ -288,8 +294,9 @@ public final class Arena {
    if(timer==40||timer==20)title(""+timer/20,YELLOW,12);
    if(timer==0)title("FIGHT",AQUA,9);
   }else elapsed++;
+  rival.skill=level==4?skill:0;
   rival.think(owner,level,kit==1,timer==0);
-  if((elapsed+timer)%5==0)bar(Rival.NAME+"  "+(int)Math.ceil(previousBot)+" HP    /    "+modes[level]+"    /    "+wins+" W   "+losses+" L    /    "+streak+" streak    /    "+chain+"x    /bot");
+  if((elapsed+timer)%5==0)bar(Rival.NAME+"  "+(int)Math.ceil(previousBot)+" HP    /    "+(level==4?Rival.skillName(skill):modes[level])+"    /    "+wins+" W   "+losses+" L    /    "+streak+" streak    /    "+chain+"x    /bot");
  }
 }
 

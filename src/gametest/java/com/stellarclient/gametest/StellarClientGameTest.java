@@ -159,6 +159,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("duels".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Only the kit duels against the bot (DrillTests.duels), for quick reruns.
+			ctx.runOnClient(StellarClientGameTest::resetAll);
+			DrillTests.runDuels(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("drills".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The Orbit practice drills (DrillTests): scoring, each drill in the hub, Lunge Swap only from 1.21.11.
 			ctx.runOnClient(StellarClientGameTest::resetAll);
