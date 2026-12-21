@@ -334,8 +334,8 @@
             "desc": "Zie welke vrienden online zijn en join de server waarop ze spelen, direct vanuit de launcher."
           },
           "profiles": {
-            "title": "Profielinstellingen",
-            "desc": "Een Instellingen-knop op elk profiel, zoals in de Modrinth App: naam en icoon, dupliceren, Minecraft- en Fabric-versie, repareren, geheugen, Java (met Detecteren), Java-argumenten, omgevingsvariabelen, venstergrootte en launch hooks."
+            "title": "Profielinstellingen en delen",
+            "desc": "Een Instellingen-knop op elk profiel, zoals in de Modrinth App: naam en icoon, dupliceren, Minecraft- en Fabric-versie, repareren, geheugen, Java (met Detecteren), Java-argumenten, omgevingsvariabelen, venstergrootte en launch hooks. Exporteer een profiel als klein .mrpack-bestand om naar vrienden te sturen: mods van Modrinth gaan erin als links, en het opent in Stellar Launcher, de Modrinth App en Prism Launcher."
           }
         }
       },

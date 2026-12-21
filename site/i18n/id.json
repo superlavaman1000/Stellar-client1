@@ -334,8 +334,8 @@
             "desc": "Lihat teman mana yang online dan gabung ke server tempat mereka main, langsung dari launcher."
           },
           "profiles": {
-            "title": "Pengaturan profil",
-            "desc": "Tombol Pengaturan di setiap profil, seperti di Modrinth App: nama dan ikon, duplikat, versi Minecraft dan Fabric, perbaikan, memori, Java (dengan Deteksi), argumen Java, variabel lingkungan, ukuran jendela, dan launch hook."
+            "title": "Pengaturan dan berbagi profil",
+            "desc": "Tombol Pengaturan di setiap profil, seperti di Modrinth App: nama dan ikon, duplikat, versi Minecraft dan Fabric, perbaikan, memori, Java (dengan Deteksi), argumen Java, variabel lingkungan, ukuran jendela, dan launch hook. Ekspor profil sebagai file .mrpack kecil untuk dikirim ke teman: mod dari Modrinth masuk sebagai tautan, dan file bisa dibuka di Stellar Launcher, Modrinth App, dan Prism Launcher."
           }
         }
       },

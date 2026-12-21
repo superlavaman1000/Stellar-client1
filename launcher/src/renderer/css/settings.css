@@ -628,6 +628,15 @@
 .ps-java-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line-2); background: rgba(var(--tint), 0.03); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .ps-java-pick span { color: var(--text-3); font-size: 11.5px; word-break: break-all; }
 .ps-java-pick:hover, .ps-java-pick.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.ps-export-parts { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(var(--tint), 0.02); }
+.ps-check { display: flex; align-items: center; gap: 10px; padding: 5px 0; cursor: pointer; }
+.ps-check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+.ps-check span:first-of-type { flex: 1; color: var(--text); }
+.ps-check .faint { font-size: 12px; }
+.ps-check.is-empty { opacity: 0.5; cursor: default; }
+.ps-export-go { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.ps-export-status { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 12.5px; }
+.ps-export-status svg { width: 15px; height: 15px; color: var(--good-text, #86efac); }
 .ps-toggle-row { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 .ps-body textarea { width: 100%; min-height: 70px; padding: 10px 12px; resize: vertical; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 12.5px; }
 @media (max-width: 760px) {

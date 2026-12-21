@@ -334,8 +334,8 @@
             "desc": "Hangi arkadaşlarının çevrim içi olduğunu gör ve oynadıkları sunucuya doğrudan launcher'dan katıl."
           },
           "profiles": {
-            "title": "Profil ayarları",
-            "desc": "Modrinth App'teki gibi her profilde bir Ayarlar düğmesi: ad ve simge, kopyalama, Minecraft ve Fabric sürümü, onarma, bellek, Java (Algıla ile), Java argümanları, ortam değişkenleri, pencere boyutu ve başlatma kancaları."
+            "title": "Profil ayarları ve paylaşım",
+            "desc": "Modrinth App'teki gibi her profilde bir Ayarlar düğmesi: ad ve simge, kopyalama, Minecraft ve Fabric sürümü, onarma, bellek, Java (Algıla ile), Java argümanları, ortam değişkenleri, pencere boyutu ve başlatma kancaları. Bir profili arkadaşlarına göndermek için küçük bir .mrpack dosyası olarak dışa aktar: Modrinth modları bağlantı olarak eklenir, dosya Stellar Launcher, Modrinth App ve Prism Launcher'da açılır."
           }
         }
       },

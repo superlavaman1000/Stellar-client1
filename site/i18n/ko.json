@@ -334,8 +334,8 @@
             "desc": "어떤 친구가 접속 중인지 보고, 친구가 플레이 중인 서버에 런처에서 바로 들어가세요."
           },
           "profiles": {
-            "title": "프로필 설정",
-            "desc": "Modrinth App처럼 모든 프로필에 설정 버튼: 이름과 아이콘, 복제, Minecraft·Fabric 버전, 복구, 메모리, Java(감지 포함), Java 인수, 환경 변수, 창 크기, 실행 훅."
+            "title": "프로필 설정과 공유",
+            "desc": "Modrinth App처럼 모든 프로필에 설정 버튼: 이름과 아이콘, 복제, Minecraft·Fabric 버전, 복구, 메모리, Java(감지 포함), Java 인수, 환경 변수, 창 크기, 실행 훅. 프로필을 작은 .mrpack 파일로 내보내 친구에게 보낼 수 있어요. Modrinth 모드는 링크로 들어가고, Stellar Launcher, Modrinth App, Prism Launcher에서 열 수 있어요."
           }
         }
       },

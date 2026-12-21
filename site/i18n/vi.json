@@ -334,8 +334,8 @@
             "desc": "Xem bạn bè nào đang online và vào server họ đang chơi, ngay từ launcher."
           },
           "profiles": {
-            "title": "Cài đặt hồ sơ",
-            "desc": "Nút Cài đặt trên mọi hồ sơ, giống Modrinth App: tên và biểu tượng, nhân bản, phiên bản Minecraft và Fabric, sửa chữa, bộ nhớ, Java (có Dò tìm), tham số Java, biến môi trường, kích thước cửa sổ và launch hook."
+            "title": "Cài đặt và chia sẻ hồ sơ",
+            "desc": "Nút Cài đặt trên mọi hồ sơ, giống Modrinth App: tên và biểu tượng, nhân bản, phiên bản Minecraft và Fabric, sửa chữa, bộ nhớ, Java (có Dò tìm), tham số Java, biến môi trường, kích thước cửa sổ và launch hook. Xuất hồ sơ thành một tệp .mrpack nhỏ để gửi cho bạn bè: mod từ Modrinth được đưa vào dưới dạng liên kết, và tệp mở được trong Stellar Launcher, Modrinth App và Prism Launcher."
           }
         }
       },

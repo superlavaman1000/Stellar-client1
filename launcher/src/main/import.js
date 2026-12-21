@@ -22,6 +22,7 @@ const SOURCES = {
   modrinth: 'Modrinth App',
   vanilla: 'Minecraft Launcher',
   stellar: 'Stellar Launcher',
+  mrpack: 'Modpack file',
   folder: 'Folder',
 };
 
@@ -427,6 +428,14 @@ async function importInstance(item, { name, mcVersion, onProgress = () => {} } =
       done++;
       if (done % 25 === 0 || done === total) onProgress({ stage: 'Copying files', done, total });
     }
+    // A .mrpack's mods and packs that live on Modrinth: downloaded now, checked against their hashes.
+    const downloads = (item.downloads || []).filter((d) => fabric || !/^(mods|config)\//.test(d.path));
+    if (downloads.length) {
+      const { downloadAll } = require('./download');
+      const tasks = downloads.map((d) => ({ url: d.url, path: path.join(dest, ...d.path.split('/')), sha1: d.sha1, size: d.size }));
+      onProgress({ stage: 'Downloading mods', done: 0, total: tasks.length });
+      await downloadAll(tasks, (n, t) => onProgress({ stage: 'Downloading mods', done: n, total: t }), 8);
+    }
     const fields = {
       loaderVersion: fabric ? item.loaderVersion || null : null,
       importedFrom: { kind: item.kind, from: item.from, at: Date.now() },
@@ -439,7 +448,26 @@ async function importInstance(item, { name, mcVersion, onProgress = () => {} } =
       }
       if (Object.keys(mods).length) fields.mods = mods;
     }
+    // Downloaded from Modrinth: kept as Modrinth mods, so updates work (cdn.modrinth.com/data/<project>/versions/<version>/<file>).
+    if (fabric && downloads.length) {
+      const mods = { ...(fields.mods || {}) };
+      for (const d of downloads) {
+        const m = /^mods\/([^/]+\.jar)$/.exec(d.path);
+        const u = /^https:\/\/cdn\.modrinth\.com\/data\/([A-Za-z0-9]+)\/versions\/([A-Za-z0-9]+)\//.exec(d.url);
+        if (m && u) mods[u[1]] = { projectId: u[1], slug: null, versionId: u[2], versionNumber: null, filename: m[1], title: m[1].replace(/\.jar$/i, ''), icon: null };
+      }
+      if (Object.keys(mods).length) fields.mods = mods;
+    }
+    // A profile exported from Stellar Launcher: Stellar Client on again, and its tile picture.
+    if (item.extras?.addStellar && fabric) fields.addStellar = true;
     instances.set(inst.id, fields);
+    if (item.extras?.icon) {
+      try {
+        instances.setIcon(inst.id, item.extras.icon);
+      } catch {
+        // a picture that can't be used: the usual tile
+      }
+    }
     return { instance: instances.get(inst.id), copied: done, skippedPrivate: skipped, warnings: item.warnings || [] };
   } catch (err) {
     try {
@@ -449,6 +477,65 @@ async function importInstance(item, { name, mcVersion, onProgress = () => {} } =
     }
     throw err;
   }
+}
+
+/** Only these hosts may be named as downloads in a .mrpack (Modrinth's rule). */
+const MRPACK_HOSTS = new Set(['cdn.modrinth.com', 'github.com', 'raw.githubusercontent.com', 'gitlab.com']);
+
+/**
+ * An unpacked .mrpack: modrinth.index.json (version, loader, files to download) and overrides/ (plus
+ * client-overrides/, which wins) as the game folder. Downloads must be https from Modrinth's allowed hosts, land
+ * inside the profile and carry a SHA-1; stellar.json (from Export profile) may turn Stellar Client on. null when
+ * this isn't one.
+ */
+function readMrpack(tmp) {
+  const index = readJson(path.join(tmp, 'modrinth.index.json'));
+  if (!index || typeof index !== 'object' || index.game !== 'minecraft') return null;
+  const deps = index.dependencies || {};
+  const game = path.join(tmp, 'overrides');
+  fs.mkdirSync(game, { recursive: true });
+  const client = path.join(tmp, 'client-overrides');
+  if (isDir(client)) fs.cpSync(client, game, { recursive: true, force: true });
+  let loader = 'vanilla';
+  let loaderVersion = null;
+  if (deps['fabric-loader']) [loader, loaderVersion] = ['fabric', String(deps['fabric-loader'])];
+  else if (deps['quilt-loader']) loader = 'quilt';
+  else if (deps.neoforge) loader = 'neoforge';
+  else if (deps.forge) loader = 'forge';
+  const downloads = [];
+  for (const f of Array.isArray(index.files) ? index.files : []) {
+    if (!f || f.env?.client === 'unsupported') continue;
+    const rel = String(f.path || '').replace(/\\/g, '/');
+    if (!rel || rel.startsWith('/') || rel.split('/').some((p) => p === '..' || p === '') || /^[a-z]:/i.test(rel) || isPrivate(rel)) continue;
+    const url = (Array.isArray(f.downloads) ? f.downloads : []).find((u) => {
+      try {
+        const x = new URL(u);
+        return x.protocol === 'https:' && MRPACK_HOSTS.has(x.hostname);
+      } catch {
+        return false;
+      }
+    });
+    const sha1 = f.hashes?.sha1;
+    if (!url || !/^[0-9a-f]{40}$/i.test(String(sha1 || ''))) continue;
+    downloads.push({ path: rel, url, sha1: String(sha1).toLowerCase(), size: Number(f.fileSize) || undefined });
+  }
+  const item = found('mrpack', index.name || 'Modpack', game, { mcVersion: deps.minecraft || null, loader, loaderVersion });
+  // what the downloads add to the counts shown in the list
+  const count = (re) => downloads.filter((d) => re.test(d.path)).length;
+  item.contents.mods += count(/^mods\/[^/]+\.jar$/i);
+  item.contents.resourcepacks += count(/^resourcepacks\/[^/]+$/i);
+  item.contents.shaderpacks += count(/^shaderpacks\/[^/]+$/i);
+  if (item.loader === 'fabric') item.warnings = item.warnings.filter((w) => !/^Its mods are left out/.test(w));
+  item.downloads = downloads;
+  const extras = readJson(path.join(tmp, 'stellar.json'));
+  if (extras && typeof extras === 'object') {
+    item.extras = {
+      addStellar: extras.addStellar === true,
+      icon: typeof extras.icon === 'string' && extras.icon.length <= 400000 ? extras.icon : null,
+    };
+    item.stellarProfile = true;
+  }
+  return item;
 }
 
 /**
@@ -472,6 +559,9 @@ function openZip(file) {
         fs.writeFileSync(to, entry.getData());
       }
     }
+    // A .mrpack (Modrinth's modpack format, also what Export profile saves)
+    const pack = readMrpack(tmp);
+    if (pack) return { items: [pack], cleanup };
     // the instance may be one folder down
     let root = tmp;
     const top = fs.readdirSync(tmp);
@@ -504,8 +594,8 @@ function remember(items, cleanup) {
   return items.map((item) => {
     const key = `i${found_.size + 1}-${Math.random().toString(36).slice(2, 8)}`;
     found_.set(key, item);
-    const { mods, ...shown } = item;
-    return { key, ...shown };
+    const { mods, downloads, extras, ...shown } = item;
+    return { key, ...shown, downloads: downloads ? downloads.length : 0, addStellar: Boolean(extras?.addStellar) };
   });
 }
 

@@ -179,6 +179,15 @@ function register() {
   handle('instances:clearIcon', (id) => instances.setIcon(id, null));
   handle('instances:pickJava', () => null);
   handle('instances:testJava', () => 'Java 21.0.5 (64-bit)');
+  handle('instances:exportInfo', () => [
+    { key: 'mods', label: 'Mods', on: true, count: 30, bytes: 123e6 },
+    { key: 'config', label: 'Mod settings (config)', on: true, count: 46, bytes: 360e3 },
+    { key: 'resourcepacks', label: 'Resource packs', on: true, count: 11, bytes: 19e6 },
+    { key: 'shaderpacks', label: 'Shader packs', on: true, count: 0, bytes: 0 },
+    { key: 'options', label: 'Game options (options.txt)', on: true, count: 1, bytes: 8e3 },
+    { key: 'servers', label: 'Server list', on: true, count: 1, bytes: 1e5 },
+    { key: 'saves', label: 'Worlds', on: false, count: 2568, bytes: 1.45e9 },
+  ]);
   handle('instances:detectJava', () => [{ path: 'C:\\Program Files\\Eclipse Adoptium\\jdk-25\\bin\\javaw.exe', version: 'Java 25.0.1 (64-bit)' }, { path: 'C:\\Users\\You\\AppData\\Roaming\\.minecraft\\runtime\\java-runtime-delta\\bin\\javaw.exe', version: 'Java 21.0.7 (64-bit)' }]);
   handle('instances:setVersion', (id) => instances.get(id));
   handle('versions:fabricLoaders', () => [{ version: '0.20.1', stable: true }, { version: '0.20.0', stable: true }, { version: '0.20.2-beta.1', stable: false }]);

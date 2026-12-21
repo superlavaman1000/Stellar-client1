@@ -334,8 +334,8 @@
             "desc": "在启动器里直接查看哪些好友在线，并加入他们正在玩的服务器。"
           },
           "profiles": {
-            "title": "配置设置",
-            "desc": "每个配置都有一个设置按钮，和 Modrinth App 一样：名称和图标、复制、Minecraft 和 Fabric 版本、修复、内存、Java（可自动检测）、Java 参数、环境变量、窗口大小和启动钩子。"
+            "title": "配置设置与分享",
+            "desc": "每个配置都有一个设置按钮，和 Modrinth App 一样：名称和图标、复制、Minecraft 和 Fabric 版本、修复、内存、Java（可自动检测）、Java 参数、环境变量、窗口大小和启动钩子。可以把配置导出为一个很小的 .mrpack 文件发给朋友：Modrinth 上的模组以链接形式放入，文件可在 Stellar Launcher、Modrinth App 和 Prism Launcher 中打开。"
           }
         }
       },

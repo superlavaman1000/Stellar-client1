@@ -3272,7 +3272,51 @@ const PS_GROUPS = [
   ['Profile', [['general', 'General', 'about'], ['install', 'Installation', 'repair']]],
   ['Game', [['java', 'Java and memory', 'advanced'], ['window', 'Window', 'appearance'], ['hooks', 'Launch hooks', 'game']]],
 ];
-const ps = { id: null, tab: 'general', install: null, editing: false, javaTest: '', javas: null, detecting: false };
+const ps = { id: null, tab: 'general', install: null, editing: false, javaTest: '', javas: null, detecting: false, exp: null };
+
+function psSize(bytes) {
+  const b = Number(bytes) || 0;
+  if (b >= 1024 ** 3) return `${(b / 1024 ** 3).toFixed(1)} GB`;
+  if (b >= 1024 ** 2) return `${Math.round(b / 1024 ** 2)} MB`;
+  if (b >= 1024) return `${Math.round(b / 1024)} KB`;
+  return `${b} B`;
+}
+
+/** Export profile: what it would hold (ticks), the button and how it went. */
+function psExport() {
+  const x = ps.exp;
+  if (!x || !x.parts) return `<div class="opt-hint">${x?.error ? esc(x.error) : 'Looking at this profile\u2026'}</div>`;
+  const rows = x.parts.map((p) => `<label class="ps-check${p.count ? '' : ' is-empty'}"><input type="checkbox" data-ps-part="${esc(p.key)}" ${x.picks[p.key] ? 'checked' : ''} ${p.count && !x.busy ? '' : 'disabled'}>
+      <span>${esc(p.label)}</span><span class="faint">${p.count ? `${p.count} ${p.count === 1 ? 'file' : 'files'} \u00b7 ${psSize(p.bytes)}` : 'none'}</span></label>`).join('');
+  const status = x.busy
+    ? `<span class="br-spin" aria-hidden="true"></span>${esc(x.stage || 'Exporting')}${x.total ? ` ${x.done}/${x.total}` : ''}`
+    : x.result
+      ? `${I.check} Saved ${esc(x.result.name)} (${psSize(x.result.bytes)}).`
+      : '';
+  return `<div class="ps-export-parts">${rows}</div>
+    <div class="ps-export-go">
+      <button type="button" class="btn btn-sm btn-primary" data-ps-action="export" ${x.busy || !Object.values(x.picks).some(Boolean) ? 'disabled' : ''}>${I.send} Export\u2026</button>
+      <span class="ps-export-status" role="status">${status}</span>
+    </div>`;
+}
+
+async function psLoadExport() {
+  ps.exp = { parts: null, picks: {}, busy: false };
+  try {
+    const parts = await api.instances.exportInfo(ps.id);
+    ps.exp = { parts, picks: Object.fromEntries(parts.map((p) => [p.key, p.on && p.count > 0])), busy: false };
+  } catch (err) {
+    ps.exp = { error: `Couldn\u2019t read this profile: ${cleanError(err)}` };
+  }
+  if (ps.tab === 'general') psRender();
+}
+
+api.instances.onExportProgress((p) => {
+  if (!ps.exp || p.id !== ps.id || !ps.exp.busy) return;
+  Object.assign(ps.exp, { stage: p.stage, done: p.done, total: p.total });
+  const el = document.querySelector('#modal-root .ps-export-status');
+  if (el) el.innerHTML = `<span class="br-spin" aria-hidden="true"></span>${esc(p.stage || 'Exporting')}${p.total ? ` ${p.done}/${p.total}` : ''}`;
+});
 
 function psInst() {
   return state.instances.find((i) => i.id === ps.id);
@@ -3304,6 +3348,7 @@ function psGeneral(inst) {
       ${psField('Name', '', `<input type="text" id="ps-name" value="${esc(inst.name)}" maxlength="40" spellcheck="false" data-ps-field="name">`)}
       ${psField('Duplicate', '', `<button type="button" class="btn btn-sm" data-ps-action="duplicate" ${busy ? 'disabled title="Close the game first"' : ''}>${I.copy} Duplicate</button>
         <div class="opt-hint ps-after">Creates a copy of this profile, including worlds, configs, mods and settings.${inst.stellar ? ' The copy is a normal profile with Add Stellar on.' : ''}</div>`)}
+      ${psField('Export profile', 'Saves this profile as a <b>.mrpack</b> file you can send to friends. They open it with <b>Import</b> in Stellar Launcher, or in the Modrinth App or Prism Launcher. Mods and packs from Modrinth go in as download links, so the file stays small. Account and login files and this PC\u2019s Java and launch settings are never included.', psExport())}
       ${psField('Delete profile', '', `<button type="button" class="btn btn-sm btn-danger-solid" data-ps-action="delete" ${busy ? 'disabled title="Close the game first"' : ''}>${ICONS.trash} Delete profile</button>
         <div class="opt-hint ps-after">Permanently deletes this profile from your PC, including your worlds, configs and everything installed. Once deleted it can't be recovered.</div>`)}
     </div>
@@ -3497,7 +3542,7 @@ async function psLoadLoaders() {
 async function openProfileSettings(id, tab = 'general') {
   if (!state.settings) state.settings = await api.settings.get().catch(() => ({}));
   if (!state.totalMemMb) state.totalMemMb = (await api.settings.system().catch(() => ({}))).totalMemMb;
-  Object.assign(ps, { id, tab, install: null, editing: false, javaTest: '', javas: null, detecting: false });
+  Object.assign(ps, { id, tab, install: null, editing: false, javaTest: '', javas: null, detecting: false, exp: null });
   const inst = psInst();
   if (!inst) return;
   openModal(`
@@ -3512,6 +3557,7 @@ async function openProfileSettings(id, tab = 'general') {
   const modal = document.querySelector('#modal-root .modal');
   modal.classList.add('ps-modal');
   psRender();
+  psLoadExport();
   modal.addEventListener('click', psClick);
   modal.addEventListener('change', psChange);
   modal.addEventListener('input', (e) => {
@@ -3566,6 +3612,20 @@ async function psClick(e) {
       await api.instances.clearIcon(ps.id);
       await reloadInstances();
       render();
+    } else if (action === 'export') {
+      const x = ps.exp;
+      const parts = Object.keys(x.picks).filter((k) => x.picks[k]);
+      Object.assign(x, { busy: true, result: null, stage: 'Starting', done: 0, total: 0 });
+      psRender();
+      try {
+        const out = await api.instances.exportProfile(ps.id, parts);
+        if (out) {
+          x.result = { name: out.file.split(/[\\/]/).pop(), bytes: out.bytes };
+          toast(`Exported ${x.result.name}: ${out.linked} from Modrinth, ${out.packed} packed in.`);
+        }
+      } finally {
+        x.busy = false;
+      }
     } else if (action === 'duplicate') {
       t.disabled = true;
       t.classList.add('busy');
@@ -3648,6 +3708,12 @@ async function psChange(e) {
     } else if (t.dataset.psInstall === 'mc') d.mc = t.value;
     else d.lv = t.value;
     if (t.dataset.psInstall !== 'lv') await psLoadLoaders();
+    psRender();
+    return;
+  }
+  if (t.dataset.psPart && ps.exp?.picks) {
+    ps.exp.picks[t.dataset.psPart] = t.checked;
+    ps.exp.result = null;
     psRender();
     return;
   }
@@ -3900,7 +3966,7 @@ async function openImport() {
     <div id="imp-body">${importBodyHtml()}</div>
     <div class="modal-actions">
       <button class="btn" id="imp-pick-folder">${ICONS.folder} Pick a folder\u2026</button>
-      <button class="btn" id="imp-pick-zip">${ICONS.folder} Pick a zip\u2026</button>
+      <button class="btn" id="imp-pick-zip">${ICONS.folder} Pick a file (.mrpack, .zip)\u2026</button>
       <span class="grow"></span>
       <button class="btn" data-action="close-modal">Close</button>
     </div>`);

@@ -334,8 +334,8 @@
             "desc": "オンラインのフレンドを確認して、フレンドが遊んでいるサーバーにランチャーから直接参加できます。"
           },
           "profiles": {
-            "title": "プロファイル設定",
-            "desc": "Modrinth Appのように、各プロファイルに設定ボタン：名前とアイコン、複製、MinecraftとFabricのバージョン、修復、メモリ、Java（検出付き）、Java引数、環境変数、ウィンドウサイズ、起動フック。"
+            "title": "プロファイル設定と共有",
+            "desc": "Modrinth Appのように、各プロファイルに設定ボタン：名前とアイコン、複製、MinecraftとFabricのバージョン、修復、メモリ、Java（検出付き）、Java引数、環境変数、ウィンドウサイズ、起動フック。プロファイルを小さな.mrpackファイルとして書き出して友達に送れます。ModrinthのMODはリンクとして入り、Stellar Launcher、Modrinth App、Prism Launcherで開けます。"
           }
         }
       },

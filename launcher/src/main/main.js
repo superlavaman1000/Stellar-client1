@@ -25,6 +25,8 @@ const pvpStyles = require('./pvpstyles');
 const devmode = require('./devmode');
 const importer = require('./import');
 const profileSettings = require('./profile-settings');
+const exporter = require('./export');
+const { USER_AGENT } = require('./download');
 const { friendly } = require('./friendly');
 
 // Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
@@ -231,6 +233,27 @@ handle('instances:pickJava', async () => {
   return res.canceled ? null : res.filePaths[0] || null;
 });
 handle('instances:detectJava', () => profileSettings.detectJavas());
+// Export profile (export.js): a .mrpack to send to friends. What it would hold, then the save dialog and the file.
+handle('instances:exportInfo', (_e, id) => exporter.summary(id));
+handle('instances:export', tracked(async (_e, id, parts) => {
+  const instance = instances.get(id);
+  const res = await dialog.showSaveDialog(win, {
+    title: 'Export profile',
+    defaultPath: path.join(app.getPath('downloads'), exporter.fileName(instance)),
+    filters: [{ name: 'Modpack (.mrpack)', extensions: ['mrpack'] }],
+  });
+  if (res.canceled || !res.filePath) return null;
+  let loaderVersion = null;
+  if (instance.loader === 'fabric' && !instance.loaderVersion) loaderVersion = await versions.latestFabricLoader(instance.mcVersion);
+  const out = await exporter.exportProfile(id, res.filePath, {
+    parts: Array.isArray(parts) ? parts : undefined,
+    loaderVersion,
+    userAgent: USER_AGENT,
+    onProgress: (p) => send('instances:exportProgress', { id, ...p }),
+  });
+  shell.showItemInFolder(out.file);
+  return out;
+}));
 handle('instances:testJava', (_e, javaPath) => profileSettings.testJava(String(javaPath || '').trim().replace(/^"(.*)"$/, '$1')));
 // Installation: another Minecraft version, Vanilla or Fabric, and the Fabric Loader (not the Stellar profile,
 // which switches with the version picker next to Play).
@@ -264,7 +287,7 @@ handle('import:pickFolder', async () => {
   return importer.remember(importer.readFolder(res.filePaths[0]));
 });
 handle('import:pickZip', async () => {
-  const res = await dialog.showOpenDialog(win, { title: 'Pick a zipped instance', properties: ['openFile'], filters: [{ name: 'Zipped instance', extensions: ['zip'] }] });
+  const res = await dialog.showOpenDialog(win, { title: 'Pick a profile file (.mrpack) or a zipped instance', properties: ['openFile'], filters: [{ name: 'Profile or modpack (.mrpack, .zip)', extensions: ['mrpack', 'zip'] }] });
   if (res.canceled || !res.filePaths[0]) return null;
   const { items, cleanup } = importer.openZip(res.filePaths[0]);
   return importer.remember(items, cleanup);

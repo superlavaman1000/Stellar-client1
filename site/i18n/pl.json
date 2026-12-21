@@ -334,8 +334,8 @@
             "desc": "Zobacz, którzy znajomi są online, i dołącz na serwer, na którym grają, prosto z launchera."
           },
           "profiles": {
-            "title": "Ustawienia profilu",
-            "desc": "Przycisk Ustawienia przy każdym profilu, jak w Modrinth App: nazwa i ikona, duplikowanie, wersja Minecrafta i Fabric, naprawa, pamięć, Java (z wykrywaniem), argumenty Javy, zmienne środowiskowe, rozmiar okna i hooki uruchamiania."
+            "title": "Ustawienia i udostępnianie profili",
+            "desc": "Przycisk Ustawienia przy każdym profilu, jak w Modrinth App: nazwa i ikona, duplikowanie, wersja Minecrafta i Fabric, naprawa, pamięć, Java (z wykrywaniem), argumenty Javy, zmienne środowiskowe, rozmiar okna i hooki uruchamiania. Wyeksportuj profil jako mały plik .mrpack i wyślij go znajomym: mody z Modrinth trafiają do niego jako linki, a plik otworzysz w Stellar Launcher, Modrinth App i Prism Launcher."
           }
         }
       },

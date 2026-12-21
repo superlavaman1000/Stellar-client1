@@ -38,6 +38,9 @@ contextBridge.exposeInMainWorld('stellar', {
     pickJava: () => ipcRenderer.invoke('instances:pickJava'),
     testJava: (javaPath) => ipcRenderer.invoke('instances:testJava', javaPath),
     detectJava: () => ipcRenderer.invoke('instances:detectJava'),
+    exportInfo: (id) => ipcRenderer.invoke('instances:exportInfo', id),
+    exportProfile: (id, parts) => ipcRenderer.invoke('instances:export', id, parts),
+    onExportProgress: (fn) => ipcRenderer.on('instances:exportProgress', (_e, p) => fn(p)),
     setVersion: (id, mcVersion, loader, loaderVersion) => ipcRenderer.invoke('instances:setVersion', id, mcVersion, loader, loaderVersion),
   },
   importer: {
