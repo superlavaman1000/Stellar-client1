@@ -27,7 +27,7 @@ public class PracticeScreen extends UiScreen {
 		{"backpack", "32 kits", "A gallery of chests you can edit"},
 		{"map-trifold", "4 arenas + 3 maps", "City, oasis and dojo, all restored"},
 		{"person-arms-spread", "Sparring bot", "Wears your skin, shows its health"},
-		{"timer", "2 courses, 6 drills", "Ice lap, parkour, mace and aim drills"},
+		{"timer", "7 courses, 7 drills", "Ice races, parkour, mace and aim drills"},
 	};
 	/** Inside Stellar Orbit. */
 	private static final String[][][] ORBIT_SHORTCUTS = {
@@ -38,8 +38,10 @@ public class PracticeScreen extends UiScreen {
 		{{"Maps"}, {"City", "arena city", "train-simple"}, {"Desert oasis", "arena oasis", "sun-dim"}, {"Dojo", "arena dojo", "hand-fist"}},
 		{{"Bot"}, {"Spawn bot", "spawnbot", "user-plus"}, {"Remove bot", "removebot", "x"}, {"Reset arena", "resetarena", "arrow-counter-clockwise"},
 			{"Session stats", "bot stats", "chart-bar"}},
-		{{"Courses"}, {"Ice circuit", "ice", "flag"}, {"Parkour", "parkour", "sneaker-move"}, {"Checkpoint", "checkpoint", "map-pin"},
-			{"All commands", "orbit", "info"}},
+		{{"Parkour"}, {"Starfall", "parkour", "sparkle"}, {"Outer space", "parkour space", "rocket-launch"}, {"Rooftops", "parkour rooftops", "sneaker-move"},
+			{"Ancient city", "parkour ancient", "skull"}},
+		{{"Races"}, {"Nova circuit", "ice", "flag"}, {"Sakura circuit", "ice sakura", "flag"}, {"Summit descent", "ice summit", "tree-evergreen"},
+			{"Concourse", "concourse", "map-pin-area"}},
 		// Three drills here; All drills opens the drill menu with all of them (lunge swap, breach swap, aim tracking...).
 		{{"Drills"}, {"Stun slam", "drill stunslam", "shield-warning"}, {"Elytra mace", "drill elytramace", "airplane-tilt"},
 			{"Aim trainer", "drill aim", "crosshair"}, {"All drills", "drills", "squares-four"}},

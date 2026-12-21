@@ -141,19 +141,31 @@ public final class OrbitMaps {
   }catch(IOException e){com.stellarclient.StellarClient.LOGGER.warn("Couldn't read {}",FILE,e);}
   return out;
  }
- static boolean built(Training t,int area){
-  Integer v=placed(t).get(NAMES[area-FIRST]);
-  return v!=null&&v>=VERSIONS[area-FIRST]&&!REBUILD.contains(NAMES[area-FIRST]);
+ static boolean built(Training t,int area){return built(t,site(area));}
+ static boolean built(Training t,Site s){
+  Integer v=placed(t).get(s.name());
+  return v!=null&&v>=s.version()&&!REBUILD.contains(s.name());
+ }
+ /**
+  * Something placed on empty ground the first time you go there: a fight map, the Concourse or a course
+  * (OrbitConcourse, OrbitCourses). name and version go in stellar_maps.txt; then runs once it is placed,
+  * if you are still in the hub by then.
+  */
+ record Site(String name,String title,int version,int cx,int cz,java.util.function.Supplier<MapCanvas> draw,java.util.function.Consumer<Training> then){}
+ static Site site(int area){
+  int i=area-FIRST;
+  return new Site(NAMES[i],TITLES[i],VERSIONS[i],HubRoom.cx(area),HubRoom.Z,()->draw(area),t->t.travel(area));
  }
  /** Training.travel to a map: true when it is there; otherwise starts placing it (travel follows when done). */
- static boolean ready(Training t,int area){
-  if(built(t,area))return true;
+ static boolean ready(Training t,int area){return ready(t,site(area));}
+ static boolean ready(Training t,Site s){
+  if(built(t,s))return true;
   var job=jobs.get(t);
-  if(job!=null){t.say(TITLES[job.area-FIRST]+" is still being built. "+job.percent()+"%");return false;}
-  var old=placed(t).get(NAMES[area-FIRST]);
-  t.say("Building "+TITLES[area-FIRST]+" for the first time. A few seconds...");
-  REBUILD.remove(NAMES[area-FIRST]);
-  jobs.put(t,new Job(t,area,old!=null));
+  if(job!=null){t.say(job.s.title()+" is still being built. "+job.percent()+"%");return false;}
+  var old=placed(t).get(s.name());
+  t.say("Building "+s.title()+" for the first time. A few seconds...");
+  REBUILD.remove(s.name());
+  jobs.put(t,new Job(t,s,old!=null));
   return false;
  }
  /** Every server tick (Arena.tick): places a little of a map that is being built. */
@@ -164,12 +176,12 @@ public final class OrbitMaps {
    if(job.step()){
     jobs.remove(t);
     if(job.blocked!=null){t.say(job.blocked);return;}
-    if(t.p!=null&&t.p.isAlive()&&t.area<0)t.travel(job.area);
-   }else if(t.p!=null&&job.ticks++%5==0)t.bar("Building "+TITLES[job.area-FIRST]+"   "+job.percent()+"%");
+    if(t.p!=null&&t.p.isAlive()&&t.area<0)job.s.then().accept(t);
+   }else if(t.p!=null&&job.ticks++%5==0)t.bar("Building "+job.s.title()+"   "+job.percent()+"%");
   }catch(RuntimeException e){
    jobs.remove(t);t.journal.restoring=false;
-   com.stellarclient.StellarClient.LOGGER.error("Couldn't build the {} map",NAMES[job.area-FIRST],e);
-   if(t.p!=null)t.say("Couldn't build "+TITLES[job.area-FIRST]+": "+e);
+   com.stellarclient.StellarClient.LOGGER.error("Couldn't build the {} map",job.s.name(),e);
+   if(t.p!=null)t.say("Couldn't build "+job.s.title()+": "+e);
   }
  }
  static boolean building(Training t){return jobs.containsKey(t);}
@@ -178,7 +190,7 @@ public final class OrbitMaps {
 
  /** One map being placed: check the ground, then whole chunk columns, then water, connections, signs and biomes. */
  static final class Job {
-  final Training t;final int area,cx,cz;final boolean ours;
+  final Training t;final Site s;final int cx,cz;final boolean ours;
   final MapCanvas c;
   /** The map's biome, painted into every chunk it touches. */
   final net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome;
@@ -186,12 +198,12 @@ public final class OrbitMaps {
   final List<BlockPos> later=new ArrayList<>(),shapes=new ArrayList<>();
   int stage,next,ticks,failures;
   String blocked;
-  Job(Training t,int area,boolean ours){
-   this.t=t;this.area=area;this.ours=ours;cx=HubRoom.cx(area);cz=HubRoom.Z;
+  Job(Training t,Site s,boolean ours){
+   this.t=t;this.s=s;this.ours=ours;cx=s.cx();cz=s.cz();
    long start=System.currentTimeMillis();
-   c=draw(area);
-   if(!c.removed.isEmpty())com.stellarclient.StellarClient.LOGGER.info("Map {}: {} blocks built as stand-ins on this version",NAMES[area-FIRST],c.removed.size());
-   com.stellarclient.StellarClient.LOGGER.info("Map {} drawn in {} ms",NAMES[area-FIRST],System.currentTimeMillis()-start);
+   c=s.draw().get();
+   if(!c.removed.isEmpty())com.stellarclient.StellarClient.LOGGER.info("Map {}: {} blocks built as stand-ins on this version",s.name(),c.removed.size());
+   com.stellarclient.StellarClient.LOGGER.info("Map {} drawn in {} ms",s.name(),System.currentTimeMillis()-start);
    biome=c.biomes.isEmpty()?null:t.w.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
      .get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,com.stellarclient.practice.hub.HubItems.id((String)c.biomes.get(0)[4])))
      .map(h->(net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>)h).orElse(null);
@@ -212,7 +224,7 @@ public final class OrbitMaps {
       int wx=((int)k[0]<<4)+x,wz=((int)k[1]<<4)+z;
       if(Math.abs(wx-cx)>c.r||Math.abs(wz-cz)>c.r)continue;
       if(chunk.getHeight(Heightmap.Types.WORLD_SURFACE,x,z)>8){
-       blocked=TITLES[area-FIRST]+" wasn't built: something is already standing at "+wx+" "+wz+", where the map goes.";
+       blocked=s.title()+" wasn't built: something is already standing at "+wx+" "+wz+", where the map goes.";
        return true;
       }
      }
@@ -242,8 +254,8 @@ public final class OrbitMaps {
     }
     signs();
    }finally{t.journal.restoring=false;}
-   save(VERSIONS[area-FIRST]);
-   com.stellarclient.StellarClient.LOGGER.info("Placed the {} map at {} {}",NAMES[area-FIRST],cx,cz);
+   save(s.version());
+   com.stellarclient.StellarClient.LOGGER.info("Placed the {} map at {} {}",s.name(),cx,cz);
    return true;
   }
   /** One chunk column of the map, bottom to top so sand always has its support. Water waits for the end. */
@@ -263,7 +275,7 @@ public final class OrbitMaps {
       continue;
      }
      if(w.getBlockState(pos)!=want)try{w.setBlock(pos,want,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}
-     catch(RuntimeException e){if(failures++==0)com.stellarclient.StellarClient.LOGGER.warn("Map {}: couldn't place {} at {}",NAMES[area-FIRST],want,pos,e);}
+     catch(RuntimeException e){if(failures++==0)com.stellarclient.StellarClient.LOGGER.warn("Map {}: couldn't place {} at {}",s.name(),want,pos,e);}
      if(connects(want))shapes.add(pos.immutable());
     }
    }
@@ -280,7 +292,8 @@ public final class OrbitMaps {
     String[] lines=(String[])s[3];
     var list=new ArrayList<Component>();
     for(int i=0;i<4;i++)list.add(Component.literal(i<lines.length?lines[i]:""));
-    com.stellarclient.compat.Signs.set(sign,com.stellarclient.compat.Signs.of(list,net.minecraft.world.item.DyeColor.WHITE,true),true);
+    var color=s.length>4?net.minecraft.world.item.DyeColor.byName((String)s[4],net.minecraft.world.item.DyeColor.WHITE):net.minecraft.world.item.DyeColor.WHITE;
+    com.stellarclient.compat.Signs.set(sign,com.stellarclient.compat.Signs.of(list,color,true),true);
     sign.setWaxed(true);sign.setChanged();
     t.w.sendBlockUpdated(p,t.w.getBlockState(p),t.w.getBlockState(p),3);
    }
@@ -301,9 +314,9 @@ public final class OrbitMaps {
    chunk.markUnsaved();
   }
   void save(int version){
-   var all=placed(t);all.put(NAMES[area-FIRST],version);
+   var all=placed(t);all.put(s.name(),version);
    var lines=new ArrayList<String>();
-   lines.add("# Fight maps Stellar placed in this world (name and version). Delete a line to rebuild that map.");
+   lines.add("# Maps Stellar placed in this world: fight maps, the Concourse and courses (name and version). Delete a line to rebuild that map.");
    for(var e:new TreeMap<>(all).entrySet())lines.add(e.getKey()+" "+e.getValue());
    try{Files.write(file(t),lines,StandardCharsets.UTF_8);}catch(IOException e){throw new UncheckedIOException(e);}
   }

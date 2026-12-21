@@ -378,9 +378,9 @@ final class OrbitTests {
 		check("/ice puts you in a boat (Stellar's course)", boat.equals("true"), boat);
 		ctx.takeScreenshot("orbitcompat-03-ice");
 		run(ctx, "hub", 10);
-		run(ctx, "parkour", 10);
+		run(ctx, "parkour classic", 10);
 		double y = server(ctx, p -> p.getY());
-		check("/parkour (Stellar's)", y == 67, y);
+		check("/parkour classic (Stellar's)", y == 67, y);
 		run(ctx, "hub", 10);
 		clean(ctx);
 		ctx.takeScreenshot("orbitcompat-04-hub");
@@ -825,9 +825,9 @@ final class OrbitTests {
 	// ------------------------------------------------------------------ parkour
 
 	private static void parkour(ClientGameTestContext ctx) {
-		run(ctx, "parkour", 10);
+		run(ctx, "parkour classic", 10);
 		double start = server(ctx, p -> p.getY());
-		check("/parkour", start == 67, start);
+		check("/parkour classic", start == 67, start);
 		look(ctx, 0, 15);
 		ctx.waitTicks(20);
 		clean(ctx);

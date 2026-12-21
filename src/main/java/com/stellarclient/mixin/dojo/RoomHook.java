@@ -39,6 +39,7 @@ abstract class RoomHook {
   if(!Arena.inHub(p))return;
   if(Arena.openChest(p,hit.getBlockPos())){ci.setReturnValue(InteractionResult.SUCCESS_SERVER);return;}
   if(com.stellarclient.practice.dojo.OrbitMaps.click(p,hit.getBlockPos())){ci.setReturnValue(InteractionResult.SUCCESS_SERVER);return;}
+  if(com.stellarclient.practice.dojo.OrbitConcourse.click(p,hit.getBlockPos())||com.stellarclient.practice.dojo.OrbitConcourse.hallClick(p,hit.getBlockPos())){ci.setReturnValue(InteractionResult.SUCCESS_SERVER);return;}
   var b=w.getBlockState(hit.getBlockPos()).getBlock();
   if(!(b instanceof ButtonBlock||b instanceof ChestBlock||b instanceof EnderChestBlock||b instanceof BedBlock
       ||b instanceof AnvilBlock||b==Blocks.SMITHING_TABLE||b==Blocks.CRAFTING_TABLE))ci.setReturnValue(InteractionResult.FAIL);

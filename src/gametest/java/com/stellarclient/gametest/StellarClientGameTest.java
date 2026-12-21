@@ -150,6 +150,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("orbitcourses".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The Concourse and the themed courses (OrbitCourseShots): built on first visit, then checks and pictures.
+			ctx.runOnClient(StellarClientGameTest::resetAll);
+			OrbitCourseShots.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("orbitmaps".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The fight maps (OrbitMapShots): built on first travel, then pictures; STELLAR_MAPS=city,oasis,dojo picks maps.
 			ctx.runOnClient(StellarClientGameTest::resetAll);

@@ -80,11 +80,13 @@ final class MapCanvas {
   }
   for(var s:new ArrayList<>(signs)){
    int sx=(int)s[0],sz=(int)s[2];
-   if(z?sz<0:sx<0)signs.add(new Object[]{z?sx:-sx,s[1],z?-sz:sz,s[3]});
+   if(z?sz<0:sx<0){var m2=s.clone();m2[0]=z?sx:-sx;m2[2]=z?-sz:sz;signs.add(m2);}
   }
  }
  /** A wall sign (the block must be a wall sign) with up to four lines. */
  void sign(int x,int y,int z,String block,String... lines){set(x,y,z,block);signs.add(new Object[]{x,y,z,lines});}
+ /** A wall sign with glowing text in a dye colour ("light_blue"). */
+ void signIn(String color,int x,int y,int z,String block,String... lines){set(x,y,z,block);signs.add(new Object[]{x,y,z,lines,color});}
  void biome(int x1,int z1,int x2,int z2,String id){biomes.add(new Object[]{x1,z1,x2,z2,id});}
 
  // ------------------------------------------------------------------ naming helpers
