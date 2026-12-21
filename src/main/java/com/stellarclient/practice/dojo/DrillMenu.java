@@ -16,7 +16,8 @@ import static net.minecraft.world.item.Items.*;
  * needs a command. Lunge Swap shows as needing 1.21.11 below that.
  */
 final class DrillMenu extends ChestMenu {
- static final int[] SLOTS={10,11,12,13,14,15,16};
+ /** Settings on a drill's page; LIST: the drills on the list page (nine across), their settings buttons below. */
+ static final int[] SLOTS={10,11,12,13,14,15,16},LIST={9,10,11,12,13,14,15,16,17};
  /** The page with Stellar Orbit's own practice settings. */
  static final String PREFS="prefs";
  static final int BACK=27,DEFAULTS=29,START=31,PRACTICE=30,STOP=32,CLOSE=35,PING=12,INFO=14;
@@ -33,6 +34,8 @@ final class DrillMenu extends ChestMenu {
  }
  static String about(String id){
   return switch(id){
+   case "mace"->"Every mace drill mixed: random drills, heights, difficulty";
+   case "smash"->"Drop or wind charge onto a moving bot: mace smash";
    case "stunslam"->"Axe the shield down, mace smash in the stun window";
    case "lungeswap"->"Held in the air: spear lunge, then swap and hit";
    case "breachswap"->"Held in the air: swap to the Breach mace as you hit";
@@ -44,6 +47,8 @@ final class DrillMenu extends ChestMenu {
  }
  static Item icon(String id){
   return switch(id){
+   case "mace"->HEAVY_CORE;
+   case "smash"->WIND_CHARGE;
    case "stunslam"->NETHERITE_AXE;
    case "lungeswap"->/*? if >=1.21.11 {*/OrbitDrills.available(id)?NETHERITE_SPEAR:BARRIER/*?} else {*//*BARRIER*//*?}*/;
    case "breachswap"->MACE;
@@ -57,6 +62,7 @@ final class DrillMenu extends ChestMenu {
  static Item optIcon(String key){
   return switch(key){
    case "start"->FEATHER;
+   case "mix"->HEAVY_CORE;
    case "height"->LADDER;
    case "spear"->/*? if >=1.21.11 {*/IRON_SPEAR/*?} else {*//*TRIDENT*//*?}*/;
    case "window","timer"->CLOCK;
@@ -95,18 +101,18 @@ final class DrillMenu extends ChestMenu {
   grid.setItem(CLOSE,Library.tile(BARRIER,"Close",RED,"Keep going"));
  }
  void list(){
-  grid.setItem(4,Library.tile(BOOK,"Drills",AQUA,"Click a drill to start it.","Right click, or the comparator below it, for its settings.","Levels 1-10 go up when you do well and down when it's too hard;","your settings are the easiest a drill gets. /drill level N picks one.","Each drill brings its own kit; your gear comes back when you leave."));
+  grid.setItem(4,Library.tile(BOOK,"Drills",AQUA,"Click a drill to start it.","Right click, or the comparator below it, for its settings.","Levels 1-10 go up when you do well and down when it's too hard;","your settings are the easiest a drill gets. /drill level N picks one.","Each drill brings its own kit, laid out like your kit (/drill layout);","move things during a drill and it remembers. Your gear comes back when you leave."));
   for(int i=0;i<OrbitDrills.IDS.length;i++){
    String id=OrbitDrills.IDS[i];
    boolean ok=OrbitDrills.available(id);
    Integer best=d.best.get(id);
-   var s=ok?Library.tile(icon(id),OrbitDrills.NAMES[i],i<4?LIGHT_PURPLE:i==4?AQUA:GREEN,about(id),best==null?"No best yet":"Best "+best,
+   var s=ok?Library.tile(icon(id),OrbitDrills.NAMES[i],i==0?GOLD:i<6?LIGHT_PURPLE:i==6?AQUA:GREEN,about(id),best==null?"No best yet":"Best "+best,
       OrbitDrills.leveled(id)?"Level "+d.level(id)+"/"+DrillScore.MAX_LEVEL+" (adapts as you play)":"Same-tick swap, every time",
       "/drill "+(id.equals("aimtracking")?"aim tracking":id),"Click to start   Right click: settings")
     :Library.tile(BARRIER,OrbitDrills.NAMES[i],GRAY,"Needs Minecraft 1.21.11 or newer (spears)");
    if(d.drill!=null&&d.drill.id().equals(id))glow(s);
-   grid.setItem(SLOTS[i],s);
-   if(ok)grid.setItem(SLOTS[i]+9,Library.tile(COMPARATOR,OrbitDrills.NAMES[i]+" settings",YELLOW,d.summary(id),"Click to change"));
+   grid.setItem(LIST[i],s);
+   if(ok)grid.setItem(LIST[i]+9,Library.tile(COMPARATOR,OrbitDrills.NAMES[i]+" settings",YELLOW,d.summary(id),"Click to change"));
   }
   var prefs=d.s.prefs;
   grid.setItem(PRACTICE,Library.tile(REPEATER,"Practice settings",AQUA,"Ping practice: "+OrbitPrefs.ping(prefs.ping),"Info text: "+OrbitPrefs.INFO[prefs.info],"Click to change"));
@@ -156,11 +162,11 @@ final class DrillMenu extends ChestMenu {
   if(selection==null){fill();broadcastFullState();}
  }
  void listClick(int slot,boolean right){
-  for(int i=0;i<SLOTS.length;i++){
+  for(int i=0;i<OrbitDrills.IDS.length;i++){
    String id=OrbitDrills.IDS[i];
    if(!OrbitDrills.available(id))continue;
-   if(SLOTS[i]==slot){if(right)page=id;else selection=id;}
-   if(SLOTS[i]+9==slot)page=id;
+   if(LIST[i]==slot){if(right)page=id;else selection=id;}
+   if(LIST[i]+9==slot)page=id;
   }
   if(slot==PRACTICE)page=PREFS;
   if(slot==STOP&&d.drill!=null)selection="hub";

@@ -85,9 +85,15 @@ final class DrillTests {
 		act(ctx, p -> {
 			OrbitDrills.defaults(p.level().getServer());
 			OrbitDrills.prefs(p.level().getServer(), 0, 0);
+			// The drills' own slots, so the checks below know where each item is (the layout has its own section).
+			OrbitDrills.layoutMode(p.level().getServer(), "off");
 		});
 		section("versions", () -> versions(ctx));
 		section("stun slam", () -> stunSlam(ctx));
+		section("stun slam starts and heights", () -> stunSlamMixed(ctx));
+		section("your layout", () -> layout(ctx));
+		section("mace smash", () -> maceSmash(ctx));
+		section("mace mix", () -> maceMix(ctx));
 		if (OrbitDrills.available("lungeswap")) section("lunge swap", () -> lungeSwap(ctx));
 		section("breach swap", () -> breachSwap(ctx));
 		section("elytra mace", () -> elytraMace(ctx));
@@ -322,6 +328,11 @@ final class DrillTests {
 	// ------------------------------------------------------------------ stun slam
 
 	private static void stunSlam(ClientGameTestContext ctx) {
+		// Held at 6 blocks (the defaults are Mixed starts at random heights: see stunSlamMixed).
+		act(ctx, p -> {
+			OrbitDrills.setting(p.level().getServer(), "stunslam", "start", 0);
+			OrbitDrills.setting(p.level().getServer(), "stunslam", "height", 1);
+		});
 		run(ctx, "drill stunslam", 40);
 		Map<String, String> s = state(ctx);
 		check("/drill stunslam starts it", "stunslam".equals(s.get("drill")), s.get("line"));
@@ -389,6 +400,185 @@ final class DrillTests {
 		check("Start: Ledge drop restarts the drill on the ledge, not held", "stunslam".equals(s.get("drill")) && num(s, "tries") == 0 && anchor(ctx) == null && ledge.y > 64 + 5.5, s.get("line") + " " + ledge);
 		act(ctx, p -> OrbitDrills.setting(p.level().getServer(), "stunslam", "start", 0));
 		ctx.waitTicks(5);
+	}
+
+	/** Stun Slam's defaults: a new start (held, wind charge, elytra dive) and height every attempt; the elytra dive itself. */
+	private static void stunSlamMixed(ClientGameTestContext ctx) {
+		act(ctx, p -> {
+			OrbitDrills.setting(p.level().getServer(), "stunslam", "start", 4);
+			OrbitDrills.setting(p.level().getServer(), "stunslam", "height", 6);
+		});
+		String opts = server(ctx, p -> OrbitDrills.options(p.level().getServer(), "stunslam"));
+		check("stun slam defaults: Mixed starts, Random height", opts.contains("start=4") && opts.contains("height=6"), opts);
+		run(ctx, "drill stunslam", 40);
+		java.util.Set<String> starts = new java.util.TreeSet<>(), heights = new java.util.TreeSet<>();
+		for (int i = 0; i < 14; i++) {
+			Map<String, String> s = state(ctx);
+			starts.add(s.get("start"));
+			heights.add(s.get("height"));
+			run(ctx, "drill reset", 25);
+		}
+		check("Mixed: more than one start comes up", starts.size() >= 2, starts);
+		check("Random height: more than one height comes up", heights.size() >= 2, heights);
+		// The elytra dive: held high, wearing the elytra, the chestplate on the hotbar.
+		act(ctx, p -> OrbitDrills.setting(p.level().getServer(), "stunslam", "start", 3));
+		ctx.waitTicks(30);
+		Map<String, String> s = state(ctx);
+		String gear = server(ctx, p -> p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem() + " " + p.getInventory().countItem(Items.NETHERITE_CHESTPLATE));
+		Vec3 at = anchor(ctx);
+		check("Elytra dive: held at least 15 blocks up wearing the elytra, a chestplate to swap to", "3".equals(s.get("start")) && at != null && at.y >= 64 + 15 && gear.contains("elytra") && gear.endsWith(" 1"), s.get("line") + " " + gear + " " + at);
+		ctx.takeScreenshot("drills-03-stunslam-elytra");
+		// Gliding into the bot: the mace hit doesn't count while you glide.
+		ctx.getInput().pressKey(o -> o.keyJump);
+		ctx.waitTicks(3);
+		Vec3 b = server(ctx, p -> bot(p).position());
+		act(ctx, p -> {
+			go(p, b.x, b.y + 2.4, b.z + 1.3, 180, 60);
+			p.getInventory().setSelectedSlot(0);
+			p.setOnGround(false);
+			p.fallDistance = 6;
+			p.attack(bot(p));
+			p.startFallFlying();
+			p.getInventory().setSelectedSlot(1);
+			p.fallDistance = 6;
+			p.attack(bot(p));
+		});
+		ctx.waitTicks(3);
+		s = state(ctx);
+		check("a mace hit while still gliding: Still gliding", s.get("last").startsWith("STILL_GLIDING"), s.get("line"));
+		act(ctx, p -> {
+			p.stopFallFlying();
+			OrbitDrills.setting(p.level().getServer(), "stunslam", "start", 4);
+		});
+		ctx.waitTicks(10);
+	}
+
+	/** Drill kits in your layout: where you move something is where it goes from then on; /drill layout off undoes it. */
+	private static void layout(ClientGameTestContext ctx) {
+		act(ctx, p -> {
+			OrbitDrills.layoutMode(p.level().getServer(), "kit");
+			OrbitDrills.setting(p.level().getServer(), "stunslam", "start", 0);
+		});
+		run(ctx, "drill stunslam", 40);
+		String kinds = server(ctx, p -> {
+			var inv = p.getInventory();
+			int axe = -1, mace = -1, wind = -1;
+			for (int i = 0; i < 36; i++) {
+				if (inv.getItem(i).is(Items.NETHERITE_AXE)) axe = i;
+				if (inv.getItem(i).is(Items.MACE)) mace = i;
+				if (inv.getItem(i).is(Items.WIND_CHARGE)) wind = i;
+			}
+			return axe + " " + mace + " " + wind + " " + p.getInventory().getSelectedSlot();
+		});
+		String[] k = kinds.split(" ");
+		check("in your layout: axe, mace and wind charges all there, the axe in your hand", !k[0].equals("-1") && !k[1].equals("-1") && !k[2].equals("-1") && (k[0].equals(k[3]) || Integer.parseInt(k[0]) >= 9), kinds);
+		// Move the mace to another hotbar slot: the drill learns it.
+		int from = Integer.parseInt(k[1]);
+		int to = from == 8 ? 7 : 8;
+		act(ctx, p -> {
+			var inv = p.getInventory();
+			ItemStack mace = inv.getItem(from).copy();
+			ItemStack there = inv.getItem(to).copy();
+			inv.setItem(to, mace);
+			inv.setItem(from, there);
+		});
+		ctx.waitTicks(25);
+		run(ctx, "drill stunslam", 40);
+		String mace = server(ctx, p -> p.getInventory().getItem(to).getItem().toString());
+		check("moved the mace to slot " + (to + 1) + ": the next kit puts it there", mace.contains("mace"), mace);
+		boolean file = server(ctx, p -> java.nio.file.Files.isRegularFile(p.level().getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("drill_layout.txt")));
+		check("the layout is saved in drill_layout.txt", file, file);
+		run(ctx, "drill layout off", 5);
+		String own = server(ctx, p -> p.getInventory().getItem(0).getItem() + " " + p.getInventory().getItem(1).getItem());
+		check("/drill layout off: the drill's own slots (axe 1, mace 2)", own.contains("axe") && own.contains("mace"), own);
+		run(ctx, "drill layout reset", 5);
+		act(ctx, p -> {
+			OrbitDrills.layoutMode(p.level().getServer(), "off");
+			OrbitDrills.setting(p.level().getServer(), "stunslam", "start", 4);
+		});
+		run(ctx, "hub", 20);
+	}
+
+	/** Mace Smash: held above a bot without a shield; the mace from high enough scores, anything else is a miss. */
+	private static void maceSmash(ClientGameTestContext ctx) {
+		act(ctx, p -> {
+			OrbitDrills.setting(p.level().getServer(), "smash", "start", 0);
+			OrbitDrills.setting(p.level().getServer(), "smash", "height", 1);
+			OrbitDrills.setting(p.level().getServer(), "smash", "bot", 0);
+		});
+		run(ctx, "drill smash", 40);
+		Map<String, String> s = state(ctx);
+		check("/drill smash starts it", "smash".equals(s.get("drill")), s.get("line"));
+		String kit = server(ctx, p -> p.getInventory().getItem(0).getItem() + " " + p.getInventory().getItem(1).getItem() + " " + (bot(p) != null && bot(p).isBlocking()));
+		check("mace smash kit: mace, wind charges; the bot has no shield up", kit.contains("mace") && kit.contains("wind_charge") && kit.endsWith("false"), kit);
+		checkHeld(ctx, "mace smash");
+		ctx.takeScreenshot("drills-17-smash-held");
+		Vec3 b = server(ctx, p -> bot(p).position());
+		act(ctx, p -> go(p, b.x, b.y + 2.5, b.z + 1.2, 180, 60));
+		hit(ctx, 0, 10);
+		ctx.waitTicks(3);
+		s = state(ctx);
+		check("a mace smash from 10 blocks scores", num(s, "wins") == 1 && s.get("last").matches("(SMASH|NEW_BEST).*"), s.get("line"));
+		ctx.waitTicks(40);
+		checkHeld(ctx, "held above the bot again");
+		act(ctx, p -> go(p, b.x, b.y + 2.5, b.z + 1.2, 180, 60));
+		hit(ctx, 2, 10);
+		ctx.waitTicks(3);
+		s = state(ctx);
+		check("the sword instead of the mace: No mace", num(s, "tries") == 2 && s.get("last").startsWith("NO_MACE"), s.get("line"));
+		act(ctx, p -> {
+			OrbitDrills.setting(p.level().getServer(), "smash", "start", 2);
+			OrbitDrills.setting(p.level().getServer(), "smash", "height", 4);
+			OrbitDrills.setting(p.level().getServer(), "smash", "bot", 3);
+		});
+		ctx.waitTicks(10);
+	}
+
+	/** Mace Mix: a different mace drill every attempt; a verdict counts for Mix and the next round swaps in. */
+	private static void maceMix(ClientGameTestContext ctx) {
+		run(ctx, "drills mace", 40);
+		Map<String, String> s = state(ctx);
+		check("/drills mace starts Mace Mix", "mace".equals(s.get("drill")) && !"none".equals(s.get("round")), s.get("line"));
+		ctx.takeScreenshot("drills-18-mace-mix");
+		java.util.Set<String> rounds = new java.util.TreeSet<>();
+		String last = null;
+		boolean changed = true;
+		for (int i = 0; i < 6; i++) {
+			s = state(ctx);
+			String round = s.get("round");
+			rounds.add(round);
+			if (last != null && last.equals(round)) changed = false;
+			last = round;
+			int before = num(s, "tries");
+			// Any mace hit from above gets a verdict in every round (a stun slam's raised shield: axe, then mace).
+			act(ctx, p -> {
+				Player b = bot(p);
+				if (b == null) return;
+				go(p, b.getX(), b.getY() + 2.4, b.getZ() + 1.3, 180, 60);
+				var inv = p.getInventory();
+				int axe = -1, mace = -1;
+				for (int j = 0; j < 9; j++) {
+					if (inv.getItem(j).getItem().toString().endsWith("_axe")) axe = j;
+					if (inv.getItem(j).is(Items.MACE)) mace = j;
+				}
+				p.setOnGround(false);
+				if (axe >= 0 && b.isBlocking()) {
+					p.getInventory().setSelectedSlot(axe);
+					p.fallDistance = 12;
+					p.attack(b);
+				}
+				if (mace >= 0) p.getInventory().setSelectedSlot(mace);
+				p.fallDistance = 12;
+				p.attack(b);
+			});
+			ctx.waitTicks(3);
+			s = state(ctx);
+			check("Mace Mix round " + (i + 1) + " (" + round + "): the hit gets a verdict", num(s, "tries") == before + 1, s.get("line"));
+			ctx.waitTicks(45);
+		}
+		check("every verdict brings a different drill", changed, rounds);
+		check("several mace drills come up", rounds.size() >= 3, rounds);
+		run(ctx, "hub", 20);
 	}
 
 	// ------------------------------------------------------------------ lunge swap
@@ -677,10 +867,10 @@ final class DrillTests {
 		ctx.takeScreenshot("drills-14-settings-page");
 		click(ctx, 11, 0);
 		String opts = server(ctx, p -> OrbitDrills.options(p.level().getServer(), "stunslam"));
-		check("menu: a click moves Drop height to the next value", opts.contains("height=2"), opts);
+		check("menu: a click moves Drop height to the next value (Random to 4 blocks)", opts.contains("height=0"), opts);
 		click(ctx, 11, 1);
 		opts = server(ctx, p -> OrbitDrills.options(p.level().getServer(), "stunslam"));
-		check("menu: a right click moves it back", opts.contains("height=1"), opts);
+		check("menu: a right click moves it back", opts.contains("height=6"), opts);
 		boolean file = server(ctx, p -> java.nio.file.Files.isRegularFile(p.level().getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("drill_settings.txt")));
 		check("settings back at the defaults leave no settings file", !file, file);
 		// Back to the list, then the practice settings page.

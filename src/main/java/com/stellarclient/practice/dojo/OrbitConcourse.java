@@ -22,7 +22,7 @@ import static net.minecraft.ChatFormatting.*;
  * Concourse signs (left of the map signs); the west pavilion has a portal back to the Hall.
  */
 public final class OrbitConcourse {
- static final int CX=0,CZ=-640,R=60,VERSION=1;
+ static final int CX=0,CZ=-640,R=60,VERSION=2;
  static final String NAME="concourse";
  /** The back wall of every pavilion, the bay spacing, the floor you stand on. */
  static final int BACK=52,FLOOR=65;
@@ -50,7 +50,7 @@ public final class OrbitConcourse {
   new Station(1,6,"drill aim","red_glazed_terracotta","DRILL","Aim: Flick","Snap to targets",""),
   new Station(1,7,"drill aim tracking","magenta_glazed_terracotta","DRILL","Aim: Tracking","Follow a target",""),
   new Station(1,8,"drills","white_glazed_terracotta","ALL DRILLS","Drill menu","",""),
-  new Station(1,9,"drill settings","comparator","DRILLS","Settings","for every drill",""),
+  new Station(1,9,"drills mace","yellow_glazed_terracotta","DRILL","Mace Mix","Every mace drill,","random each try"),
   new Station(2,0,null,"bookshelf","PARKOUR","A fall takes you","back to your","checkpoint"),
   new Station(2,1,"course starfall","amethyst_block","PARKOUR","Starfall","Crystal spiral",""),
   new Station(2,2,"course space","crying_obsidian","PARKOUR","Outer Space","Low gravity",""),

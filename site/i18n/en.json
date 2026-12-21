@@ -489,7 +489,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Duel FixzyTheBot in your own practice world; KremyryTheTrainer runs the drills. The bot plays like a person: it strafes, W-taps and jump-resets differently every round, and weaker levels make beginner mistakes. Pick an MCTiers mode with /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe or Mace): you both get the MCTiers kit, it fights the way that mode is played, and it gets harder each round you win. Train with 6 drills (/drills) whose levels follow how you do, and fight on 3 maps: City, Desert Oasis and Dojo. The Concourse has a button for every arena, map, drill and course, including 6 timed parkour and ice courses. Start it from the launcher's Practice button."
+            "desc": "Duel FixzyTheBot in your own practice world; KremyryTheTrainer runs the drills. The bot plays like a person: it strafes, W-taps and jump-resets differently every round, and weaker levels make beginner mistakes. Pick an MCTiers mode with /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe or Mace): you both get the MCTiers kit, it fights the way that mode is played, and it gets harder each round you win. Train with 8 drills (/drills) whose levels follow how you do, and fight on 3 maps: City, Desert Oasis and Dojo. /drills mace mixes every mace drill (stun slams from any height or off an elytra, breach swaps, elytra mace and mace smashes) at random difficulties, and every drill's kit follows your own hotbar layout. The Concourse has a button for every arena, map, drill and course, including 6 timed parkour and ice courses. Start it from the launcher's Practice button."
           },
           "insights": {
             "title": "Stellar Insights",

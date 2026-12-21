@@ -36,8 +36,8 @@ public final class OrbitDrills {
  /** The range: floor top at Y (you stand at Y+1), centred on X, Z. In the arenas' z band, so blocks are journalled. */
  static final int X=-1536,Y=64,Z=768,REACH=64;
  static final String FILE="drill_range.bin",BEST="drill_best.txt",SETTINGS="drill_settings.txt",GEAR="drill_gear.json";
- static final String[] IDS={"stunslam","lungeswap","breachswap","elytramace","clutch","aim","aimtracking"};
- static final String[] NAMES={"Stun Slam","Lunge Swap","Breach Swap","Elytra Mace","Clutch","Aim Trainer","Aim Tracking"};
+ static final String[] IDS={"mace","stunslam","lungeswap","breachswap","elytramace","smash","clutch","aim","aimtracking"};
+ static final String[] NAMES={"Mace Mix","Stun Slam","Lunge Swap","Breach Swap","Elytra Mace","Mace Smash","Clutch","Aim Trainer","Aim Tracking"};
  final OrbitHub s;final Training t;final Path dir;
  Drill drill;
  ServerBossEvent bossbar;
@@ -60,10 +60,17 @@ public final class OrbitDrills {
  Vec3 anchor;float anchorYaw,anchorPitch;
  /** The drill whose settings changed while it ran: it starts over when the menu closes. */
  String restart;
+ /** Where kits go: your layout (DrillLayout). */
+ final DrillLayout layout;
+ /** A kit was handed out since the last sync(): it gets moved to your layout there. */
+ boolean kitGiven;
+ /** Blocks the drill's course placed (not the floor): taken away when Mace Mix switches drills. */
+ boolean coursing;final List<BlockPos> course=new ArrayList<>();int floorR;
 
  OrbitDrills(OrbitHub s){
   this.s=s;t=s.t;dir=s.dir;
   DrillInput.disarm();DrillHold.clear();
+  layout=new DrillLayout(this);
   try{
    var f=dir.resolve(BEST);
    if(Files.isRegularFile(f))for(String line:Files.readAllLines(f)){
@@ -96,15 +103,20 @@ public final class OrbitDrills {
  // ------------------------------------------------------------------ commands
 
  static void register(CommandDispatcher<CommandSourceStack> d){
-  d.register(Commands.literal("drills").executes(c->run(c.getSource(),"menu")));
+  // /drills mace: every mace drill mixed (also /drill mace).
+  d.register(Commands.literal("drills").executes(c->run(c.getSource(),"menu")).then(Commands.literal("mace").executes(c->run(c.getSource(),"mace"))));
   var node=Commands.literal("drill").executes(c->run(c.getSource(),"menu"));
-  for(String id:new String[]{"stunslam","lungeswap","breachswap","elytramace","clutch"})
+  for(String id:new String[]{"mace","stunslam","lungeswap","breachswap","elytramace","smash","clutch"})
    node.then(Commands.literal(id).executes(c->run(c.getSource(),id)).then(Commands.literal("settings").executes(c->run(c.getSource(),"settings:"+id))));
   node.then(Commands.literal("aim").executes(c->run(c.getSource(),"aim"))
    .then(Commands.literal("settings").executes(c->run(c.getSource(),"settings:aim")))
    .then(Commands.literal("flick").executes(c->run(c.getSource(),"aim")).then(Commands.literal("settings").executes(c->run(c.getSource(),"settings:aim"))))
    .then(Commands.literal("tracking").executes(c->run(c.getSource(),"aimtracking")).then(Commands.literal("settings").executes(c->run(c.getSource(),"settings:aimtracking")))));
   for(String a:new String[]{"stop","reset","stats","settings"})node.then(Commands.literal(a).executes(c->run(c.getSource(),a)));
+  // /drill layout: where drill kits go (your kit's layout, what you save, or the drill's own).
+  var lay=Commands.literal("layout").executes(c->run(c.getSource(),"layout"));
+  for(String v:new String[]{"kit","save","reset","off"})lay.then(Commands.literal(v).executes(c->run(c.getSource(),"layout:"+v)));
+  node.then(lay);
   // /drill level 4: put the running drill at that level (it still adapts from there).
   node.then(Commands.literal("level").executes(c->run(c.getSource(),"level"))
    .then(Commands.argument("level",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,DrillScore.MAX_LEVEL))
@@ -134,6 +146,11 @@ public final class OrbitDrills {
    case "menu"->DrillMenu.open(this,null);
    case "settings"->DrillMenu.open(this,active()?drill.id():null);
    case "prefs"->DrillMenu.open(this,DrillMenu.PREFS);
+   case "layout"->s.tell(layoutText());
+   case "layout:kit"->{layout.mode=DrillLayout.KIT;layout.save();s.tell("Drill kits follow your layout again. "+layoutText());resync();}
+   case "layout:off"->{layout.mode=DrillLayout.OFF;layout.save();s.tell("Drill kits use each drill's own slots. /drill layout kit to follow yours.");resync();}
+   case "layout:reset"->{layout.learned.clear();layout.save();s.tell("Forgot where you moved things. Drill kits follow your kit chest. "+layoutText());resync();}
+   case "layout:save"->{int n=layout.saveFrom(t.p.getInventory());s.tell("Saved: "+n+" kinds of item where they are in your inventory now. Every drill puts them there.");resync();}
    case "stop"->{if(active())t.travel(-1);else s.tell("No drill is running. /drills to pick one.");}
    case "reset"->{if(active())start(drill.id());else s.tell("Start a drill first: /drills");}
    case "level"->{
@@ -196,6 +213,8 @@ public final class OrbitDrills {
 
  static Drill create(OrbitDrills d,String id){
   return switch(id){
+   case "mace"->new DrillMaceMix(d);
+   case "smash"->new DrillMaceSmash(d);
    case "stunslam"->new DrillStunSlam(d);
    case "lungeswap"->new DrillLungeSwap(d);
    case "breachswap"->new DrillBreachSwap(d);
@@ -226,8 +245,8 @@ public final class OrbitDrills {
   p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE,-1,3,false,false,true));
   undo(true);
   load(drill.size());
-  building=true;
-  try{floor(drill.size());drill.build();}finally{building=false;}
+  building=true;course.clear();
+  try{floor(drill.size());coursing=true;drill.build();}finally{building=false;coursing=false;}
   drill.kit();sync();
   drill.begin();
   //? if !=1.21.4 {
@@ -361,6 +380,14 @@ public final class OrbitDrills {
   holdTick();
   if(drill==null)return;
   for(var b:bots)if(b.isAlive()&&!b.isRemoved())b.think(p,0,drill.shield(),true);
+  // You moved part of the kit: that is where it goes from now on.
+  if(age%10==0&&p.containerMenu==p.inventoryMenu&&p.inventoryMenu.getCarried().isEmpty()){
+   var news=layout.learn(p.getInventory());
+   if(!news.isEmpty()){
+    var parts=new ArrayList<String>();for(var k:news)parts.add(DrillLayout.name(k)+" in slot "+(layout.learned.get(k)+1));
+    s.tell("Layout saved: "+String.join(", ",parts)+". Every drill puts it there now.   /drill layout");
+   }
+  }
   if(p.getY()<Y-12)drill.offRange();
   else{drill.age++;drill.tick();}
   if(drill==null)return;
@@ -373,6 +400,7 @@ public final class OrbitDrills {
 
  BlockPos at(int dx,int dy,int dz){return new BlockPos(X+dx,Y+dy,Z+dz);}
  void put(BlockPos pos,BlockState state){
+  if(coursing)course.add(pos.immutable());
   boolean was=building;building=true;
   try{t.w.setBlock(pos,state,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);}finally{building=was;}
  }
@@ -386,9 +414,10 @@ public final class OrbitDrills {
  }
  /** The floor: gray with a light blue rim and a lantern every six blocks. */
  void floor(int r){
-  for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)
-   put(x,0,z,Math.abs(x)==r||Math.abs(z)==r?concrete("light_blue"):x%6==0&&z%6==0?Blocks.SEA_LANTERN:concrete("gray"));
+  floorR=r;
+  for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)put(x,0,z,floorBlock(x,z,r));
  }
+ static Block floorBlock(int x,int z,int r){return Math.abs(x)==r||Math.abs(z)==r?concrete("light_blue"):x%6==0&&z%6==0?Blocks.SEA_LANTERN:concrete("gray");}
  /** Arena.record: the first state of a block on the range, before anything changes it. */
  void record(BlockPos pos,BlockState previous){
   if(restoring||previous==null||!site(pos))return;
@@ -491,13 +520,49 @@ public final class OrbitDrills {
   b.setHealth(b.getMaxHealth());
   b.getCooldowns().removeCooldown(b.getCooldowns().getCooldownGroup(new ItemStack(Items.SHIELD)));
  }
- void give(int slot,ItemStack stack){Protection.protect(stack);t.p.getInventory().setItem(slot,stack);}
+ void give(int slot,ItemStack stack){Protection.protect(stack);t.p.getInventory().setItem(slot,stack);kitGiven=true;}
  void give(int slot,Item item,int count){give(slot,Armory.stack(item,count));}
  void wear(EquipmentSlot slot,Item item){var s=new ItemStack(item);Protection.protect(s);t.p.setItemSlot(slot,s);}
+ /** The kit into your layout (when one was just handed out) and the opening item in your hand. */
  void sync(){
   var p=t.p;
-  p.getInventory().setSelectedSlot(0);p.connection.send(new ClientboundSetHeldSlotPacket(0));
+  if(kitGiven){kitGiven=false;layout.arrange(p.getInventory());}
+  int slot=layout.opener;
+  p.getInventory().setSelectedSlot(slot);p.connection.send(new ClientboundSetHeldSlotPacket(slot));
   p.inventoryMenu.broadcastChanges();
+ }
+ /** After a layout change: the running drill's kit again, laid out the new way. */
+ void resync(){if(drill!=null&&t.p!=null){drill.kit();sync();}}
+ String layoutText(){
+  if(layout.mode.equals(DrillLayout.OFF))return "Drill layout: each drill's own slots.   /drill layout kit to use yours";
+  var c=layout.kitChest();
+  String from=c==null?"the drills' own slots":"your "+(s.selected()!=0&&DrillLayout.hasMace(c)?OrbitGallery.kitName(s.selected()):"Mace")+" kit";
+  var parts=new ArrayList<String>();
+  for(var e:layout.learned.entrySet())parts.add(DrillLayout.name(e.getKey())+" "+(e.getValue()+1));
+  return "Drill layout: "+from+(parts.isEmpty()?"":", and where you moved things: "+String.join(", ",parts))
+   +".   Move items during a drill and it remembers.   /drill layout save | reset | off";
+ }
+ /**
+  * Mace Mix's next round: the last round's course, bots and props away, this drill's course, kit and start. The
+  * floor stays (it is as big as the biggest round needs).
+  */
+ void swap(Drill next){
+  unhold();DrillHold.clear();
+  removeBots();
+  for(var e:props)if(!e.isRemoved())e.discard();
+  props.clear();
+  var p=t.p;p.stopFallFlying();p.resetFallDistance();p.setDeltaMovement(Vec3.ZERO);
+  building=true;
+  try{
+   for(var pos:course){
+    int dx=pos.getX()-X,dz=pos.getZ()-Z;
+    put(pos,pos.getY()==Y&&Math.abs(dx)<=floorR&&Math.abs(dz)<=floorR?floorBlock(dx,dz,floorR).defaultBlockState():Blocks.AIR.defaultBlockState());
+   }
+   course.clear();
+   coursing=true;next.build();
+  }finally{building=false;coursing=false;}
+  next.kit();sync();
+  next.begin();
  }
  /** Puts you at (dx, dy, dz) on the range, block centred; dy 1 stands on the floor. */
  void tp(double dx,double dy,double dz,float yaw,float pitch){
@@ -594,6 +659,11 @@ public final class OrbitDrills {
   var d=get(server);if(d==null)return;
   var x=create(d,id);
   for(var o:x.options())if(o.key().equals(key)){d.change(x,o,0);for(int i=0;i<Math.floorMod(value-o.def(),o.values().length);i++)d.change(x,o,1);}
+ }
+ /** The drill layout for the test: "kit", "off" (each drill's own slots); either way nothing learned. */
+ public static void layoutMode(MinecraftServer server,String mode){
+  var d=get(server);if(d==null)return;
+  d.layout.mode=mode.equals(DrillLayout.OFF)?DrillLayout.OFF:DrillLayout.KIT;d.layout.learned.clear();d.layout.save();
  }
  /** Every drill's settings back to the defaults (for the test). */
  public static void defaults(MinecraftServer server){

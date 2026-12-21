@@ -461,12 +461,15 @@ public final class OrbitHub {
  String[][] drillLinks(){
   var list=new ArrayList<String[]>();
   list.add(new String[]{"drills","Pick a drill from a menu. Right click one for its settings."});
+  list.add(new String[]{"drills mace","Mace Mix: a different mace drill every attempt, at random heights and difficulties."});
   list.add(new String[]{"drill stunslam","Stun Slam: axe the shield down, then mace smash in the stun window."});
+  list.add(new String[]{"drill smash","Mace Smash: drop or wind charge onto a moving bot and mace smash it."});
   if(OrbitDrills.available("lungeswap"))list.add(new String[]{"drill lungeswap","Lunge Swap: held in the air, spear lunge, then swap and hit."});
   list.add(new String[]{"drill breachswap","Breach Swap: held in the air, swap to the Breach mace as you hit."});
   list.add(new String[]{"drill elytramace","Elytra Mace: held up high, any input lets go, glide in and smash."});
   list.add(new String[]{"drill clutch","Clutch: survive random falls and knockbacks."});
   list.add(new String[]{"drill aim","Aim Trainer: flick targets. /drill aim tracking for tracking."});
+  list.add(new String[]{"drill layout","Drill kits follow your kit's layout; move things in a drill and it remembers."});
   list.add(new String[]{"orbitsettings","Practice settings: ping practice and the info text above your hotbar."});
   return list.toArray(new String[0][]);
  }

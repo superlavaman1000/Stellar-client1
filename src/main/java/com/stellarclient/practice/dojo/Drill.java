@@ -17,6 +17,10 @@ abstract class Drill {
  }
  final OrbitDrills d;final Training t;
  int age,tries,wins,streak,bestStreak;
+ /** Mace Mix running this drill as one of its rounds (it counts the verdicts and keeps the level), or null. */
+ Drill parent;
+ /** Settings Mace Mix picked for this round: they win over the saved ones. */
+ final java.util.Map<String,Integer> forced=new java.util.HashMap<>();
  /** The level, 1 (easiest) to DrillScore.MAX_LEVEL; it follows how you do (adapt) and is kept between sessions. */
  int level=1;
  /** Attempts since the level last changed, newest last (true: good), at most DrillScore.LEVEL_WINDOW. */
@@ -62,7 +66,7 @@ abstract class Drill {
  /** The settings this drill has on this Minecraft version (the menu shows them in this order). */
  List<Opt> options(){return List.of();}
  /** A setting's value: its index in the option's values (the default when unset or unknown). */
- int opt(String key){return d.setting(this,key);}
+ int opt(String key){Integer f=forced.get(key);return f!=null?f:d.setting(this,key);}
  /** Floor half-size: the floor is (2 size + 1) blocks across. */
  int size(){return 12;}
  /** The course, on top of the floor. */
@@ -92,11 +96,14 @@ abstract class Drill {
  Rival bot(){return d.bots.isEmpty()?null:d.bots.get(0);}
  /** Counts an attempt and shows the verdict: title, sound, one line in chat. */
  void judge(boolean good,String big,String sub){
+  if(parent!=null){parent.judged(this,good,big,sub);return;}
   tries++;
   if(good){wins++;streak++;bestStreak=Math.max(bestStreak,streak);}else streak=0;
   verdict(good,big,sub);
   adapt(good);
  }
+ /** A round of this drill (Mace Mix) was judged. */
+ void judged(Drill round,boolean good,String big,String sub){judge(good,big,sub);}
  /** Shows a verdict without counting it. */
  void verdict(boolean good,String big,String sub){
   d.title(big,good?GREEN:RED,shortSub(sub));d.sound(good);
