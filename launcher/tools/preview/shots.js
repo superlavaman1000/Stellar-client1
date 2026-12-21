@@ -60,6 +60,8 @@ function seed() {
   };
   make('stellar', 'Stellar Client', '26.3', 'fabric', { stellar: true, lastPlayed: now - 2 * HOUR, playMs: 41 * HOUR, launches: 96 });
   const pvp = make('pvp', 'Crystal PvP', '26.3', 'fabric', { lastPlayed: now - 26 * HOUR, playMs: 12.5 * HOUR, launches: 31 });
+  // Its own settings (the Settings button on a profile), so the profile settings shots show some switched on.
+  instances.saveSettings(pvp, { memoryMb: 6144, window: { fullscreen: false, width: 1920, height: 1080 }, env: '__GL_THREADED_OPTIMIZATIONS=0', hooks: { pre: '', wrapper: '', post: 'echo Thanks for playing' } });
   make('old', 'Old School 1.8', '1.8.9', 'vanilla', { lastPlayed: now - 9 * 24 * HOUR, playMs: 3 * HOUR, launches: 7 });
   make('pack', 'Skyblock Adventures', '1.21.4', 'fabric', { modpack: { projectId: 'demo', versionId: 'demo', title: 'Skyblock Adventures', icon: null }, lastPlayed: now - 3 * 24 * HOUR, playMs: 8 * HOUR, launches: 12 });
   make('vanilla', 'Survival World', '26.3', 'vanilla', { lastPlayed: now - 5 * HOUR, playMs: 20 * HOUR, launches: 40 });
@@ -171,6 +173,14 @@ function register() {
   handle('instances:create', (data) => instances.create(data));
   handle('instances:update', (id, patch) => instances.rename(id, patch?.name));
   handle('instances:remove', (id) => instances.remove(id));
+  handle('instances:saveSettings', (id, patch) => instances.saveSettings(id, patch || {}));
+  handle('instances:duplicate', (id) => instances.duplicate(id));
+  handle('instances:pickIcon', () => null);
+  handle('instances:clearIcon', (id) => instances.setIcon(id, null));
+  handle('instances:pickJava', () => null);
+  handle('instances:testJava', () => 'Java 21.0.5 (64-bit)');
+  handle('instances:setVersion', (id) => instances.get(id));
+  handle('versions:fabricLoaders', () => [{ version: '0.20.1', stable: true }, { version: '0.20.0', stable: true }, { version: '0.20.2-beta.1', stable: false }]);
   handle('auth:status', () => ({ configured: true, dev: false, offline: true, account: null, accounts: [] }));
   handle('badges:get', () => ({ players: {} }));
   handle('links:get', () => ({ discord: 'https://discord.gg/preview' }));
@@ -244,6 +254,13 @@ const SCENARIOS = [
   { name: 'default-instance-optimizations', run: () => `state.modTab[${JSON.stringify(ids.pvp)}] = 'opt'; go('instance', ${JSON.stringify(ids.pvp)})` },
   { name: 'default-instance-stellar-optimizations', run: () => `state.modTab[${JSON.stringify(ids.stellar)}] = 'opt'; go('instance', ${JSON.stringify(ids.stellar)}); setTimeout(() => document.getElementById('view').scrollTo({ top: 260, behavior: 'instant' }), 500)`, wait: 1400 },
   { name: 'default-instance-optimizations-old', run: () => `state.modTab[${JSON.stringify(ids.pack)}] = 'opt'; go('instance', ${JSON.stringify(ids.pack)}); setTimeout(() => { document.querySelector('.opt-not')?.setAttribute('open', ''); document.getElementById('view').scrollTo({ top: 9999, behavior: 'instant' }); }, 500)`, wait: 1400 },
+  { name: 'default-profile-general', run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'general')`, wait: 1200 },
+  { name: 'default-profile-install', run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'install')`, wait: 1600 },
+  { name: 'default-profile-window', run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'window')`, wait: 1200 },
+  { name: 'default-profile-java', run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'java')`, wait: 1200 },
+  { name: 'default-profile-hooks', run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'hooks')`, wait: 1200 },
+  { name: 'default-profile-stellar-install', run: () => `go('instance', ${JSON.stringify(ids.stellar)}); openProfileSettings(${JSON.stringify(ids.stellar)}, 'install')`, wait: 1600 },
+  { name: 'daylight-profile-java', look: { theme: 'daylight' }, run: () => `go('instance', ${JSON.stringify(ids.pvp)}); openProfileSettings(${JSON.stringify(ids.pvp)}, 'java')`, wait: 1200 },
   { name: 'default-browse', run: "state.browse.type = 'mod'; go('browse')" },
   { name: 'default-browse-pvp', run: "state.browse.type = 'pvp'; go('browse')" },
   { name: 'default-browse-optimizations', run: () => `state.browse.type = 'opt'; state.browse.target = ${JSON.stringify(ids.pvp)}; go('browse')`, wait: 1400 },

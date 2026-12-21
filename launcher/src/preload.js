@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('stellar', {
   versions: {
     list: () => ipcRenderer.invoke('versions:list'),
     fabricGames: () => ipcRenderer.invoke('versions:fabricGames'),
+    fabricLoaders: (mcVersion) => ipcRenderer.invoke('versions:fabricLoaders', mcVersion),
   },
   instances: {
     list: () => ipcRenderer.invoke('instances:list'),
@@ -30,6 +31,13 @@ contextBridge.exposeInMainWorld('stellar', {
     update: (id, patch) => ipcRenderer.invoke('instances:update', id, patch),
     remove: (id) => ipcRenderer.invoke('instances:remove', id),
     openFolder: (id) => ipcRenderer.invoke('instances:openFolder', id),
+    saveSettings: (id, patch) => ipcRenderer.invoke('instances:saveSettings', id, patch),
+    duplicate: (id) => ipcRenderer.invoke('instances:duplicate', id),
+    pickIcon: (id) => ipcRenderer.invoke('instances:pickIcon', id),
+    clearIcon: (id) => ipcRenderer.invoke('instances:clearIcon', id),
+    pickJava: () => ipcRenderer.invoke('instances:pickJava'),
+    testJava: (javaPath) => ipcRenderer.invoke('instances:testJava', javaPath),
+    setVersion: (id, mcVersion, loader, loaderVersion) => ipcRenderer.invoke('instances:setVersion', id, mcVersion, loader, loaderVersion),
   },
   importer: {
     detect: () => ipcRenderer.invoke('import:detect'),

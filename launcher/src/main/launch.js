@@ -6,6 +6,7 @@ const instances = require('./instances');
 const settings = require('./settings');
 const paths = require('./paths');
 const { resolveVersion, latestFabricLoader } = require('./versions');
+const profileSettings = require('./profile-settings');
 const { installVersion } = require('./install');
 const { withVerification } = require('./download');
 const { ensureJava } = require('./java');
@@ -122,7 +123,8 @@ async function launchInstance(id, events, options = {}) {
     events.onState('installing');
     let instance = instances.get(id);
     const gameDir = instances.dir(id);
-    const config = settings.get();
+    // The launcher's Settings, with this profile's own settings on top (the Settings button on a profile).
+    const config = profileSettings.effective(settings.get(), instance);
 
     // A signed-in Microsoft account is required. Only developer mode or the developer switch (see
     // devmode.js) may play offline without one, under the username from Settings.
@@ -233,12 +235,26 @@ async function launchInstance(id, events, options = {}) {
     // else the one from Settings.
     const joinServer = options.practice ? '' : options.join || config.joinServer;
     if (joinServer) args.push(...joinArgs(version, joinServer));
+    // The profile's window: its size, and fullscreen.
+    args.push(...profileSettings.windowArgs(config.window));
+
+    // Launch hooks: the pre-launch command runs first, and the game only starts if it succeeds.
+    const hookEnv = profileSettings.hookEnv(instance, gameDir, javaPath);
+    if (config.hooks?.pre) {
+      events.onProgress({ stage: 'Running the pre-launch command', done: 0, total: 1 });
+      events.onLog(`[Stellar] Pre-launch command: ${config.hooks.pre}`);
+      const code = await profileSettings.runHook(config.hooks.pre, { cwd: gameDir, env: hookEnv, log: events.onLog });
+      if (code !== 0) throw new Error(`The pre-launch command failed (exit code ${code}), so the game didn't start. Change it in this profile's Settings > Launch hooks.`);
+    }
 
     events.onProgress({ stage: 'Starting Minecraft', done: 1, total: 1 });
     events.onLog(`[Stellar] Launching ${instance.name} (${version.id}) with ${javaPath}`);
     const startedAt = Date.now();
     const recent = []; // last lines of output, for Stellar Diagnostics
-    const child = spawn(javaPath, args, { cwd: gameDir, windowsHide: true });
+    // The wrapper command (if set) starts Java itself; environment variables from the profile's settings.
+    const start = profileSettings.command(config.hooks, javaPath, args);
+    if (start.file !== javaPath) events.onLog(`[Stellar] Starting the game through: ${start.file}`);
+    const child = spawn(start.file, start.args, { cwd: gameDir, windowsHide: true, env: { ...process.env, ...config.env, ...(config.hooks ? hookEnv : {}) } });
     running.set(id, child);
     instances.update(id, { lastPlayed: Date.now() });
     events.onState('running', notice && offlineNotice ? `${offlineNotice} ${notice}` : notice || offlineNotice, null, { mcVersion: instance.mcVersion, joined: joinServer || null });
@@ -273,6 +289,11 @@ async function launchInstance(id, events, options = {}) {
         // the instance was deleted meanwhile
       }
       events.onLog(`[Stellar] Minecraft exited with code ${code}`);
+      // The post-exit command runs after the game closes, however it closed.
+      if (config.hooks?.post) {
+        events.onLog(`[Stellar] Post-exit command: ${config.hooks.post}`);
+        profileSettings.runHook(config.hooks.post, { cwd: gameDir, env: hookEnv, log: events.onLog }).then((c) => c !== 0 && events.onLog(`[Stellar] The post-exit command ended with exit code ${c}`));
+      }
       if (code === 0 || code === null) events.onState('stopped');
       else {
         let diagnosis = null;

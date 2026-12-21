@@ -24,6 +24,7 @@ const discord = require('./discord');
 const pvpStyles = require('./pvpstyles');
 const devmode = require('./devmode');
 const importer = require('./import');
+const profileSettings = require('./profile-settings');
 const { friendly } = require('./friendly');
 
 // Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
@@ -193,6 +194,62 @@ handle('instances:remove', (_e, id) => {
   instances.remove(id);
 });
 handle('instances:openFolder', (_e, id) => shell.openPath(instances.dir(id)));
+
+// A profile's own settings: the Settings button on a profile, like the Modrinth App's instance settings
+// (profile-settings.js). Changes that touch the game's files wait until the game is closed.
+const whenIdle = (id, what) => {
+  const { running, installing } = activeIds();
+  if (running.includes(id) || installing.includes(id)) throw new Error(`Close the game before ${what}`);
+};
+handle('instances:saveSettings', (_e, id, patch) => instances.saveSettings(id, patch && typeof patch === 'object' ? patch : {}));
+handle('instances:duplicate', (_e, id) => {
+  whenIdle(id, 'copying this profile');
+  return instances.duplicate(id);
+});
+// A picture for the profile's tile: cut square from the middle and kept small, inside instance.json.
+handle('instances:pickIcon', async (_e, id) => {
+  const res = await dialog.showOpenDialog(win, {
+    title: 'Pick a picture for this profile',
+    properties: ['openFile'],
+    filters: [{ name: 'Pictures', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+  });
+  if (res.canceled || !res.filePaths[0]) return null;
+  const img = nativeImage.createFromPath(res.filePaths[0]);
+  if (img.isEmpty()) throw new Error("That picture couldn't be opened");
+  const { width, height } = img.getSize();
+  const side = Math.min(width, height);
+  const square = img.crop({ x: Math.floor((width - side) / 2), y: Math.floor((height - side) / 2), width: side, height: side });
+  return instances.setIcon(id, square.resize({ width: 128, height: 128, quality: 'best' }).toDataURL());
+});
+handle('instances:clearIcon', (_e, id) => instances.setIcon(id, null));
+handle('instances:pickJava', async () => {
+  const res = await dialog.showOpenDialog(win, {
+    title: 'Pick the Java for this profile (java.exe or javaw.exe in a Java bin folder)',
+    properties: ['openFile'],
+    filters: process.platform === 'win32' ? [{ name: 'Java', extensions: ['exe'] }] : [],
+  });
+  return res.canceled ? null : res.filePaths[0] || null;
+});
+handle('instances:testJava', (_e, javaPath) => profileSettings.testJava(String(javaPath || '').trim().replace(/^"(.*)"$/, '$1')));
+// Installation: another Minecraft version, Vanilla or Fabric, and the Fabric Loader (not the Stellar profile,
+// which switches with the version picker next to Play).
+handle('instances:setVersion', async (_e, id, mcVersion, loader, loaderVersion) => {
+  whenIdle(id, 'changing the Minecraft version');
+  if (instances.get(id).stellar) throw new Error('Switch Stellar Client with the Minecraft version picker next to Play');
+  const mc = String(mcVersion || '').trim();
+  if (!/^[A-Za-z0-9._ -]{1,40}$/.test(mc)) throw new Error('Pick a Minecraft version');
+  const fabric = loader === 'fabric';
+  let lv = null;
+  if (fabric) {
+    lv = String(loaderVersion || '').trim();
+    if (lv && !/^[A-Za-z0-9.+_-]{1,40}$/.test(lv)) throw new Error('Pick a Fabric Loader version');
+    if (!lv) lv = await versions.latestFabricLoader(mc);
+  }
+  return instances.setVersion(id, mc, lv, { loader: fabric ? 'fabric' : 'vanilla' });
+});
+handle('versions:fabricLoaders', async (_e, mcVersion) =>
+  (await versions.fabricLoaders(String(mcVersion || ''))).map((e) => ({ version: e.loader.version, stable: e.loader.stable }))
+);
 
 // Import instance (import.js): other launchers' instances, found in their usual folders or a folder/zip the
 // player picks. Only copies; the other launcher's files are never changed.

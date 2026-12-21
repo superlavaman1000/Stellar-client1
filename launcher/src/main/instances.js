@@ -105,4 +105,42 @@ function addPlayTime(id, ms) {
   return instance;
 }
 
-module.exports = { dir, get, list, create, update, remove, setVersion, set, rename, addPlayTime };
+/** The profile's own settings (profile-settings.js): applies a change, returns the instance. */
+function saveSettings(id, patch) {
+  const instance = get(id);
+  instance.settings = require('./profile-settings').apply(instance.settings, patch);
+  write(instance);
+  return instance;
+}
+
+/** A picture for the profile's tile (a small data: URL), or null for the usual tile. */
+function setIcon(id, dataUrl) {
+  if (dataUrl !== null && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(dataUrl))) throw new Error('That picture can\'t be used');
+  if (dataUrl && dataUrl.length > 400000) throw new Error('That picture is too big');
+  return set(id, { icon: dataUrl });
+}
+
+/**
+ * A copy of a profile: its own folder with the same mods, worlds, packs and settings, named "<name> (copy)".
+ * A copy of the Stellar Client profile is an ordinary profile with Add Stellar on (there is one Stellar profile).
+ */
+async function duplicate(id) {
+  const source = get(id);
+  const name = `${source.name} (copy)`.slice(0, 40);
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'instance';
+  const copyId = `${slug}-${crypto.randomBytes(3).toString('hex')}`;
+  await fs.promises.cp(dir(id), dir(copyId), {
+    recursive: true,
+    // logs and crash reports belong to the original
+    filter: (src) => !/^(logs|crash-reports)([\\/]|$)/.test(path.relative(dir(id), src)),
+  });
+  const copy = { ...source, id: copyId, name, created: Date.now(), lastPlayed: null, launches: 0, playMs: 0 };
+  if (source.stellar) {
+    copy.stellar = false;
+    copy.addStellar = true;
+  }
+  write(copy);
+  return copy;
+}
+
+module.exports = { dir, get, list, create, update, remove, setVersion, set, rename, addPlayTime, saveSettings, setIcon, duplicate };
