@@ -1385,7 +1385,7 @@ window.STELLAR_SHOP = {
       "name": "Jackpot Dance",
       "slot": "emote",
       "rarity": "LEGENDARY",
-      "description": "A swaggering dance with a lucky pull of the lever: the reels spin, and the coins fly.",
+      "description": "A bouncy, swaggering victory dance on a quick beat, wrapped in a blazing, swirling green aura of luck.",
       "festive": false,
       "price": 500
     },
@@ -1403,7 +1403,7 @@ window.STELLAR_SHOP = {
       "name": "Sun God Laugh",
       "slot": "emote",
       "rarity": "CELESTIAL",
-      "description": "Burst into a glowing white form with cloud-like hair and laugh to the beat of a drum.",
+      "description": "Burst into a glowing white form with cloud-like hair and laugh your head off to the beat of a drum.",
       "festive": false,
       "price": 800
     },
@@ -1421,7 +1421,7 @@ window.STELLAR_SHOP = {
       "name": "Dragon Ride",
       "slot": "emote",
       "rarity": "CELESTIAL",
-      "description": "A long green dragon rises beneath you and carries you round in loops.",
+      "description": "A long green dragon rises beneath you and carries you round in loops, or along with you as you walk.",
       "festive": false,
       "price": 800
     },
@@ -1430,7 +1430,7 @@ window.STELLAR_SHOP = {
       "name": "Spaceship Ride",
       "slot": "emote",
       "rarity": "LEGENDARY",
-      "description": "Hop in a little toy spaceship and hover, bobbing, until you move.",
+      "description": "Hop in a little toy spaceship and hover, bobbing; walk and it flies you along, banking into turns.",
       "festive": false,
       "price": 500
     },
@@ -1457,7 +1457,7 @@ window.STELLAR_SHOP = {
       "name": "Sleigh Ride",
       "slot": "emote",
       "rarity": "LEGENDARY",
-      "description": "Glide along in a festive sleigh piled with gifts, bells jingling.",
+      "description": "Glide along in a festive sleigh piled with gifts, bells jingling; walk and it steers with you.",
       "festive": true,
       "price": 500
     },

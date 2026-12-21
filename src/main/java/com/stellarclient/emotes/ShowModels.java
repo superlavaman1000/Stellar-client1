@@ -35,10 +35,10 @@ final class ShowModels {
 		HAIR_CLOUD(ShowModels::cloudHair),
 		/** A ring of cloud round the neck, in the body's frame. */
 		CLOUD_SCARF(ShowModels::cloudScarf),
-		/** A little slot machine: 20 wide, 12 high, its front at z = 3; origin at the middle of its base. */
-		SLOT_MACHINE(ShowModels::slotMachine),
-		/** Its lever, standing up from the pivot (the origin). */
-		SLOT_LEVER(ShowModels::slotLever),
+		/** Green flames round a figure (the Jackpot Dance's picture), origin on the ground in the middle. */
+		LUCK_AURA(ShowModels::luckAura),
+		/** A laughing face (shut eyes, a wide grin), in the head's frame on the front of the face. */
+		LAUGH_FACE(ShowModels::laughFace),
 		/** The dragon's head, its neck joint at the origin, snout toward +z. */
 		DRAGON_HEAD(ShowModels::dragonHead),
 		/** Its clawed legs, hip at the origin. */
@@ -320,16 +320,19 @@ final class ShowModels {
 
 	private static Voxels cloudHair() {
 		Voxels v = new Voxels(0.5f);
-		int white = 0xFFF7F8FF, shadow = 0xFFD9DDF2;
-		Voxels.Paint puff = (x, y, z) -> glow(mix(white, shadow, clamp((10 - y) / 14.0) * 0.8f + (hash(x, y, z, 51) - 0.5f) * 0.1f));
-		// Puffs piled over the top and back, rising like a flame of cloud.
+		int white = 0xFFFFFFFF, shadow = 0xFFDDE4FF;
+		Voxels.Paint puff = (x, y, z) -> glow(mix(white, shadow, clamp((13 - y) / 16.0) * 0.75f + (hash(x, y, z, 51) - 0.5f) * 0.08f));
+		// A full crown of cloud over the top, back and sides, then three tongues rising up, a little back like white flame.
 		double[][] puffs = {
-			{0, 17, 0, 7.5}, {-6, 16, -2, 6}, {6, 16, -2, 6}, {0, 20, -4, 6.5}, {-4, 23, -6, 5}, {4, 22, -7, 5}, {0, 27, -8, 4.2},
-			{-8, 12, -6, 5}, {8, 12, -6, 5}, {0, 11, -10, 6}, {-6, 7, -9, 4.5}, {6, 7, -9, 4.5}, {-3, 30, -11, 3.2}, {3, 25, -12, 3.5},
-			{-9, 17, 2, 4}, {9, 17, 2, 4},
+			{0, 17, 0, 7.5}, {-6, 16, -1, 6}, {6, 16, -1, 6}, {0, 18, -5, 7}, {-9, 13, -1, 4.2}, {9, 13, -1, 4.2},
+			{0, 11, -9, 6}, {-6, 8, -8, 4.5}, {6, 8, -8, 4.5}, {-4, 16, 6, 3.6}, {4, 16, 6, 3.6},
+			{0, 23, -4, 6}, {0, 28, -5, 5}, {1, 33, -6.5, 4}, {2, 37, -8, 3}, {3, 40, -9, 2},
+			{-7, 21, -3, 4.6}, {-9, 25, -4.5, 3.6}, {-10, 29, -5.5, 2.6}, {-10.5, 32, -6, 1.8},
+			{7, 21, -3, 4.6}, {9, 25, -4.5, 3.6}, {10, 29, -5.5, 2.6}, {10.5, 32, -6, 1.8},
 		};
 		for (double[] p : puffs) v.sphere(p[0] - 0.5, p[1], p[2] - 0.5, p[3], puff);
-		v.carve((x, y, z, c) -> HEAD.at(x, y, z) || z >= 8 && y < 15);
+		// clear of the face (the laughing grin is drawn on it)
+		v.carve((x, y, z, c) -> HEAD.at(x, y, z) || z >= 8 && y < 14);
 		return v.seal(HEAD);
 	}
 
@@ -347,54 +350,64 @@ final class ShowModels {
 		return v;
 	}
 
-	// ------------------------------------------------------------------ the slot machine
+	// ------------------------------------------------------------------ the luck aura and the laughing face
 
-	private static Voxels slotMachine() {
+	/**
+	 * Tongues of green light round a standing figure, for the Jackpot Dance's picture (the dance itself draws its
+	 * aura as moving light). Left open at the front so the figure shows.
+	 */
+	private static Voxels luckAura() {
 		Voxels v = new Voxels(0.5f);
-		int red = 0xFFD8283A, darkRed = 0xFF8E1424, gold = 0xFFF2C14E, deepGold = 0xFFB0802A, black = 0xFF1A1420;
-		// The cabinet: red with a gold frame round the front.
-		v.box(-20, 0, -6, 19, 23, 5, (x, y, z) -> {
-			boolean frame = z >= 4 && (x <= -19 || x >= 18 || y <= 1 || y >= 22);
-			int c = frame ? gold : z <= -5 ? darkRed : red;
-			return shade(c, 0.92f + hash(x, y, z, 61) * 0.1f);
-		});
-		// The arched top with its sign panel.
-		for (int x = -18; x <= 17; x++) {
-			double h = 23 + Math.sqrt(Math.max(0, 1 - Math.pow((x + 0.5) / 18.0, 2))) * 7;
-			for (int y = 24; y <= h; y++)
-				for (int z = -5; z <= 4; z++) v.set(x, y, z, shade(y >= h - 1.2 ? gold : red, 0.92f + hash(x, y, z, 62) * 0.1f));
+		int core = 0xFFDFFFE8, mid = 0xFF35F072, deep = 0xFF0E9C46;
+		for (int i = 0; i < 24; i++) {
+			double a = i / 24.0 * Math.PI * 2 + 0.13;
+			if (Math.sin(a) > 0.45) continue; // the front
+			double r = 17 + hash(i, 0, 0, 71) * 4;
+			double x0 = Math.cos(a) * r, z0 = Math.sin(a) * r * 0.85;
+			double h = 30 + hash(i, 1, 0, 72) * 34;
+			double curl = (hash(i, 2, 0, 73) - 0.5) * 1.2, phase = i;
+			v.sweep(t -> new double[] {x0 * (1 - t * 0.35) + Math.sin(t * 3 + phase) * 2, t * h, z0 * (1 - t * 0.35) + curl * t * 6},
+				t -> 2.3 * (1 - t) + 0.35, 24,
+				(t, x, y, z) -> glow(t < 0.45 ? mix(core, mid, (float) (t / 0.45)) : mix(mid, deep, (float) ((t - 0.45) / 0.55))));
 		}
-		// the sign: a dark panel on the front of the arch with a gold star in it
-		v.box(-9, 25, 5, 8, 28, 5, black);
-		int[][] star = {{-1, 27}, {0, 27}, {-2, 26}, {-1, 26}, {0, 26}, {1, 26}, {-1, 25}, {0, 25}, {-1, 28}, {0, 28}};
-		for (int[] p : star) v.set(p[0], p[1], 5, glow(0xFFFFE070));
-		// Three recessed reel windows (the reels themselves are drawn moving, in front of these).
-		for (int r = -1; r <= 1; r++) {
-			int cx = r * 12;
-			v.carve((x, y, z, c) -> x >= cx - 5 && x <= cx + 4 && y >= 6 && y <= 17 && z >= 4);
-			v.box(cx - 6, 5, 5, cx + 5, 18, 5, (x, y, z) -> x == cx - 6 || x == cx + 5 || y == 5 || y == 18 ? deepGold : 0);
-			// behind the moving reels, a 7 on each (all the picture shows, since it can't draw the reels)
-			v.box(cx - 5, 6, 3, cx + 4, 17, 3, (x, y, z) -> {
-				int dx = x - cx;
-				boolean bar = y >= 14 && y <= 15 && dx >= -3 && dx <= 2;
-				float stem = 2 - (14 - y) * 0.55f;
-				boolean leg = y >= 7 && y < 14 && dx >= Math.round(stem) - 1 && dx <= Math.round(stem);
-				return glow(bar || leg ? 0xFFE0263A : 0xFFF7F3E8);
-			});
-		}
-		// The payout tray at the bottom.
-		v.box(-8, 1, 6, 7, 3, 8, (x, y, z) -> y == 1 || z == 8 ? deepGold : shade(gold, 0.85f));
-		v.carve((x, y, z, c) -> x >= -7 && x <= 6 && y == 3 && z >= 6 && z <= 7);
-		// The lever's mount on its right side.
-		v.box(-23, 8, -2, -21, 13, 1, deepGold);
-		return v.light(2, 0.7f, null);
+		return v;
 	}
 
-	private static Voxels slotLever() {
+	/**
+	 * A huge laughing face for the white form, in the head's frame just in front of the face: eyes squeezed shut
+	 * in two arches and a wide-open grin full of teeth.
+	 */
+	private static Voxels laughFace() {
 		Voxels v = new Voxels(0.5f);
-		v.column(-0.5, -0.5, 0, 15, 0.8, 0.8, (x, y, z) -> shade(0xFFD0D4DC, 0.9f + hash(x, y, z, 63) * 0.1f));
-		v.sphere(-0.5, 17, -0.5, 2.6, (x, y, z) -> shade(0xFFE8303E, 0.9f + hash(x, y, z, 64) * 0.12f + (y > 18 && x < 0 ? 0.25f : 0)));
-		return v.light(2, 0.8f, null);
+		int line = 0xFF241015, inside = 0xFF5E1420, tongue = 0xFFE0606E, teeth = glow(0xFFFFFFFF);
+		// eyes: arches, the head is -8..7 across (half pixels), so the eyes sit round x = -4 and x = 3
+		int[][] arch = {{-2, 0}, {-1, 1}, {0, 2}, {1, 1}, {2, 0}};
+		for (int cx : new int[] {-4, 3}) {
+			for (int[] p : arch) {
+				v.set(cx + p[0], 9 + p[1], 8, line);
+				v.set(cx + p[0], 10 + p[1], 8, line);
+			}
+		}
+		// the grin: a wide D, teeth along the top
+		String[] grin = {
+			"LTTTTTTTTTTL",
+			"LIIIIIIIIIIL",
+			".LIIITTIIIL.",
+			"..LITTTTIL..",
+			"...LLLLLL...",
+		};
+		for (int row = 0; row < grin.length; row++) {
+			for (int col = 0; col < 12; col++) {
+				int c = switch (grin[row].charAt(col)) {
+					case 'L' -> line;
+					case 'T' -> row == 0 ? teeth : tongue;
+					case 'I' -> inside;
+					default -> 0;
+				};
+				if (c != 0) v.set(col - 6, 6 - row, 8, c);
+			}
+		}
+		return v;
 	}
 
 	// ------------------------------------------------------------------ the dragon

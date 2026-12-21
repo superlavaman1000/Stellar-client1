@@ -111,6 +111,11 @@ public final class Clip {
 
 	/** Writes the pose at time t (ticks since the emote began) into out. */
 	public void sample(float t, float[] out) {
+		sample(t, out, 0, 0, 0);
+	}
+
+	/** The same for a player who is moving (see {@link Pose#MOTION}): the clip's layer can steer the pose by it. */
+	public void sample(float t, float[] out, float motion, float turn, float heading) {
 		t = wrap(t);
 		int i = 1;
 		while (i < keys.size() - 1 && keys.get(i).time < t) i++;
@@ -118,6 +123,9 @@ public final class Clip {
 		float span = b.time - a.time;
 		float f = span <= 0 ? 1 : b.ease.apply(Math.max(0, Math.min(1, (t - a.time) / span)));
 		for (int k = 0; k < Pose.SIZE; k++) out[k] = a.pose[k] + (b.pose[k] - a.pose[k]) * f;
+		out[Pose.MOTION] = motion;
+		out[Pose.TURN] = turn;
+		out[Pose.HEADING] = heading;
 		if (layer != null) layer.apply(t, out);
 	}
 }

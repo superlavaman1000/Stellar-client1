@@ -237,35 +237,65 @@ final class ShowClips {
 
 	// ------------------------------------------------------------------ Jackpot Dance
 
-	/** The lever pull, the reels stopping one by one, and the win (ShowProps draws the machine from these). */
-	static final float JACKPOT_PULL = 30, JACKPOT_STOP = 38, JACKPOT_WIN = 49, JACKPOT_LOOP = 72;
+	/**
+	 * The dance's timing, shared with its aura and sounds: the aura bursts out at BURST, the loop starts at LOOP and
+	 * lasts LENGTH ticks, on a beat every BEAT ticks; POSE is the big finishing pose (ticks into the loop).
+	 */
+	static final float JACKPOT_BURST = 10, JACKPOT_LOOP = 14, JACKPOT_BEAT = 8, JACKPOT_LENGTH = 72, JACKPOT_POSE = 58;
 
-	/** Hip shakes, a point at the sky, a pull of the lever, grooving while the reels spin, and arms up for the win. */
+	/**
+	 * A swaggering, bouncy victory dance on a quick beat: arms swung across the body side to side, fists pumped
+	 * at the sky, kicks, a spin, and a wide power pose as the aura flares. Loops until you move.
+	 */
 	private static Clip jackpotDance() {
-		Pose base = rest().torso(-3, 0, 0).head(-4, 0, 0).headFree(0.3f).arms(8, -6, 18).legs(0, 0, 5);
-		Pose shimmyL = base.copy().lean(0, -6).torso(-3, 0, -6).head(-4, 0, 6).arms(14, -4, 28).move(1.4f, 0, 0);
-		Pose shimmyR = shimmyL.mirror();
-		Pose point = rest().rightArm(168, 0, -8).leftArm(-12, 0, 32).torso(-6, -10, 3).head(-14, -8, 0).headFree(0.6f).legs(0, 0, 6).up(0.4f);
-		Pose pull = rest().rightArm(52, 0, 16).leftArm(-14, 0, 34).torso(18, -6, 0).head(2, -4, 0).headFree(0.5f).legs(0, 0, 8).up(-0.9f);
-		Pose grooveDown = base.copy().up(-0.7f).head(3, 0, 0).arms(24, -8, 24).torso(2, 0, 0);
-		Pose grooveUp = base.copy().up(0.3f).head(-8, 0, 0).arms(4, -2, 30).torso(-4, 0, 0);
-		Pose win = rest().arms(12, 0, 146).torso(-10, 0, 0).head(-18, 0, 0).headFree(0.7f).up(4.5f).legs(0, 0, 13);
-		Pose land = rest().arms(10, 0, 136).up(-0.9f).torso(5, 0, 0).head(-8, 0, 0).headFree(0.6f).legs(0, 0, 8);
-		Pose cheerL = land.copy().up(0).lean(0, -5).torso(-4, 0, -5).arms(10, 0, 150);
+		Pose base = rest().legs(0, 0, 6).torso(5, 0, 0).head(-3, 0, 0).headFree(0.35f).arms(22, 0, 18).up(-0.6f);
+		Pose charge = rest().torso(22, 0, 0).head(8, 0, 0).headFree(0.6f).arms(-24, 0, 22).legs(0, 0, 9).up(-1.5f).shoulders(0.8f);
+		Pose burst = rest().torso(-10, 0, 0).head(-16, 0, 0).headFree(0.7f).arms(-10, 0, 62).legs(0, 0, 11).up(0.8f);
+		// swung across to its left, stepping out to the right, hips the other way
+		Pose swingR = rest().move(2.2f, 0, 0).lean(0, -4).torso(6, -18, 0).head(-2, 14, 4).headFree(0.45f)
+			.rightArm(62, 36, 0).leftArm(36, -24, 44).rightLeg(0, 0, 15).leftLeg(0, 0, -2).up(-0.9f);
+		Pose swingL = swingR.mirror();
+		// both fists pumped at the sky, hips popping to one side and then the other
+		Pose pumpR = rest().move(1.2f, 0, 0).lean(0, 4).arms(14, 0, 158).torso(-6, 0, -6).head(-14, 0, -6).headFree(0.45f)
+			.rightLeg(22, 0, 5).leftLeg(-4, 0, 3).up(0.9f);
+		Pose pumpL = pumpR.mirror();
+		Pose pumpLow = rest().arms(18, 0, 122).torso(2, 0, 0).head(-6, 0, 0).headFree(0.45f).legs(0, 0, 7).up(-1.0f);
+		Pose kickR = rest().rightLeg(58, 0, 16).leftLeg(-6, 0, 2).arms(6, 0, 96).torso(-7, 0, 0).head(-6, 0, 0).headFree(0.4f).up(1.4f);
+		Pose kickL = kickR.mirror();
+		Pose spin = rest().arms(4, 0, 84).legs(0, 0, 4).head(-6, 0, 0).headFree(0.6f).up(2.2f);
+		// the finish: wide stance, chest out, head back, arms thrown down and out
+		Pose power = rest().arms(-22, 0, 54).torso(-12, 0, 0).head(-18, 0, 0).headFree(0.85f).legs(0, 0, 13).up(-1.0f).shoulders(0.6f);
+		float L = JACKPOT_LOOP;
 		return new Clip()
-			.at(0, base)
-			.at(4, shimmyL, Clip.Ease.OUT).at(8, shimmyR, Clip.Ease.OUT).at(12, shimmyL, Clip.Ease.OUT).at(16, shimmyR, Clip.Ease.OUT)
-			.at(22, point, Clip.Ease.OUT)
-			.at(26, point.copy().rightArm(172, 0, 12))
-			.at(JACKPOT_PULL, pull, Clip.Ease.SNAP)
-			.at(34, grooveDown).at(38, grooveUp).at(42, grooveDown).at(46, grooveUp)
-			.at(JACKPOT_WIN + 1, win, Clip.Ease.OUT)
-			.at(55, land, Clip.Ease.IN)
-			.at(59, cheerL).at(63, cheerL.mirror())
-			.at(67, base.copy().up(-0.4f))
-			.at(JACKPOT_LOOP, base)
-			.loopFrom(0)
-			.still(JACKPOT_WIN + 2);
+			.at(6, charge, Clip.Ease.OUT)
+			.at(JACKPOT_BURST + 1, burst, Clip.Ease.SNAP)
+			.at(L, base, Clip.Ease.IN)
+			.at(L + 4, swingR, Clip.Ease.OUT).at(L + 12, swingL, Clip.Ease.SMOOTH).at(L + 16, base, Clip.Ease.IN)
+			.at(L + 19, pumpR, Clip.Ease.SNAP).at(L + 21, pumpLow, Clip.Ease.IN).at(L + 23, pumpL, Clip.Ease.SNAP).at(L + 25, pumpLow, Clip.Ease.IN)
+			.at(L + 27, pumpR, Clip.Ease.SNAP).at(L + 29, pumpLow, Clip.Ease.IN).at(L + 31, pumpL, Clip.Ease.SNAP)
+			.at(L + 35, base, Clip.Ease.IN)
+			.at(L + 38, kickR, Clip.Ease.SNAP).at(L + 42, base, Clip.Ease.IN).at(L + 45, kickL, Clip.Ease.SNAP)
+			.at(L + 48, spin, Clip.Ease.OUT).at(L + 55, spin.copy().up(0.6f))
+			.at(L + JACKPOT_POSE, power, Clip.Ease.SNAP)
+			.at(L + JACKPOT_POSE + 8, power.copy().torso(-13, 0, 0).head(-20, 0, 0).arms(-24, 0, 58))
+			.at(L + JACKPOT_LENGTH, base)
+			.loopFrom(L)
+			.still(L + 19.5f)
+			.layer((t, p) -> {
+				if (t < L) return;
+				float u = (t - L) % JACKPOT_LENGTH;
+				// the groove: a bounce of the knees on every half beat, hardest on the beat
+				if (u < 46 || u > JACKPOT_POSE + 10) {
+					float half = (u % (JACKPOT_BEAT / 2)) / (JACKPOT_BEAT / 2);
+					p[Pose.MOVE_UP] -= Mth.sin(half * (float) Math.PI) * (u % JACKPOT_BEAT < JACKPOT_BEAT / 2 ? 0.9f : 0.5f);
+					p[Pose.HEAD_PITCH] += Mth.sin(half * (float) Math.PI) * 3;
+				}
+				// a full turn on the spot between the kicks and the finish
+				if (u > 47 && u < 56) {
+					float f = (u - 47) / 9f;
+					p[Pose.ROOT_YAW] += 360 * f * f * (3 - 2 * f);
+				}
+			});
 	}
 
 	// ------------------------------------------------------------------ Shadow Clones
@@ -295,37 +325,70 @@ final class ShowClips {
 
 	// ------------------------------------------------------------------ Sun God Laugh
 
-	/** The burst into the white form, and the laughing loop's start and length (drum beats are timed from it). */
-	static final float SUN_BURST = 11, SUN_LOOP = 32, SUN_LOOP_LENGTH = 40;
+	/**
+	 * The burst into the white form, the landing, and the laughing loop's start and length. SUN_BEATS are the drum
+	 * beats in the loop (ba-dum ... ba-dum): springy hops on the first two, knee slaps on the others. SUN_HOPS are
+	 * the bounces from foot to foot (ticks into the loop).
+	 */
+	static final float SUN_BURST = 11, SUN_LAND = 22, SUN_LOOP = 28, SUN_LOOP_LENGTH = 48;
+	static final float[] SUN_BEATS = {0, 5, 24, 29}, SUN_HOPS = {12, 17};
 
-	/** Crouch, burst into the air glowing white, land, and laugh: head back holding the belly, then doubled over. */
+	/**
+	 * Crouch, burst into the air glowing white, land, and laugh: head thrown back with the arms flung wide,
+	 * hopping to the drum and swaying from foot to foot, then doubled over slapping a knee, over and over.
+	 */
 	private static Clip sunGodLaugh() {
-		Pose crouch = rest().torso(30, 0, 0).head(14, 0, 0).headFree(0.6f).arms(34, 30, 0).up(-1.2f).legs(0, 0, 5);
-		Pose burst = rest().up(5).arms(0, 0, 150).legs(0, 0, 14).head(-22, 0, 0).headFree(0.8f).torso(-10, 0, 0);
-		Pose land = rest().up(-0.6f).arms(20, 0, 60).legs(0, 0, 8).torso(6, 0, 0);
-		Pose laugh = rest().arms(36, 36, 0).torso(-14, 0, 0).head(-24, 0, 0).headFree(0.9f).legs(0, 0, 7).shoulders(0.4f);
-		Pose bent = rest().arms(44, 38, 0).torso(26, 0, 0).head(2, 0, 0).headFree(0.9f).legs(0, 0, 8).up(-0.4f).shoulders(0.6f);
+		Pose crouch = rest().torso(30, 0, 0).head(10, 0, 0).headFree(0.6f).arms(-20, 0, 26).up(-1.6f).legs(0, 0, 6);
+		Pose burst = rest().up(6).arms(6, 0, 152).legs(0, 0, 16).head(-24, 0, 0).headFree(0.8f).torso(-12, 0, 0);
+		Pose land = rest().up(-1.4f).arms(24, 0, 64).legs(0, 0, 11).torso(12, 0, 0).head(-8, 0, 0).headFree(0.6f);
+		// head back, mouth to the sky, arms thrown wide and up
+		Pose back = rest().torso(-14, 0, 0).head(-22, 0, 0).headFree(0.9f).arms(18, -6, 126).legs(0, 0, 10).shoulders(0.5f);
+		Pose swayR = back.copy().move(1.8f, 0, 0).lean(0, 5).torso(-15, 0, 9).head(-24, 0, 10).rightArm(16, -6, 146).leftArm(22, -8, 104)
+			.rightLeg(0, 0, 3).leftLeg(0, 0, 16);
+		Pose swayL = swayR.mirror();
+		// doubled over, the right hand coming down on the right knee as it comes up
+		Pose wind = rest().torso(14, 0, 0).head(-22, 0, 0).headFree(0.9f).rightArm(118, 0, 42).leftArm(28, -6, 104).legs(0, 0, 9).rightLeg(16, 0, 6)
+			.up(-0.4f).shoulders(0.4f);
+		Pose slap = rest().torso(28, 0, 0).head(-34, 0, 0).headFree(0.9f).rightArm(30, 12, 8).leftArm(24, -6, 112).leftLeg(0, 0, 9).rightLeg(42, 0, 5)
+			.up(-0.2f).shoulders(0.7f);
+		Pose bent = rest().torso(24, 0, 0).head(-30, 0, 0).headFree(0.9f).arms(46, 18, 6).legs(0, 0, 10).up(-0.7f).shoulders(0.8f);
+		float L = SUN_LOOP;
 		return new Clip()
 			.at(8, crouch, Clip.Ease.IN)
 			.at(SUN_BURST + 2, burst, Clip.Ease.OUT)
-			.at(18, burst.copy().up(5.6f).arms(0, 0, 156))
-			.at(24, land, Clip.Ease.IN)
-			.at(SUN_LOOP, laugh, Clip.Ease.OUT)
-			.at(SUN_LOOP + 14, laugh.copy().torso(-16, 0, 0).head(-26, 0, 4))
-			.at(SUN_LOOP + 20, bent)
-			.at(SUN_LOOP + 30, bent.copy().head(4, 0, -4))
-			.at(SUN_LOOP + SUN_LOOP_LENGTH, laugh)
-			.loopFrom(SUN_LOOP)
-			.still(SUN_LOOP + 6)
+			.at(18, burst.copy().up(6.8f).arms(6, 0, 158))
+			.at(SUN_LAND, land, Clip.Ease.IN)
+			.at(L, back, Clip.Ease.OUT)
+			.at(L + 9, back.copy().torso(-16, 0, 0).head(-24, 0, 0).arms(16, -6, 134))
+			.at(L + 12, swayR, Clip.Ease.OUT).at(L + 17, swayL, Clip.Ease.SMOOTH).at(L + 21, back)
+			.at(L + 23, wind, Clip.Ease.OUT)
+			.at(L + 24, slap, Clip.Ease.IN)
+			.at(L + 27, wind.copy().rightArm(100, 0, 38))
+			.at(L + 29, slap, Clip.Ease.IN)
+			.at(L + 33, bent, Clip.Ease.OUT)
+			.at(L + 41, bent.copy().torso(22, 0, 0).head(-31, 0, 4))
+			.at(L + SUN_LOOP_LENGTH, back)
+			.loopFrom(L)
+			.still(L + 4)
 			.layer((t, p) -> {
-				if (t < 26) return;
-				// belly laughs: quick bounces of the chest, shoulders and head
-				float k = Math.min(1, (t - 26) / 6);
-				float b = Mth.sin(t * QUARTER);
-				p[Pose.TORSO_PITCH] += b * 3.5f * k;
-				p[Pose.MOVE_UP] += Math.abs(b) * 0.6f * k;
-				p[Pose.SHOULDERS] += Math.abs(Mth.sin(t * QUARTER + 0.6f)) * 0.5f * k;
-				p[Pose.HEAD_PITCH] -= b * 3 * k;
+				if (t < SUN_LAND) return;
+				float k = Math.min(1, (t - SUN_LAND) / 6);
+				// belly laughs: quick shakes of the chest, shoulders and head
+				float b = Mth.sin(t * 2.2f);
+				p[Pose.TORSO_PITCH] += b * 3.2f * k;
+				p[Pose.SHOULDERS] += Math.abs(Mth.sin(t * 2.2f + 0.6f)) * 0.6f * k;
+				p[Pose.HEAD_PITCH] -= b * 3.5f * k;
+				if (t < L) return;
+				float u = (t - L) % SUN_LOOP_LENGTH;
+				// springy hops on the first two drum beats, and smaller bounces swaying from foot to foot
+				for (int i = 0; i < 2; i++) {
+					float a = (u - SUN_BEATS[i]) / 5;
+					if (a > 0 && a < 1) p[Pose.MOVE_UP] += 3.2f * Mth.sin(a * (float) Math.PI);
+				}
+				for (float h : SUN_HOPS) {
+					float a = (u - h) / 4;
+					if (a > 0 && a < 1) p[Pose.MOVE_UP] += 1.4f * Mth.sin(a * (float) Math.PI);
+				}
 			});
 	}
 
@@ -432,6 +495,68 @@ final class ShowClips {
 			float flat = (float) Math.sqrt(a[0] * a[0] + a[2] * a[2]);
 			return Math.max(-24, Math.min(24, turn / 2 * 180 / (float) Math.PI * 9)) * flat;
 		}
+
+		/** How fast the loop flies (pixels a tick): body points SPACING ticks apart are this far apart times SPACING. */
+		static final float SPEED = R * OMEGA;
+		/** How high the rider is carried while you walk. */
+		static final float TRAVEL_H = 16;
+		/** While walking the body bunches up (its points closer together), so it trails about three and a half blocks. */
+		static final float TRAVEL_SQUEEZE = 0.62f;
+
+		/**
+		 * While you walk: the dragon carries you along, its body trailing straight back from under you with a
+		 * slither, curving round toward the inside of a turn. s is how far along the body (pixels, + ahead of the
+		 * rider, - behind); turn is how fast you turn (degrees a tick, + right). Unturned: facing +z. Its slither
+		 * repeats every lap, so the rider (drawn from the clip's looping time) and the body stay together.
+		 */
+		static float[] travel(float s, float raw, float turn, float[] out) {
+			float back = Math.max(0, -s);
+			float wave = Math.min(1, back / 12);
+			float bend = Math.max(-1, Math.min(1, turn / 8));
+			// +x is the rider's left: a right turn bends the tail round to the right
+			out[0] = Mth.sin(raw * (float) (Math.PI * 8 / LAP) + s * 0.12f) * 2.4f * wave - bend * back * Math.min(back, 36) * 0.011f;
+			out[1] = TRAVEL_H + Mth.sin(raw * (float) (Math.PI * 10 / LAP) + s * 0.15f) * 1.4f * (0.4f + 0.6f * wave) - back * 0.04f;
+			out[2] = s;
+			return out;
+		}
+
+		/**
+		 * Where a point of the body (flight time `at`) is, and which way it heads, between the loop (motion 0) and
+		 * carrying a walking rider (motion 1), turned `heading` degrees to the right. tau is the rider's flight time.
+		 */
+		static void place(float at, float tau, float raw, float motion, float turn, float heading, float[] pos, float[] dir) {
+			at(at, pos);
+			heading(at, dir);
+			float m = motion * Math.min(1, Math.max(0, tau / 6));
+			if (m <= 0.001f) return;
+			float s = (at - tau) * SPEED * TRAVEL_SQUEEZE;
+			float[] p = travel(s, raw, turn, new float[3]), a = travel(s - 0.5f, raw, turn, new float[3]), b = travel(s + 0.5f, raw, turn, new float[3]);
+			float dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+			float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+			// turn the walking shape to the way you're going (heading is to the right, so toward -x)
+			float h = heading * Mth.DEG_TO_RAD, c = Mth.cos(h), sn = Mth.sin(h);
+			float px = p[0] * c - p[2] * sn, pz = p[0] * sn + p[2] * c;
+			float tx = (dx * c - dz * sn) / len, tz = (dx * sn + dz * c) / len, ty = dy / len;
+			pos[0] += (px - pos[0]) * m;
+			pos[1] += (p[1] - pos[1]) * m;
+			pos[2] += (pz - pos[2]) * m;
+			dir[0] += (tx - dir[0]) * m;
+			dir[1] += (ty - dir[1]) * m;
+			dir[2] += (tz - dir[2]) * m;
+			float dl = (float) Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+			if (dl > 1e-4f) {
+				dir[0] /= dl;
+				dir[1] /= dl;
+				dir[2] /= dl;
+			}
+		}
+
+		/** How far the body banks at `at` (degrees to its right), between the loop and walking. */
+		static float bank(float at, float tau, float motion, float turn) {
+			float m = motion * Math.min(1, Math.max(0, tau / 6));
+			float walking = Math.max(-28, Math.min(28, turn * 2.4f));
+			return bank(at) + (walking - bank(at)) * m;
+		}
 	}
 
 	/** The dragon rises under the rider (who hops up astride it) and carries them round in loops until they move. */
@@ -464,8 +589,9 @@ final class ShowClips {
 					seat(p);
 					return;
 				}
-				Dragon.at(tau, pos);
-				float[] dir = Dragon.heading(tau, new float[3]);
+				// round the loop, or carried along while you walk
+				float[] dir = new float[3];
+				Dragon.place(tau, tau, t, p[Pose.MOTION], p[Pose.TURN], p[Pose.HEADING], pos, dir);
 				float flat = (float) Math.sqrt(dir[0] * dir[0] + dir[2] * dir[2]);
 				p[Pose.MOVE_RIGHT] -= pos[0];
 				p[Pose.MOVE_UP] += pos[1];
@@ -473,7 +599,7 @@ final class ShowClips {
 				float k = Math.min(1, tau / 6);
 				p[Pose.ROOT_YAW] += (float) Math.toDegrees(Math.atan2(-dir[0], dir[2])) * Math.min(1, flat * 3);
 				p[Pose.ROOT_PITCH] -= (float) Math.toDegrees(Math.atan2(dir[1], flat)) * 0.8f * k;
-				p[Pose.ROOT_ROLL] -= Dragon.bank(tau) * k;
+				p[Pose.ROOT_ROLL] -= Dragon.bank(tau, tau, p[Pose.MOTION], p[Pose.TURN]) * k;
 				seat(p);
 				// sway with the dragon's body
 				p[Pose.TORSO_ROLL] += Mth.sin(t * 8 * (float) Math.PI / Dragon.LAP) * 2;
@@ -492,9 +618,11 @@ final class ShowClips {
 		// every sway fits its loop (SHIP_LOOP ticks) a whole number of times, so the loop has no seam
 		float w = 2 * (float) Math.PI / SHIP_LOOP;
 		p[Pose.MOVE_UP] += rise + Mth.sin(t * w * 3) * 1.5f * live;
-		p[Pose.ROOT_PITCH] += (Mth.sin(t * w * 2) * 3 - 1) * live;
-		p[Pose.ROOT_ROLL] += Mth.sin(t * w * 3 + 1) * 4 * live;
-		p[Pose.ROOT_YAW] += Mth.sin(t * w) * 9 * live;
+		// Steered: nose down into the way you go, banking into turns; the idle sway settles while it flies.
+		float m = p[Pose.MOTION], calm = 1 - 0.7f * m;
+		p[Pose.ROOT_PITCH] += (Mth.sin(t * w * 2) * 3 * calm - 1) * live + 7 * m;
+		p[Pose.ROOT_ROLL] += Mth.sin(t * w * 3 + 1) * 4 * calm * live - EmoteClips.bank(p, 2.6f, 26);
+		p[Pose.ROOT_YAW] += Mth.sin(t * w) * 9 * calm * live + p[Pose.HEADING];
 	}
 
 	private static Clip spaceshipRide() {
