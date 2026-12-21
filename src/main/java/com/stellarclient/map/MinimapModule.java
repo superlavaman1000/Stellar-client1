@@ -67,6 +67,8 @@ public class MinimapModule extends HudModule {
 	public final BooleanSetting mobs = add(new BooleanSetting("mobs", "Show hostile mobs", false));
 	public final BooleanSetting animals = add(new BooleanSetting("animals", "Show animals", false));
 	public final NumberSetting entityLimit = add(new NumberSetting("entity_limit", "Most players and mobs shown", 24, 4, 64, 1, ""));
+	/** Glow outlines round players and mobs in the world while the player list key is held: singleplayer only (see EntityOutlines). */
+	public final BooleanSetting tabOutlines = add(new BooleanSetting("tab_outlines", "Glow outlines on players and mobs while you hold the player list key (singleplayer only)", true));
 	public final BooleanSetting waypoints = add(new BooleanSetting("waypoints", "Show waypoints", true));
 	public final NumberSetting waypointLimit = add(new NumberSetting("waypoint_limit", "Most waypoints shown", 8, 1, 24, 1, ""));
 	public final ModeSetting waypointNames = add(new ModeSetting("waypoint_names", "Waypoint names", "Nearest", "Off", "Nearest", "All"));
