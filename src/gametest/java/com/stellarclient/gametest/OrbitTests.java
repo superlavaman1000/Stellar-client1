@@ -1045,8 +1045,19 @@ final class OrbitTests {
 		}
 		check("the mod ships the hub data", data != null, data == null ? "missing" : data.chunks.size() + " chunks, " + data.header.get("minecraft").getAsString());
 		if (data == null) return;
+		// The PLAY wall's map signs (OrbitMaps.hubSigns) and Concourse signs (OrbitConcourse.hall) go up whenever you reach
+		// the hub, on top of the data: take them down to compare, then back up with /hub.
+		server(ctx, p -> {
+			for (int x = -3; x <= 3; x++) for (int y = 68; y <= 69; y++) {
+				var pos = new net.minecraft.core.BlockPos(x, y, 12);
+				if (p.level().getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.WallSignBlock)
+					p.level().setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+			}
+			return null;
+		}, 400);
 		List<String> diff = server(ctx, p -> HubExport.verify((ServerLevel) p.level(), data, 10), 4000);
 		// 1.21.11 and newer have everything the hub holds; older versions list what they left out, each with the version it needs.
+		run(ctx, "hub", 10);
 		boolean complete = HubVersions.compare(HubVersions.running(), "1.21.11") >= 0;
 		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
 		List<String> report = readLines(dir.resolve(HubBuilder.REPORT));

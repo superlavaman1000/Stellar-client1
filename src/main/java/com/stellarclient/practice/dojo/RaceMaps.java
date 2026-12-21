@@ -243,7 +243,7 @@ final class RaceMaps {
    if(h<bottom)continue;
    height[x+R][z+R]=h;
    for(int y=bottom;y<=h;y++){
-    String b=y<h-3?(hash(x,y,z)%8==0?"andesite":hash(x,z,y)%13==0?"diorite":"stone"):surface(x,h,z);
+    String b=y<h-3?cliff(x,y,z):surface(x,h,z);
     c.set(x,y,z,b);
    }
   }
