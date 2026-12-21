@@ -489,7 +489,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "自分専用の練習ワールドでKremyryTheTrainerと対戦。トレーナーは人のように戦います。ストレイフ、Wタップ、ジャンプリセットがラウンドごとに変わり、低いレベルでは初心者のミスもします。/duelでMCTiersのモード（Crystal、Sword、UHC、Pot、NethPot、SMP、Axe、Mace）を選ぶと、お互いにMCTiersのキットを持ち、ボットはそのモードらしい戦い方をし、あなたがラウンドに勝つたびに強くなります。腕前に合わせてレベルが変わる6種類のドリル（/drills）で練習し、City、Desert Oasis、Dojoの3つのマップで戦えます。Concourseには、すべてのアリーナ、マップ、ドリル、コースへのボタンがあり、タイム計測付きのパルクールと氷のコースが6つあります。ランチャーのPracticeボタンから始められます。"
+            "desc": "自分専用の練習ワールドでFixzyTheBotと対戦。ドリルはKremyryTheTrainerが担当します。ボットは人のように戦います。ストレイフ、Wタップ、ジャンプリセットがラウンドごとに変わり、低いレベルでは初心者のミスもします。/duelでMCTiersのモード（Crystal、Sword、UHC、Pot、NethPot、SMP、Axe、Mace）を選ぶと、お互いにMCTiersのキットを持ち、ボットはそのモードらしい戦い方をし、あなたがラウンドに勝つたびに強くなります。腕前に合わせてレベルが変わる6種類のドリル（/drills）で練習し、City、Desert Oasis、Dojoの3つのマップで戦えます。Concourseには、すべてのアリーナ、マップ、ドリル、コースへのボタンがあり、タイム計測付きのパルクールと氷のコースが6つあります。ランチャーのPracticeボタンから始められます。"
           },
           "insights": {
             "title": "Stellar Insights",

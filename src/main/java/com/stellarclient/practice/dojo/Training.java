@@ -205,7 +205,7 @@ final class Training {
    if(!initialized){room.headers();help();}
   }else{
    room.docks(area);
-   if(orbit==null)say(ARENAS[area].toUpperCase(Locale.ROOT)+"   /   Blue pad is yours. Red pad is "+Rival.TRAINER_NAME+"'s.");
+   if(orbit==null)say(ARENAS[area].toUpperCase(Locale.ROOT)+"   /   Blue pad is yours. Red pad is "+Rival.NAME+"'s.");
    bar(OrbitMaps.map(area)?OrbitMaps.bar(area):area==0?"Protected platform  /  Your builds can break":deep?"Breakable terrain down to deepslate  /  /resetarena restores it":"Breakable terrain  /  /resetarena restores it");
    if(next==0)links("Practice","spawnbot","removebot","resetarena","hub");
   }
@@ -254,7 +254,7 @@ final class Training {
   set[won?0:1]++;
   int ft=BotKit.FT[mode];
   if(set[0]>=ft||set[1]>=ft){
-   say((set[0]>=ft?"You won the first to "+ft+", ":Rival.TRAINER_NAME+" won the first to "+ft+", ")+set[0]+"-"+set[1]+". A new set starts.");
+   say((set[0]>=ft?"You won the first to "+ft+", ":Rival.NAME+" won the first to "+ft+", ")+set[0]+"-"+set[1]+". A new set starts.");
    set[0]=set[1]=0;
   }else say((won?"Round won":"Round lost")+"   /   "+set[0]+"-"+set[1]+"   /   first to "+ft);
   next=60;
@@ -286,7 +286,7 @@ final class Training {
   for(int y=65;y<=66;y++)w.setBlock(new BlockPos(x,y,z),Blocks.AIR.defaultBlockState(),18);
   w.setBlock(new BlockPos(x,64,z),Blocks.REDSTONE_BLOCK.defaultBlockState(),18);
   var pos=new Vec3(x+.5,65,z+.5);
-  bot=new Rival(w,pos,0,true);bot.practice=true;
+  bot=new Rival(w,pos,0,false);bot.practice=true;
   bot.skill=adaptive()?skills[mode]:0;
   bot.tracking=options[4]==1;bot.infinite=options[7]==1&&mode==0;
   // Still skips AI movement but keeps normal player physics. Only Pinned locks the spawn point.
@@ -306,8 +306,8 @@ final class Training {
   Protection.player(bot);
   server.getPlayerList().broadcastAll(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(bot)));
   w.addNewPlayer(bot);bot.ready=true;clock=options[5]==1?30:0;
-  if(mode>0)say(Rival.TRAINER_NAME+"   /   "+Loadout.NAMES[mode-1]+" kit   /   "+difficulty()+"   /   round "+(set[0]+set[1]+1)+", "+set[0]+"-"+set[1]+" (first to "+BotKit.FT[mode]+")");
-  else say(Rival.TRAINER_NAME+"   /   "+VALUES[0][options[0]]+"   /   "+VALUES[5][options[5]]+"   /   "+difficulty());
+  if(mode>0)say(Rival.NAME+"   /   "+Loadout.NAMES[mode-1]+" kit   /   "+difficulty()+"   /   round "+(set[0]+set[1]+1)+", "+set[0]+"-"+set[1]+" (first to "+BotKit.FT[mode]+")");
+  else say(Rival.NAME+"   /   "+VALUES[0][options[0]]+"   /   "+VALUES[5][options[5]]+"   /   "+difficulty());
  }
  boolean pressed(BlockPos pos){
   var state=w.getBlockState(pos);
@@ -406,6 +406,6 @@ final class Training {
   }
   if(clock>0)clock--;
   bot.think(p,options[5]==1?1+options[6]:0,mode>0||options[3]==1,clock==0);
-  if(frames%5==0)bar(Rival.TRAINER_NAME+"    "+(int)Math.ceil(bot.getHealth())+" HP    /    "+(options[5]==1?difficulty():VALUES[5][options[5]])+"    /    "+score[0]+" W   "+score[1]+" L    /hub");
+  if(frames%5==0)bar(Rival.NAME+"    "+(int)Math.ceil(bot.getHealth())+" HP    /    "+(options[5]==1?difficulty():VALUES[5][options[5]])+"    /    "+score[0]+" W   "+score[1]+" L    /hub");
  }
 }

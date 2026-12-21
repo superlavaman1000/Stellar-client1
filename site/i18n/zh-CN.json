@@ -489,7 +489,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "在你自己的练习世界里和 KremyryTheTrainer 对战。教练像真人一样战斗：每局的横移、W 键重置和跳跃重置都不同，低等级时还会犯新手错误。用 /duel 选择一个 MCTiers 模式（Crystal、Sword、UHC、Pot、NethPot、SMP、Axe 或 Mace）：你们都会拿到 MCTiers 的套组，它会按这个模式的打法战斗，你每赢一局它就变强一点。还可以用 6 项训练（/drills）练习，难度会跟着你的表现调整，并在 City、Desert Oasis 和 Dojo 3 张地图上对战。Concourse 广场为每个竞技场、地图、训练和赛道都设有按钮，其中包括 6 条计时的跑酷和冰面赛道。从启动器的练习按钮进入。"
+            "desc": "在你自己的练习世界里和 FixzyTheBot 对战，训练项目由 KremyryTheTrainer 负责。机器人像真人一样战斗：每局的横移、W 键重置和跳跃重置都不同，低等级时还会犯新手错误。用 /duel 选择一个 MCTiers 模式（Crystal、Sword、UHC、Pot、NethPot、SMP、Axe 或 Mace）：你们都会拿到 MCTiers 的套组，它会按这个模式的打法战斗，你每赢一局它就变强一点。还可以用 6 项训练（/drills）练习，难度会跟着你的表现调整，并在 City、Desert Oasis 和 Dojo 3 张地图上对战。Concourse 广场为每个竞技场、地图、训练和赛道都设有按钮，其中包括 6 条计时的跑酷和冰面赛道。从启动器的练习按钮进入。"
           },
           "insights": {
             "title": "Stellar Insights",

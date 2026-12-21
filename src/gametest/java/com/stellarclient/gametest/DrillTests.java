@@ -861,7 +861,7 @@ final class DrillTests {
 		String tag = ctx.computeOnClient(mc -> mc.level.players().stream().filter(p -> p != mc.player)
 			.map(p -> com.stellarclient.practice.BotLook.health(p, p.getDisplayName()).getString()).findFirst().orElse("none"));
 		String named = server(ctx, p -> { Player b = bot(p); return b == null ? "none" : b.getName().getString(); });
-		check("the trainer is KremyryTheTrainer (name tag and chat)", tag.startsWith("KremyryTheTrainer") && named.equals("KremyryTheTrainer"), tag + " / " + named);
+		check("the duel bot is FixzyTheBot (name tag and chat)", tag.startsWith("FixzyTheBot") && named.equals("FixzyTheBot"), tag + " / " + named);
 		check("you and the bot both carry the Mace kit", kit.equals("minecraft:mace minecraft:wind_charge minecraft:mace"), kit);
 		double top = 0;
 		for (int i = 0; i < 50 && !s.get("used").contains("smash:"); i++) {

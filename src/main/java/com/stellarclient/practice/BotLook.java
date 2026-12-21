@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 import static net.minecraft.ChatFormatting.*;
 
 /**
- * How the practice bot (FixzyTheBot, or KremyryTheTrainer in the practice hub) looks on your screen: it wears your own skin (in singleplayer, where
+ * How the practice bot (FixzyTheBot in duels, KremyryTheTrainer in the drills) looks on your screen: it wears your own skin (in singleplayer, where
  * it is your local sparring partner) and its name tag shows its health. These were the Fixzy-Orbit and
  * Fixzy-Hearts add-ons; when those jars are still installed they do it instead.
  */
@@ -18,7 +18,7 @@ public final class BotLook {
 	/** The bot's identity, the same as in Rival. */
 	public static final UUID BOT = UUID.fromString("ce83e929-2c0a-3d26-88bf-537e72f289dc");
 	public static final String NAME = "FixzyTheBot";
-	/** In the practice hub it is the trainer: KremyryTrainer underneath (16 characters at most), KremyryTheTrainer on its name tag. */
+	/** In the drills it is the trainer: KremyryTrainer underneath (16 characters at most), KremyryTheTrainer on its name tag. */
 	public static final String TRAINER = "KremyryTrainer", TRAINER_NAME = "KremyryTheTrainer";
 
 	private static boolean bot(String name) {

@@ -196,7 +196,7 @@ public final class OrbitHub {
     {"arena sand","Desert. Dig to deepslate."},{"arena forest","Forest. Dig to deepslate."}});
   links("Maps",OrbitMaps.menu());
   links("Duel",duelLinks());
-  links("Bot",new String[][]{{"spawnbot","Spawn KremyryTheTrainer in the arena."},{"removebot","Dismiss the bot."},{"resetarena","Restore the arena."},
+  links("Bot",new String[][]{{"spawnbot","Spawn FixzyTheBot in the arena."},{"removebot","Dismiss the bot."},{"resetarena","Restore the arena."},
     {"bot dummy","Stands still, takes knockback."},{"bot pinned","Locked in place."},{"bot hard","Fights back at full strength."},{"bot stats","Wins, losses and streak."}});
   links("Create",new String[][]{{"builder on","Creative building. Changes stay."},{"builder off","Back to play."},{"exportmap","Save a shareable ZIP of this map."}});
  }

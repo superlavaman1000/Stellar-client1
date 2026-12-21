@@ -368,7 +368,7 @@ final class OrbitTests {
 		check("deepslate digging (add-on)", deep.endsWith(" true"), deep);
 		run(ctx, "spawnbot", 40);
 		String bot = ctx.computeOnClient(mc -> mc.level.players().stream().filter(p -> p != mc.player).map(p -> p.getGameProfile().name()).findFirst().orElse("none"));
-		check("bot spawns (add-on)", bot.equals("KremyryTrainer"), bot);
+		check("bot spawns (add-on)", bot.equals("FixzyTheBot"), bot);
 		faceBot(ctx);
 		ctx.takeScreenshot("orbitcompat-02-arena-bot");
 		run(ctx, "removebot", 4);
@@ -623,7 +623,7 @@ final class OrbitTests {
 			check("arena " + ARENAS[a] + ": mining " + (a > 0 ? "allowed down to deepslate" : "blocked") + ", reset restores", dig.equals(a > 0 ? "true true/true true" : "false - true"), dig);
 			run(ctx, "spawnbot", 30);
 			String bot = ctx.computeOnClient(mc -> mc.level.players().stream().filter(p -> p != mc.player).map(p -> p.getGameProfile().name()).findFirst().orElse("none"));
-			check("arena " + ARENAS[a] + ": the bot", bot.equals("KremyryTrainer"), bot);
+			check("arena " + ARENAS[a] + ": the bot", bot.equals("FixzyTheBot"), bot);
 			if (i == 1 || i == 3) {
 				ctx.waitTicks(30);
 				faceBot(ctx);

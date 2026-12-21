@@ -489,7 +489,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Kämpf in deiner eigenen Trainingswelt gegen KremyryTheTrainer. Der Trainer spielt wie ein Mensch: Er strafet, W-tappt und macht Jump-Resets jede Runde anders, und auf niedrigen Stufen macht er Anfängerfehler. Wähle mit /duel einen MCTiers-Modus (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe oder Mace): Ihr bekommt beide das MCTiers-Kit, er kämpft so, wie dieser Modus gespielt wird, und wird mit jeder gewonnenen Runde stärker. Trainiere mit 6 Drills (/drills), deren Stufen sich deinem Können anpassen, und kämpfe auf 3 Maps: City, Desert Oasis und Dojo. Der Concourse hat einen Button für jede Arena, Map, jeden Drill und jeden Kurs, darunter 6 Parkour- und Eiskurse auf Zeit. Starte ihn über den Practice-Button im Launcher."
+            "desc": "Kämpf in deiner eigenen Trainingswelt gegen FixzyTheBot; KremyryTheTrainer leitet die Übungen. Der Bot spielt wie ein Mensch: Er strafet, W-tappt und macht Jump-Resets jede Runde anders, und auf niedrigen Stufen macht er Anfängerfehler. Wähle mit /duel einen MCTiers-Modus (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe oder Mace): Ihr bekommt beide das MCTiers-Kit, er kämpft so, wie dieser Modus gespielt wird, und wird mit jeder gewonnenen Runde stärker. Trainiere mit 6 Drills (/drills), deren Stufen sich deinem Können anpassen, und kämpfe auf 3 Maps: City, Desert Oasis und Dojo. Der Concourse hat einen Button für jede Arena, Map, jeden Drill und jeden Kurs, darunter 6 Parkour- und Eiskurse auf Zeit. Starte ihn über den Practice-Button im Launcher."
           },
           "insights": {
             "title": "Stellar Insights",

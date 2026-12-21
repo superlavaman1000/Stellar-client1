@@ -489,7 +489,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Walcz z KremyryTheTrainer we własnym świecie treningowym. Trener gra jak człowiek: strafe'uje, robi W-tapy i jump resety inaczej w każdej rundzie, a na niskich poziomach popełnia błędy początkujących. Wybierz tryb MCTiers komendą /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe lub Mace): oboje dostajecie kit z MCTiers, bot walczy tak, jak gra się w tym trybie, i staje się trudniejszy z każdą wygraną przez ciebie rundą. Trenuj w 6 ćwiczeniach (/drills), których poziom dopasowuje się do twoich wyników, i walcz na 3 mapach: City, Desert Oasis i Dojo. Concourse ma przycisk do każdej areny, mapy, ćwiczenia i trasy, w tym 6 tras parkour i lodowych na czas. Odpalasz go przyciskiem Practice w launcherze."
+            "desc": "Walcz z FixzyTheBot we własnym świecie treningowym; KremyryTheTrainer prowadzi ćwiczenia. Bot gra jak człowiek: strafe'uje, robi W-tapy i jump resety inaczej w każdej rundzie, a na niskich poziomach popełnia błędy początkujących. Wybierz tryb MCTiers komendą /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe lub Mace): oboje dostajecie kit z MCTiers, bot walczy tak, jak gra się w tym trybie, i staje się trudniejszy z każdą wygraną przez ciebie rundą. Trenuj w 6 ćwiczeniach (/drills), których poziom dopasowuje się do twoich wyników, i walcz na 3 mapach: City, Desert Oasis i Dojo. Concourse ma przycisk do każdej areny, mapy, ćwiczenia i trasy, w tym 6 tras parkour i lodowych na czas. Odpalasz go przyciskiem Practice w launcherze."
           },
           "insights": {
             "title": "Stellar Insights",

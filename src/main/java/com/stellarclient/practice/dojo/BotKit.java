@@ -19,7 +19,7 @@ import net.minecraft.world.phys.*;
 import net.minecraft.core.component.DataComponents;
 
 /**
- * How the trainer (KremyryTheTrainer) fights with an MCTiers kit (Loadout 1-8): it carries the whole kit and uses it like a player of
+ * How the duel bot (FixzyTheBot) fights with an MCTiers kit (Loadout 1-8): it carries the whole kit and uses it like a player of
  * that mode. Pot and NethPot throw Healing II at their feet; UHC, SMP, NethPot, Crystal and Mace eat golden apples;
  * Mace jumps with a wind charge and smashes on the way down (axe first if your shield is up); an axe breaks your
  * shield; pearls close distance; UHC and Axe shoot from range; Crystal places obsidian and crystals next to you;
