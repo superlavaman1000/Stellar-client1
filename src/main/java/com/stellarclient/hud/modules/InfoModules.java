@@ -59,7 +59,7 @@ public final class InfoModules {
 			new SimpleText("resource_packs", "Resource Pack Display", "The resource packs you have turned on.", Category.HUD, 4, row(14), true,
 				InfoModules::packs, mc -> "Packs", mc -> InfoModules.packs(mc) != null),
 			new SimpleText("music", "Music Display", "The name of the music track that's playing.", Category.HUD, 4, row(15), true,
-				InfoModules::music, mc -> "♪", mc -> mc.getMusicManager().getCurrentMusicTranslationKey() != null),
+				InfoModules::music, mc -> "♪", mc -> mc.getMusicManager().getCurrentMusicTranslationKey() != null || com.stellarclient.music.CustomMusic.playing() != null),
 			connection(row(16))
 		);
 	}
@@ -199,6 +199,8 @@ public final class InfoModules {
 
 	/** The playing track's name, as the "Now playing" toast shows it. */
 	static String music(Minecraft mc) {
+		String custom = com.stellarclient.music.CustomMusic.playing(); // Custom Music's track, while it plays
+		if (custom != null) return custom.length() > 40 ? custom.substring(0, 39) + "…" : custom;
 		String key = mc.getMusicManager().getCurrentMusicTranslationKey();
 		return key == null ? "" : net.minecraft.network.chat.Component.translatable(key.replace("/", ".")).getString();
 	}

@@ -78,6 +78,7 @@
 		"WorldOpenFlowsMixin",
 		"SoundEngineAccessor",
 		"SoundManagerAccessor",
+		"MusicManagerMixin",
 		"LocatorBarMixin",
 		"LivingEntityUseItemAccessor",
 		"ShieldFixPoseMixin",
