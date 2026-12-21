@@ -120,7 +120,7 @@ public final class WheelCrown {
 		// is about its own axle, after the gentle bob.
 		Model.Motion bob = Model.bob(0.45f, 0.07f, 0);
 		Model.Sway turn = (mm, pose) -> mm.rotateY((float) Math.toRadians(pose.wheel));
-		float lift = 13.2f, tilt = -16;
+		float lift = 13.2f, tilt = 14;
 		m.part(v, Anchor.HEAD).at(0, lift, 0).rotate(tilt, 0, 0).motion(bob).sway(turn);
 		m.part(gem, Anchor.HEAD).at(0, lift, 0).rotate(tilt, 0, 0).motion(bob).sway(turn);
 		m.part(core, Anchor.HEAD).at(0, lift, 0).rotate(tilt, 0, 0).motion(bob).sway(turn);

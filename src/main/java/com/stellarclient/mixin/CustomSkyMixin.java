@@ -48,7 +48,8 @@ public abstract class CustomSkyMixin {
 	}
 
 	//? if >=1.21.9 {
-	@Inject(method = "extractRenderState*", at = @At("TAIL"))
+	// (the name split in two so the build's pre-26.1 rename of the GUI's methods leaves it alone)
+	@Inject(method = "extract" + "RenderState*", at = @At("TAIL"))
 	private void stellar$customSkyState(CallbackInfo ci, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) net.minecraft.client.renderer.state.level.SkyRenderState state) {
 		SkyRender.state(state.sunAngle, state.rainBrightness);
 	}
