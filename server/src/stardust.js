@@ -38,6 +38,14 @@ const AWARDS = {
   STELLAR_TESTER: {
     has: (u) => Array.isArray(u.awards) && u.awards.includes('STELLAR_TESTER'),
   },
+  /** For players who support Stellar by buying Stardust (written to the account with `award` when that exists). */
+  SUPPORTER: {
+    has: (u) => Array.isArray(u.awards) && u.awards.includes('SUPPORTER'),
+  },
+  /** For linking a Discord account to Stellar (/link in the Stellar Discord). */
+  DISCORD_LINKED: {
+    has: (u) => Array.isArray(u.awards) && u.awards.includes('DISCORD_LINKED'),
+  },
 };
 
 const isEarned = (id) => id in EARNED;

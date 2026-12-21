@@ -152,7 +152,7 @@
       "name": "First 100",
       "slot": "cape",
       "rarity": "EXCLUSIVE",
-      "description": "Black velvet and gold leaf, worn only by the first hundred players of Stellar.",
+      "description": "A golden crowned S over a laurel, worn only by the first hundred players of Stellar.",
       "festive": false,
       "earned": "Given to the first 100 players to sign in to Stellar",
       "animated": true
@@ -162,9 +162,29 @@
       "name": "Stellar Tester",
       "slot": "cape",
       "rarity": "EXCLUSIVE",
-      "description": "The Stellar mark on a blueprint of the stars, for everyone who tested Stellar before launch.",
+      "description": "A glitching cyan S over glowing circuits, for everyone who tested Stellar before launch.",
       "festive": false,
       "earned": "Given to everyone who signs in to Stellar during the testing period",
+      "animated": true
+    },
+    {
+      "id": "SUPPORTER",
+      "name": "Supporter",
+      "slot": "cape",
+      "rarity": "EXCLUSIVE",
+      "description": "A violet S circled by an orbiting star above purple peaks, for players who support Stellar.",
+      "festive": false,
+      "earned": "Given to players who support Stellar by buying Stardust",
+      "animated": true
+    },
+    {
+      "id": "DISCORD_LINKED",
+      "name": "Discord Linked",
+      "slot": "cape",
+      "rarity": "EXCLUSIVE",
+      "description": "A glowing S between a chat bubble and a controller, with a pulsing online light.",
+      "festive": false,
+      "earned": "Given for linking your Discord account to Stellar (/link in the Stellar Discord)",
       "animated": true
     },
     {

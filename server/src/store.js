@@ -11,6 +11,11 @@ class Store {
     this.workshop = {};
     this.reports = [];
     /**
+     * Discord linking: `links` maps a Discord user id to the Minecraft account it linked, for good (one each
+     * way); `invite` is the community invite the Discord bot reported.
+     */
+    this.discord = { links: {}, invite: '' };
+    /**
      * The highest join number ever given out. Each account gets the next one the first time it signs in and
      * keeps it for good; numbers are never reused, even if an account is removed.
      */
@@ -23,6 +28,9 @@ class Store {
         this.users = saved.users || {};
         this.workshop = saved.workshop || {};
         this.reports = saved.reports || [];
+        if (saved.discord && typeof saved.discord === 'object') {
+          this.discord = { links: saved.discord.links || {}, invite: typeof saved.discord.invite === 'string' ? saved.discord.invite : '' };
+        }
         this.joinCount = Number.isInteger(saved.joinCount) && saved.joinCount > 0 ? saved.joinCount : 0;
       } catch (e) {
         console.error('Could not read', file, e.message);
@@ -92,7 +100,7 @@ class Store {
     if (!this.file) return;
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     const tmp = this.file + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify({ users: this.users, workshop: this.workshop, reports: this.reports, joinCount: this.joinCount }));
+    fs.writeFileSync(tmp, JSON.stringify({ users: this.users, workshop: this.workshop, reports: this.reports, joinCount: this.joinCount, discord: this.discord }));
     fs.renameSync(tmp, this.file);
   }
 }

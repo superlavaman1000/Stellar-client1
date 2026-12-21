@@ -1,10 +1,9 @@
 {
   "fps": 20,
   "layers": [
-    {"image": "first_100_base"},
-    {"image": "first_100_aura", "blend": "add", "period": 7, "keys": [0, 0.35, 0.5, 1]},
-    {"image": "first_100_sheen", "blend": "add", "scroll": [120, 0], "mask": "first_100_gold"},
-    {"image": "first_100_sparkle", "blend": "add", "frames": 10, "frameTime": 0.5, "crossfade": true},
-    {"image": "first_100_dust", "blend": "add", "opacity": 0.55, "scroll": [1.5, -7], "wave": [3, 90, 0.1]}
+    {"image": "@art"},
+    {"image": "@art", "blend": "add", "mask": "first_100_bright", "opacity": 0.35, "period": 4, "keys": [0, 0, 0.5, 1, 1, 0]},
+    {"image": "first_100_sheen", "blend": "add", "scroll": [55, 0], "mask": "first_100_bright", "opacity": 0.8},
+    {"image": "first_100_sparks", "blend": "add", "frames": 8, "frameTime": 0.45, "crossfade": true}
   ]
 }

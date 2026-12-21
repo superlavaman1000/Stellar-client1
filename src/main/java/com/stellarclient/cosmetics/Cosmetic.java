@@ -36,8 +36,10 @@ public enum Cosmetic {
 	TORII("Torii", Slot.CAPE, Rarity.RARE, "A pixel-art torii gate standing in misty water.", "torii", false),
 	GOLDEN_HOUR("Golden Hour", Slot.CAPE, Rarity.UNCOMMON, "Pixel-art sunlight sparkling on the sea.", "golden_hour", false),
 	// Earned capes: never sold. Stellar Social decides who has them (AWARDS in server/src/stardust.js); the last text says how.
-	FIRST_100("First 100", Slot.CAPE, Rarity.EXCLUSIVE, "Black velvet and gold leaf, worn only by the first hundred players of Stellar.", "first_100", false, "Given to the first 100 players to sign in to Stellar"),
-	STELLAR_TESTER("Stellar Tester", Slot.CAPE, Rarity.EXCLUSIVE, "The Stellar mark on a blueprint of the stars, for everyone who tested Stellar before launch.", "stellar_tester", false, "Given to everyone who signs in to Stellar during the testing period"),
+	FIRST_100("First 100", Slot.CAPE, Rarity.EXCLUSIVE, "A golden crowned S over a laurel, worn only by the first hundred players of Stellar.", "first_100", false, "Given to the first 100 players to sign in to Stellar"),
+	STELLAR_TESTER("Stellar Tester", Slot.CAPE, Rarity.EXCLUSIVE, "A glitching cyan S over glowing circuits, for everyone who tested Stellar before launch.", "stellar_tester", false, "Given to everyone who signs in to Stellar during the testing period"),
+	SUPPORTER("Supporter", Slot.CAPE, Rarity.EXCLUSIVE, "A violet S circled by an orbiting star above purple peaks, for players who support Stellar.", "supporter", false, "Given to players who support Stellar by buying Stardust"),
+	DISCORD_LINKED("Discord Linked", Slot.CAPE, Rarity.EXCLUSIVE, "A glowing S between a chat bubble and a controller, with a pulsing online light.", "discord_linked", false, "Given for linking your Discord account to Stellar (/link in the Stellar Discord)"),
 	// Animated capes: layers and timing in textures/cosmetics/capes/anim (painted by tools/capes/CapeAnimated.java, played by CapeAnimations).
 	GALAXY_DRIFT("Drifting Galaxy", Slot.CAPE, Rarity.CELESTIAL, "A spiral galaxy among stars that drift and twinkle.", "galaxy_drift", false),
 	MOLTEN("Molten", Slot.CAPE, Rarity.LEGENDARY, "Lava flowing under a crust of cracked black rock.", "molten", false),
