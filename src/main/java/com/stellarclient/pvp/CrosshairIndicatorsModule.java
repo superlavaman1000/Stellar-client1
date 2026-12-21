@@ -339,7 +339,7 @@ public class CrosshairIndicatorsModule extends Module {
 	}
 
 	/** Part of a ring of radius r and thickness t, from angle a0 to a1 (radians, clockwise from the top). */
-	static void ring(GuiGraphicsExtractor g, float r, int t, double a0, double a1, int c) {
+	public static void ring(GuiGraphicsExtractor g, float r, int t, double a0, double a1, int c) {
 		if ((c >>> 24) == 0) return;
 		double outer = r + t / 2.0, inner = r - t / 2.0;
 		int lim = (int) Math.ceil(outer);

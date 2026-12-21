@@ -27,6 +27,18 @@ const REQUIRED = ['fabric-api'];
 // entities), ImmediatelyFast (faster HUD and text drawing).
 const PERFORMANCE = ['sodium', 'lithium', 'ferrite-core', 'entityculling', 'immediatelyfast'];
 const MOD_FILE = 'stellar-client.jar';
+/**
+ * Extras: added once per Minecraft version when Modrinth has a Fabric build for it, skipped otherwise (Nuit has none
+ * for 1.21.2, 1.21.3, 1.21.6, 1.21.7, 1.21.9 or 1.21.10; it is tried again on the next launch). A mod the player
+ * removed or turned off stays that way: instance.autoExtras lists what the launcher added (with the mods it needed,
+ * e.g. Cloth Config for Gamma Utils), so only those are taken out and added again for the new version on a switch.
+ * Neither fights Stellar's Fullbright: Gamma Utils changes the brightness setting (its own keys), Fullbright adds
+ * night-vision light on top, and Nuit only draws skies that resource packs bring.
+ */
+const EXTRAS = [
+  { slug: 'nuit', projectId: 'YBz7DOs8', name: 'Nuit', license: 'MIT', why: 'Custom skies from resource packs' },
+  { slug: 'gamma-utils', projectId: 'wdLuzzEP', name: 'Gamma Utils', license: 'LGPL-3.0-only', why: 'Brightness and night vision keys' },
+];
 
 /** The jars in a folder (no sources jars, no half-finished downloads), or [] when it doesn't exist. */
 function jarsIn(dir) {
@@ -305,10 +317,50 @@ async function moveToVersion(instanceId, mcVersion, progress, loaderFor = latest
   progress({ stage: `Moving Stellar Client to Minecraft ${mcVersion}`, done: 0, total: 1 });
   const loaderVersion = await loaderFor(mcVersion);
   const before = instances.get(instanceId);
+  const enabled = enabledFiles(instanceId);
+  const added = new Set(autoExtras(before));
   for (const [id, mod] of Object.entries(before.mods || {})) {
     if (isOurs(mod)) modrinth.removeMod(instanceId, id);
+    else if (added.has(mod.slug)) {
+      // An extra the launcher added: out now, back for the new version (unless the player turned it off).
+      modrinth.removeMod(instanceId, id);
+      if (enabled.has(mod.filename)) added.delete(mod.slug);
+    }
   }
-  return instances.setVersion(instanceId, mcVersion, loaderVersion, { stellarMovedFrom: before.mcVersion });
+  return instances.setVersion(instanceId, mcVersion, loaderVersion, { stellarMovedFrom: before.mcVersion, autoExtras: [...added] });
+}
+
+/** The file names of the profile's mods that are on. */
+function enabledFiles(instanceId) {
+  try {
+    return new Set(modrinth.listMods(instanceId).filter((m) => m.enabled).map((m) => m.filename));
+  } catch {
+    return new Set();
+  }
+}
+
+/** The slugs the launcher added as extras (and the mods they needed) on this Minecraft version. */
+const autoExtras = (instance) => (Array.isArray(instance?.autoExtras) ? instance.autoExtras.filter((s) => typeof s === 'string') : []);
+
+/**
+ * Adds the extras this version has a build for. Never adds one twice: one the player removed or turned off is
+ * already in autoExtras and stays out. No build (or no internet): skipped, tried again on the next launch.
+ */
+async function installExtras(instanceId, progress) {
+  for (const extra of EXTRAS) {
+    const instance = instances.get(instanceId);
+    const mods = Object.values(instance.mods || {});
+    if (mods.some((m) => m.slug === extra.slug || m.projectId === extra.projectId)) continue;
+    if (autoExtras(instance).includes(extra.slug)) continue;
+    progress({ stage: `Installing ${extra.name}`, done: 0, total: 1 });
+    try {
+      const added = await modrinth.installMod(instanceId, extra.projectId);
+      const slugs = new Set([...autoExtras(instances.get(instanceId)), extra.slug, ...added.map((m) => m.slug).filter(Boolean)]);
+      instances.set(instanceId, { autoExtras: [...slugs] });
+    } catch {
+      // no build for this Minecraft version (or offline): try again next launch
+    }
+  }
 }
 
 /**
@@ -319,7 +371,8 @@ async function moveToVersion(instanceId, mcVersion, progress, loaderFor = latest
 async function moveOtherMods(instanceId, progress) {
   const instance = instances.get(instanceId);
   const enabled = new Set(modrinth.listMods(instanceId).filter((m) => m.enabled).map((m) => m.filename));
-  const others = Object.entries(instance.mods || {}).filter(([, m]) => !isOurs(m) && enabled.has(m.filename));
+  const extras = new Set(autoExtras(instance));
+  const others = Object.entries(instance.mods || {}).filter(([, m]) => !isOurs(m) && !extras.has(m.slug) && enabled.has(m.filename));
   const turnedOff = [];
   for (const [id, mod] of others) {
     progress({ stage: `Updating ${mod.title || mod.slug}`, done: 0, total: 1 });
@@ -397,6 +450,7 @@ async function prepare(instanceId, progress) {
       // no build for this version yet; try again next launch
     }
   }
+  await installExtras(instanceId, progress);
   if (instances.get(instanceId).stellarMovedFrom) {
     const off = await moveOtherMods(instanceId, progress);
     if (off.length) notes.push(`Turned off mods that have no version for Minecraft ${mcVersion} yet: ${off.join(', ')}.`);
@@ -523,11 +577,12 @@ module.exports = {
   STELLAR_MC_VERSION,
   MOD_FILE,
   PERFORMANCE,
+  EXTRAS,
   exactMinecraftVersion,
   minecraftMatches,
   findModJar,
   findModJarFor,
   knownModJar,
   // for tests
-  _internal: { jarFits, pickJar, releaseAssetFor, localBuildJar, newestCachedJar, ownModsForOtherVersions },
+  _internal: { installExtras, moveToVersion, jarFits, pickJar, releaseAssetFor, localBuildJar, newestCachedJar, ownModsForOtherVersions },
 };

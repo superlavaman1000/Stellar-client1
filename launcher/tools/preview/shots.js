@@ -98,6 +98,8 @@ const social = {
   partyChat: [],
   reply: null,
   wallet: { stardust: 12500, owned: [], earnedToday: 120, dailyCap: 600, perMinute: 2, streak: 3 },
+  discord: { linked: null },
+  discordCode: null,
 };
 
 const versions = ['26.3', '26.2', '26.1', '1.21.4', '1.20.1', '1.8.9'].map((id, i) => ({ id, type: 'release', releaseTime: new Date(Date.now() - i * 90 * 24 * HOUR).toISOString() }));
@@ -106,6 +108,34 @@ const hits = ['Sodium', 'Lithium', 'Iris Shaders', 'Mod Menu', 'Zoomify', 'Entit
   id: `demo${i}`, slug: title.toLowerCase().replace(/\W+/g, '-'), title, author: 'someone', icon: null, downloads: 9_000_000 - i * 870_000,
   description: 'A made-up search result so the Browse page has cards to lay out in the preview.', categories: ['optimization', 'utility'], versions: ['26.3'],
 }));
+
+/** Other launchers' folders, made up, for the Import window: a Prism Fabric pack, a CurseForge Forge pack, a Modrinth App profile. */
+function fakeLaunchers() {
+  const base = path.join(userData, 'fake-launchers');
+  const appData = path.join(base, 'AppData');
+  const home = path.join(base, 'home');
+  const put = (file, text) => {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  };
+  const gameFiles = (dir, mods) => {
+    for (let i = 0; i < mods; i++) put(path.join(dir, 'mods', `mod${i}.jar`), 'x');
+    put(path.join(dir, 'saves', 'Survival', 'level.dat'), 'x');
+    put(path.join(dir, 'saves', 'Creative', 'level.dat'), 'x');
+    put(path.join(dir, 'resourcepacks', 'Pack.zip'), 'x');
+    put(path.join(dir, 'options.txt'), 'x');
+  };
+  const prism = path.join(appData, 'PrismLauncher', 'instances', 'Crystal PvP 1.21.4');
+  put(path.join(prism, 'instance.cfg'), 'name=Crystal PvP 1.21.4\n');
+  put(path.join(prism, 'mmc-pack.json'), JSON.stringify({ components: [{ uid: 'net.minecraft', version: '1.21.4' }, { uid: 'net.fabricmc.fabric-loader', version: '0.16.10' }] }));
+  gameFiles(path.join(prism, '.minecraft'), 14);
+  const cf = path.join(home, 'curseforge', 'minecraft', 'Instances', 'All the Mods 9');
+  put(path.join(cf, 'minecraftinstance.json'), JSON.stringify({ name: 'All the Mods 9', gameVersion: '1.20.1', baseModLoader: { name: 'forge-47.2.0', type: 1 } }));
+  gameFiles(cf, 40);
+  const mr = path.join(appData, 'ModrinthApp', 'profiles', 'Fabulously Optimized');
+  gameFiles(mr, 9);
+  return { APPDATA: appData, USERPROFILE: home };
+}
 
 function register() {
   const handle = (channel, fn) => ipcMain.handle(channel, (_e, ...args) => fn(...args));
@@ -143,7 +173,8 @@ function register() {
   handle('instances:remove', (id) => instances.remove(id));
   handle('auth:status', () => ({ configured: true, dev: false, offline: true, account: null, accounts: [] }));
   handle('badges:get', () => ({ players: {} }));
-  handle('links:get', () => ({ discord: '' }));
+  handle('links:get', () => ({ discord: 'https://discord.gg/preview' }));
+  handle('community:get', () => ({ online: 1287, playing: 912, discord: 'https://discord.gg/preview' }));
   handle('news:get', () => null);
   // The bundled catalogue, offline (the launcher's own copy, never GitHub).
   handle('pvp:styles', () => {
@@ -185,8 +216,14 @@ function register() {
     fetchProjects: async () => [],
   };
   handle('optimizations:info', (id) => optimizations.info(id, cannedModrinth));
+  // Import: the real module, looking at made-up launcher folders in the temp folder (never the real ones).
+  const importer = require(path.join(MAIN, 'import.js'));
+  handle('import:detect', () => {
+    importer.forget();
+    return importer.remember(importer.detect(fakeLaunchers(), 'win32'));
+  });
   // Everything else (launching, installing, signing in) does nothing here.
-  for (const channel of ['settings:openRoot', 'instances:openFolder', 'skin:default', 'auth:login', 'auth:logout', 'auth:switch', 'updater:check', 'updater:install', 'modpack:install', 'mods:install', 'packs:install', 'mods:remove', 'mods:setEnabled', 'mods:checkUpdates', 'mods:applyUpdates', 'optimizations:set', 'optimizations:recommended', 'diagnostics:fix', 'diagnostics:openReport', 'diagnostics:shareLog', 'game:launch', 'game:kill']) {
+  for (const channel of ['settings:openRoot', 'instances:openFolder', 'skin:default', 'auth:login', 'auth:logout', 'auth:switch', 'updater:check', 'updater:install', 'modpack:install', 'mods:install', 'packs:install', 'mods:remove', 'mods:setEnabled', 'mods:checkUpdates', 'mods:applyUpdates', 'optimizations:set', 'optimizations:recommended', 'import:pickFolder', 'import:pickZip', 'import:run', 'import:done', 'diagnostics:fix', 'diagnostics:openReport', 'diagnostics:shareLog', 'game:launch', 'game:kill']) {
     handle(channel, () => null);
   }
 }
@@ -209,6 +246,8 @@ const SCENARIOS = [
   { name: 'default-instance-optimizations-old', run: () => `state.modTab[${JSON.stringify(ids.pack)}] = 'opt'; go('instance', ${JSON.stringify(ids.pack)}); setTimeout(() => { document.querySelector('.opt-not')?.setAttribute('open', ''); document.getElementById('view').scrollTo({ top: 9999, behavior: 'instant' }); }, 500)`, wait: 1400 },
   { name: 'default-browse', run: "state.browse.type = 'mod'; go('browse')" },
   { name: 'default-browse-pvp', run: "state.browse.type = 'pvp'; go('browse')" },
+  { name: 'default-browse-optimizations', run: () => `state.browse.type = 'opt'; state.browse.target = ${JSON.stringify(ids.pvp)}; go('browse')`, wait: 1400 },
+  { name: 'daylight-browse-optimizations', look: { theme: 'daylight' }, run: "state.browse.type = 'opt'; go('browse')", wait: 1400 },
   { name: 'default-browse-pvp-style', run: "state.browse.type = 'pvp'; state.browse.pvp.style = 'nethpot'; go('browse')" },
   { name: 'default-wardrobe', run: "go('wardrobe')" },
   { name: 'default-shop', run: "go('shop')" },
@@ -220,6 +259,8 @@ const SCENARIOS = [
   { name: 'default-settings-layout', run: "go('settings'); document.getElementById('look-layout')?.scrollIntoView({ block: 'start', behavior: 'instant' })" },
   { name: 'default-settings-search', run: "go('settings'); const s = document.getElementById('settings-search'); s.value = 'sidebar'; s.dispatchEvent(new Event('input', { bubbles: true }))" },
   { name: 'default-new-instance', run: "go('library'); openNewInstance()" },
+  { name: 'default-import', run: "go('library'); openImport()", wait: 1400 },
+  { name: 'daylight-import', look: { theme: 'daylight' }, run: "go('library'); openImport()", wait: 1400 },
 
   { name: 'midnight-home', look: { theme: 'midnight' } },
   { name: 'midnight-library', look: { theme: 'midnight' }, run: "go('library')" },
@@ -267,6 +308,9 @@ const SCENARIOS = [
   { name: 'library-list', look: { libraryView: 'list' }, run: "go('library')" },
   { name: 'library-list-daylight', look: { libraryView: 'list', theme: 'daylight', sidebar: 'icons' }, run: "go('library')" },
   { name: 'small-window', size: [960, 600], look: { sidebar: 'expanded' }, run: "go('settings')" },
+  { name: 'home-discord', run: "refreshCommunity(); document.getElementById('view').scrollTo({ top: 250, behavior: 'instant' })" },
+  { name: 'home-discord-code', run: "refreshCommunity(); state.social.discordCode = { code: 'K7PQ2M', expiresAt: Date.now() + 581000 }; openDiscordLink()" },
+  { name: 'home-discord-linked-daylight', look: { theme: 'daylight' }, run: "state.social.discord = { linked: { id: '1', name: 'novastrike' } }; refreshCommunity(); render(); document.getElementById('view').scrollTo({ top: 250, behavior: 'instant' })" },
 ];
 
 // ---------- running them ----------

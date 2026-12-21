@@ -1071,7 +1071,7 @@ function viewHome() {
           ${target && target.stellar && status === 'idle' ? `<button class="btn btn-square" data-practice="${esc(target.id)}" title="Practice: Stellar Orbit, the Combat Hub" aria-label="Practice">${ICONS.swords}</button>` : ''}
           ${target ? '' : `<button class="btn btn-square" data-action="practice-stellar" title="Practice: Stellar Orbit, the Combat Hub" aria-label="Practice">${ICONS.swords}</button>`}
         </div>
-        <div class="hero-status"><span class="state-dot ${ready[0]}"></span>${ready[1]}${memory ? `<i></i>${esc(memory)}` : ''}${friendsOnline ? `<i></i><button class="link" data-nav="friends">${friendsOnline} ${friendsOnline === 1 ? 'friend' : 'friends'} online</button>` : ''}${target ? `<i></i><button class="link" data-open="${esc(target.id)}">Instance details</button>` : ''}</div>
+        <div class="hero-status"><span class="state-dot ${ready[0]}"></span>${ready[1]}${memory ? `<i></i>${esc(memory)}` : ''}${friendsOnline ? `<i></i><button class="link" data-nav="friends">${friendsOnline} ${friendsOnline === 1 ? 'friend' : 'friends'} online</button>` : ''}${playersOnline()}${target ? `<i></i><button class="link" data-open="${esc(target.id)}">Instance details</button>` : ''}</div>
         ${error ? `<div class="error-box">${esc(error)}</div>` : ''}
       </div>
       <div class="hero-stage" title="Drag to spin">
@@ -1083,7 +1083,7 @@ function viewHome() {
         </div>
       </div>
     </section>
-    ${state.links?.discord ? discordBanner() : ''}
+    ${state.links?.discord || (state.social.status === 'online' && state.social.discord) ? discordBanner() : ''}
     ${sections.quickPlay ? `<section class="home-section">
       <div class="section-head"><h2>Jump back in</h2>${state.instances.length ? '<button class="link" data-nav="library">View library</button>' : ''}</div>
       ${
@@ -1151,20 +1151,192 @@ function homeStats() {
     </section>`;
 }
 
-/** The "Join our Discord" banner on Home, shown once data/links.json has an invite. */
+/** Stardust for linking Discord (the server gives it; this is only the label). */
+const DISCORD_LINK_REWARD = 1000;
+
+/**
+ * The Discord banner on Home: "Join Discord" once there's an invite (data/links.json, or the one the bot
+ * handed to Stellar Social), "Link Discord" for the reward while signed in to Social, and "Linked as" after.
+ */
 function discordBanner() {
   const icon = document.getElementById('discord-btn')?.querySelector('svg')?.outerHTML || '';
+  const invite = state.links?.discord || '';
+  const so = state.social;
+  const linked = so.discord?.linked || null;
+  const canLink = so.status === 'online' && !!so.discord && !linked;
+  const title = linked ? `Linked as ${linked.name}` : 'Join the Stellar Discord';
+  const copy = linked
+    ? 'Your Discord is linked to Stellar. Updates first, giveaways, beta builds and people to play with.'
+    : canLink
+      ? `Updates first, giveaways, beta builds and support. Link your account for ${DISCORD_LINK_REWARD.toLocaleString()} Stardust and the Discord cape.`
+      : 'Updates first, giveaways, beta builds, support and people to play with.';
   return `
     <section class="home-section">
-      <a class="discord-banner" href="${esc(state.links.discord)}" target="_blank" rel="noopener">
+      <div class="discord-banner${linked ? ' is-linked' : ''}">
         <span class="discord-logo">${icon}</span>
         <span class="discord-copy">
-          <strong>Join the Stellar Discord</strong>
-          <span>Updates first, giveaways, beta builds, support and people to play with.</span>
+          <strong>${linked ? `${ICONS.check || ''}` : ''}${esc(title)}</strong>
+          <span>${esc(copy)}</span>
         </span>
-        <span class="btn discord-join">Join Discord</span>
-      </a>
+        <span class="discord-actions">
+          ${canLink ? `<button class="btn discord-link" data-action="discord-link" data-sound="open">Link Discord <span class="discord-reward">+${DISCORD_LINK_REWARD.toLocaleString()} ✦</span></button>` : ''}
+          ${invite ? `<a class="btn discord-join" href="${esc(invite)}" target="_blank" rel="noopener">${linked ? 'Open Discord' : 'Join Discord'}</a>` : ''}
+        </span>
+      </div>
     </section>`;
+}
+
+// ---------- Link Discord ----------
+
+/** The Link Discord dialog's contents for the current code (or the result). */
+function discordLinkBody() {
+  const so = state.social;
+  const linked = so.discord?.linked;
+  const invite = state.links?.discord || '';
+  if (linked) {
+    return `
+      <h2>Discord linked</h2>
+      <p class="muted">Linked as <strong>${esc(linked.name)}</strong>. ${DISCORD_LINK_REWARD.toLocaleString()} Stardust and the Discord cape are yours: find the cape in Cosmetics.</p>
+      <div class="modal-actions"><button class="btn btn-primary" data-action="close-modal" data-autofocus>Done</button></div>`;
+  }
+  if (so.status !== 'online') {
+    return `
+      <h2>Link your Discord</h2>
+      <p class="muted">Stellar Social isn't connected right now. Try again in a moment.</p>
+      <div class="modal-actions"><button class="btn" data-action="close-modal">Close</button></div>`;
+  }
+  const c = so.discordCode;
+  if (!c) {
+    return `
+      <h2>Link your Discord</h2>
+      <p class="muted">Getting your code…</p>
+      <div class="modal-actions"><button class="btn" data-action="close-modal">Cancel</button></div>`;
+  }
+  const left = c.expiresAt - Date.now();
+  if (left <= 0) {
+    return `
+      <h2>Link your Discord</h2>
+      <p class="muted">That code expired. Get a new one and use it within 10 minutes.</p>
+      <div class="modal-actions">
+        <button class="btn" data-action="close-modal">Close</button>
+        <button class="btn btn-primary" data-action="discord-link-new" data-autofocus>Get a new code</button>
+      </div>`;
+  }
+  return `
+    <h2>Link your Discord</h2>
+    <p class="muted">Get ${DISCORD_LINK_REWARD.toLocaleString()} Stardust and the Discord cape, once per account.</p>
+    <ol class="dl-steps">
+      <li>${invite ? `<a href="${esc(invite)}" target="_blank" rel="noopener">Join the Stellar Discord</a>` : 'Join the Stellar Discord'}.</li>
+      <li>Type this in any channel there:</li>
+    </ol>
+    <div class="dl-code-row">
+      <code class="dl-code" id="dl-command">/link code:${esc(c.code)}</code>
+      <button class="btn btn-sm" data-action="discord-copy" data-copy="/link code:${esc(c.code)}" data-autofocus>Copy</button>
+    </div>
+    <div class="hint" id="dl-timer">${esc(discordCodeLeft(left))}</div>
+    <div class="modal-actions"><button class="btn" data-action="close-modal">Close</button></div>`;
+}
+
+/** "Expires in 9:41" */
+function discordCodeLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `Expires in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. This window updates by itself once you're linked.`;
+}
+
+let discordLinkTimer = null;
+let discordLinkShown = '';
+
+/** Redraws the open Link Discord dialog when what it shows changed; the countdown ticks in place. */
+function refreshDiscordLink() {
+  const body = document.getElementById('dl-body');
+  if (!body) {
+    clearInterval(discordLinkTimer);
+    discordLinkTimer = null;
+    return;
+  }
+  const so = state.social;
+  const c = so.discordCode;
+  const key = `${so.status}|${so.discord?.linked?.name || ''}|${c ? c.code : ''}|${c && c.expiresAt <= Date.now() ? 'x' : ''}`;
+  if (key !== discordLinkShown) {
+    discordLinkShown = key;
+    body.innerHTML = discordLinkBody();
+    body.querySelector('[data-autofocus]')?.focus();
+  } else if (c) {
+    const timer = document.getElementById('dl-timer');
+    if (timer) timer.textContent = discordCodeLeft(c.expiresAt - Date.now());
+  }
+}
+
+/** Link Discord: asks the server for a one-time code and shows it with what to type in the Discord. */
+async function openDiscordLink(fresh = false) {
+  const c = state.social.discordCode;
+  // A code that is still good is shown again; the server also hands out the same one.
+  if (fresh || !c || c.expiresAt - Date.now() < 60000) {
+    if (!(await socialSend('discord_code', {}))) return;
+  }
+  if (!document.getElementById('dl-body')) {
+    discordLinkShown = '';
+    openModal('<div id="dl-body" class="dl-body"></div>');
+  }
+  refreshDiscordLink();
+  clearInterval(discordLinkTimer);
+  discordLinkTimer = setInterval(refreshDiscordLink, 1000);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied. Paste it in the Stellar Discord.');
+  } catch {
+    toast("Couldn't copy it. Type it in the Discord instead.", 'error');
+  }
+}
+
+// ---------- players online ----------
+
+/** "● 42 playing Stellar" in the Home hero, from the Social server. Nothing while it's offline. */
+function playersOnline() {
+  const c = state.community;
+  if (!c || !Number.isInteger(c.online) || c.online < 1) return '';
+  return `<i></i><span class="players-online" id="players-online" title="${esc(playersOnlineTip(c))}"><span class="po-dot" aria-hidden="true"></span>${esc(playersOnlineText(c))}</span>`;
+}
+const playersOnlineText = (c) => `${c.online.toLocaleString()} playing Stellar`;
+const playersOnlineTip = (c) =>
+  Number.isInteger(c.playing) ? `${c.playing.toLocaleString()} in game right now, ${(c.online - c.playing).toLocaleString()} in the launcher` : 'People with Stellar open right now';
+
+/** Asks the Social server how many are on (every minute); updates the Home hero in place. */
+async function refreshCommunity() {
+  let c = null;
+  try {
+    c = await api.stellar.community();
+  } catch {
+    c = null;
+  }
+  const before = state.community ? playersOnline() : '';
+  state.community = c;
+  // The invite the Discord bot handed to Social, when data/links.json has none.
+  if (c?.discord && !state.links?.discord) {
+    state.links = { ...(state.links || {}), discord: c.discord };
+    showDiscordButton();
+    if (state.view === 'home') return render();
+  }
+  if (state.view !== 'home') return;
+  const now = c ? playersOnline() : '';
+  if (now === before) return;
+  const el = document.getElementById('players-online');
+  if (el && c && now) {
+    el.title = playersOnlineTip(c);
+    el.lastChild.textContent = playersOnlineText(c);
+  } else render();
+}
+
+/** The Discord button in the title bar, once there's an invite. */
+function showDiscordButton() {
+  const btn = document.getElementById('discord-btn');
+  if (btn && state.links?.discord) {
+    btn.href = state.links.discord;
+    btn.hidden = false;
+  }
 }
 
 // Three rows: the Library's list view (drawn here; the icon set has no plain "rows").
@@ -1202,7 +1374,10 @@ function viewLibrary() {
   return `
     <div class="page-head">
       <h1>Library ${n ? `<span class="lib-count">${n}</span>` : ''}</h1>
-      <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+      <div class="row">
+        <button class="btn" data-action="import" title="Copy an instance from Prism, MultiMC, CurseForge, the Modrinth App, the Minecraft Launcher or another Stellar Launcher">${ICONS.download} Import</button>
+        <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+      </div>
     </div>
     ${tools}
     ${
@@ -1219,7 +1394,10 @@ function viewLibrary() {
             <div class="lib-empty-art" aria-hidden="true"><i></i><i></i><i></i></div>
             <h2>Your library is empty</h2>
             <p class="muted">An instance is its own Minecraft install with its own version, mods and worlds.</p>
-            <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+            <div class="row lib-empty-actions">
+              <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+              <button class="btn" data-action="import">${ICONS.download} Import from another launcher</button>
+            </div>
           </div>`
     }`;
 }
@@ -1513,6 +1691,19 @@ function optRowHtml(inst, m, i, locked) {
 /** The Optimizations tab: performance mods for this instance's version as switches, and "Recommended set". */
 function optimizationsHtml(inst) {
   const mods = state.mods[inst.id];
+  const p = optPartsHtml(inst);
+  return `
+    <div class="section-head">
+      <h2 class="mod-tabs-head">${modTabsHtml(inst, mods)}</h2>
+      <div class="row">${p.rec}</div>
+    </div>
+    ${p.intro}
+    ${p.list}
+    ${p.notOffered}`;
+}
+
+/** The pieces of the optimizations list for one instance: the Recommended set button, intro, rows, "Not offered". */
+function optPartsHtml(inst) {
   const data = state.opt[inst.id];
   const locked = statusOf(inst.id) !== 'idle';
   const recBusy = state.optBusy.has(`${inst.id}:recommended`);
@@ -1542,25 +1733,36 @@ function optimizationsHtml(inst) {
         <ul>${data.notOffered.map((n) => `<li><b>${esc(n.name)}</b> ${esc(n.why)}</li>`).join('')}</ul>
       </details>`
     : '';
-  return `
-    <div class="section-head">
-      <h2 class="mod-tabs-head">${modTabsHtml(inst, mods)}</h2>
-      <div class="row">
-        <button class="btn${missing ? ' btn-primary' : ''}" data-action="opt-recommended" title="${esc(recTitle)}" ${!data || data.error || locked || recBusy || !missing ? 'disabled' : ''}>${recLabel}</button>
-      </div>
-    </div>
-    ${intro ? `<p class="faint opt-intro">${intro}</p>` : ''}
-    <div class="panel mod-list opt-list">${body}</div>
-    ${notOffered}`;
+  return {
+    rec: `<button class="btn${missing ? ' btn-primary' : ''}" data-action="opt-recommended" title="${esc(recTitle)}" ${!data || data.error || locked || recBusy || !missing ? 'disabled' : ''}>${recLabel}</button>`,
+    intro: intro ? `<p class="faint opt-intro">${intro}</p>` : '',
+    list: `<div class="panel mod-list opt-list">${body}</div>`,
+    notOffered,
+  };
 }
 
+/** The instance the optimization switches act on: Browse > Optimizations' "Into" pick, else the open instance. */
+function optInstanceId() {
+  return state.view === 'browse' && state.browse.type === 'opt' ? state.browse.target : state.instanceId;
+}
+
+/** Is this instance's optimizations list on screen (its own page, or Browse > Optimizations)? */
+function optShowing(id) {
+  return (state.view === 'instance' && state.instanceId === id) || (state.view === 'browse' && state.browse.type === 'opt' && state.browse.target === id);
+}
+
+const optLoading = new Set(); // instance ids whose list is being fetched
 async function loadOptimizations(id) {
+  if (optLoading.has(id)) return;
+  optLoading.add(id);
   try {
     state.opt[id] = await api.optimizations.info(id);
   } catch (err) {
     state.opt[id] = { error: cleanError(err) };
+  } finally {
+    optLoading.delete(id);
   }
-  if (state.view === 'instance' && state.instanceId === id) render();
+  if (optShowing(id)) render();
 }
 
 async function toggleOptimization(id, slug) {
@@ -1608,7 +1810,7 @@ async function applyRecommendedOptimizations(id) {
 api.optimizations.onProgress(({ id, stage, done, total }) => {
   state.optProgress[id] = total && done < total ? `${stage} (${done + 1}/${total})` : stage;
   const btn = document.querySelector('[data-action="opt-recommended"]');
-  if (btn && state.view === 'instance' && state.instanceId === id) btn.innerHTML = `<span class="br-spin" aria-hidden="true"></span>${esc(state.optProgress[id])}`;
+  if (btn && optShowing(id)) btn.innerHTML = `<span class="br-spin" aria-hidden="true"></span>${esc(state.optProgress[id])}`;
 });
 
 const BROWSE_SORTS = [
@@ -1632,10 +1834,10 @@ function browseContext() {
   const b = state.browse;
   const fabricInstances = state.instances.filter((i) => i.loader === 'fabric');
   const targets = b.type === 'resourcepack' ? state.instances : fabricInstances;
-  const needsTarget = ['mod', 'resourcepack', 'shader', 'pvp'].includes(b.type);
+  const needsTarget = ['mod', 'resourcepack', 'shader', 'pvp', 'opt'].includes(b.type);
   if (needsTarget && (!b.target || !targets.some((i) => i.id === b.target))) {
     // PvP Styles start on the Stellar instance, where most players will want these mods.
-    b.target = (b.type === 'pvp' && targets.find((i) => i.stellar)?.id) || targets[0]?.id || null;
+    b.target = (['pvp', 'opt'].includes(b.type) && targets.find((i) => i.stellar)?.id) || targets[0]?.id || null;
   }
   const target = state.instances.find((i) => i.id === b.target);
   return { b, targets, needsTarget, target };
@@ -1779,9 +1981,11 @@ function viewBrowse() {
         <button type="button" data-type="modpack" aria-pressed="${b.type === 'modpack'}">Modpacks</button>
         <button type="button" data-type="resourcepack" aria-pressed="${b.type === 'resourcepack'}">Resource packs</button>
         <button type="button" data-type="shader" aria-pressed="${b.type === 'shader'}">Shaders</button>
+        <button type="button" data-type="opt" aria-pressed="${b.type === 'opt'}">${I['pvp-lightning']}Optimizations</button>
       </div>`;
 
   if (b.type === 'pvp') return viewPvpStyles(ctx, tabs);
+  if (b.type === 'opt') return viewBrowseOptimizations(ctx, tabs);
 
   const searching = b.loading && !b.appending;
   return `
@@ -1811,6 +2015,42 @@ function viewBrowse() {
       <div class="br-more" id="br-more">${browseMoreHtml(ctx)}</div>
       ${b.type === 'shader' ? '<div class="faint br-note">Shaders run on Iris. Stellar installs it for you with the first shader pack.</div>' : ''}
       <div class="faint br-note">Mods, modpacks, resource packs and shaders are provided by Modrinth.</div>
+    </div>`;
+}
+
+/**
+ * Browse > Optimizations: the same vetted performance mods as an instance's Optimizations tab (main/optimizations.js,
+ * with its compatibility rules), for the Fabric instance picked in "Into".
+ */
+function viewBrowseOptimizations(ctx, tabs) {
+  const { targets, target } = ctx;
+  const head = (tools) => `
+      <div class="page-head"><h1>Browse</h1></div>
+      <div class="br-sticky">
+        <div class="browse-bar">${tabs}</div>
+        ${tools}
+      </div>`;
+  if (!target)
+    return `
+    <div class="br-page opt-page">${head('')}
+      <div class="br-state">
+        <div class="br-state-art" aria-hidden="true">${ICONS.library}</div>
+        <h2>Optimizations need a Fabric instance</h2>
+        <p class="muted">Create one first, then come back to speed it up.</p>
+        <button class="btn btn-primary" data-action="new">${ICONS.plus} New instance</button>
+      </div>
+    </div>`;
+  if (!state.opt[target.id]) loadOptimizations(target.id);
+  const p = optPartsHtml(target);
+  const select = `<select id="browse-target" class="br-target" aria-label="Install into">${targets
+    .map((i) => `<option value="${esc(i.id)}" ${i.id === target.id ? 'selected' : ''}>Into: ${esc(i.name)} (${esc(i.mcVersion)})</option>`)
+    .join('')}</select>`;
+  return `
+    <div class="br-page opt-page">${head(`<div class="br-tools"><span class="grow"></span>${p.rec}${select}</div>`)}
+      ${p.intro}
+      ${p.list}
+      ${p.notOffered}
+      <div class="faint br-note">Optimization mods come from Modrinth. Only mods checked to work with Stellar are offered.</div>
     </div>`;
 }
 
@@ -2884,6 +3124,12 @@ async function runSearch(append = false) {
     loadPvpStyles();
     return;
   }
+  if (b.type === 'opt') {
+    // Not a search either: the vetted list for the picked instance (main/optimizations.js).
+    b.results = [];
+    if (b.target && !state.opt[b.target]) loadOptimizations(b.target);
+    return;
+  }
   const target = state.instances.find((i) => i.id === b.target);
   if (b.type !== 'modpack' && !target && !state.instances.some((i) => b.type === 'resourcepack' || i.loader === 'fabric')) {
     b.results = [];
@@ -3166,6 +3412,160 @@ async function openNewInstance() {
   document.getElementById('ni-create').addEventListener('click', create);
   nameInput.addEventListener('keydown', (e) => e.key === 'Enter' && create());
 }
+
+// ---------- Import instance (main/import.js) ----------
+// Lists the instances other launchers have on this PC, plus a folder or zip the player picks. Importing copies
+// mods, config, worlds, packs and options into a new instance; the other launcher's files are never changed.
+
+const importState = { items: null, error: null, busy: null, done: {}, failed: {}, versions: null, progress: {}, picks: {} };
+
+function importSummary(c) {
+  const bits = [];
+  const n = (count, one, many) => count && bits.push(`${count} ${count === 1 ? one : many}`);
+  n(c.mods, 'mod', 'mods');
+  n(c.saves, 'world', 'worlds');
+  n(c.resourcepacks, 'resource pack', 'resource packs');
+  n(c.shaderpacks, 'shader pack', 'shader packs');
+  if (c.options) bits.push('options');
+  return bits.join(' \u00b7 ') || 'Nothing to copy but its settings';
+}
+
+function importRowHtml(item, i) {
+  const s = importState;
+  const done = s.done[item.key];
+  const failed = s.failed[item.key];
+  const busy = s.busy === item.key;
+  const loader = item.loader === 'fabric' ? 'Fabric' : item.loader === 'vanilla' ? 'Vanilla' : { forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt' }[item.loader] || item.loader;
+  const needsVersion = !item.mcVersion;
+  const versionPick = needsVersion
+    ? `<select class="imp-version" data-import-version="${esc(item.key)}" aria-label="Minecraft version for ${esc(item.name)}">
+        <option value="">Minecraft version…</option>
+        ${(s.versions || []).map((v) => `<option value="${esc(v)}" ${s.picks[item.key] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+      </select>`
+    : '';
+  const p = s.progress[item.key];
+  let action;
+  if (done) action = `<button class="btn btn-sm" data-import-open="${esc(done)}">${ICONS.check} Open</button>`;
+  else if (busy) action = `<span class="faint imp-copying"><span class="br-spin" aria-hidden="true"></span>${p && p.total ? `${p.done}/${p.total} files` : 'Copying…'}</span>`;
+  else action = `<button class="btn btn-sm btn-primary" data-import-run="${esc(item.key)}" ${s.busy || (needsVersion && !s.picks[item.key]) ? 'disabled' : ''}>${ICONS.download} Import</button>`;
+  return `
+      <li class="mc-item imp-item${done ? ' is-done' : ''}" style="animation-delay:${Math.min(i, 10) * 30}ms">
+        <div class="tile imp-tile" style="${tileStyle(item.name)}">${initials(item.name)}</div>
+        <div class="grow">
+          <div class="mc-text"><b>${esc(item.name)}</b> <span class="faint">${esc(item.from)}${item.detail ? ` \u00b7 ${esc(item.detail)}` : ''}</span></div>
+          <div class="faint">${item.mcVersion ? `Minecraft ${esc(item.mcVersion)} \u00b7 ` : ''}${esc(loader)}${item.loaderVersion ? ` ${esc(item.loaderVersion)}` : ''} \u00b7 ${esc(importSummary(item.contents || {}))}</div>
+          ${(item.warnings || []).filter((w) => !(needsVersion && /Pick its Minecraft version/.test(w))).map((w) => `<div class="mc-note">${I.warning}<span>${esc(w)}</span></div>`).join('')}
+          ${failed ? `<div class="mc-note mc-error">${ICONS.x}<span>${esc(failed)}</span></div>` : ''}
+        </div>
+        ${versionPick}
+        ${action}
+      </li>`;
+}
+
+function importBodyHtml() {
+  const s = importState;
+  if (s.error) return `<div class="mc-note mc-error">${ICONS.x}<span>${esc(s.error)}</span></div>`;
+  if (!s.items) return '<p class="muted">Looking for other launchers\u2026</p>';
+  if (!s.items.length)
+    return '<p class="muted imp-none">No instances from Prism Launcher, CurseForge, the Modrinth App or the Minecraft Launcher were found in their usual folders. MultiMC and others keep them wherever they were unzipped: pick the folder below.</p>';
+  return `<ul class="mc-list imp-list">${s.items.map(importRowHtml).join('')}</ul>`;
+}
+
+function renderImport() {
+  const body = document.getElementById('imp-body');
+  if (body) body.innerHTML = importBodyHtml();
+  for (const b of document.querySelectorAll('#imp-pick-folder, #imp-pick-zip')) b.disabled = !!importState.busy;
+}
+
+async function openImport() {
+  Object.assign(importState, { items: null, error: null, busy: null, done: {}, failed: {}, progress: {}, picks: {} });
+  openModal(`
+    <div class="modal-head"><span class="modal-ico" aria-hidden="true">${ICONS.download}</span><div><div class="faint">Library</div><h2>Import an instance</h2></div></div>
+    <p class="muted">Copies mods, config, worlds, resource packs and options into a new instance. The other launcher\u2019s files stay exactly as they are, and account or login files are never copied.</p>
+    <div id="imp-body">${importBodyHtml()}</div>
+    <div class="modal-actions">
+      <button class="btn" id="imp-pick-folder">${ICONS.folder} Pick a folder\u2026</button>
+      <button class="btn" id="imp-pick-zip">${ICONS.folder} Pick a zip\u2026</button>
+      <span class="grow"></span>
+      <button class="btn" data-action="close-modal">Close</button>
+    </div>`);
+  document.querySelector('#modal-root .modal')?.classList.add('mc-modal', 'imp-modal');
+  const add = (items) => {
+    if (!items) return;
+    if (!items.length) {
+      toast('No Minecraft instance in there', 'error');
+      return;
+    }
+    importState.items = [...items, ...(importState.items || [])];
+    loadImportVersions();
+    renderImport();
+  };
+  document.getElementById('imp-pick-folder').addEventListener('click', () => api.importer.pickFolder().then(add, (err) => toast(cleanError(err), 'error')));
+  document.getElementById('imp-pick-zip').addEventListener('click', () => api.importer.pickZip().then(add, (err) => toast(cleanError(err), 'error')));
+  const body = document.getElementById('imp-body');
+  body.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-import-version]');
+    if (!sel) return;
+    importState.picks[sel.dataset.importVersion] = sel.value;
+    renderImport();
+  });
+  body.addEventListener('click', (e) => {
+    const run = e.target.closest('[data-import-run]');
+    const open = e.target.closest('[data-import-open]');
+    if (run && !run.disabled) runImport(run.dataset.importRun);
+    else if (open) {
+      closeModal();
+      go('instance', open.dataset.importOpen);
+    }
+  });
+  try {
+    importState.items = await api.importer.detect();
+    loadImportVersions();
+  } catch (err) {
+    importState.error = cleanError(err);
+  }
+  renderImport();
+}
+
+/** The Minecraft versions to pick from, for instances whose launcher doesn't say (only loaded when one needs it). */
+async function loadImportVersions() {
+  const s = importState;
+  if (s.versions || !(s.items || []).some((x) => !x.mcVersion)) return;
+  try {
+    s.versions = (await api.versions.list()).filter((v) => v.type === 'release').map((v) => v.id);
+  } catch {
+    s.versions = [];
+  }
+  renderImport();
+}
+
+async function runImport(key) {
+  const s = importState;
+  const item = (s.items || []).find((x) => x.key === key);
+  if (!item || s.busy) return;
+  s.busy = key;
+  delete s.failed[key];
+  renderImport();
+  try {
+    const res = await api.importer.run(key, { mcVersion: s.picks[key] || undefined });
+    s.done[key] = res.instance.id;
+    Fx.play('on');
+    toast(`${res.instance.name} imported: ${res.copied} ${res.copied === 1 ? 'file' : 'files'} copied${res.skippedPrivate ? ', account files left out' : ''}.`);
+    await reloadInstances();
+  } catch (err) {
+    s.failed[key] = cleanError(err);
+  } finally {
+    s.busy = null;
+    delete s.progress[key];
+  }
+  renderImport();
+}
+
+api.importer.onProgress(({ key, done, total }) => {
+  importState.progress[key] = { done, total };
+  const row = document.querySelector('.imp-copying');
+  if (row && importState.busy === key) row.innerHTML = `<span class="br-spin" aria-hidden="true"></span>${total ? `${done}/${total} files` : 'Copying\u2026'}`;
+});
 
 function confirmDelete(id) {
   const inst = state.instances.find((i) => i.id === id);
@@ -3625,7 +4025,7 @@ document.addEventListener('click', (e) => {
     Fx.play('tab');
     render();
     if (t.dataset.modTab === 'opt') loadOptimizations(id);
-  } else if (t.dataset.opt) toggleOptimization(state.instanceId, t.dataset.opt);
+  } else if (t.dataset.opt) toggleOptimization(optInstanceId(), t.dataset.opt);
   else if (t.dataset.updateMod) applyUpdates(t.dataset.updateMod);
   else if (t.dataset.social) socialSend(t.dataset.social, t.dataset.uuid ? { uuid: t.dataset.uuid } : t.dataset.id ? { id: t.dataset.id } : {});
   else if (t.dataset.selectFriend) {
@@ -3709,15 +4109,20 @@ document.addEventListener('click', (e) => {
     state.browse.target = state.instanceId;
     state.browse.results = null;
     go('browse');
-  } else if (t.dataset.action === 'opt-recommended') applyRecommendedOptimizations(state.instanceId);
+  } else if (t.dataset.action === 'opt-recommended') applyRecommendedOptimizations(optInstanceId());
   else if (t.dataset.action === 'opt-retry') {
-    delete state.opt[state.instanceId];
+    const id = optInstanceId();
+    delete state.opt[id];
     render();
-    loadOptimizations(state.instanceId);
+    loadOptimizations(id);
   } else if (t.dataset.action === 'new') openNewInstance();
+  else if (t.dataset.action === 'import') openImport();
   else if (t.dataset.action === 'close-modal') closeModal();
   else if (t.dataset.action === 'install-update') api.updater.install();
   else if (t.dataset.action === 'check-update') api.updater.check();
+  else if (t.dataset.action === 'discord-link') openDiscordLink();
+  else if (t.dataset.action === 'discord-link-new') openDiscordLink(true);
+  else if (t.dataset.action === 'discord-copy') copyText(t.dataset.copy || '');
   else if (t.dataset.action === 'remove-friend-yes') {
     socialSend('friend_remove', { uuid: t.dataset.uuid });
     closeModal();
@@ -3808,9 +4213,15 @@ api.updater.onStatus((u) => {
 /** What the Store and Cosmetics pages show from Social: whether it's online and the wallet (Stardust, owned items). */
 const walletKey = (snap) => `${snap.status}|${JSON.stringify(snap.wallet || null)}`;
 
+/** What the Home Discord banner shows from Social: whether linking is possible, and who is linked. */
+const discordKey = (snap) => `${snap.status === 'online'}|${snap.discord ? snap.discord.linked?.name || '-' : ''}`;
+
 api.social.onUpdate((snap) => {
   const walletChanged = walletKey(snap) !== walletKey(state.social);
+  const discordChanged = discordKey(snap) !== discordKey(state.social);
   state.social = snap;
+  refreshDiscordLink();
+  if (discordChanged && state.view === 'home') return render();
   if (state.socialSelected && !snap.friends.some((f) => f.uuid === state.socialSelected)) state.socialSelected = null;
   // The Store and Cosmetics re-render (and their cards deal in again) only when the wallet or the
   // connection changed, not on every friend coming and going.
@@ -3832,6 +4243,7 @@ api.social.onNotify((n) => {
     server_invite: `${who} invited you to play on ${n.server}`,
     join_request: `${who} wants to join you`,
     stardust_daily: n.amount ? `Daily bonus: +${n.amount} Stardust${n.streak > 1 ? ` (${n.streak}-day streak)` : ''}` : null,
+    discord_linked: `Discord linked as ${n.name}: +${Number(n.amount || 0).toLocaleString()} Stardust and the Discord cape`,
     dm: state.view === 'friends' && state.socialSelected === n.who?.uuid ? null : `${who}: ${n.text}`,
     ok: n.text,
     error: n.text,
@@ -3988,14 +4400,14 @@ async function boot() {
   state.auth = auth;
   state.defaultSkin = await api.auth.defaultSkin().catch(() => null);
   api.stellar.links().then((l) => {
-    state.links = l || {};
-    const btn = document.getElementById('discord-btn');
-    if (btn && state.links.discord) {
-      btn.href = state.links.discord;
-      btn.hidden = false;
-    }
+    // An invite already learned from Social's count (refreshCommunity) stays when links.json has none.
+    state.links = { ...(state.links || {}), ...(l && l.discord ? l : {}) };
+    showDiscordButton();
     render();
   }).catch(() => {});
+  // "● 42 playing Stellar": soon after start (Social looks up its address first), then every minute.
+  setTimeout(refreshCommunity, 4000);
+  setInterval(refreshCommunity, 60000);
   api.stellar.news().then((list) => {
     if (!Array.isArray(list) || !list.length) return;
     // {storeCount} and {festiveCount} in the remote text read the live Store catalog.

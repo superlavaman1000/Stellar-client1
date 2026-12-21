@@ -88,6 +88,10 @@ final class EmotesLab {
 			}
 			stopAndStand(ctx, world);
 		}
+		String sounds = ctx.computeOnClient(mc -> String.valueOf(Emotes.soundsForTest()));
+		if (!sounds.equals("null")) throw new AssertionError("Emote sounds: " + sounds);
+		if (pick.isEmpty() || pick.contains("rides")) rides(ctx, world);
+		if (pick.isEmpty() || pick.contains("minimal")) minimalParticles(ctx, world);
 		if (!pick.isEmpty()) {
 			finish(ctx);
 			return;
@@ -341,6 +345,112 @@ final class EmotesLab {
 		});
 		if (exported != Cosmetic.values().length) throw new AssertionError("Exported " + exported + " shop pictures");
 		finish(ctx);
+	}
+
+	/**
+	 * The rides go along with a walking player: walking, turning and stopping keep them going (attacking still
+	 * ends one), the camera swings round behind you once you set off, and another player's ride follows them too.
+	 */
+	private static void rides(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		var server = world.getServer();
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_SLEIGH_RIDE, Cosmetic.EMOTE_DRAGON_RIDE, Cosmetic.EMOTE_SPACESHIP_RIDE}) {
+			String name = c.name().substring(6).toLowerCase();
+			stopAndStand(ctx, world);
+			// (freelook puts back the camera it found when it lets go, a tick later)
+			ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(false, 0, 0));
+			ctx.waitTicks(2);
+			ctx.runOnClient(mc -> {
+				Modules.EMOTES.thirdPerson.set(true);
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
+			});
+			ctx.waitTicks(3);
+			play(ctx, c, 60);
+			ctx.getInput().holdKey(InputConstants.KEY_W);
+			ctx.waitTicks(12);
+			String cam = ctx.computeOnClient(mc -> mc.options.getCameraType().name());
+			if (!cam.equals("THIRD_PERSON_BACK")) throw new AssertionError(name + ": camera while riding off: " + cam);
+			snap(ctx, "em-ride-" + name + "-behind");
+			// a turn to the right while walking: the ride banks into it
+			for (int i = 0; i < 8; i++) {
+				ctx.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 6));
+				ctx.waitTicks(1);
+			}
+			snap(ctx, "em-ride-" + name + "-turn");
+			ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(true, mc.player.getYRot() + 90, 10));
+			ctx.waitTicks(6);
+			snap(ctx, "em-ride-" + name + "-side");
+			String riding = ctx.computeOnClient(mc -> Emotes.stateForTest(mc.player) + " " + (Emotes.motionForTest(mc.player) > 0.6f));
+			if (!riding.equals(c.name() + " true")) throw new AssertionError(name + " while walking: " + riding);
+			ctx.getInput().releaseKey(InputConstants.KEY_W);
+			ctx.waitTicks(20);
+			expect(ctx, c.name(), name + " keeps going after stopping");
+			snap(ctx, "em-ride-" + name + "-stopped");
+			ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(false, 0, 0));
+			ctx.waitTicks(2);
+			//? if >=26.3 {
+			ctx.runOnClient(mc -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false));
+			//?} else
+			/*ctx.runOnClient(mc -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, false));*/
+			ctx.waitTicks(2);
+			expect(ctx, c.name() + " stopping", "attacking ends " + name);
+			ctx.waitTicks(6);
+			String back = ctx.computeOnClient(mc -> mc.options.getCameraType().name());
+			if (!back.equals("FIRST_PERSON")) throw new AssertionError(name + ": camera after the ride: " + back);
+		}
+		// Another player riding past: their ride keeps going as they move, and turns with them.
+		stopAndStand(ctx, world);
+		server.runCommand("summon minecraft:mannequin 3 100 -2 {Rotation:[90f,0f]}");
+		ctx.waitTicks(10);
+		ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(true, 200, 18));
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_DRAGON_RIDE, Cosmetic.EMOTE_SLEIGH_RIDE}) {
+			server.runCommand("tp @e[type=minecraft:mannequin] 3 100 -2 90 0");
+			ctx.waitTicks(4);
+			boolean shown = ctx.computeOnClient(mc -> {
+				for (var e : mc.level.entitiesForRendering()) {
+					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) return Emotes.showOn((LivingEntity) m, c);
+				}
+				return false;
+			});
+			if (!shown) throw new AssertionError("The ride didn't start on the other player");
+			ctx.waitTicks(50);
+			for (int i = 1; i <= 24; i++) {
+				// walking west, then curving to the north
+				double x = 3 - Math.min(i, 14) * 0.2, z = -2 - Math.max(0, i - 14) * 0.16;
+				float yaw = 90 + Math.max(0, i - 14) * 4.5f;
+				server.runCommand(String.format(java.util.Locale.ROOT, "tp @e[type=minecraft:mannequin] %.2f 100 %.2f %.1f 0", x, z, yaw));
+				ctx.waitTicks(1);
+			}
+			String theirs = ctx.computeOnClient(mc -> {
+				for (var e : mc.level.entitiesForRendering()) {
+					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) return Emotes.stateForTest(m) + " " + (Emotes.motionForTest(m) > 0.4f);
+				}
+				return "gone";
+			});
+			if (!theirs.equals(c.name() + " true")) throw new AssertionError("The other player's ride while they move: " + theirs);
+			snap(ctx, "em-ride-other-" + c.name().substring(6).toLowerCase());
+			ctx.runOnClient(mc -> {
+				for (var e : mc.level.entitiesForRendering()) {
+					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) Emotes.showOn((LivingEntity) m, Cosmetic.EMOTE_WAVE);
+				}
+			});
+			ctx.waitTicks(4);
+		}
+		server.runCommand("kill @e[type=minecraft:mannequin]");
+		stopAndStand(ctx, world);
+	}
+
+	/** On Minecraft's Minimal particles, an emote's loose sparks and smoke all but go: the dance and its props stay. */
+	private static void minimalParticles(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		var before = ctx.computeOnClient(mc -> mc.options.particles().get());
+		ctx.runOnClient(mc -> mc.options.particles().set(net.minecraft.server.level.ParticleStatus.MINIMAL));
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_JACKPOT_DANCE, Cosmetic.EMOTE_POWER_SURGE}) {
+			stopAndStand(ctx, world);
+			view(ctx, 325, 12);
+			play(ctx, c, EmoteClips.of(c).still());
+			snap(ctx, "em-" + c.name().substring(6).toLowerCase() + "-minimal");
+		}
+		ctx.runOnClient(mc -> mc.options.particles().set(before));
+		stopAndStand(ctx, world);
 	}
 
 	private static int envInt(String name, int fallback) {

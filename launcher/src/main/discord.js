@@ -203,6 +203,8 @@ function update() {
 const CONNECTING = /\bConnecting to ([A-Za-z0-9.-]+), (\d{1,5})\b/;
 
 module.exports = {
+  /** Whether Rich Presence is on (a client id is set and the Settings switch is on). */
+  enabled,
   /** Starts showing the launcher on Discord (when enabled and a client id is set). */
   start() {
     update();
