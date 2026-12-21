@@ -301,6 +301,8 @@ public final class SocialClient {
 		if (!online()) return;
 		JsonObject equipped = new JsonObject();
 		for (Cosmetic.Slot slot : Cosmetic.Slot.values()) {
+			// a custom sky is only ever on your own screen, so it isn't shared
+			if (slot == Cosmetic.Slot.SKY) continue;
 			Cosmetic c = Wardrobe.equipped(slot);
 			if (c != null) equipped.addProperty(slot.name().toLowerCase(), c.name());
 		}

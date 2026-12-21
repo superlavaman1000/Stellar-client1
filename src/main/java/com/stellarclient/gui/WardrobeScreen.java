@@ -259,6 +259,7 @@ public class WardrobeScreen extends UiScreen {
 			case PET -> 330;
 			case HAT, AURA, TRIM, EMOTE -> 20;
 			case SHIELD -> 35;
+			case SKY -> 20;
 		};
 	}
 
@@ -726,10 +727,11 @@ public class WardrobeScreen extends UiScreen {
 			int target = worn != null ? worn.rarity.color() : Tokens.accent();
 			light = light == 0 || !Tokens.motion() ? target : Theme.mix(light, target, 1f - (float) Math.exp(-c.dt / 160f));
 			float r = Tokens.R_PANEL;
-			Paint.gradientV(c.g, x, y, w, h, r, Theme.mix(Tokens.SURFACE, light, 0.10f), Tokens.SURFACE);
+			// A sky on show fills the stage; anything else gets the dark stage with a few faint stars.
+			boolean sky = StoreUi.skyStage(c.g, worn, x, y, w, h, r);
+			if (!sky) Paint.gradientV(c.g, x, y, w, h, r, Theme.mix(Tokens.SURFACE, light, 0.10f), Tokens.SURFACE);
 			Paint.outline(c.g, x, y, w, h, r, 1, isHovered() || avatar.isHovered() ? Theme.withAlpha(light, 0x50) : Tokens.CARD_OUTLINE);
-			// A few faint stars.
-			for (int i = 0; i < 12; i++) {
+			for (int i = 0; i < (sky ? 0 : 12); i++) {
 				int seed = 7 + i * 37;
 				float sx = x + 6 + (seed * 53 % 997) / 997f * (w - 12);
 				float sy = y + 6 + (seed * 71 % 991) / 991f * (h * 0.6f);

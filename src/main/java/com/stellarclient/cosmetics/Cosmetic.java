@@ -68,6 +68,8 @@ public enum Cosmetic {
 	MUSHROOM_CAP("Mushroom Cap", Slot.HAT, Rarity.EPIC, "A red toadstool cap with white warts, gills and two sprouting babies.", Headwear::mushroomCap, false),
 	ASTRONAUT_HELMET("Astronaut Helmet", Slot.HAT, Rarity.LEGENDARY, "A white space helmet with a tinted visor, lamps and a blinking antenna.", Headwear::astronautHelmet, false),
 	FLOWER_CROWN("Flower Crown", Slot.HAT, Rarity.RARE, "Wild blossoms and leaves woven on a twisted vine.", Headwear::flowerCrown, false),
+	// Turns a spoke each time the wearer is hit (see models/WheelCrown).
+	WHEEL_CROWN("Dharma Wheel Crown", Slot.HAT, Rarity.CELESTIAL, "A great golden wheel of eight spokes floating over your head. Every hit you take turns it one spoke, with a snap and a flash.", com.stellarclient.cosmetics.models.WheelCrown::model, false),
 
 	// ---- Back ----
 	FROST_WINGS("Frost Wings", Slot.BACK, Rarity.CELESTIAL, "Wings of clear ice that beat slowly.", Back::frostWings, true),
@@ -157,6 +159,17 @@ public enum Cosmetic {
 	CLOUDS_SHIELD("Clouds", Slot.SHIELD, Rarity.RARE, "Puffy white clouds drifting across a bright blue sky.", false),
 	DHARMA_WHEEL_SHIELD("Dharma Wheel", Slot.SHIELD, Rarity.CELESTIAL, "An ornate golden wheel of eight spokes that turns a spoke at a time, with a flash of light.", false),
 
+	// ---- Skies: replace the overworld sky, for you only (see sky/Skies and sky/SkyRender) ----
+	AURORA_VEIL_SKY("Aurora Veil", Slot.SKY, Rarity.CELESTIAL, "Curtains of green and violet light ripple and drift across a clear polar night. By day, a crisp arctic blue.", false),
+	NEBULA_TIDE_SKY("Nebula Tide", Slot.SKY, Rarity.CELESTIAL, "Clouds of rose, violet and teal gas drift slowly overhead, a glowing veil sliding the other way across them.", false),
+	STARFALL_SKY("Starfall", Slot.SKY, Rarity.LEGENDARY, "A deep, clear night of twinkling stars, with shooting stars streaking past.", false),
+	THUNDERHEAD_SKY("Thunderhead", Slot.SKY, Rarity.LEGENDARY, "Heavy storm clouds roll by, lit from inside by flickering lightning, with bolts cracking down to the horizon.", false),
+	GALACTIC_CORE_SKY("Galactic Core", Slot.SKY, Rarity.LEGENDARY, "The golden heart of the galaxy rises in the south, its starry arms and dark dust lanes arching right over you. Still.", false),
+	AMBER_HORIZON_SKY("Amber Horizon", Slot.SKY, Rarity.EPIC, "A golden hour that never ends: warm light and slow clouds drifting past.", false),
+	PETAL_DUSK_SKY("Petal Dusk", Slot.SKY, Rarity.EPIC, "A rosy dusk with blossom petals drifting by on the wind.", false),
+	RINGED_GIANT_SKY("Ringed Giant", Slot.SKY, Rarity.EPIC, "A vast ringed planet hangs over the horizon with a small moon beside it; by day it fades to a pale ghost. Still.", false),
+	PASTEL_CALM_SKY("Pastel Calm", Slot.SKY, Rarity.RARE, "A soft pastel sky of peach, lilac and powder blue with round, lazy clouds; a hushed lavender night. Still.", false),
+
 	// ---- Armor trims: a pattern over the armor you wear, in the colour you pick (see trim/TrimPatterns and trim/ArmorTrims) ----
 	TRIM_EDGELINE("Edgeline", Slot.TRIM, Rarity.UNCOMMON, "A clean line along the top and bottom edge of every plate.", false),
 	TRIM_CHEVRON("Chevron", Slot.TRIM, Rarity.UNCOMMON, "Stacked V stripes down every plate.", false),
@@ -224,6 +237,8 @@ public enum Cosmetic {
 		AURA("Auras"),
 		SHIELD("Shields"),
 		TRIM("Trims"),
+		/** Seen only by you: replaces the overworld sky (sky/SkyRender). */
+		SKY("Skies"),
 		/** Not worn: emotes you own go on the emote wheel (com.stellarclient.emotes.EmoteWheel). */
 		EMOTE("Emotes");
 

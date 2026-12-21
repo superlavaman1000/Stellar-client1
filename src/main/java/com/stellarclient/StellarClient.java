@@ -129,6 +129,7 @@ public class StellarClient implements ClientModInitializer {
 		KeyMappingHelper.registerKeyMapping(Modules.EMOTES.key);
 		KeyMappingHelper.registerKeyMapping(com.stellarclient.pvp.NametagPopsModule.RESET);
 		com.stellarclient.map.MapScanner.register();
+		com.stellarclient.cosmetics.sky.SkyRender.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (OPEN_MENU.consumeClick()) {

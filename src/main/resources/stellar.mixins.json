@@ -10,6 +10,7 @@
 		"DrillAttackMixin",
 		"WindowIconMixin",
 		"LevelRenderHooksMixin",
+		"CustomSkyMixin",
 		"HitboxesLegacyMixin",
 		"AbstractContainerScreenMixin",
 		"AbstractContainerScreenAccessor",

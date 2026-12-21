@@ -52,6 +52,10 @@ public final class Model {
 		public boolean sneak;
 		/** A cape hangs down the back too. */
 		public boolean cape;
+		/** How far a hit-counting part has turned, in degrees (the Dharma Wheel Crown: 45 per hit taken). */
+		public float wheel;
+		/** How far into the flash of its last turn, 0 to 1 (0 between turns). */
+		public float wheelFlash;
 
 		/** Standing still at time t: shop pictures, the launcher's recorded motion, and plain motions. */
 		public Pose idle(float t, float move) {
@@ -60,6 +64,7 @@ public final class Model {
 			lean = drag = side = dragSide = lift = prone = 0;
 			phase = (t * IDLE_PHASE_SPEED) % PHASE_WRAP;
 			sneak = cape = false;
+			wheel = wheelFlash = 0;
 			return this;
 		}
 	}

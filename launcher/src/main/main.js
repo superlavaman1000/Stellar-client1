@@ -364,7 +364,9 @@ handle('stellar:setVia', (_e, id, on) => {
 handle('wardrobe:get', () => wardrobe.get());
 handle('wardrobe:set', (_e, equipped) => {
   const outfit = wardrobe.set(equipped);
-  social.send('cosmetics_set', { equipped: outfit });
+  // A custom sky is only on your own screen, so it isn't shared.
+  const { sky, ...shared } = outfit;
+  social.send('cosmetics_set', { equipped: shared });
   return outfit;
 });
 

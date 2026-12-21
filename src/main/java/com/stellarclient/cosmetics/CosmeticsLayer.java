@@ -134,6 +134,9 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		boolean elytra = state.chestEquipment.is(Items.ELYTRA) || state.isFallFlying;
 		boolean chestplate = !state.chestEquipment.isEmpty() && !elytra;
 		pose(state, cape, pose);
+		// the Dharma Wheel Crown turns a spoke per hit taken
+		if (wearer instanceof net.minecraft.world.entity.LivingEntity living) com.stellarclient.cosmetics.models.WheelCrown.Hits.apply(state.id, living.hurtTime, t, pose);
+		else if (preview) com.stellarclient.cosmetics.models.WheelCrown.Hits.preview(t, pose);
 
 		for (int i = 0; i < worn.length; i++) {
 			Cosmetic c = worn[i];
@@ -249,6 +252,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		pose.lift = state.capeFlap;
 		pose.sneak = state.isCrouching;
 		pose.cape = cape;
+		pose.wheel = pose.wheelFlash = 0;
 		if (SPRINGS.size() > 256) SPRINGS.clear();
 		float[] s = SPRINGS.get(state.id);
 		if (s == null) {

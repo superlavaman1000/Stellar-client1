@@ -379,6 +379,14 @@
       "festive": false
     },
     {
+      "id": "WHEEL_CROWN",
+      "name": "Dharma Wheel Crown",
+      "slot": "hat",
+      "rarity": "CELESTIAL",
+      "description": "A great golden wheel of eight spokes floating over your head. Every hit you take turns it one spoke, with a snap and a flash.",
+      "festive": false
+    },
+    {
       "id": "FROST_WINGS",
       "name": "Frost Wings",
       "slot": "back",
@@ -970,6 +978,78 @@
       "slot": "shield",
       "rarity": "CELESTIAL",
       "description": "An ornate golden wheel of eight spokes that turns a spoke at a time, with a flash of light.",
+      "festive": false
+    },
+    {
+      "id": "AURORA_VEIL_SKY",
+      "name": "Aurora Veil",
+      "slot": "sky",
+      "rarity": "CELESTIAL",
+      "description": "Curtains of green and violet light ripple and drift across a clear polar night. By day, a crisp arctic blue.",
+      "festive": false
+    },
+    {
+      "id": "NEBULA_TIDE_SKY",
+      "name": "Nebula Tide",
+      "slot": "sky",
+      "rarity": "CELESTIAL",
+      "description": "Clouds of rose, violet and teal gas drift slowly overhead, a glowing veil sliding the other way across them.",
+      "festive": false
+    },
+    {
+      "id": "STARFALL_SKY",
+      "name": "Starfall",
+      "slot": "sky",
+      "rarity": "LEGENDARY",
+      "description": "A deep, clear night of twinkling stars, with shooting stars streaking past.",
+      "festive": false
+    },
+    {
+      "id": "THUNDERHEAD_SKY",
+      "name": "Thunderhead",
+      "slot": "sky",
+      "rarity": "LEGENDARY",
+      "description": "Heavy storm clouds roll by, lit from inside by flickering lightning, with bolts cracking down to the horizon.",
+      "festive": false
+    },
+    {
+      "id": "GALACTIC_CORE_SKY",
+      "name": "Galactic Core",
+      "slot": "sky",
+      "rarity": "LEGENDARY",
+      "description": "The golden heart of the galaxy rises in the south, its starry arms and dark dust lanes arching right over you. Still.",
+      "festive": false
+    },
+    {
+      "id": "AMBER_HORIZON_SKY",
+      "name": "Amber Horizon",
+      "slot": "sky",
+      "rarity": "EPIC",
+      "description": "A golden hour that never ends: warm light and slow clouds drifting past.",
+      "festive": false
+    },
+    {
+      "id": "PETAL_DUSK_SKY",
+      "name": "Petal Dusk",
+      "slot": "sky",
+      "rarity": "EPIC",
+      "description": "A rosy dusk with blossom petals drifting by on the wind.",
+      "festive": false
+    },
+    {
+      "id": "RINGED_GIANT_SKY",
+      "name": "Ringed Giant",
+      "slot": "sky",
+      "rarity": "EPIC",
+      "description": "A vast ringed planet hangs over the horizon with a small moon beside it; by day it fades to a pale ghost. Still.",
+      "festive": false
+    },
+    {
+      "id": "PASTEL_CALM_SKY",
+      "name": "Pastel Calm",
+      "slot": "sky",
+      "rarity": "RARE",
+      "description": "A soft pastel sky of peach, lilac and powder blue with round, lazy clouds; a hushed lavender night. Still.",
       "festive": false
     },
     {
