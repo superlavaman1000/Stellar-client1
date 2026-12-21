@@ -31,6 +31,14 @@ contextBridge.exposeInMainWorld('stellar', {
     remove: (id) => ipcRenderer.invoke('instances:remove', id),
     openFolder: (id) => ipcRenderer.invoke('instances:openFolder', id),
   },
+  importer: {
+    detect: () => ipcRenderer.invoke('import:detect'),
+    pickFolder: () => ipcRenderer.invoke('import:pickFolder'),
+    pickZip: () => ipcRenderer.invoke('import:pickZip'),
+    run: (key, options) => ipcRenderer.invoke('import:run', key, options),
+    done: () => ipcRenderer.invoke('import:done'),
+    onProgress: listen('import:progress'),
+  },
   auth: {
     status: () => ipcRenderer.invoke('auth:status'),
     login: () => ipcRenderer.invoke('auth:login'),
@@ -54,6 +62,7 @@ contextBridge.exposeInMainWorld('stellar', {
     via: (id) => ipcRenderer.invoke('stellar:via', id),
     setVia: (id, on) => ipcRenderer.invoke('stellar:setVia', id, on),
     links: () => ipcRenderer.invoke('links:get'),
+    community: () => ipcRenderer.invoke('community:get'),
     news: () => ipcRenderer.invoke('news:get'),
     pvpStyles: () => ipcRenderer.invoke('pvp:styles'),
     pvpItemIcons: () => ipcRenderer.invoke('pvp:itemIcons'),

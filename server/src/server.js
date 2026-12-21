@@ -11,6 +11,10 @@ const { WebSocketServer } = require('ws');
 const { Store } = require('./store');
 const auth = require('./auth');
 const stardust = require('./stardust');
+const link = require('./link');
+
+/** A real Discord invite, the only kind the bot may report. */
+const DISCORD_INVITE = /^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,32}$/;
 
 const LIMITS = {
   text: 256,
@@ -83,11 +87,89 @@ function createServer(options = {}) {
   const now = options.now || Date.now;
   const emoteIntervalMs = options.emoteIntervalMs === undefined ? LIMITS.emoteIntervalMs : options.emoteIntervalMs;
 
+  // Discord linking (link.js). The bot's calls carry a shared secret from server/data/link-secret.txt (made
+  // here the first time); without a secret the bot endpoints stay shut.
+  const linker = link.createLinker(store, { now, grant: stardust.grant });
+  let linkSecret = options.linkSecret || null;
+  if (!linkSecret && options.linkSecretFile !== null) {
+    const file = options.linkSecretFile || (store.file ? path.join(path.dirname(store.file), 'link-secret.txt') : null);
+    if (file) {
+      try {
+        linkSecret = link.loadSecret(file);
+      } catch (e) {
+        console.error('Could not set up the Discord link secret', e.message);
+      }
+    }
+  }
+
+  const json = (res, status, body) => {
+    res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    res.end(JSON.stringify(body));
+  };
+
+  /** The bot's call: authenticated, local (never through the public tunnel), with a small JSON body. */
+  function botRequest(req, res, handle) {
+    if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'method' });
+    // Cloudflare's tunnel adds these: the bot runs on this PC and calls 127.0.0.1, so anything tunneled is refused.
+    if (req.headers['cf-connecting-ip'] || req.headers['cf-ray']) return json(res, 403, { ok: false, error: 'forbidden' });
+    if (!linkSecret) return json(res, 503, { ok: false, error: 'not_configured' });
+    if (!link.authorized(req.headers.authorization, linkSecret)) return json(res, 401, { ok: false, error: 'unauthorized' });
+    let body = '';
+    let tooBig = false;
+    req.setEncoding('utf8');
+    req.on('data', (chunk) => {
+      if (tooBig) return;
+      body += chunk;
+      if (body.length > 4096) tooBig = true;
+    });
+    req.on('end', () => {
+      if (tooBig) return json(res, 413, { ok: false, error: 'too_big' });
+      let data;
+      try {
+        data = JSON.parse(body || '{}');
+      } catch {
+        return json(res, 400, { ok: false, error: 'bad_request' });
+      }
+      if (!data || typeof data !== 'object') return json(res, 400, { ok: false, error: 'bad_request' });
+      try {
+        handle(data);
+      } catch (e) {
+        console.error('Discord link request failed', e.message);
+        json(res, 500, { ok: false, error: 'server' });
+      }
+    });
+  }
+
   const httpServer = http.createServer((req, res) => {
-    if (req.url === '/health') {
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ ok: true, online: sessions.size, dev }));
-      return;
+    const route = (req.url || '').split('?')[0];
+    if (route === '/health') {
+      // online: people with Stellar open (the launcher or the game); playing: in the game right now.
+      let playing = 0;
+      for (const socks of sessions.values()) if ([...socks].some((s) => s.client === 'mod')) playing++;
+      const body = { ok: true, online: sessions.size, playing, dev };
+      if (store.discord.invite) body.discord = store.discord.invite;
+      return json(res, 200, body);
+    }
+    if (route === '/discord/claim') {
+      return botRequest(req, res, (data) => {
+        const result = linker.claim({ discordId: data.discordId, discordName: data.discordName, code: data.code });
+        if (result.error) return json(res, result.error === 'bad_request' ? 400 : result.error === 'rate_limited' ? 429 : 409, { ok: false, ...result });
+        // Online now: the new wallet (Stardust and the cape) and the launcher's "Linked as" straight away.
+        pushWallet(result.uuid);
+        pushDiscord(result.uuid, result.reward);
+        json(res, 200, { ok: true, name: result.name, reward: result.reward });
+      });
+    }
+    if (route === '/discord/invite') {
+      return botRequest(req, res, (data) => {
+        const url = typeof data.url === 'string' ? data.url.trim() : '';
+        if (!DISCORD_INVITE.test(url)) return json(res, 400, { ok: false, error: 'bad_invite' });
+        if (store.discord.invite !== url) {
+          store.discord.invite = url;
+          store.save();
+        }
+        json(res, 200, { ok: true });
+      });
     }
     res.writeHead(404);
     res.end();
@@ -175,6 +257,13 @@ function createServer(options = {}) {
   const pushWallet = (uuid) => {
     const u = store.get(uuid);
     if (u && isOnline(uuid)) sendTo(uuid, stardust.view(u, founders.has(uuid)));
+  };
+
+  /** Tells the player's launcher whether their Discord is linked; `reward` is set right after linking. */
+  const pushDiscord = (uuid, reward) => {
+    const msg = { t: 'discord', linked: linker.status(uuid) };
+    if (reward) msg.reward = reward;
+    for (const ws of sessions.get(uuid) || []) if (ws.client === 'launcher') send(ws, msg);
   };
 
   const pushState = (uuid) => {
@@ -510,6 +599,19 @@ function createServer(options = {}) {
       return { ok: `Bought it for ${result.price} Stardust.` };
     },
 
+    // ---- Discord linking (link.js) ----
+
+    /** A one-time code to type as /link in the Stellar Discord. */
+    discord_code(uuid, msg, ws) {
+      const result = linker.issue(uuid);
+      if (result.error) return result;
+      send(ws, { t: 'discord_code', code: result.code, expires: result.expires, ttlMs: result.ttlMs });
+    },
+
+    discord_get(uuid, msg, ws) {
+      send(ws, { t: 'discord', linked: linker.status(uuid) });
+    },
+
     cosmetics_set(uuid, msg) {
       const u = store.get(uuid);
       u.cosmetics = cleanCosmetics(uuid, msg.equipped);
@@ -731,6 +833,7 @@ function createServer(options = {}) {
             sendTo(who.uuid, { t: 'notify', kind: 'stardust_daily', amount: daily.amount, streak: daily.streak });
           }
           pushWallet(who.uuid);
+          if (ws.client === 'launcher') send(ws, { t: 'discord', linked: linker.status(who.uuid) });
           if (firstSession) {
             if (appearsOnline(who.uuid)) for (const f of store.get(who.uuid).friends) sendTo(f, { t: 'notify', kind: 'friend_online', who: brief(who.uuid) });
             pushFriends(who.uuid);

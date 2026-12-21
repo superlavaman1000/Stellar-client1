@@ -15,3 +15,7 @@ Stellar Client includes the following third-party work. Each keeps its own licen
 | ws | Stellar Social server dependency | MIT |
 
 Minecraft, the game files and libraries the launcher downloads, Fabric, Fabric API and the mods installed from Modrinth are not part of Stellar Client. They are downloaded from their official sources and stay under their own licences and terms.
+
+## MP3 decoder
+
+`src/main/java/com/stellarclient/music/mp3/` is a Java port of [minimp3](https://github.com/lieff/minimp3) by lieff, which is dedicated to the public domain under CC0 1.0.

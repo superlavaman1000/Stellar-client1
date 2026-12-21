@@ -61,12 +61,29 @@ public final class Backdrop {
 	private boolean rotate = true;
 	/** The plain gradient background is showing (no image to frost for glass panels). */
 	private boolean plain;
+	/** The player's own picture is showing ("Custom" background, {@link com.stellarclient.gui.title.CustomBackgrounds}). */
+	private com.stellarclient.gui.title.CustomBackgrounds.Picture custom;
+	/** The custom picture on screen, and the one fading out behind it (slideshow or a new pick). */
+	private String customName;
+	private String customPrev;
+	private final Tween customFade = new Tween(1);
+	private float customShown;
 
 	// Where the current image was drawn last frame (screen space), for glass UVs.
 	private float imgX;
 	private float imgY;
 	private float imgW = 1;
 	private float imgH = 1;
+
+	/** The player's own picture being drawn in the last frame (for tests), or null for the scenes. */
+	public String pictureForTest() {
+		return custom == null ? null : custom.name;
+	}
+
+	/** Where the cursor is from the middle, -1 to 1; a cursor reported outside the window counts as at its edge. */
+	private static float pull(float mouse, int size) {
+		return Math.max(-1f, Math.min(1f, (mouse - size / 2f) / (size / 2f)));
+	}
 
 	public static Backdrop shared() {
 		return SHARED;
@@ -111,6 +128,8 @@ public final class Backdrop {
 			Paint.glow(g, sw / 2f, sh * 0.32f, sw * 0.42f, sh * 0.36f, com.stellarclient.hud.Theme.withAlpha(Tokens.accent2(), 0x1C));
 			return;
 		}
+		custom = null;
+		if (choice.equals(com.stellarclient.settings.CustomizeModule.BG_CUSTOM) && drawCustom(g, mouseX, mouseY, sw, sh, dt, cm, motion)) return;
 		int fixed = switch (choice) {
 			case "Forest" -> 0;
 			case "Pillars" -> 1;
@@ -120,8 +139,8 @@ public final class Backdrop {
 		if (fixed >= 0) show(fixed);
 		boolean follow = motion && cm.titleParallax.get();
 		if (fixed < 0 && rotate && motion && next < 0 && shown > HOLD_S) advance();
-		float ox = px.update(follow ? -(mouseX - sw / 2f) / (sw / 2f) * PARALLAX : 0, dt);
-		float oy = py.update(follow ? -(mouseY - sh / 2f) / (sh / 2f) * PARALLAX * 0.6f : 0, dt);
+		float ox = px.update(follow ? -pull(mouseX, sw) * PARALLAX : 0, dt);
+		float oy = py.update(follow ? -pull(mouseY, sh) * PARALLAX * 0.6f : 0, dt);
 		// Overscan so parallax never shows an edge, plus a very slow zoom drift (40 s ping-pong).
 		float drift = motion ? 0.025f * (0.5f - 0.5f * (float) Math.cos(time * Math.PI * 2 / 40f)) : 0;
 		float zoom = 1f + (motion ? 2.2f * PARALLAX / Math.min(sw, sh) : 0) + drift;
@@ -137,6 +156,87 @@ public final class Backdrop {
 			}
 		}
 		Paint.gradientV(g, 0, 0, sw, sh, 0, SHADE_TOP, SHADE_BOTTOM);
+	}
+
+	/**
+	 * The player's own picture (or a slideshow of the folder), with the same parallax and drift as the scenes, the
+	 * Blur and Darken options, and a crossfade when it changes. False (draw the default instead) while there is no
+	 * usable picture: none picked, the file is gone or broken, or it is still loading.
+	 */
+	private boolean drawCustom(GuiGraphicsExtractor g, float mouseX, float mouseY, int sw, int sh, float dt,
+			com.stellarclient.settings.CustomizeModule cm, boolean motion) {
+		List<String> files = com.stellarclient.gui.title.CustomBackgrounds.list();
+		String want = cm.titleCustomImage.get();
+		if (want.isEmpty() || !files.contains(want)) want = cm.titleCustomSlideshow.get() && !files.isEmpty() ? files.get(0) : null;
+		if (want == null) return false;
+		if (cm.titleCustomSlideshow.get() && files.size() > 1) {
+			if (customName == null || !files.contains(customName)) customName = want;
+			customShown += dt;
+			String upNext = files.get((files.indexOf(customName) + 1) % files.size());
+			var nextPic = com.stellarclient.gui.title.CustomBackgrounds.get(upNext); // starts loading ahead of time
+			if (customShown > cm.titleCustomSeconds.get().floatValue() && nextPic != null && nextPic.ready() && customFade.done()) {
+				crossfadeTo(upNext, motion);
+			} else if (customShown > cm.titleCustomSeconds.get().floatValue() && nextPic != null && nextPic.broken()) {
+				customName = upNext; // skip a broken file
+				customShown = 0;
+			}
+		} else if (!want.equals(customName)) {
+			crossfadeTo(want, motion);
+		}
+		var pic = com.stellarclient.gui.title.CustomBackgrounds.get(customName);
+		var prev = com.stellarclient.gui.title.CustomBackgrounds.peek(customPrev);
+		boolean prevOk = prev != null && prev.ready();
+		if (pic != null && pic.broken()) {
+			// not a picture after all: the default scenes, not the last good picture
+			customPrev = null;
+			return false;
+		}
+		if (pic == null || !pic.ready()) {
+			if (!prevOk) return false;
+			pic = prev; // keep the last picture up while the new one loads
+			prevOk = false;
+		}
+		boolean follow = motion && cm.titleParallax.get();
+		float ox = px.update(follow ? -pull(mouseX, sw) * PARALLAX : 0, dt);
+		float oy = py.update(follow ? -pull(mouseY, sh) * PARALLAX * 0.6f : 0, dt);
+		float drift = motion ? 0.025f * (0.5f - 0.5f * (float) Math.cos(time * Math.PI * 2 / 40f)) : 0;
+		float zoom = 1f + (motion ? 2.2f * PARALLAX / Math.min(sw, sh) : 0) + drift;
+		float blur = cm.titleCustomBlur.get().floatValue() / 100f;
+		Paint.rect(g, 0, 0, sw, sh, 0xFF05060A);
+		float a = customFade.update(dt);
+		if (prevOk && a < 1f) customLayer(g, prev, sw, sh, ox, oy, zoom, 1f, blur, false);
+		customLayer(g, pic, sw, sh, ox, oy, zoom, prevOk && a < 1f ? a : 1f, blur, true);
+		if (customFade.done()) customPrev = null;
+		custom = pic;
+		int dim = Math.round(cm.titleCustomDim.get().floatValue() / 100f * 255f);
+		if (dim > 0) Paint.rect(g, 0, 0, sw, sh, dim << 24);
+		Paint.gradientV(g, 0, 0, sw, sh, 0, SHADE_TOP, SHADE_BOTTOM);
+		return true;
+	}
+
+	private void crossfadeTo(String name, boolean motion) {
+		customPrev = customName;
+		customName = name;
+		customShown = 0;
+		if (customPrev != null && motion) customFade.from(0, 1, FADE_MS, Ease.IN_OUT_SINE);
+		else customFade.set(1);
+	}
+
+	private void customLayer(GuiGraphicsExtractor g, com.stellarclient.gui.title.CustomBackgrounds.Picture pic, int sw, int sh,
+			float ox, float oy, float zoom, float alpha, float blur, boolean remember) {
+		float scale = Math.max(sw / (float) pic.w, sh / (float) pic.h) * zoom;
+		float w = pic.w * scale;
+		float h = pic.h * scale;
+		float x = (sw - w) / 2f + ox;
+		float y = (sh - h) / 2f + oy;
+		if (remember) {
+			imgX = x;
+			imgY = y;
+			imgW = w;
+			imgH = h;
+		}
+		if (blur < 1f) Paint.image(g, pic.sharp(), x, y, w, h, 0, 0, 0, 1, 1, ARGB.white(alpha));
+		if (blur > 0f) Paint.image(g, pic.blurred(), x, y, w, h, 0, 0, 0, 1, 1, ARGB.white(alpha * (blur < 1f ? blur : 1f)));
 	}
 
 	private void layer(GuiGraphicsExtractor g, Image img, int sw, int sh, float ox, float oy, float zoom, float alpha, boolean remember) {
@@ -176,6 +276,12 @@ public final class Backdrop {
 			float v0 = (sy - imgY) / imgH;
 			float u1 = (sx + w - imgX) / imgW;
 			float v1 = (sy + h - imgY) / imgH;
+			if (custom != null) {
+				Paint.image(g, custom.blurred(), x, y, w, h, r, u0, v0, u1, v1, 0xFFFFFFFF);
+				Paint.rect(g, x, y, w, h, r, tint);
+				Paint.outline(g, x, y, w, h, r, 1, Tokens.HAIRLINE);
+				return;
+			}
 			Image img = IMAGES.get(current);
 			Paint.image(g, img.blurred(), x, y, w, h, r, u0, v0, u1, v1, 0xFFFFFFFF);
 			if (next >= 0) Paint.image(g, IMAGES.get(next).blurred(), x, y, w, h, r, u0, v0, u1, v1, ARGB.white(fade.value()));

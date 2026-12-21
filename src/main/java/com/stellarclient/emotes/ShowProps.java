@@ -86,6 +86,7 @@ final class ShowProps {
 		if (age < 0 || age > life) return;
 		float f = age / life;
 		float spread = 1 - (1 - f) * (1 - f) * (1 - f);
+		count = EmoteExtras.fx(count);
 		for (int i = 0; i < count; i++) {
 			float a = rand(i, salt) * PI * 2, up = rand(i, salt + 1) * 1.3f - 0.3f;
 			float d = (0.35f + rand(i, salt + 2) * 0.65f) * reach * spread;
@@ -96,13 +97,15 @@ final class ShowProps {
 		}
 	}
 
-	/** A ring of flat squares on the ground (y), radius r, for shock waves and drum beats. */
+	/** A thin ring lying on the ground (y), radius r, for shock waves and drum beats: short pieces laid end to end round it. */
 	private static void ring(EmoteStage.Batch b, float x, float y, float z, float r, float width, int argb) {
-		int n = Math.max(12, (int) (r * 1.6f));
+		int n = Math.max(16, (int) (r * 1.2f));
+		float half = PI * r / n * 1.04f;
+		org.joml.Matrix4f m = new org.joml.Matrix4f();
 		for (int i = 0; i < n; i++) {
 			float a = i * PI * 2 / n;
-			float cx = x + Mth.cos(a) * r, cz = z + Mth.sin(a) * r;
-			b.box(cx - width / 2, y, cz - width / 2, cx + width / 2, y + 0.08f, cz + width / 2, argb);
+			m.translation(x + Mth.cos(a) * r, y, z + Mth.sin(a) * r).rotateY(-(a + PI / 2));
+			b.shape(m, -half, 0, -width / 2, half, 0.08f, width / 2, argb);
 		}
 	}
 
@@ -170,7 +173,7 @@ final class ShowProps {
 		// Shadow rising off the pool and the beast like smoke, and a few violet motes.
 		EmoteStage.Batch smoke = s.batch(LIT);
 		EmoteStage.Batch motes = s.batch(ADD);
-		int n = 34;
+		int n = EmoteExtras.fx(34);
 		for (int i = 0; i < n; i++) {
 			float life = frac(t / (22 + rand(i, 1) * 14) + rand(i, 2));
 			float a = rand(i, 3) * PI * 2, d = (0.2f + rand(i, 4) * 0.8f) * 18 * smooth(pool);
@@ -210,7 +213,7 @@ final class ShowProps {
 		s.ground();
 		// The aura: tongues of golden light rising round the body, flaring at the burst.
 		EmoteStage.Batch fire = s.batch(ADD);
-		int n = (int) (50 + 90 * Math.min(1, power));
+		int n = EmoteExtras.fx((int) (50 + 90 * Math.min(1, power)));
 		for (int i = 0; i < n; i++) {
 			float speed = 9 + rand(i, 1) * 7;
 			float life = frac(raw / speed + rand(i, 2));
@@ -255,7 +258,7 @@ final class ShowProps {
 		if (since >= 0 && since < 12) {
 			float f = since / 12;
 			ring(fire, 0, -23.8f, 0, 6 + f * 30, 1.6f, alpha(0xFFFFE9A0, (1 - f) * 0.8f));
-			for (int i = 0; i < 24; i++) {
+			for (int i = 0, n2 = EmoteExtras.fx(24); i < n2; i++) {
 				float a = i / 24f * PI * 2;
 				float d = 4 + f * 26 * (0.8f + rand(i, 21) * 0.4f);
 				fire.cube(Mth.cos(a) * d, -10 + Mth.sin(i * 1.7f) * 8 + f * 3, Mth.sin(a) * d, 0.6f * (1 - f) + 0.2f, alpha(0xFFFFFFFF, 1 - f));
@@ -264,7 +267,7 @@ final class ShowProps {
 		}
 		// Pebbles lifted off the ground by the charge, flung away at the burst.
 		if (t > 12 && t < burst + 14) {
-			for (int i = 0; i < 14; i++) {
+			for (int i = 0, n2 = EmoteExtras.fx(14); i < n2; i++) {
 				float a = rand(i, 31) * PI * 2, d = 8 + rand(i, 32) * 9;
 				float lift = ramp(t, 14 + rand(i, 33) * 10, burst) * (3 + rand(i, 34) * 8);
 				float x = Mth.cos(a) * d, z = Mth.sin(a) * d, y = -23.4f + lift + Mth.sin(raw * 1.3f + i) * 0.3f * charge;
@@ -283,124 +286,118 @@ final class ShowProps {
 
 	// ------------------------------------------------------------------ Jackpot Dance
 
-	/** The reel pictures, 8 wide and 10 high (rows top to bottom): 7, cherries, bar, bell. */
-	private static final String[][] SYMBOLS = {
-		{"77777777", "77777777", "......77", ".....77.", "....77..", "...77...", "...77...", "..77....", "..77....", "..77...."},
-		{"....gg..", "...g.g..", "..g...g.", "..g...g.", ".rr..rr.", "rRrrrRrr", "rrrrrrrr", "rrr.rrr.", ".r...r..", "........"},
-		{"........", "kkkkkkkk", "kwwwwwwk", "kwkwkkwk", "kwkwkwwk", "kwwwkwwk", "kwkwkkwk", "kwwwwwwk", "kkkkkkkk", "........"},
-		{"...yy...", "..yYYy..", ".yYYYYy.", ".yYYYYy.", ".yYYYYy.", "yYYYYYYy", "yyyyyyyy", "...yy...", "........", "........"},
-	};
-
-	private static int symbolColour(char c) {
-		return switch (c) {
-			case '7' -> 0xFFE8202E;
-			case 'g' -> 0xFF2E9B3A;
-			case 'r' -> 0xFFD81E34;
-			case 'R' -> 0xFFFF8A96;
-			case 'k' -> 0xFF1C1C24;
-			case 'w' -> 0xFFF4F4F4;
-			case 'y' -> 0xFFE0A21C;
-			case 'Y' -> 0xFFFFD84A;
-			default -> 0;
-		};
-	}
-
-	/** Which symbol a reel shows at clip time t, as a position along its strip (whole numbers are symbols; 0 is the 7). */
-	private static float reel(float t, int reel) {
-		float pull = ShowClips.JACKPOT_PULL, stop = ShowClips.JACKPOT_STOP + reel * 4;
-		if (t < pull) return 0;
-		float spins = 12 + reel * 4;
-		if (t < stop) {
-			float u = (t - pull) / (stop - pull);
-			return spins * (1 - (1 - u) * (1 - u) * (1 - u));
+	/** How strongly the luck aura burns at clip time t: building through the wind-up, flaring, pulsing on the beat. */
+	private static float jackpotPower(float t, float[] beatOut) {
+		float burst = ShowClips.JACKPOT_BURST, loop = ShowClips.JACKPOT_LOOP;
+		float u = t >= loop ? (t - loop) % ShowClips.JACKPOT_LENGTH : -1;
+		float beat = 0;
+		if (u >= 0) {
+			float b = 1 - (u % ShowClips.JACKPOT_BEAT) / ShowClips.JACKPOT_BEAT;
+			beat = b * b * b;
 		}
-		// settles with a little bounce
-		float k = (t - stop) / 4;
-		return spins + (k < 1 ? -0.18f * Mth.sin(k * PI) : 0);
+		float flare = t >= burst ? 1 - ramp(t, burst, burst + 12) : 0;
+		float pose = ShowClips.JACKPOT_POSE;
+		if (u >= pose - 2) flare = Math.max(flare, ramp(u, pose - 2, pose) * (1 - ramp(u, pose + 2, pose + 14)));
+		beatOut[0] = beat;
+		beatOut[1] = flare;
+		return 0.35f * ramp(t, 2, burst) + 0.4f * ramp(t, burst, burst + 2) + 0.25f * beat + 0.9f * flare;
 	}
 
+	/**
+	 * A blazing green aura of luck: green light flowing up round the dancer in swirling tongues, two bright ribbons
+	 * winding up the body, a glow over the body itself, a ring on the ground thumping with the beat, and glints of
+	 * green and gold rising. It bursts out at the start and flares at the big pose.
+	 */
 	private static void jackpot(EmoteStage s) {
 		float t = s.clipTime(), raw = s.t;
-		float appear = pop(Math.min(1, raw / 8f)) * Math.min(1, s.w * 1.3f);
-		if (appear <= 0.01f) return;
-		float win = t - ShowClips.JACKPOT_WIN;
-		s.body();
-		s.ps.pushPose();
-		float hop = win >= 0 && win < 8 ? Mth.sin(win / 8 * PI) * 2 : 0;
-		s.at(0, 12.5f + Mth.sin(raw * 0.16f) * 0.5f + hop, -3).scale(0.75f * appear);
-		s.turn(Mth.sin(raw * 0.08f) * 6, 0, 0);
-		s.mesh(ShowModels.mesh(Piece.SLOT_MACHINE));
-		// the lever: pulled down hard, then springs back
-		float pull = ShowClips.JACKPOT_PULL;
-		float lever = t < pull - 4 ? 0 : t < pull ? smooth((t - pull + 4) / 4) : 1 - smooth((t - pull) / 7);
-		s.ps.pushPose();
-		s.at(-11.2f, 5.5f, -0.25f).turn(0, 75 * lever, 0);
-		s.mesh(ShowModels.mesh(Piece.SLOT_LEVER));
-		s.ps.popPose();
-		// The reels, in their windows: each a strip of symbols scrolling down, stopping one by one on 7.
-		EmoteStage.Batch reels = s.batch(GLOW);
-		for (int r = -1; r <= 1; r++) {
-			float cx = r * 6, cy = 6, top = cy + 3, bottom = cy - 3;
-			reels.square(cx - 2.5f, bottom, cx + 2.5f, top, 2.05f, 0xFFF7F3E8);
-			float at = reel(t, r + 1);
-			int from = (int) Math.floor(at) - 1;
-			for (int k = from; k <= from + 2; k++) {
-				String[] art = SYMBOLS[Math.floorMod(-k, 4)];
-				float centre = cy + (at - k) * 7.2f;
-				for (int row = 0; row < 10; row++) {
-					float y1 = centre + 2.5f - row * 0.5f, y0 = y1 - 0.5f;
-					if (y0 < bottom || y1 > top) continue;
-					for (int col = 0; col < 8; col++) {
-						int c = symbolColour(art[row].charAt(col));
-						if (c == 0) continue;
-						float x0 = cx - 2 + col * 0.5f;
-						reels.square(x0, y0, x0 + 0.5f, y1, 2.09f, c);
-					}
-				}
-			}
-			// a darker band at the top and bottom of the window, as if the reel curves away
-			reels.square(cx - 2.5f, top - 0.6f, cx + 2.5f, top, 2.13f, 0x66000000 | 0x202020);
-			reels.square(cx - 2.5f, bottom, cx + 2.5f, bottom + 0.6f, 2.13f, 0x66000000 | 0x202020);
+		float[] beats = new float[2];
+		float power = jackpotPower(t, beats) * s.w;
+		float beat = beats[0], flare = beats[1];
+		if (power <= 0.01f) return;
+		if (s.picture()) {
+			// a picture can't show moving light: flames of green round the figure instead
+			s.ground();
+			s.at(0, -24, 0);
+			s.mesh(ShowModels.mesh(Piece.LUCK_AURA));
+			s.pop();
+			return;
 		}
-		s.draw(reels);
-		// Bulbs round the arch: chasing while it plays, all flashing on a win.
-		EmoteStage.Batch bulbs = s.batch(GLOW);
-		for (int i = 0; i < 11; i++) {
-			float a = PI * (0.05f + 0.9f * i / 10f);
-			float x = -Mth.cos(a) * 9.4f, y = 11.5f + Mth.sin(a) * 3.8f;
-			boolean on = win >= 0 && win < 20 ? ((int) (raw / 2) + i) % 2 == 0 : ((int) (raw / 3) + i) % 3 == 0;
-			int c = i % 2 == 0 ? 0xFFFFE066 : 0xFFFF5A5A;
-			bulbs.cube(x, y, 2.6f, 0.42f, on ? c : Voxels.shade(c, 0.35f));
+		float burst = ShowClips.JACKPOT_BURST;
+		// The glow over the body: the dancer again, a little bigger, in see-through green.
+		if (t > burst - 2) {
+			float glow = (0.05f + 0.06f * beat + 0.12f * flare) * ramp(t, burst - 2, burst) * s.w;
+			s.figure(0, 0, 0, 0, 1.07f + 0.02f * beat + 0.03f * flare, alpha(0xFF39FF7E, glow), true);
 		}
-		s.draw(bulbs);
-		s.ps.popPose();
-
-		// The win: coins pour out and fly, sparkles all round.
-		if (win >= 0 && win < 26) {
-			EmoteStage.Batch coins = s.batch(GLOW);
-			EmoteStage.Batch shine = s.batch(ADD);
-			float groundY = -24 - s.pose[Pose.MOVE_UP];
-			for (int i = 0; i < 26; i++) {
-				float delay = rand(i, 41) * 6;
-				float a = win - delay;
-				if (a < 0) continue;
-				float vx = (rand(i, 42) - 0.5f) * 1.3f, vz = 0.3f + rand(i, 43) * 0.6f, vy = 0.9f + rand(i, 44) * 0.7f;
-				float x = vx * a, z = -1.2f + vz * a, y = 13.5f + vy * a - 0.085f * a * a;
-				if (y < groundY + 0.3f) y = groundY + 0.3f;
-				float fade = 1 - ramp(win, 18 + rand(i, 45) * 4, 26);
-				org.joml.Matrix4f m = new org.joml.Matrix4f().translation(x, y, z).rotateY(a * 0.5f + i).rotateX(a * 0.35f * (rand(i, 46) + 0.5f));
-				coins.shape(m, -0.9f, -0.9f, -0.18f, 0.9f, 0.9f, 0.18f, alpha(0xFFFFCC33, fade));
-				coins.shape(m, -0.5f, -0.5f, -0.22f, 0.5f, 0.5f, 0.22f, alpha(0xFFFFF0A0, fade));
-			}
-			for (int i = 0; i < 16; i++) {
-				float life = frac(win / 9 + rand(i, 47));
-				float a = rand(i, 48) * PI * 2, d = 8 + rand(i, 49) * 12;
-				float tw = Mth.sin(life * PI);
-				shine.cube(Mth.cos(a) * d, 4 + rand(i, 50) * 22, Mth.sin(a) * d, 0.25f + tw * 0.45f, life * 4, i, alpha(i % 3 == 0 ? 0xFFFFE070 : 0xFFFFFFFF, tw * (1 - win / 26)));
-			}
-			s.draw(coins);
-			s.draw(shine);
+		// the light stays round the dancer as they step side to side
+		float cx = -s.pose[Pose.MOVE_RIGHT], cz = s.pose[Pose.MOVE_FORWARD];
+		s.ground();
+		EmoteStage.Batch fire = s.batch(ADD);
+		org.joml.Matrix4f m = new org.joml.Matrix4f();
+		// Tongues of green light swirling up round the body.
+		int n = EmoteExtras.fx((int) (60 + 70 * Math.min(1, power)));
+		for (int i = 0; i < n; i++) {
+			float speed = 10 + rand(i, 501) * 6;
+			float life = frac(raw / speed + rand(i, 502));
+			float a = rand(i, 503) * PI * 2 + life * 1.9f + raw * 0.07f;
+			float rad = (6 + rand(i, 504) * 2.6f) * (0.85f + 0.3f * Math.min(1.4f, power)) * (1 - life * 0.42f);
+			float x = cx + Mth.cos(a) * rad, z = cz + Mth.sin(a) * rad * 0.85f;
+			float y = -24 + rand(i, 505) * 5 + life * (27 + 15 * Math.min(1.4f, power));
+			float size = (0.32f + (1 - life) * 0.55f) * (0.65f + 0.35f * Math.min(1.5f, power));
+			int c = life < 0.5f ? Voxels.mix(0xFFE4FFEA, 0xFF2EF06E, life * 2) : Voxels.mix(0xFF2EF06E, 0xFF0C9A44, (life - 0.5f) * 2);
+			// leaning along the swirl
+			m.translation(x, y, z).rotateY(-a).rotateX(0.35f);
+			fire.shape(m, -size * 0.8f, -size * 2.4f, -size * 0.35f, size * 0.8f, size * 2.4f, size * 0.35f,
+				alpha(c, (1 - life) * Math.min(1, life * 6) * Math.min(1, 0.35f + power) * 0.55f));
 		}
+		// A soft outer envelope: big, faint sheets of green licking up round the tongues so they read as one flame.
+		for (int i = 0, k = EmoteExtras.fx(26); i < k; i++) {
+			float life = frac(raw / (14 + rand(i, 531) * 5) + rand(i, 532));
+			float a = i / 26f * PI * 2 + life * 1.4f + raw * 0.05f;
+			float rad = (8.2f + rand(i, 533) * 1.6f) * (1 - life * 0.35f) * (0.9f + 0.15f * Math.min(1.4f, power));
+			float x = cx + Mth.cos(a) * rad, z = cz + Mth.sin(a) * rad * 0.85f;
+			float y = -22 + life * (24 + 12 * Math.min(1.4f, power));
+			float w = (1.6f + (1 - life) * 1.4f) * (0.7f + 0.3f * Math.min(1.5f, power));
+			m.translation(x, y, z).rotateY(-a - PI / 2).rotateX(0.25f);
+			fire.shape(m, -w, -w * 2.2f, -0.2f, w, w * 2.2f, 0.2f,
+				alpha(life < 0.4f ? 0xFF5CFF8E : 0xFF1FC45A, Mth.sin(life * PI) * Math.min(1, 0.3f + power) * 0.2f));
+		}
+		// Two bright ribbons winding up the body.
+		for (int k = 0; k < 2; k++) {
+			for (int j = 0; j < 30; j++) {
+				float f = j / 30f;
+				float a = raw * 0.24f + k * PI + f * 5.4f;
+				float r = (9 - f * 3.5f) * (0.9f + 0.15f * beat);
+				float fade = Mth.sin(f * PI) * Math.min(1, power) * 0.85f;
+				fire.cube(cx + Mth.cos(a) * r, -23 + f * 37, cz + Mth.sin(a) * r * 0.85f, 0.55f - f * 0.2f, alpha(0xFF8CFFB0, fade));
+				fire.cube(cx + Mth.cos(a) * r, -23 + f * 37, cz + Mth.sin(a) * r * 0.85f, 0.22f, alpha(0xFFF4FFF6, fade));
+			}
+		}
+		// The ring on the ground, thumping with the beat, and a wave of light out from it on every beat.
+		ring(fire, cx, -23.85f, cz, 8.5f + 1.2f * beat, 1.1f + 0.4f * beat, alpha(0xFF3BFF7C, 0.45f * Math.min(1, power)));
+		if (t >= ShowClips.JACKPOT_LOOP) {
+			float a = (t - ShowClips.JACKPOT_LOOP) % ShowClips.JACKPOT_BEAT;
+			if (a < 7) ring(fire, cx, -23.8f, cz, 8 + a * 2.4f, 0.9f, alpha(0xFFB4FFC8, (1 - a / 7) * 0.4f * s.w));
+		}
+		// Flares (the burst, the big pose): a shock ring racing out and sparks flung wide.
+		if (flare > 0.02f) {
+			float f = 1 - flare;
+			ring(fire, cx, -23.75f, cz, 6 + f * 26, 1.6f, alpha(0xFFDFFFE6, flare * 0.75f));
+			for (int i = 0, k = EmoteExtras.fx(26); i < k; i++) {
+				float a = i / 26f * PI * 2 + rand(i, 511);
+				float d = 5 + f * 24 * (0.7f + rand(i, 512) * 0.5f);
+				fire.cube(cx + Mth.cos(a) * d, -14 + Mth.sin(i * 1.9f) * 10 + f * 4, cz + Mth.sin(a) * d, 0.2f + 0.5f * flare,
+					alpha(i % 4 == 0 ? 0xFFFFE27A : 0xFFC8FFD6, flare));
+			}
+		}
+		// Glints of luck rising round about: green, white and now and then gold.
+		for (int i = 0, k = EmoteExtras.fx(22); i < k; i++) {
+			float life = frac(raw / (18 + rand(i, 521) * 10) + rand(i, 522));
+			float a = rand(i, 523) * PI * 2, d = 5 + rand(i, 524) * 9;
+			float tw = Mth.sin(life * PI) * (0.6f + 0.4f * Mth.sin(raw * 0.9f + i));
+			int c = i % 5 == 0 ? 0xFFFFE07A : i % 2 == 0 ? 0xFFFFFFFF : 0xFF7DFFA6;
+			fire.cube(cx + Mth.cos(a) * d, -22 + life * 42, cz + Mth.sin(a) * d * 0.85f, 0.2f + 0.3f * tw, raw * 0.1f, i, alpha(c, tw * Math.min(1, power)));
+		}
+		s.draw(fire);
 		s.pop();
 	}
 
@@ -430,8 +427,11 @@ final class ShowProps {
 
 	// ------------------------------------------------------------------ Sun God Laugh
 
-	/** The drum beats in each laughing loop (ticks into it): ba-dum ... ba-dum. */
-	private static final float[] BEATS = {0, 5, 20, 25};
+	/** "HA", five pixels high, for the laughs that pop out round the head. */
+	private static final String[] HA = {"#.#..#.", "#.#.#.#", "###.###", "#.#.#.#", "#.#.#.#"};
+
+	/** When a laugh pops out (ticks into the laughing loop), and on which side (+1 the player's left). */
+	private static final float[][] LAUGHS = {{1, 1}, {7, -1}, {13, 1}, {18, -1}, {25, 1}, {30, -1}, {37, 1}};
 
 	private static void sunGod(EmoteStage s) {
 		float t = s.clipTime(), raw = s.t;
@@ -441,53 +441,94 @@ final class ShowProps {
 		// a drum beat (0 to 1, fading) for the pulses
 		float beat = 0;
 		float u = t >= ShowClips.SUN_LOOP ? (t - ShowClips.SUN_LOOP) % ShowClips.SUN_LOOP_LENGTH : -100;
-		for (float b : BEATS) {
+		for (float b : ShowClips.SUN_BEATS) {
 			float a = u - b;
 			if (a >= 0 && a < 6) beat = Math.max(beat, 1 - a / 6);
 		}
-		// The glowing white form: the player drawn again in white over themselves, brighter on the burst and each beat.
+		// The white form: the player drawn again in white over themselves, nearly solid (the clothes and skin only
+		// faintly show through), flashing at the burst and brightening on each beat.
 		float flash = 1 - ramp(t, burst, burst + 14);
-		int shell = (int) ((0.42f + 0.4f * flash + 0.18f * beat) * 255 * on);
-		s.figure(0, 0, 0, 0, 1.04f + 0.015f * beat, shell << 24 | 0xFFFFFF, true);
-		// cloud hair and a cloud round the neck
+		int shell = (int) (Math.min(1, 0.74f + 0.22f * flash + 0.08f * beat) * 255 * on);
+		s.figure(0, 0, 0, 0, 1.035f + 0.012f * beat, shell << 24 | 0xFFFFFF, true);
+		// Cloud hair rising like white flame, a cloud round the neck, and a huge laughing grin.
 		float k = pop(Math.min(1, (t - burst) / 5f)) * Math.min(1, s.w * 1.4f);
 		if (k > 0.01f) {
 			s.head();
-			s.scale(k * (1.12f + 0.04f * beat));
+			s.ps.pushPose();
+			s.at(0, 4, 0).scale(1, 1 + 0.06f * beat, 1).at(0, -4, 0);
+			s.scale(k * 1.08f);
 			s.mesh(ShowModels.mesh(Piece.HAIR_CLOUD));
+			s.ps.popPose();
+			s.scale(Math.min(1, k));
+			// out in front of the white form's head, hat layer and all, or it hides the face
+			s.ps.pushPose();
+			s.at(0, 4.5f, 0.8f).scale(1.06f, 1.06f, 1.06f).at(0, -4, 0);
+			s.mesh(ShowModels.mesh(Piece.LAUGH_FACE));
+			s.ps.popPose();
+			// wisps of cloud curling up off the top of the hair
+			if (t > burst + 4 && !s.picture()) {
+				EmoteStage.Batch wisps = s.batch(ADD);
+				for (int i = 0, n = EmoteExtras.fx(14); i < n; i++) {
+					float life = frac(raw / (20 + rand(i, 61) * 10) + rand(i, 62));
+					float a = rand(i, 63) * PI * 2;
+					float x = Mth.cos(a) * (1.5f + life * 4) + Mth.sin(raw * 0.12f + i) * 1.2f, z = Mth.sin(a) * (1.5f + life * 3) - 4 - life * 3;
+					wisps.cube(x, 15 + life * 14, z, 0.3f + life * 0.55f, life * 2, i, alpha(0xFFFFFFFF, Math.min(1, life * 6) * (1 - life) * 0.7f * on));
+				}
+				s.draw(wisps);
+			}
 			s.pop();
 			s.torso();
 			s.scale(k);
 			s.mesh(ShowModels.mesh(Piece.CLOUD_SCARF));
 			s.pop();
 		}
+		if (s.picture()) return;
+		float cx = -s.pose[Pose.MOVE_RIGHT], cz = s.pose[Pose.MOVE_FORWARD];
 		s.ground();
-		EmoteStage.Batch glow = s.batch(GLOW);
 		EmoteStage.Batch light = s.batch(ADD);
-		// The burst: a ring of cloud puffs thrown out.
+		// The burst: cloud thrown out in a ring, and a flash of rays.
 		float since = t - burst;
-		if (since >= 0 && since < 18) puff(glow, 0, -14, 0, since, 18, 30, 24, 0xFFF6F8FF, 300);
-		// Drum beats: a ring of light racing out over the ground, and a thump of light up the body.
+		if (since >= 0 && since < 18) {
+			puff(light, 0, -16, 0, since, 18, 34, 24, 0xFFFFFFFF, 300);
+			float f = since / 18;
+			ring(light, 0, -23.8f, 0, 4 + f * 30, 1.8f, alpha(0xFFFFF6D8, (1 - f) * 0.8f));
+			for (int i = 0; i < 12; i++) {
+				float a = i / 12f * PI * 2;
+				org.joml.Vector3f from = new org.joml.Vector3f(Mth.cos(a) * (4 + f * 10), -6 + Mth.sin(i * 2.3f) * 8, Mth.sin(a) * (4 + f * 10));
+				light.shape(new org.joml.Matrix4f().translation(from).rotateY(-a), 0, -0.25f, -0.25f, 6 + 10 * (1 - f), 0.25f, 0.25f, alpha(0xFFFFFFFF, (1 - f) * 0.7f));
+			}
+		}
+		// Drum beats: a ring of light racing out over the ground under the hops.
 		if (u >= 0) {
-			for (float b : BEATS) {
+			for (float b : ShowClips.SUN_BEATS) {
 				float a = u - b;
 				if (a < 0 || a > 14) continue;
 				float f = a / 14;
-				ring(light, 0, -23.85f, 0, 5 + f * 30, 1.2f + f, alpha(0xFFFFFFFF, (1 - f) * 0.7f));
+				ring(light, cx, -23.85f, cz, 5 + f * 28, 1.3f + f, alpha(0xFFFFFFFF, (1 - f) * 0.65f * on));
 			}
 		}
-		// Wisps of cloud curling up off the hair.
-		if (since > 4) {
-			for (int i = 0; i < 12; i++) {
-				float life = frac(raw / (24 + rand(i, 61) * 10) + rand(i, 62));
-				float a = rand(i, 63) * PI * 2;
-				float x = Mth.cos(a) * (2 + life * 6) + Mth.sin(raw * 0.1f + i) * 1.5f, z = Mth.sin(a) * (2 + life * 5) - 3;
-				float y = 9 + life * 18;
-				light.cube(x, y, z, 0.22f + life * 0.45f, life * 2, i, alpha(0xFFFFFFFF, Math.min(1, life * 6) * (1 - life) * 0.6f * on));
-			}
-		}
-		s.draw(glow);
 		s.draw(light);
+		// The laughs: a big "HA" popping out by the head, floating up and away.
+		if (u >= 0) {
+			EmoteStage.Batch ha = s.batch(GLOW);
+			for (float[] l : LAUGHS) {
+				float a = u - l[0];
+				if (a < 0 || a > 14) continue;
+				float side = l[1];
+				float size = 0.62f * pop(Math.min(1, a / 3)) * (1 - ramp(a, 10, 14) * 0.3f);
+				float fade = (1 - ramp(a, 9, 14)) * on;
+				float x = cx + side * (11 + a * 0.35f), y = 8 + s.pose[Pose.MOVE_UP] + a * 0.55f, z = cz + 2;
+				org.joml.Matrix4f m = new org.joml.Matrix4f().translation(x, y, z).rotateZ(-side * 0.14f);
+				for (int row = 0; row < 5; row++) {
+					for (int col = 0; col < 7; col++) {
+						if (HA[row].charAt(col) != '#') continue;
+						float px = (col - 3) * size, py = (2 - row) * size;
+						ha.shape(m, px - size / 2, py - size / 2, -0.25f, px + size / 2, py + size / 2, 0.25f, alpha(0xFFFFF3C2, fade));
+					}
+				}
+			}
+			s.draw(ha);
+		}
 		s.pop();
 	}
 
@@ -498,14 +539,15 @@ final class ShowProps {
 		float tau = raw - ShowClips.Dragon.START;
 		float fade = Math.min(1, s.w * 1.3f);
 		float[] pos = new float[3], dir = new float[3];
+		// steering: round its loop when you stand, carrying you along when you walk
+		float motion = s.pose[Pose.MOTION], turn = s.pose[Pose.TURN], heading = s.pose[Pose.HEADING], clipT = s.clipTime();
 		s.ground();
 		s.at(0, -24, 0);
 		// the body: segment 0 is the head, the rider sits on segment 3
 		int n = ShowModels.DRAGON_SEGMENTS;
 		for (int i = -1; i < n; i++) {
 			float at = tau + ShowClips.Dragon.LEAD - (i + 1) * ShowClips.Dragon.SPACING;
-			ShowClips.Dragon.at(at, pos);
-			ShowClips.Dragon.heading(at, dir);
+			ShowClips.Dragon.place(at, tau, clipT, motion, turn, heading, pos, dir);
 			float wave = 2.6f * ramp(i, 3, 9);
 			pos[1] += wave * Mth.sin(raw * 0.3f - i * 0.7f);
 			float r = i < 0 ? 5 : ShowModels.dragonRadius(i);
@@ -514,7 +556,7 @@ final class ShowProps {
 			float flat = (float) Math.sqrt(dir[0] * dir[0] + dir[2] * dir[2]);
 			float yaw = (float) Math.toDegrees(Math.atan2(dir[0], dir[2]));
 			float pitch = -(float) Math.toDegrees(Math.atan2(dir[1], flat));
-			float bank = ShowClips.Dragon.bank(at);
+			float bank = ShowClips.Dragon.bank(at, tau, motion, turn);
 			s.ps.pushPose();
 			s.at(pos[0], pos[1], pos[2]);
 			s.turn(yaw, pitch, bank);
@@ -542,7 +584,7 @@ final class ShowProps {
 		// Green mist swirling where it rises from the ground.
 		float rise = window(raw, 2, 8, 20, 34);
 		if (rise > 0) {
-			for (int i = 0; i < 30; i++) {
+			for (int i = 0, k = EmoteExtras.fx(30); i < k; i++) {
 				float life = frac(raw / 16 + rand(i, 71));
 				float a = rand(i, 72) * PI * 2 + raw * 0.12f;
 				float d = 3 + rand(i, 73) * 9 + life * 4;
@@ -552,13 +594,13 @@ final class ShowProps {
 		}
 		// Golden sparkles shed from its body as it flies, drifting down.
 		if (tau > 0) {
-			for (int j = 0; j < 14; j++) {
+			for (int j = 0, k = EmoteExtras.fx(14); j < k; j++) {
 				float born = ((float) Math.floor(raw / 2.5f) - j) * 2.5f;
 				float age = raw - born;
 				int id = (int) Math.floor(born / 2.5f);
 				float at = born - ShowClips.Dragon.START + ShowClips.Dragon.LEAD - (2 + rand(id, 75) * (n - 4)) * ShowClips.Dragon.SPACING;
 				if (at < 0) continue;
-				ShowClips.Dragon.at(at, pos);
+				ShowClips.Dragon.place(at, tau, clipT, motion, turn, heading, pos, dir);
 				float life = age / 35;
 				if (life > 1) continue;
 				float x = pos[0] + (rand(id, 76) - 0.5f) * 8, y = pos[1] + (rand(id, 77) - 0.3f) * 6 - age * 0.25f, z = pos[2] + (rand(id, 78) - 0.5f) * 8;
@@ -592,10 +634,11 @@ final class ShowProps {
 		s.ps.popPose();
 		// The thruster flame out of the back, and the hover glow underneath.
 		EmoteStage.Batch flame = s.batch(ADD);
-		for (int i = 0; i < 18; i++) {
+		float thrust = 1 + 1.3f * s.pose[Pose.MOTION];
+		for (int i = 0, n = Math.max(6, EmoteExtras.fx(s.pose[Pose.MOTION] > 0.3f ? 28 : 18)); i < n; i++) {
 			float life = frac(raw / 6 + rand(i, 81));
 			float x = (rand(i, 82) - 0.5f) * 3.6f * (1 - life), y = -3 + (rand(i, 83) - 0.5f) * 3.6f * (1 - life);
-			float z = -8.4f - life * 9;
+			float z = -8.4f - life * 9 * thrust;
 			flame.cube(x * k, y * k, z * k, (0.9f - life * 0.6f) * k, Voxels.mix(0xFFE6FFFF, 0xFF2A7BFF, life) & 0x00FFFFFF | (int) ((1 - life) * 230) << 24);
 		}
 		for (int i = 0; i < 12; i++) {

@@ -99,32 +99,45 @@ final class PropEmotes {
 			.loopFrom(SLEIGH_FROM)
 			.still(43)
 			.layer((t, p) -> {
-				p[Pose.MOVE_UP] += glideUp(t);
-				p[Pose.ROOT_PITCH] += glideRock(t);
+				// Steered: it faces the way you go, banks into turns (you lean in with it) and rides the bumps harder.
+				float m = p[Pose.MOTION];
+				p[Pose.MOVE_UP] += glideUp(t) * (1 + m);
+				p[Pose.ROOT_PITCH] += glideRock(t) * (1 + m * 0.6f);
+				p[Pose.ROOT_YAW] += p[Pose.HEADING];
+				p[Pose.ROOT_ROLL] -= EmoteClips.bank(p, 2.2f, 16);
+				p[Pose.TORSO_ROLL] -= EmoteClips.bank(p, 1.0f, 8);
 			});
 	}
 
 	private static void sleighExtras(Canvas c, float t, float w, int seed) {
 		float s = presence(t, w, 8);
-		Matrix4f m = new Matrix4f().translate(0, GROUND + glideUp(t), 0).rotateX(glideRock(t) * RAD).scale(s);
-		c.prop(Anchor.ROOT, EmoteProps.SLEIGH, m);
+		float m = c.pose[Pose.MOTION];
+		// turned and tipped exactly as the rider is (EmoteRig turns the whole body about the feet)
+		Matrix4f ride = new Matrix4f().translate(0, GROUND + glideUp(t) * (1 + m), 0)
+			.rotateZ(-c.pose[Pose.ROOT_ROLL] * RAD).rotateY(-c.pose[Pose.ROOT_YAW] * RAD).rotateX(c.pose[Pose.ROOT_PITCH] * RAD);
+		c.prop(Anchor.ROOT, EmoteProps.SLEIGH, new Matrix4f(ride).scale(s));
 		if (s < 0.05f) return;
-		// Snow sprayed back from the runners, as if gliding forward.
+		Matrix4f yaw = new Matrix4f().rotateY(-c.pose[Pose.ROOT_YAW] * RAD);
+		Vector3f q = new Vector3f();
+		// Snow sprayed back from the runners, as if gliding forward (more of it when really moving).
+		int spray = EmoteExtras.fx(m > 0.3f ? 30 : 22);
 		for (int side = -1; side <= 1; side += 2) {
-			for (int i = 0; i < 22; i++) {
+			for (int i = 0; i < spray; i++) {
 				float life = 16, age = (t + i * life / 22) % life, f = age / life;
 				int round = (int) ((t + i * life / 22) / life);
 				float r1 = rand(i * 7 + round, 11 + side), r2 = rand(i * 5 + round, 13 + side), r3 = rand(i + round * 3, 17 + side);
-				float x = side * (8 + r1 * 3), y = GROUND + 1 + age * (0.5f + r2 * 0.4f) - 0.035f * age * age, z = -14 - age * (1.1f + r3 * 0.9f);
-				c.bit(x * s, Math.max(GROUND + 0.3f, y), z * s, (0.9f - f * 0.6f) * s, fade(0xFFF2F7FF, (1 - f) * 0.9f), true);
+				float x = side * (8 + r1 * 3), y = 1 + age * (0.5f + r2 * 0.4f) * (1 + m * 0.6f) - 0.035f * age * age, z = -14 - age * (1.1f + r3 * 0.9f);
+				ride.transformPosition(q.set(x * s, Math.max(0.3f, y), z * s));
+				c.bit(q.x, Math.max(GROUND + 0.3f, q.y), q.z, (0.9f - f * 0.6f) * s, fade(0xFFF2F7FF, (1 - f) * 0.9f), true);
 			}
 		}
 		// Snowflakes streaming past.
-		for (int i = 0; i < 26; i++) {
+		for (int i = 0, n = EmoteExtras.fx(26); i < n; i++) {
 			float x = (rand(i, 21) - 0.5f) * 56, z0 = rand(i, 22) * 90;
 			float z = 45 - (z0 + t * 1.6f) % 90, y = 4 - (rand(i, 23) * 28 + t * 0.35f) % 28;
 			float edge = Math.min(1, Math.min((45 - z) / 10, (z + 45) / 10));
-			c.bit(x + Mth.sin(t * 0.1f + i) * 1.5f, y, z, 0.4f, fade(0xFFFFFFFF, edge * 0.95f * s), true);
+			yaw.transformPosition(q.set(x + Mth.sin(t * 0.1f + i) * 1.5f, y, z));
+			c.bit(q.x, q.y, q.z, 0.4f, fade(0xFFFFFFFF, edge * 0.95f * s), true);
 		}
 		// Bells jingle: little gold sparkles twinkling off them.
 		for (int side = -1; side <= 1; side += 2) {
@@ -132,17 +145,17 @@ final class PropEmotes {
 				float life = 9, age = (t + k * 3 + (side > 0 ? 4.5f : 0)) % life, f = age / life;
 				int round = (int) ((t + k * 3 + (side > 0 ? 4.5f : 0)) / life);
 				float ox = (rand(round, 31 + k) - 0.5f) * 3, oz = (rand(round, 41 + k) - 0.5f) * 3;
-				float x = side * 12.2f + ox, y = GROUND + 16.5f + age * 0.35f, z = 10.5f + oz - age * 0.5f;
+				ride.transformPosition(q.set(side * 12.2f + ox, 16.5f + age * 0.35f, 10.5f + oz - age * 0.5f));
 				float tw = Mth.sin(f * Mth.PI) * s;
-				star(c, x, y, z, 0.8f * tw, fade(0xFFFFE27A, tw));
+				star(c, q.x, q.y, q.z, 0.8f * tw, fade(0xFFFFE27A, tw));
 			}
 		}
 		// Speed streaks along the sides.
-		for (int i = 0; i < 6; i++) {
+		for (int i = 0, n = EmoteExtras.fx(6); i < n; i++) {
 			float z = 30 - ((rand(i, 51) * 70 + t * 3.2f) % 70);
 			float x = (i % 2 == 0 ? -1 : 1) * (15 + rand(i, 52) * 5), y = GROUND + 3 + rand(i, 53) * 16;
 			float a = Math.min(1, Math.min((30 - z) / 8, (z + 40) / 8)) * 0.35f * s;
-			c.line(new Vector3f(x, y, z), new Vector3f(x, y, z + 7), 0.35f, fade(0xFFFFFFFF, a), false);
+			c.line(yaw.transformPosition(new Vector3f(x, y, z)), yaw.transformPosition(new Vector3f(x, y, z + 7)), 0.35f, fade(0xFFFFFFFF, a), false);
 		}
 	}
 
@@ -243,7 +256,7 @@ final class PropEmotes {
 		// Confetti flying out of the top when it pops.
 		if (t >= JACK_POP && t < JACK_POP + 44) {
 			float a = t - JACK_POP;
-			for (int i = 0; i < 46; i++) {
+			for (int i = 0, n = EmoteExtras.fx(46); i < n; i++) {
 				float ang = rand(i, 61) * Mth.TWO_PI, sp = 0.5f + rand(i, 62) * 0.9f, up = 1.6f + rand(i, 63) * 1.6f;
 				float x = Mth.cos(ang) * sp * a * 0.8f, z = Mth.sin(ang) * sp * a * 0.8f;
 				float y = 36 + up * a - 0.09f * a * a;
@@ -260,6 +273,7 @@ final class PropEmotes {
 	private static void burst(Canvas c, float x, float y, float z, float age, int n, int salt) {
 		float f = age / 12;
 		if (f >= 1) return;
+		n = EmoteExtras.fx(n);
 		for (int i = 0; i < n; i++) {
 			float a = rand(i, 70 + salt) * Mth.TWO_PI, b = (rand(i, 80 + salt) - 0.5f) * Mth.PI;
 			float r = 2 + 12 * (1 - (1 - f) * (1 - f)) * (0.6f + rand(i, 90 + salt) * 0.6f);
@@ -290,19 +304,24 @@ final class PropEmotes {
 		if (on <= 0.01f) return;
 		float rise = Math.min(1, t / ASCEND_FROM);
 		float feet = GROUND + ASCEND_TOP * smooth(rise);
-		// The halo: a ring of light behind the head, with sparks running round it.
+		// The halo: a ring of light floating over the head, tipped back a little so it reads from the front as
+		// well as from above, with sparks running round it. On the body (not the head), so it stays level whichever
+		// way the head turns; high enough to clear the head when it tilts back.
 		float halo = pop(ramp(t, 8, 22)) * Math.min(1, w * 1.5f);
 		if (halo > 0.02f) {
-			// on the body, so it stays upright behind the head whichever way the head turns
-			c.prop(Anchor.BODY, EmoteProps.HALO, new Matrix4f().translate(0, 5, -4.8f).scale(halo).rotateZ(t * 0.02f));
+			float bob = Mth.sin(t * 0.12f) * 0.4f;
+			Matrix4f ring = new Matrix4f().translate(0, 11.8f + bob, -1.5f).rotateX(-58 * RAD).scale(halo);
+			c.prop(Anchor.BODY, EmoteProps.HALO, new Matrix4f(ring).rotateZ(t * 0.02f));
+			Vector3f q = new Vector3f();
 			for (int k = 0; k < 8; k++) {
 				float a = t * 0.07f + k * Mth.TWO_PI / 8;
-				Vector3f p = c.at(Anchor.BODY, Mth.cos(a) * 6.8f * halo, 5 + Mth.sin(a) * 6.8f * halo, -4.4f);
+				ring.transformPosition(q.set(Mth.cos(a) * 6.8f, Mth.sin(a) * 6.8f, 0.5f));
+				Vector3f p = c.at(Anchor.BODY, q.x, q.y, q.z);
 				c.bit(p.x, p.y, p.z, 0.9f * halo, fade(0xFFFFFFFF, 0.9f * on), true);
 			}
 		}
 		// Motes running along a figure of eight behind the back, leaving short trails.
-		for (int i = 0; i < 26; i++) {
+		for (int i = 0, n = EmoteExtras.fx(26); i < n; i++) {
 			for (int tail = 0; tail < 3; tail++) {
 				float s = t * 0.05f + i * Mth.TWO_PI / 26 - tail * 0.06f;
 				float d = 1 + Mth.sin(s) * Mth.sin(s);
@@ -313,7 +332,7 @@ final class PropEmotes {
 			}
 		}
 		// A soft column of light under the feet, rising.
-		for (int i = 0; i < 30; i++) {
+		for (int i = 0, n = EmoteExtras.fx(30); i < n; i++) {
 			float a = rand(i, 101) * Mth.TWO_PI, r = rand(i, 102) * 5;
 			float f = (rand(i, 103) + t * 0.03f) % 1;
 			float y = GROUND + f * (feet - GROUND + 6);
@@ -330,7 +349,7 @@ final class PropEmotes {
 			}
 		}
 		// Twinkles in the air around.
-		for (int i = 0; i < 22; i++) {
+		for (int i = 0, n = EmoteExtras.fx(22); i < n; i++) {
 			float a = rand(i, 111) * Mth.TWO_PI, r = 8 + rand(i, 112) * 8, y = feet + rand(i, 113) * 36;
 			float tw = Mth.sin(t * (0.15f + rand(i, 114) * 0.2f) + i * 2.1f);
 			if (tw > 0.3f) star(c, Mth.cos(a) * r, y, Mth.sin(a) * r, (tw - 0.3f) * 1.1f, fade(0xFFFFFFFF, on));
@@ -375,7 +394,7 @@ final class PropEmotes {
 			c.bit(Mth.cos(a) * 9, GROUND + 0.4f, Mth.sin(a) * 9, 0.8f, fade(0xFFB57BFF, on * pulse * 0.8f), true);
 		}
 		// Flecks drifting up.
-		for (int i = 0; i < 14; i++) {
+		for (int i = 0, n = EmoteExtras.fx(14); i < n; i++) {
 			float f = (rand(i, 121) + t * 0.012f) % 1;
 			float a = rand(i, 122) * Mth.TWO_PI + f * 2, r = 4 + rand(i, 123) * 9;
 			c.bit(Mth.cos(a) * r, GROUND + 2 + f * 40, Mth.sin(a) * r, 0.55f, fade(0xFFE9D8FF, on * Mth.sin(f * Mth.PI)), true);
@@ -491,6 +510,7 @@ final class PropEmotes {
 	private static void puff(Canvas c, float x, float z, float age, int n, int salt) {
 		if (age < 0 || age > 10) return;
 		float f = age / 10;
+		n = EmoteExtras.fx(n);
 		for (int i = 0; i < n; i++) {
 			float a = rand(i, 130 + salt) * Mth.TWO_PI, r = (3 + 6 * rand(i, 140 + salt)) * (1 - (1 - f) * (1 - f));
 			c.bit(x + Mth.cos(a) * r, GROUND + 0.6f + f * 2.5f * rand(i, 150 + salt), z + Mth.sin(a) * r, 1.4f - f * 0.6f, fade(0xFFD8CCB6, (1 - f) * 0.7f), false);
@@ -670,7 +690,7 @@ final class PropEmotes {
 		float on = Math.min(end, w);
 		// Gathering: dark motes drawn in towards the body.
 		if (t < KING_RELEASE + 2) {
-			for (int i = 0; i < 24; i++) {
+			for (int i = 0, n = EmoteExtras.fx(24); i < n; i++) {
 				float f = (rand(i, 201) + t * 0.06f) % 1;
 				float a = rand(i, 202) * Mth.TWO_PI, r = 18 * (1 - f) + 2;
 				float y = GROUND + 4 + rand(i, 203) * 26;
@@ -731,7 +751,7 @@ final class PropEmotes {
 			}
 		}
 		// Stones lifted off the ground by the pressure, trembling, then falling back.
-		for (int i = 0; i < 18; i++) {
+		for (int i = 0, n = EmoteExtras.fx(18); i < n; i++) {
 			float a = rand(i, 241) * Mth.TWO_PI, r = 6 + rand(i, 242) * 12;
 			float lift = ramp(t, KING_RELEASE + 2 + i * 0.5f, KING_RELEASE + 14 + i * 0.5f) * (3 + rand(i, 243) * 9);
 			float drop = ramp(t, 80, 86);
@@ -739,7 +759,7 @@ final class PropEmotes {
 			c.bit(Mth.cos(a) * r, y, Mth.sin(a) * r, 0.7f + rand(i, 244) * 0.7f, i % 4 == 0 ? 0xFF3A2A28 : 0xFF57504D, false);
 		}
 		// Dark flames licking up from the feet.
-		for (int i = 0; i < 26; i++) {
+		for (int i = 0, n = EmoteExtras.fx(26); i < n; i++) {
 			float f = (rand(i, 251) + t * 0.05f) % 1;
 			float a = rand(i, 252) * Mth.TWO_PI, r = 3 + rand(i, 253) * 5 * (1 - f);
 			c.bit(Mth.cos(a) * r, GROUND + f * 30, Mth.sin(a) * r, 1.4f * (1 - f) + 0.3f, fade(i % 2 == 0 ? 0xFF1A0306 : 0xFF6E0A12, on * Mth.sin(f * Mth.PI) * 0.7f),
@@ -871,7 +891,7 @@ final class PropEmotes {
 		// Dust hanging in the air, barely moving: time has slowed down.
 		float slow = ramp(t, DODGE_FROM, DODGE_FROM + 10) * (1 - ramp(t, DODGE_TO, DODGE_TO + 10));
 		if (slow > 0.01f && !c.still()) {
-			for (int i = 0; i < 26; i++) {
+			for (int i = 0, n = EmoteExtras.fx(26); i < n; i++) {
 				float x = (rand(i, 261) - 0.5f) * 40, y = GROUND + 4 + rand(i, 262) * 34, z = (rand(i, 263) - 0.5f) * 40 + t * 0.04f;
 				c.bit(x, y, z, 0.45f, fade(0xFFE8F4FF, slow * 0.7f), false);
 			}
