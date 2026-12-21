@@ -160,7 +160,7 @@
         },
         "pvp": {
           "title": "PvP araçları",
-          "desc": "Özel nişangâh, combo ve reach göstergeleri, antrenman botu ve her dövüşün ardından bir rapor."
+          "desc": "Özel nişangâh, combo ve reach göstergeleri, MCTiers kitleriyle dövüşen antrenman botu ve her dövüşün ardından bir rapor."
         },
         "chat": {
           "title": "Daha iyi sohbet",
@@ -473,7 +473,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Kendi antrenman dünyanda oyuncu görünümlü bir botla dövüş; birden çok kit, bot seviyesi ve arena var. 6 drill (/drills) ile antrenman yap ve 3 haritada dövüş: City, Desert Oasis ve Dojo. Launcher'daki Practice düğmesinden başlat."
+            "desc": "Kendi antrenman dünyanda KremyryTheTrainer ile dövüş. /duel ile bir MCTiers modu seç (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe veya Mace): ikiniz de MCTiers kitini alırsınız, bot o mod nasıl oynanıyorsa öyle dövüşür ve kazandığın her rauntta zorlaşır. Seviyesi performansına göre değişen 6 drill (/drills) ile antrenman yap ve 3 haritada dövüş: City, Desert Oasis ve Dojo. Launcher'daki Practice düğmesinden başlat."
           },
           "insights": {
             "title": "Stellar Insights",

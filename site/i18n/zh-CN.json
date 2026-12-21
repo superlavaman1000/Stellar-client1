@@ -160,7 +160,7 @@
         },
         "pvp": {
           "title": "PvP 工具",
-          "desc": "自定义准星、连击和攻击距离显示、练习机器人，以及每场战斗后的战报。"
+          "desc": "自定义准星、连击和攻击距离显示、用 MCTiers 套组战斗的练习机器人，以及每场战斗后的战报。"
         },
         "chat": {
           "title": "更好的聊天",
@@ -473,7 +473,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "在你自己的练习世界里和玩家外形的机器人对战，有多种装备套组、机器人难度和竞技场。还可以用 6 项训练（/drills）练习，并在 City、Desert Oasis 和 Dojo 3 张地图上对战。从启动器的练习按钮进入。"
+            "desc": "在你自己的练习世界里和 KremyryTheTrainer 对战。用 /duel 选择一个 MCTiers 模式（Crystal、Sword、UHC、Pot、NethPot、SMP、Axe 或 Mace）：你们都会拿到 MCTiers 的套组，它会按这个模式的打法战斗，你每赢一局它就变强一点。还可以用 6 项训练（/drills）练习，难度会跟着你的表现调整，并在 City、Desert Oasis 和 Dojo 3 张地图上对战。从启动器的练习按钮进入。"
           },
           "insights": {
             "title": "Stellar Insights",

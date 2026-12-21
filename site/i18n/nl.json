@@ -160,7 +160,7 @@
         },
         "pvp": {
           "title": "PvP-tools",
-          "desc": "Eigen crosshair, combo- en reach-weergave, een oefenbot en een rapport na elk gevecht."
+          "desc": "Eigen crosshair, combo- en reach-weergave, een oefenbot die met MCTiers-kits vecht en een rapport na elk gevecht."
         },
         "chat": {
           "title": "Betere chat",
@@ -473,7 +473,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Vecht tegen een bot in spelersvorm in je eigen oefenwereld, met meerdere kits, botniveaus en arena's. Train met 6 drills (/drills) en vecht op 3 maps: City, Desert Oasis en Dojo. Start het met de Practice-knop in de launcher."
+            "desc": "Vecht tegen KremyryTheTrainer in je eigen oefenwereld. Kies een MCTiers-modus met /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe of Mace): jullie krijgen allebei de MCTiers-kit, hij vecht zoals die modus gespeeld wordt en wordt sterker met elke ronde die je wint. Train met 6 drills (/drills) waarvan het niveau meegaat met hoe je het doet, en vecht op 3 maps: City, Desert Oasis en Dojo. Start het met de Practice-knop in de launcher."
           },
           "insights": {
             "title": "Stellar Insights",

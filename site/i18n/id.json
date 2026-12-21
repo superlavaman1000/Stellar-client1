@@ -160,7 +160,7 @@
         },
         "pvp": {
           "title": "Alat PvP",
-          "desc": "Crosshair kustom, tampilan combo dan reach, bot latihan, dan laporan setelah setiap pertarungan."
+          "desc": "Crosshair kustom, tampilan combo dan reach, bot latihan yang bertarung dengan kit MCTiers, dan laporan setelah setiap pertarungan."
         },
         "chat": {
           "title": "Chat yang lebih baik",
@@ -473,7 +473,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Lawan bot berbentuk pemain di world latihanmu sendiri, dengan berbagai kit, level bot, dan arena. Berlatih dengan 6 drill (/drills) dan bertarung di 3 map: City, Desert Oasis, dan Dojo. Mulai dari tombol Practice di launcher."
+            "desc": "Lawan KremyryTheTrainer di world latihanmu sendiri. Pilih mode MCTiers dengan /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe, atau Mace): kalian berdua dapat kit MCTiers, ia bertarung seperti mode itu dimainkan, dan makin sulit setiap ronde yang kamu menangkan. Berlatih dengan 6 drill (/drills) yang levelnya mengikuti kemampuanmu, dan bertarung di 3 map: City, Desert Oasis, dan Dojo. Mulai dari tombol Practice di launcher."
           },
           "insights": {
             "title": "Stellar Insights",

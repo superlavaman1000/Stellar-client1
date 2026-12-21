@@ -160,7 +160,7 @@
         },
         "pvp": {
           "title": "PvP 도구",
-          "desc": "커스텀 조준점, 콤보와 리치 표시, 연습용 봇, 그리고 전투가 끝날 때마다 리포트."
+          "desc": "커스텀 조준점, 콤보와 리치 표시, MCTiers 키트로 싸우는 연습용 봇, 그리고 전투가 끝날 때마다 리포트."
         },
         "chat": {
           "title": "더 나은 채팅",
@@ -473,7 +473,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "나만의 연습 월드에서 플레이어 모양의 봇과 싸워요. 여러 키트, 봇 레벨, 아레나가 있어요. 6가지 드릴(/drills)로 연습하고 City, Desert Oasis, Dojo 3개 맵에서 싸울 수 있어요. 런처의 연습 버튼으로 시작하세요."
+            "desc": "나만의 연습 월드에서 KremyryTheTrainer와 싸워요. /duel로 MCTiers 모드(Crystal, Sword, UHC, Pot, NethPot, SMP, Axe, Mace)를 고르면 둘 다 MCTiers 키트를 받고, 봇은 그 모드답게 싸우며 라운드를 이길 때마다 더 강해져요. 실력에 맞춰 레벨이 바뀌는 6가지 드릴(/drills)로 연습하고 City, Desert Oasis, Dojo 3개 맵에서 싸울 수 있어요. 런처의 연습 버튼으로 시작하세요."
           },
           "insights": {
             "title": "Stellar Insights",

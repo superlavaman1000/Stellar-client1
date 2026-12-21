@@ -160,7 +160,7 @@
         },
         "pvp": {
           "title": "Herramientas de PvP",
-          "desc": "Mira personalizada, indicadores de combo y alcance, un bot de práctica y un informe después de cada pelea."
+          "desc": "Mira personalizada, indicadores de combo y alcance, un bot de práctica que pelea con kits de MCTiers y un informe después de cada pelea."
         },
         "chat": {
           "title": "Mejor chat",
@@ -473,7 +473,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Pelea contra un bot con forma de jugador en tu propio mundo de práctica, con varios kits, niveles de bot y arenas. Entrena con 6 ejercicios (/drills) y pelea en 3 mapas: City, Desert Oasis y Dojo. Ábrelo con el botón Practice del launcher."
+            "desc": "Pelea contra KremyryTheTrainer en tu propio mundo de práctica. Elige un modo de MCTiers con /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe o Mace): los dos reciben el kit de MCTiers, pelea como se juega ese modo y se vuelve más difícil con cada ronda que ganas. Entrena con 6 ejercicios (/drills) cuyos niveles se adaptan a cómo lo haces y pelea en 3 mapas: City, Desert Oasis y Dojo. Ábrelo con el botón Practice del launcher."
           },
           "insights": {
             "title": "Stellar Insights",

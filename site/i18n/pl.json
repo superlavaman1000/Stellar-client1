@@ -160,7 +160,7 @@
         },
         "pvp": {
           "title": "Narzędzia PvP",
-          "desc": "Własny celownik, licznik combo i reacha, bot do treningu i raport po każdej walce."
+          "desc": "Własny celownik, licznik combo i reacha, bot do treningu walczący kitami z MCTiers i raport po każdej walce."
         },
         "chat": {
           "title": "Lepszy czat",
@@ -473,7 +473,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Walcz z botem w kształcie gracza we własnym świecie treningowym, z kilkoma kitami, poziomami bota i arenami. Trenuj w 6 ćwiczeniach (/drills) i walcz na 3 mapach: City, Desert Oasis i Dojo. Odpalasz go przyciskiem Practice w launcherze."
+            "desc": "Walcz z KremyryTheTrainer we własnym świecie treningowym. Wybierz tryb MCTiers komendą /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe lub Mace): oboje dostajecie kit z MCTiers, bot walczy tak, jak gra się w tym trybie, i staje się trudniejszy z każdą wygraną przez ciebie rundą. Trenuj w 6 ćwiczeniach (/drills), których poziom dopasowuje się do twoich wyników, i walcz na 3 mapach: City, Desert Oasis i Dojo. Odpalasz go przyciskiem Practice w launcherze."
           },
           "insights": {
             "title": "Stellar Insights",

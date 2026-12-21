@@ -160,7 +160,7 @@
         },
         "pvp": {
           "title": "PvPツール",
-          "desc": "カスタムクロスヘア、コンボとリーチの表示、練習用ボット、そして毎回の戦闘後のレポート。"
+          "desc": "カスタムクロスヘア、コンボとリーチの表示、MCTiersのキットで戦う練習用ボット、そして毎回の戦闘後のレポート。"
         },
         "chat": {
           "title": "もっと便利なチャット",
@@ -473,7 +473,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "自分専用の練習ワールドで、プレイヤーの姿をしたボットと対戦。キット、ボットの強さ、アリーナを複数から選べます。6種類のドリル（/drills）で練習し、City、Desert Oasis、Dojoの3つのマップで戦えます。ランチャーのPracticeボタンから始められます。"
+            "desc": "自分専用の練習ワールドでKremyryTheTrainerと対戦。/duelでMCTiersのモード（Crystal、Sword、UHC、Pot、NethPot、SMP、Axe、Mace）を選ぶと、お互いにMCTiersのキットを持ち、ボットはそのモードらしい戦い方をし、あなたがラウンドに勝つたびに強くなります。腕前に合わせてレベルが変わる6種類のドリル（/drills）で練習し、City、Desert Oasis、Dojoの3つのマップで戦えます。ランチャーのPracticeボタンから始められます。"
           },
           "insights": {
             "title": "Stellar Insights",

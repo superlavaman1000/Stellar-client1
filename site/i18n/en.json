@@ -160,7 +160,7 @@
         },
         "pvp": {
           "title": "PvP tools",
-          "desc": "Custom crosshair, combo and reach readouts, a practice bot and a report after every fight."
+          "desc": "Custom crosshair, combo and reach readouts, a practice bot that fights with MCTiers kits and a report after every fight."
         },
         "chat": {
           "title": "Better chat",
@@ -473,7 +473,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Fight a player-shaped bot in your own practice world, with several kits, bot levels and arenas. Train with 6 drills (/drills) and fight on 3 maps: City, Desert Oasis and Dojo. Start it from the launcher's Practice button."
+            "desc": "Fight KremyryTheTrainer in your own practice world. Pick an MCTiers mode with /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe or Mace): you both get the MCTiers kit, it fights the way that mode is played, and it gets harder each round you win. Train with 6 drills (/drills) whose levels follow how you do, and fight on 3 maps: City, Desert Oasis and Dojo. Start it from the launcher's Practice button."
           },
           "insights": {
             "title": "Stellar Insights",
