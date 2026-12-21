@@ -279,6 +279,9 @@ test('over the wire: launcher code, bot claim, wallet and "linked as" pushed str
     assert.equal(linked.reward, 1000);
     const wallet = await a.wait((m) => m.t === 'wallet' && m.stardust === before + 1000);
     assert.equal(wallet.stardust, before + 1000);
+    // The Discord Linked cape is the account's now (stardust.js AWARDS).
+    assert.ok('DISCORD_LINKED' in wallet.earned);
+    assert.ok(wallet.owned.includes('DISCORD_LINKED'));
     // The game gets the wallet too, but never the launcher-only "discord" message.
     await game.wait((m) => m.t === 'wallet' && m.stardust === before + 1000);
     assert.ok(!game.inbox.some((m) => m.t === 'discord'));
