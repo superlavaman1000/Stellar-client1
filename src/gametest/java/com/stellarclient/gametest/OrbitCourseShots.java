@@ -173,7 +173,13 @@ final class OrbitCourseShots {
 		int[][] lifts = OrbitHub.courseLifts(id);
 		for (int[] l : lifts) {
 			act(ctx, p -> go(p, l[0] + .5, l[1] + 1, l[2] + .5, 0, 0));
-			ctx.waitTicks(60);
+			StringBuilder path = new StringBuilder();
+			for (int k = 0; k < 12; k++) {
+				ctx.waitTicks(5);
+				String spot = server(ctx, p -> p.blockPosition().toShortString());
+				path.append(spot).append(" / ");
+			}
+			System.out.println("[COURSES] " + id + " lift path: " + path);
 			String landed = server(ctx, p -> p.onGround() + " " + p.blockPosition().toShortString() + " v " + String.format(java.util.Locale.ROOT, "%.2f", p.getDeltaMovement().y));
 			int[] land = null;
 			for (int[] q : pts) if (q[1] > l[1] + 2 && (land == null || Math.hypot(q[0] - l[0], q[2] - l[2]) < Math.hypot(land[0] - l[0], land[2] - l[2]))) land = q;
@@ -211,6 +217,7 @@ final class OrbitCourseShots {
 		int[] early = pts[Math.min(1, pts.length - 1)];
 		view(ctx, id, "09-early", early[0] + .5, early[1] + 1.2, early[2] + .5, early[3], 10);
 		view(ctx, id, "10-low-side", cx + r * 0.9, Math.max(pts[0][1] - 4, 50), cz + 0.5, 90, -12);
+		view(ctx, id, "11-side-close", cx + 0.5, mid[1] + 6, cz + r + 8, 180, 8);
 		run(ctx, "builder off", 10);
 		run(ctx, "hub", 20);
 	}
