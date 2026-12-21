@@ -49,6 +49,10 @@ const empty = () => ({
   reply: null,
   /** Stardust balance, owned cosmetics and today's earnings, pushed by the server (null until then). */
   wallet: null,
+  /** Link Discord: {linked: {id, name} | null} once the server said, else null (an older server, or not yet). */
+  discord: null,
+  /** The one-time code for /link in the Stellar Discord: {code, expiresAt} (this PC's clock), or null. */
+  discordCode: null,
 });
 let snap = empty();
 
@@ -284,6 +288,20 @@ async function handle(msg, socket, who, gen) {
         streak: msg.streak,
       };
       break;
+    case 'discord': {
+      const l = msg.linked && typeof msg.linked === 'object' ? msg.linked : null;
+      snap.discord = { linked: l ? { id: String(l.id || ''), name: String(l.name || '').slice(0, 40) } : null };
+      if (snap.discord.linked) snap.discordCode = null;
+      if (snap.discord.linked && msg.reward) onNotify({ kind: 'discord_linked', name: snap.discord.linked.name, amount: msg.reward });
+      break;
+    }
+    case 'discord_code': {
+      // The server's clock may differ from ours: count down from how long it said the code lasts.
+      const ttl = Number(msg.ttlMs);
+      if (typeof msg.code !== 'string' || !/^[A-Z0-9]{4,12}$/.test(msg.code) || !(ttl > 0)) return;
+      snap.discordCode = { code: msg.code, expiresAt: Date.now() + Math.min(ttl, 3600000) };
+      break;
+    }
     case 'ok':
     case 'error':
       snap.reply = { message: msg.message, error: msg.t === 'error', at: Date.now() };

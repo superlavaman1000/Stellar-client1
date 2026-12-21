@@ -52,7 +52,7 @@ public final class EmoteIcons {
 		for (Matrix4f at : figures) figure(model, parts, at, white[0]);
 		// The throw an emote leaves to chance shows as scissors in its picture.
 		EmoteExtras.Extras extras = EmoteExtras.of(c);
-		if (extras != null) EmoteExtras.icon(extras, clip.still(), 2, model, head, body, rightArm, leftArm);
+		if (extras != null) EmoteExtras.icon(extras, clip.still(), 2, pose, model, head, body, rightArm, leftArm);
 		return IconRaster.render(model.icon(-26, 12), size);
 	}
 

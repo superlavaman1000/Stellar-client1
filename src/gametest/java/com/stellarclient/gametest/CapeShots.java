@@ -86,8 +86,8 @@ final class CapeShots {
 		});
 		// Earned capes in the wardrobe and the store: locked with how they're earned, then yours with your number.
 		String none = "{\"t\":\"wallet\",\"stardust\":420,\"owned\":[\"SOLITUDE\"],\"earned\":{},\"prices\":{}}";
-		String mine = "{\"t\":\"wallet\",\"stardust\":420,\"owned\":[\"SOLITUDE\",\"FIRST_100\",\"STELLAR_TESTER\"],"
-			+ "\"earned\":{\"FIRST_100\":{\"note\":\"#7 of 100\"},\"STELLAR_TESTER\":{}},\"prices\":{}}";
+		String mine = "{\"t\":\"wallet\",\"stardust\":420,\"owned\":[\"SOLITUDE\",\"FIRST_100\",\"STELLAR_TESTER\",\"SUPPORTER\",\"DISCORD_LINKED\"],"
+			+ "\"earned\":{\"FIRST_100\":{\"note\":\"#7 of 100\"},\"STELLAR_TESTER\":{},\"SUPPORTER\":{},\"DISCORD_LINKED\":{}},\"prices\":{}}";
 		for (String[] step : new String[][] {{"locked", none}, {"mine", mine}}) {
 			ctx.runOnClient(mc -> Stardust.receiveForTest(step[1]));
 			boolean owned = step[0].equals("mine");
@@ -95,7 +95,7 @@ final class CapeShots {
 			if (ctx.computeOnClient(mc -> Stardust.buy(Cosmetic.FIRST_100))) throw new AssertionError("An earned cape must not be buyable");
 			String line = ctx.computeOnClient(mc -> Stardust.earnedLine(Cosmetic.FIRST_100));
 			if (!line.startsWith("Earned: ") || line.contains("#7 of 100") != owned) throw new AssertionError("Earned line: " + line);
-			for (Cosmetic c : new Cosmetic[] {Cosmetic.FIRST_100, Cosmetic.STELLAR_TESTER}) {
+			for (Cosmetic c : new Cosmetic[] {Cosmetic.FIRST_100, Cosmetic.STELLAR_TESTER, Cosmetic.SUPPORTER, Cosmetic.DISCORD_LINKED}) {
 				String id = c.name().toLowerCase(java.util.Locale.ROOT);
 				ctx.setScreen(() -> new com.stellarclient.gui.WardrobeScreen(null).slot(Cosmetic.Slot.CAPE).spin(165));
 				ctx.waitTicks(4);

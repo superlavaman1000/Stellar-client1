@@ -243,11 +243,21 @@ async function repoData(name) {
 }
 // Stellar ranks and badges (data/badges.json).
 handle('badges:get', () => repoData('badges.json'));
-// Community links (data/links.json): only a real Discord invite gets through.
+// Community links (data/links.json): only a real Discord invite gets through. With none there, the invite the
+// Discord bot made and handed to Stellar Social (its /health) is used.
 handle('links:get', async () => {
+  const community = require('./community');
   const links = (await repoData('links.json')) || {};
   const discord = typeof links.discord === 'string' ? links.discord.trim() : '';
-  return { discord: /^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,32}$/.test(discord) ? discord : '' };
+  if (community.isInvite(discord)) return { discord };
+  const live = social.enabled() ? await community.health(social.url()) : null;
+  return { discord: live?.discord || '' };
+});
+// Home's "● 42 playing Stellar": the Social server's public count. null while it's offline or Social is off.
+handle('community:get', async () => {
+  if (!social.enabled()) return null;
+  const live = await require('./community').health(social.url());
+  return live && { online: live.online, playing: live.playing, discord: live.discord };
 });
 
 // The Home page's "What's new" cards (data/news.json). null: the launcher keeps its built-in list.
@@ -349,6 +359,8 @@ const SOCIAL_TYPES = new Set([
   'party_promote', 'party_chat',
   // the Stellar Store and Wardrobe
   'shop_buy', 'wallet_get', 'cosmetics_set',
+  // Link Discord: a one-time code for /link in the Stellar Discord, and whether it's linked
+  'discord_code', 'discord_get',
 ]);
 handle('updater:status', () => updater.status());
 handle('updater:check', () => updater.check());

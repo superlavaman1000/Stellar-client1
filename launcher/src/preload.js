@@ -62,6 +62,7 @@ contextBridge.exposeInMainWorld('stellar', {
     via: (id) => ipcRenderer.invoke('stellar:via', id),
     setVia: (id, on) => ipcRenderer.invoke('stellar:setVia', id, on),
     links: () => ipcRenderer.invoke('links:get'),
+    community: () => ipcRenderer.invoke('community:get'),
     news: () => ipcRenderer.invoke('news:get'),
     pvpStyles: () => ipcRenderer.invoke('pvp:styles'),
     pvpItemIcons: () => ipcRenderer.invoke('pvp:itemIcons'),

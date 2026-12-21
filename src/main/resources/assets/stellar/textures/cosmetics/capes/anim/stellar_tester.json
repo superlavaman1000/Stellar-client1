@@ -1,11 +1,10 @@
 {
   "fps": 20,
   "layers": [
-    {"image": "stellar_tester_base"},
-    {"image": "stellar_tester_sweep", "blend": "add", "scroll": [40, 0], "polar": [80, 110, 71, 1, 0]},
-    {"image": "stellar_tester_ring", "blend": "add", "scroll": [-14, 0], "polar": [80, 110, 78, 1, 0]},
-    {"image": "stellar_tester_scan", "blend": "add", "scroll": [0, 64]},
-    {"image": "stellar_tester_glint", "blend": "add", "period": 2.8, "keys": [0, 0.1, 0.45, 1, 0.6, 0.25]},
-    {"image": "stellar_tester_twinkle", "blend": "add", "frames": 8, "frameTime": 0.5, "crossfade": true}
+    {"image": "@art"},
+    {"image": "@art", "wave": [3, 7, 9], "mask": "stellar_tester_bright", "period": 4, "keys": [0, 0, 0.30, 0, 0.31, 0.9, 0.34, 0, 0.70, 0, 0.71, 0.8, 0.72, 0, 0.74, 0.9, 0.76, 0, 1, 0]},
+    {"image": "stellar_tester_sheen", "blend": "add", "scroll": [0, -90], "mask": "stellar_tester_current", "opacity": 0.9},
+    {"image": "stellar_tester_sheen", "blend": "add", "scroll": [55, 0], "mask": "stellar_tester_bright", "opacity": 0.8},
+    {"image": "stellar_tester_sparks", "blend": "add", "frames": 8, "frameTime": 0.45, "crossfade": true}
   ]
 }

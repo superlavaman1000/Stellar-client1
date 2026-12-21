@@ -71,6 +71,8 @@ public final class EmoteExtras {
 	/** Where extras are drawn: the world (and menu previews), or a picture. */
 	public abstract static class Canvas {
 		final Matrix4f[] anchors = new Matrix4f[Anchor.values().length];
+		/** The emote's pose at this moment, steering included (see {@link Pose#MOTION}): what a ride on the ground turns and banks with. */
+		public final float[] pose = new float[Pose.SIZE];
 		private final Vector3f tmp = new Vector3f();
 
 		Canvas() {
@@ -260,10 +262,11 @@ public final class EmoteExtras {
 	 * Draws the extras of the emote on a player model being drawn (after it has been posed), from the frame of
 	 * the model (CosmeticsLayer: y down, in blocks, origin at the neck).
 	 */
-	static void submit(Extras extras, float t, float w, int seed, PoseStack poseStack, SubmitNodeCollector collector, int light,
+	static void submit(Extras extras, float t, float w, int seed, float[] pose, PoseStack poseStack, SubmitNodeCollector collector, int light,
 		ModelPart head, ModelPart body, ModelPart rightArm, ModelPart leftArm) {
 		WorldCanvas c = WORLD;
 		c.reset();
+		System.arraycopy(pose, 0, c.pose, 0, Pose.SIZE);
 		anchors(c, head, body, rightArm, leftArm);
 		extras.draw(c, t, w, seed);
 		c.submit(poseStack, collector, light);
@@ -314,13 +317,24 @@ public final class EmoteExtras {
 	}
 
 	/** Adds the extras at time t to an emote's picture, with the figure's posed parts as anchors. */
-	static void icon(Extras extras, float t, int seed, Model model, ModelPart head, ModelPart body, ModelPart rightArm, ModelPart leftArm) {
+	static void icon(Extras extras, float t, int seed, float[] pose, Model model, ModelPart head, ModelPart body, ModelPart rightArm, ModelPart leftArm) {
 		IconCanvas c = new IconCanvas(model);
+		System.arraycopy(pose, 0, c.pose, 0, Pose.SIZE);
 		anchors(c, head, body, rightArm, leftArm);
 		extras.draw(c, t, 1, seed);
 	}
 
 	// ------------------------------------------------------------------ helpers for writing extras
+
+	/**
+	 * How many of n loose bits of light, smoke or sparkle to draw, following Minecraft's Particles setting: all
+	 * of them, about half on Decreased, a few (or none) on Minimal. Props and the shapes of an effect don't use it.
+	 */
+	public static int fx(int n) {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		net.minecraft.server.level.ParticleStatus s = mc == null || mc.options == null ? null : mc.options.particles().get();
+		return s == net.minecraft.server.level.ParticleStatus.MINIMAL ? n / 8 : s == net.minecraft.server.level.ParticleStatus.DECREASED ? (n + 1) / 2 : n;
+	}
 
 	/** Stable pseudo-random number in [0, 1) for an index and a salt. */
 	public static float rand(int i, int salt) {
