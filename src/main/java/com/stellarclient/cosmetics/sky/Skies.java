@@ -9,10 +9,10 @@ public final class Skies {
 	private static final Map<Cosmetic, SkyArt> ART = new EnumMap<>(Cosmetic.class);
 
 	static {
-		ART.put(Cosmetic.AURORA_VEIL_SKY, new AuroraVeil());
+		ART.put(Cosmetic.BOREALIS_SKY, new Borealis());
 		ART.put(Cosmetic.NEBULA_TIDE_SKY, new NebulaTide());
 		ART.put(Cosmetic.STARFALL_SKY, new Starfall());
-		ART.put(Cosmetic.THUNDERHEAD_SKY, new Thunderhead());
+		ART.put(Cosmetic.STORMFRONT_SKY, new Stormfront());
 		ART.put(Cosmetic.GALACTIC_CORE_SKY, new GalacticCore());
 		ART.put(Cosmetic.AMBER_HORIZON_SKY, new AmberHorizon());
 		ART.put(Cosmetic.PETAL_DUSK_SKY, new PetalDusk());

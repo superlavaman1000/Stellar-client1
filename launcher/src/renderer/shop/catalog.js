@@ -1124,8 +1124,125 @@ window.STELLAR_SHOP = {
       "price": 800
     },
     {
-      "id": "AURORA_VEIL_SKY",
+      "id": "STARFORGED_SWORD",
+      "name": "Starforged",
+      "slot": "sword",
+      "rarity": "CELESTIAL",
+      "description": "A crystal blade full of drifting stars, edged in cyan light, on a crescent silver guard.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "EMBERFANG_SWORD",
+      "name": "Emberfang",
+      "slot": "sword",
+      "rarity": "LEGENDARY",
+      "description": "Serrated obsidian veined with lava that flows to the tip, on a guard of golden flame.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "FROSTBITE_SWORD",
+      "name": "Frostbite",
+      "slot": "sword",
+      "rarity": "EPIC",
+      "description": "A blade of clear ice bristling with frost crystals, a cold light running up its length.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "BLOSSOM_SWORD",
+      "name": "Blossom Edge",
+      "slot": "sword",
+      "rarity": "RARE",
+      "description": "A single-edged steel blade with a wavy temper line and blossom petals by its round gold guard.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "RUNECLEAVER_AXE",
+      "name": "Runecleaver",
+      "slot": "axe",
+      "rarity": "LEGENDARY",
+      "description": "A bearded war axe of dark steel whose runes pulse with blue light, on a bronze-banded haft.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "FRONTIER_AXE",
+      "name": "Frontier Hatchet",
+      "slot": "axe",
+      "rarity": "RARE",
+      "description": "A broad honed steel head on a hickory handle, leather-wrapped under the head.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "GEODE_PICKAXE",
+      "name": "Geode Breaker",
+      "slot": "pickaxe",
+      "rarity": "EPIC",
+      "description": "A stone pick grown over with glowing amethyst crystals that glint as you swing.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "PROSPECTOR_PICKAXE",
+      "name": "Prospector",
+      "slot": "pickaxe",
+      "rarity": "RARE",
+      "description": "A polished brass pick with copper points on a banded ash handle.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "THUNDERHEAD_MACE",
+      "name": "Thunderhead",
+      "slot": "mace",
+      "rarity": "LEGENDARY",
+      "description": "A flanged head of storm-grey stone with lightning crackling across it, capped in gold.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "STARGAZER_ELYTRA",
+      "name": "Stargazer",
+      "slot": "elytra",
+      "rarity": "CELESTIAL",
+      "description": "Wings of night sky: a drifting nebula, twinkling stars and a shooting star now and then.",
+      "festive": false,
+      "price": 800
+    },
+    {
+      "id": "EMBER_PLUME_ELYTRA",
+      "name": "Ember Plume",
+      "slot": "elytra",
+      "rarity": "LEGENDARY",
+      "description": "Feathers of fire that glow from the tips in and flicker as you fly.",
+      "festive": false,
+      "price": 500
+    },
+    {
+      "id": "AURORA_ELYTRA",
       "name": "Aurora Veil",
+      "slot": "elytra",
+      "rarity": "EPIC",
+      "description": "Ribbons of green and violet light rippling across dark wings.",
+      "festive": false,
+      "price": 300
+    },
+    {
+      "id": "RAVEN_ELYTRA",
+      "name": "Raven",
+      "slot": "elytra",
+      "rarity": "RARE",
+      "description": "Glossy black feathers with a blue-green sheen.",
+      "festive": false,
+      "price": 150
+    },
+    {
+      "id": "BOREALIS_SKY",
+      "name": "Borealis",
       "slot": "sky",
       "rarity": "CELESTIAL",
       "description": "Curtains of green and violet light ripple and drift across a clear polar night. By day, a crisp arctic blue.",
@@ -1151,8 +1268,8 @@ window.STELLAR_SHOP = {
       "price": 500
     },
     {
-      "id": "THUNDERHEAD_SKY",
-      "name": "Thunderhead",
+      "id": "STORMFRONT_SKY",
+      "name": "Stormfront",
       "slot": "sky",
       "rarity": "LEGENDARY",
       "description": "Heavy storm clouds roll by, lit from inside by flickering lightning, with bolts cracking down to the horizon.",

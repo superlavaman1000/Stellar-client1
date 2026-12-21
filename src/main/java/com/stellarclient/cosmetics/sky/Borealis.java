@@ -5,10 +5,10 @@ import static com.stellarclient.cosmetics.sky.SkyPaint.*;
 import java.util.Random;
 
 /**
- * Aurora Veil: a clear polar night with curtains of green and violet light rippling across the northern sky,
+ * Borealis: a clear polar night with curtains of green and violet light rippling across the northern sky,
  * folding and shimmering as they drift; by day a crisp, deep arctic blue with thin high cloud.
  */
-final class AuroraVeil extends SkyArt {
+final class Borealis extends SkyArt {
 	private static final int STARS_A = 2, STARS_B = 3, GLOW = 4, CURTAIN_A = 5, CURTAIN_B = 6, CURTAIN_C = 7;
 
 	@Override

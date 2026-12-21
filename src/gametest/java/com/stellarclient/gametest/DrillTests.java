@@ -33,8 +33,11 @@ import net.minecraft.world.phys.Vec3;
  * The Orbit practice drills for STELLAR_GAMETEST_ONLY=drills: the scoring rules (DrillScore), then each drill in
  * the built Combat Hub with real hits on the bot (server side, as the hits would arrive), real clicks for the Aim
  * Trainer (the attack key) and a scripted water clutch. Lunge Swap must be there from 1.21.11 and hidden below.
- * Afterwards the range is empty again and your own gear is back. Screenshots: drills-*. Every check prints
- * "[DRILLS] PASS" or "FAIL".
+ * The holds in the air (Stun Slam, Lunge Swap, Breach Swap, Elytra Mace): you stay exactly in place without
+ * corrections, real key presses let go where they should, you are put back after each attempt, no fall damage.
+ * Then the /drills menu and its settings pages (real clicks), ping practice (measured), the info text panel, and
+ * dying or quitting mid-drill. Afterwards the range is empty again and your own gear is back. Screenshots:
+ * drills-*. Every check prints "[DRILLS] PASS" or "FAIL".
  */
 final class DrillTests {
 	private static final List<String> FAILED = new ArrayList<>();
@@ -61,6 +64,11 @@ final class DrillTests {
 			mine.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("Mine"));
 			p.getInventory().setItem(5, mine);
 		});
+		// Every drill at its default settings, ping practice off, the info text above the hotbar.
+		act(ctx, p -> {
+			OrbitDrills.defaults(p.level().getServer());
+			OrbitDrills.prefs(p.level().getServer(), 0, 0);
+		});
 		section("versions", () -> versions(ctx));
 		section("stun slam", () -> stunSlam(ctx));
 		if (OrbitDrills.available("lungeswap")) section("lunge swap", () -> lungeSwap(ctx));
@@ -70,7 +78,10 @@ final class DrillTests {
 		section("aim flick", () -> aimFlick(ctx));
 		section("aim tracking", () -> aimTracking(ctx));
 		section("menu and screen", () -> screens(ctx));
+		section("ping practice and info text", () -> practicePrefs(ctx));
 		section("leaving", () -> leaving(ctx));
+		section("dying mid-drill", () -> dying(ctx));
+		section("quitting mid-drill", () -> quitting(ctx));
 		// Out of the world, so the test ends with no server running.
 		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
 		waitFor(ctx, () -> Minecraft.getInstance().getSingleplayerServer() == null, 600);
@@ -222,6 +233,56 @@ final class DrillTests {
 		}
 	}
 
+	// ------------------------------------------------------------------ holding you in the air
+
+	private static MinecraftServer srv(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> mc.getSingleplayerServer());
+	}
+
+	/** Where the drill holds you (server side), or null. */
+	private static Vec3 anchor(ClientGameTestContext ctx) {
+		return server(ctx, p -> OrbitDrills.anchor(p.level().getServer()));
+	}
+
+	private static Vec3 clientPos(ClientGameTestContext ctx) {
+		return ctx.computeOnClient(mc -> mc.player.position());
+	}
+
+	/**
+	 * The hold: you are where the drill holds you, and 20 ticks later still exactly there (no gravity, no drift),
+	 * without a single correction from the server, and the client really skips your movement.
+	 */
+	private static void checkHeld(ClientGameTestContext ctx, String what) {
+		Vec3 at = anchor(ctx);
+		check(what + ": held in the air", at != null && at.y > 64 + 2.5, at);
+		if (at == null) return;
+		ctx.waitTicks(3);
+		Vec3 a = clientPos(ctx);
+		boolean holding = ctx.computeOnClient(mc -> com.stellarclient.practice.DrillHoldClient.holds(mc.player));
+		ctx.waitTicks(20);
+		Vec3 b = clientPos(ctx);
+		Vec3 v = ctx.computeOnClient(mc -> mc.player.getDeltaMovement());
+		check(what + ": still in place 20 ticks later (no fall, no drift)", holding && a.distanceTo(b) < 0.001 && a.distanceTo(at) < 0.05 && v.lengthSqr() < 1e-6,
+			"anchor " + at + " then " + a + " then " + b + " motion " + v);
+	}
+
+	/** The bot held in the air: above the floor and not moving. */
+	private static void checkBotHeld(ClientGameTestContext ctx, String what) {
+		Vec3 a = server(ctx, p -> bot(p).position());
+		ctx.waitTicks(20);
+		Vec3 b = server(ctx, p -> bot(p).position());
+		check(what + ": the bot is held in the air too", a.y > 64 + 2.5 && a.distanceTo(b) < 0.001, a + " then " + b);
+	}
+
+	/** No fall damage on the range: you landed, and nothing hurt you. */
+	private static void checkNoFall(ClientGameTestContext ctx, String what) {
+		String src = server(ctx, p -> {
+			var s = p.getLastDamageSource();
+			return s == null ? "none" : s.getMsgId();
+		});
+		check(what + ": no fall damage", !src.equals("fall"), src);
+	}
+
 	// ------------------------------------------------------------------ stun slam
 
 	private static void stunSlam(ClientGameTestContext ctx) {
@@ -232,14 +293,24 @@ final class DrillTests {
 		check("stun slam kit: axe, mace, wind charges", kit.contains("netherite_axe") && kit.contains("mace") && kit.endsWith("16"), kit);
 		boolean shield = server(ctx, p -> bot(p) != null && bot(p).isBlocking());
 		check("the bot holds its shield up", shield, shield);
+		String opts = server(ctx, p -> OrbitDrills.options(p.level().getServer(), "stunslam"));
+		boolean spears = OrbitDrills.available("lungeswap");
+		check("stun slam settings: start, height, window, bot" + (spears ? ", spear" : " (no spear option without spears)"),
+			opts.contains("start=0") && opts.contains("height=") && opts.contains("window=") && opts.contains("bot=") && opts.contains("spear=") == spears, opts);
+		checkHeld(ctx, "stun slam");
 		Vec3 b = server(ctx, p -> bot(p).position());
-		lookAt(ctx, b.add(0, 1, 0));
 		clean(ctx);
-		ctx.takeScreenshot("drills-01-stunslam-ledge");
-		// A true stun slam: above the bot and falling, axe then mace in the same tick.
-		act(ctx, p -> go(p, b.x, b.y + 2.4, b.z + 1.3, 180, 60));
-		ctx.waitTicks(1);
+		ctx.takeScreenshot("drills-01-stunslam-held");
+		Vec3 start = anchor(ctx);
+		// Any input lets you drop: a real jump key press.
+		ctx.getInput().pressKey(o -> o.keyJump);
+		ctx.waitTicks(4);
+		s = state(ctx);
+		Vec3 now = clientPos(ctx);
+		check("a jump lets go of the hold and you drop", "true".equals(s.get("released")) && "false".equals(s.get("held")) && start != null && now.y < start.y - 0.05, s.get("line") + " y " + now.y);
+		// A true stun slam on the way down: axe then mace in the same tick.
 		act(ctx, p -> {
+			go(p, b.x, b.y + 2.4, b.z + 1.3, 180, 60);
 			p.getInventory().setSelectedSlot(0);
 			p.setOnGround(false);
 			p.fallDistance = 4;
@@ -253,14 +324,26 @@ final class DrillTests {
 		check("axe then mace in one tick: a stun slam, Perfect", num(s, "wins") == 1 && s.get("last").startsWith("STUN_SLAM") && s.get("last").contains("Perfect"), s.get("line"));
 		ctx.waitTicks(4);
 		ctx.takeScreenshot("drills-02-stunslam-hit");
-		// Too early: the mace into a raised shield.
-		ctx.waitTicks(60);
+		ctx.waitTicks(40);
+		checkNoFall(ctx, "after the stun slam drop");
+		checkHeld(ctx, "back at the start after the verdict");
+		// Too early: the mace into a raised shield (let go with the forward key this time).
+		ctx.getInput().pressKey(o -> o.keyUp);
+		ctx.waitTicks(3);
 		act(ctx, p -> go(p, b.x, b.y + 2.4, b.z + 1.3, 180, 60));
-		ctx.waitTicks(20);
+		ctx.waitTicks(2);
 		hit(ctx, 1, 4);
 		ctx.waitTicks(3);
 		s = state(ctx);
 		check("mace into the raised shield: too early", num(s, "tries") == 2 && num(s, "wins") == 1 && s.get("last").startsWith("TOO_EARLY"), s.get("line"));
+		// The ledge start (a setting) still works: the drill starts over with it.
+		act(ctx, p -> OrbitDrills.setting(p.level().getServer(), "stunslam", "start", 2));
+		ctx.waitTicks(10);
+		s = state(ctx);
+		Vec3 ledge = clientPos(ctx);
+		check("Start: Ledge drop restarts the drill on the ledge, not held", "stunslam".equals(s.get("drill")) && num(s, "tries") == 0 && anchor(ctx) == null && ledge.y > 64 + 5.5, s.get("line") + " " + ledge);
+		act(ctx, p -> OrbitDrills.setting(p.level().getServer(), "stunslam", "start", 0));
+		ctx.waitTicks(5);
 	}
 
 	// ------------------------------------------------------------------ lunge swap
@@ -271,29 +354,50 @@ final class DrillTests {
 		check("/drill lungeswap starts it", "lungeswap".equals(s.get("drill")), s.get("line"));
 		String spear = server(ctx, p -> p.getInventory().getItem(0).getItem() + " " + p.getInventory().getItem(0).getEnchantments().size());
 		check("lunge swap kit: a Lunge spear", spear.contains("spear") && !spear.endsWith(" 0"), spear);
-		Vec3 b = server(ctx, p -> bot(p).position());
-		lookAt(ctx, b.add(0, 1, 0));
+		checkHeld(ctx, "lunge swap");
+		checkBotHeld(ctx, "lunge swap");
+		Vec3 at = anchor(ctx);
 		clean(ctx);
-		ctx.takeScreenshot("drills-03-lungeswap-lane");
-		// The dash: 1.6 blocks in one tick with the spear in hand.
-		Vec3 at = server(ctx, p -> p.position());
-		act(ctx, p -> p.getInventory().setSelectedSlot(0));
-		ctx.waitTicks(2);
-		act(ctx, p -> go(p, at.x, at.y, at.z - 1.6, 180, 0));
-		ctx.waitTicks(2);
+		ctx.takeScreenshot("drills-03-lungeswap-held");
+		// The real jab: the attack key with the spear in hand (fully charged).
+		ctx.waitTicks(30);
+		ctx.getInput().pressKey(o -> o.keyAttack);
+		ctx.waitTicks(3);
 		s = state(ctx);
-		check("a fast dash with the spear counts as the lunge", !s.getOrDefault("lunge", "-1").equals("-1"), s.get("line"));
+		check("the spear jab is seen as the lunge", !s.getOrDefault("lunge", "-1").equals("-1"), s.get("line"));
+		Vec3 after = clientPos(ctx);
+		check("held still: the lunge doesn't move you", at != null && after.distanceTo(at) < 0.05, after + " vs " + at);
 		act(ctx, p -> {
 			p.getInventory().setSelectedSlot(1);
-			go(p, b.x, b.y, b.z + 2, 180, 0);
+			p.attack(bot(p));
 		});
-		ctx.waitTicks(2);
-		hit(ctx, 1, 0);
 		ctx.waitTicks(2);
 		s = state(ctx);
 		check("sword hit right after the lunge: a lunge swap", num(s, "wins") == 1 && s.get("last").startsWith("LUNGE_SWAP"), s.get("line"));
 		ctx.waitTicks(4);
 		ctx.takeScreenshot("drills-04-lungeswap-hit");
+		ctx.waitTicks(35);
+		int slot = server(ctx, p -> p.getInventory().getSelectedSlot());
+		check("reset: still held, the spear back in hand", slot == 0 && anchor(ctx) != null && clientPos(ctx).distanceTo(at) < 0.05, slot);
+		// No lunge first: the swap hit alone is a miss.
+		act(ctx, p -> {
+			p.getInventory().setSelectedSlot(1);
+			p.attack(bot(p));
+		});
+		ctx.waitTicks(2);
+		s = state(ctx);
+		check("a sword hit without the lunge: no lunge", num(s, "tries") == 2 && s.get("last").startsWith("NO_LUNGE"), s.get("line"));
+		// Lunge moves you (a setting): the jab lets go and the dash carries you.
+		act(ctx, p -> OrbitDrills.setting(p.level().getServer(), "lungeswap", "moves", 1));
+		ctx.waitTicks(40);
+		Vec3 far = anchor(ctx);
+		ctx.getInput().pressKey(o -> o.keyAttack);
+		ctx.waitTicks(4);
+		Vec3 moved = clientPos(ctx);
+		s = state(ctx);
+		check("Lunge moves you: the jab lets go and dashes you at the bot", far != null && anchor(ctx) == null && moved.z < far.z - 0.5, far + " -> " + moved + " " + s.get("line"));
+		act(ctx, p -> OrbitDrills.setting(p.level().getServer(), "lungeswap", "moves", 0));
+		ctx.waitTicks(5);
 	}
 
 	// ------------------------------------------------------------------ breach swap
@@ -304,30 +408,41 @@ final class DrillTests {
 		check("/drill breachswap starts it", "breachswap".equals(s.get("drill")), s.get("line"));
 		String armor = server(ctx, p -> String.valueOf(bot(p).getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem()));
 		check("the bot wears netherite", armor.contains("netherite"), armor);
-		Vec3 b = server(ctx, p -> bot(p).position());
-		lookAt(ctx, b.add(0, 1.2, 0));
+		checkHeld(ctx, "breach swap");
+		checkBotHeld(ctx, "breach swap");
+		Vec3 at = anchor(ctx);
 		clean(ctx);
-		ctx.takeScreenshot("drills-05-breachswap");
-		hit(ctx, 0, 0);
-		ctx.waitTicks(13);
-		act(ctx, p -> p.getInventory().setSelectedSlot(1));
-		ctx.waitTicks(2);
-		hit(ctx, 1, 0);
-		ctx.waitTicks(2);
-		s = state(ctx);
-		check("sword, then the Breach mace after the hurt cooldown: lands", num(s, "wins") == 1 && s.get("last").startsWith("BREACH_HIT"), s.get("line"));
-		ctx.takeScreenshot("drills-06-breachswap-hit");
-		ctx.waitTicks(25);
-		// Too soon: the mace in the same tick as the sword.
+		ctx.takeScreenshot("drills-05-breachswap-held");
+		// The breach swap: the sword in hand for a tick, then the mace and the hit together (one tick's packets).
+		act(ctx, p -> p.getInventory().setSelectedSlot(0));
+		ctx.waitTicks(3);
 		act(ctx, p -> {
-			p.getInventory().setSelectedSlot(0);
-			p.attack(bot(p));
 			p.getInventory().setSelectedSlot(1);
 			p.attack(bot(p));
 		});
 		ctx.waitTicks(2);
 		s = state(ctx);
-		check("the mace inside the hurt cooldown: too soon", num(s, "tries") == 2 && s.get("last").startsWith("TOO_SOON"), s.get("line"));
+		check("swap to the Breach mace on the hit: a breach swap", num(s, "wins") == 1 && s.get("last").startsWith("BREACH_SWAP"), s.get("line"));
+		ctx.takeScreenshot("drills-06-breachswap-hit");
+		ctx.waitTicks(35);
+		int slot = server(ctx, p -> p.getInventory().getSelectedSlot());
+		check("after the hit: back on the sword, still held in place", slot == 0 && clientPos(ctx).distanceTo(at) < 0.01, slot + " " + clientPos(ctx));
+		// Too slow: the mace already in hand before the hit.
+		act(ctx, p -> p.getInventory().setSelectedSlot(1));
+		ctx.waitTicks(3);
+		hit(ctx, 1, 0);
+		ctx.waitTicks(2);
+		s = state(ctx);
+		check("the mace held before the hit: too slow", num(s, "tries") == 2 && s.get("last").startsWith("TOO_SLOW"), s.get("line"));
+		ctx.waitTicks(35);
+		// No swap: a plain sword hit.
+		act(ctx, p -> p.getInventory().setSelectedSlot(0));
+		ctx.waitTicks(3);
+		hit(ctx, 0, 0);
+		ctx.waitTicks(2);
+		s = state(ctx);
+		check("a plain sword hit: no swap, 1 of 3", num(s, "tries") == 3 && num(s, "wins") == 1 && s.get("last").startsWith("NO_SWAP"), s.get("line"));
+		checkBotHeld(ctx, "after three hits");
 	}
 
 	// ------------------------------------------------------------------ elytra mace
@@ -336,18 +451,20 @@ final class DrillTests {
 		run(ctx, "drill elytramace", 30);
 		Map<String, String> s = state(ctx);
 		check("/drill elytramace starts it", "elytramace".equals(s.get("drill")), s.get("line"));
-		String worn = server(ctx, p -> String.valueOf(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem()));
-		check("elytra mace kit: elytra worn", worn.contains("elytra"), worn);
+		String worn = server(ctx, p -> p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem() + " " + p.getInventory().getItem(1).getItem());
+		check("elytra mace kit: the chestplate on, the elytra on the hotbar", worn.contains("chestplate") && worn.contains("elytra"), worn);
+		checkHeld(ctx, "elytra mace");
+		Vec3 at = anchor(ctx);
 		Vec3 b = server(ctx, p -> bot(p).position());
-		lookAt(ctx, b);
 		clean(ctx);
-		ctx.takeScreenshot("drills-07-elytra-tower");
-		// Off the tower and coming down on the bot, the elytra already swapped off.
-		act(ctx, p -> {
-			p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
-			go(p, b.x, b.y + 12, b.z + 2, 180, 60);
-		});
-		ctx.waitTicks(2);
+		ctx.takeScreenshot("drills-07-elytra-held");
+		// Any input lets go: the forward key.
+		ctx.getInput().pressKey(o -> o.keyUp);
+		ctx.waitTicks(6);
+		s = state(ctx);
+		Vec3 now = clientPos(ctx);
+		check("forward lets go: you fall", "true".equals(s.get("out")) && "false".equals(s.get("held")) && at != null && now.y < at.y - 0.3, s.get("line") + " y " + now.y);
+		// Coming down on the bot, the chestplate on.
 		act(ctx, p -> go(p, b.x, b.y + 2.5, b.z + 1.2, 180, 60));
 		hit(ctx, 0, 24);
 		ctx.waitTicks(2);
@@ -355,12 +472,45 @@ final class DrillTests {
 		check("a smash from 24 blocks scores", num(s, "wins") == 1 && num(s, "points") > 48 && s.get("last").matches("(SMASH|NEW_BEST).*"), s.get("line"));
 		ctx.waitTicks(4);
 		ctx.takeScreenshot("drills-08-elytra-smash");
-		ctx.waitTicks(50);
-		// A miss: landing well away from the bot.
+		ctx.waitTicks(40);
+		checkNoFall(ctx, "after the smash");
+		checkHeld(ctx, "held at the start again after the hit");
+		// A miss: let go and land well away from the bot.
+		ctx.getInput().pressKey(o -> o.keyJump);
+		ctx.waitTicks(3);
 		act(ctx, p -> go(p, b.x + 12, b.y + 3, b.z, 90, 30));
 		ctx.waitTicks(30);
 		s = state(ctx);
 		check("landing away from the bot: a miss with how close you got", num(s, "tries") == 2 && s.get("last").startsWith("MISSED"), s.get("line"));
+		checkNoFall(ctx, "after the landing");
+		// The time limit: 5 s (a setting), kept up with levitation so you don't land first.
+		act(ctx, p -> OrbitDrills.setting(p.level().getServer(), "elytramace", "timer", 0));
+		ctx.waitTicks(20);
+		ctx.getInput().pressKey(o -> o.keyJump);
+		ctx.waitTicks(2);
+		act(ctx, p -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.LEVITATION, 140, 0)));
+		ctx.waitTicks(112);
+		s = state(ctx);
+		check("5 s after letting go: out of time", s.get("last").startsWith("TIME"), s.get("line"));
+		act(ctx, p -> p.removeEffect(net.minecraft.world.effect.MobEffects.LEVITATION));
+		// The bot's shield (a setting): a mace into it ends the attempt as blocked.
+		act(ctx, p -> {
+			OrbitDrills.setting(p.level().getServer(), "elytramace", "timer", 1);
+			OrbitDrills.setting(p.level().getServer(), "elytramace", "shield", 1);
+		});
+		ctx.waitTicks(30);
+		String axe = server(ctx, p -> p.getInventory().getItem(4).getItem() + " " + (bot(p) != null && bot(p).isBlocking()));
+		check("Bot shield: up, and an axe in your kit", axe.contains("axe") && axe.endsWith("true"), axe);
+		ctx.getInput().pressKey(o -> o.keyUp);
+		ctx.waitTicks(3);
+		Vec3 b2 = server(ctx, p -> bot(p).position());
+		act(ctx, p -> go(p, b2.x, b2.y + 2.5, b2.z + 1.2, 180, 60));
+		hit(ctx, 0, 10);
+		ctx.waitTicks(2);
+		s = state(ctx);
+		check("the mace into the bot's shield: blocked", s.get("last").startsWith("BLOCKED"), s.get("line"));
+		act(ctx, p -> OrbitDrills.setting(p.level().getServer(), "elytramace", "shield", 0));
+		ctx.waitTicks(5);
 	}
 
 	// ------------------------------------------------------------------ clutch
@@ -381,7 +531,11 @@ final class DrillTests {
 			if (num(s, "phase") == 3) break;
 			act(ctx, p -> {
 				BlockPos q = p.blockPosition();
-				if (p.getY() < 64 + 8) p.level().setBlock(new BlockPos(q.getX(), 65, q.getZ()), Blocks.WATER.defaultBlockState(), 3);
+				// Early and a little wide, so your client has the water before you reach it (where it's air: not the pillar).
+				if (p.getY() < 64 + 14) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+					BlockPos w = new BlockPos(q.getX() + x, 65, q.getZ() + z);
+					if (p.level().getBlockState(w).isAir()) p.level().setBlock(w, Blocks.WATER.defaultBlockState(), 3);
+				}
 			});
 			if (!shot && server(ctx, p -> p.getY() < 64 + 10)) {
 				ctx.runOnClient(mc -> mc.player.setXRot(80));
@@ -463,30 +617,154 @@ final class DrillTests {
 		check("following the target keeps the crosshair on it most of the time", num(s, "on") > 600, s.get("line"));
 	}
 
-	// ------------------------------------------------------------------ the menu and the Practice screen
+	// ------------------------------------------------------------------ the menu, settings and the Practice screen
+
+	private static void click(ClientGameTestContext ctx, int slot, int button) {
+		act(ctx, p -> p.containerMenu.clicked(slot, button, net.minecraft.world.inventory.ContainerInput.PICKUP, p));
+		ctx.waitTicks(3);
+	}
 
 	private static void screens(ClientGameTestContext ctx) {
 		run(ctx, "drills", 10);
 		ctx.takeScreenshot("drills-13-menu");
+		// Stun Slam's settings: the comparator under its tile, then a setting clicked forward and back.
+		click(ctx, 19, 0);
+		ctx.takeScreenshot("drills-14-settings-page");
+		click(ctx, 11, 0);
+		String opts = server(ctx, p -> OrbitDrills.options(p.level().getServer(), "stunslam"));
+		check("menu: a click moves Drop height to the next value", opts.contains("height=2"), opts);
+		click(ctx, 11, 1);
+		opts = server(ctx, p -> OrbitDrills.options(p.level().getServer(), "stunslam"));
+		check("menu: a right click moves it back", opts.contains("height=1"), opts);
+		boolean file = server(ctx, p -> java.nio.file.Files.isRegularFile(p.level().getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("drill_settings.txt")));
+		check("settings back at the defaults leave no settings file", !file, file);
+		// Back to the list, then the practice settings page.
+		click(ctx, 27, 0);
+		click(ctx, 30, 0);
+		ctx.takeScreenshot("drills-15-practice-settings");
+		click(ctx, 12, 0);
+		int ping = ctx.computeOnClient(mc -> com.stellarclient.practice.dojo.OrbitPrefs.pingMs(mc.getSingleplayerServer()));
+		check("practice settings: a click on Ping practice sets 25 ms", ping == 25, ping);
+		click(ctx, 12, 1);
+		click(ctx, 14, 0);
+		int info = ctx.computeOnClient(mc -> com.stellarclient.practice.dojo.OrbitPrefs.info(mc.getSingleplayerServer()));
+		check("practice settings: a click on Info text makes it a side panel", info == com.stellarclient.practice.dojo.OrbitPrefs.PANEL, info);
+		click(ctx, 14, 1);
+		act(ctx, ServerPlayer::closeContainer);
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(4);
 		ctx.setScreen(() -> new PracticeScreen(null));
 		ctx.waitTicks(30);
-		ctx.takeScreenshot("drills-14-practice-screen");
+		ctx.takeScreenshot("drills-16-practice-screen");
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(4);
 	}
 
+	// ------------------------------------------------------------------ ping practice and the info text
+
+	/** How long a command from your game takes to change the world (ms): it sets the info text. */
+	private static long commandDelay(ClientGameTestContext ctx, String mode, int want) {
+		long t0 = System.nanoTime();
+		ctx.runOnClient(mc -> mc.player.connection.sendCommand("orbitsettings info " + mode));
+		for (int i = 0; i < 100; i++) {
+			if (ctx.computeOnClient(mc -> com.stellarclient.practice.dojo.OrbitPrefs.info(mc.getSingleplayerServer())) == want) break;
+			ctx.waitTick();
+		}
+		return (System.nanoTime() - t0) / 1_000_000L;
+	}
+
+	private static void practicePrefs(ClientGameTestContext ctx) {
+		long fast = commandDelay(ctx, "off", com.stellarclient.practice.dojo.OrbitPrefs.OFF);
+		act(ctx, p -> OrbitDrills.prefs(p.level().getServer(), 200, -1));
+		ctx.waitTicks(5);
+		int ms = ctx.computeOnClient(mc -> com.stellarclient.practice.PingPractice.ms());
+		long slow = commandDelay(ctx, "panel", com.stellarclient.practice.dojo.OrbitPrefs.PANEL);
+		check("ping practice 200 ms: what you send arrives 200 ms late", ms == 200 && slow >= 190 && slow > fast + 120, "ping " + ms + ", " + fast + " ms without, " + slow + " ms with");
+		act(ctx, p -> OrbitDrills.prefs(p.level().getServer(), 0, -1));
+		ctx.waitTicks(5);
+		long back = commandDelay(ctx, "off", com.stellarclient.practice.dojo.OrbitPrefs.OFF);
+		check("ping practice off: no delay again", ctx.computeOnClient(mc -> com.stellarclient.practice.PingPractice.ms()) == 0 && back < fast + 120, back + " ms");
+		// The info text as a side panel: a drill shows its name and stats there.
+		act(ctx, p -> OrbitDrills.prefs(p.level().getServer(), -1, com.stellarclient.practice.dojo.OrbitPrefs.PANEL));
+		run(ctx, "drill aim", 50);
+		String panel = ctx.computeOnClient(mc -> {
+			var x = com.stellarclient.practice.dojo.OrbitPrefs.panel(mc.getSingleplayerServer());
+			if (x == null) return "none";
+			StringBuilder b = new StringBuilder();
+			for (var c : x.top()) b.append(c.getString()).append('|');
+			return b.toString();
+		});
+		check("Info text: Side panel shows the drill on the right", panel.startsWith("Aim Trainer|") && panel.contains("Score"), panel);
+		clean(ctx);
+		ctx.takeScreenshot("drills-17-side-panel");
+		act(ctx, p -> OrbitDrills.prefs(p.level().getServer(), -1, com.stellarclient.practice.dojo.OrbitPrefs.OFF));
+		ctx.waitTicks(5);
+		boolean none = ctx.computeOnClient(mc -> com.stellarclient.practice.dojo.OrbitPrefs.panel(mc.getSingleplayerServer()) == null);
+		check("Info text: Off shows no panel", none, none);
+		act(ctx, p -> OrbitDrills.prefs(p.level().getServer(), 0, com.stellarclient.practice.dojo.OrbitPrefs.BAR));
+		ctx.waitTicks(2);
+	}
+
+	// ------------------------------------------------------------------ dying, leaving and coming back
+
+	private static String gear(ClientGameTestContext ctx) {
+		return server(ctx, p -> p.getInventory().getItem(5).getHoverName().getString() + " " + p.getInventory().getItem(5).getCount());
+	}
+
+	private static void dying(ClientGameTestContext ctx) {
+		run(ctx, "drill breachswap", 30);
+		check("held before dying", anchor(ctx) != null, anchor(ctx));
+		act(ctx, p -> p.level().getServer().getCommands().performPrefixedCommand(p.level().getServer().createCommandSourceStack(), "kill " + p.getScoreboardName()));
+		Object before = ctx.computeOnClient(mc -> mc.player);
+		// The death screen, or straight back (the world may respawn you at once).
+		boolean dead = waitFor(ctx, () -> Minecraft.getInstance().gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen || Minecraft.getInstance().player != before, 100);
+		ctx.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen) {
+				mc.player.respawn();
+				mc.gui.setScreen(null);
+			}
+		});
+		ctx.waitTicks(60);
+		Map<String, String> s = state(ctx);
+		boolean holding = ctx.computeOnClient(mc -> com.stellarclient.practice.dojo.DrillHold.holding(mc.getSingleplayerServer()));
+		check("dying mid-drill: back at the hub, not held, the range cleared", dead && "none".equals(s.get("drill")) && "0".equals(s.get("journal")) && !holding, dead + " " + s.get("line") + " holding " + holding);
+		check("dying mid-drill: your own gear is back", gear(ctx).equals("Mine 7"), gear(ctx));
+	}
+
+	private static void quitting(ClientGameTestContext ctx) {
+		run(ctx, "drill elytramace", 30);
+		check("held before quitting", anchor(ctx) != null, anchor(ctx));
+		ctx.runOnClient(mc -> mc.disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE));
+		waitFor(ctx, () -> Minecraft.getInstance().getSingleplayerServer() == null, 600);
+		ctx.waitTicks(20);
+		ctx.runOnClient(PracticeWorld::open);
+		boolean in = waitFor(ctx, () -> {
+			Minecraft mc = Minecraft.getInstance();
+			return mc.player != null && mc.level != null && mc.gui.screen() == null && PracticeWorld.inPracticeWorld(mc);
+		}, 12000);
+		ctx.waitTicks(80);
+		Map<String, String> s = in ? state(ctx) : Map.of("line", "not in");
+		boolean holding = in && ctx.computeOnClient(mc -> com.stellarclient.practice.dojo.DrillHold.holding(mc.getSingleplayerServer()));
+		Vec3 at = in ? clientPos(ctx) : Vec3.ZERO;
+		check("quitting mid-drill and coming back: at the hub, not held, the range cleared", in && "none".equals(s.get("drill")) && "0".equals(s.get("journal")) && !holding
+			&& Math.abs(at.x) < 40, s.get("line") + " holding " + holding + " at " + at);
+		check("quitting mid-drill: your own gear is back", in && gear(ctx).equals("Mine 7"), in ? gear(ctx) : "");
+	}
+
 	private static void leaving(ClientGameTestContext ctx) {
+		run(ctx, "drill stunslam", 30);
 		run(ctx, "hub", 20);
 		Map<String, String> s = state(ctx);
 		check("/hub ends the drill and clears the range", "none".equals(s.get("drill")) && "0".equals(s.get("journal")), s.get("line"));
-		String gear = server(ctx, p -> p.getInventory().getItem(5).getHoverName().getString() + " " + p.getInventory().getItem(5).getCount());
-		check("your own gear is back", gear.equals("Mine 7"), gear);
+		check("your own gear is back", gear(ctx).equals("Mine 7"), gear(ctx));
+		boolean held = ctx.computeOnClient(mc -> com.stellarclient.practice.dojo.DrillHold.holding(mc.getSingleplayerServer()));
+		check("no hold left after /hub", !held, held);
+		boolean file = server(ctx, p -> java.nio.file.Files.isRegularFile(p.level().getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("drill_gear.json")));
+		check("the gear file is gone once your gear is back", !file, file);
 		String range = server(ctx, p -> {
 			var w = p.level();
 			int solid = 0;
-			for (int x = -24; x <= 24; x += 3) for (int y = 64; y <= 100; y += 4) for (int z = -24; z <= 24; z += 3)
+			for (int x = -34; x <= 34; x += 3) for (int y = 64; y <= 112; y += 4) for (int z = -34; z <= 34; z += 3)
 				if (!w.getBlockState(new BlockPos(-1536 + x, y, 768 + z)).isAir()) solid++;
 			return solid + "";
 		});

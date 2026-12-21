@@ -159,8 +159,8 @@ final class OrbitGallery {
   }
   for(int i=0;i<9;i++)h.button(control(i),controlFace);
   settings(t);
-  String[] names={"Netherite","Mushroom","Sand","Forest","Ice Circuit","Parkour"};
-  for(int i=0;i<6;i++)station(h,gate(i),gateFace,i<4?LIGHT_BLUE:PINK,names[i],i==4?"/ice":i==5?"/parkour":"Arena 0"+(i+1));
+  String[] names={"Netherite","Mushroom","Sand","Forest","Ice Circuit","Starfall"};
+  for(int i=0;i<6;i++)station(h,gate(i),gateFace,i<4?LIGHT_BLUE:PINK,names[i],i==4?"/ice":i==5?"Classic":"Arena 0"+(i+1));
   station(h,menu,menuFace,LIGHT_BLUE,"Kit menu","/kits");
   station(h,kits,kitsFace,LIGHT_BLUE,"Kit room","/kitroom");
   station(h,restock,restockFace,PINK,"Restock","/restock");

@@ -38,6 +38,10 @@ public final class OrbitHub {
  final OrbitTrial trial;
  /** The practice drills on the drill range. */
  final OrbitDrills drills;
+ /** The Concourse: a station for everything. */
+ final OrbitConcourse concourse;
+ /** Ping practice and the info text (orbit_settings.txt). */
+ final OrbitPrefs prefs;
  boolean build;
  int custom,refill;
  /** Kits this world's Minecraft is too old for (hub_version.txt): kit number to the version they need. */
@@ -48,7 +52,8 @@ public final class OrbitHub {
   for(int i=-5;i<=32;i++)if(i!=0){
    var b=g.kit(i);t.shop.lookup.put(b.first(),i);t.shop.lookup.put(b.second(),i);
   }
-  supply=new OrbitSupplies(this);trial=new OrbitTrial(this);drills=new OrbitDrills(this);
+  prefs=new OrbitPrefs(dir);
+  supply=new OrbitSupplies(this);trial=new OrbitTrial(this);drills=new OrbitDrills(this);concourse=new OrbitConcourse(this);
   needs=OrbitHubFilter.needs(dir);
  }
  /** Orbit for a world folder, or null: not an Orbit map, or the add-on jar runs this (add-on era) map. */
@@ -96,6 +101,20 @@ public final class OrbitHub {
  }
  /** The ice track's centre points, for the game test's lap. */
  public static int[][] track(){return OrbitRoutes.TRACK.clone();}
+ /** The themed course running ("" for none), for tests. */
+ public static String course(MinecraftServer server){var s=get(server);return s==null||s.trial.mode!=3?"":s.trial.course.id;}
+ /** A course's checkpoints {x, feet y, z, yaw, floor, radius}, start first and finish last, for tests. */
+ public static int[][] coursePoints(String id){var c=OrbitCourses.get(id);return c==null?null:c.points.clone();}
+ /** A course's centre and size {cx, cz, r, boat 1/0}, and its launch pads, for tests. */
+ public static int[] courseInfo(String id){var c=OrbitCourses.get(id);return c==null?null:new int[]{c.cx,c.cz,c.r,c.boat?1:0};}
+ public static int[][] courseLifts(String id){var c=OrbitCourses.get(id);return c==null?null:c.lifts.clone();}
+ public static List<String> courses(){return List.of(OrbitCourses.IDS);}
+ /** Your best time on a course in ticks (0: none), for tests. */
+ public static int courseBest(MinecraftServer server,String id){var s=get(server);return s==null?0:s.trial.courseBest.getOrDefault(id,0);}
+ /** The Concourse station's button for a command, or null, for tests. */
+ public static BlockPos station(String cmd){for(var st:OrbitConcourse.STATIONS)if(cmd.equals(st.cmd()))return OrbitConcourse.button(st);return null;}
+ /** The Concourse: {centre x, centre z, arrival x, y, z}, for tests. */
+ public static double[] concourse(){var a=OrbitConcourse.ARRIVE;return new double[]{OrbitConcourse.CX,OrbitConcourse.CZ,a[0],a[1],a[2]};}
 
  // ------------------------------------------------------------------ commands
 
@@ -105,7 +124,7 @@ public final class OrbitHub {
   * and the add-on's (kept from the node it replaces) everywhere else.
   */
  static void register(CommandDispatcher<CommandSourceStack> d){
-  for(String name:"ice iceboat parkour retry checkpoint orbit supplies restock builder exportmap".split(" ")){
+  for(String name:"ice iceboat parkour course concourse retry checkpoint orbit supplies restock builder exportmap".split(" ")){
    var old=d.getRoot().getChild(name);
    // Taken now: registering merges into this same node and replaces its command with ours.
    var addon=addon(old);
@@ -114,6 +133,9 @@ public final class OrbitHub {
     case "restock"->"all none add remove";
     case "builder"->"on off";
     case "orbit"->"help";
+    case "parkour"->"classic starfall space rooftops ancient";
+    case "ice","iceboat"->"nova sakura summit";
+    case "course"->String.join(" ",OrbitCourses.IDS);
     default->"";
    };
    if(!opts.isEmpty())for(String v:opts.split(" ")){
@@ -162,7 +184,11 @@ public final class OrbitHub {
     .append(Component.literal("Click a command. Hover to see what it does.").withStyle(GRAY).withStyle(v->v.withBold(false))));
   links("Practice",new String[][]{{"kits","Pick a kit. Left click equips, right click edits."},{"kitroom","Walk the gallery of kit chests."},
     {"supplies","Visit the supply chests."},{"restock","Edit and switch the restocking chests."},{"hub","Back to spawn from anywhere."}});
-  links("Courses",new String[][]{{"ice","Nova Circuit: a timed boat lap on ice."},{"parkour","Starfall: 36 timed jumps."},
+  links("Places",new String[][]{{"concourse","The Concourse: a button for every arena, drill, course and tool."},{"hub","The Orbit Hall."}});
+  links("Parkour",new String[][]{{"parkour","Starfall: a crystal spiral over the clouds."},{"parkour space","Outer Space: low gravity and launch pads."},
+    {"parkour rooftops","Rooftops: across a city skyline."},{"parkour ancient","Ancient City: up through a deep dark cavern."},{"parkour classic","Starfall Classic: 36 jumps by the Hall."}});
+  links("Ice races",new String[][]{{"ice","Nova Circuit: a timed boat lap on ice."},{"ice sakura","Sakura Circuit: a lap through a torii garden."},{"ice summit","Summit Descent: down a mountain."}});
+  links("Courses",new String[][]{
     {"checkpoint","Back to your last checkpoint."},{"retry","Start the course or drill again."}});
   links("Drills",drillLinks());
   links("Arenas",new String[][]{{"arena netherite","Protected platform."},{"arena mushroom","Mushroom fields. Dig to deepslate."},
@@ -175,8 +201,10 @@ public final class OrbitHub {
  void doCmd(String cmd,String arg){
   switch(cmd){
    case "orbit"->guide();
-   case "ice","iceboat"->trial.start(1);
-   case "parkour"->trial.start(2);
+   case "ice","iceboat"->{if(arg.isEmpty()||arg.equals("nova"))trial.start(1);else course(arg);}
+   case "parkour"->{if(arg.equals("classic"))trial.start(2);else course(arg.isEmpty()?"starfall":arg);}
+   case "course"->{if(arg.isEmpty())concourse.go();else course(arg);}
+   case "concourse"->concourse.go();
    case "checkpoint"->{if(drills.active())tell("Drills have no checkpoints: /retry starts over.");else trial.retry(false);}
    case "retry"->{if(drills.active())drills.start(drills.drill.id());else trial.retry(true);}
    case "restock"->supply.manage(arg);
@@ -184,6 +212,13 @@ public final class OrbitHub {
    case "supplies"->{t.travel(-1);warp(g.supplies);t.bar("Restocking chests   /   Left takes a stack, right takes one   /   /restock");}
    case "exportmap"->OrbitExport.save(this);
   }
+ }
+ /** A themed course: placed the first time (you wait in the hub), then started. */
+ void course(String id){
+  var c=OrbitCourses.get(id);
+  if(c==null){tell("No course called "+id+". Try the Concourse: /concourse");return;}
+  t.travel(-1);
+  if(OrbitMaps.ready(t,c.site()))trial.start(c);
  }
  void warp(int[] at){warp(at[0],at[1],at[2],at[3]);}
  void warp(int x,int y,int z,float yaw){
@@ -227,6 +262,7 @@ public final class OrbitHub {
   }
   OrbitSigns.show(t.w,g);
   OrbitMaps.hubSigns(this);
+  OrbitConcourse.hall(this);
   return true;
  }
  void visit(){t.travel(-1);warp(g.gallery);t.bar("Open a chest to edit   /   Button beside it equips   /   /hub");}
@@ -284,7 +320,7 @@ public final class OrbitHub {
  }
  /** Training.tick: true when Orbit handled this tick (the hub, a course or builder mode). */
  boolean tick(ServerPlayer p){
-  if(t.p!=null&&t.p!=p){trial.stop();drills.stop();build=false;refill=0;}
+  if(t.p!=null&&t.p!=p){trial.stop();drills.stop(p);build=false;refill=0;}
   if(refill!=0){
    int i=refill;refill=0;
    if(p.isAlive()&&p==t.p&&i==selected()&&!build)equip(i,true);
@@ -301,11 +337,12 @@ public final class OrbitHub {
    int k=menu.selection;p.closeContainer();if(k!=-1&&drills.active())t.travel(-1);if(k==100)visit();else if(k< -1)edit(-k-1);else if(k>0)t.loadPreset(k);
   }
   if(p.containerMenu instanceof DrillMenu menu&&menu.selection!=null){
-   String k=menu.selection;p.closeContainer();if(!k.isEmpty())drills.start(k);
+   String k=menu.selection;p.closeContainer();if(k.equals("hub"))t.travel(-1);else if(!k.isEmpty())drills.start(k);
   }
   Protection.player(p);t.journal.flush();
   if(trial.mode!=0){trial.tick();return true;}
   if(drills.active()){drills.tick();return true;}
+  if(concourse.tick(p)){t.resist();return true;}
   if(p.getY()<59||Math.abs(p.getX())>43||Math.abs(p.getZ())>42){t.travel(-1);return true;}
   t.resist();
   if(t.frames%10==0){
@@ -343,13 +380,14 @@ public final class OrbitHub {
  /** The /orbit guide's drill row (Lunge Swap only where spears exist). */
  String[][] drillLinks(){
   var list=new ArrayList<String[]>();
-  list.add(new String[]{"drills","Pick a drill from a menu."});
+  list.add(new String[]{"drills","Pick a drill from a menu. Right click one for its settings."});
   list.add(new String[]{"drill stunslam","Stun Slam: axe the shield down, then mace smash in the stun window."});
-  if(OrbitDrills.available("lungeswap"))list.add(new String[]{"drill lungeswap","Lunge Swap: spear lunge, then swap to finish."});
-  list.add(new String[]{"drill breachswap","Breach Swap: swap to a Breach mace on an armoured bot."});
-  list.add(new String[]{"drill elytramace","Elytra Mace: glide in and smash from height."});
+  if(OrbitDrills.available("lungeswap"))list.add(new String[]{"drill lungeswap","Lunge Swap: held in the air, spear lunge, then swap and hit."});
+  list.add(new String[]{"drill breachswap","Breach Swap: held in the air, swap to the Breach mace as you hit."});
+  list.add(new String[]{"drill elytramace","Elytra Mace: held up high, any input lets go, glide in and smash."});
   list.add(new String[]{"drill clutch","Clutch: survive random falls and knockbacks."});
   list.add(new String[]{"drill aim","Aim Trainer: flick targets. /drill aim tracking for tracking."});
+  list.add(new String[]{"orbitsettings","Practice settings: ping practice and the info text above your hotbar."});
   return list.toArray(new String[0][]);
  }
  void hint(ServerPlayer p){
@@ -357,6 +395,6 @@ public final class OrbitHub {
   var text=Component.literal("ORBIT").withStyle(LIGHT_PURPLE,BOLD)
     .append(Component.literal(g.legacy?"    Kits N    Supplies W    Bot E    Play S    /orbit":"    Kits N + E    Supplies W    Play + Bot S    /orbit").withStyle(AQUA).withStyle(v->v.withBold(false)));
   if(k!=0)text.append(Component.literal("    "+(k<0?"Custom "+Armory.KITS[-k-1]:Loadout.NAMES[k-1])).withStyle(GREEN).withStyle(v->v.withBold(false)));
-  p.sendSystemMessage(text,true);
+  prefs.show(p,text);
  }
 }

@@ -31,6 +31,8 @@ public final class CosmeticIcons {
 		if (c.slot == Cosmetic.Slot.CAPE) return null;
 		// skies are painted off the render thread, then kept
 		if (c.slot == Cosmetic.Slot.SKY) return com.stellarclient.cosmetics.sky.SkyIcons.card(c);
+		// weapon and tool skins have their picture made with them (tools/itemskins)
+		if (com.stellarclient.cosmetics.items.ItemSkins.isItemSlot(c.slot)) return itemSkinPicture(c);
 		Identifier existing = ICONS.get(c);
 		if (existing != null) return existing;
 		NativeImage img = build(c);
@@ -39,6 +41,11 @@ public final class CosmeticIcons {
 		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "stellar icon " + c.name(), img));
 		ICONS.put(c, id);
 		return id;
+	}
+
+	/** A weapon or tool skin's picture, drawn with its model by tools/itemskins/build.js (256 x 256). */
+	public static Identifier itemSkinPicture(Cosmetic c) {
+		return Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "textures/cosmetics/item_skins/" + c.name().toLowerCase(java.util.Locale.ROOT) + ".png");
 	}
 
 	/** Builds the icon picture, or null if the model isn't ready yet. */
@@ -57,6 +64,11 @@ public final class CosmeticIcons {
 		} else if (c.slot == Cosmetic.Slot.SHIELD) {
 			px = com.stellarclient.cosmetics.shield.ShieldSkins.icon(c, size);
 			if (px == null) return null;
+		} else if (c.slot == Cosmetic.Slot.ELYTRA) {
+			px = com.stellarclient.cosmetics.items.ElytraSkins.icon(c, size);
+			if (px == null) return null;
+		} else if (com.stellarclient.cosmetics.items.ItemSkins.isItemSlot(c.slot)) {
+			return null; // a picture file (itemSkinPicture)
 		} else if (c.slot == Cosmetic.Slot.TRIM) {
 			px = com.stellarclient.cosmetics.trim.ArmorTrims.icon(c, com.stellarclient.cosmetics.trim.ArmorTrims.signature(c), size);
 		} else if (c.slot == Cosmetic.Slot.EMOTE) {
@@ -95,8 +107,9 @@ public final class CosmeticIcons {
 			Path out = dir.resolve(c.name().toLowerCase() + ".png");
 			Model model = CosmeticModels.get(c);
 			if (model != null) Files.writeString(models.resolve(c.name().toLowerCase() + ".json"), com.stellarclient.cosmetics.voxel.ModelExport.json(model));
-			if (c.slot == Cosmetic.Slot.CAPE) {
-				try (InputStream in = mc.getResourceManager().getResource(c.artTexture()).orElseThrow().open()) {
+			if (c.slot == Cosmetic.Slot.CAPE || com.stellarclient.cosmetics.items.ItemSkins.isItemSlot(c.slot)) {
+				Identifier picture = c.slot == Cosmetic.Slot.CAPE ? c.artTexture() : itemSkinPicture(c);
+				try (InputStream in = mc.getResourceManager().getResource(picture).orElseThrow().open()) {
 					Files.write(out, in.readAllBytes());
 				}
 			} else {

@@ -62,7 +62,7 @@ final class SkiesShots {
 			ctx.runOnClient(mc -> SkyRender.testTime = Float.NaN);
 		}
 		if (picked == null) {
-			wear(ctx, Cosmetic.AURORA_VEIL_SKY);
+			wear(ctx, Cosmetic.BOREALIS_SKY);
 			look(ctx, 180, -20);
 			// with Custom skies off: vanilla's sky (and vanilla's fog colour)
 			time(ctx, server, "6000");
@@ -87,7 +87,7 @@ final class SkiesShots {
 			ctx.waitTicks(60);
 		}
 		// the store and the wardrobe
-		for (Cosmetic c : new Cosmetic[] {Cosmetic.AURORA_VEIL_SKY, Cosmetic.PETAL_DUSK_SKY}) {
+		for (Cosmetic c : new Cosmetic[] {Cosmetic.BOREALIS_SKY, Cosmetic.PETAL_DUSK_SKY}) {
 			cards(ctx, c);
 			ctx.setScreen(() -> new com.stellarclient.gui.ShopScreen(null).open(c));
 			ctx.waitTicks(12);

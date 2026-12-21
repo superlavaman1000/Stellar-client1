@@ -3,10 +3,10 @@ package com.stellarclient.cosmetics.sky;
 import static com.stellarclient.cosmetics.sky.SkyPaint.*;
 
 /**
- * Thunderhead: a heavy storm ceiling rolling slowly overhead, lit from inside by flashes of lightning that flicker
+ * Stormfront: a heavy storm ceiling rolling slowly overhead, lit from inside by flashes of lightning that flicker
  * through the clouds, with forked bolts cracking down to the horizon.
  */
-final class Thunderhead extends SkyArt {
+final class Stormfront extends SkyArt {
 	/** Layer 2 is the cloud ceiling; layer 3 the same clouds lit by a flash. */
 	private static final int CEILING = 2, LIT = 3, BOLTS = 4, BOLT_COUNT = 4;
 	private static final float EVERY = 7.5f;

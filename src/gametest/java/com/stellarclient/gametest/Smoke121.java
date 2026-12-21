@@ -89,7 +89,7 @@ public class Smoke121 implements ClientModInitializer {
 				shot(mc, "world");
 				// a custom sky (drawn inline in renderSky on 1.21), by day and by night
 				com.stellarclient.cosmetics.Wardrobe.clear();
-				com.stellarclient.cosmetics.Wardrobe.toggle(com.stellarclient.cosmetics.Cosmetic.AURORA_VEIL_SKY);
+				com.stellarclient.cosmetics.Wardrobe.toggle(com.stellarclient.cosmetics.Cosmetic.BOREALIS_SKY);
 				mc.player.setXRot(-20);
 				skyAt = -1;
 				next();

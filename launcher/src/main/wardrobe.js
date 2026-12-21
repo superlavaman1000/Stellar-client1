@@ -7,7 +7,7 @@ const path = require('path');
 const paths = require('./paths');
 const instances = require('./instances');
 
-const SLOTS = ['cape', 'hat', 'back', 'pet', 'aura', 'shield', 'trim', 'sky'];
+const SLOTS = ['cape', 'hat', 'back', 'pet', 'aura', 'shield', 'sword', 'axe', 'pickaxe', 'mace', 'elytra', 'trim', 'sky'];
 // The colour of a cosmetic armor trim (the game's TrimColor names); a choice, not an item.
 const TRIM_COLORS = ['GOLD', 'SILVER', 'COPPER', 'RUBY', 'EMBER', 'EMERALD', 'AQUA', 'SAPPHIRE', 'AMETHYST', 'ROSE', 'ONYX', 'PEARL'];
 
