@@ -113,7 +113,7 @@ public class WardrobeScreen extends UiScreen {
 				rebuild(true);
 			}
 		}));
-		store.tooltip("Buy capes, hats, pets, auras and emotes with Stardust");
+		store.tooltip("Buy capes, hats, pets, auras, skins and emotes with Stardust");
 		List<String> rarities = new ArrayList<>();
 		rarities.add(ALL);
 		for (Rarity r : Rarity.values()) if (Arrays.stream(Cosmetic.values()).anyMatch(c -> c.rarity == r)) rarities.add(r.displayName);
@@ -241,7 +241,8 @@ public class WardrobeScreen extends UiScreen {
 			tryOnTurned = true;
 			SpinController s = avatar.spinner();
 			float want = showAngle(tryOn.slot);
-			if (!s.dragging() && angleBetween(s.angle(), want) > 95) s.glideTo(want);
+			// a held weapon points at you from the front, so those always turn to the side
+			if (!s.dragging() && (angleBetween(s.angle(), want) > 95 || com.stellarclient.cosmetics.items.ItemSkins.isItemSlot(tryOn.slot))) s.glideTo(want);
 		}
 		if (tryOn == null) tryOnTurned = false;
 		return tryOn;
@@ -259,6 +260,8 @@ public class WardrobeScreen extends UiScreen {
 			case PET -> 330;
 			case HAT, AURA, TRIM, EMOTE -> 20;
 			case SHIELD -> 35;
+			case SWORD, AXE, PICKAXE, MACE -> 290;
+			case ELYTRA -> 160;
 		};
 	}
 

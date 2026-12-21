@@ -17,10 +17,15 @@ const SHOP_TABS = [
   ['pet', 'Pets'],
   ['aura', 'Auras'],
   ['shield', 'Shields'],
+  ['sword', 'Swords'],
+  ['axe', 'Axes'],
+  ['pickaxe', 'Pickaxes'],
+  ['mace', 'Maces'],
+  ['elytra', 'Elytra'],
   ['trim', 'Trims'],
   ['emote', 'Emotes'],
 ];
-const SHOP_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back item', pet: 'Pet', aura: 'Aura', shield: 'Shield skin', trim: 'Armor trim', emote: 'Emote' };
+const SHOP_SLOT = { cape: 'Cape', hat: 'Hat', back: 'Back item', pet: 'Pet', aura: 'Aura', shield: 'Shield skin', sword: 'Sword skin', axe: 'Axe skin', pickaxe: 'Pickaxe skin', mace: 'Mace skin', elytra: 'Elytra skin', trim: 'Armor trim', emote: 'Emote' };
 const SHOP_RARITY = {
   COMMON: ['Common', '#a1a1aa'],
   UNCOMMON: ['Uncommon', '#4ade80'],

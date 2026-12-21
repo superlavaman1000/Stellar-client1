@@ -973,6 +973,110 @@
       "festive": false
     },
     {
+      "id": "STARFORGED_SWORD",
+      "name": "Starforged",
+      "slot": "sword",
+      "rarity": "CELESTIAL",
+      "description": "A crystal blade full of drifting stars, edged in cyan light, on a crescent silver guard.",
+      "festive": false
+    },
+    {
+      "id": "EMBERFANG_SWORD",
+      "name": "Emberfang",
+      "slot": "sword",
+      "rarity": "LEGENDARY",
+      "description": "Serrated obsidian veined with lava that flows to the tip, on a guard of golden flame.",
+      "festive": false
+    },
+    {
+      "id": "FROSTBITE_SWORD",
+      "name": "Frostbite",
+      "slot": "sword",
+      "rarity": "EPIC",
+      "description": "A blade of clear ice bristling with frost crystals, a cold light running up its length.",
+      "festive": false
+    },
+    {
+      "id": "BLOSSOM_SWORD",
+      "name": "Blossom Edge",
+      "slot": "sword",
+      "rarity": "RARE",
+      "description": "A single-edged steel blade with a wavy temper line and blossom petals by its round gold guard.",
+      "festive": false
+    },
+    {
+      "id": "RUNECLEAVER_AXE",
+      "name": "Runecleaver",
+      "slot": "axe",
+      "rarity": "LEGENDARY",
+      "description": "A bearded war axe of dark steel whose runes pulse with blue light, on a bronze-banded haft.",
+      "festive": false
+    },
+    {
+      "id": "FRONTIER_AXE",
+      "name": "Frontier Hatchet",
+      "slot": "axe",
+      "rarity": "RARE",
+      "description": "A broad honed steel head on a hickory handle, leather-wrapped under the head.",
+      "festive": false
+    },
+    {
+      "id": "GEODE_PICKAXE",
+      "name": "Geode Breaker",
+      "slot": "pickaxe",
+      "rarity": "EPIC",
+      "description": "A stone pick grown over with glowing amethyst crystals that glint as you swing.",
+      "festive": false
+    },
+    {
+      "id": "PROSPECTOR_PICKAXE",
+      "name": "Prospector",
+      "slot": "pickaxe",
+      "rarity": "RARE",
+      "description": "A polished brass pick with copper points on a banded ash handle.",
+      "festive": false
+    },
+    {
+      "id": "THUNDERHEAD_MACE",
+      "name": "Thunderhead",
+      "slot": "mace",
+      "rarity": "LEGENDARY",
+      "description": "A flanged head of storm-grey stone with lightning crackling across it, capped in gold.",
+      "festive": false
+    },
+    {
+      "id": "STARGAZER_ELYTRA",
+      "name": "Stargazer",
+      "slot": "elytra",
+      "rarity": "CELESTIAL",
+      "description": "Wings of night sky: a drifting nebula, twinkling stars and a shooting star now and then.",
+      "festive": false
+    },
+    {
+      "id": "EMBER_PLUME_ELYTRA",
+      "name": "Ember Plume",
+      "slot": "elytra",
+      "rarity": "LEGENDARY",
+      "description": "Feathers of fire that glow from the tips in and flicker as you fly.",
+      "festive": false
+    },
+    {
+      "id": "AURORA_ELYTRA",
+      "name": "Aurora Veil",
+      "slot": "elytra",
+      "rarity": "EPIC",
+      "description": "Ribbons of green and violet light rippling across dark wings.",
+      "festive": false
+    },
+    {
+      "id": "RAVEN_ELYTRA",
+      "name": "Raven",
+      "slot": "elytra",
+      "rarity": "RARE",
+      "description": "Glossy black feathers with a blue-green sheen.",
+      "festive": false
+    },
+    {
       "id": "TRIM_EDGELINE",
       "name": "Edgeline",
       "slot": "trim",

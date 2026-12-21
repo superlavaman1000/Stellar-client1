@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "stellar:item/skins/frontier_axe",
+    "layer1": "stellar:item/skins/frontier_axe_gem"
+  }
+}
