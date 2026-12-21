@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetics",
-          "desc": "Umhänge, Hüte, Pets, Auren, Schild-Skins und Emotes, verdient mit Stardust beim Spielen. Kein echtes Geld."
+          "desc": "Umhänge, Hüte, Pets, Auren, Item-Skins, Himmel und Emotes, verdient mit Stardust durchs Spielen. Kein echtes Geld."
         },
         "tools": {
           "title": "Configs & Tools",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "Bibliothek",
-            "desc": "Zusätzliche Profile für jede Minecraft-Version, Vanilla oder Fabric, jeweils mit eigenen Mods, Welten und Einstellungen."
+            "desc": "Zusätzliche Profile für jede Minecraft-Version, Vanilla oder Fabric, jeweils mit eigenen Mods, Welten und Einstellungen. Importiere Instanzen aus Prism Launcher, MultiMC, CurseForge, der Modrinth App oder dem Minecraft Launcher."
           },
           "browse": {
             "title": "Modrinth durchsuchen",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "Hitboxes",
             "desc": "Hitboxen von Entities ohne F3+B: Wähle, wer eine bekommt, sowie Farbe, Linienstärke und Füllung."
+          },
+          "titlepic": {
+            "title": "Dein Titelbildschirm",
+            "desc": "Nutze eigene Bilder als Hintergrund des Titelbildschirms, eins oder als Diashow, mit Unschärfe und Abdunkeln."
+          },
+          "music": {
+            "title": "Eigene Musik",
+            "desc": "Deine eigenen OGG-, MP3- und WAV-Dateien laufen statt der Minecraft-Musik, in Menüs oder im Spiel, mit Zufallswiedergabe und Skip-Taste."
+          },
+          "vsounds": {
+            "title": "Sichtbare Geräusche",
+            "desc": "Zeigt Schritte, Treffer, Explosionen, Perlen, Truhen und Bögen auf dem Bildschirm, mit Entfernung und ob sie über oder unter dir sind. Standardmäßig aus."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Kämpf in deiner eigenen Trainingswelt gegen KremyryTheTrainer. Wähle mit /duel einen MCTiers-Modus (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe oder Mace): Ihr bekommt beide das MCTiers-Kit, er kämpft so, wie dieser Modus gespielt wird, und wird mit jeder gewonnenen Runde stärker. Trainiere mit 6 Drills (/drills), deren Stufen sich deinem Können anpassen, und kämpfe auf 3 Maps: City, Desert Oasis und Dojo. Starte ihn über den Practice-Button im Launcher."
+            "desc": "Kämpf in deiner eigenen Trainingswelt gegen KremyryTheTrainer. Wähle mit /duel einen MCTiers-Modus (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe oder Mace): Ihr bekommt beide das MCTiers-Kit, er kämpft so, wie dieser Modus gespielt wird, und wird mit jeder gewonnenen Runde stärker. Trainiere mit 6 Drills (/drills), deren Stufen sich deinem Können anpassen, und kämpfe auf 3 Maps: City, Desert Oasis und Dojo. Der Concourse hat einen Button für jede Arena, Map, jeden Drill und jeden Kurs, darunter 6 Parkour- und Eiskurse auf Zeit. Starte ihn über den Practice-Button im Launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "Garderobe",
-            "desc": "Umhänge, Hüte, Rücken-Items, Pets, Auren, Schild-Skins und Emotes, mit einer 3D-Vorschau deiner Spielfigur."
+            "desc": "Umhänge, Hüte, Rückenitems, Pets, Auren, Schild-Skins, Waffen-, Werkzeug- und Elytra-Skins, eigene Himmel und Emotes, mit einer 3D-Vorschau deines Spielers."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "Verdienst du beim Spielen, dazu gibt's einen täglichen Bonus. Ausgeben kannst du es im Store. Mit echtem Geld kaufen kannst du es nicht."
+            "desc": "Verdienst du durchs Spielen, mit einem täglichen Bonus, und einmalig 1000 fürs Verknüpfen deines Discord im Launcher. Gib ihn im Store aus. Mit echtem Geld kann man ihn nicht kaufen."
           },
           "fair": {
             "title": "Nur Optik",

@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetics",
-          "desc": "Capes, hoeden, pets, aura's, schildskins en emotes, verdiend met Stardust door te spelen. Geen echt geld."
+          "desc": "Capes, hoeden, pets, aura's, itemskins, luchten en emotes, verdiend met Stardust door te spelen. Geen echt geld."
         },
         "tools": {
           "title": "Configs & tools",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "Bibliotheek",
-            "desc": "Extra profielen voor elke Minecraft-versie, vanilla of Fabric, elk met eigen mods, werelden en instellingen."
+            "desc": "Extra profielen voor elke Minecraft-versie, vanilla of Fabric, elk met eigen mods, werelden en instellingen. Importeer instanties uit Prism Launcher, MultiMC, CurseForge, de Modrinth App of de Minecraft Launcher."
           },
           "browse": {
             "title": "Modrinth doorzoeken",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "Hitboxes",
             "desc": "Hitboxes van entities zonder F3+B: kies wie er een krijgt, de kleur, lijndikte en vulling."
+          },
+          "titlepic": {
+            "title": "Je eigen titelscherm",
+            "desc": "Gebruik je eigen afbeeldingen als achtergrond van het titelscherm, één of als diavoorstelling, met vervaging en verdonkering."
+          },
+          "music": {
+            "title": "Eigen muziek",
+            "desc": "Je eigen OGG-, MP3- en WAV-bestanden spelen in plaats van de muziek van Minecraft, in menu's of in het spel, met shuffle en een overslaantoets."
+          },
+          "vsounds": {
+            "title": "Zichtbare geluiden",
+            "desc": "Toont voetstappen, treffers, explosies, parels, kisten en bogen op je scherm, met de afstand en of ze boven of onder je zijn. Standaard uit."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Vecht tegen KremyryTheTrainer in je eigen oefenwereld. Kies een MCTiers-modus met /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe of Mace): jullie krijgen allebei de MCTiers-kit, hij vecht zoals die modus gespeeld wordt en wordt sterker met elke ronde die je wint. Train met 6 drills (/drills) waarvan het niveau meegaat met hoe je het doet, en vecht op 3 maps: City, Desert Oasis en Dojo. Start het met de Practice-knop in de launcher."
+            "desc": "Vecht tegen KremyryTheTrainer in je eigen oefenwereld. Kies een MCTiers-modus met /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe of Mace): jullie krijgen allebei de MCTiers-kit, hij vecht zoals die modus gespeeld wordt en wordt sterker met elke ronde die je wint. Train met 6 drills (/drills) waarvan het niveau meegaat met hoe je het doet, en vecht op 3 maps: City, Desert Oasis en Dojo. De Concourse heeft een knop voor elke arena, map, drill en baan, waaronder 6 parkour- en ijsbanen op tijd. Start het met de Practice-knop in de launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "Garderobe",
-            "desc": "Capes, hoeden, rugitems, pets, aura's, schildskins en emotes, met een 3D-preview van je speler."
+            "desc": "Capes, hoeden, rugitems, pets, aura's, schildskins, wapen-, gereedschap- en elytraskins, eigen luchten en emotes, met een 3D-voorbeeld van je speler."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "Verdien je door te spelen, met een dagelijkse bonus. Geef het uit in de Store. Je kunt het niet met echt geld kopen."
+            "desc": "Verdien je door te spelen, met een dagelijkse bonus, en eenmalig 1000 voor het koppelen van je Discord in de launcher. Geef het uit in de Store. Het is niet met echt geld te koop."
           },
           "fair": {
             "title": "Alleen uiterlijk",

@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "装扮",
-          "desc": "披风、帽子、宠物、光环、盾牌皮肤和表情动作，用游玩获得的 Stardust 兑换。不花真钱。"
+          "desc": "披风、帽子、宠物、光环、物品皮肤、天空和表情，用游戏中获得的 Stardust 兑换。不花真钱。"
         },
         "tools": {
           "title": "配置和工具",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "游戏库",
-            "desc": "可为任意 Minecraft 版本（原版或 Fabric）创建额外的配置文件，每个都有独立的模组、存档和设置。"
+            "desc": "可为任意 Minecraft 版本（原版或 Fabric）创建额外的配置文件，每个都有独立的模组、存档和设置。 可从 Prism Launcher、MultiMC、CurseForge、Modrinth App 或 Minecraft 启动器导入实例。"
           },
           "browse": {
             "title": "浏览 Modrinth",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "碰撞箱",
             "desc": "不按 F3+B 也能显示实体碰撞箱：可选择显示对象、颜色、线宽和填充。"
+          },
+          "titlepic": {
+            "title": "你的标题画面",
+            "desc": "用你自己的图片作为标题画面背景，单张或幻灯片均可，并可模糊和调暗。"
+          },
+          "music": {
+            "title": "自定义音乐",
+            "desc": "你自己的 OGG、MP3 和 WAV 文件会替代 Minecraft 的音乐，在菜单或游戏中播放，支持随机播放和跳过键。"
+          },
+          "vsounds": {
+            "title": "声音可视化",
+            "desc": "在屏幕上显示脚步、命中、爆炸、末影珍珠、箱子和弓的声音，并标出距离以及在你上方还是下方。默认关闭。"
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "在你自己的练习世界里和 KremyryTheTrainer 对战。用 /duel 选择一个 MCTiers 模式（Crystal、Sword、UHC、Pot、NethPot、SMP、Axe 或 Mace）：你们都会拿到 MCTiers 的套组，它会按这个模式的打法战斗，你每赢一局它就变强一点。还可以用 6 项训练（/drills）练习，难度会跟着你的表现调整，并在 City、Desert Oasis 和 Dojo 3 张地图上对战。从启动器的练习按钮进入。"
+            "desc": "在你自己的练习世界里和 KremyryTheTrainer 对战。用 /duel 选择一个 MCTiers 模式（Crystal、Sword、UHC、Pot、NethPot、SMP、Axe 或 Mace）：你们都会拿到 MCTiers 的套组，它会按这个模式的打法战斗，你每赢一局它就变强一点。还可以用 6 项训练（/drills）练习，难度会跟着你的表现调整，并在 City、Desert Oasis 和 Dojo 3 张地图上对战。Concourse 广场为每个竞技场、地图、训练和赛道都设有按钮，其中包括 6 条计时的跑酷和冰面赛道。从启动器的练习按钮进入。"
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "衣橱",
-            "desc": "披风、帽子、背饰、宠物、光环、盾牌皮肤和表情动作，并有你角色的 3D 预览。"
+            "desc": "披风、帽子、背部物品、宠物、光环、盾牌皮肤、武器/工具/鞘翅皮肤、自定义天空和表情，并带有你角色的 3D 预览。"
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "通过游玩获得，每天还有额外奖励。可在商店中消费，不能用真钱购买。"
+            "desc": "通过游戏获得，每天还有奖励，在启动器中绑定 Discord 可一次性获得 1000。在商店中使用。不能用真钱购买。"
           },
           "fair": {
             "title": "只改外观",

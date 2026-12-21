@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "코스메틱",
-          "desc": "망토, 모자, 펫, 오라, 방패 스킨, 이모트를 플레이로 모은 Stardust로 얻어요. 현금 결제는 없어요."
+          "desc": "망토, 모자, 펫, 오라, 아이템 스킨, 하늘, 이모트를 플레이로 모은 Stardust로 얻어요. 현금 결제는 없어요."
         },
         "tools": {
           "title": "설정 & 도구",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "라이브러리",
-            "desc": "어떤 Minecraft 버전이든 바닐라나 Fabric으로 프로필을 추가할 수 있어요. 프로필마다 모드, 월드, 설정이 따로예요."
+            "desc": "어떤 Minecraft 버전이든 바닐라나 Fabric으로 프로필을 추가할 수 있어요. 프로필마다 모드, 월드, 설정이 따로예요. Prism Launcher, MultiMC, CurseForge, Modrinth App, Minecraft Launcher에서 인스턴스를 가져올 수 있어요."
           },
           "browse": {
             "title": "Modrinth 둘러보기",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "히트박스",
             "desc": "F3+B 없이 엔티티 히트박스를 표시해요. 대상, 색, 선 굵기, 채우기를 골라요."
+          },
+          "titlepic": {
+            "title": "나만의 타이틀 화면",
+            "desc": "내 사진을 타이틀 화면 배경으로 쓰세요. 한 장이나 슬라이드쇼로, 흐림과 어둡게 효과도 있어요."
+          },
+          "music": {
+            "title": "나만의 음악",
+            "desc": "내 OGG, MP3, WAV 파일이 Minecraft 음악 대신 메뉴나 게임 중에 재생돼요. 셔플과 건너뛰기 키도 있어요."
+          },
+          "vsounds": {
+            "title": "소리 시각화",
+            "desc": "발소리, 타격, 폭발, 진주, 상자, 활 소리를 거리와 위아래 위치와 함께 화면에 보여줘요. 기본값은 꺼짐이에요."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "나만의 연습 월드에서 KremyryTheTrainer와 싸워요. /duel로 MCTiers 모드(Crystal, Sword, UHC, Pot, NethPot, SMP, Axe, Mace)를 고르면 둘 다 MCTiers 키트를 받고, 봇은 그 모드답게 싸우며 라운드를 이길 때마다 더 강해져요. 실력에 맞춰 레벨이 바뀌는 6가지 드릴(/drills)로 연습하고 City, Desert Oasis, Dojo 3개 맵에서 싸울 수 있어요. 런처의 연습 버튼으로 시작하세요."
+            "desc": "나만의 연습 월드에서 KremyryTheTrainer와 싸워요. /duel로 MCTiers 모드(Crystal, Sword, UHC, Pot, NethPot, SMP, Axe, Mace)를 고르면 둘 다 MCTiers 키트를 받고, 봇은 그 모드답게 싸우며 라운드를 이길 때마다 더 강해져요. 실력에 맞춰 레벨이 바뀌는 6가지 드릴(/drills)로 연습하고 City, Desert Oasis, Dojo 3개 맵에서 싸울 수 있어요. Concourse에는 모든 아레나, 맵, 드릴, 코스로 가는 버튼이 있고, 시간을 재는 파쿠르·얼음 코스가 6개 있어요. 런처의 연습 버튼으로 시작하세요."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "옷장",
-            "desc": "망토, 모자, 등 아이템, 펫, 오라, 방패 스킨, 이모트를 내 캐릭터 3D 미리보기로 확인해요."
+            "desc": "망토, 모자, 등 아이템, 펫, 오라, 방패 스킨, 무기·도구·겉날개 스킨, 커스텀 하늘, 이모트를 내 플레이어의 3D 미리보기와 함께."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "플레이하면 모이고, 매일 보너스도 있어요. 상점에서 쓰세요. 현금으로는 살 수 없어요."
+            "desc": "플레이하면 모이고, 매일 보너스가 있으며, 런처에서 Discord를 연결하면 한 번 1000을 받아요. 상점에서 쓰세요. 현금으로는 살 수 없어요."
           },
           "fair": {
             "title": "외형만",

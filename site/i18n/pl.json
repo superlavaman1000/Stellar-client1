@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Kosmetyki",
-          "desc": "Peleryny, czapki, zwierzaki, aury, skórki tarcz i emotki za Stardust zdobywany w grze. Zero prawdziwych pieniędzy."
+          "desc": "Peleryny, czapki, zwierzaki, aury, skiny przedmiotów, niebo i emotki, zdobywane za Stardust z grania. Bez prawdziwych pieniędzy."
         },
         "tools": {
           "title": "Configi i narzędzia",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "Biblioteka",
-            "desc": "Dodatkowe profile dla dowolnej wersji Minecrafta, vanilla albo Fabric, każdy z własnymi modami, światami i ustawieniami."
+            "desc": "Dodatkowe profile dla dowolnej wersji Minecrafta, vanilla albo Fabric, każdy z własnymi modami, światami i ustawieniami. Importuj instancje z Prism Launcher, MultiMC, CurseForge, Modrinth App albo Minecraft Launcher."
           },
           "browse": {
             "title": "Przeglądaj Modrinth",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "Hitboxy",
             "desc": "Hitboxy bytów bez F3+B: wybierz, kto je ma, kolor, grubość linii i wypełnienie."
+          },
+          "titlepic": {
+            "title": "Twój ekran tytułowy",
+            "desc": "Ustaw własne obrazy jako tło ekranu tytułowego, jeden albo pokaz slajdów, z rozmyciem i przyciemnieniem."
+          },
+          "music": {
+            "title": "Własna muzyka",
+            "desc": "Twoje pliki OGG, MP3 i WAV grają zamiast muzyki z Minecrafta, w menu albo w grze, z losową kolejnością i klawiszem pominięcia."
+          },
+          "vsounds": {
+            "title": "Widoczne dźwięki",
+            "desc": "Pokazuje na ekranie kroki, uderzenia, wybuchy, perły, skrzynie i łuki, z odległością i tym, czy są nad tobą czy pod tobą. Domyślnie wyłączone."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Walcz z KremyryTheTrainer we własnym świecie treningowym. Wybierz tryb MCTiers komendą /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe lub Mace): oboje dostajecie kit z MCTiers, bot walczy tak, jak gra się w tym trybie, i staje się trudniejszy z każdą wygraną przez ciebie rundą. Trenuj w 6 ćwiczeniach (/drills), których poziom dopasowuje się do twoich wyników, i walcz na 3 mapach: City, Desert Oasis i Dojo. Odpalasz go przyciskiem Practice w launcherze."
+            "desc": "Walcz z KremyryTheTrainer we własnym świecie treningowym. Wybierz tryb MCTiers komendą /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe lub Mace): oboje dostajecie kit z MCTiers, bot walczy tak, jak gra się w tym trybie, i staje się trudniejszy z każdą wygraną przez ciebie rundą. Trenuj w 6 ćwiczeniach (/drills), których poziom dopasowuje się do twoich wyników, i walcz na 3 mapach: City, Desert Oasis i Dojo. Concourse ma przycisk do każdej areny, mapy, ćwiczenia i trasy, w tym 6 tras parkour i lodowych na czas. Odpalasz go przyciskiem Practice w launcherze."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "Garderoba",
-            "desc": "Peleryny, czapki, przedmioty na plecy, zwierzaki, aury, skórki tarcz i emotki, z podglądem 3D twojej postaci."
+            "desc": "Peleryny, czapki, przedmioty na plecy, zwierzaki, aury, skiny tarcz, skiny broni, narzędzi i elytry, własne niebo i emotki, z podglądem 3D twojej postaci."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "Zdobywasz go, grając, z codziennym bonusem. Wydajesz w Sklepie. Nie da się go kupić za prawdziwe pieniądze."
+            "desc": "Zdobywasz go, grając, z dziennym bonusem, a 1000 jednorazowo za połączenie Discorda w launcherze. Wydasz go w Sklepie. Nie da się go kupić za prawdziwe pieniądze."
           },
           "fair": {
             "title": "Tylko wygląd",

@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Kozmetikler",
-          "desc": "Pelerinler, şapkalar, evcil hayvanlar, auralar, kalkan skinleri ve emote'lar; oynayarak kazandığın Stardust ile. Gerçek para yok."
+          "desc": "Pelerinler, şapkalar, evcil hayvanlar, auralar, eşya skinleri, gökyüzleri ve emote'lar, oynayarak kazandığın Stardust ile. Gerçek para yok."
         },
         "tools": {
           "title": "Config'ler ve araçlar",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "Kütüphane",
-            "desc": "Her Minecraft sürümü için ek profiller, vanilla ya da Fabric; her birinin kendi modları, dünyaları ve ayarları var."
+            "desc": "Her Minecraft sürümü için ek profiller, vanilla ya da Fabric; her birinin kendi modları, dünyaları ve ayarları var. Prism Launcher, MultiMC, CurseForge, Modrinth App veya Minecraft Launcher'dan instance içe aktar."
           },
           "browse": {
             "title": "Modrinth'e göz at",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "Hitbox'lar",
             "desc": "F3+B'ye gerek kalmadan varlık hitbox'ları: kimde görüneceğini, rengini, çizgi kalınlığını ve dolgusunu seç."
+          },
+          "titlepic": {
+            "title": "Kendi başlık ekranın",
+            "desc": "Kendi resimlerini başlık ekranı arka planı yap, tek resim ya da slayt gösterisi, bulanıklık ve karartmayla."
+          },
+          "music": {
+            "title": "Kendi müziğin",
+            "desc": "Kendi OGG, MP3 ve WAV dosyaların menülerde ya da oyunda Minecraft müziğinin yerine çalar; karıştırma ve atlama tuşu var."
+          },
+          "vsounds": {
+            "title": "Görsel sesler",
+            "desc": "Ayak sesleri, vuruşlar, patlamalar, inciler, sandıklar ve yayları ekranda; mesafe ve üstünde mi altında mı olduklarıyla gösterir. Varsayılan olarak kapalı."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Kendi antrenman dünyanda KremyryTheTrainer ile dövüş. /duel ile bir MCTiers modu seç (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe veya Mace): ikiniz de MCTiers kitini alırsınız, bot o mod nasıl oynanıyorsa öyle dövüşür ve kazandığın her rauntta zorlaşır. Seviyesi performansına göre değişen 6 drill (/drills) ile antrenman yap ve 3 haritada dövüş: City, Desert Oasis ve Dojo. Launcher'daki Practice düğmesinden başlat."
+            "desc": "Kendi antrenman dünyanda KremyryTheTrainer ile dövüş. /duel ile bir MCTiers modu seç (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe veya Mace): ikiniz de MCTiers kitini alırsınız, bot o mod nasıl oynanıyorsa öyle dövüşür ve kazandığın her rauntta zorlaşır. Seviyesi performansına göre değişen 6 drill (/drills) ile antrenman yap ve 3 haritada dövüş: City, Desert Oasis ve Dojo. Concourse'ta her arena, harita, drill ve parkur için bir düğme var; aralarında süreli 6 parkur ve buz parkuru bulunuyor. Launcher'daki Practice düğmesinden başlat."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "Gardırop",
-            "desc": "Pelerinler, şapkalar, sırt eşyaları, evcil hayvanlar, auralar, kalkan skinleri ve emote'lar; karakterinin 3D önizlemesiyle."
+            "desc": "Pelerinler, şapkalar, sırt eşyaları, evcil hayvanlar, auralar, kalkan skinleri, silah, alet ve elytra skinleri, özel gökyüzleri ve emote'lar, oyuncunun 3D önizlemesiyle."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "Oynayarak kazanılır, üstüne günlük bonus. Store'da harca. Gerçek parayla satın alınamaz."
+            "desc": "Oynayarak kazanılır, günlük bonusu vardır ve launcher'da Discord'unu bağladığında bir kerelik 1000 verir. Store'da harca. Gerçek parayla satın alınamaz."
           },
           "fair": {
             "title": "Sadece görünüm",

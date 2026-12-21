@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetics",
-          "desc": "Capes, hats, pets, auras, shield skins and emotes, earned with Stardust from playing. No real money."
+          "desc": "Capes, hats, pets, auras, item skins, skies and emotes, earned with Stardust from playing. No real money."
         },
         "tools": {
           "title": "Configs & tools",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "Library",
-            "desc": "Extra profiles for any Minecraft version, vanilla or Fabric, each with its own mods, worlds and settings."
+            "desc": "Extra profiles for any Minecraft version, vanilla or Fabric, each with its own mods, worlds and settings. Import instances from Prism Launcher, MultiMC, CurseForge, the Modrinth App or the Minecraft Launcher."
           },
           "browse": {
             "title": "Browse Modrinth",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "Hitboxes",
             "desc": "Entity hitboxes without F3+B: choose who gets one, the colour, line width and fill."
+          },
+          "titlepic": {
+            "title": "Your title screen",
+            "desc": "Use your own pictures as the title screen background, one or as a slideshow, with blur and darken."
+          },
+          "music": {
+            "title": "Custom Music",
+            "desc": "Your own OGG, MP3 and WAV files play instead of Minecraft's music, in menus or in game, with shuffle and a skip key."
+          },
+          "vsounds": {
+            "title": "Visual Sounds",
+            "desc": "Shows footsteps, hits, explosions, pearls, chests and bows on screen, with distance and whether they're above or below you. Off by default."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Fight KremyryTheTrainer in your own practice world. Pick an MCTiers mode with /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe or Mace): you both get the MCTiers kit, it fights the way that mode is played, and it gets harder each round you win. Train with 6 drills (/drills) whose levels follow how you do, and fight on 3 maps: City, Desert Oasis and Dojo. Start it from the launcher's Practice button."
+            "desc": "Fight KremyryTheTrainer in your own practice world. Pick an MCTiers mode with /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe or Mace): you both get the MCTiers kit, it fights the way that mode is played, and it gets harder each round you win. Train with 6 drills (/drills) whose levels follow how you do, and fight on 3 maps: City, Desert Oasis and Dojo. The Concourse has a button for every arena, map, drill and course, including 6 timed parkour and ice courses. Start it from the launcher's Practice button."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "Wardrobe",
-            "desc": "Capes, hats, back items, pets, auras, shield skins and emotes, with a 3D preview of your player."
+            "desc": "Capes, hats, back items, pets, auras, shield skins, weapon, tool and elytra skins, custom skies and emotes, with a 3D preview of your player."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "Earned by playing, with a daily bonus. Spend it in the Store. It can't be bought with real money."
+            "desc": "Earned by playing, with a daily bonus, and 1000 once for linking your Discord in the launcher. Spend it in the Store. It can't be bought with real money."
           },
           "fair": {
             "title": "Looks only",

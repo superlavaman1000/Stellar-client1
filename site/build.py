@@ -78,7 +78,7 @@ FEATURE_GROUPS = [
     ("hud", "layout", ["modules", "editor", "menu", "themes", "profiles", "serverhud"], ["hud-editor", "menu"]),
     ("map", "map", ["minimap", "worldmap", "waypoints", "beams", "slime", "nether"],
      ["minimap", "worldmap", "waypoint-editor"]),
-    ("visuals", "eye", ["zoom", "freelook", "fullbright", "nofog", "outline", "hurtcam", "tnt", "hitboxes"],
+    ("visuals", "eye", ["zoom", "freelook", "fullbright", "nofog", "outline", "hurtcam", "tnt", "hitboxes", "titlepic", "music", "vsounds"],
      ["freelook", "clear-water", "block-outline"]),
     ("chat", "chat", ["stellarchat", "search", "autotext", "reconnect"], ["chat"]),
     ("pvp", "swords", ["crosshair", "readouts", "optimizer", "practice", "insights", "stats", "tiertagger", "jumpreset"],

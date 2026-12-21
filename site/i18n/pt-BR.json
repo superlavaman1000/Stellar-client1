@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosméticos",
-          "desc": "Capas, chapéus, pets, auras, skins de escudo e emotes, conquistados com Stardust jogando. Sem dinheiro de verdade."
+          "desc": "Capas, chapéus, pets, auras, skins de itens, céus e emotes, ganhos com Stardust jogando. Sem dinheiro real."
         },
         "tools": {
           "title": "Configs e ferramentas",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "Biblioteca",
-            "desc": "Perfis extras para qualquer versão do Minecraft, vanilla ou Fabric, cada um com seus próprios mods, mundos e configurações."
+            "desc": "Perfis extras para qualquer versão do Minecraft, vanilla ou Fabric, cada um com seus próprios mods, mundos e configurações. Importe instâncias do Prism Launcher, MultiMC, CurseForge, Modrinth App ou Minecraft Launcher."
           },
           "browse": {
             "title": "Explorar o Modrinth",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "Hitboxes",
             "desc": "Hitboxes de entidades sem F3+B: escolha quem tem hitbox, a cor, a espessura da linha e o preenchimento."
+          },
+          "titlepic": {
+            "title": "Sua tela de título",
+            "desc": "Use suas próprias imagens como fundo da tela de título, uma só ou em apresentação, com desfoque e escurecimento."
+          },
+          "music": {
+            "title": "Música própria",
+            "desc": "Seus arquivos OGG, MP3 e WAV tocam no lugar da música do Minecraft, nos menus ou no jogo, com modo aleatório e uma tecla para pular."
+          },
+          "vsounds": {
+            "title": "Sons visuais",
+            "desc": "Mostra na tela passos, golpes, explosões, pérolas, baús e arcos, com a distância e se estão acima ou abaixo de você. Desligado por padrão."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Lute contra o KremyryTheTrainer no seu próprio mundo de treino. Escolha um modo do MCTiers com /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe ou Mace): vocês dois recebem o kit do MCTiers, ele luta do jeito que esse modo é jogado e fica mais difícil a cada rodada que você vence. Treine com 6 exercícios (/drills) cujo nível acompanha o seu desempenho e lute em 3 mapas: City, Desert Oasis e Dojo. Comece pelo botão Practice do launcher."
+            "desc": "Lute contra o KremyryTheTrainer no seu próprio mundo de treino. Escolha um modo do MCTiers com /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe ou Mace): vocês dois recebem o kit do MCTiers, ele luta do jeito que esse modo é jogado e fica mais difícil a cada rodada que você vence. Treine com 6 exercícios (/drills) cujo nível acompanha o seu desempenho e lute em 3 mapas: City, Desert Oasis e Dojo. O Concourse tem um botão para cada arena, mapa, exercício e percurso, incluindo 6 percursos cronometrados de parkour e gelo. Comece pelo botão Practice do launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "Guarda-roupa",
-            "desc": "Capas, chapéus, itens de costas, pets, auras, skins de escudo e emotes, com uma prévia 3D do seu jogador."
+            "desc": "Capas, chapéus, itens nas costas, pets, auras, skins de escudo, skins de armas, ferramentas e élitros, céus personalizados e emotes, com uma prévia 3D do seu jogador."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "Ganha jogando, com bônus diário. Gaste na Loja. Não dá para comprar com dinheiro de verdade."
+            "desc": "Você ganha jogando, com um bônus diário, e 1000 uma única vez ao vincular seu Discord no launcher. Gaste na Loja. Não dá para comprar com dinheiro real."
           },
           "fair": {
             "title": "Só visual",

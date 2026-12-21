@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Kosmetik",
-          "desc": "Jubah, topi, pet, aura, skin shield, dan emote, didapat dengan Stardust dari bermain. Tanpa uang sungguhan."
+          "desc": "Jubah, topi, pet, aura, skin item, langit, dan emote, didapat dengan Stardust dari bermain. Tanpa uang sungguhan."
         },
         "tools": {
           "title": "Config & alat",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "Library",
-            "desc": "Profil tambahan untuk versi Minecraft apa pun, vanilla atau Fabric, masing-masing dengan mod, world, dan pengaturannya sendiri."
+            "desc": "Profil tambahan untuk versi Minecraft apa pun, vanilla atau Fabric, masing-masing dengan mod, world, dan pengaturannya sendiri. Impor instance dari Prism Launcher, MultiMC, CurseForge, Modrinth App, atau Minecraft Launcher."
           },
           "browse": {
             "title": "Jelajahi Modrinth",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "Hitbox",
             "desc": "Hitbox entity tanpa F3+B: pilih siapa yang ditampilkan, warna, ketebalan garis, dan isinya."
+          },
+          "titlepic": {
+            "title": "Layar judulmu",
+            "desc": "Pakai gambarmu sendiri sebagai latar layar judul, satu gambar atau slideshow, dengan blur dan penggelapan."
+          },
+          "music": {
+            "title": "Musik Sendiri",
+            "desc": "File OGG, MP3, dan WAV milikmu diputar menggantikan musik Minecraft, di menu atau dalam game, dengan acak dan tombol lewati."
+          },
+          "vsounds": {
+            "title": "Suara Visual",
+            "desc": "Menampilkan langkah kaki, pukulan, ledakan, pearl, peti, dan busur di layar, dengan jarak dan apakah di atas atau di bawahmu. Mati secara bawaan."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Lawan KremyryTheTrainer di world latihanmu sendiri. Pilih mode MCTiers dengan /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe, atau Mace): kalian berdua dapat kit MCTiers, ia bertarung seperti mode itu dimainkan, dan makin sulit setiap ronde yang kamu menangkan. Berlatih dengan 6 drill (/drills) yang levelnya mengikuti kemampuanmu, dan bertarung di 3 map: City, Desert Oasis, dan Dojo. Mulai dari tombol Practice di launcher."
+            "desc": "Lawan KremyryTheTrainer di world latihanmu sendiri. Pilih mode MCTiers dengan /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe, atau Mace): kalian berdua dapat kit MCTiers, ia bertarung seperti mode itu dimainkan, dan makin sulit setiap ronde yang kamu menangkan. Berlatih dengan 6 drill (/drills) yang levelnya mengikuti kemampuanmu, dan bertarung di 3 map: City, Desert Oasis, dan Dojo. Concourse punya tombol untuk setiap arena, map, drill, dan lintasan, termasuk 6 lintasan parkour dan es berwaktu. Mulai dari tombol Practice di launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "Lemari",
-            "desc": "Jubah, topi, item punggung, pet, aura, skin shield, dan emote, dengan pratinjau 3D karaktermu."
+            "desc": "Jubah, topi, item punggung, pet, aura, skin perisai, skin senjata, alat dan elytra, langit kustom, dan emote, dengan pratinjau 3D karaktermu."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "Didapat dari bermain, dengan bonus harian. Belanjakan di Store. Tidak bisa dibeli dengan uang sungguhan."
+            "desc": "Didapat dengan bermain, dengan bonus harian, dan 1000 sekali saat menautkan Discord-mu di launcher. Belanjakan di Store. Tidak bisa dibeli dengan uang sungguhan."
           },
           "fair": {
             "title": "Hanya tampilan",

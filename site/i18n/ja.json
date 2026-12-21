@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "コスメ",
-          "desc": "マント、帽子、ペット、オーラ、盾スキン、エモート。プレイして貯めるStardustで手に入ります。課金は一切なし。"
+          "desc": "マント、帽子、ペット、オーラ、アイテムスキン、スカイ、エモート。プレイで貯まるStardustで手に入ります。課金はありません。"
         },
         "tools": {
           "title": "設定共有とツール",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "ライブラリ",
-            "desc": "どのMinecraftバージョンでも、バニラでもFabricでも追加のプロファイルを作れます。MOD、ワールド、設定はプロファイルごとに別々です。"
+            "desc": "どのMinecraftバージョンでも、バニラでもFabricでも追加のプロファイルを作れます。MOD、ワールド、設定はプロファイルごとに別々です。 Prism Launcher、MultiMC、CurseForge、Modrinth App、Minecraft Launcherからインスタンスをインポートできます。"
           },
           "browse": {
             "title": "Modrinthを探す",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "ヒットボックス",
             "desc": "F3+Bなしでエンティティのヒットボックスを表示。対象、色、線の太さ、塗りつぶしを選べます。"
+          },
+          "titlepic": {
+            "title": "自分のタイトル画面",
+            "desc": "自分の画像をタイトル画面の背景に。1枚でもスライドショーでも使え、ぼかしと暗さも調整できます。"
+          },
+          "music": {
+            "title": "カスタム音楽",
+            "desc": "自分のOGG、MP3、WAVファイルがMinecraftの音楽の代わりに流れます。メニューでもゲーム中でも、シャッフルとスキップキー付き。"
+          },
+          "vsounds": {
+            "title": "ビジュアルサウンド",
+            "desc": "足音、ヒット、爆発、パール、チェスト、弓の音を画面に表示。距離と上下の位置もわかります。初期設定ではオフ。"
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "自分専用の練習ワールドでKremyryTheTrainerと対戦。/duelでMCTiersのモード（Crystal、Sword、UHC、Pot、NethPot、SMP、Axe、Mace）を選ぶと、お互いにMCTiersのキットを持ち、ボットはそのモードらしい戦い方をし、あなたがラウンドに勝つたびに強くなります。腕前に合わせてレベルが変わる6種類のドリル（/drills）で練習し、City、Desert Oasis、Dojoの3つのマップで戦えます。ランチャーのPracticeボタンから始められます。"
+            "desc": "自分専用の練習ワールドでKremyryTheTrainerと対戦。/duelでMCTiersのモード（Crystal、Sword、UHC、Pot、NethPot、SMP、Axe、Mace）を選ぶと、お互いにMCTiersのキットを持ち、ボットはそのモードらしい戦い方をし、あなたがラウンドに勝つたびに強くなります。腕前に合わせてレベルが変わる6種類のドリル（/drills）で練習し、City、Desert Oasis、Dojoの3つのマップで戦えます。Concourseには、すべてのアリーナ、マップ、ドリル、コースへのボタンがあり、タイム計測付きのパルクールと氷のコースが6つあります。ランチャーのPracticeボタンから始められます。"
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "ワードローブ",
-            "desc": "マント、帽子、背中アイテム、ペット、オーラ、盾スキン、エモート。自分のキャラクターの3Dプレビュー付き。"
+            "desc": "マント、帽子、背中アイテム、ペット、オーラ、盾スキン、武器・ツール・エリトラのスキン、カスタムスカイ、エモートを、プレイヤーの3Dプレビュー付きで。"
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "プレイすると貯まり、毎日のボーナスもあります。ストアで使えます。現金では購入できません。"
+            "desc": "プレイすると貯まり、毎日のボーナスもあります。ランチャーでDiscordを連携すると一度だけ1000もらえます。ストアで使えます。お金では買えません。"
           },
           "fair": {
             "title": "見た目だけ",

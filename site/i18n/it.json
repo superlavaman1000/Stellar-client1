@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmetici",
-          "desc": "Mantelli, cappelli, pet, aure, skin per lo scudo ed emote, ottenuti con la Stardust guadagnata giocando. Niente soldi veri."
+          "desc": "Mantelli, cappelli, pet, aure, skin per oggetti, cieli ed emote, ottenuti con la Stardust giocando. Niente soldi veri."
         },
         "tools": {
           "title": "Config e strumenti",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "Libreria",
-            "desc": "Profili aggiuntivi per qualsiasi versione di Minecraft, vanilla o Fabric, ognuno con mod, mondi e impostazioni propri."
+            "desc": "Profili aggiuntivi per qualsiasi versione di Minecraft, vanilla o Fabric, ognuno con mod, mondi e impostazioni propri. Importa istanze da Prism Launcher, MultiMC, CurseForge, la Modrinth App o il Minecraft Launcher."
           },
           "browse": {
             "title": "Sfoglia Modrinth",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "Hitboxes",
             "desc": "Le hitbox delle entità senza F3+B: scegli chi le mostra, il colore, lo spessore della linea e il riempimento."
+          },
+          "titlepic": {
+            "title": "La tua schermata iniziale",
+            "desc": "Usa le tue immagini come sfondo della schermata iniziale, una sola o in presentazione, con sfocatura e scurimento."
+          },
+          "music": {
+            "title": "Musica personale",
+            "desc": "I tuoi file OGG, MP3 e WAV suonano al posto della musica di Minecraft, nei menu o in gioco, con riproduzione casuale e un tasto per saltare."
+          },
+          "vsounds": {
+            "title": "Suoni visivi",
+            "desc": "Mostra sullo schermo passi, colpi, esplosioni, perle, bauli e archi, con la distanza e se sono sopra o sotto di te. Disattivato di default."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Combatti contro KremyryTheTrainer nel tuo mondo di allenamento. Scegli una modalità MCTiers con /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe o Mace): ricevete entrambi il kit MCTiers, combatte come si gioca quella modalità e diventa più forte a ogni round che vinci. Allenati con 6 esercizi (/drills) il cui livello segue i tuoi risultati e combatti su 3 mappe: City, Desert Oasis e Dojo. Avvialo dal pulsante Practice del launcher."
+            "desc": "Combatti contro KremyryTheTrainer nel tuo mondo di allenamento. Scegli una modalità MCTiers con /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe o Mace): ricevete entrambi il kit MCTiers, combatte come si gioca quella modalità e diventa più forte a ogni round che vinci. Allenati con 6 esercizi (/drills) il cui livello segue i tuoi risultati e combatti su 3 mappe: City, Desert Oasis e Dojo. Il Concourse ha un pulsante per ogni arena, mappa, esercizio e percorso, tra cui 6 percorsi a tempo di parkour e su ghiaccio. Avvialo dal pulsante Practice del launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "Guardaroba",
-            "desc": "Mantelli, cappelli, accessori per la schiena, pet, aure, skin per lo scudo ed emote, con un'anteprima 3D del tuo personaggio."
+            "desc": "Mantelli, cappelli, oggetti sulla schiena, pet, aure, skin per scudo, skin per armi, attrezzi ed elitre, cieli personalizzati ed emote, con un'anteprima 3D del tuo giocatore."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "Si guadagna giocando, con un bonus giornaliero. Spendila nello Store. Non si può comprare con soldi veri."
+            "desc": "Si ottiene giocando, con un bonus giornaliero, e 1000 una sola volta collegando il tuo Discord nel launcher. Spendila nello Store. Non si può comprare con soldi veri."
           },
           "fair": {
             "title": "Solo estetica",

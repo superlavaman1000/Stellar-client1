@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosmétiques",
-          "desc": "Capes, chapeaux, familiers, auras, skins de bouclier et emotes, gagnés avec la Stardust en jouant. Pas d'argent réel."
+          "desc": "Capes, chapeaux, familiers, auras, skins d'objets, ciels et emotes, gagnés avec la Stardust en jouant. Sans argent réel."
         },
         "tools": {
           "title": "Configs et outils",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "Bibliothèque",
-            "desc": "Des profils supplémentaires pour n'importe quelle version de Minecraft, vanilla ou Fabric, chacun avec ses propres mods, mondes et réglages."
+            "desc": "Des profils supplémentaires pour n'importe quelle version de Minecraft, vanilla ou Fabric, chacun avec ses propres mods, mondes et réglages. Importez des instances depuis Prism Launcher, MultiMC, CurseForge, la Modrinth App ou le Minecraft Launcher."
           },
           "browse": {
             "title": "Parcourir Modrinth",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "Hitboxes",
             "desc": "Les hitboxes des entités sans F3+B : choisissez qui en a une, la couleur, l'épaisseur du trait et le remplissage."
+          },
+          "titlepic": {
+            "title": "Votre écran titre",
+            "desc": "Utilisez vos propres images comme fond de l'écran titre, une seule ou en diaporama, avec flou et assombrissement."
+          },
+          "music": {
+            "title": "Musique perso",
+            "desc": "Vos fichiers OGG, MP3 et WAV remplacent la musique de Minecraft, dans les menus ou en jeu, avec lecture aléatoire et une touche pour passer."
+          },
+          "vsounds": {
+            "title": "Sons visuels",
+            "desc": "Affiche à l'écran les pas, coups, explosions, perles, coffres et arcs, avec la distance et s'ils sont au-dessus ou en dessous de vous. Désactivé par défaut."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Affrontez KremyryTheTrainer dans votre propre monde d'entraînement. Choisissez un mode MCTiers avec /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe ou Mace) : vous recevez tous les deux le kit MCTiers, il se bat comme on joue ce mode et devient plus fort à chaque manche que vous gagnez. Entraînez-vous avec 6 exercices (/drills) dont le niveau suit vos résultats, et combattez sur 3 cartes : City, Desert Oasis et Dojo. Lancez-le avec le bouton Practice du launcher."
+            "desc": "Affrontez KremyryTheTrainer dans votre propre monde d'entraînement. Choisissez un mode MCTiers avec /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe ou Mace) : vous recevez tous les deux le kit MCTiers, il se bat comme on joue ce mode et devient plus fort à chaque manche que vous gagnez. Entraînez-vous avec 6 exercices (/drills) dont le niveau suit vos résultats, et combattez sur 3 cartes : City, Desert Oasis et Dojo. Le Concourse a un bouton pour chaque arène, carte, exercice et parcours, dont 6 parcours chronométrés de parkour et sur glace. Lancez-le avec le bouton Practice du launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "Garde-robe",
-            "desc": "Capes, chapeaux, accessoires de dos, familiers, auras, skins de bouclier et emotes, avec un aperçu 3D de votre joueur."
+            "desc": "Capes, chapeaux, objets de dos, familiers, auras, skins de bouclier, skins d'armes, d'outils et d'élytres, ciels personnalisés et emotes, avec un aperçu 3D de votre joueur."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "Se gagne en jouant, avec un bonus quotidien. Dépensez-la dans la Boutique. Elle ne s'achète pas avec de l'argent réel."
+            "desc": "Gagnée en jouant, avec un bonus quotidien, et 1000 une seule fois en liant votre Discord dans le launcher. Dépensez-la dans la Boutique. Elle ne s'achète pas avec de l'argent réel."
           },
           "fair": {
             "title": "Purement esthétique",

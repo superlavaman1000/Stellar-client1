@@ -172,7 +172,7 @@
         },
         "cosmetics": {
           "title": "Cosméticos",
-          "desc": "Capas, sombreros, mascotas, auras, skins de escudo y emotes, que se ganan con Stardust jugando. Sin dinero real."
+          "desc": "Capas, sombreros, mascotas, auras, skins de objetos, cielos y emotes, que se consiguen con Stardust jugando. Sin dinero real."
         },
         "tools": {
           "title": "Configs y utilidades",
@@ -307,7 +307,7 @@
           },
           "library": {
             "title": "Biblioteca",
-            "desc": "Perfiles extra para cualquier versión de Minecraft, vanilla o Fabric, cada uno con sus propios mods, mundos y configuración."
+            "desc": "Perfiles extra para cualquier versión de Minecraft, vanilla o Fabric, cada uno con sus propios mods, mundos y configuración. Importa instancias de Prism Launcher, MultiMC, CurseForge, la Modrinth App o el Minecraft Launcher."
           },
           "browse": {
             "title": "Explora Modrinth",
@@ -430,6 +430,18 @@
           "hitboxes": {
             "title": "Hitboxes",
             "desc": "Hitboxes de entidades sin F3+B: elige quién la muestra, el color, el grosor de línea y el relleno."
+          },
+          "titlepic": {
+            "title": "Tu pantalla de título",
+            "desc": "Usa tus propias imágenes como fondo de la pantalla de título, una sola o en presentación, con desenfoque y oscurecido."
+          },
+          "music": {
+            "title": "Música propia",
+            "desc": "Tus archivos OGG, MP3 y WAV suenan en lugar de la música de Minecraft, en los menús o en el juego, con modo aleatorio y una tecla para saltar."
+          },
+          "vsounds": {
+            "title": "Sonidos visuales",
+            "desc": "Muestra en pantalla pasos, golpes, explosiones, perlas, cofres y arcos, con la distancia y si están por encima o por debajo de ti. Desactivado por defecto."
           }
         }
       },
@@ -473,7 +485,7 @@
           },
           "practice": {
             "title": "Stellar Practice",
-            "desc": "Pelea contra KremyryTheTrainer en tu propio mundo de práctica. Elige un modo de MCTiers con /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe o Mace): los dos reciben el kit de MCTiers, pelea como se juega ese modo y se vuelve más difícil con cada ronda que ganas. Entrena con 6 ejercicios (/drills) cuyos niveles se adaptan a cómo lo haces y pelea en 3 mapas: City, Desert Oasis y Dojo. Ábrelo con el botón Practice del launcher."
+            "desc": "Pelea contra KremyryTheTrainer en tu propio mundo de práctica. Elige un modo de MCTiers con /duel (Crystal, Sword, UHC, Pot, NethPot, SMP, Axe o Mace): los dos reciben el kit de MCTiers, pelea como se juega ese modo y se vuelve más difícil con cada ronda que ganas. Entrena con 6 ejercicios (/drills) cuyos niveles se adaptan a cómo lo haces y pelea en 3 mapas: City, Desert Oasis y Dojo. El Concourse tiene un botón para cada arena, mapa, ejercicio y recorrido, incluidos 6 recorridos cronometrados de parkour y hielo. Ábrelo con el botón Practice del launcher."
           },
           "insights": {
             "title": "Stellar Insights",
@@ -525,11 +537,11 @@
         "items": {
           "wardrobe": {
             "title": "Guardarropa",
-            "desc": "Capas, sombreros, accesorios para la espalda, mascotas, auras, skins de escudo y emotes, con una vista previa 3D de tu jugador."
+            "desc": "Capas, sombreros, objetos de espalda, mascotas, auras, skins de escudo, skins de armas, herramientas y élitros, cielos personalizados y emotes, con una vista previa 3D de tu jugador."
           },
           "stardust": {
             "title": "Stardust",
-            "desc": "Se gana jugando, con un bono diario. Gástalo en la Store. No se puede comprar con dinero real."
+            "desc": "Se consigue jugando, con un bonus diario, y 1000 una sola vez por vincular tu Discord en el launcher. Gástalo en la Tienda. No se puede comprar con dinero real."
           },
           "fair": {
             "title": "Solo estética",
