@@ -617,7 +617,7 @@ test('Stellar Tester: given on sign-in while the switch is on, kept after it is 
 
 test('earned capes are never for sale, free, or a founder perk', async () => {
   const earned = Object.keys(stardust.EARNED);
-  assert.deepEqual(earned.sort(), ['FIRST_100', 'STELLAR_TESTER']);
+  assert.deepEqual(earned.sort(), ['DISCORD_LINKED', 'FIRST_100', 'STELLAR_TESTER', 'SUPPORTER']);
   for (const id of earned) assert.ok(!(id in stardust.PRICES), `${id} has a price`);
 
   // A founder owns every shop item, but not an earned cape they didn't earn.
