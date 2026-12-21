@@ -38,6 +38,8 @@ public final class OrbitHub {
  final OrbitTrial trial;
  /** The practice drills on the drill range. */
  final OrbitDrills drills;
+ /** Ping practice and the info text (orbit_settings.txt). */
+ final OrbitPrefs prefs;
  boolean build;
  int custom,refill;
  /** Kits this world's Minecraft is too old for (hub_version.txt): kit number to the version they need. */
@@ -48,6 +50,7 @@ public final class OrbitHub {
   for(int i=-5;i<=32;i++)if(i!=0){
    var b=g.kit(i);t.shop.lookup.put(b.first(),i);t.shop.lookup.put(b.second(),i);
   }
+  prefs=new OrbitPrefs(dir);
   supply=new OrbitSupplies(this);trial=new OrbitTrial(this);drills=new OrbitDrills(this);
   needs=OrbitHubFilter.needs(dir);
  }
@@ -284,7 +287,7 @@ public final class OrbitHub {
  }
  /** Training.tick: true when Orbit handled this tick (the hub, a course or builder mode). */
  boolean tick(ServerPlayer p){
-  if(t.p!=null&&t.p!=p){trial.stop();drills.stop();build=false;refill=0;}
+  if(t.p!=null&&t.p!=p){trial.stop();drills.stop(p);build=false;refill=0;}
   if(refill!=0){
    int i=refill;refill=0;
    if(p.isAlive()&&p==t.p&&i==selected()&&!build)equip(i,true);
@@ -301,7 +304,7 @@ public final class OrbitHub {
    int k=menu.selection;p.closeContainer();if(k!=-1&&drills.active())t.travel(-1);if(k==100)visit();else if(k< -1)edit(-k-1);else if(k>0)t.loadPreset(k);
   }
   if(p.containerMenu instanceof DrillMenu menu&&menu.selection!=null){
-   String k=menu.selection;p.closeContainer();if(!k.isEmpty())drills.start(k);
+   String k=menu.selection;p.closeContainer();if(k.equals("hub"))t.travel(-1);else if(!k.isEmpty())drills.start(k);
   }
   Protection.player(p);t.journal.flush();
   if(trial.mode!=0){trial.tick();return true;}
@@ -343,13 +346,14 @@ public final class OrbitHub {
  /** The /orbit guide's drill row (Lunge Swap only where spears exist). */
  String[][] drillLinks(){
   var list=new ArrayList<String[]>();
-  list.add(new String[]{"drills","Pick a drill from a menu."});
+  list.add(new String[]{"drills","Pick a drill from a menu. Right click one for its settings."});
   list.add(new String[]{"drill stunslam","Stun Slam: axe the shield down, then mace smash in the stun window."});
-  if(OrbitDrills.available("lungeswap"))list.add(new String[]{"drill lungeswap","Lunge Swap: spear lunge, then swap to finish."});
-  list.add(new String[]{"drill breachswap","Breach Swap: swap to a Breach mace on an armoured bot."});
-  list.add(new String[]{"drill elytramace","Elytra Mace: glide in and smash from height."});
+  if(OrbitDrills.available("lungeswap"))list.add(new String[]{"drill lungeswap","Lunge Swap: held in the air, spear lunge, then swap and hit."});
+  list.add(new String[]{"drill breachswap","Breach Swap: held in the air, swap to the Breach mace as you hit."});
+  list.add(new String[]{"drill elytramace","Elytra Mace: held up high, any input lets go, glide in and smash."});
   list.add(new String[]{"drill clutch","Clutch: survive random falls and knockbacks."});
   list.add(new String[]{"drill aim","Aim Trainer: flick targets. /drill aim tracking for tracking."});
+  list.add(new String[]{"orbitsettings","Practice settings: ping practice and the info text above your hotbar."});
   return list.toArray(new String[0][]);
  }
  void hint(ServerPlayer p){
@@ -357,6 +361,6 @@ public final class OrbitHub {
   var text=Component.literal("ORBIT").withStyle(LIGHT_PURPLE,BOLD)
     .append(Component.literal(g.legacy?"    Kits N    Supplies W    Bot E    Play S    /orbit":"    Kits N + E    Supplies W    Play + Bot S    /orbit").withStyle(AQUA).withStyle(v->v.withBold(false)));
   if(k!=0)text.append(Component.literal("    "+(k<0?"Custom "+Armory.KITS[-k-1]:Loadout.NAMES[k-1])).withStyle(GREEN).withStyle(v->v.withBold(false)));
-  p.sendSystemMessage(text,true);
+  prefs.show(p,text);
  }
 }

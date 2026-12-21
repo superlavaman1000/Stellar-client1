@@ -1,4 +1,5 @@
 package com.stellarclient.practice.dojo;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -24,6 +25,15 @@ final class DrillClutch extends Drill {
  DrillClutch(OrbitDrills d){super(d);}
  @Override String id(){return "clutch";}
  @Override String goal(){return "Survive the fall: water bucket, cobweb, ladder or wind charge before you land.";}
+ static final int[][] HEIGHTS={{10,11},{14,24},{30,21}};
+ @Override List<Opt> options(){
+  return List.of(
+   new Opt("kind","Falls",0,"Which falls come up: a mix, or one kind every round.","Mixed","Drop","Wall drop","Knockback"),
+   new Opt("height","Height",1,"How far you fall (Knockback is always off the pillar).","Low (10-20)","Mixed (14-37)","High (30-50)"),
+   new Opt("items","Items",0,"What you get to clutch with.","All of them","Water bucket only","No water bucket"),
+   new Opt("timer","Countdown",1,"The wait on the pad before each fall.","1 s","2 s","3 s"));
+ }
+ @Override boolean fallDamage(){return true;}
  @Override int size(){return 16;}
  @Override void build(){
   d.fill(8,1,-1,10,PILLAR,1,Blocks.STONE_BRICKS);
@@ -33,16 +43,21 @@ final class DrillClutch extends Drill {
  static boolean wind(){return com.stellarclient.practice.hub.HubItems.item("minecraft:wind_charge");}
  @Override void kit(){
   var inv=p().getInventory();inv.clearContent();
-  d.give(0,WATER_BUCKET,1);
-  d.give(1,COBWEB,8);
-  d.give(2,LADDER,16);
-  if(wind())d.give(3,WIND_CHARGE,8);
+  int items=opt("items");
+  if(items!=2)d.give(0,WATER_BUCKET,1);
+  if(items!=1){
+   d.give(1,COBWEB,8);
+   d.give(2,LADDER,16);
+   if(wind())d.give(3,WIND_CHARGE,8);
+  }
  }
  @Override void begin(){ready();}
  void ready(){
   d.undo(false);kit();d.sync();
-  phase=0;timer=40;settle=0;left=false;
-  kind=rng.nextInt(3);height=kind==2?PILLAR:14+rng.nextInt(24);
+  phase=0;timer=20*(1+opt("timer"));settle=0;left=false;
+  kind=opt("kind")==0?rng.nextInt(3):opt("kind")-1;
+  var h=HEIGHTS[opt("height")];
+  height=kind==2?PILLAR:h[0]+rng.nextInt(h[1]);
   d.tp(0,1,0,180,0);
   d.title("GET READY",net.minecraft.ChatFormatting.AQUA,"Next: "+KINDS[kind]+"   "+height+" blocks");
  }

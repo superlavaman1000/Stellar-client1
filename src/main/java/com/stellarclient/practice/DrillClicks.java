@@ -71,6 +71,7 @@ public final class DrillClicks {
 	/** Called for every attack click the game takes (mixin.DrillAttackMixin). */
 	public static void attack(Minecraft mc) {
 		hooked = true;
+		DrillHoldClient.attacked(mc);
 		if (!armed(mc) || !DrillInput.clicks || mc.gui.screen() != null) return;
 		long now = System.nanoTime();
 		Vec3 eye = mc.player.getEyePosition();
