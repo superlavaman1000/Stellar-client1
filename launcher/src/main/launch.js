@@ -16,6 +16,7 @@ const stellarAddon = require('./stellar-addon');
 const viafabricplus = require('./viafabricplus');
 const auth = require('./auth');
 const social = require('./social');
+const gpuPreference = require('./gpu-preference');
 const diagnostics = require('./diagnostics');
 const modcheck = require('./modcheck');
 const { friendly } = require('./friendly');
@@ -246,6 +247,9 @@ async function launchInstance(id, events, options = {}) {
       const code = await profileSettings.runHook(config.hooks.pre, { cwd: gameDir, env: hookEnv, log: events.onLog });
       if (code !== 0) throw new Error(`The pre-launch command failed (exit code ${code}), so the game didn't start. Change it in this profile's Settings > Launch hooks.`);
     }
+
+    const gpuNote = await gpuPreference.apply(javaPath, config.fastGpu !== false);
+    if (gpuNote) events.onLog(`[Stellar] ${gpuNote}`);
 
     events.onProgress({ stage: 'Starting Minecraft', done: 1, total: 1 });
     events.onLog(`[Stellar] Launching ${instance.name} (${version.id}) with ${javaPath}`);

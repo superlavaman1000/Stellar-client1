@@ -25,7 +25,7 @@ function javaExecutable(dir) {
 
 /** Makes sure the runtime `component` (e.g. "java-runtime-delta") is installed and returns its java path. */
 async function ensureJava(component, onProgress) {
-  const all = await cachedJson(RUNTIMES_URL, path.join(paths.meta(), 'java-runtimes.json'));
+  const all = await cachedJson(RUNTIMES_URL, path.join(paths.meta(), 'java-runtimes.json'), { background: true });
   const entries = all[platformKey()]?.[component];
   if (!entries || entries.length === 0) {
     throw new Error(`Mojang has no ${component} Java runtime for ${platformKey()}. Set a Java path in Settings.`);

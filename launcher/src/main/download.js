@@ -49,6 +49,9 @@ async function fetchWithRetry(url, tries = 3) {
   throw lastError;
 }
 
+/** Makes the names of half-written files unique. */
+let tmpCount = 0;
+
 async function fetchJson(url) {
   const res = await fetchWithRetry(url);
   return res.json();
@@ -57,17 +60,36 @@ async function fetchJson(url) {
 /**
  * Fetches JSON and keeps a copy at `file`.
  * immutable: use the saved copy if there is one (for files that never change, like a version's JSON).
+ * background: use the saved copy right away and fetch a fresh one for next time, without waiting for it.
  * Otherwise always try the network first and fall back to the saved copy when offline.
  */
-async function cachedJson(url, file, { immutable = false } = {}) {
+async function cachedJson(url, file, { immutable = false, background = false } = {}) {
   if (immutable && (await exists(file))) {
     return JSON.parse(await fsp.readFile(file, 'utf8'));
   }
-  try {
+  const refresh = async () => {
     const data = await fetchJson(url);
     await fsp.mkdir(path.dirname(file), { recursive: true });
-    await fsp.writeFile(file, JSON.stringify(data));
+    // Swapped in whole: a launch may be reading the saved copy right now.
+    const tmp = `${file}.${process.pid}.${++tmpCount}.part`;
+    await fsp.writeFile(tmp, JSON.stringify(data));
+    await fsp.rename(tmp, file);
     return data;
+  };
+  if (background) {
+    let saved;
+    try {
+      saved = JSON.parse(await fsp.readFile(file, 'utf8'));
+    } catch {
+      // none yet, or damaged: wait for the network below
+    }
+    if (saved) {
+      refresh().catch(() => {}); // offline: the saved copy stays
+      return saved;
+    }
+  }
+  try {
+    return await refresh();
   } catch (e) {
     if (await exists(file)) return JSON.parse(await fsp.readFile(file, 'utf8'));
     throw e;

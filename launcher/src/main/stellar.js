@@ -103,9 +103,18 @@ function sha256File(file) {
 // and GitHub allows 60 requests an hour without signing in.
 let releasesCache = null;
 const RELEASES_TTL_MS = 5 * 60 * 1000;
+/** Play doesn't wait for GitHub while the list is younger than this; it is refreshed behind the game's start. */
+const RELEASES_PLAY_MS = 60 * 60 * 1000;
 
-async function fetchReleases() {
-  if (releasesCache && Date.now() - releasesCache.at < RELEASES_TTL_MS) return releasesCache.list;
+/** GitHub's releases. play: a list up to an hour old is fine now, with a fresh one fetched for next time. */
+async function fetchReleases({ play = false } = {}) {
+  const age = releasesCache ? Date.now() - releasesCache.at : Infinity;
+  if (age < RELEASES_TTL_MS) return releasesCache.list;
+  if (play && age < RELEASES_PLAY_MS) {
+    const { list } = releasesCache;
+    fetchReleases().catch(() => {}); // offline: the list we have stays
+    return list;
+  }
   const res = await fetch(RELEASES_API, {
     headers: { accept: 'application/vnd.github+json', 'user-agent': USER_AGENT },
     signal: AbortSignal.timeout(15000),
@@ -145,7 +154,7 @@ function releaseAssetFor(releases, mcVersion) {
  * it; if it doesn't, the download is deleted and null is returned so the previous jar stays in use.
  */
 async function latestReleaseJar(progress, mcVersion = STELLAR_MC_VERSION) {
-  const found = releaseAssetFor(await fetchReleases(), mcVersion);
+  const found = releaseAssetFor(await fetchReleases({ play: true }), mcVersion);
   if (found) {
     const { release, asset } = found;
     const dest = path.join(cacheDir(), asset.name);
@@ -584,5 +593,5 @@ module.exports = {
   findModJarFor,
   knownModJar,
   // for tests
-  _internal: { installExtras, moveToVersion, jarFits, pickJar, releaseAssetFor, localBuildJar, newestCachedJar, ownModsForOtherVersions },
+  _internal: { fetchReleases, installExtras, moveToVersion, jarFits, pickJar, releaseAssetFor, localBuildJar, newestCachedJar, ownModsForOtherVersions },
 };

@@ -20,12 +20,50 @@
   const osReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const listeners = new Set();
 
-  function motionOn() {
+  // Asleep: a game is running and the launcher isn't the window in front, so it leaves the graphics card to the
+  // game. The canvas loops stop through motionOn(); endless CSS animations are paused, not removed, so nothing
+  // replays its entrance on waking. Short ones (a toast sliding in) still finish.
+  const SLEEP_SWEEP_MS = 2000;
+  let asleep = false;
+  let sweepTimer = 0;
+  let paused = [];
+  const sleepers = new Set();
+
+  function motionAllowed() {
     return prefs.animations && !osReduced.matches;
   }
 
+  function motionOn() {
+    return motionAllowed() && !asleep;
+  }
+
+  /** Pauses what still moves. Repeated while asleep: a page drawn meanwhile brings new animations. */
+  function sweep() {
+    for (const a of document.getAnimations()) {
+      if (a.playState !== 'running' || a.effect?.getComputedTiming().iterations !== Infinity) continue;
+      a.pause();
+      paused.push(a);
+    }
+    paused = paused.filter((a) => a.playState === 'paused');
+    sleepers.forEach((fn) => fn(true));
+  }
+
+  function setAsleep(value) {
+    if (asleep === Boolean(value)) return;
+    asleep = Boolean(value);
+    clearInterval(sweepTimer);
+    if (asleep) {
+      sweep();
+      sweepTimer = setInterval(sweep, SLEEP_SWEEP_MS);
+      return;
+    }
+    for (const a of paused.splice(0)) if (a.playState === 'paused') a.play();
+    sleepers.forEach((fn) => fn(false));
+    window.StellarBg?.redraw();
+  }
+
   function applyPrefs() {
-    document.documentElement.classList.toggle('no-motion', !motionOn());
+    document.documentElement.classList.toggle('no-motion', !motionAllowed());
     document.documentElement.dataset.bg = prefs.background;
     listeners.forEach((fn) => fn(prefs));
   }
@@ -815,6 +853,9 @@
     setPref,
     onPrefs: (fn) => listeners.add(fn),
     motionOn,
+    setAsleep,
+    /** fn(asleep): called on waking, and on falling asleep and every sweep after it. */
+    onSleep: (fn) => sleepers.add(fn),
     play,
     burst,
     voxelLogo,
