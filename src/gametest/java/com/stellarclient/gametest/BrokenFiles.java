@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.stellarclient.config.SafeFiles;
@@ -91,3 +92,4 @@ final class BrokenFiles {
 		if (!ok) throw new AssertionError(message);
 	}
 }
+//?}
