@@ -453,6 +453,16 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		//? if >=1.21.11 {
+		if ("performance".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Boost's undo, the Vulkan/OpenGL card, what Stellar costs per frame, and cosmetics at each level of detail (PerformanceTests).
+			PerformanceTests.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		//?}
 		if ("optimizations".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The menu's Optimizations tab, and every mixin applied next to the optimization mods in the mods folder (OptimizationsTests).
 			OptimizationsTests.run(ctx);

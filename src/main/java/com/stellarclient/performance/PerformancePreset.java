@@ -74,7 +74,24 @@ public enum PerformancePreset {
 		o.enableVsync().set(vsync);
 		//? if >=1.21.11 || <=1.21.4
 		o.chunkSectionFadeInTime().set(chunkFade); // 1.21.10 and older have no chunk fade-in
+		if (forSpeed()) speedOptions(o);
 		o.save();
+	}
+
+	/** The presets that trade looks for FPS. */
+	private boolean forSpeed() {
+		return ordinal() <= COMPETITIVE.ordinal();
+	}
+
+	/** The newer video options with a real cost per frame, off whatever Minecraft's own Fast preset does with them. */
+	private void speedOptions(Options o) {
+		//? if >=1.21.11 {
+		o.improvedTransparency().set(false);
+		o.textureFiltering().set(net.minecraft.client.TextureFilteringMethod.NONE);
+		o.weatherRadius().set(this == POTATO ? 3 : 5);
+		//?}
+		//? if >=26.4
+		/*o.improvedFog().set(false);*/
 	}
 
 	/** The preset whose render distance and graphics match the current options, if any. */

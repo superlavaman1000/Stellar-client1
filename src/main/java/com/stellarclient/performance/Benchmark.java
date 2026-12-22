@@ -84,6 +84,8 @@ public final class Benchmark {
 		running = false;
 		if (rotate && mc.player != null) mc.player.setYRot(startYaw);
 		last = compute(label, Arrays.copyOf(FRAMES, count), peakRam, mc.options.renderDistance().get());
+		//? if >=26.2
+		GraphicsApi.record(mc, last);
 		Runnable done = onDone;
 		onDone = null;
 		if (done != null) done.run();
