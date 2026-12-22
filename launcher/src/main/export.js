@@ -308,6 +308,7 @@ async function exportProfile(id, dest, { parts, loaderVersion, fetchFn, userAgen
   const stellar = {
     format: 1,
     addStellar: Boolean(instance.stellar || instance.addStellar),
+    stellarOff: !instance.stellar && instance.addStellar === false, // turned off by the player, not just never played
     icon: typeof instance.icon === 'string' ? instance.icon : null,
   };
 

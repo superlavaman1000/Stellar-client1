@@ -281,6 +281,8 @@ handle('instances:setVersion', async (_e, id, mcVersion, loader, loaderVersion) 
     if (lv && !/^[A-Za-z0-9.+_-]{1,40}$/.test(lv)) throw new Error('Pick a Fabric Loader version');
     if (!lv) lv = await versions.latestFabricLoader(mc);
   }
+  // Picking plain vanilla for a Fabric instance is a no to Stellar too, or Play would turn it back into Fabric.
+  if (!fabric && instances.get(id).loader === 'fabric') stellarAddon.setEnabled(id, false);
   return instances.setVersion(id, mc, lv, { loader: fabric ? 'fabric' : 'vanilla' });
 });
 handle('versions:fabricLoaders', async (_e, mcVersion) =>

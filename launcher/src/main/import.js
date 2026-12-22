@@ -460,6 +460,7 @@ async function importInstance(item, { name, mcVersion, onProgress = () => {} } =
     }
     // A profile exported from Stellar Launcher: Stellar Client on again, and its tile picture.
     if (item.extras?.addStellar && fabric) fields.addStellar = true;
+    else if (item.extras?.stellarOff) fields.addStellar = false;
     instances.set(inst.id, fields);
     if (item.extras?.icon) {
       try {
@@ -531,6 +532,7 @@ function readMrpack(tmp) {
   if (extras && typeof extras === 'object') {
     item.extras = {
       addStellar: extras.addStellar === true,
+      stellarOff: extras.stellarOff === true,
       icon: typeof extras.icon === 'string' && extras.icon.length <= 400000 ? extras.icon : null,
     };
     item.stellarProfile = true;

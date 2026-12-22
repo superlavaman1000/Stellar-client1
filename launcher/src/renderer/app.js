@@ -1507,7 +1507,7 @@ function viewInstance() {
 
 /**
  * "Add Stellar" on your own instances and modpacks (main/stellar-addon.js decides and installs).
- * On a Minecraft version Stellar isn't built for, the switch is off and says which version it needs.
+ * On until the player turns it off; on a Minecraft version Stellar isn't built for it is off and says so.
  */
 function addonHtml(inst) {
   if (inst.stellar) return '';
@@ -1518,10 +1518,10 @@ function addonHtml(inst) {
   const text = !a.ok
     ? a.message
     : a.on
-      ? `${a.installed ? 'Stellar Client is in this instance and is' : 'Stellar Client installs when you press Play and is then'} kept up to date by the launcher, with Fabric API. Your other mods are left alone.`
+      ? `${a.installed ? 'Stellar Client is in this instance and is' : `Stellar Client installs when you press Play${a.switchesLoader ? ' (this instance then uses Fabric)' : ''} and is then`} kept up to date by the launcher, with Fabric API. Your other mods are left alone.`
       : a.message;
-  const chip = !a.ok ? `<span class="inst-chip addon-needs">Needs Minecraft ${esc(a.needs)}</span>` : a.on ? `<span class="inst-chip is-live">${a.installed ? 'On' : 'Installs on Play'}</span>` : '';
-  const why = !a.ok ? `Stellar Client needs Minecraft ${a.needs}` : busy ? 'Close the game to change this' : '';
+  const chip = !a.ok ? `<span class="inst-chip addon-needs">Not made for ${esc(inst.mcVersion)}</span>` : a.on ? `<span class="inst-chip is-live">${a.installed ? 'On' : 'Installs on Play'}</span>` : '';
+  const why = !a.ok ? `Stellar Client isn't made for Minecraft ${inst.mcVersion}` : busy ? 'Close the game to change this' : '';
   return `
     <section class="panel addon-row${a.on ? ' is-on' : ''}${a.ok ? '' : ' is-blocked'}" aria-label="Stellar Client">
       <img class="addon-logo" src="logo.png" alt="">
@@ -3839,12 +3839,13 @@ async function openNewInstance() {
         ? 'Fabric lets this instance run mods, including Stellar Client.'
         : 'Plain Minecraft with no mods.'
       : `Fabric doesn't support ${versionSel.value}, so this will be vanilla.`;
-    // "Add Stellar Client": off unless you turn it on, and only on the Minecraft versions Stellar is built for.
+    // "Add Stellar Client": on unless you turn it off, and only on the Minecraft versions Stellar is built for.
     const fits = built.includes(versionSel.value) || versionSel.value === needs;
-    if (!fits || loader !== 'fabric') addStellar = false;
+    canStellar = fits;
+    const on = addStellar && fits && loader === 'fabric';
     stellarSwitch.disabled = !fits || loader !== 'fabric';
-    stellarSwitch.classList.toggle('on', addStellar);
-    stellarSwitch.setAttribute('aria-checked', String(addStellar));
+    stellarSwitch.classList.toggle('on', on);
+    stellarSwitch.setAttribute('aria-checked', String(on));
     document.getElementById('ni-stellar-hint').textContent = !fits
       ? `Stellar Client isn't made for Minecraft ${versionSel.value}.`
       : loader !== 'fabric'
@@ -3854,6 +3855,7 @@ async function openNewInstance() {
   const stellarSwitch = document.getElementById('ni-stellar');
   const needs = state.stellarVersion;
   let addStellar = true;
+  let canStellar = false;
   stellarSwitch.addEventListener('click', () => {
     if (stellarSwitch.disabled) return;
     addStellar = !addStellar;
@@ -3883,9 +3885,9 @@ async function openNewInstance() {
     const name = nameInput.value.trim() || `${loader === 'fabric' ? 'Fabric' : 'Minecraft'} ${versionSel.value}`;
     try {
       const inst = await api.instances.create({ name, mcVersion: versionSel.value, loader });
-      if (addStellar) {
-        // The instance exists either way; if Stellar can't be added, say so and carry on.
-        await api.stellar.setAddon(inst.id, true).catch((err) => toast(cleanError(err), 'error'));
+      if (canStellar) {
+        // Off (or plain vanilla) is remembered, so Play doesn't add it. The instance exists either way.
+        await api.stellar.setAddon(inst.id, addStellar && loader === 'fabric').catch((err) => toast(cleanError(err), 'error'));
       }
       closeModal();
       await reloadInstances();

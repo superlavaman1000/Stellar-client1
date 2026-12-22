@@ -380,43 +380,74 @@ test('small readers: the oldest Fabric Loader a mod runs on, and comparing versi
   box.cleanup();
 });
 
-test('every instance that can run Stellar gets it at launch, even with the switch never turned on', () => {
-  const fabric = setup({ mcVersion: '26.3', loader: 'fabric' });
-  assert.equal(fabric.addon.ensureOn(fabric.id).addStellar, true);
-  fabric.box.cleanup();
-  const vanilla = setup({ mcVersion: '26.3', loader: 'vanilla' });
-  const v = vanilla.addon.ensureOn(vanilla.id);
-  assert.equal(v.addStellar, true);
-  assert.equal(v.loader, 'fabric');
-  vanilla.box.cleanup();
-  const old = setup({ mcVersion: '1.20.4', loader: 'fabric' });
-  assert.ok(!old.addon.ensureOn(old.id).addStellar);
-  old.box.cleanup();
+test('every instance on a version Stellar has a jar for gets it at launch, with the switch never touched', async () => {
+  // The Stellar profile being on another version (here 1.21.11) makes no difference.
+  for (const [mcVersion, loader] of [['26.3', 'fabric'], ['26.3', 'vanilla'], ['1.21.4', 'fabric'], ['1.21.4', 'vanilla']]) {
+    const t = setup({ mcVersion, loader, jar: { minecraft: mcVersion } });
+    const profile = t.instances.create({ name: 'Stellar Client', mcVersion: '1.21.11', loader: 'fabric' });
+    t.instances.update(profile.id, { stellar: true });
+    const info = t.addon.info(t.id);
+    assert.equal(info.ok, true);
+    assert.equal(info.on, true);
+    const asked = [];
+    const findModJar = async (_progress, mc) => {
+      asked.push(mc);
+      return t.release;
+    };
+    const result = await t.addon.atLaunch(t.id, () => {}, { ...t.deps, findModJar });
+    assert.equal(result.active, true, `${mcVersion} ${loader}`);
+    assert.deepEqual(asked, [mcVersion]);
+    assert.ok(fs.existsSync(t.target));
+    const inst = t.instances.get(t.id);
+    assert.equal(inst.mcVersion, mcVersion);
+    assert.equal(inst.loader, 'fabric');
+    // a vanilla instance needs a loader version as well, or the game can't start
+    assert.equal(inst.loaderVersion, loader === 'vanilla' ? '0.21.0' : '0.20.1');
+    t.box.cleanup();
+  }
 });
 
-test('an instance on another version Stellar has a jar for can have it, but only when the player asks', async () => {
-  const t = setup({ mcVersion: '1.21.4', loader: 'vanilla', jar: { minecraft: '1.21.4' } });
-  // By itself nothing changes: a vanilla instance the player already has stays vanilla.
-  assert.ok(!t.addon.ensureOn(t.id).addStellar);
-  assert.equal(t.instances.get(t.id).loader, 'vanilla');
-  const info = t.addon.info(t.id);
-  assert.equal(info.ok, true);
-  assert.equal(info.needs, '1.21.4');
-  assert.match(info.message, /^Turn this on/);
+test('Stellar turned off by the player stays off', async () => {
+  for (const loader of ['fabric', 'vanilla']) {
+    const t = setup({ mcVersion: '26.3', loader });
+    t.addon.setEnabled(t.id, false);
+    assert.equal(t.addon.info(t.id).on, false);
+    const result = await t.addon.atLaunch(t.id, () => {}, t.deps);
+    assert.equal(result.active, false);
+    assert.equal(result.notice, null);
+    assert.ok(!fs.existsSync(t.target));
+    assert.equal(t.instances.get(t.id).loader, loader);
+    t.box.cleanup();
+  }
+});
 
-  t.addon.setEnabled(t.id, true);
-  t.instances.update(t.id, { loaderVersion: '0.20.1' });
-  const asked = [];
-  const findModJar = async (_progress, mcVersion) => {
-    asked.push(mcVersion);
-    return t.release;
+test('an instance that can\'t get Stellar this time starts as it was, and gets it the next time', async () => {
+  const fail = async () => {
+    throw new Error('offline');
   };
-  const result = await t.addon.prepare(t.id, () => {}, { ...t.deps, findModJar });
-  assert.equal(result.active, true);
-  assert.deepEqual(asked, ['1.21.4']);
-  assert.ok(fs.existsSync(t.target));
-  assert.equal(t.instances.get(t.id).mcVersion, '1.21.4');
-  t.box.cleanup();
+  for (const broken of [{ findModJar: fail }, { latestFabricLoader: fail }, { installMod: fail }]) {
+    const t = setup({ mcVersion: '26.3', loader: 'vanilla' });
+    const result = await t.addon.atLaunch(t.id, () => {}, { ...t.deps, ...broken });
+    assert.equal(result.active, false);
+    assert.match(result.notice, /without it this time/);
+    const inst = t.instances.get(t.id);
+    assert.equal(inst.loader, 'vanilla');
+    assert.equal(inst.loaderVersion, null);
+    assert.ok(!fs.existsSync(t.target));
+    assert.equal((await t.addon.atLaunch(t.id, () => {}, t.deps)).active, true);
+    t.box.cleanup();
+  }
+});
+
+test('a version without a Stellar jar is left alone at launch', async () => {
+  for (const mcVersion of ['1.20.4', '1.21.7']) {
+    const t = setup({ mcVersion, loader: 'vanilla' });
+    const result = await t.addon.atLaunch(t.id, () => {}, t.deps);
+    assert.deepEqual(result, { active: false, notes: [], notice: null });
+    assert.equal(t.instances.get(t.id).loader, 'vanilla');
+    assert.equal(t.addon.info(t.id).on, false);
+    t.box.cleanup();
+  }
 });
 
 test('a version Stellar has no jar for yet is refused', () => {

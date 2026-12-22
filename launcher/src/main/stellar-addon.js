@@ -2,8 +2,8 @@
 //
 // The built-in Stellar Client profile (stellar.js) follows the mod: it moves to the Minecraft version the
 // mod is built for and brings its own performance mods. Your own instances are yours, so here the rules
-// are the other way round. With the switch on, pressing Play puts the Stellar mod jar and what it cannot
-// run without (Fabric Loader, Fabric API) into the instance and keeps them current. The instance's
+// are the other way round. With the switch on (it is, until the player turns
+// it off), pressing Play puts the Stellar mod jar and what it cannot run without (Fabric Loader, Fabric API) into the instance and keeps them current. The instance's
 // Minecraft version and every other mod stay exactly as they are. When the instance is on a Minecraft
 // version Stellar isn't built for, the switch says which version it needs instead of installing anything.
 const fs = require('fs');
@@ -80,15 +80,11 @@ function supported() {
   return { mcVersion, dep: dep || null };
 }
 
-/**
- * What decide() goes by for one instance. auto: its version is the one Stellar plays, where every instance gets
- * Stellar by itself. On the other versions Stellar has a jar for it is offered, but only the player turns it on:
- * an instance they already have there must not change (or turn from vanilla into Fabric) by itself.
- */
+/** What decide() goes by for one instance: its own Minecraft version when Stellar has a jar for it, else supported(). */
 function needsFor(instance) {
   const own = supported();
-  if (versionFits(instance.mcVersion, own)) return { ...own, auto: true };
-  if (stellarVersions.builtVersions().includes(instance.mcVersion)) return { mcVersion: instance.mcVersion, dep: null, auto: false };
+  if (versionFits(instance.mcVersion, own)) return own;
+  if (stellarVersions.builtVersions().includes(instance.mcVersion)) return { mcVersion: instance.mcVersion, dep: null };
   return own;
 }
 
@@ -111,7 +107,6 @@ function versionFits(mcVersion, needs) {
  */
 function decide(instance, needs) {
   const want = needs.mcVersion;
-  const auto = needs.auto !== false;
   if (instance.stellar) {
     return { state: 'builtin', ok: true, needs: want, switchesLoader: false, message: 'This is the Stellar Client profile: Stellar is always part of it.' };
   }
@@ -130,7 +125,7 @@ function decide(instance, needs) {
       ok: true,
       needs: want,
       switchesLoader: true,
-      message: `${auto ? 'Stellar is added to every instance on this Minecraft version.' : 'Turn this on to play with Stellar here.'} It is a Fabric mod, so Play switches this instance from vanilla to Fabric; your worlds and settings stay as they are.`,
+      message: 'Turn this on to play with Stellar here. It is a Fabric mod, so Play switches this instance from vanilla to Fabric; your worlds and settings stay as they are.',
     };
   }
   return {
@@ -138,7 +133,7 @@ function decide(instance, needs) {
     ok: true,
     needs: want,
     switchesLoader: false,
-    message: `${auto ? 'Stellar is added to every instance on this Minecraft version' : 'Turn this on to play with Stellar here'}: Play installs the Stellar Client mod and Fabric API and keeps them up to date. Your other mods are left alone.`,
+    message: 'Turn this on to play with Stellar here: Play installs the Stellar Client mod and Fabric API and keeps them up to date. Your other mods are left alone.',
   };
 }
 
@@ -149,7 +144,8 @@ function info(instanceId) {
   const instance = instances.get(instanceId);
   const verdict = decide(instance, needsFor(instance));
   const installed = fs.existsSync(path.join(modsDirOf(instanceId), MOD_FILE));
-  return { ...verdict, on: Boolean(instance.stellar || instance.addStellar), installed };
+  // On unless the player turned it off: a version Stellar has a jar for gets it by itself (atLaunch).
+  return { ...verdict, on: Boolean(instance.stellar || instance.addStellar || (verdict.ok && instance.addStellar !== false)), installed };
 }
 
 /**
@@ -200,17 +196,6 @@ function setEnabled(instanceId, on) {
  *
  * deps (for tests): { findModJar(progress, mcVersion), installMod(instanceId, project), latestFabricLoader(mcVersion) }.
  */
-/**
- * Every instance on the Minecraft version Stellar plays (supported()) gets it: turns "Add Stellar" on (switching a
- * vanilla instance to Fabric) and returns the instance. Instances on other versions are left as they are.
- */
-function ensureOn(instanceId) {
-  const instance = instances.get(instanceId);
-  if (!instance || instance.stellar || instance.addStellar) return instance;
-  if (!decide(instance, supported()).ok) return instance;
-  return setEnabled(instanceId, true);
-}
-
 async function prepare(instanceId, progress = () => {}, deps = {}) {
   const findModJar = deps.findModJar || stellar.findModJar;
   const installMod = deps.installMod || modrinth.installMod;
@@ -327,4 +312,33 @@ async function prepare(instanceId, progress = () => {}, deps = {}) {
   return { active: true, notes, notice: null };
 }
 
-module.exports = { ensureOn, supported, needsFor, decide, info, setEnabled, prepare, scanMods, modMeta, minLoaderVersion, compareVersions, versionFits, MOD_ID };
+/**
+ * At every launch. The switch on: prepare(). Turned off by the player (addStellar: false): nothing. Never touched:
+ * Stellar goes in by itself on every Minecraft version it has a jar for (a vanilla instance becomes a Fabric one).
+ * If that doesn't work out this time (offline, no jar), the instance is put back as it was and starts without
+ * Stellar, and the next launch tries again: an instance that played yesterday must still play today.
+ * Returns what prepare() returns; same deps.
+ */
+async function atLaunch(instanceId, progress = () => {}, deps = {}) {
+  const before = instances.get(instanceId);
+  if (before.addStellar) return prepare(instanceId, progress, deps);
+  if (before.stellar || before.addStellar === false || !decide(before, needsFor(before)).ok) return { active: false, notes: [], notice: null };
+  let result;
+  try {
+    const instance = setEnabled(instanceId, true);
+    if (!instance.loaderVersion) {
+      progress({ stage: 'Finding Fabric loader', done: 0, total: 1 });
+      instances.update(instanceId, { loaderVersion: await (deps.latestFabricLoader || latestFabricLoader)(instance.mcVersion) });
+    }
+    result = await prepare(instanceId, progress, deps);
+  } catch (err) {
+    console.warn('[Stellar] Stellar was not added:', err?.message || err);
+    result = { active: false, notes: [`Stellar Client wasn't added: ${err?.message || err}`], notice: `Stellar Client couldn't be added to ${before.name}, so it starts without it this time. Check your internet connection.` };
+  }
+  if (result.active) return result;
+  fs.rmSync(path.join(modsDirOf(instanceId), MOD_FILE), { force: true });
+  instances.set(instanceId, { addStellar: null, addStellarWasVanilla: false, loader: before.loader, loaderVersion: before.loaderVersion });
+  return result;
+}
+
+module.exports = { atLaunch, supported, needsFor, decide, info, setEnabled, prepare, scanMods, modMeta, minLoaderVersion, compareVersions, versionFits, MOD_ID };

@@ -151,17 +151,15 @@ async function launchInstance(id, events, options = {}) {
       instance = instances.update(id, { loaderVersion: await latestFabricLoader(instance.mcVersion) });
     }
 
-    // Does this game start with the Stellar mod? The Stellar Client profile always does; your own
-    // instances do with "Add Stellar" on, when the mod fits their Minecraft version (stellar-addon.js).
-    // Stellar goes into every instance whose Minecraft version it supports, not only ones switched on by hand.
-    if (!instance.stellar && !options.repair) instance = stellarAddon.ensureOn(id) || instance;
+    // Does this game start with the Stellar mod? The Stellar Client profile always does; your own instances do on
+    // every Minecraft version the mod is made for, unless "Add Stellar" was turned off (stellar-addon.js).
     let withStellar = Boolean(instance.stellar);
     if (instance.stellar) {
       for (const note of await stellar.prepare(id, events.onProgress)) events.onLog(`[Stellar] ${note}`);
       // prepare may have moved the profile to the Minecraft version the new mod is built for
       instance = instances.get(id);
-    } else if (instance.addStellar && !options.repair) {
-      const added = await stellarAddon.prepare(id, events.onProgress);
+    } else if (!options.repair) {
+      const added = await stellarAddon.atLaunch(id, events.onProgress);
       for (const note of added.notes) events.onLog(`[Stellar] ${note}`);
       if (added.notice) {
         events.onLog(`[Stellar] ${added.notice}`);
