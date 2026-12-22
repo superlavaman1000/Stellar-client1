@@ -4759,15 +4759,15 @@ api.game.onProgress(({ id, stage, done, total }) => {
   }
 });
 
-api.game.onLog(({ id, line }) => {
+api.game.onLog(({ id, lines }) => {
   const logs = (state.logs[id] ||= []);
-  logs.push(line);
+  logs.push(...lines);
   if (logs.length > MAX_LOG_LINES) logs.splice(0, logs.length - MAX_LOG_LINES);
   const el = document.getElementById('console');
   if (el && state.view === 'instance' && state.instanceId === id) {
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     if (el.firstElementChild?.textContent.startsWith('Game output')) el.innerHTML = '';
-    el.insertAdjacentHTML('beforeend', logLineHtml(line));
+    el.insertAdjacentHTML('beforeend', lines.map(logLineHtml).join(''));
     while (el.childElementCount > MAX_LOG_LINES) el.firstElementChild.remove();
     if (atBottom) el.scrollTop = el.scrollHeight;
   }

@@ -129,7 +129,7 @@ contextBridge.exposeInMainWorld('stellar', {
     kill: (id) => ipcRenderer.invoke('game:kill', id),
     active: () => ipcRenderer.invoke('game:active'),
     onProgress: listen('game:progress'),
-    onLog: listen('game:log'),
+    onLog: listen('game:log'), // { id, lines }: a batch, in order
     onState: listen('game:state'),
   },
 });

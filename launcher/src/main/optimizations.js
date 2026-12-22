@@ -48,6 +48,7 @@ const CATALOG = [
   {
     slug: 'moreculling', projectId: '51shyZVL', modIds: ['moreculling'], name: 'More Culling', recommended: true,
     what: 'Skips hidden faces of leaves, item frames and other blocks you can’t see.',
+    note: 'The Stellar profile adds it once (stable builds only). Turn it off here and it stays off.',
   },
   {
     slug: 'dynamic-fps', projectId: 'LQ3K71Q1', modIds: ['dynamic_fps'], name: 'Dynamic FPS',

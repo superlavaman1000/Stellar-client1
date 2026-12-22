@@ -236,3 +236,14 @@ html[data-lib="list"] .lib-tile { margin-top: 0; }
 /* A small window at a big interface size: the sidebar scrolls instead of losing Settings. */
 .rail { overflow: hidden auto; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
+
+/* ---------- Low power look ---------- */
+
+/* Blur behind panels and animations that never end are what costs a slow graphics card. Things that say
+   "working on it" (spinners, progress bars, a live dot) keep moving. */
+html.low-power *, html.low-power *::before, html.low-power *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.low-power :is(.pane-orbit, .stage-ring, .skin-model, .vx-spin, .vx-glow, .vx-ring2, .vx-sparkle, .sh-lights span, .sh-snow, .br-hub-logo, .lib-art, .inst-glow, .lib-empty-art i, .set-empty-orbit, .gate-orbit, .chat-empty-star svg, .launch-nebula, .boot-stars),
+html.low-power :is(.btn-play, .br-state-art, .recent-card)::after,
+html.low-power .play-halo::before { animation: none !important; }
+html.low-power .vx-spin { transform: rotateX(-14deg) rotateY(-26deg); }
+html.low-power #gate { background: rgba(6, 6, 11, 0.9); }

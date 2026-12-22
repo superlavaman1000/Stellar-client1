@@ -5,7 +5,7 @@
 
   const PREF_KEY = 'stellar.ui';
   // soundPack: 'main' or 'alt' (the alternate recordings). hoverSounds: a soft tick when pointing at big targets.
-  const DEFAULT_PREFS = { v: 3, sound: true, soundPack: 'main', hoverSounds: false, volume: 0.6, animations: true, clickFx: false, trail: false, background: 'end', bootSplash: true, socialPane: true };
+  const DEFAULT_PREFS = { v: 3, sound: true, soundPack: 'main', hoverSounds: false, volume: 0.6, animations: true, clickFx: false, trail: false, background: 'end', bootSplash: true, socialPane: true, lowPower: false };
   let prefs = { ...DEFAULT_PREFS };
   try {
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
@@ -64,6 +64,7 @@
 
   function applyPrefs() {
     document.documentElement.classList.toggle('no-motion', !motionAllowed());
+    document.documentElement.classList.toggle('low-power', Boolean(prefs.lowPower));
     document.documentElement.dataset.bg = prefs.background;
     listeners.forEach((fn) => fn(prefs));
   }
@@ -434,7 +435,7 @@
         v.className = `vx${fly ? ' vx-fly' : ''}`;
         v.style.left = `${c * size}px`;
         v.style.top = `${r * size}px`;
-        v.style.animationDelay = `${(n * 0.07).toFixed(2)}s`;
+        v.style.animationDelay = `${(n * 0.03).toFixed(2)}s`;
         v.innerHTML = `
           <i style="background:${FRONT[r]}" class="vf f-front"></i>
           <i style="background:${SIDE[r]}" class="vf f-back"></i>
@@ -442,7 +443,7 @@
           <i style="background:${SIDE[r]}" class="vf f-left"></i>
           <i style="background:${TOP[r]}" class="vf f-top"></i>
           <i style="background:#140c45" class="vf f-bottom"></i>`;
-        if (fly && onVoxel) setTimeout(onVoxel, n * 70 + 500);
+        if (fly && onVoxel) setTimeout(onVoxel, n * 30 + 330);
         spin.append(v);
         n++;
       })
@@ -481,7 +482,7 @@
   // ---------- Boot splash ----------
 
   // [ms after start, text, how full the meter is]
-  const BOOT_STEPS = [[0, 'Starting up', 0.2], [650, 'Checking for updates', 0.5], [1300, 'Loading your library', 0.76]];
+  const BOOT_STEPS = [[0, 'Starting up', 0.2], [400, 'Checking for updates', 0.5], [800, 'Loading your library', 0.76]];
 
   function bootSplash(ready) {
     const enterHome = () => enterView(document.getElementById('view'));
@@ -545,7 +546,7 @@
       setStep('Ready', 1);
       el.classList.add('boot-ready');
       const elapsed = performance.now() - started;
-      const wait = motionOn() ? Math.max(420, 2100 - elapsed) : Math.max(0, 500 - elapsed);
+      const wait = motionOn() ? Math.max(300, 1100 - elapsed) : Math.max(0, 500 - elapsed);
       setTimeout(exit, wait);
     });
   }

@@ -109,6 +109,8 @@ async function withVerification(fn) {
   }
 }
 
+const isVerifying = () => verifying > 0;
+
 /** Downloads one file unless it is already there with the right size. Checks sha1 when given. */
 async function downloadFile({ url, path: dest, sha1, size }) {
   try {
@@ -135,9 +137,10 @@ async function downloadFile({ url, path: dest, sha1, size }) {
   return true;
 }
 
-/** Downloads many files in parallel, reporting progress at most ~10 times a second. */
+/** Downloads many files in parallel, reporting progress at most ~10 times a second. Resolves to how many weren't there yet. */
 async function downloadAll(tasks, onProgress = () => {}, concurrency = 16) {
   let done = 0;
+  let downloaded = 0;
   let next = 0;
   let lastReport = 0;
   const total = tasks.length;
@@ -152,13 +155,14 @@ async function downloadAll(tasks, onProgress = () => {}, concurrency = 16) {
   async function worker() {
     while (next < total) {
       const task = tasks[next++];
-      await downloadFile(task);
+      if (await downloadFile(task)) downloaded++;
       done++;
       report(false);
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, total) }, worker));
   report(true);
+  return downloaded;
 }
 
-module.exports = { exists, fetchJson, cachedJson, downloadFile, downloadAll, withVerification, USER_AGENT };
+module.exports = { exists, fetchJson, cachedJson, downloadFile, downloadAll, withVerification, isVerifying, USER_AGENT };

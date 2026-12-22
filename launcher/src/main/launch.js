@@ -9,6 +9,7 @@ const { resolveVersion, latestFabricLoader } = require('./versions');
 const profileSettings = require('./profile-settings');
 const { installVersion } = require('./install');
 const { withVerification } = require('./download');
+const checkedFiles = require('./checked-files');
 const { ensureJava } = require('./java');
 const { rulesAllow } = require('./rules');
 const stellar = require('./stellar');
@@ -53,21 +54,31 @@ function expandArgs(list, vars) {
 /**
  * Garbage collector flags. "optimized" tunes G1 for short pauses (fewer stutters in fights);
  * "lowlatency" uses ZGC on Java 17+; "default" leaves Java alone.
+ *
+ * G1: a small minimum for new objects lets it keep to the pause goal while a world loads. Holding at least 20% of
+ * the memory for them (the old setting) froze a simulated client for 350-400 ms at the start, 5% for about 35.
+ * 8 MB regions give a 4 GB heap 512 pieces to choose from instead of 128.
  */
 function performanceFlags(preset, javaMajor) {
   const g1 = [
     '-XX:+UseG1GC',
     '-XX:+UnlockExperimentalVMOptions',
-    '-XX:G1NewSizePercent=20',
+    '-XX:G1NewSizePercent=5',
     '-XX:G1ReservePercent=20',
-    '-XX:MaxGCPauseMillis=50',
-    '-XX:G1HeapRegionSize=32M',
+    '-XX:MaxGCPauseMillis=15',
+    '-XX:G1HeapRegionSize=8M',
     '-XX:+ParallelRefProcEnabled',
     '-XX:+DisableExplicitGC',
   ];
   if (preset === 'default') return [];
-  if (preset === 'lowlatency' && javaMajor >= 17) return ['-XX:+UseZGC', '-XX:+DisableExplicitGC', '-XX:+AlwaysPreTouch'];
-  return g1;
+  // Smaller objects (Java 25 and newer): less memory used, so less to clean up. A custom Java that is older skips it.
+  const compact = javaMajor >= 25 ? ['-XX:+IgnoreUnrecognizedVMOptions', '-XX:+UseCompactObjectHeaders'] : [];
+  if (preset === 'lowlatency' && javaMajor >= 17) {
+    // Java 21 and 22 only sort young objects from old ones when asked; from 23 on ZGC always does.
+    const generational = javaMajor === 21 || javaMajor === 22 ? ['-XX:+ZGenerational'] : [];
+    return ['-XX:+UseZGC', ...generational, '-XX:+DisableExplicitGC', '-XX:+AlwaysPreTouch', ...compact];
+  }
+  return [...g1, ...compact];
 }
 
 /** Game arguments that connect to a server on start: Quick Play on 1.20+, --server/--port before that. */
@@ -300,6 +311,7 @@ async function launchInstance(id, events, options = {}) {
       }
       if (code === 0 || code === null) events.onState('stopped');
       else {
+        checkedFiles.forgetAll();
         let diagnosis = null;
         try {
           diagnosis = diagnostics.analyze(id, recent, startedAt);
@@ -339,4 +351,4 @@ function activeIds() {
   return { running: [...running.keys()], installing: [...busy] };
 }
 
-module.exports = { launchInstance, killInstance, activeIds, joinArgs };
+module.exports = { launchInstance, killInstance, activeIds, joinArgs, performanceFlags };
