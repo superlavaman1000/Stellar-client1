@@ -48,7 +48,7 @@ import net.minecraft.tags.DialogTags;
 
 /**
  * Stellar's Esc menu, in the same language as the title screen: the logo over a centred column of icon +
- * label buttons (Back to Game, the accent Stellar Settings, Edit HUD, Options, any server links, Save and
+ * label buttons (Back to Game, the accent Stellar Mods, Edit HUD, Options, any server links, Save and
  * Quit / Disconnect), a row of quiet links underneath for Minecraft's other pause-menu pages (Advancements,
  * Statistics, World Options, Friends, Player Reporting, Feedback, Report Bugs), your account top right, and a
  * huge faint Stellar mark on the left, all over the blurred, darkened world.
@@ -74,7 +74,7 @@ public class StellarPauseScreen extends UiScreen {
 		fadeOnReturn = true;
 
 		row(Button.ghost("Back to Game", this::onClose).icon("person-simple-run").large());
-		row(MenuLinks.featherPrimary("Stellar Settings", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))).icon(Icons.GRID).large());
+		row(MenuLinks.featherPrimary("Stellar Mods", () -> minecraft.gui.setScreen(new StellarMenuScreen(this, null))).icon(Icons.GRID).large());
 		com.stellarclient.settings.CustomizeModule cm = com.stellarclient.module.Modules.CUSTOMIZE;
 		if (cm.pauseEditHud.get()) row(Button.ghost("Edit HUD", () -> minecraft.gui.setScreen(new HudEditorScreen(this, null))).icon(Icons.EDIT_HUD).large());
 		row(Button.ghost("Options", () -> minecraft.gui.setScreen(com.stellarclient.compat.Screens.options(this))).icon(Icons.SETTINGS).large());

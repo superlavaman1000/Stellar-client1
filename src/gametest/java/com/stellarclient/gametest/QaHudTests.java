@@ -133,12 +133,8 @@ public final class QaHudTests {
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);
 		ctx.getInput().setCursorPos(2, 2);
-		// Right Shift opens the HUD editor; STELLAR SETTINGS opens the menu (both with real input).
+		// Right Shift opens Stellar Mods (real input).
 		ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
-		ctx.waitForScreen(HudEditorScreen.class);
-		animate(ctx, 500);
-		float[] gear = ctx.computeOnClient(mc -> ((HudEditorScreen) mc.gui.screen()).settingsButtonCentre());
-		clickAt(ctx, gear[0], gear[1]);
 		ctx.waitForScreen(StellarMenuScreen.class);
 		animate(ctx, 700);
 

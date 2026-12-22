@@ -194,7 +194,7 @@ public class PvpStylesScreen extends UiScreen {
 
 	private void openModule(Module m) {
 		Sfx.click();
-		minecraft.gui.setScreen(new StellarMenuScreen(m));
+		minecraft.gui.setScreen(new StellarMenuScreen(this, m));
 	}
 
 	/** The essentials of a style that are off right now (and can be switched). */

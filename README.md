@@ -27,7 +27,7 @@ Stellar plays **Minecraft 26.3** with Fabric.
 - **Crash help:** when the game crashes, Stellar explains what went wrong in plain words and offers a fix.
 - **Friends, parties and messages** (see [Stellar Social](#stellar-social)).
 
-**In game** (press **Right Shift** for the Stellar menu)
+**In game** (press **Right Shift** for Stellar Mods, the in-game menu)
 
 - **HUD:** 35+ modules such as FPS, potion effects, armor, coordinates, keystrokes, CPS, ping, speed and more, each movable in the HUD editor.
 - **Zoom (C), Freelook, Fullbright, Block Outline, Hurt Camera and TNT timers.**

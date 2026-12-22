@@ -64,7 +64,7 @@ public class StellarTitleScreen extends UiScreen {
 		{"Configs", "Save keys, packs and mods; try pro players' setups"},
 		{"The Stellar Store", "3D hats, wings, pets and auras for Stardust"},
 		{"A whole new look", "Every menu redone, smoother and cleaner"},
-		{MENU_KEY + ": HUD editor", "Snap, resize, undo, then Stellar Settings"},
+		{MENU_KEY + ": Stellar Mods", "Every mod in one place, with Edit HUD on top"},
 		{"New sounds", "Soft recorded clicks, quiet by default"},
 		{"Waypoint editor", "36 colours, icons and beacon beams"},
 		{"Slime chunks", "See them on the map and minimap"},
@@ -83,7 +83,7 @@ public class StellarTitleScreen extends UiScreen {
 	private final Node strip = root.tree.add(new ColumnStrip());
 	private final AvatarGlow avatarGlow = root.tree.add(new AvatarGlow());
 	private final AvatarView avatar = root.tree.add(avatarView());
-	/** Under the player: your name with badges and rank, then Customize (the wardrobe). */
+	/** Under the player: your name with badges and rank, then Cosmetics. */
 	private final NamePlate plate = root.tree.add(new NamePlate());
 	private final Button customize;
 	private final LogoLockup logo = root.tree.add(new LogoLockup());
@@ -140,15 +140,15 @@ public class StellarTitleScreen extends UiScreen {
 		multiplayer = row(Button.ghost("Multiplayer", this::openMultiplayer).icon("globe-hemisphere-west").large());
 		practice = row(Button.ghost("Practice Hub", () -> PracticeWorld.open(minecraft)).icon("target").large());
 		cosmetics = row(Button.ghost("Stellar Store", () -> minecraft.gui.setScreen(new ShopScreen(this))).icon(Icons.STORE).large());
-		mods = row(MenuLinks.featherPrimary("Stellar Mods", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))).icon(Icons.GRID).large());
+		mods = row(MenuLinks.featherPrimary("Stellar Mods", () -> minecraft.gui.setScreen(new StellarMenuScreen(this, null))).icon(Icons.GRID).large());
 		quit = root.tree.add(MenuLinks.glowLink("QUIT GAME", () -> minecraft.stop()).back());
 		version = root.tree.add(new TextBlock(versionText(true), TextRole.CAPTION, Tokens.TEXT_FAINT));
 		disclaimer = root.tree.add(new TextBlock(DISCLAIMER, TextRole.CAPTION, Tokens.TEXT_FAINT).wrap());
-		customize = root.tree.add(Button.secondary("Customize", () -> minecraft.gui.setScreen(new WardrobeScreen(this))).icon(Icons.COSMETICS));
-		customize.tooltip("Wardrobe: wear your capes, hats, pets and auras");
+		customize = root.tree.add(Button.secondary("Cosmetics", () -> minecraft.gui.setScreen(new WardrobeScreen(this))).icon(Icons.COSMETICS));
+		customize.tooltip("Wear your capes, hats, pets and auras");
 
 		account = tool(new AccountChip(() -> minecraft.gui.setScreen(new SocialScreen(this))));
-		tool(icon(Icons.GRID, "Stellar Mods", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))));
+		tool(icon(Icons.GRID, "Stellar Mods", () -> minecraft.gui.setScreen(new StellarMenuScreen(this, null))));
 		tool(icon(Icons.PROFILES, "Profiles", () -> minecraft.gui.setScreen(new ProfilesScreen(this))));
 		tool(icon(Icons.FRIENDS, "Friends", () -> minecraft.gui.setScreen(new SocialScreen(this))));
 		tool(icon("rocket-launch", "Stellar Boost", () -> minecraft.gui.setScreen(new BoostScreen(this))));
@@ -178,7 +178,7 @@ public class StellarTitleScreen extends UiScreen {
 		joinServer = serverCard.add(Button.secondary("Join", this::joinLastServer).icon("arrow-up-right"));
 		joinServer.h = Tokens.H_SMALL;
 		newsCard = card(new Card(this::drawNews, null));
-		seeNews = newsCard.add(Button.link("See what's new", () -> minecraft.gui.setScreen(new StellarMenuScreen(null))));
+		seeNews = newsCard.add(Button.link("See what's new", () -> minecraft.gui.setScreen(new StellarMenuScreen(this, null))));
 		seeNews.h = Tokens.H_SMALL;
 
 		introPending = !introPlayed;
@@ -553,7 +553,7 @@ public class StellarTitleScreen extends UiScreen {
 	private static String newsTitle(String s) {
 		if (!s.contains(MENU_KEY)) return s;
 		var menu = com.stellarclient.input.Keybinds.MENU;
-		return menu.isUnbound() ? "The new HUD editor" : s.replace(MENU_KEY, menu.getTranslatedKeyMessage().getString());
+		return menu.isUnbound() ? "Stellar Mods" : s.replace(MENU_KEY, menu.getTranslatedKeyMessage().getString());
 	}
 
 	/** Bottom-left: what's new, one headline at a time with a quick crossfade. */

@@ -72,7 +72,7 @@ public class SmartDisconnectModule extends Module {
 	private void stopAsking() {
 		setEnabled(false);
 		StellarConfig.save();
-		Notifications.toast(name(), "Off: Disconnect won't ask again. Switch it back on in Stellar Settings.", 0xFFFACC15);
+		Notifications.toast(name(), "Off: Disconnect won't ask again. Switch it back on in Stellar Mods.", 0xFFFACC15);
 	}
 
 	/** For the game test: the dialog last opened, or null. */

@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Emotes: the emote wheel key plays an emote on your player, and other Stellar players' emotes show on
- * theirs. Which emotes are on the wheel is chosen in the Wardrobe.
+ * theirs. Which emotes are on the wheel is chosen in Cosmetics.
  */
 public class EmotesModule extends Module {
 	public final BooleanSetting showOthers = add(new BooleanSetting("show_others", "Show other players' emotes", true));
@@ -53,9 +53,9 @@ public class EmotesModule extends Module {
 	@Override
 	public String description() {
 		String hint = keyHint();
-		if (hint == null) return "No emote wheel key set (Controls). Pick the emotes on your wheel in the Wardrobe.";
+		if (hint == null) return "No emote wheel key set (Controls). Pick the emotes on your wheel in Cosmetics.";
 		return hint + " for the emote wheel, point at an emote and " + (holdMode() ? "let go" : "click")
-			+ ". Pick the eight on your wheel in the Wardrobe. Moving, attacking or taking damage stops an emote; rides go along with you as you walk.";
+			+ ". Pick the eight on your wheel in Cosmetics. Moving, attacking or taking damage stops an emote; rides go along with you as you walk.";
 	}
 
 	@Override

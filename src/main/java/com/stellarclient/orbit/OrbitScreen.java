@@ -65,18 +65,18 @@ public class OrbitScreen extends UiScreen {
 		Minecraft mc = Minecraft.getInstance();
 		actions = List.of(
 			new Action(Icons.PROFILES, "Profiles", () -> open(new ProfilesScreen(null)), () -> false),
-			new Action(Icons.SPARKLE, "Cosmetics", () -> toggle(Modules.COSMETICS), () -> Modules.COSMETICS.enabled),
+			new Action(Icons.SPARKLE, "Show cosmetics", () -> toggle(Modules.COSMETICS), () -> Modules.COSMETICS.enabled),
 			new Action(Icons.FRIENDS, "Friends", () -> open(new SocialScreen(null)), () -> false),
 			new Action("map-pin", "Waypoint", () -> {
 				Waypoints.Waypoint w = Waypoints.addHere(mc, null);
 				if (w != null) Notifications.toast("Waypoint added", w.name + " at " + w.x + ", " + w.y + ", " + w.z, w.color);
 			}, () -> false),
 			new Action("eye", "Focus", () -> toggle(Modules.FOCUS), () -> Modules.FOCUS.enabled),
-			new Action("rocket-launch", "Performance", () -> open(new BoostScreen(null)), () -> false),
+			new Action("rocket-launch", "Stellar Boost", () -> open(new BoostScreen(null)), () -> false),
 			new Action(Icons.EDIT_HUD, "Toggle HUD", () -> StellarHud.hidden = !StellarHud.hidden, () -> !StellarHud.hidden),
 			new Action("video-camera", "Streamer", () -> toggle(Modules.STREAMER), () -> Modules.STREAMER.enabled),
 			new Action(Icons.STORE, "Store", () -> open(new ShopScreen(null)), () -> false),
-			new Action(Icons.SETTINGS, "Settings", () -> open(new StellarMenuScreen(null)), () -> false));
+			new Action(Icons.GRID, "Stellar Mods", () -> open(new StellarMenuScreen(null)), () -> false));
 		hover = new Spring[actions.size()];
 		for (int i = 0; i < hover.length; i++) hover[i] = Spring.hover();
 		root.tree.add(new Ring());

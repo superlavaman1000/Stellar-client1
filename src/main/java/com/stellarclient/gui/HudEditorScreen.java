@@ -42,9 +42,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 /**
- * The HUD editor, and the first thing Right Shift opens (Feather-style): the world stays visible behind a
+ * The HUD editor (Edit HUD in Stellar Mods and the pause menu), Feather-style: the world stays visible behind a
  * blur, every HUD element sits in a labelled translucent box with a gear (its settings page) and a hide
- * button, and the centre holds the Stellar wordmark, the STELLAR SETTINGS button (the mod menu) and
+ * button, and the centre holds the Stellar wordmark, the STELLAR MODS button (the mod menu) and
  * shortcut buttons.
  *
  * <p>Editing: drag to move (snapping to the screen edges, its centre and the other elements within a
@@ -179,12 +179,12 @@ public class HudEditorScreen extends UiScreen {
 		minecraft.gui.setScreen(screen);
 	}
 
-	/** STELLAR SETTINGS: the mod menu (back to it when the editor was opened from there). */
+	/** STELLAR MODS: the mod menu (back to it when the editor was opened from there). */
 	public void openSettings() {
 		StellarConfig.save();
 		com.stellarclient.hud.HudLayouts.rememberForSize(minecraft);
 		if (parent instanceof StellarMenuScreen) minecraft.gui.setScreen(parent);
-		else minecraft.gui.setScreen(new StellarMenuScreen(null));
+		else minecraft.gui.setScreen(new StellarMenuScreen(this, null));
 	}
 
 	@Override
@@ -687,7 +687,7 @@ public class HudEditorScreen extends UiScreen {
 		@Override
 		public void openFullSettings(HudModule m) {
 			StellarConfig.save();
-			minecraft.gui.setScreen(new StellarMenuScreen(m));
+			minecraft.gui.setScreen(new StellarMenuScreen(HudEditorScreen.this, m));
 		}
 
 		@Override
@@ -728,7 +728,7 @@ public class HudEditorScreen extends UiScreen {
 		return legend != null && !legend.closing();
 	}
 
-	/** Centre of the STELLAR SETTINGS button (for the game test). */
+	/** Centre of the STELLAR MODS button (for the game test). */
 	public float[] settingsButtonCentre() {
 		return new float[] {settings.x + settings.w / 2f, settings.y + settings.h / 2f};
 	}
@@ -1110,7 +1110,7 @@ public class HudEditorScreen extends UiScreen {
 
 	// ---------- centre cluster nodes ----------
 
-	/** Holds the wordmark, STELLAR SETTINGS and the shortcut row; draws the hint line under them. */
+	/** Holds the wordmark, STELLAR MODS and the shortcut row; draws the hint line under them. */
 	private static final class Cluster extends Node {
 		float captionY;
 		private static final String HINT = "Drag to move · Scroll to resize · Right-click for options";
@@ -1132,9 +1132,9 @@ public class HudEditorScreen extends UiScreen {
 		}
 	}
 
-	/** The accent STELLAR SETTINGS button that opens the mod menu. */
+	/** The accent STELLAR MODS button that opens the mod menu. */
 	private static final class SettingsButton extends Node {
-		private static final String TEXT = "STELLAR SETTINGS";
+		private static final String TEXT = "STELLAR MODS";
 		private final Runnable onClick;
 
 		SettingsButton(Runnable onClick) {
@@ -1184,7 +1184,7 @@ public class HudEditorScreen extends UiScreen {
 			float iw = 10, gap = 6;
 			float cx = x + (w - (iw + gap + tw)) / 2f;
 			float mid = y + h / 2f;
-			Icons.draw(c.g, Icons.SETTINGS, Icons.Weight.BOLD, cx, mid - iw / 2f, iw, Tokens.TEXT);
+			Icons.draw(c.g, Icons.GRID, Icons.Weight.BOLD, cx, mid - iw / 2f, iw, Tokens.TEXT);
 			Text.drawTracked(c.g, TextRole.STRONG, TEXT, cx + iw + gap, mid, tracking, Tokens.TEXT);
 			if (showFocusRing()) Paint.outline(c.g, x - 1.5f, y - 1.5f, w + 3, h + 3, r + 1.5f, 1, Tokens.TEXT);
 		}

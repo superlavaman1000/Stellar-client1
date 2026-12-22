@@ -17,7 +17,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 /**
  * STELLAR_GAMETEST_ONLY=optimizations: the menu's Optimizations tab, and Stellar next to the launcher's optimization
  * mods. Checks that the tab shows every FPS module (Boost, the FPS limits, Performance Tweaks, the FPS, frame time,
- * memory and CPU readouts) on its own, that the section keeps its saved id, and that the Mod Menu tab leads back.
+ * memory and CPU readouts) on its own, that the section keeps its saved id, and that the Stellar Mods tab leads back.
  * With mod jars in the run's mods folder (as the launcher installs them), every mixin is applied up front
  * (Mixin's audit), so a mod that clashes with one of Stellar's hooks fails here; then a world is rendered with
  * them. Pictures: optimizations-*.png.
@@ -62,15 +62,15 @@ final class OptimizationsTests {
 		ctx.takeScreenshot("optimizations-tab-list");
 		ctx.runOnClient(mc -> Modules.CUSTOMIZE.menuView.set(CustomizeModule.VIEW_GRID));
 
-		// Settings of one of its mods keep the tab lit; the Mod Menu tab goes back to all mods.
+		// Settings of one of its mods keep the tab lit; the Stellar Mods tab goes back to all mods.
 		ctx.setScreen(() -> OptimizationsTests.onOptimizations());
 		ctx.runOnClient(mc -> ((StellarMenuScreen) mc.gui.screen()).openSettings(Modules.byId("performance_tweaks"), null));
 		animate(ctx, 600);
 		ctx.takeScreenshot("optimizations-tweaks-settings");
 		ctx.runOnClient(mc -> ((StellarMenuScreen) mc.gui.screen()).showModMenu());
 		animate(ctx, 300);
-		check(ctx.computeOnClient(mc -> ((StellarMenuScreen) mc.gui.screen()).settingsPage() == null), "the Mod Menu tab closes the settings page");
-		check(ctx.computeOnClient(mc -> ((StellarMenuScreen) mc.gui.screen()).grid().filterId().equals("all")), "the Mod Menu tab leaves the Optimizations section");
+		check(ctx.computeOnClient(mc -> ((StellarMenuScreen) mc.gui.screen()).settingsPage() == null), "the Stellar Mods tab closes the settings page");
+		check(ctx.computeOnClient(mc -> ((StellarMenuScreen) mc.gui.screen()).grid().filterId().equals("all")), "the Stellar Mods tab leaves the Optimizations section");
 		ctx.setScreen(() -> null);
 
 		// A world, drawn with whatever optimization mods are loaded, and the tab over it.
