@@ -26,6 +26,8 @@ const devmode = require('./devmode');
 const importer = require('./import');
 const profileSettings = require('./profile-settings');
 const exporter = require('./export');
+const { logBatcher } = require('./log-batcher');
+const warmUp = require('./warm-up');
 const { USER_AGENT } = require('./download');
 const { friendly } = require('./friendly');
 
@@ -565,13 +567,15 @@ handle('game:launch', async (_e, id, options) => {
   const join = typeof options?.join === 'string' ? options.join.trim() : '';
   if (join && !settings.isServerAddress(join)) throw new Error("That server address can't be joined from the launcher");
   // { blocked, modcheck } when the mod check stopped the launch (the window shows "Can't start yet")
+  const log = logBatcher((lines) => send('game:log', { id, lines }));
   return launchInstance(id, {
     onProgress: (p) => send('game:progress', { id, ...p }),
     onLog: (line) => {
-      send('game:log', { id, line });
+      log.add(line);
       discord.gameLog(id, line);
     },
     onState: (state, message, diagnosis, session) => {
+      log.flush(); // the window has every line before it hears the game stopped
       send('game:state', { id, state, message, diagnosis });
       if (state === 'running') {
         hideForGame();
@@ -600,6 +604,7 @@ app.whenReady().then(() => {
     discord.socialChanged(snap);
   }, notify);
   discord.start();
+  warmUp.start({ busy: () => activeIds().installing.length > 0 });
   updater.start((status) => send('updater:status', status), {
     isBusy: () => {
       const a = activeIds();

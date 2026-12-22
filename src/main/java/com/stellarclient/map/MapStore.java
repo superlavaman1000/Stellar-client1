@@ -113,6 +113,7 @@ public final class MapStore {
 		*///?}
 		final int[] uploaded = new int[LEVELS];
 		final long[] drawnAt = new long[LEVELS];
+		final long[] uploadedAt = new long[LEVELS];
 
 		Region(int rx, int rz) {
 			this.rx = rx;
@@ -597,7 +598,8 @@ public final class MapStore {
 			r.uploaded[level] = -1;
 		}
 		int version = r.shadedVersion;
-		if (r.uploaded[level] != version && uploadBudget > 0) {
+		// While terrain streams in, a picture changes many times a second: a few uploads a second are enough.
+		if (r.uploaded[level] != version && uploadBudget > 0 && (r.uploaded[level] == -1 || now - r.uploadedAt[level] > 150)) {
 			if (size >= 256) uploadBudget--;
 			NativeImage img = r.textures[level].getPixels();
 			//? if !=26.1 {
@@ -606,6 +608,7 @@ public final class MapStore {
 			/*org.lwjgl.system.MemoryUtil.memIntBuffer(img.getPointer(), img.getWidth() * img.getHeight()).put(pixels, 0, size * size);*/
 			r.textures[level].upload();
 			r.uploaded[level] = version;
+			r.uploadedAt[level] = now;
 		}
 		return r.uploaded[level] == -1 ? null : r.views[level];
 	}

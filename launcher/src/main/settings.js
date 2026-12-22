@@ -23,6 +23,8 @@ const DEFAULTS = {
   jvmArgs: '',
   joinServer: '',
   afterLaunch: 'keep',
+  /** Ask Windows to run the game on the fast graphics card (gpu-preference.js). */
+  fastGpu: true,
   /** Show "In the Stellar Launcher" / "Playing Stellar Client" on your Discord profile. */
   discordRpc: true,
   /** Stellar Social (friends, party, messages, the Store). Off: the launcher never connects or sends anything. */
@@ -67,6 +69,7 @@ function save(patch) {
   if ('discordRpc' in patch) next.discordRpc = Boolean(patch.discordRpc);
   if ('social' in patch) next.social = Boolean(patch.social);
   if ('gcPreset' in patch) next.gcPreset = ['optimized', 'lowlatency', 'default'].includes(patch.gcPreset) ? patch.gcPreset : 'optimized';
+  if ('fastGpu' in patch) next.fastGpu = Boolean(patch.fastGpu);
   if ('afterLaunch' in patch) next.afterLaunch = ['keep', 'minimize', 'tray'].includes(patch.afterLaunch) ? patch.afterLaunch : 'keep';
   if ('jvmArgs' in patch) {
     const value = String(patch.jvmArgs).trim().replace(/\s+/g, ' ');

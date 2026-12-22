@@ -24,7 +24,8 @@ import org.joml.Vector3f;
  * from the top of the back (0, 0, 2); the outside face is one pixel further out.
  */
 public final class ClothCape {
-	private static final int ROWS = 16, COLS = 5;
+	/** Pieces down and across the cape, per Crowd level of detail. */
+	private static final int[] ROWS_AT = {16, 8, 4}, COLS_AT = {5, 2, 1};
 	private static final float WIDTH = 10, LENGTH = 16, THICK = 1;
 	/** Pixel rectangles of a 64 x 32 cape texture. */
 	private static final float TEX_W = 64, TEX_H = 32;
@@ -47,6 +48,8 @@ public final class ClothCape {
 	 */
 	public static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, PlayerModel model,
 		Identifier texture, boolean armor, float room) {
+		int detail = Crowd.detail(state);
+		final int rows = ROWS_AT[detail], cols = COLS_AT[detail];
 		poseStack.pushPose();
 		model.body.translateAndRotate(poseStack);
 		if (armor) poseStack.translate(0.0F, -0.053125F, 0.06875F);
@@ -67,12 +70,12 @@ public final class ClothCape {
 		float phase = cloth[3];
 
 		// The inside face's centre line and its outward normal, row by row.
-		float[] cy = new float[ROWS + 1], cz = new float[ROWS + 1], cx = new float[ROWS + 1];
-		float[] ny = new float[ROWS + 1], nz = new float[ROWS + 1];
+		float[] cy = new float[rows + 1], cz = new float[rows + 1], cx = new float[rows + 1];
+		float[] ny = new float[rows + 1], nz = new float[rows + 1];
 		float y = 0, z = 0, x = 0;
-		float segment = LENGTH / ROWS;
-		for (int r = 0; r <= ROWS; r++) {
-			float u = (float) r / ROWS;
+		float segment = LENGTH / rows;
+		for (int r = 0; r <= rows; r++) {
+			float u = (float) r / rows;
 			float follow = Mth.lerp(0.7F * u, top, lagged);
 			float trail = (8.0F + 10.0F * move) * u * u;
 			float wave = (2.5F + 7.5F * move + 4.0F * flying) * u * Mth.sin(phase - u * 5.2F);
@@ -90,11 +93,11 @@ public final class ClothCape {
 		}
 
 		// Grid points: [row][col] for the inside (0) and outside (1) faces.
-		Vector3f[][][] p = new Vector3f[2][ROWS + 1][COLS + 1];
-		for (int r = 0; r <= ROWS; r++) {
-			float u = (float) r / ROWS;
-			for (int k = 0; k <= COLS; k++) {
-				float across = (float) k / COLS * 2 - 1; // -1 .. 1
+		Vector3f[][][] p = new Vector3f[2][rows + 1][cols + 1];
+		for (int r = 0; r <= rows; r++) {
+			float u = (float) r / rows;
+			for (int k = 0; k <= cols; k++) {
+				float across = (float) k / cols * 2 - 1; // -1 .. 1
 				float px = across * WIDTH / 2;
 				float bulge = 0.55F * u * (1 - across * across);
 				float ripple = (0.18F + 0.4F * move + 0.3F * flying) * u * Mth.sin(px * 0.55F + phase * 1.35F + u * 3.0F);
@@ -107,28 +110,28 @@ public final class ClothCape {
 
 		collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(texture), (pose, buf) -> {
 			Vector3f left = new Vector3f(-1, 0, 0), right = new Vector3f(1, 0, 0);
-			for (int r = 0; r < ROWS; r++) {
-				float v0 = 1 + LENGTH * r / ROWS, v1 = 1 + LENGTH * (r + 1) / ROWS;
+			for (int r = 0; r < rows; r++) {
+				float v0 = 1 + LENGTH * r / rows, v1 = 1 + LENGTH * (r + 1) / rows;
 				Vector3f out = new Vector3f(0, (ny[r] + ny[r + 1]) / 2, (nz[r] + nz[r + 1]) / 2);
 				Vector3f in = new Vector3f(out).negate();
-				for (int k = 0; k < COLS; k++) {
+				for (int k = 0; k < cols; k++) {
 					// outside face: the cape's art, (1, 1) to (11, 17); seen from behind, its left edge is at +x
-					float uo0 = 1 + WIDTH * (COLS - k) / COLS, uo1 = 1 + WIDTH * (COLS - k - 1) / COLS;
+					float uo0 = 1 + WIDTH * (cols - k) / cols, uo1 = 1 + WIDTH * (cols - k - 1) / cols;
 					quad(buf, pose, p[1][r][k], p[1][r][k + 1], p[1][r + 1][k + 1], p[1][r + 1][k], uo0, uo1, v0, v1, out, light);
 					// inside face: (12, 1) to (22, 17), mirrored
-					float ui0 = 12 + WIDTH * k / COLS, ui1 = 12 + WIDTH * (k + 1) / COLS;
+					float ui0 = 12 + WIDTH * k / cols, ui1 = 12 + WIDTH * (k + 1) / cols;
 					quad(buf, pose, p[0][r][k], p[0][r][k + 1], p[0][r + 1][k + 1], p[0][r + 1][k], ui0, ui1, v0, v1, in, light);
 				}
 				// the two side edges
 				quad(buf, pose, p[0][r][0], p[1][r][0], p[1][r + 1][0], p[0][r + 1][0], 11, 12, v0, v1, left, light);
-				quad(buf, pose, p[0][r][COLS], p[1][r][COLS], p[1][r + 1][COLS], p[0][r + 1][COLS], 0, 1, v0, v1, right, light);
+				quad(buf, pose, p[0][r][cols], p[1][r][cols], p[1][r + 1][cols], p[0][r + 1][cols], 0, 1, v0, v1, right, light);
 			}
 			// bottom and top edges: along the cloth, down at the hem and up at the shoulders
-			Vector3f down = new Vector3f(0, nz[ROWS], -ny[ROWS]), up = new Vector3f(0, -nz[0], ny[0]);
-			for (int k = 0; k < COLS; k++) {
-				float ub0 = 11 + WIDTH * (COLS - k) / COLS, ub1 = 11 + WIDTH * (COLS - k - 1) / COLS;
-				quad(buf, pose, p[0][ROWS][k], p[0][ROWS][k + 1], p[1][ROWS][k + 1], p[1][ROWS][k], ub0, ub1, 0, 1, down, light);
-				float ut0 = 1 + WIDTH * (COLS - k) / COLS, ut1 = 1 + WIDTH * (COLS - k - 1) / COLS;
+			Vector3f down = new Vector3f(0, nz[rows], -ny[rows]), up = new Vector3f(0, -nz[0], ny[0]);
+			for (int k = 0; k < cols; k++) {
+				float ub0 = 11 + WIDTH * (cols - k) / cols, ub1 = 11 + WIDTH * (cols - k - 1) / cols;
+				quad(buf, pose, p[0][rows][k], p[0][rows][k + 1], p[1][rows][k + 1], p[1][rows][k], ub0, ub1, 0, 1, down, light);
+				float ut0 = 1 + WIDTH * (cols - k) / cols, ut1 = 1 + WIDTH * (cols - k - 1) / cols;
 				quad(buf, pose, p[0][0][k], p[0][0][k + 1], p[1][0][k + 1], p[1][0][k], ut0, ut1, 0, 1, up, light);
 			}
 		});

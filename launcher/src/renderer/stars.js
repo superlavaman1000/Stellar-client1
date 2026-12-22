@@ -8,7 +8,11 @@
   const fx = () => window.StellarFx;
   // Settings > Appearance > Background: "still" draws the scene once; a plain colour or your own picture needs no canvas.
   const bgMode = () => document.documentElement.dataset.bgMode || 'scene';
-  const motion = () => (fx() ? fx().motionOn() : true) && bgMode() !== 'still';
+  const motion = () => (fx() ? fx().motionOn() && !fx().prefs().lowPower : true) && bgMode() !== 'still';
+  // The scenes drift slowly and are soft: 30 frames a second at a little under full sharpness looks the same and
+  // costs a fraction of drawing them as fast as the monitor goes.
+  const FRAME_MS = 1000 / 30;
+  const MAX_DPR = 1.25;
   const MODES = ['end', 'nebula', 'horizon', 'eclipse', 'aurora', 'warp'];
   let mode = 'nebula';
   let stars = [];
@@ -124,7 +128,7 @@
   // ---------- setup ----------
 
   function resize() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
     w = window.innerWidth;
     h = window.innerHeight;
     canvas.width = w * dpr;
@@ -373,14 +377,14 @@
     ctx.fill();
   }
 
-  function drawWarp() {
+  function drawWarp(t, dt) {
     const cx = w * 0.5 - px * 20;
     const cy = h * 0.45 - py * 20;
     glow(cx, cy, Math.max(w, h) * 0.5, '59,130,246', 0.16);
     glow(cx, cy, Math.max(w, h) * 0.25, '139,92,246', 0.14);
     const max = Math.hypot(w, h) * 0.6;
     for (const s of streaks) {
-      if (motion()) s.d += s.v * (0.35 + s.d);
+      if (motion()) s.d += s.v * (0.35 + s.d) * (dt / (1000 / 60));
       if (s.d > 1) {
         s.d = 0;
         s.a = Math.random() * Math.PI * 2;
@@ -408,11 +412,17 @@
       last = 0;
       return;
     }
+    // A little slack, so a 60 Hz screen draws every second frame instead of every third.
+    if (last && t - last < FRAME_MS - 4) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min(64, t - (last || t));
     last = t;
     // Ease the parallax toward the mouse.
-    px += (mx - px) * 0.035;
-    py += (my - py) * 0.035;
+    const ease = 1 - Math.pow(1 - 0.035, dt / (1000 / 60));
+    px += (mx - px) * ease;
+    py += (my - py) * ease;
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#06060b';
     ctx.fillRect(0, 0, w, h);
@@ -442,7 +452,7 @@
     if (mode === 'horizon') drawHorizon(t);
     if (mode === 'eclipse') drawEclipse(t);
     if (mode === 'aurora') drawAurora(t);
-    if (mode === 'warp') drawWarp(t);
+    if (mode === 'warp') drawWarp(t, dt);
 
     if (animate && mode !== 'warp') {
       nextShot -= dt;

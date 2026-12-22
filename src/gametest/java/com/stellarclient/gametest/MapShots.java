@@ -30,7 +30,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * Pictures of the minimap and the world map for STELLAR_GAMETEST_ONLY=mapshots, in a real (not flat) world with
  * a fixed seed, so the same places can be compared before and after a change to the map: forest, peaks, a river,
- * a coast, a village, a cave and the Nether. STELLAR_MAPSHOTS=forest,peaks picks places; STELLAR_MAPSHOTS_TAG
+ * a coast, a village, a cave and the Nether. STELLAR_MAPSHOTS=forest,peaks picks places (forest,compare: the
+ * terrain drawn by the graphics card next to the painted one); STELLAR_MAPSHOTS_TAG
  * names the set (the pictures are map-&lt;tag&gt;-&lt;place&gt;-...). Also prints how long the map's work takes.
  */
 final class MapShots {
@@ -105,6 +106,7 @@ final class MapShots {
 				if (e.getKey().equals("forest")) {
 					forest = e.getValue();
 					if (want("busy")) busy(ctx, world, forest);
+					if (want("compare")) compare(ctx);
 					if (want("perf")) perf(ctx);
 				}
 				if (e.getKey().equals("peaks") && want("wide")) wide(ctx, world, e.getValue());
@@ -344,6 +346,58 @@ final class MapShots {
 			minimap.animals.reset();
 		});
 		ctx.waitTicks(10);
+	}
+
+	/** The terrain drawn by the graphics card next to the painted one: turned, round and square, with grid, slime chunks and an area. */
+	private static void compare(ClientGameTestContext ctx) {
+		MinimapModule minimap = (MinimapModule) Modules.byId("minimap");
+		ctx.runOnClient(mc -> {
+			mc.player.setYRot(137);
+			var area = Waypoints.add(mc, "Trap", mc.player.getBlockX() - 20, mc.player.getBlockY() - 40, mc.player.getBlockZ() + 14);
+			area.sizeX = 9;
+			area.sizeZ = 7;
+			area.color = 0xFFEF4444;
+			Waypoints.changed();
+			minimap.size.set(160.0);
+			minimap.scale.set(2.0);
+			minimap.grid.set(true);
+			minimap.slimeChunks.set(true);
+		});
+		for (String shape : new String[] {"Square", "Circle"}) {
+			for (double zoom : new double[] {1, 0.25}) {
+				for (boolean paint : new boolean[] {true, false}) {
+					ctx.runOnClient(mc -> {
+						minimap.shape.set(shape);
+						minimap.zoom.set(zoom);
+						MinimapModule.paintForTests = paint;
+					});
+					ctx.waitTicks(8);
+					ctx.takeScreenshot("map-" + tag() + "-compare-" + shape.toLowerCase(java.util.Locale.ROOT) + "-" + (zoom < 1 ? "quarter" : "1x") + (paint ? "-painted" : "-gpu"));
+				}
+			}
+		}
+		// The game thread's time per frame for a big map that turns, painted and not.
+		ctx.runOnClient(mc -> {
+			mc.options.renderDistance().set(4);
+			minimap.zoom.reset();
+		});
+		ctx.waitTicks(40);
+		for (boolean paint : new boolean[] {true, false, true, false}) {
+			ctx.runOnClient(mc -> {
+				MinimapModule.paintForTests = paint;
+				MapPerf.reset();
+				Benchmark.start(mc, "compare", 6, true, null);
+			});
+			while (ctx.computeOnClient(mc -> Benchmark.running())) ctx.waitTicks(5);
+			System.out.println("[MAPSHOTS] big map " + (paint ? "painted: " : "on the graphics card: ") + ctx.computeOnClient(mc -> fps() + " | " + MapPerf.MINIMAP_FRAME));
+		}
+		ctx.runOnClient(mc -> {
+			mc.options.renderDistance().set(16);
+			for (var w : new ArrayList<>(Waypoints.here(mc))) Waypoints.remove(mc, w);
+			minimap.resetToDefaults();
+			minimap.setEnabledQuietly(true);
+		});
+		ctx.waitTicks(40);
 	}
 
 	/** More of the map around a spot (four more stops), for the zoomed-out world map. */

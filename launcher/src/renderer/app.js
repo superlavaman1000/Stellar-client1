@@ -2576,6 +2576,10 @@ function viewSettings() {
         </select>
         <div class="hint">It comes back when the game closes.</div>
       </div>
+      <div class="opt-row set-item" data-k="graphics card gpu fps laptop nvidia amd intel performance">
+        <div class="grow"><div class="opt-title">Use the fast graphics card</div><div class="opt-hint">On a PC with two graphics cards, asks Windows to run Minecraft on the faster one. A choice you made in Windows' own Graphics settings is kept.</div></div>
+        <label class="switch-box"><input type="checkbox" id="fast-gpu" class="sr-only" role="switch" aria-label="Use the fast graphics card" ${s.fastGpu !== false ? 'checked' : ''}><span class="switch ${s.fastGpu !== false ? 'on' : ''}" aria-hidden="true"></span></label>
+      </div>
       <div class="field set-item" data-k="auto join ip address multiplayer">
         <label for="join-server">Join a server on launch</label>
         <input type="text" id="join-server" value="${esc(s.joinServer || '')}" placeholder="Optional, e.g. play.example.net" spellcheck="false">
@@ -4124,6 +4128,7 @@ async function saveSettings() {
       social: document.getElementById('social-on').checked,
       gcPreset: document.getElementById('gc').value,
       afterLaunch: document.getElementById('after-launch').value,
+      fastGpu: document.getElementById('fast-gpu').checked,
       jvmArgs: document.getElementById('jvm-args').value,
       joinServer: document.getElementById('join-server').value,
     };
@@ -4754,19 +4759,26 @@ api.game.onProgress(({ id, stage, done, total }) => {
   }
 });
 
-api.game.onLog(({ id, line }) => {
+api.game.onLog(({ id, lines }) => {
   const logs = (state.logs[id] ||= []);
-  logs.push(line);
+  logs.push(...lines);
   if (logs.length > MAX_LOG_LINES) logs.splice(0, logs.length - MAX_LOG_LINES);
   const el = document.getElementById('console');
   if (el && state.view === 'instance' && state.instanceId === id) {
     const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     if (el.firstElementChild?.textContent.startsWith('Game output')) el.innerHTML = '';
-    el.insertAdjacentHTML('beforeend', logLineHtml(line));
+    el.insertAdjacentHTML('beforeend', lines.map(logLineHtml).join(''));
     while (el.childElementCount > MAX_LOG_LINES) el.firstElementChild.remove();
     if (atBottom) el.scrollTop = el.scrollHeight;
   }
 });
+
+/** The launcher sleeps while a game runs and another window is in front (Fx.setAsleep). */
+function syncSleep() {
+  Fx.setAsleep(state.running.size > 0 && !document.hasFocus());
+}
+window.addEventListener('focus', syncSleep);
+window.addEventListener('blur', syncSleep);
 
 api.game.onState(async ({ id, state: s, message, diagnosis }) => {
   if (s === 'running') Fx.launchDone(id, true);
@@ -4779,6 +4791,7 @@ api.game.onState(async ({ id, state: s, message, diagnosis }) => {
   else state.installing.delete(id);
   if (s === 'running') state.running.add(id);
   else if (s !== 'installing') state.running.delete(id);
+  syncSleep();
   if (s === 'error') state.errors[id] = message;
   if (s === 'repaired') {
     delete state.progress[id];
@@ -4912,6 +4925,7 @@ async function boot() {
   state.totalMemMb = system.totalMemMb;
   state.system = system || {};
   active.running.forEach((id) => state.running.add(id));
+  syncSleep();
   active.installing.forEach((id) => state.installing.add(id));
   await reloadInstances();
 }

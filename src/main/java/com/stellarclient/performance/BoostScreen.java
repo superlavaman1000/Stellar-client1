@@ -44,6 +44,8 @@ public class BoostScreen extends UiScreen {
 	private final Button run;
 	private final Button bench;
 	private final IconButton undo;
+	//? if >=26.2
+	private final ApiCard api = leftStack.add(new ApiCard());
 	private final Running running = leftStack.add(new Running());
 	private final Notice notice = leftStack.add(new Notice());
 	private final Results results = leftStack.add(new Results());
@@ -197,6 +199,49 @@ public class BoostScreen extends UiScreen {
 			layout();
 		}
 	}
+
+	//? if >=26.2 {
+	/** Vulkan against OpenGL: what the last benchmark measured on each, and a button to start on the other next time. */
+	final class ApiCard extends Node {
+		private final Button swap = add(Button.secondary("Try " + GraphicsApi.other(), this::swap));
+
+		@Override
+		public float prefHeight() {
+			return 34;
+		}
+
+		private void swap() {
+			String waiting = GraphicsApi.afterRestart(minecraft);
+			String next = waiting == null ? GraphicsApi.other() : GraphicsApi.current();
+			GraphicsApi.choose(minecraft, next);
+			swap.setText(waiting == null ? "Keep " + GraphicsApi.current() : "Try " + GraphicsApi.other());
+			if (waiting == null) root.toast(Toast.info(next + " from the next start", "Restart Minecraft, then run the benchmark again to compare."));
+		}
+
+		@Override
+		protected void layout() {
+			if (minecraft != null && GraphicsApi.afterRestart(minecraft) != null) swap.setText("Keep " + GraphicsApi.current());
+			float bw = swap.prefWidth();
+			swap.bounds(x + w - bw - 7, y + (h - Tokens.H_CONTROL) / 2, bw, Tokens.H_CONTROL);
+		}
+
+		@Override
+		protected void draw(Ctx c) {
+			layout();
+			card(c, this);
+			// The button has the card's own fill, so it needs an edge to read as a button.
+			Paint.outline(c.g, swap.x - 1, swap.y - 1, swap.w + 2, swap.h + 2, Tokens.R_CONTROL + 1, 1, Tokens.CARD_OUTLINE_HOVER);
+			float tw = swap.x - x - 14;
+			Text.drawEllipsized(c.g, TextRole.STRONG, "Running on " + GraphicsApi.current(), x + 8, y + 12, tw, Tokens.TEXT);
+			double here = GraphicsApi.fps(GraphicsApi.current()), there = GraphicsApi.fps(GraphicsApi.other());
+			String next = minecraft == null ? null : GraphicsApi.afterRestart(minecraft);
+			String line = next != null ? next + " after a restart"
+				: here > 0 && there > 0 ? fmt("%.0f FPS here, ", here) + fmt("%.0f on ", there) + GraphicsApi.other()
+				: here > 0 ? fmt("%.0f FPS measured", here) : "Benchmark both to compare";
+			Text.drawEllipsized(c.g, TextRole.CAPTION, line, x + 8, y + 23, tw, Tokens.TEXT_LABEL);
+		}
+	}
+	//?}
 
 	/** While Boost is measuring (only visible if a screen is opened between its steps). */
 	static final class Running extends Node {

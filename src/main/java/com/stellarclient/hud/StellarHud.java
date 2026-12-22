@@ -14,6 +14,7 @@ import com.stellarclient.hud.modules.CompassModule;
 import com.stellarclient.hud.modules.FrameGraphModule;
 import com.stellarclient.hud.modules.InfoModules;
 import com.stellarclient.hud.modules.PvpModules;
+import com.stellarclient.performance.FrameCosts;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
@@ -81,6 +82,7 @@ public final class StellarHud {
 	public static void frame() {
 		Minecraft mc = Minecraft.getInstance();
 		Stats.frame();
+		FrameCosts.frame();
 		LEFT_CLICKS.update(mc.options.keyAttack);
 		RIGHT_CLICKS.update(mc.options.keyUse);
 		com.stellarclient.practice.DrillClicks.frame(mc);
@@ -97,6 +99,15 @@ public final class StellarHud {
 		if (mc.gui.screen() instanceof HudEditorScreen) {
 			return;
 		}
+		HudStyle.drawing(true);
+		try {
+			drawAll(g, mc);
+		} finally {
+			HudStyle.drawing(false);
+		}
+	}
+
+	private static void drawAll(GuiGraphicsExtractor g, Minecraft mc) {
 		for (HudModule module : MODULES) {
 			if (module.enabled) module.renderScreenOverlay(g, mc);
 		}
@@ -104,9 +115,10 @@ public final class StellarHud {
 		com.stellarclient.practice.OrbitPanel.render(g, mc);
 		for (HudModule module : MODULES) {
 			if (module instanceof com.stellarclient.serverhud.VanillaHudElement) continue; // drawn in Minecraft's layer (ServerHud)
-			if (module.enabled && !com.stellarclient.module.Modules.FOCUS.hides(module) && module.shouldRender(mc)) {
-				module.draw(g, mc);
-			}
+			if (!module.enabled) continue;
+			long start = FrameCosts.start();
+			if (!com.stellarclient.module.Modules.FOCUS.hides(module) && module.shouldRender(mc)) module.draw(g, mc);
+			FrameCosts.add(module.name(), start);
 		}
 	}
 }

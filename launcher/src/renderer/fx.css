@@ -15,7 +15,7 @@
 .vx-barrel .vx-tilt { animation: vx-barrel 0.9s var(--ease); }
 @keyframes vx-barrel { from { transform: rotateY(0) scale(1); } 40% { transform: rotateY(200deg) scale(1.12); } to { transform: rotateY(360deg) scale(1); } }
 .vx { position: absolute; width: var(--vx); height: var(--vx); transform-style: preserve-3d; }
-.vx-fly { animation: vx-fly 0.85s var(--ease) both; }
+.vx-fly { animation: vx-fly 0.55s var(--ease) both; }
 @keyframes vx-fly { from { transform: translate3d(0, -160px, 420px) rotateX(200deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .vf { position: absolute; inset: 0; backface-visibility: hidden; display: block; }
 .f-front { transform: translateZ(calc(var(--vx) / 2)); box-shadow: inset 0 0 0 2px rgba(10, 12, 48, 0.45), inset 0 calc(var(--vx) * -0.22) 0 rgba(0, 0, 0, 0.1); }
@@ -72,8 +72,8 @@
 @keyframes drift-up { to { background-position: 0 -211px, 0 -229px, 0 -307px, 0 -263px, 0 -331px; } }
 .boot-shoot { display: none; }
 .boot-logo { position: relative; margin-top: -30px; }
-.boot-wordmark { position: relative; width: 220px; margin-top: -6px; filter: drop-shadow(0 10px 30px rgba(99, 102, 241, 0.5)); animation: boot-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both; }
-.boot-status { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 12.5px; color: #a3a3b8; animation: boot-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.3s both; }
+.boot-wordmark { position: relative; width: 220px; margin-top: -6px; filter: drop-shadow(0 10px 30px rgba(99, 102, 241, 0.5)); animation: boot-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both; }
+.boot-status { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 12.5px; color: #a3a3b8; animation: boot-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both; }
 .boot-status::after { content: ""; position: absolute; left: 50%; top: 28px; width: 120px; height: 2px; margin-left: -60px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), #22d3ee, transparent); background-size: 200% 100%; animation: flow 1.2s linear infinite; opacity: 0.8; }
 .dots { display: none; }
 .boot-ver { position: absolute; left: 22px; bottom: 18px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; color: rgba(237, 237, 245, 0.35); }

@@ -33,6 +33,11 @@ public final class Mesh {
 		this.maxZ = (maxZ + 1) * res;
 	}
 
+	/** Faces in all groups. */
+	public int faces() {
+		return faces(SOLID) + faces(GLOW) + faces(GLASS);
+	}
+
 	public int faces(int group) {
 		return dir[group] == null ? 0 : dir[group].length;
 	}

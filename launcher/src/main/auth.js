@@ -347,7 +347,14 @@ async function getLaunchAccount() {
   const account = activeAccount(readStore());
   if (!account) throw new Error('Sign in with your Microsoft account to play');
   if (account.mcExpires - Date.now() > 5 * 60 * 1000) return account;
+  // Two asks at once (Play right after opening the launcher) share one refresh.
+  if (!refreshing.has(account.id)) refreshing.set(account.id, refresh(account).finally(() => refreshing.delete(account.id)));
+  return refreshing.get(account.id);
+}
 
+const refreshing = new Map(); // account id -> the refresh under way
+
+async function refresh(account) {
   try {
     const ms = await microsoftTokens({ grant_type: 'refresh_token', refresh_token: account.msRefreshToken });
     const refreshed = { ...(await minecraftLogin(ms.access_token)), msRefreshToken: ms.refresh_token || account.msRefreshToken };

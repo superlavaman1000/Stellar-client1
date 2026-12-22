@@ -3,7 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 const paths = require('./paths');
-const { cachedJson, downloadAll } = require('./download');
+const { cachedJson } = require('./download');
+const { downloadSet } = require('./checked-files');
 
 const RUNTIMES_URL =
   'https://launchermeta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json';
@@ -23,9 +24,11 @@ function javaExecutable(dir) {
   return path.join(dir, 'bin', 'java');
 }
 
+const runtimes = () => cachedJson(RUNTIMES_URL, path.join(paths.meta(), 'java-runtimes.json'), { background: true });
+
 /** Makes sure the runtime `component` (e.g. "java-runtime-delta") is installed and returns its java path. */
 async function ensureJava(component, onProgress) {
-  const all = await cachedJson(RUNTIMES_URL, path.join(paths.meta(), 'java-runtimes.json'));
+  const all = await runtimes();
   const entries = all[platformKey()]?.[component];
   if (!entries || entries.length === 0) {
     throw new Error(`Mojang has no ${component} Java runtime for ${platformKey()}. Set a Java path in Settings.`);
@@ -39,22 +42,24 @@ async function ensureJava(component, onProgress) {
   );
 
   const tasks = [];
+  const folders = [];
   const executables = [];
   for (const [rel, file] of Object.entries(manifest.files)) {
     const dest = path.join(dir, rel);
     if (file.type === 'directory') {
-      fs.mkdirSync(dest, { recursive: true });
+      folders.push(dest);
     } else if (file.type === 'file') {
       const raw = file.downloads.raw;
       tasks.push({ url: raw.url, path: dest, sha1: raw.sha1, size: raw.size });
       if (file.executable) executables.push(dest);
     }
   }
-  await downloadAll(tasks, onProgress);
-  if (process.platform !== 'win32') {
+  const unchanged = await downloadSet(`java-${component}`, entry.manifest.sha1, tasks, onProgress);
+  for (const f of unchanged ? [] : folders) fs.mkdirSync(f, { recursive: true });
+  if (!unchanged && process.platform !== 'win32') {
     for (const f of executables) fs.chmodSync(f, 0o755);
   }
   return javaExecutable(dir);
 }
 
-module.exports = { ensureJava };
+module.exports = { ensureJava, refreshList: runtimes };

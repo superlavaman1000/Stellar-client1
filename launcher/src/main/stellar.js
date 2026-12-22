@@ -38,6 +38,8 @@ const MOD_FILE = 'stellar-client.jar';
 const EXTRAS = [
   { slug: 'nuit', projectId: 'YBz7DOs8', name: 'Nuit', license: 'MIT', why: 'Custom skies from resource packs' },
   { slug: 'gamma-utils', projectId: 'wdLuzzEP', name: 'Gamma Utils', license: 'LGPL-3.0-only', why: 'Brightness and night vision keys' },
+  // stable: only while its newest build for the version is a finished release, not a beta.
+  { slug: 'moreculling', projectId: '51shyZVL', name: 'More Culling', license: 'GPL-3.0-only', why: 'Skips faces of leaves and blocks you can’t see', stable: true },
 ];
 
 /** The jars in a folder (no sources jars, no half-finished downloads), or [] when it doesn't exist. */
@@ -103,9 +105,18 @@ function sha256File(file) {
 // and GitHub allows 60 requests an hour without signing in.
 let releasesCache = null;
 const RELEASES_TTL_MS = 5 * 60 * 1000;
+/** Play doesn't wait for GitHub while the list is younger than this; it is refreshed behind the game's start. */
+const RELEASES_PLAY_MS = 60 * 60 * 1000;
 
-async function fetchReleases() {
-  if (releasesCache && Date.now() - releasesCache.at < RELEASES_TTL_MS) return releasesCache.list;
+/** GitHub's releases. play: a list up to an hour old is fine now, with a fresh one fetched for next time. */
+async function fetchReleases({ play = false } = {}) {
+  const age = releasesCache ? Date.now() - releasesCache.at : Infinity;
+  if (age < RELEASES_TTL_MS) return releasesCache.list;
+  if (play && age < RELEASES_PLAY_MS) {
+    const { list } = releasesCache;
+    fetchReleases().catch(() => {}); // offline: the list we have stays
+    return list;
+  }
   const res = await fetch(RELEASES_API, {
     headers: { accept: 'application/vnd.github+json', 'user-agent': USER_AGENT },
     signal: AbortSignal.timeout(15000),
@@ -145,7 +156,7 @@ function releaseAssetFor(releases, mcVersion) {
  * it; if it doesn't, the download is deleted and null is returned so the previous jar stays in use.
  */
 async function latestReleaseJar(progress, mcVersion = STELLAR_MC_VERSION) {
-  const found = releaseAssetFor(await fetchReleases(), mcVersion);
+  const found = releaseAssetFor(await fetchReleases({ play: true }), mcVersion);
   if (found) {
     const { release, asset } = found;
     const dest = path.join(cacheDir(), asset.name);
@@ -342,23 +353,46 @@ function enabledFiles(instanceId) {
 /** The slugs the launcher added as extras (and the mods they needed) on this Minecraft version. */
 const autoExtras = (instance) => (Array.isArray(instance?.autoExtras) ? instance.autoExtras.filter((s) => typeof s === 'string') : []);
 
+/** After Modrinth said there is no build for this Minecraft version, Play asks again this much later at the earliest. */
+const NO_BUILD_MS = 12 * 60 * 60 * 1000;
+const noBuildKey = (slug, instance) => `${slug}|${instance.mcVersion}`;
+
+/** Did Modrinth say lately that this mod has no build for the profile's Minecraft version? */
+function knownMissing(instance, slug) {
+  const age = Date.now() - (instance.noBuild?.[noBuildKey(slug, instance)] || 0);
+  return age >= 0 && age < NO_BUILD_MS;
+}
+
+/** Remembers "no build". Anything else that went wrong (no internet, a busy Modrinth) is tried on the next launch. */
+function noteMissing(instanceId, slug, err) {
+  if (!/no version/i.test(String(err?.message)) || isNetworkError(err) || isBusyError(err)) return;
+  const instance = instances.get(instanceId);
+  const now = Date.now();
+  const recent = Object.entries(instance.noBuild || {}).filter(([, at]) => now - at < NO_BUILD_MS);
+  instances.set(instanceId, { noBuild: { ...Object.fromEntries(recent), [noBuildKey(slug, instance)]: now } });
+}
+
 /**
  * Adds the extras this version has a build for. Never adds one twice: one the player removed or turned off is
- * already in autoExtras and stays out. No build (or no internet): skipped, tried again on the next launch.
+ * already in autoExtras and stays out. No internet: tried again on the next launch; no build: some hours later.
  */
 async function installExtras(instanceId, progress) {
   for (const extra of EXTRAS) {
     const instance = instances.get(instanceId);
     const mods = Object.values(instance.mods || {});
     if (mods.some((m) => m.slug === extra.slug || m.projectId === extra.projectId)) continue;
-    if (autoExtras(instance).includes(extra.slug)) continue;
+    if (autoExtras(instance).includes(extra.slug) || knownMissing(instance, extra.slug)) continue;
     progress({ stage: `Installing ${extra.name}`, done: 0, total: 1 });
     try {
+      if (extra.stable) {
+        const [newest] = await modrinth.compatibleVersions(extra.projectId, instance.mcVersion, 'fabric');
+        if (newest?.version_type !== 'release') throw new Error(`${extra.name} has no version that is out of beta`);
+      }
       const added = await modrinth.installMod(instanceId, extra.projectId);
       const slugs = new Set([...autoExtras(instances.get(instanceId)), extra.slug, ...added.map((m) => m.slug).filter(Boolean)]);
       instances.set(instanceId, { autoExtras: [...slugs] });
-    } catch {
-      // no build for this Minecraft version (or offline): try again next launch
+    } catch (err) {
+      noteMissing(instanceId, extra.slug, err);
     }
   }
 }
@@ -442,12 +476,12 @@ async function prepare(instanceId, progress) {
   // A performance mod the player switched off in the Optimizations tab (optimizations.js) stays out.
   const switchedOff = new Set(Array.isArray(instance.optimizationsOff) ? instance.optimizationsOff : []);
   for (const slug of PERFORMANCE) {
-    if (has(slug) || switchedOff.has(slug)) continue;
+    if (has(slug) || switchedOff.has(slug) || knownMissing(instance, slug)) continue;
     progress({ stage: `Installing ${slug}`, done: 0, total: 1 });
     try {
       await modrinth.installMod(instanceId, slug);
-    } catch {
-      // no build for this version yet; try again next launch
+    } catch (err) {
+      noteMissing(instanceId, slug, err);
     }
   }
   await installExtras(instanceId, progress);
@@ -493,6 +527,12 @@ function ownModsForOtherVersions(instanceId, mcVersion) {
     }
   }
   return out;
+}
+
+/** What Play asks for, fetched ahead (warm-up.js): the release list and the newest mod for the profile's version. */
+async function warm() {
+  const instance = instances.list().find((i) => i.stellar);
+  if (instance && !isSwitching()) await latestReleaseJar(() => {}, instance.mcVersion);
 }
 
 let switching = null; // the instance id being moved to another Minecraft version
@@ -583,6 +623,7 @@ module.exports = {
   findModJar,
   findModJarFor,
   knownModJar,
+  warm,
   // for tests
-  _internal: { installExtras, moveToVersion, jarFits, pickJar, releaseAssetFor, localBuildJar, newestCachedJar, ownModsForOtherVersions },
+  _internal: { fetchReleases, installExtras, moveToVersion, jarFits, pickJar, releaseAssetFor, localBuildJar, newestCachedJar, ownModsForOtherVersions },
 };

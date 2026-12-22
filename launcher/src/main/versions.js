@@ -1,4 +1,5 @@
 // Minecraft and Fabric version metadata.
+const fs = require('fs');
 const path = require('path');
 const paths = require('./paths');
 const { cachedJson } = require('./download');
@@ -17,10 +18,17 @@ async function listVersions() {
 }
 
 async function getVanillaVersion(id) {
+  // Already on this PC: it never changes, so there is no need to wait for Mojang's version list.
+  const file = path.join(paths.versions(), id, `${id}.json`);
+  try {
+    return JSON.parse(await fs.promises.readFile(file, 'utf8'));
+  } catch {
+    // not here yet, or damaged: get it below
+  }
   const manifest = await getManifest();
   const entry = manifest.versions.find((v) => v.id === id);
   if (!entry) throw new Error(`Minecraft ${id} was not found in Mojang's version list`);
-  return cachedJson(entry.url, path.join(paths.versions(), id, `${id}.json`), { immutable: true });
+  return cachedJson(entry.url, file);
 }
 
 /** Minecraft versions Fabric supports. */

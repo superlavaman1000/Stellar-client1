@@ -249,6 +249,7 @@
       </div>
       <div class="set-group">${sub('Motion and effects')}
         ${row('motion reduce animations effects transitions still', 'Reduce motion', 'No page transitions, sliding highlights or moving backgrounds.', toggle('look-reduce-motion', rm, 'Reduce motion', 'data-look-action="reduce-motion"'))}
+        ${prefRow('lowPower', 'Low power look', 'No blur behind panels, no endless animations and a still background. For slower PCs and laptops on battery.', 'performance fps lag slow blur battery laptop')}
         ${prefRow('clickFx', 'Click effects', 'A soft ripple on buttons and a burst of stars when you launch.', 'ripple sparkle particles')}
         ${prefRow('trail', 'Cursor stardust', 'A faint trail of stars follows your mouse.', 'mouse pointer trail')}
         ${prefRow('bootSplash', 'Startup animation', 'The 3D logo builds itself when the launcher opens.', 'splash intro boot')}

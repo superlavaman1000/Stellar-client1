@@ -4,6 +4,7 @@ const path = require('path');
 const AdmZip = require('adm-zip');
 const paths = require('./paths');
 const { downloadFile, downloadAll } = require('./download');
+const { downloadSet } = require('./checked-files');
 const { osName, rulesAllow } = require('./rules');
 
 const ASSET_HOST = 'https://resources.download.minecraft.net';
@@ -84,7 +85,7 @@ async function installAssets(version, gameDir, onProgress) {
     const sub = hash.slice(0, 2);
     tasks.push({ url: `${ASSET_HOST}/${sub}/${hash}`, path: path.join(assetsDir, 'objects', sub, hash), sha1: hash, size });
   }
-  await downloadAll(tasks, onProgress);
+  await downloadSet(`assets-${info.id}`, info.sha1 || info.url, tasks, onProgress);
 
   // Very old versions read assets from plain files instead of the hashed store.
   let gameAssets = assetsDir;

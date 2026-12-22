@@ -9,12 +9,13 @@ const { sandbox, writeModJar, stellarJar } = require('./helpers');
 
 /** Which projects have a Fabric build for which Minecraft versions, in this made-up Modrinth. */
 const BUILDS = {
+  '51shyZVL': ['26.3', '26.4'], // More Culling
   'fabric-api': ['26.3', '26.4', '1.21.9'],
   YBz7DOs8: ['26.3', '26.4'], // Nuit: none for 1.21.9 / 1.21.10
   wdLuzzEP: ['26.3', '26.4', '1.21.9'], // Gamma Utils
   '9s6osm5g': ['26.3', '26.4', '1.21.9'], // Cloth Config, which Gamma Utils needs
 };
-const SLUGS = { YBz7DOs8: 'nuit', wdLuzzEP: 'gamma-utils', '9s6osm5g': 'cloth-config', 'fabric-api': 'fabric-api' };
+const SLUGS = { '51shyZVL': 'moreculling', YBz7DOs8: 'nuit', wdLuzzEP: 'gamma-utils', '9s6osm5g': 'cloth-config', 'fabric-api': 'fabric-api' };
 const NEEDS = { wdLuzzEP: ['9s6osm5g'] };
 
 function setup(mcVersion = '26.3') {
@@ -59,11 +60,11 @@ function setup(mcVersion = '26.3') {
 
 const slugs = (t) => Object.values(t.instances.get(t.id).mods || {}).map((m) => m.slug).sort();
 
-test('the extras are Nuit and Gamma Utils, by their Modrinth project ids', () => {
+test('the extras are Nuit, Gamma Utils and More Culling, by their Modrinth project ids', () => {
   const box = sandbox();
   const { EXTRAS } = box.load('stellar');
-  assert.deepEqual(EXTRAS.map((e) => e.slug), ['nuit', 'gamma-utils']);
-  assert.deepEqual(EXTRAS.map((e) => e.projectId), ['YBz7DOs8', 'wdLuzzEP']);
+  assert.deepEqual(EXTRAS.map((e) => e.slug), ['nuit', 'gamma-utils', 'moreculling']);
+  assert.deepEqual(EXTRAS.map((e) => e.projectId), ['YBz7DOs8', 'wdLuzzEP', '51shyZVL']);
   for (const e of EXTRAS) assert.ok(e.name && e.license && e.why);
   box.cleanup();
 });
@@ -88,10 +89,14 @@ test('a version with no build of an extra: skipped, the rest still added', async
   try {
     await t.stellar.prepare(t.id, () => {});
     assert.deepEqual(slugs(t), ['cloth-config', 'fabric-api', 'gamma-utils']);
-    assert.ok(!t.instances.get(t.id).autoExtras.includes('nuit'), 'Nuit is tried again next launch');
+    assert.ok(!t.instances.get(t.id).autoExtras.includes('nuit'), 'Nuit is tried again later');
     t.calls.length = 0;
     await t.stellar.prepare(t.id, () => {});
-    assert.ok(t.calls.includes('YBz7DOs8'), 'tried again');
+    assert.deepEqual(t.calls, [], 'the next launch asks for nothing');
+    const { noBuild } = t.instances.get(t.id);
+    t.instances.set(t.id, { noBuild: Object.fromEntries(Object.keys(noBuild).map((k) => [k, Date.now() - 13 * 3600 * 1000])) });
+    await t.stellar.prepare(t.id, () => {});
+    assert.ok(t.calls.includes('YBz7DOs8'), 'asked again half a day later');
   } finally {
     t.done();
   }
@@ -142,6 +147,25 @@ test('Nuit or Gamma Utils the player installed themselves is left alone on a swi
     assert.ok(!(t.instances.get(t.id).autoExtras || []).includes('nuit'), 'not counted as the launcher\'s');
     await t.stellar._internal.moveToVersion(t.id, '26.4', () => {}, async () => '0.21.0');
     assert.ok(slugs(t).includes('nuit'), 'the player\'s Nuit is updated by the usual "other mods" step, not removed');
+  } finally {
+    t.done();
+  }
+});
+
+test('More Culling: added when its newest build is a release, never a beta, and stays out once removed', async () => {
+  const t = setup('26.4');
+  let type = 'beta';
+  t.modrinth.compatibleVersions = async () => [{ id: 'v', version_type: type }];
+  try {
+    await t.stellar.prepare(t.id, () => {});
+    assert.ok(!slugs(t).includes('moreculling'), 'a beta is left alone');
+    type = 'release';
+    t.instances.set(t.id, { noBuild: {} });
+    await t.stellar.prepare(t.id, () => {});
+    assert.ok(slugs(t).includes('moreculling'));
+    t.modrinth.removeMod(t.id, '51shyZVL');
+    await t.stellar.prepare(t.id, () => {});
+    assert.ok(!slugs(t).includes('moreculling'), 'removed by the player');
   } finally {
     t.done();
   }

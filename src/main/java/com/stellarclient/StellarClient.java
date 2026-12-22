@@ -42,6 +42,7 @@ public class StellarClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		long start = System.nanoTime();
 		StellarConfig.load();
 		StellarHud.register();
 		com.stellarclient.serverhud.ServerHud.register();
@@ -152,6 +153,7 @@ public class StellarClient implements ClientModInitializer {
 				SocialClient.start();
 			}
 			Stats.tick(mc);
+			com.stellarclient.cosmetics.Crowd.tick(mc);
 			com.stellarclient.data.ServerRules.tick(mc);
 			for (Module module : Modules.all()) module.tick(mc);
 			Keybinds.tick(mc);
@@ -161,6 +163,6 @@ public class StellarClient implements ClientModInitializer {
 			lastServer = server;
 		});
 
-		LOGGER.info("Stellar Client {} loaded. Light Years Ahead.", VERSION);
+		LOGGER.info("Stellar Client {} loaded in {} ms. Light Years Ahead.", VERSION, (System.nanoTime() - start) / 1_000_000);
 	}
 }

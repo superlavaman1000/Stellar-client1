@@ -66,8 +66,26 @@ public final class HudStyle {
 		return wanted && (active == null || active.shadow);
 	}
 
+	/** The global style while the HUD draws, worked out once: every element asks for it several times. */
+	private static Look global;
+
 	/** The global style from the Customize page. */
 	public static Look global() {
+		// Inside a frame's HUD drawing nothing changes the settings; anywhere else (menus, tests) it is always fresh.
+		if (!drawing) return workOut();
+		if (global == null) global = workOut();
+		return global;
+	}
+
+	private static boolean drawing;
+
+	/** Between begin and end of the HUD's drawing {@link #global} may be reused. */
+	static void drawing(boolean value) {
+		drawing = value;
+		global = null;
+	}
+
+	private static Look workOut() {
 		CustomizeModule c = Modules.CUSTOMIZE;
 		int alpha = (int) Math.round(c.hudOpacity.get() * 2.55);
 		int accent = c.hudBorderColor.get();

@@ -49,6 +49,9 @@ async function fetchWithRetry(url, tries = 3) {
   throw lastError;
 }
 
+/** Makes the names of half-written files unique. */
+let tmpCount = 0;
+
 async function fetchJson(url) {
   const res = await fetchWithRetry(url);
   return res.json();
@@ -57,17 +60,36 @@ async function fetchJson(url) {
 /**
  * Fetches JSON and keeps a copy at `file`.
  * immutable: use the saved copy if there is one (for files that never change, like a version's JSON).
+ * background: use the saved copy right away and fetch a fresh one for next time, without waiting for it.
  * Otherwise always try the network first and fall back to the saved copy when offline.
  */
-async function cachedJson(url, file, { immutable = false } = {}) {
+async function cachedJson(url, file, { immutable = false, background = false } = {}) {
   if (immutable && (await exists(file))) {
     return JSON.parse(await fsp.readFile(file, 'utf8'));
   }
-  try {
+  const refresh = async () => {
     const data = await fetchJson(url);
     await fsp.mkdir(path.dirname(file), { recursive: true });
-    await fsp.writeFile(file, JSON.stringify(data));
+    // Swapped in whole: a launch may be reading the saved copy right now.
+    const tmp = `${file}.${process.pid}.${++tmpCount}.part`;
+    await fsp.writeFile(tmp, JSON.stringify(data));
+    await fsp.rename(tmp, file);
     return data;
+  };
+  if (background) {
+    let saved;
+    try {
+      saved = JSON.parse(await fsp.readFile(file, 'utf8'));
+    } catch {
+      // none yet, or damaged: wait for the network below
+    }
+    if (saved) {
+      refresh().catch(() => {}); // offline: the saved copy stays
+      return saved;
+    }
+  }
+  try {
+    return await refresh();
   } catch (e) {
     if (await exists(file)) return JSON.parse(await fsp.readFile(file, 'utf8'));
     throw e;
@@ -86,6 +108,8 @@ async function withVerification(fn) {
     verifying--;
   }
 }
+
+const isVerifying = () => verifying > 0;
 
 /** Downloads one file unless it is already there with the right size. Checks sha1 when given. */
 async function downloadFile({ url, path: dest, sha1, size }) {
@@ -113,9 +137,10 @@ async function downloadFile({ url, path: dest, sha1, size }) {
   return true;
 }
 
-/** Downloads many files in parallel, reporting progress at most ~10 times a second. */
+/** Downloads many files in parallel, reporting progress at most ~10 times a second. Resolves to how many weren't there yet. */
 async function downloadAll(tasks, onProgress = () => {}, concurrency = 16) {
   let done = 0;
+  let downloaded = 0;
   let next = 0;
   let lastReport = 0;
   const total = tasks.length;
@@ -130,13 +155,14 @@ async function downloadAll(tasks, onProgress = () => {}, concurrency = 16) {
   async function worker() {
     while (next < total) {
       const task = tasks[next++];
-      await downloadFile(task);
+      if (await downloadFile(task)) downloaded++;
       done++;
       report(false);
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, total) }, worker));
   report(true);
+  return downloaded;
 }
 
-module.exports = { exists, fetchJson, cachedJson, downloadFile, downloadAll, withVerification, USER_AGENT };
+module.exports = { exists, fetchJson, cachedJson, downloadFile, downloadAll, withVerification, isVerifying, USER_AGENT };

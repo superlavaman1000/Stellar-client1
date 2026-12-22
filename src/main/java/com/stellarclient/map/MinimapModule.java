@@ -13,6 +13,7 @@ import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
 import com.stellarclient.setting.NumberSetting;
 import com.stellarclient.setting.Setting;
+import com.stellarclient.ui.render.Paint;
 import com.stellarclient.waypoints.WaypointIcon;
 import com.stellarclient.waypoints.Waypoints;
 import java.nio.ByteOrder;
@@ -300,7 +301,8 @@ public class MinimapModule extends HudModule {
 		double scale = Math.max(1, mc.getWindow().getGuiScale()) * Math.max(0.25, Math.abs(g.pose().m00()));
 		int tn = (int) Math.min(Math.round(n * scale), 1024);
 		double ppg = tn / (double) n; // texture pixels per GUI pixel
-		if (texture == null || textureSize != tn) {
+		boolean gpu = onGpu();
+		if (!gpu && (texture == null || textureSize != tn)) {
 			if (texture != null) mc.getTextureManager().release(TEXTURE);
 			texture = new DynamicTexture(() -> "Stellar minimap", new NativeImage(tn, tn, true));
 			textureSize = tn;
@@ -314,7 +316,8 @@ public class MinimapModule extends HudModule {
 		double px = mc.player.getX(), pz = mc.player.getZ();
 		double half = n / 2.0;
 		List<Waypoints.Waypoint> nearby = waypoints.get() ? Waypoints.nearby(mc) : List.of();
-		drawTerrain(mc, store, cave, tn, a, px, pz, nearby);
+		if (!gpu) drawTerrain(mc, store, cave, tn, a, px, pz, nearby);
+		else releaseTexture(mc);
 
 		// Frame.
 		int mx = left + 1, my = top + 1;
@@ -328,7 +331,12 @@ public class MinimapModule extends HudModule {
 			g.fill(mx, my, mx + n, my + n, BACK);
 		}
 		int tint = cave ? -1 : nightTint(mc);
-		g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, mx, my, 0, 0, n, n, tn, tn, tn, tn, tint);
+		if (gpu) {
+			//? if >=26.2 {
+			GpuMinimap.draw(g, store, mx + n / 2f, my + n / 2f, n, circle(), a, z, zoom.get(), px, pz, tint, showsGrid(), slimeSeed(mc, cave),
+				nearby.stream().filter(Waypoints::isArea).toList());
+			//?}
+		} else g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, mx, my, 0, 0, n, n, tn, tn, tn, tn, tint);
 		if (!circle() && framed) g.outline(left, top, n + 2, n + 2, rim);
 
 		drawEntities(g, mc, a, z, half, cx, cy);
@@ -374,6 +382,34 @@ public class MinimapModule extends HudModule {
 		MapPerf.MINIMAP_FRAME.add(System.nanoTime() - perfStart);
 	}
 
+	/** Whether the graphics card draws the terrain (GpuMinimap); it needs the UI's shape shader and Minecraft 26.2. */
+	private static boolean onGpu() {
+		//? if >=26.2 {
+		return !paintForTests && com.stellarclient.ui.render.UiPipelines.ready();
+		//?} else
+		/*return false;*/
+	}
+
+	/** For tests: paint the map on the processor, to compare the two. */
+	public static boolean paintForTests;
+
+	/** The painted map's texture isn't needed while the graphics card draws the terrain. */
+	private void releaseTexture(Minecraft mc) {
+		if (texture == null) return;
+		mc.getTextureManager().release(TEXTURE);
+		texture = null;
+		pixels = new int[0];
+	}
+
+	private boolean showsGrid() {
+		return grid.get() && zoom.get() >= 0.25;
+	}
+
+	/** The seed slime chunks are shown for, or null when they aren't. */
+	private Long slimeSeed(Minecraft mc, boolean cave) {
+		return slimeChunks.get() && !cave && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? SlimeChunks.seed(mc) : null;
+	}
+
 	/**
 	 * Fills the minimap's texture from the map's finished pictures. Only when something changed: you moved or
 	 * turned, the zoom or shape changed, or new terrain was shaded.
@@ -382,8 +418,8 @@ public class MinimapModule extends HudModule {
 		double zp = zoom.get(); // texture pixels per block
 		int level = 0;
 		for (double s = zp; s <= 0.5 && level < MapStore.LEVELS - 1; s *= 2) level++;
-		boolean lines = grid.get() && zp >= 0.25;
-		Long slimeSeed = slimeChunks.get() && !cave && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? SlimeChunks.seed(mc) : null;
+		boolean lines = showsGrid();
+		Long slimeSeed = slimeSeed(mc, cave);
 		// Marked areas (traps, farms, zones) tint their blocks in the waypoint's colour.
 		List<Waypoints.Waypoint> areas = new ArrayList<>();
 		long areaKey = 0;
@@ -659,8 +695,12 @@ public class MinimapModule extends HudModule {
 		return c & 0xFF000000 | b << 16 | gr << 8 | r;
 	}
 
-	/** A filled circle, one row at a time. */
+	/** A filled circle: one smooth shape, or a row at a time without the shape shader. */
 	private static void disc(GuiGraphicsExtractor g, double cx, double cy, double r, int color) {
+		if (Paint.smooth()) {
+			Paint.circle(g, (float) cx, (float) cy, (float) r, color);
+			return;
+		}
 		for (int y = (int) Math.floor(cy - r); y < Math.ceil(cy + r); y++) {
 			double dy = y + 0.5 - cy;
 			double w = Math.sqrt(Math.max(0, r * r - dy * dy));

@@ -696,6 +696,16 @@ const Player3D = (() => {
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
+  // While a game runs and the launcher is in the background (fx.js setAsleep) no player is drawn. One made
+  // meanwhile gets a few seconds first, so its skin and outfit are on the picture it stops at.
+  const SETTLE_MS = 5000;
+  const viewers = new Set();
+  let asleep = false;
+  window.StellarFx?.onSleep((value) => {
+    asleep = value;
+    viewers.forEach((viewer) => viewer.applyPause());
+  });
+
   /**
    * A 3D player on a canvas. Options: width, height, skin (URL), slim, cape (a Mojang cape URL), outfit
    * ({ cape, hat, back, pet, aura } of cosmetic ids), spin (turn slowly by itself, default true), angle
@@ -705,6 +715,8 @@ const Player3D = (() => {
     constructor(opts = {}) {
       this.canvas = document.createElement('canvas');
       this.canvas.className = 'player3d';
+      this.madeAt = performance.now();
+      this.wantPaused = false;
       this.width = opts.width || 300;
       this.height = opts.height || 400;
       this.v = new skinview3d.SkinViewer({
@@ -714,6 +726,7 @@ const Player3D = (() => {
         fov: 32,
         enableControls: false,
       });
+      viewers.add(this); // only once it can draw: without WebGL the line above throws
       const player = this.v.playerObject;
       player.cape.visible = false;
       player.elytra.visible = false;
@@ -920,14 +933,21 @@ const Player3D = (() => {
 
     /** Stops drawing (off screen) or starts again. */
     set paused(value) {
-      this.v.renderPaused = !!value;
+      this.wantPaused = !!value;
+      this.applyPause();
     }
 
     get paused() {
-      return this.v.renderPaused;
+      return this.wantPaused;
+    }
+
+    applyPause() {
+      const pause = this.wantPaused || (asleep && performance.now() - this.madeAt > SETTLE_MS);
+      if (this.v.renderPaused !== pause) this.v.renderPaused = pause;
     }
 
     dispose() {
+      viewers.delete(this);
       this.cape.dispose();
       this.aura.dispose();
       this.v.dispose();
