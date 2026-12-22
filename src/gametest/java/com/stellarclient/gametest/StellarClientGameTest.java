@@ -3646,7 +3646,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	 */
 	private static void hudEditorFeather(ClientGameTestContext ctx) {
 		String p = "stellar-93-hud-";
-		HudModule fps = StellarHud.MODULES.get(0);
+		// Coordinates: standing still its width stays the same (the FPS digits come and go on a slow computer).
+		HudModule coords = StellarHud.MODULES.stream().filter(m -> m.id().equals("coordinates")).findFirst().orElseThrow();
+		// The Boss Bar sits in the centre too, and its edges would win over the centre line.
+		ctx.runOnClient(mc -> StellarHud.MODULES.stream().filter(m -> m.id().equals("boss_bar")).forEach(m -> m.setEnabledQuietly(false)));
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);
 		ctx.getInput().setCursorPos(2, 2);
@@ -3655,10 +3658,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		animate(ctx, 600);
 		ctx.takeScreenshot(p + "editor");
 
-		// Hover the FPS element: brighter box, its name tag grows a gear and a hide button.
+		// Hover the Coordinates element: brighter box, its name tag grows a gear and a hide button.
 		int scale = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
-		int[] at = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, mc.getWindow().getGuiScaledWidth()),
-			fps.screenTop(mc, mc.getWindow().getGuiScaledHeight()), fps.screenWidth(mc), fps.screenHeight(mc)});
+		int[] at = ctx.computeOnClient(mc -> new int[] {coords.screenLeft(mc, mc.getWindow().getGuiScaledWidth()),
+			coords.screenTop(mc, mc.getWindow().getGuiScaledHeight()), coords.screenWidth(mc), coords.screenHeight(mc)});
 		ctx.getInput().setCursorPos((at[0] + 4) * scale, (at[1] + 4) * scale);
 		animate(ctx, 300);
 		ctx.takeScreenshot(p + "hover");
@@ -3685,23 +3688,23 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		}
 		animate(ctx, 250);
 		ctx.takeScreenshot(p + "snap");
-		int snapped = ctx.computeOnClient(mc -> fps.screenLeft(mc, mc.getWindow().getGuiScaledWidth()) + fps.screenWidth(mc) / 2);
+		int snapped = ctx.computeOnClient(mc -> coords.screenLeft(mc, mc.getWindow().getGuiScaledWidth()) + coords.screenWidth(mc) / 2);
 		ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		ctx.waitTicks(2);
 		if (Math.abs(snapped - screen[0] / 2) > 1) {
-			throw new AssertionError("FPS should snap to the screen centre (" + screen[0] / 2 + "), its centre is at " + snapped);
+			throw new AssertionError("Coordinates should snap to the screen centre (" + screen[0] / 2 + "), its centre is at " + snapped);
 		}
 
 		// Scroll over it: +5% per notch, with the size chip.
-		double scaleBefore = ctx.computeOnClient(mc -> fps.scale.get());
-		int[] now = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, mc.getWindow().getGuiScaledWidth()),
-			fps.screenTop(mc, mc.getWindow().getGuiScaledHeight())});
+		double scaleBefore = ctx.computeOnClient(mc -> coords.scale.get());
+		int[] now = ctx.computeOnClient(mc -> new int[] {coords.screenLeft(mc, mc.getWindow().getGuiScaledWidth()),
+			coords.screenTop(mc, mc.getWindow().getGuiScaledHeight())});
 		ctx.getInput().setCursorPos((now[0] + 4) * scale, (now[1] + 4) * scale);
 		ctx.waitTick();
 		ctx.getInput().scroll(1);
 		ctx.getInput().scroll(1);
 		animate(ctx, 200);
-		double scaleAfter = ctx.computeOnClient(mc -> fps.scale.get());
+		double scaleAfter = ctx.computeOnClient(mc -> coords.scale.get());
 		if (Math.abs(scaleAfter - scaleBefore - 0.10) > 1e-6) throw new AssertionError("Two scroll notches should add 0.10, got " + scaleBefore + " -> " + scaleAfter);
 		ctx.takeScreenshot(p + "scaled");
 
@@ -3712,10 +3715,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.getInput().releaseControl();
 			ctx.waitTicks(2);
 		}
-		int[] back = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, mc.getWindow().getGuiScaledWidth()),
-			fps.screenTop(mc, mc.getWindow().getGuiScaledHeight()), (int) Math.round(fps.scale.get() * 100)});
+		int[] back = ctx.computeOnClient(mc -> new int[] {coords.screenLeft(mc, mc.getWindow().getGuiScaledWidth()),
+			coords.screenTop(mc, mc.getWindow().getGuiScaledHeight()), (int) Math.round(coords.scale.get() * 100)});
 		if (back[0] != at[0] || back[1] != at[1] || back[2] != Math.round(scaleBefore * 100)) {
-			throw new AssertionError("Undo did not put FPS back: " + back[0] + "," + back[1] + " x" + back[2]);
+			throw new AssertionError("Undo did not put Coordinates back: " + back[0] + "," + back[1] + " x" + back[2]);
 		}
 
 		// The "?" button opens the shortcut legend; Esc closes it and leaves the editor open.
@@ -3792,6 +3795,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.setScreen(() -> null);
 		ctx.getInput().setCursorPos(2, 2);
 		ctx.waitTicks(2);
+		ctx.runOnClient(mc -> StellarHud.MODULES.stream().filter(m -> m.id().equals("boss_bar")).forEach(m -> m.setEnabledQuietly(true)));
 	}
 
 	/**
