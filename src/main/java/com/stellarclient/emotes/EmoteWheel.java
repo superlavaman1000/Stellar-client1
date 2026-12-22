@@ -6,11 +6,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.stellarclient.StellarClient;
+import com.stellarclient.config.SafeFiles;
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.Stardust;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import net.fabricmc.loader.api.FabricLoader;
@@ -122,9 +120,8 @@ public final class EmoteWheel {
 		if (loaded) return;
 		loaded = true;
 		starters();
-		if (!Files.exists(FILE)) return;
-		try (Reader reader = Files.newBufferedReader(FILE)) {
-			JsonObject root = GSON.fromJson(reader, JsonObject.class);
+		JsonObject root = SafeFiles.read(FILE, text -> GSON.fromJson(text, JsonObject.class));
+		try {
 			if (root == null || !root.has("wheel") || !root.get("wheel").isJsonArray()) return;
 			Arrays.fill(WHEEL, null);
 			JsonArray wheel = root.getAsJsonArray("wheel");
@@ -157,10 +154,7 @@ public final class EmoteWheel {
 		}
 		root.add("wheel", wheel);
 		try {
-			Files.createDirectories(FILE.getParent());
-			try (Writer writer = Files.newBufferedWriter(FILE)) {
-				GSON.toJson(root, writer);
-			}
+			SafeFiles.write(FILE, GSON.toJson(root));
 		} catch (Exception e) {
 			StellarClient.LOGGER.error("Could not save {}", FILE, e);
 		}

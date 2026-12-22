@@ -177,6 +177,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("brokenfiles".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Settings that survive a cut-off save or a bad value, and cosmetics on a Turkish PC (BrokenFiles).
+			BrokenFiles.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("hudqa".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// HUD and menu search checks (QaHudTests); STELLAR_QA=user,search,potions,modules picks parts.
 			QaHudTests.run(ctx);
@@ -4023,37 +4031,41 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(StellarClientGameTest::resetAll);
 			ctx.waitTicks(20);
 
-			// ---- HUD editor: Right Shift, drag FPS to the centre (snaps), scroll to scale, Ctrl+Z twice, STELLAR SETTINGS.
+			// ---- HUD editor: Right Shift, drag Coordinates to the centre (snaps), scroll to scale, Ctrl+Z twice, STELLAR SETTINGS.
+			// The Boss Bar sits in the centre too, and its edges would win over the centre line.
+			ctx.runOnClient(mc -> StellarHud.MODULES.stream().filter(m -> m.id().equals("boss_bar")).forEach(m -> m.setEnabledQuietly(false)));
 			ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
 			ctx.waitForScreen(HudEditorScreen.class);
 			animate(ctx, 400);
-			HudModule fps = StellarHud.MODULES.get(0);
+			// Coordinates: standing still its width stays the same (the FPS digits come and go on a slow computer).
+			HudModule coords = StellarHud.MODULES.stream().filter(m -> m.id().equals("coordinates")).findFirst().orElseThrow();
 			int scale = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
 			int[] screen = ctx.computeOnClient(mc -> new int[] {mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()});
-			int[] at = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, screen[0]), fps.screenTop(mc, screen[1]), fps.screenWidth(mc), fps.screenHeight(mc)});
-			double scaleBefore = ctx.computeOnClient(mc -> fps.scale.get());
+			int[] at = ctx.computeOnClient(mc -> new int[] {coords.screenLeft(mc, screen[0]), coords.screenTop(mc, screen[1]), coords.screenWidth(mc), coords.screenHeight(mc)});
+			double scaleBefore = ctx.computeOnClient(mc -> coords.scale.get());
 			int targetLeft = screen[0] / 2 - at[2] / 2 + 3;
 			drag(ctx, at[0] + 4, at[1] + 4, targetLeft + 4, screen[1] / 5f + 4, 8, true);
-			int[] moved = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, screen[0]), fps.screenTop(mc, screen[1])});
-			if (moved[0] == at[0] && moved[1] == at[1]) throw new AssertionError("Dragging FPS with the mouse didn't move it");
-			if (Math.abs(moved[0] + at[2] / 2 - screen[0] / 2) > 1) throw new AssertionError("FPS didn't snap to the centre: left " + moved[0]);
+			int[] moved = ctx.computeOnClient(mc -> new int[] {coords.screenLeft(mc, screen[0]), coords.screenTop(mc, screen[1])});
+			if (moved[0] == at[0] && moved[1] == at[1]) throw new AssertionError("Dragging Coordinates with the mouse didn't move it");
+			if (Math.abs(moved[0] + at[2] / 2 - screen[0] / 2) > 1) throw new AssertionError("Coordinates didn't snap to the centre: left " + moved[0]);
 			ctx.takeScreenshot(p + "editor-dragged");
 			ctx.getInput().setCursorPos((moved[0] + 4) * scale, (moved[1] + 4) * scale);
 			ctx.waitTicks(2);
 			ctx.getInput().scroll(1);
 			animate(ctx, 150);
-			double scaled = ctx.computeOnClient(mc -> fps.scale.get());
-			if (Math.abs(scaled - scaleBefore - 0.05) > 1e-6) throw new AssertionError("Scrolling over FPS: scale " + scaleBefore + " -> " + scaled);
+			double scaled = ctx.computeOnClient(mc -> coords.scale.get());
+			if (Math.abs(scaled - scaleBefore - 0.05) > 1e-6) throw new AssertionError("Scrolling over Coordinates: scale " + scaleBefore + " -> " + scaled);
 			for (int i = 0; i < 2; i++) {
 				ctx.getInput().holdControl();
 				ctx.getInput().pressKey(InputConstants.KEY_Z);
 				ctx.getInput().releaseControl();
 				ctx.waitTicks(2);
 			}
-			int[] undone = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, screen[0]), fps.screenTop(mc, screen[1]), (int) Math.round(fps.scale.get() * 100)});
+			int[] undone = ctx.computeOnClient(mc -> new int[] {coords.screenLeft(mc, screen[0]), coords.screenTop(mc, screen[1]), (int) Math.round(coords.scale.get() * 100)});
 			if (undone[0] != at[0] || undone[1] != at[1] || undone[2] != Math.round(scaleBefore * 100)) {
 				throw new AssertionError("Ctrl+Z twice didn't undo the drag and scale: " + undone[0] + "," + undone[1] + " x" + undone[2]);
 			}
+			ctx.runOnClient(mc -> StellarHud.MODULES.stream().filter(m -> m.id().equals("boss_bar")).forEach(m -> m.setEnabledQuietly(true)));
 			click(ctx, "STELLAR SETTINGS", n -> n.getClass().getSimpleName().equals("SettingsButton"));
 			expectScreen(ctx, StellarMenuScreen.class, "STELLAR SETTINGS to open the mod menu");
 			animate(ctx, 500);

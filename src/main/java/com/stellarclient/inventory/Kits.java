@@ -11,9 +11,6 @@ import com.mojang.serialization.JsonOps;
 import com.stellarclient.StellarClient;
 import com.stellarclient.input.Keybinds;
 import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -329,9 +326,8 @@ public final class Kits {
 	private static void load() {
 		if (loaded) return;
 		loaded = true;
-		if (!Files.exists(FILE)) return;
-		try (Reader reader = Files.newBufferedReader(FILE)) {
-			JsonObject root = GSON.fromJson(reader, JsonObject.class);
+		JsonObject root = com.stellarclient.config.SafeFiles.read(FILE, text -> GSON.fromJson(text, JsonObject.class));
+		try {
 			if (root == null || !root.has("kits")) return;
 			for (JsonElement el : root.getAsJsonArray("kits")) {
 				if (!el.isJsonObject() || KITS.size() >= MAX_KITS) continue;
@@ -379,10 +375,7 @@ public final class Kits {
 		root.addProperty("version", 1);
 		root.add("kits", kits);
 		try {
-			Files.createDirectories(FILE.getParent());
-			try (Writer writer = Files.newBufferedWriter(FILE)) {
-				GSON.toJson(root, writer);
-			}
+			com.stellarclient.config.SafeFiles.write(FILE, GSON.toJson(root));
 		} catch (IOException e) {
 			StellarClient.LOGGER.error("Could not save {}", FILE, e);
 		}

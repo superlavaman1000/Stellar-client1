@@ -304,7 +304,7 @@ public final class SocialClient {
 			// a custom sky is only ever on your own screen, so it isn't shared
 			if (slot == Cosmetic.Slot.SKY) continue;
 			Cosmetic c = Wardrobe.equipped(slot);
-			if (c != null) equipped.addProperty(slot.name().toLowerCase(), c.name());
+			if (c != null) equipped.addProperty(slot.name().toLowerCase(java.util.Locale.ROOT), c.name());
 		}
 		if (Wardrobe.trimColor() != null) equipped.addProperty("trim_color", Wardrobe.trimColor().name());
 		send("cosmetics_set", "equipped", equipped);

@@ -5,9 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.stellarclient.StellarClient;
 import com.stellarclient.config.Profiles;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
+import com.stellarclient.config.SafeFiles;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -114,21 +112,13 @@ public final class Waypoints {
 	private static void ensureLoaded() {
 		if (loaded) return;
 		loaded = true;
-		if (!Files.exists(FILE)) return;
-		try (Reader r = Files.newBufferedReader(FILE)) {
-			Map<String, List<Waypoint>> read = GSON.fromJson(r, new TypeToken<LinkedHashMap<String, List<Waypoint>>>() { }.getType());
-			if (read != null) all = read;
-		} catch (Exception e) {
-			StellarClient.LOGGER.error("Could not read {}", FILE, e);
-		}
+		Map<String, List<Waypoint>> read = SafeFiles.read(FILE, text -> GSON.fromJson(text, new TypeToken<LinkedHashMap<String, List<Waypoint>>>() { }.getType()));
+		if (read != null) all = read;
 	}
 
 	private static void save() {
 		try {
-			Files.createDirectories(FILE.getParent());
-			try (Writer w = Files.newBufferedWriter(FILE)) {
-				GSON.toJson(all, w);
-			}
+			SafeFiles.write(FILE, GSON.toJson(all));
 		} catch (Exception e) {
 			StellarClient.LOGGER.error("Could not save {}", FILE, e);
 		}

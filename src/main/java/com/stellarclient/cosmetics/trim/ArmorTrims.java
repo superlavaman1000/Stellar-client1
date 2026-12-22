@@ -89,7 +89,7 @@ public final class ArmorTrims {
 		if (px != null) {
 			NativeImage image = new NativeImage(TrimPatterns.W, TrimPatterns.H, true);
 			for (int y = 0; y < TrimPatterns.H; y++) for (int x = 0; x < TrimPatterns.W; x++) image.setPixel(x, y, px[y * TrimPatterns.W + x]);
-			id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "armor_trims/" + worn.trim().name().toLowerCase() + "_" + worn.color().name().toLowerCase() + "_" + serial++);
+			id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "armor_trims/" + worn.trim().name().toLowerCase(java.util.Locale.ROOT) + "_" + worn.color().name().toLowerCase(java.util.Locale.ROOT) + "_" + serial++);
 			String label = "stellar trim " + key;
 			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> label, image));
 		}

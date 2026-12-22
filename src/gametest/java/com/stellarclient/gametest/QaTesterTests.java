@@ -586,22 +586,22 @@ final class QaTesterTests {
 		ctx.takeScreenshot("testers-practice-3-kit-room");
 		ctx.runOnClient(mc -> mc.player.connection.sendCommand("kit 2"));
 		ctx.waitTicks(10);
-		ctx.runOnClient(mc -> mc.player.connection.sendCommand("tp @s 10.5 65 -16.5 -90 10"));
+		ctx.runOnClient(mc -> mc.player.connection.sendCommand("tp @s 12.5 65 11.5 -90 -20"));
 		ctx.waitTicks(20);
 		ctx.takeScreenshot("testers-practice-4-tnt-station");
 		String station = ctx.computeOnClient(mc -> {
 			var level = mc.level;
-			var chest = level.getBlockState(new net.minecraft.core.BlockPos(13, 67, -18));
-			var sign = level.getBlockState(new net.minecraft.core.BlockPos(13, 68, -18));
-			var button = level.getBlockState(new net.minecraft.core.BlockPos(13, 67, -16));
+			var chest = level.getBlockState(new net.minecraft.core.BlockPos(15, 67, 10));
+			var sign = level.getBlockState(new net.minecraft.core.BlockPos(15, 68, 10));
+			var button = level.getBlockState(new net.minecraft.core.BlockPos(15, 67, 12));
 			return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(chest.getBlock()).getPath() + " "
 				+ net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(sign.getBlock()).getPath() + " "
 				+ net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(button.getBlock()).getPath();
 		});
-		check("the TNT PvP station: chest, sign and button", station.equals("chest dark_oak_wall_sign stone_button"), station);
+		check("the TNT PvP station: chest, sign and button", station.equals("chest warped_wall_sign stone_button"), station);
 		ctx.runOnClient(mc -> {
-			var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(13.95, 67.5, -15.5), net.minecraft.core.Direction.WEST,
-				new net.minecraft.core.BlockPos(13, 67, -16), false);
+			var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(15.95, 67.5, 12.5), net.minecraft.core.Direction.WEST,
+				new net.minecraft.core.BlockPos(15, 67, 12), false);
 			mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
 		});
 		ctx.waitTicks(15);

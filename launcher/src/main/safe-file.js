@@ -35,7 +35,7 @@ function writeJson(file, value) {
   }
 }
 
-/** The object in a JSON file, or in its .bak copy when the file is missing or damaged. Throws when neither is there. */
+/** The object in a JSON file, or in its .bak copy when the file is damaged. Throws when neither can be read, or when there is no file. */
 function readJson(file) {
   let error;
   for (const f of [file, `${file}.bak`]) {
@@ -44,6 +44,7 @@ function readJson(file) {
       if (value && typeof value === 'object') return value;
       error ||= new Error(`${path.basename(file)} is damaged`);
     } catch (err) {
+      if (f === file && err.code === 'ENOENT') throw err; // deleted, e.g. to start over
       error ||= err;
     }
   }

@@ -4,10 +4,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.stellarclient.StellarClient;
 import com.stellarclient.config.Profiles;
+import com.stellarclient.config.SafeFiles;
 import com.stellarclient.hud.StellarHud;
 import com.stellarclient.module.Modules;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -81,11 +81,7 @@ public final class StellarStats {
 
 	private static Data data() {
 		if (data == null) {
-			try {
-				if (Files.exists(FILE)) data = GSON.fromJson(Files.readString(FILE), Data.class);
-			} catch (Exception e) {
-				StellarClient.LOGGER.warn("Couldn't read statistics, starting fresh", e);
-			}
+			data = SafeFiles.read(FILE, text -> GSON.fromJson(text, Data.class));
 			if (data == null) data = new Data();
 			if (data.total == null) data.total = new StatBlock();
 			if (data.daily == null) data.daily = new LinkedHashMap<>();
@@ -117,8 +113,7 @@ public final class StellarStats {
 
 	public static void save() {
 		try {
-			Files.createDirectories(FILE.getParent());
-			Files.writeString(FILE, GSON.toJson(data()));
+			SafeFiles.write(FILE, GSON.toJson(data()));
 		} catch (IOException e) {
 			StellarClient.LOGGER.warn("Couldn't save statistics", e);
 		}
