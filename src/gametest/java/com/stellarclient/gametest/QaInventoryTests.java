@@ -150,7 +150,7 @@ final class QaInventoryTests {
 
 		// Setting off: vanilla's list comes back.
 		ctx.runOnClient(mc -> Modules.INVENTORY.shulkerPreview.set(false));
-		check(tooltip(ctx, 0).stream().anyMatch(l -> l.contains("12 x Golden Apple")), "vanilla list back with the setting off: " + tooltip(ctx, 0));
+		check(tooltip(ctx, 0).stream().anyMatch(l -> l.contains("12 x Golden Apple") || l.contains("Golden Apple x12")), "vanilla list back with the setting off: " + tooltip(ctx, 0));
 		ctx.runOnClient(mc -> Modules.INVENTORY.shulkerPreview.set(true));
 
 		// Durability and enchantment lines.
@@ -177,7 +177,7 @@ final class QaInventoryTests {
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		ctx.waitTicks(2);
 		check(ctx.computeOnClient(mc -> mc.gui.screen() == null), "Escape after Enter closes the inventory");
-		check(!ctx.computeOnClient(QaInventoryTests::textInputOn), "text input off after Enter and closing");
+		check(!TEXT_SWITCH || !ctx.computeOnClient(QaInventoryTests::textInputOn), "text input off after Enter and closing");
 		ctx.getInput().pressKey(o -> o.keyInventory);
 		ctx.waitForScreen(InventoryScreen.class);
 		check(ctx.computeOnClient(mc -> !InventorySearch.filtering(mc.gui.screen())), "search forgotten when reopened");
@@ -189,7 +189,7 @@ final class QaInventoryTests {
 		ctx.waitTicks(2);
 		check(ctx.computeOnClient(mc -> mc.gui.screen() instanceof InventoryScreen && !InventorySearch.filtering(mc.gui.screen())),
 			"Escape while typing clears the search and keeps the inventory open");
-		check(!ctx.computeOnClient(QaInventoryTests::textInputOn), "text input off once the search stops");
+		check(!TEXT_SWITCH || !ctx.computeOnClient(QaInventoryTests::textInputOn), "text input off once the search stops");
 
 		// The recipe book beside the inventory.
 		toggleRecipeBook(ctx);
@@ -328,7 +328,7 @@ final class QaInventoryTests {
 				// The chest closing while still typing (the server can close it) must turn text input off.
 				ctx.runOnClient(mc -> mc.player.closeContainer());
 				ctx.waitTicks(3);
-				check(!ctx.computeOnClient(QaInventoryTests::textInputOn), "text input off when a chest closes mid-search");
+				check(!TEXT_SWITCH || !ctx.computeOnClient(QaInventoryTests::textInputOn), "text input off when a chest closes mid-search");
 				continue;
 			}
 			if (b.name().equals("crafting-table")) {
@@ -569,6 +569,9 @@ final class QaInventoryTests {
 		});
 		ctx.getInput().setCursorPos(at[0], at[1]);
 	}
+
+	/** Older versions have no text input switch: the window always sends characters. */
+	private static final boolean TEXT_SWITCH = /*? if >=26.1 {*/true/*?} else {*//*false*//*?}*/;
 
 	/** Whether the window's (SDL) text input is on; in 26.x typed letters only arrive while it is. */
 	private static boolean textInputOn(Minecraft mc) {

@@ -38,6 +38,9 @@ public final class InventoryTools {
 
 	private static ItemStack pendingDrop = ItemStack.EMPTY;
 	private static long pendingAt;
+	/** Vanilla's lines for what is in a shulker box: replaced by the summary. */
+	private static final Set<String> VANILLA_BOX_LINES = Set.of("item.container.item_count", "item.container.more_items",
+		"container.shulkerBox.itemCount", "container.shulkerBox.more");
 
 	private InventoryTools() {
 	}
@@ -114,8 +117,8 @@ public final class InventoryTools {
 		if (box(stack) == null) return;
 		int at = -1;
 		for (int i = lines.size() - 1; i >= 1; i--) {
-			if (lines.get(i).getContents() instanceof TranslatableContents t
-				&& (t.getKey().equals("item.container.item_count") || t.getKey().equals("item.container.more_items"))) {
+			// The first two are Minecraft 1.21.5 and newer, the other two 1.21 to 1.21.4.
+			if (lines.get(i).getContents() instanceof TranslatableContents t && VANILLA_BOX_LINES.contains(t.getKey())) {
 				lines.remove(i);
 				at = i;
 			}
