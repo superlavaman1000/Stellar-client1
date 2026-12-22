@@ -85,7 +85,7 @@ public class ShopScreen extends UiScreen {
 	private final TextBlock title = root.tree.add(new TextBlock("STELLAR STORE", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
 	private final TextBlock subtitle = root.tree.add(new TextBlock("", TextRole.SMALL, Tokens.TEXT_LABEL));
 	private final StoreUi.WalletChip wallet = root.tree.add(new StoreUi.WalletChip());
-	private final Button wardrobe = root.tree.add(Button.secondary("Wardrobe", () -> minecraft.gui.setScreen(new WardrobeScreen(this))).icon(Icons.COSMETICS));
+	private final Button wardrobe = root.tree.add(Button.secondary("Cosmetics", () -> minecraft.gui.setScreen(new WardrobeScreen(this))).icon(Icons.COSMETICS));
 	private final Node divider = root.tree.add(new Divider());
 	private final FilterTabs tabs;
 	private final Dropdown tabPicker;
@@ -224,7 +224,7 @@ public class ShopScreen extends UiScreen {
 	private void toggleWorn(Cosmetic c) {
 		boolean emote = c.slot == Cosmetic.Slot.EMOTE;
 		if (emote && !Wardrobe.isEquipped(c) && com.stellarclient.emotes.EmoteWheel.full()) {
-			com.stellarclient.social.Notifications.toast("Your emote wheel is full", "Take one off in the Wardrobe first.", Theme.BAD);
+			com.stellarclient.social.Notifications.toast("Your emote wheel is full", "Take one off in Cosmetics first.", Theme.BAD);
 			Sfx.error();
 			return;
 		}

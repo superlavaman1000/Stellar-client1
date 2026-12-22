@@ -135,8 +135,8 @@ public class StellarClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (OPEN_MENU.consumeClick()) {
-				// Feather-style: Right Shift opens the HUD editor; its STELLAR SETTINGS button opens the mod menu.
-				if (mc.gui.screen() == null) mc.gui.setScreen(new com.stellarclient.gui.HudEditorScreen(null, null));
+				// Right Shift opens Stellar Mods; Edit HUD is one of its tabs.
+				if (mc.gui.screen() == null) mc.gui.setScreen(new com.stellarclient.gui.StellarMenuScreen(null));
 			}
 			while (OPEN_ORBIT.consumeClick()) {
 				if (mc.gui.screen() == null && mc.player != null) mc.gui.setScreen(new com.stellarclient.orbit.OrbitScreen());

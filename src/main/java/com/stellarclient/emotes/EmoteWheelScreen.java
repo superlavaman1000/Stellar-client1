@@ -225,7 +225,7 @@ public class EmoteWheelScreen extends UiScreen {
 				hint = why != null ? why : hold() ? "Let go to play" : "Click to play";
 			} else if (hoverIndex >= 0) {
 				label = "Empty slot";
-				hint = "Add emotes in the Wardrobe";
+				hint = "Add emotes in Cosmetics";
 			} else {
 				label = EmoteWheel.count() == 0 ? "No emotes yet" : "Emotes";
 				hint = "Click here to change your wheel";

@@ -99,11 +99,11 @@ Settings are saved to `.minecraft/config/stellar.json`:
 - `enabled`: turn a module on or off.
 - `x`, `y`: position in GUI pixels. A **negative** `x` counts from the right edge and a negative `y` from the bottom, so `"x": -4` sits 4 px from the right.
 
-Press **Right Shift** in game to open the Stellar menu: toggle and configure every module, edit the HUD layout, switch profiles and open the Wardrobe.
+Press **Right Shift** in game to open Stellar Mods: toggle and configure every module, edit the HUD layout, switch profiles and open Cosmetics.
 
 ### Cosmetics
 
-Open **Wardrobe** from the Stellar menu or the title screen's Customize button to try on capes on a live, spinnable preview of your player, in a world or straight from the main menu. There are 21 picture capes (Koi, Fuji, Abyss, Polar Sky, Holiday Kitten, Ronin, Night Shift...).
+Open **Cosmetics** from Stellar Mods, the title screen or the pause menu to try on capes on a live, spinnable preview of your player, in a world or straight from the main menu. There are 21 picture capes (Koi, Fuji, Abyss, Polar Sky, Holiday Kitten, Ronin, Night Shift...).
 
 Your outfit is saved to `config/stellar/wardrobe.json`. For now cosmetics show on your own player; other Stellar players will see them once the Stellar cosmetics server is online. Turn them off with the **Cosmetics** module.
 

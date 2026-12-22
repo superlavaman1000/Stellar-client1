@@ -37,17 +37,21 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Stellar's mod menu, in the Feather v2 layout: the Stellar wordmark and page title, a row of tabs
- * (Mod Menu, Settings, and quick ways into Edit HUD, Store, Wardrobe, Friends, Profiles, Keybinds, Discord), and
+ * (Stellar Mods, Settings, and quick ways into Edit HUD, Store, Cosmetics, Friends, Profiles, Keybinds, Discord), and
  * one large panel over the blurred world (or the End backdrop on the title screen). The panel holds the
  * card grid ({@link ModGridPage}) or one mod's settings ({@link ModSettingsPage}).
  *
  * <p>Typing anywhere goes to the search; Esc goes back (settings to grid, clears the search, closes a group)
- * and finally closes; the arrow keys scroll a row at a time; Tab moves the keyboard focus.
+ * and finally closes, to the screen the menu was opened from; the arrow keys scroll a row at a time; Tab moves the keyboard focus.
  */
 public class StellarMenuScreen extends UiScreen {
 	private static final Identifier WORDMARK = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "textures/gui/wordmark.png");
 	private static final float WORDMARK_ASPECT = 512f / 171f;
 
+	/** Where Esc and the close button lead: the screen the menu was opened from, or null for the game. */
+	private final Screen parent;
+	/** Set while the menu shows the one mod it was opened for, so Esc skips the grid the player never saw. */
+	private boolean openedOnMod;
 	private final Panel panel;
 	private final Header header;
 	private final MenuTabs tabs;
@@ -59,19 +63,25 @@ public class StellarMenuScreen extends UiScreen {
 
 	/** Opens the mod grid, or straight into one module's settings when given. */
 	public StellarMenuScreen(Module openSettingsFor) {
-		super(Component.literal("Stellar Client"));
+		this(null, openSettingsFor);
+	}
+
+	/** The same, opened from another Stellar screen: Esc and the close button go back to {@code parent}. */
+	public StellarMenuScreen(Screen parent, Module openSettingsFor) {
+		super(Component.literal("Stellar Mods"));
+		this.parent = parent;
 		header = root.tree.add(new Header());
 		panel = root.tree.add(new Panel(Panel.Style.GLASS));
 		grid = panel.add(new ModGridPage(this::openSettings, this::openPage));
 		tabs = root.tree.add(new MenuTabs());
-		tabs.add(Icons.GRID, "Mod Menu", this::showModMenu, () -> onGridTab() && !grid.showingSection(ModuleGroups.OPTIMIZATIONS));
+		tabs.add(Icons.GRID, "Stellar Mods", this::showModMenu, () -> onGridTab() && !grid.showingSection(ModuleGroups.OPTIMIZATIONS));
 		// Everything for FPS in one place: the menu's Optimizations section (Boost, FPS limits, tweaks, readouts).
 		tabs.add(Icons.section(ModuleGroups.OPTIMIZATIONS), "Optimizations", this::showOptimizations, () -> onGridTab() && grid.showingSection(ModuleGroups.OPTIMIZATIONS));
 		tabs.add(Icons.SETTINGS, "Settings", () -> openSettings(Modules.SETTINGS, null), () -> settings != null && settings.module == Modules.SETTINGS);
 		tabs.add("palette", "Customize", () -> openSettings(Modules.CUSTOMIZE, null), () -> settings != null && settings.module == Modules.CUSTOMIZE);
-		tabs.add(Icons.EDIT_HUD, "Edit HUD", () -> go(new HudEditorScreen(this, null)), null);
+		tabs.add(Icons.EDIT_HUD, "Edit HUD", this::editHud, null);
 		tabs.add(Icons.STORE, "Store", () -> go(new ShopScreen(this)), null);
-		tabs.add(Icons.COSMETICS, "Wardrobe", () -> go(new WardrobeScreen(this)), null);
+		tabs.add(Icons.COSMETICS, "Cosmetics", () -> go(new WardrobeScreen(this)), null);
 		tabs.add(Icons.FRIENDS, "Friends", () -> go(new SocialScreen(this)), null)
 			.badge(() -> SocialClient.incoming.size() + SocialClient.partyInvites.size());
 		tabs.add(Icons.PROFILES, "Profiles", () -> go(new ProfilesScreen(this)), null);
@@ -80,7 +90,10 @@ public class StellarMenuScreen extends UiScreen {
 		tabs.add(Icons.KEYBINDS, "Keybinds", () -> go(new KeybindsScreen(this)), null);
 		if (Links.hasDiscord()) tabs.add(Icons.DISCORD, "Our Discord", () -> Links.openDiscord(this), null);
 		close = root.tree.add(new IconButton(Icons.CLOSE, this::onClose).style(IconButton.Style.CLOSE).iconScale(0.5f).tooltip("Close"));
-		if (openSettingsFor != null) openSettings(openSettingsFor, null);
+		if (openSettingsFor != null) {
+			openSettings(openSettingsFor, null);
+			openedOnMod = parent != null;
+		}
 	}
 
 	/** Opens with a group's card already open (e.g. "info"). */
@@ -95,12 +108,24 @@ public class StellarMenuScreen extends UiScreen {
 		minecraft.gui.setScreen(screen);
 	}
 
+	/** Edit HUD: back to the editor the menu was opened from, or a new one. */
+	private void editHud() {
+		go(parent instanceof HudEditorScreen ? parent : new HudEditorScreen(this, null));
+	}
+
+	/** Esc and the back arrow on a settings page: the grid, or the screen that opened the menu on this mod. */
+	private void leaveSettings() {
+		if (openedOnMod) onClose();
+		else showGrid();
+	}
+
 	/** Shows one module's settings, flashing {@code highlight} (a setting's name) when given. */
 	public void openSettings(Module m, String highlight) {
+		openedOnMod = false;
 		if (settings != null) panel.remove(settings);
 		Runnable edit = m instanceof HudModule hud ? () -> go(new HudEditorScreen(this, hud)) : null;
 		Runnable page = hasOwnScreen(m) ? () -> openPage(m) : null;
-		settings = panel.add(new ModSettingsPage(m, highlight, this::showGrid, edit, page));
+		settings = panel.add(new ModSettingsPage(m, highlight, this::leaveSettings, edit, page));
 		grid.visible = false;
 		if (width > 0) placePages();
 		settings.enter(0);
@@ -128,7 +153,7 @@ public class StellarMenuScreen extends UiScreen {
 		return settings == null || (settings.module != Modules.SETTINGS && settings.module != Modules.CUSTOMIZE);
 	}
 
-	/** The Mod Menu tab: the card grid, leaving the Optimizations section for all mods. */
+	/** The Stellar Mods tab: the card grid, leaving the Optimizations section for all mods. */
 	public void showModMenu() {
 		showGrid();
 		if (grid.showingSection(ModuleGroups.OPTIMIZATIONS)) grid.filter(ModGridPage.ALL);
@@ -142,6 +167,7 @@ public class StellarMenuScreen extends UiScreen {
 
 	/** Back to the card grid. */
 	public void showGrid() {
+		openedOnMod = false;
 		if (settings != null) {
 			panel.remove(settings);
 			settings = null;
@@ -245,8 +271,8 @@ public class StellarMenuScreen extends UiScreen {
 		}
 		if (event.isEscape()) {
 			if (settings != null) {
-				Sfx.back();
-				showGrid();
+				if (!openedOnMod) Sfx.back();
+				leaveSettings();
 			} else if (grid.back()) {
 				Sfx.back();
 			} else {
@@ -287,6 +313,16 @@ public class StellarMenuScreen extends UiScreen {
 	}
 
 	@Override
+	public void onClose() {
+		if (parent == null) {
+			super.onClose();
+			return;
+		}
+		Sfx.close();
+		minecraft.gui.setScreen(parent);
+	}
+
+	@Override
 	public void removed() {
 		StellarConfig.save();
 		super.removed();
@@ -304,7 +340,7 @@ public class StellarMenuScreen extends UiScreen {
 			String title;
 			if (settings != null) title = settings.module.name();
 			else if (grid.openGroup() != null) title = grid.openGroup().name();
-			else title = "Mod Menu";
+			else title = "Mods";
 			float tx = x + ww + 8;
 			Paint.vline(c.g, tx, y + 5, wh - 10, 1, 0x33FFFFFF);
 			// The header and version line sit on the game or the backdrop, not on a panel: always light text.

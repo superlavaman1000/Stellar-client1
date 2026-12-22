@@ -24,7 +24,7 @@ public class CosmeticsModule extends Module {
 	public final BooleanSetting animatedSkies = add(new BooleanSetting("animated_skies", "Animated skies", true));
 
 	public CosmeticsModule() {
-		super("cosmetics", "Cosmetics", "Show your Stellar capes, hats, wings, pets, auras, shield skins, armor trims and skies. Open the Wardrobe or the Shop to choose them.",
+		super("cosmetics", "Cosmetics", "Show your Stellar capes, hats, wings, pets, auras, shield skins, armor trims and skies. Open Cosmetics or the Store to choose them.",
 			Category.COSMETICS, true);
 	}
 

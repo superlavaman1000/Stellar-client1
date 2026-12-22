@@ -76,7 +76,7 @@ public class WardrobeScreen extends UiScreen {
 
 	private final Panel panel = root.tree.add(new Panel(Panel.Style.GLASS));
 	private final IconButton back = root.tree.add(new IconButton(Icons.BACK, this::onClose).tooltip("Back"));
-	private final TextBlock title = root.tree.add(new TextBlock("WARDROBE", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
+	private final TextBlock title = root.tree.add(new TextBlock("COSMETICS", TextRole.HEADING, Tokens.TEXT).tracking(0.5f));
 	private final TextBlock subtitle = root.tree.add(new TextBlock("", TextRole.SMALL, Tokens.TEXT_LABEL));
 	private final TextBlock showLabel = root.tree.add(new TextBlock("Show cosmetics", TextRole.LABEL, Tokens.TEXT_LABEL));
 	private final Toggle show = root.tree.add(new Toggle(() -> Modules.COSMETICS.enabled, on -> {
@@ -103,7 +103,7 @@ public class WardrobeScreen extends UiScreen {
 	private final Button equip = root.tree.add(Button.primary("Equip", this::commit));
 
 	public WardrobeScreen(Screen parent) {
-		super(Component.literal("Stellar Wardrobe"));
+		super(Component.literal("Stellar Cosmetics"));
 		this.parent = parent;
 		List<String> slotNames = Arrays.stream(Cosmetic.Slot.values()).map(s -> s.displayName).toList();
 		slots = root.tree.add(new FilterTabs(slotNames, () -> slot.displayName, name -> {

@@ -156,7 +156,7 @@ public final class Stardust {
 				Cosmetic c = Cosmetic.valueOf(id);
 				if (c.earned != null) {
 					String note = earnedNote(c);
-					Notifications.toast("You earned the " + c.displayName + " cape", (note != null ? note + ". " : "") + "It's in your wardrobe.", c.rarity.color());
+					Notifications.toast("You earned the " + c.displayName + " cape", (note != null ? note + ". " : "") + "It's in your Cosmetics.", c.rarity.color());
 					continue;
 				}
 				if (before < 0) continue;
@@ -164,7 +164,7 @@ public final class Stardust {
 					// A new emote goes on the wheel if there's room.
 					if (price(c) > 0 && !Wardrobe.isEquipped(c)) {
 						boolean added = com.stellarclient.emotes.EmoteWheel.add(c);
-						Notifications.toast("Unlocked " + c.displayName, added ? "It's yours, and on your emote wheel." : "It's yours. Your wheel is full: swap it in from the Wardrobe.", c.rarity.color());
+						Notifications.toast("Unlocked " + c.displayName, added ? "It's yours, and on your emote wheel." : "It's yours. Your wheel is full: swap it in from Cosmetics.", c.rarity.color());
 					}
 				} else if (price(c) > 0 && !Wardrobe.isEquipped(c)) {
 					Wardrobe.toggle(c);

@@ -536,10 +536,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			uiKit(ctx, "world");
 			hudEditorFeather(ctx);
 
-			// Right Shift opens the HUD editor through the real keybind; its STELLAR SETTINGS button opens the menu.
+			// Right Shift opens Stellar Mods through the real keybind.
 			ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
-			ctx.waitForScreen(HudEditorScreen.class);
-			ctx.runOnClient(mc -> ((HudEditorScreen) mc.gui.screen()).openSettings());
 			ctx.waitForScreen(StellarMenuScreen.class);
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("stellar-2-menu");
@@ -3228,9 +3226,11 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("stellar-96-pvpstyles-chip-settings");
 			escape(ctx);
 			animate(ctx, 300);
-			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof StellarMenuScreen m && m.settingsPage() == null)) throw new AssertionError("Esc on the settings should go back to the mod grid");
+			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.pvpstyles.PvpStylesScreen s && s.detail() != null)) throw new AssertionError("Esc on settings opened from a style should go back to that style");
 
-			// Back into PvP Styles from the tab; Esc goes from a style to the list, then back to the menu.
+			// Into PvP Styles from the menu's tab; Esc goes from a style to the list, then back to the menu.
+			ctx.setScreen(() -> new StellarMenuScreen(null));
+			animate(ctx, 400);
 			click(ctx, "the PvP Styles tab", tooltip("PvP Styles"));
 			expectScreen(ctx, com.stellarclient.pvpstyles.PvpStylesScreen.class, "the PvP Styles tab to open PvP Styles again");
 			animate(ctx, 400);
@@ -3632,9 +3632,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 
 	/**
 	 * The Feather-style HUD editor and toasts: Right Shift opens the editor (blurred world, labelled boxes,
-	 * STELLAR SETTINGS), hover and selection states, a mid-drag snap to the screen centre with its guide, scroll
+	 * STELLAR MODS), hover and selection states, a mid-drag snap to the screen centre with its guide, scroll
 	 * scaling, the shortcut legend, the quick-options card, toasts that pause on hover, two window sizes, and the
-	 * STELLAR SETTINGS button opening the mod menu. Screenshots: stellar-93-hud-*.
+	 * STELLAR MODS button opening the mod menu. Screenshots: stellar-93-hud-*.
 	 */
 	private static void hudEditorFeather(ClientGameTestContext ctx) {
 		String p = "stellar-93-hud-";
@@ -3642,7 +3642,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.setScreen(() -> null);
 		ctx.waitTicks(2);
 		ctx.getInput().setCursorPos(2, 2);
-		ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
+		ctx.setScreen(() -> new HudEditorScreen(null, null));
 		ctx.waitForScreen(HudEditorScreen.class);
 		animate(ctx, 600);
 		ctx.takeScreenshot(p + "editor");
@@ -3766,8 +3766,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		animate(ctx, 500);
 		ctx.takeScreenshot(p + "toast-world");
 
-		// STELLAR SETTINGS, clicked with the mouse, opens the mod menu.
-		ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
+		// STELLAR MODS, clicked with the mouse, opens the mod menu.
+		ctx.setScreen(() -> new HudEditorScreen(null, null));
 		ctx.waitForScreen(HudEditorScreen.class);
 		animate(ctx, 300);
 		double[] button = ctx.computeOnClient(mc -> {
@@ -3929,7 +3929,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			restCursor(ctx);
 			animate(ctx, 500);
 			ctx.takeScreenshot(sp + "pause-menu");
-			pauseHover(ctx, "Stellar Settings", 400);
+			pauseHover(ctx, "Stellar Mods", 400);
 			ctx.takeScreenshot(sp + "pause-hover");
 			restCursor(ctx);
 			ctx.runOnClient(mc -> mc.gui.setScreen(com.stellarclient.compat.Screens.options(mc.gui.screen())));
@@ -4023,8 +4023,19 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(StellarClientGameTest::resetAll);
 			ctx.waitTicks(20);
 
-			// ---- HUD editor: Right Shift, drag FPS to the centre (snaps), scroll to scale, Ctrl+Z twice, STELLAR SETTINGS.
+			// ---- Right Shift opens Stellar Mods; Right Shift or Esc closes it again. Its Edit HUD tab opens the editor.
 			ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
+			expectScreen(ctx, StellarMenuScreen.class, "Right Shift to open Stellar Mods");
+			animate(ctx, 400);
+			ctx.takeScreenshot(p + "rshift");
+			ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
+			expectScreen(ctx, null, "Right Shift in Stellar Mods to close it");
+			ctx.getInput().pressKey(InputConstants.KEY_RSHIFT);
+			expectScreen(ctx, StellarMenuScreen.class, "Right Shift to open Stellar Mods again");
+			animate(ctx, 400);
+
+			// ---- HUD editor: the Edit HUD tab, drag FPS to the centre (snaps), scroll to scale, Ctrl+Z twice, STELLAR MODS.
+			click(ctx, "the Edit HUD tab", tooltip("Edit HUD"));
 			ctx.waitForScreen(HudEditorScreen.class);
 			animate(ctx, 400);
 			HudModule fps = StellarHud.MODULES.get(0);
@@ -4054,8 +4065,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			if (undone[0] != at[0] || undone[1] != at[1] || undone[2] != Math.round(scaleBefore * 100)) {
 				throw new AssertionError("Ctrl+Z twice didn't undo the drag and scale: " + undone[0] + "," + undone[1] + " x" + undone[2]);
 			}
-			click(ctx, "STELLAR SETTINGS", n -> n.getClass().getSimpleName().equals("SettingsButton"));
-			expectScreen(ctx, StellarMenuScreen.class, "STELLAR SETTINGS to open the mod menu");
+			// A mod's full settings opened from the editor: Esc comes straight back to the editor.
+			ctx.setScreen(() -> new StellarMenuScreen(net.minecraft.client.Minecraft.getInstance().gui.screen(), fps));
+			animate(ctx, 400);
+			escape(ctx);
+			expectScreen(ctx, HudEditorScreen.class, "Esc in a mod's settings to return to the HUD editor that opened them");
+			animate(ctx, 400);
+			click(ctx, "STELLAR MODS", n -> n.getClass().getSimpleName().equals("SettingsButton"));
+			expectScreen(ctx, StellarMenuScreen.class, "STELLAR MODS to open the mod menu");
 			animate(ctx, 500);
 
 			// ---- Mod menu: a filter pill, the search, a card's Enabled button, its gear. The pills need a wide
@@ -4225,6 +4242,19 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> Wardrobe.clear());
 			escape(ctx);
 			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "the pause menu");
+			animate(ctx, 400);
+			// Esc in Stellar Mods goes back one step at a time: a mod's settings, the grid, the pause menu.
+			click(ctx, "Stellar Mods", button("Stellar Mods"));
+			expectScreen(ctx, StellarMenuScreen.class, "the pause menu's Stellar Mods button to open the mod menu");
+			animate(ctx, 400);
+			ctx.runOnClient(mc -> menu(mc).openSettings(Modules.CROSSHAIR, null));
+			animate(ctx, 300);
+			escape(ctx);
+			expectScreen(ctx, StellarMenuScreen.class, "Esc in a mod's settings to return to the grid");
+			if (!ctx.computeOnClient(mc -> menu(mc).settingsPage() == null)) throw new AssertionError("Esc in a mod's settings didn't show the grid");
+			animate(ctx, 300);
+			escape(ctx);
+			expectScreen(ctx, com.stellarclient.gui.StellarPauseScreen.class, "Esc in Stellar Mods to return to the pause menu");
 			animate(ctx, 400);
 			click(ctx, "the Cosmetics icon", tooltip("Cosmetics"));
 			expectScreen(ctx, WardrobeScreen.class, "the Cosmetics icon to open the Wardrobe");

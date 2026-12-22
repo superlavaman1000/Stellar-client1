@@ -70,7 +70,7 @@ public final class MenuLinks {
 	}
 
 	/**
-	 * The one accent button of a Feather-style menu column (Stellar Mods, Stellar Settings): solid accent on
+	 * The one accent button of a Feather-style menu column (Stellar Mods): solid accent on
 	 * the left fading into a dark accent on the right, like Feather's STORE button, with a soft glow on hover.
 	 */
 	public static Button featherPrimary(String text, Runnable onClick) {
