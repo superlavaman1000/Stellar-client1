@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stellarclient.cosmetics.voxel.Mesh;
 import com.stellarclient.cosmetics.voxel.Model;
 import com.stellarclient.module.Modules;
+import com.stellarclient.performance.FrameCosts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -35,8 +36,6 @@ import org.joml.Vector3f;
 *///?} else
 public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public static final Identifier WHITE = Identifier.fromNamespaceAndPath("stellar", "textures/cosmetics/white.png");
-	/** Blocks from the camera beyond which models are drawn from their coarser copies (see Model.Part.far). */
-	private static final double FAR = 12;
 	private static final Cosmetic.Slot[] MODEL_SLOTS = {Cosmetic.Slot.HAT, Cosmetic.Slot.BACK, Cosmetic.Slot.PET};
 	/** Per player: the springy copies of the pulls on swinging parts, {drag, its speed, sideways drag, its speed, age, phase}. */
 	private static final Map<Integer, float[]> SPRINGS = new HashMap<>();
@@ -102,6 +101,15 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 		SubmitNodeCollector collector = SubmitNodeCollector.of(buffers);
 	*///?}
+		long start = FrameCosts.start();
+		try {
+			draw(poseStack, collector, lightCoords, state);
+		} finally {
+			FrameCosts.add("Cosmetics", start);
+		}
+	}
+
+	private void draw(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state) {
 		boolean preview = state.id == PreviewAvatar.ID;
 		boolean cape = cape(poseStack, collector, lightCoords, state, preview);
 		// Props and effects of an emote being played (a phone, a ride, sparks): part of the emote, not something worn.
@@ -129,8 +137,8 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		float t = state.ageInTicks;
 		float move = Math.min(1, state.walkAnimationSpeed);
 		boolean helmet = !state.headEquipment.isEmpty();
-		// Far away, the finest models are drawn from their coarser copies: the detail is smaller than a pixel there.
-		boolean far = !preview && state.distanceToCameraSq > FAR * FAR;
+		// Far away and in crowds, models are drawn from their coarser copies: the detail is smaller than a pixel there.
+		int detail = Crowd.detail(state);
 		boolean elytra = state.chestEquipment.is(Items.ELYTRA) || state.isFallFlying;
 		boolean chestplate = !state.chestEquipment.isEmpty() && !elytra;
 		pose(state, cape, pose);
@@ -143,7 +151,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			if (c == null) continue;
 			if (c.slot == Cosmetic.Slot.HAT && helmet && Modules.COSMETICS.hideHatsUnderHelmets.get()) continue;
 			if (c.slot == Cosmetic.Slot.BACK && elytra) continue;
-			if (c.slot == Cosmetic.Slot.PET && state.id != PreviewAvatar.ID && !Modules.COSMETICS.pets.get()) continue;
+			if (c.slot == Cosmetic.Slot.PET && state.id != PreviewAvatar.ID && (detail == Crowd.DISTANT || !Modules.COSMETICS.pets.get())) continue;
 			Model model = CosmeticModels.get(c);
 			if (model == null) continue;
 			if (model.follow != null && wearer != null && inWorld(state)) {
@@ -173,7 +181,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				}
 				if (part.anchor == Model.Anchor.HEAD && helmet) poseStack.scale(1.12f, 1.12f, 1.12f);
 				poseStack.mulPose(part.transform(pose, ride, scratch));
-				submitMesh(collector, poseStack, far && part.far != null ? part.far : part.mesh, lightCoords);
+				submitMesh(collector, poseStack, part.mesh(detail), lightCoords);
 				poseStack.popPose();
 			}
 		}
@@ -346,6 +354,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	}
 
 	private static void emit(PoseStack.Pose pose, VertexConsumer buf, Mesh mesh, int group, int light) {
+		long start = FrameCosts.start();
 		float[] pos = mesh.pos[group];
 		int[] col = mesh.color[group];
 		byte[] dir = mesh.dir[group];
@@ -357,5 +366,6 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 					.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, n[0], n[1], n[2]);
 			}
 		}
+		FrameCosts.add("Cosmetics", start);
 	}
 }

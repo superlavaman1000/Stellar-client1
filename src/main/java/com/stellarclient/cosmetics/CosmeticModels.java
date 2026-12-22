@@ -26,6 +26,7 @@ public final class CosmeticModels {
 				if (c.model == null) continue;
 				try {
 					Model m = c.model.get();
+					for (Model.Part part : m.parts) part.distant(); // now, not when the first crowd comes into view
 					synchronized (MODELS) {
 						MODELS.put(c, m);
 					}
@@ -34,7 +35,15 @@ public final class CosmeticModels {
 				}
 			}
 			StellarClient.LOGGER.info("Built {} cosmetic models in {} ms", MODELS.size(), (System.nanoTime() - start) / 1_000_000);
-		});
+		}, CosmeticModels::inBackground);
+	}
+
+	/** Runs a task on its own low-priority thread, so the game's own loading gets the processor first. */
+	public static void inBackground(Runnable task) {
+		Thread thread = new Thread(task, "Stellar models");
+		thread.setDaemon(true);
+		thread.setPriority(Thread.MIN_PRIORITY);
+		thread.start();
 	}
 
 	/** The model, or null while it's still being built (or for capes and auras). */

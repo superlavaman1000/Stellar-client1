@@ -94,6 +94,13 @@ public final class Model {
 		 * wearer is far away (the fine detail is smaller than a screen pixel there); otherwise null.
 		 */
 		public final Mesh far;
+		private Mesh distant;
+
+		/** The mesh for a Crowd level of detail. */
+		public Mesh mesh(int detail) {
+			return detail == com.stellarclient.cosmetics.Crowd.DISTANT ? distant() : detail == com.stellarclient.cosmetics.Crowd.FAR && far != null ? far : mesh;
+		}
+
 		/** The voxels the mesh was baked from (for exporting the model). */
 		public final Voxels voxels;
 		public final Anchor anchor;
@@ -111,6 +118,21 @@ public final class Model {
 			this.mesh = voxels.bake();
 			this.far = voxels.res < 0.5f ? voxels.coarse().bake() : null;
 			this.anchor = anchor;
+		}
+
+		/**
+		 * The part in voxels no finer than a skin pixel, for wearers so far off that one is about a screen pixel.
+		 * Baked with the model (CosmeticModels). A part too thin to survive that keeps its finer copy.
+		 */
+		public Mesh distant() {
+			if (distant == null) {
+				Mesh finer = far != null ? far : mesh;
+				Voxels v = voxels;
+				while (v.res < 1) v = v.coarse();
+				Mesh coarse = v == voxels ? finer : v.bake();
+				distant = coarse.faces() * 10 < finer.faces() ? finer : coarse;
+			}
+			return distant;
 		}
 
 		/** Moves the part's origin (its pivot) to x, y, z pixels. */

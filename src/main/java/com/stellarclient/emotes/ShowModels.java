@@ -98,7 +98,7 @@ final class ShowModels {
 				StellarClient.LOGGER.error("Could not build the emote props", e);
 			}
 			StellarClient.LOGGER.info("Built the emote props in {} ms", (System.nanoTime() - start) / 1_000_000);
-		});
+		}, com.stellarclient.cosmetics.CosmeticModels::inBackground);
 	}
 
 	/** True once every prop is built. */

@@ -15,6 +15,8 @@ public class CosmeticsModule extends Module {
 	public final BooleanSetting auras = add(new BooleanSetting("auras", "Show auras", true));
 	public final NumberSetting auraAmount = add(new NumberSetting("aura_amount", "Aura particles", 100, 25, 200, 25, "%"));
 	public final BooleanSetting firstPersonAuras = add(new BooleanSetting("first_person_auras", "Your aura in first person", false));
+	/** In a crowd, how many of the nearest players keep the finer models (Crowd). */
+	public final NumberSetting fullDetail = add(new NumberSetting("full_detail", "Players in full detail in a crowd", 20, 5, 100, 5, ""));
 	public final BooleanSetting hideHatsUnderHelmets = add(new BooleanSetting("hide_hats_helmet", "Hide hats while wearing a helmet", true));
 
 	public final BooleanSetting shieldSkins = add(new BooleanSetting("shield_skins", "Show shield skins", true));
