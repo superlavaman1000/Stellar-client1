@@ -4,9 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.stellarclient.StellarClient;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
+import com.stellarclient.config.SafeFiles;
 import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.Map;
@@ -65,13 +63,13 @@ public final class Wardrobe {
 	}
 
 	public static void load() {
-		if (!Files.exists(FILE)) return;
-		try (Reader reader = Files.newBufferedReader(FILE)) {
-			JsonObject root = GSON.fromJson(reader, JsonObject.class);
+		JsonObject root = SafeFiles.read(FILE, text -> GSON.fromJson(text, JsonObject.class));
+		if (root == null) return;
+		try {
 			for (Cosmetic.Slot slot : Cosmetic.Slot.values()) {
-				if (slot == Cosmetic.Slot.EMOTE || !root.has(slot.name().toLowerCase())) continue;
+				if (slot == Cosmetic.Slot.EMOTE || !root.has(slot.name().toLowerCase(java.util.Locale.ROOT))) continue;
 				try {
-					EQUIPPED.put(slot, Cosmetic.valueOf(root.get(slot.name().toLowerCase()).getAsString()));
+					EQUIPPED.put(slot, Cosmetic.valueOf(root.get(slot.name().toLowerCase(java.util.Locale.ROOT)).getAsString()));
 				} catch (IllegalArgumentException ignored) {
 					// a cosmetic that no longer exists
 				}
@@ -84,13 +82,10 @@ public final class Wardrobe {
 
 	public static void save() {
 		JsonObject root = new JsonObject();
-		EQUIPPED.forEach((slot, c) -> root.addProperty(slot.name().toLowerCase(), c.name()));
+		EQUIPPED.forEach((slot, c) -> root.addProperty(slot.name().toLowerCase(java.util.Locale.ROOT), c.name()));
 		if (trimColor != null) root.addProperty("trim_color", trimColor.name());
 		try {
-			Files.createDirectories(FILE.getParent());
-			try (Writer writer = Files.newBufferedWriter(FILE)) {
-				GSON.toJson(root, writer);
-			}
+			SafeFiles.write(FILE, GSON.toJson(root));
 		} catch (Exception e) {
 			StellarClient.LOGGER.error("Could not save {}", FILE, e);
 		}

@@ -7,8 +7,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.stellarclient.StellarClient;
 import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -69,20 +67,17 @@ public final class Profiles {
 
 	public static Profile get(String name) {
 		Path p = file(name);
-		return Files.exists(p) ? read(p) : null;
+		return read(p);
 	}
 
 	private static Profile read(Path p) {
-		try (Reader reader = Files.newBufferedReader(p)) {
-			JsonObject root = GSON.fromJson(reader, JsonObject.class);
+		return SafeFiles.read(p, text -> {
+			JsonObject root = GSON.fromJson(text, JsonObject.class);
 			List<String> servers = new ArrayList<>();
 			if (root.has("servers")) for (JsonElement e : root.getAsJsonArray("servers")) servers.add(e.getAsString());
 			JsonObject modules = root.has("modules") ? root.getAsJsonObject("modules") : new JsonObject();
 			return new Profile(root.get("name").getAsString(), servers, modules);
-		} catch (Exception e) {
-			StellarClient.LOGGER.error("Could not read profile {}", p, e);
-			return null;
-		}
+		});
 	}
 
 	private static void write(Profile profile) {
@@ -93,10 +88,7 @@ public final class Profiles {
 		root.add("servers", servers);
 		root.add("modules", profile.modules());
 		try {
-			Files.createDirectories(DIR);
-			try (Writer writer = Files.newBufferedWriter(file(profile.name()))) {
-				GSON.toJson(root, writer);
-			}
+			SafeFiles.write(file(profile.name()), GSON.toJson(root));
 		} catch (IOException e) {
 			StellarClient.LOGGER.error("Could not save profile {}", profile.name(), e);
 		}
@@ -122,7 +114,7 @@ public final class Profiles {
 
 	public static void delete(String name) {
 		try {
-			Files.deleteIfExists(file(name));
+			SafeFiles.delete(file(name));
 		} catch (IOException e) {
 			StellarClient.LOGGER.error("Could not delete profile {}", name, e);
 		}

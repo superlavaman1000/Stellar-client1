@@ -1,9 +1,9 @@
 // Launcher settings, saved as settings.json in the launcher folder.
-const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const paths = require('./paths');
 const appearance = require('./appearance');
+const { writeJson, readJson } = require('./safe-file');
 
 /** Memory for Minecraft that leaves the rest of the PC room to breathe: 4 GB, less on small machines. */
 function defaultMemoryMb() {
@@ -43,7 +43,7 @@ const file = () => path.join(paths.root(), 'settings.json');
 function get() {
   if (!cache) {
     try {
-      cache = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(file(), 'utf8')) };
+      cache = { ...DEFAULTS, ...readJson(file()) };
     } catch {
       cache = { ...DEFAULTS };
     }
@@ -92,8 +92,7 @@ function save(patch) {
 }
 
 function write(next) {
-  fs.mkdirSync(paths.root(), { recursive: true });
-  fs.writeFileSync(file(), JSON.stringify(next, null, 2));
+  writeJson(file(), next);
   cache = next;
   return { ...next };
 }

@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const paths = require('./paths');
+const { replaceFile } = require('./safe-file');
 const { clientId } = require('./auth-config');
 const { isNetworkError, statusOf } = require('./friendly');
 
@@ -92,8 +93,7 @@ function readStore() {
 function writeStore(store) {
   const json = JSON.stringify(store);
   const data = encryptionAvailable() ? safeStorage.encryptString(json) : Buffer.from(json, 'utf8');
-  fs.mkdirSync(paths.root(), { recursive: true });
-  fs.writeFileSync(file(), data);
+  replaceFile(file(), data);
 }
 
 function activeAccount(store) {

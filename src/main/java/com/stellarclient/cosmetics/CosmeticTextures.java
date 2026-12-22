@@ -53,7 +53,7 @@ public final class CosmeticTextures {
 		Identifier existing = CAPES.get(c);
 		if (existing != null || CAPES.containsKey(c)) return existing;
 		Minecraft mc = Minecraft.getInstance();
-		Identifier id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "cosmetics/" + c.name().toLowerCase());
+		Identifier id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "cosmetics/" + c.name().toLowerCase(java.util.Locale.ROOT));
 		try (java.io.InputStream in = mc.getResourceManager().getResource(c.artTexture()).orElseThrow().open();
 			NativeImage face = NativeImage.read(in)) {
 			NativeImage image = new NativeImage(64 * K, 32 * K, false);

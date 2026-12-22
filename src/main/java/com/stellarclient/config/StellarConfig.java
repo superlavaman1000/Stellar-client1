@@ -13,9 +13,6 @@ import com.stellarclient.module.Module;
 import com.stellarclient.module.Modules;
 import com.stellarclient.setting.Setting;
 import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -38,13 +35,9 @@ public final class StellarConfig {
 	}
 
 	public static void load() {
-		if (!Files.exists(FILE)) {
-			save();
-			return;
-		}
-		try (Reader reader = Files.newBufferedReader(FILE)) {
-			JsonObject root = GSON.fromJson(reader, JsonObject.class);
-			if (root == null) root = new JsonObject();
+		JsonObject root = SafeFiles.read(FILE, text -> GSON.fromJson(text, JsonObject.class));
+		if (root == null) root = new JsonObject();
+		try {
 			if (root.has("modules")) applyModules(root.getAsJsonObject("modules"));
 			if (root.has("keys")) Keybinds.fromJson(root.getAsJsonObject("keys"));
 			if (root.has("active_profile") && !root.get("active_profile").isJsonNull()) Profiles.setActiveName(root.get("active_profile").getAsString());
@@ -55,7 +48,7 @@ public final class StellarConfig {
 				if (editor.has("menu_show_all")) menuShowAll = editor.get("menu_show_all").getAsBoolean();
 			}
 		} catch (Exception e) {
-			StellarClient.LOGGER.error("Could not read {}, using defaults", FILE, e);
+			StellarClient.LOGGER.error("Some of {} could not be read", FILE, e);
 		}
 		save(); // writes any modules or settings added since the file was created
 	}
@@ -63,7 +56,13 @@ public final class StellarConfig {
 	/** Applies a saved set of modules (from the config file or a profile). Modules it doesn't mention are left alone. */
 	public static void applyModules(JsonObject modules) {
 		for (Module module : Modules.all()) {
-			if (modules.has(module.id())) readModule(module, modules.getAsJsonObject(module.id()));
+			if (!modules.has(module.id())) continue;
+			try {
+				readModule(module, modules.getAsJsonObject(module.id()));
+			} catch (RuntimeException e) {
+				// One bad value (a hand-edited or older file) must not reset every module after it.
+				StellarClient.LOGGER.warn("Could not read all settings of {}", module.id(), e);
+			}
 		}
 		Modules.PVP_ENGINE.resync();
 	}
@@ -95,7 +94,12 @@ public final class StellarConfig {
 			JsonObject settings = m.getAsJsonObject("settings");
 			for (Setting<?> setting : module.settings()) {
 				JsonElement value = settings.get(setting.id());
-				if (value != null) setting.fromJson(value);
+				if (value == null) continue;
+				try {
+					setting.fromJson(value);
+				} catch (RuntimeException e) {
+					StellarClient.LOGGER.warn("Bad value for {} of {}, keeping the usual one", setting.id(), module.id(), e);
+				}
 			}
 			module.migrate(settings);
 		}
@@ -154,10 +158,7 @@ public final class StellarConfig {
 		root.add("keys", Keybinds.toJson());
 		root.addProperty("active_profile", Profiles.active());
 		try {
-			Files.createDirectories(FILE.getParent());
-			try (Writer writer = Files.newBufferedWriter(FILE)) {
-				GSON.toJson(root, writer);
-			}
+			SafeFiles.write(FILE, GSON.toJson(root));
 		} catch (IOException e) {
 			StellarClient.LOGGER.error("Could not save {}", FILE, e);
 		}

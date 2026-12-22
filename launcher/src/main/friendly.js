@@ -37,8 +37,20 @@ function isBusyError(err) {
   return status === 403 && /github/i.test(String(err?.message || '') + String(err?.url || ''));
 }
 
+/** What the PC's own disk said no to, in plain words, or null. */
+function diskMessage(err) {
+  if (err?.code === 'ENOSPC') return 'Your disk is full. Free up some space and try again.';
+  const fileCall = /^(open|copyfile|rename|unlink|rmdir|rm|write|mkdir|cp)$/.test(String(err?.syscall || ''));
+  if (err?.code === 'EBUSY' || (fileCall && (err.code === 'EPERM' || err.code === 'EACCES'))) {
+    return 'Another program is using a file Stellar needs. Close Minecraft if it is still open, then try again.';
+  }
+  return null;
+}
+
 /** The player-facing sentence for a network/server failure, or null when the message is already fine. */
 function friendlyMessage(err) {
+  const disk = diskMessage(err);
+  if (disk) return disk;
   if (isNetworkError(err)) return OFFLINE;
   if (isBusyError(err)) return BUSY;
   const text = String(err?.message || err || '');

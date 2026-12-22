@@ -25,6 +25,6 @@ public class CoordinatesModule extends TextModule {
 	@Override
 	protected String label(Minecraft mc) {
 		if (mc.player == null || com.stellarclient.data.ServerRules.hidesCoordinates(mc)) return "";
-		return mc.player.getDirection().getName().substring(0, 1).toUpperCase();
+		return mc.player.getDirection().getName().substring(0, 1).toUpperCase(java.util.Locale.ROOT);
 	}
 }

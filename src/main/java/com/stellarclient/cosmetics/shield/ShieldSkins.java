@@ -244,7 +244,7 @@ public final class ShieldSkins {
 	/** Uploads the skin's textures the first time it is drawn; after that a moving skin gets its next frame here. */
 	private static void textures(Cosmetic c, Skin s) {
 		long now = System.currentTimeMillis();
-		String name = c.name().toLowerCase();
+		String name = c.name().toLowerCase(java.util.Locale.ROOT);
 		if (s.texture == null) {
 			s.texture = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "shield_skins/" + name);
 			s.base = new DynamicTexture(() -> "stellar shield " + name, image(s.pixels));

@@ -63,7 +63,7 @@ public final class SkyIcons {
 			StellarClient.LOGGER.warn("Couldn't draw the picture of {}", c, e);
 			px = new int[][] {new int[CARD * CARD], new int[STAGE_W * STAGE_H]};
 		}
-		String name = c.name().toLowerCase();
+		String name = c.name().toLowerCase(java.util.Locale.ROOT);
 		CARDS.put(c, register("sky_icons/" + name, px[0], CARD, CARD));
 		STAGES.put(c, register("sky_icons/" + name + "_stage", px[1], STAGE_W, STAGE_H));
 		return true;

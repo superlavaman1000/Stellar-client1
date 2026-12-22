@@ -94,10 +94,11 @@ public final class Notifications {
 		if (TOASTS.isEmpty()) return;
 		if (screen instanceof UiScreen ui && ui.modalOpen()) {
 			long nowNs = System.nanoTime();
-			long dt = Math.round(Math.min(100f, (nowNs - lastFrame) / 1_000_000f));
+			long dt = (nowNs - lastFrame) / 1_000_000;
 			lastFrame = nowNs;
+			long now = System.currentTimeMillis();
 			for (Toast t : TOASTS) {
-				t.at += dt;
+				t.at = Math.min(now, t.at + dt);
 				if (t.leaving()) t.leavingAt += dt;
 			}
 			return;
@@ -323,7 +324,8 @@ public final class Notifications {
 	/** Called by the HUD layer (no screen open) and after any screen draws (so menus never blur a toast). */
 	private static void render(GuiGraphicsExtractor g, double mx, double my) {
 		long nowNs = System.nanoTime();
-		float dt = Math.min(100f, (nowNs - lastFrame) / 1_000_000f);
+		long passed = (nowNs - lastFrame) / 1_000_000;
+		float dt = Math.min(100f, passed);
 		lastFrame = nowNs;
 		if (TOASTS.isEmpty()) return;
 		long now = System.currentTimeMillis();
@@ -357,7 +359,8 @@ public final class Notifications {
 			if (vis <= 0.02f) continue;
 
 			boolean hovered = !t.leaving() && mx >= x && mx < x + w && my >= y && my < y + h;
-			if (hovered) t.at += Math.round(dt);
+			// The whole frame, not the capped one: below 10 FPS a hovered toast would still run out.
+			if (hovered) t.at = Math.min(now, t.at + passed);
 			if (!t.leaving() && now - t.at > SHOW_MS) t.leavingAt = now;
 
 			Paint.pushAlpha(vis);

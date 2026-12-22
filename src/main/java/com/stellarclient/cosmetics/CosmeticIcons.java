@@ -35,7 +35,7 @@ public final class CosmeticIcons {
 		if (existing != null) return existing;
 		NativeImage img = build(c);
 		if (img == null) return null;
-		Identifier id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "cosmetic_icons/" + c.name().toLowerCase());
+		Identifier id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "cosmetic_icons/" + c.name().toLowerCase(java.util.Locale.ROOT));
 		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "stellar icon " + c.name(), img));
 		ICONS.put(c, id);
 		return id;
@@ -92,9 +92,9 @@ public final class CosmeticIcons {
 		sheet.writeToFile(dir.resolve("aura_sprites.png"));
 		sheet.close();
 		for (Cosmetic c : Cosmetic.values()) {
-			Path out = dir.resolve(c.name().toLowerCase() + ".png");
+			Path out = dir.resolve(c.name().toLowerCase(java.util.Locale.ROOT) + ".png");
 			Model model = CosmeticModels.get(c);
-			if (model != null) Files.writeString(models.resolve(c.name().toLowerCase() + ".json"), com.stellarclient.cosmetics.voxel.ModelExport.json(model));
+			if (model != null) Files.writeString(models.resolve(c.name().toLowerCase(java.util.Locale.ROOT) + ".json"), com.stellarclient.cosmetics.voxel.ModelExport.json(model));
 			if (c.slot == Cosmetic.Slot.CAPE) {
 				try (InputStream in = mc.getResourceManager().getResource(c.artTexture()).orElseThrow().open()) {
 					Files.write(out, in.readAllBytes());

@@ -74,6 +74,9 @@ async function installMod(instanceId, projectId, onProgress = () => {}) {
 
   const installed = { ...(instance.mods || {}) };
   const added = [];
+  // Everything is looked up before anything is downloaded: a mod whose dependency has no build for this
+  // version must not end up in the folder without it (the game wouldn't start).
+  const picked = [];
   const queue = [{ ref: projectId, root: true }];
   const visited = new Set();
 
@@ -92,7 +95,15 @@ async function installMod(instanceId, projectId, onProgress = () => {}) {
     }
     const version = versions[0];
     const file = primaryFile(version);
-    const filename = safeFileName(file.filename);
+    picked.push({ id, project, version, file, filename: safeFileName(file.filename) });
+
+    for (const dep of version.dependencies || []) {
+      if (dep.dependency_type === 'required' && dep.project_id) queue.push({ ref: dep.project_id, root: false });
+    }
+  }
+
+  // What a mod needs first, the mod itself last: a download that fails leaves no mod without what it needs.
+  for (const { id, project, version, file, filename } of picked.reverse()) {
     onProgress(`Downloading ${filename}`);
 
     // Replace an older file of the same mod.
@@ -111,14 +122,9 @@ async function installMod(instanceId, projectId, onProgress = () => {}) {
       icon: project.icon_url || null,
     };
     added.push(installed[id]);
-
-    for (const dep of version.dependencies || []) {
-      if (dep.dependency_type === 'required' && dep.project_id) queue.push({ ref: dep.project_id, root: false });
-    }
+    instances.update(instanceId, { mods: installed });
   }
-
-  instances.update(instanceId, { mods: installed });
-  return added;
+  return added.reverse();
 }
 
 function removeMod(instanceId, projectId) {

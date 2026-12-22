@@ -6,6 +6,7 @@ const os = require('os');
 const AdmZip = require('adm-zip');
 const instances = require('./instances');
 const settings = require('./settings');
+const profileSettings = require('./profile-settings');
 const modcheck = require('./modcheck');
 
 /** mod id -> jar file name, read from each jar's fabric.mod.json (disabled jars included). */
@@ -68,6 +69,9 @@ function analyze(instanceId, logLines, startedAt) {
   }
   const text = `${logLines.join('\n')}\n${report}`;
   const mods = modIndex(instanceId);
+  // What the game really started with: the profile's own settings win over the launcher's.
+  const own = instances.get(instanceId).settings || {};
+  const used = profileSettings.effective(settings.get(), { settings: own });
   const modName = (id) => (mods[id] ? mods[id].name : id);
   const result = (title, explanation, fix = null) => ({ title, explanation, fix, crashReport });
 
@@ -96,25 +100,27 @@ function analyze(instanceId, logLines, startedAt) {
 
   // Wrong Java version.
   if (/UnsupportedClassVersionError|class file version [\d.]+|requires (?:Java|java) \d+|has been compiled by a more recent version/.test(text)) {
-    const custom = settings.get().javaPath;
+    const custom = used.javaPath;
     return result(
       'Wrong Java version',
       'This version of Minecraft or one of its mods needs a newer Java than the one used.' +
-        (custom ? ' You set a custom Java path in Settings.' : ''),
+        (custom ? ` You set a custom Java path in ${own.javaPath ? "this profile's Settings" : 'Settings'}.` : ''),
       custom ? { label: 'Use the Java Stellar picks automatically', action: { type: 'reset-java' } } : null
     );
   }
 
   // Out of memory.
   if (/java\.lang\.OutOfMemoryError|Could not reserve enough space for object heap|GC overhead limit exceeded/.test(text)) {
-    const current = settings.get().memoryMb;
+    const current = used.memoryMb;
     const max = Math.floor((os.totalmem() / 1024 / 1024) * 0.75);
     const next = Math.min(max, current + 2048);
     if (/Could not reserve enough space/.test(text)) {
+      // 4 GB is enough for most; a game that asked for no more than that gets half.
+      const less = current > 4096 ? 4096 : Math.max(1024, Math.round(current / 2 / 512) * 512);
       return result(
         'Not enough free memory to start',
         `Minecraft asked for ${current} MB but your computer couldn't give it that much.`,
-        { label: 'Lower memory to 4 GB', action: { type: 'set-memory', mb: Math.min(current, 4096) } }
+        less < current ? { label: `Lower memory to ${less} MB`, action: { type: 'set-memory', mb: less } } : null
       );
     }
     return result(
@@ -146,8 +152,9 @@ function analyze(instanceId, logLines, startedAt) {
     );
   }
 
-  // Shaders.
-  if (/(?:iris|oculus|optifine)[^\n]*(?:shader|Shader)|shaderpack|Failed to (?:compile|link) shader/i.test(text) && /shader/i.test(text)) {
+  // Shaders: only when one failed to build or Iris itself threw. Iris writes about shader packs in every log, also
+  // when none is on, so the word alone says nothing.
+  if (/ShaderCompileException|Failed to (?:compile|link) shader|(?:Exception|Error)\b[^\n]*\n\s*at (?:net\.irisshaders|net\.coderbot\.iris)\./i.test(text)) {
     return result(
       'A shader pack crashed the game',
       'The shader pack you picked doesn\'t work with this setup. Stellar can turn shaders off so the game starts.',
@@ -217,11 +224,15 @@ async function applyFix(instanceId, action, deps) {
       return `Installed ${added.map((a) => a.title).join(', ')}`;
     }
     case 'set-memory': {
-      const current = settings.get();
-      settings.save({ memoryMb: action.mb });
-      return `Minecraft now gets ${action.mb} MB (was ${current.memoryMb} MB).`;
+      const own = instances.get(instanceId).settings?.memoryMb;
+      const before = own ?? settings.get().memoryMb;
+      // A profile with its own memory never looks at the launcher's Settings.
+      if (own != null) instances.saveSettings(instanceId, { memoryMb: action.mb });
+      else settings.save({ memoryMb: action.mb });
+      return `Minecraft now gets ${action.mb} MB (was ${before} MB).`;
     }
     case 'reset-java': {
+      if (instances.get(instanceId).settings?.javaPath) instances.saveSettings(instanceId, { javaPath: null });
       settings.save({ javaPath: '' });
       return 'Stellar will pick the right Java automatically.';
     }

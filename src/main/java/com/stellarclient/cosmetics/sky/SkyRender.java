@@ -103,7 +103,7 @@ public final class SkyRender {
 		NativeImage img = new NativeImage(SkyAtlas.WIDTH, p.height, false);
 		for (int y = 0; y < p.height; y++)
 			for (int x = 0; x < SkyAtlas.WIDTH; x++) img.setPixel(x, y, p.pixels[y * SkyAtlas.WIDTH + x]);
-		String name = p.cosmetic.name().toLowerCase();
+		String name = p.cosmetic.name().toLowerCase(java.util.Locale.ROOT);
 		Identifier id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "sky/" + name);
 		DynamicTexture texture = new DynamicTexture(() -> "stellar sky " + name, img);
 		Minecraft.getInstance().getTextureManager().register(id, texture);

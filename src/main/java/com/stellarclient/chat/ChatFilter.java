@@ -8,12 +8,10 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.stellarclient.StellarClient;
+import com.stellarclient.config.SafeFiles;
 import com.stellarclient.module.Modules;
 import com.stellarclient.social.Notifications;
 import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -130,25 +128,16 @@ public final class ChatFilter {
 
 	private static void load() {
 		blocked.clear();
-		if (!Files.exists(FILE)) return;
-		try (Reader reader = Files.newBufferedReader(FILE)) {
-			List<String> words = GSON.fromJson(reader, new TypeToken<List<String>>() { }.getType());
-			if (words != null) {
-				for (String w : words) {
-					if (w != null && !w.isBlank()) blocked.add(w.trim().toLowerCase(Locale.ROOT));
-				}
-			}
-		} catch (IOException | RuntimeException e) {
-			StellarClient.LOGGER.warn("Couldn't read the chat filter", e);
+		List<String> words = SafeFiles.read(FILE, text -> GSON.fromJson(text, new TypeToken<List<String>>() { }.getType()));
+		if (words == null) return;
+		for (String w : words) {
+			if (w != null && !w.isBlank()) blocked.add(w.trim().toLowerCase(Locale.ROOT));
 		}
 	}
 
 	private static void save() {
 		try {
-			Files.createDirectories(FILE.getParent());
-			try (Writer writer = Files.newBufferedWriter(FILE)) {
-				GSON.toJson(blocked, writer);
-			}
+			SafeFiles.write(FILE, GSON.toJson(blocked));
 		} catch (IOException e) {
 			StellarClient.LOGGER.warn("Couldn't save the chat filter", e);
 		}

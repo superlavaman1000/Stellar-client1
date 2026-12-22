@@ -49,6 +49,9 @@ async function fetchWithRetry(url, tries = 3) {
   throw lastError;
 }
 
+/** Makes the names of half-written files unique. */
+let tmpCount = 0;
+
 async function fetchJson(url) {
   const res = await fetchWithRetry(url);
   return res.json();
@@ -60,17 +63,25 @@ async function fetchJson(url) {
  * Otherwise always try the network first and fall back to the saved copy when offline.
  */
 async function cachedJson(url, file, { immutable = false } = {}) {
-  if (immutable && (await exists(file))) {
-    return JSON.parse(await fsp.readFile(file, 'utf8'));
+  const saved = async () => JSON.parse(await fsp.readFile(file, 'utf8'));
+  if (immutable) {
+    try {
+      return await saved();
+    } catch {
+      // not there yet, or damaged (the PC went off while it was being saved): fetch it
+    }
   }
   try {
     const data = await fetchJson(url);
     await fsp.mkdir(path.dirname(file), { recursive: true });
-    await fsp.writeFile(file, JSON.stringify(data));
+    const tmp = `${file}.${process.pid}.${++tmpCount}.part`;
+    await fsp.writeFile(tmp, JSON.stringify(data));
+    await fsp.rename(tmp, file);
     return data;
   } catch (e) {
-    if (await exists(file)) return JSON.parse(await fsp.readFile(file, 'utf8'));
-    throw e;
+    return saved().catch(() => {
+      throw e;
+    });
   }
 }
 
@@ -87,6 +98,21 @@ async function withVerification(fn) {
   }
 }
 
+/** A file's bytes, checked. A download that stops half way or comes through damaged is tried again. */
+async function fetchFile(url, sha1, tries = 3) {
+  for (let i = 1; ; i++) {
+    const res = await fetchWithRetry(url);
+    try {
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (sha1 && crypto.createHash('sha1').update(buf).digest('hex') !== sha1.toLowerCase()) throw new Error(`Checksum mismatch for ${url}`);
+      return buf;
+    } catch (err) {
+      if (i >= tries) throw err;
+      await new Promise((r) => setTimeout(r, 500 * i));
+    }
+  }
+}
+
 /** Downloads one file unless it is already there with the right size. Checks sha1 when given. */
 async function downloadFile({ url, path: dest, sha1, size }) {
   try {
@@ -100,12 +126,7 @@ async function downloadFile({ url, path: dest, sha1, size }) {
   } catch {
     // missing: download it
   }
-  const res = await fetchWithRetry(url);
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (sha1) {
-    const got = crypto.createHash('sha1').update(buf).digest('hex');
-    if (got !== sha1.toLowerCase()) throw new Error(`Checksum mismatch for ${url}`);
-  }
+  const buf = await fetchFile(url, sha1);
   await fsp.mkdir(path.dirname(dest), { recursive: true });
   const tmp = `${dest}.${process.pid}.part`;
   await fsp.writeFile(tmp, buf);
