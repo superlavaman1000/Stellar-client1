@@ -358,7 +358,10 @@ public final class SocialClient {
 						if (!dev) {
 							String serverId = joinId(nonce, clientNonce);
 							Minecraft mc = Minecraft.getInstance();
+							//? if !=1.21.6
 							mc.services().sessionService().joinServer(mc.getUser().getProfileId(), mc.getUser().getAccessToken(), serverId);
+							//? else
+							//mc.getMinecraftSessionService().joinServer(mc.getUser().getProfileId(), mc.getUser().getAccessToken(), serverId);
 						}
 						JsonObject auth = new JsonObject();
 						auth.addProperty("t", "auth");

@@ -111,7 +111,7 @@ public final class Rival extends ServerPlayer {
     //?} else if =1.21.5 {
     /*if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId()==Rival.this.getId())
      impulse=new Vec3(motion.getXa(),motion.getYa(),motion.getZa());
-    *///?} else if >=1.21.4 {
+    *///?} else if >=1.21.4 && !=1.21.6 {
     /*if(packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId()==Rival.this.getId())
      impulse=motion.getMovement();
     *///?} else {
@@ -278,7 +278,7 @@ public final class Rival extends ServerPlayer {
   //? if !=1.21.4 {
   //? if <1.21.2 {
   /*boolean close=target.getBoundingBox().distanceToSqr(getEyePosition())<=9.0;
-  *///?} else if =1.21.5 {
+  *///?} else if =1.21.5 || =1.21.6 {
   /*boolean close=canInteractWithEntity(target.getBoundingBox(),0.0);
   *///?} else if >=26.1 || =1.21.2 {
   boolean close=isWithinAttackRange(getMainHandItem(),target.getBoundingBox(),0.0);

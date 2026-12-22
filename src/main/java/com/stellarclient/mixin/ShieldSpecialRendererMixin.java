@@ -31,7 +31,7 @@ public abstract class ShieldSpecialRendererMixin {
 		at = @At("HEAD"), cancellable = true)
 	private void stellar$skin(DataComponentMap components, ItemDisplayContext context, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay,
 		boolean foil, CallbackInfo ci) {
-		if (com.stellarclient.cosmetics.shield.ShieldSkins.submit(model, components, poseStack, com.stellarclient.compat.SubmitNodeCollector.of(buffers),
+		if (com.stellarclient.cosmetics.shield.ShieldSkins.submit(model, components, poseStack, net.minecraft.client.renderer.SubmitNodeCollector.of(buffers),
 			light, overlay, foil, 0)) ci.cancel();
 	}
 

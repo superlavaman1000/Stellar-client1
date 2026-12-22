@@ -1,5 +1,35 @@
 package com.stellarclient.mixin;
 
+// 1.21.6 to 1.21.8 keep their own copy of this mixin (the targets differ too much to share branches).
+//? if =1.21.6 {
+/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.Camera;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(Camera.class)
+public abstract class CameraMixin {
+	/^* Custom FOV, then zoom divides the field of view. Runs once per frame. (Before 26.1: GameRendererMixin.) ^/
+
+	/^* Freelook: the camera takes its own direction instead of the player's. ^/
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setup", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/entity/Entity;getViewYRot(F)F"))
+	private float stellar$freelookYaw(net.minecraft.world.entity.Entity entity, float a,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original) {
+		return Modules.FREELOOK.active() ? Modules.FREELOOK.yaw() : original.call(entity, a);
+	}
+
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "setup", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/world/entity/Entity;getViewXRot(F)F"))
+	private float stellar$freelookPitch(net.minecraft.world.entity.Entity entity, float a,
+		com.llamalad7.mixinextras.injector.wrapoperation.Operation<Float> original) {
+		return Modules.FREELOOK.active() ? Modules.FREELOOK.pitch() : original.call(entity, a);
+	}
+
+	/^* The hand's field of view follows the zoom too, like Zoomify. ^/
+}
+*///?} else {
 //? if !=1.21.5 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.stellarclient.module.Modules;
@@ -90,3 +120,4 @@ public abstract class CameraMixin {
 	}
 }
 *///?}
+//?}

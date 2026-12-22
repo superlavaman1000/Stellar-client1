@@ -1,4 +1,83 @@
 package com.stellarclient.mixin;
+
+// 1.21.6 to 1.21.8 keep their own copy of this mixin (the targets differ too much to share branches).
+//? if =1.21.6 {
+/*import com.stellarclient.module.Modules;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.client.renderer.fog.FogRenderer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.material.FogType;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/^* No Fog, Clear Water and Clear Lava: push the environmental fog back after vanilla works it out. ^/
+@Mixin(FogRenderer.class)
+public abstract class FogRendererMixin {
+	/^* Far enough that fog never shows; the render distance fade at the edge of the world stays. ^/
+	private static final float FAR = 100_000f;
+
+	// Before 1.21.9 (1.21.6 to 1.21.8): the FogData is a local, filled in before the GPU buffer is written.
+	@Inject(method = "setupFog", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;"))
+	private void stellar$clearFog(Camera camera, int renderDistanceInChunks, boolean bossFog, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level,
+		CallbackInfoReturnable<org.joml.Vector4f> cir, @com.llamalad7.mixinextras.sugar.Local FogData fog) {
+		stellar$apply(camera, fog);
+	}
+
+	private static void stellar$apply(Camera camera, FogData fog) {
+		// Blindness and Darkness keep their fog: seeing through them would be an unfair advantage.
+		if (camera.entity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS) || living.hasEffect(MobEffects.DARKNESS))) return;
+		FogType type = camera.getFluidInCamera();
+		if (type == FogType.WATER) {
+			if (!Modules.CLEAR_WATER.enabled) return;
+			float times = Modules.CLEAR_WATER.multiplier();
+			if (times == 0) {
+				clear(fog, true);
+				return;
+			}
+			float end = fog.environmentalEnd;
+			if (Modules.CLEAR_WATER.instant.get() && camera.entity() instanceof LocalPlayer player) {
+				end /= Math.max(0.25f, player.getWaterVision()); // undo the slow fade-in after diving
+			}
+			fog.environmentalEnd = end * times;
+			fog.skyEnd = fog.environmentalEnd;
+			fog.cloudEnd = fog.environmentalEnd;
+			return;
+		}
+		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !(Modules.NO_FOG.enabled && Modules.NO_FOG.lava.get())) {
+			if (Modules.CLEAR_LAVA.noFog()) {
+				clear(fog, true);
+			} else {
+				// A thin haze in lava's own orange: clear up close, orange in the distance.
+				fog.environmentalStart = 0;
+				fog.environmentalEnd = com.stellarclient.visual.ClearLavaModule.HAZE_END;
+				fog.skyEnd = fog.environmentalEnd;
+				fog.cloudEnd = fog.environmentalEnd;
+			}
+			return;
+		}
+		if (!Modules.NO_FOG.enabled) return;
+		if (type == FogType.LAVA && Modules.NO_FOG.lava.get()) clear(fog, true);
+		else if (type == FogType.POWDER_SNOW && Modules.NO_FOG.snow.get()) clear(fog, true);
+		else if (type == FogType.NONE && Modules.NO_FOG.world.get()) clear(fog, false);
+	}
+
+	private static void clear(FogData fog, boolean skyToo) {
+		fog.environmentalStart = FAR;
+		fog.environmentalEnd = FAR;
+		if (skyToo) {
+			fog.skyEnd = FAR;
+			fog.cloudEnd = FAR;
+		}
+	}
+}
+*///?} else {
 //? if =1.21.4 {
 /*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 *///?}
@@ -277,5 +356,6 @@ public abstract class FogRendererMixin {
 	*///?}
 	}
 }
+//?}
 //?}
 //?}

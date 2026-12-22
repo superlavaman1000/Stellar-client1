@@ -256,6 +256,9 @@ public final class Paint {
 		/*tint = fade(tint);
 		if (ARGB.alpha(tint) == 0 || w <= 0 || h <= 0) return;
 		g.blitF(texture, x, y, x + w, y + h, u0, u1, v0, v1, tint); // 1.21: no SDF clip, a plain quad
+		*///?} elif =1.21.6 {
+		/*AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
+		image(g, tex.getTextureView(), x, y, w, h, r, u0, v0, u1, v1, tint); // no samplers before 1.21.9
 		*///?} elif =1.21.5 {
 		/*// 1.21.5 draws the GUI straight away: a tinted blit in a virtual 65536 px texture gives 0..1 UVs.
 		tint = fade(tint);

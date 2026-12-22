@@ -1,5 +1,38 @@
 package com.stellarclient.mixin;
 
+// 1.21.6 to 1.21.8 keep their own copy of this mixin (the targets differ too much to share branches).
+//? if =1.21.6 {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.ArrowRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import org.joml.Quaternionf;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+/^* PvP Optimizer: the flame on a burning arrow is drawn at a fraction of its size, so you can see the arrow. ^/
+@Mixin(EntityRenderDispatcher.class)
+public class EntityRenderDispatcherMixin {
+	@WrapOperation(method = "render(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/renderer/entity/EntityRenderer;)V", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;renderFlame(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lorg/joml/Quaternionf;)V"))
+	private void stellar$smallArrowFlame(EntityRenderDispatcher self, PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, EntityRenderState state,
+		Quaternionf rotation, Operation<Void> original) {
+		float s = state instanceof ArrowRenderState ? Modules.PVP_OPTIMIZER.arrowFlameScale() : 1;
+		if (s >= 0.999f) {
+			original.call(self, poseStack, buffers, state, rotation);
+			return;
+		}
+		poseStack.pushPose();
+		poseStack.scale(s, s, s);
+		original.call(self, poseStack, buffers, state, rotation);
+		poseStack.popPose();
+	}
+}
+*///?} else {
 //? if >1.21.2 <1.21.9 && !=1.21.4 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -119,4 +152,5 @@ public class EntityRenderDispatcherMixin {
 	}
 *///?}
 }
+//?}
 //?}

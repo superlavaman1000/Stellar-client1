@@ -105,7 +105,7 @@ final class OrbitTrial {
    boat=boat(mode==3?course.wood:"oak");
    boat.snapTo(q[0]+.5,q[1]+.04,q[2]+.5,q[3],0);boat.addTag(TAG);
    t.w.addFreshEntity(boat);
-   //? if <1.21.2 {
+   //? if <1.21.2 || =1.21.6 {
    /*t.p.startRiding(boat,true);
    *///?} else
    t.p.startRiding(boat,true,false);

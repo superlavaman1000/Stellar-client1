@@ -1,5 +1,5 @@
 package com.stellarclient.mixin;
-//? if =1.21.4 {
+//? if =1.21.4 || =1.21.6 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 *///?}
 
@@ -28,7 +28,7 @@ public class DebugRendererMixin {
 *///?} else if !=1.21.2 {
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
-//? if =1.21.4 {
+//? if =1.21.4 || =1.21.6 {
 /*import net.minecraft.client.renderer.MultiBufferSource;
 *///?}
 import net.minecraft.client.renderer.culling.Frustum;
@@ -51,7 +51,7 @@ public class DebugRendererMixin {
 		net.minecraft.gizmos.Gizmos.end();
 	}
 	*///?} else {
-	//? if !=1.21.4 {
+	//? if !=1.21.4 && !=1.21.6 {
 	@Inject(method = "emitGizmos", at = @At("TAIL"))
 	private void stellar$hitboxes(Frustum frustum, double camX, double camY, double camZ, float partialTicks, CallbackInfo ci) {
 		if (Modules.HITBOXES.enabled) Modules.HITBOXES.emit(Minecraft.getInstance(), frustum, camX, camY, camZ);

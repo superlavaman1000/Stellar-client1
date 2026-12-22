@@ -24,7 +24,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=1.21.11
 import net.minecraft.world.level.gamerules.GameRules;
+//? else
+//import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**

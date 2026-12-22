@@ -15,7 +15,7 @@ import net.minecraft.client.multiplayer.chat.GuiMessage;
 //? if =1.21.4 {
 /*import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 *///?}
-//? if >=26.1 || =1.21.2
+//? if >=26.1 || =1.21.2 || =1.21.6
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.network.chat.Component;
 
@@ -51,7 +51,7 @@ public final class ChatTabs {
 	}
 
 	/** Works out a message's tab from the text as it arrived, before Stellar decorated it. */
-	//? if >=26.1 || =1.21.2 {
+	//? if >=26.1 || =1.21.2 || =1.21.6 {
 	public static Tab classify(Component original, GuiMessageSource source) {
 		return classify(original, source == GuiMessageSource.PLAYER);
 	}

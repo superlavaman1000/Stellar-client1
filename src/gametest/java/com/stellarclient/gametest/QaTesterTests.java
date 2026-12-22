@@ -454,7 +454,7 @@ final class QaTesterTests {
 			access + " " + loaded + " [" + creative + "]");
 
 		// Survival in a world with cheats: your own world's server sets the items.
-		world.getServer().runOnServer(server -> server.getWorldData().setAllowCommands(true));
+		world.getServer().runOnServer(server -> GameTestCompat.allowCommands(server, true));
 		world.getServer().runCommand("gamemode survival @a");
 		world.getServer().runCommand("clear @a");
 		ctx.waitTicks(10);
@@ -465,7 +465,7 @@ final class QaTesterTests {
 		check("survival with cheats: the kit loads", access.equals("CHEATS") && cheats.equals("0:bowx1 40:arrowx64"), access + " [" + cheats + "]");
 
 		// Survival without cheats: nothing is sent, and the message says creative mode only.
-		world.getServer().runOnServer(server -> server.getWorldData().setAllowCommands(false));
+		world.getServer().runOnServer(server -> GameTestCompat.allowCommands(server, false));
 		ctx.waitTicks(5);
 		access = ctx.computeOnClient(mc -> Kits.access(mc).name());
 		ctx.setScreen(() -> new KitsScreen(null));
@@ -494,7 +494,7 @@ final class QaTesterTests {
 		QaHudTests.animate(ctx, 500);
 		ctx.takeScreenshot("testers-kits-5-key-survival-toast");
 		String survivalPress = serverInventory(world);
-		world.getServer().runOnServer(server -> server.getWorldData().setAllowCommands(true));
+		world.getServer().runOnServer(server -> GameTestCompat.allowCommands(server, true));
 		world.getServer().runCommand("gamemode creative @a");
 		ctx.waitTicks(10);
 		ctx.getInput().pressKey(InputConstants.KEY_G);

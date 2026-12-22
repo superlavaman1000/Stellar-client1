@@ -161,17 +161,27 @@ processResources {
 	inputs.property "mixinExtras", mixinExtras.join(',')
 	// The mixin compatibility level follows the family's Java (JAVA_21 on 1.21.x).
 	def mixinLevel = "JAVA_${javaVersion}".toString()
-	// Resource packs before 1.21.9 need "pack_format" (min_format/max_format came later): stellar.pack_format=N in
-	// versions/<family>/gradle.properties adds it to the built-in packs' pack.mcmeta.
-	def packFormat = project.findProperty('stellar.pack_format')?.toString()
-	inputs.property "packFormat", packFormat ?: ''
-	if (packFormat) {
-		filesMatching('resourcepacks/*/pack.mcmeta') {
-			filter { line -> line.contains('"min_format"') ? line.replaceFirst('"min_format"', "\"pack_format\": ${packFormat},\n    \"min_format\"") : line }
-		}
-	}
+	// Resource packs before 1.21.9 read "pack_format" (min_format/max_format came later; without pack_format the
+	// game fails to start): stellar.pack_format=N in versions/<family>/gradle.properties adds it to the built-in
+	// packs' pack.mcmeta. N,M (oldest,newest of the family) also writes supported_formats [N, M] in place of
+	// min_format/max_format, so the pack isn't marked as made for another version on the newer ones.
+	def packFormats = (project.findProperty('stellar.pack_format') ?: '').toString().split(',')*.trim().findAll { it }.collect { it as int }
+	inputs.property "packFormats", packFormats.join(',')
 	def resourcesOut = destinationDir
 	doLast {
+		if (packFormats) {
+			new File(resourcesOut, 'resourcepacks').eachFileRecurse { f ->
+				if (f.name != 'pack.mcmeta') return
+				def meta = new groovy.json.JsonSlurper().parse(f)
+				meta.pack.pack_format = packFormats[0]
+				if (packFormats.size() > 1) {
+					meta.pack.remove('min_format')
+					meta.pack.remove('max_format')
+					meta.pack.supported_formats = [packFormats[0], packFormats[-1]]
+				}
+				f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(meta))
+			}
+		}
 		def file = new File(resourcesOut, 'stellar.mixins.json')
 		def json = new groovy.json.JsonSlurper().parse(file)
 		if (mixinExcludes || mixinExtras || json.compatibilityLevel != mixinLevel) {
@@ -424,6 +434,249 @@ if (family == '1.21.5') {
 	}
 }
 
+// ---- 1.21.6 family (1.21.6-1.21.8): Stonecutter regex replacements for pure renames. ----
+// words: [versions it applies to, 26.3 name, older name], matched as whole words (a name inside a longer name is
+// left alone). raw: [versions, 26.3 regex, older text, older regex, 26.3 text] for the few that need a pattern.
+// One-way and only registered for the 1.21.6 family (like the 1.21.2 and 1.21.4 blocks): the way back ('(?!)')
+// never matches, so these never touch another family's sources. The version ranges are the real ones (checked
+// against the 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2 and 26.3 class lists) for a family that wants to share them.
+// docs/port/1.21.6.md lists what each one is for.
+def stellarWords1216 = [
+	['<1.21.11', 'Identifier', 'ResourceLocation'],
+	['<26.1', 'GuiGraphicsExtractor', 'GuiGraphics'],
+	['<1.21.11', 'net.minecraft.util.Util', 'net.minecraft.Util'],
+	['<1.21.11', 'net.minecraft.world.entity.vehicle.minecart.MinecartTNT', 'net.minecraft.world.entity.vehicle.MinecartTNT'],
+	['<1.21.11', 'net.minecraft.world.entity.vehicle.boat.Boat', 'net.minecraft.world.entity.vehicle.Boat'],
+	['<1.21.11', 'net.minecraft.world.entity.animal.parrot.Parrot', 'net.minecraft.world.entity.animal.Parrot'],
+	['<1.21.11', 'net.minecraft.client.model.player.PlayerModel', 'net.minecraft.client.model.PlayerModel'],
+	['<1.21.9', 'net.minecraft.world.entity.player.PlayerSkin', 'net.minecraft.client.resources.PlayerSkin'],
+	['<26.1', 'PlayerFaceExtractor', 'PlayerFaceRenderer'],
+	['<1.21.9', 'net.minecraft.client.entity.ClientAvatarEntity', 'net.minecraft.client.player.AbstractClientPlayer'],
+	['<1.21.9', 'ClientAvatarEntity', 'AbstractClientPlayer'],
+	['<1.21.9', 'net.minecraft.world.entity.ItemOwner', 'net.minecraft.world.entity.LivingEntity'],
+	['<1.21.9', 'ItemOwner', 'LivingEntity'],
+	['<1.21.9', 'Model<Unit>', 'Model'],
+	['<26.1', 'net.minecraft.util.LightCoordsUtil', 'net.minecraft.client.renderer.LightTexture'],
+	['<26.1', 'LightCoordsUtil.FULL_BRIGHT', 'LightTexture.FULL_BRIGHT'],
+	['<26.1', 'net.minecraft.client.renderer.state.gui.GuiElementRenderState', 'net.minecraft.client.gui.render.state.GuiElementRenderState'],
+	['<26.1', 'net.minecraft.client.renderer.state.gui.BlitRenderState', 'net.minecraft.client.gui.render.state.BlitRenderState'],
+	['<26.1', 'net.minecraft.client.multiplayer.chat.GuiMessageTag', 'net.minecraft.client.GuiMessageTag'],
+	['<26.1', 'net.minecraft.client.multiplayer.chat.GuiMessage', 'net.minecraft.client.GuiMessage'],
+	['<26.1', 'net.minecraft.client.multiplayer.chat.GuiMessageSource', 'com.stellarclient.compat.GuiMessageSource'],
+	['<26.1', 'ContainerInput', 'ClickType'],
+	// Fabric API took Mojang's names with 26.1
+	['<26.1', 'net.fabricmc.fabric.api.client.command.v2.ClientCommands', 'net.fabricmc.fabric.api.client.command.v2.ClientCommandManager'],
+	['<26.1', 'ClientCommands', 'ClientCommandManager'],
+	['<26.1', 'net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper', 'net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper'],
+	['<26.1', 'KeyMappingHelper', 'KeyBindingHelper'],
+	['<26.1', 'registerKeyMapping', 'registerKeyBinding'],
+	// Input events arrived in 1.21.9: stand-ins with the same methods in com.stellarclient.compat.input
+	['<1.21.9', 'net.minecraft.client.input.KeyEvent', 'com.stellarclient.compat.input.KeyEvent'],
+	['<1.21.9', 'net.minecraft.client.input.CharacterEvent', 'com.stellarclient.compat.input.CharacterEvent'],
+	['<1.21.9', 'net.minecraft.client.input.MouseButtonEvent', 'com.stellarclient.compat.input.MouseButtonEvent'],
+	['<1.21.9', 'net.minecraft.client.input.MouseButtonInfo', 'com.stellarclient.compat.input.MouseButtonInfo'],
+	['<1.21.9', 'net.minecraft.client.input.InputWithModifiers', 'com.stellarclient.compat.input.InputWithModifiers'],
+	['<1.21.9', 'com.mojang.blaze3d.platform.cursor', 'com.stellarclient.compat.cursor'],
+	// 1.21.6 to 1.21.8: Add/Edit Server was EditServerScreen; graphics were GraphicsStatus (graphicsMode) before 1.21.11
+	['<1.21.9', 'net.minecraft.client.gui.screens.ManageServerScreen', 'net.minecraft.client.gui.screens.EditServerScreen'],
+	['<1.21.9', 'ManageServerScreen', 'EditServerScreen'],
+	['<1.21.11', 'net.minecraft.client.GraphicsPreset', 'net.minecraft.client.GraphicsStatus'],
+	['<1.21.11', 'GraphicsPreset', 'GraphicsStatus'],
+	// Fabric API: screen widgets and render events
+	['<1.21.9', 'Screens.getWidgets', 'Screens.getButtons'],
+	['<26.1', 'ScreenEvents.afterExtract', 'ScreenEvents.afterRender'],
+	['<1.21.9', 'net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback', 'net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback'],
+	['<1.21.9', 'ClientTooltipComponentCallback', 'TooltipComponentCallback'],
+	['<1.21.9', 'VanillaHudElements.MOB_EFFECTS', 'VanillaHudElements.STATUS_EFFECTS'],
+	['<26.1', 'extractImage', 'renderImage'],
+	// Fabric API world rendering before 1.21.9: WorldRenderEvents (AFTER_ENTITIES stands in for COLLECT_SUBMITS)
+	['<1.21.9', 'net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents', 'net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents'],
+	['<1.21.9', 'LevelRenderEvents', 'WorldRenderEvents'],
+	// GuiGraphics drawing methods (Stellar always calls the graphics parameter g)
+	['<26.1', 'g.text', 'g.drawString'],
+	['<26.1', 'g.centeredText', 'g.drawCenteredString'],
+	['<26.1', 'g.textWithWordWrap', 'g.drawWordWrap'],
+	['<26.1', 'g.textWithBackdrop', 'g.drawStringWithBackdrop'],
+	['<26.1', 'g.itemDecorations', 'g.renderItemDecorations'],
+	['<26.1', 'g.item', 'g.renderItem'],
+	['<26.1', 'g.fakeItem', 'g.renderFakeItem'],
+	['<1.21.9', 'g.outline', 'g.renderOutline'],
+	['<26.1', 'g.horizontalLine', 'g.hLine'],
+	['<26.1', 'g.verticalLine', 'g.vLine'],
+	// Screen and widget render methods
+	['<26.1', 'extractRenderStateWithTooltipAndSubtitles', 'renderWithTooltip'],
+	['<26.1', 'extractWidgetRenderState', 'renderWidget'],
+	['<26.1', 'extractBackground', 'renderBackground'],
+	['<26.1', 'extractBlurredBackground', 'renderBlurredBackground'],
+	['<26.1', 'extractMenuBackground', 'renderMenuBackground'],
+	['<26.1', 'extractTransparentBackground', 'renderTransparentBackground'],
+	['<26.1', 'extractPanorama', 'renderPanorama'],
+	// Game tests: entity packages before 1.21.11
+	['<1.21.9', 'net.minecraft.world.entity.decoration.Mannequin', 'net.minecraft.world.entity.decoration.ArmorStand'],
+	['<1.21.11', 'net.minecraft.world.entity.animal.pig.Pig', 'net.minecraft.world.entity.animal.Pig'],
+	['<1.21.11', 'net.minecraft.world.entity.monster.zombie.Zombie', 'net.minecraft.world.entity.monster.Zombie'],
+]
+def stellarRaw1216 = [
+	// Entity rendering before 1.21.9: players have PlayerRenderState/PlayerRenderer (the Avatar names came with
+	// mannequins), and draw into buffers (Stellar's SubmitNodeCollector stand-in, com.stellarclient.compat.render)
+	['<1.21.9', 'net\\.minecraft\\.client\\.renderer\\.SubmitNodeCollector(?![\\w$])', 'com.stellarclient.compat.render.SubmitNodeCollector',
+		'com\\.stellarclient\\.compat\\.render\\.SubmitNodeCollector(?![\\w$])', 'net.minecraft.client.renderer.SubmitNodeCollector'],
+	['<1.21.9', '(?<![\\w$])AvatarRenderState(?![\\w$])', 'PlayerRenderState', '(?<![\\w$]|level\\.)PlayerRenderState(?![\\w$])', 'AvatarRenderState'],
+	['<1.21.9', '(?<![\\w$])AvatarRenderer(?![\\w$])', 'PlayerRenderer', '(?<![\\w$])PlayerRenderer(?![\\w$])', 'AvatarRenderer'],
+	// Member renames (receiver names as Stellar writes them)
+	['<26.1', 'chunkPosition\\(\\)\\.(x|z)\\(\\)', 'chunkPosition().$1', 'chunkPosition\\(\\)\\.(x|z)(?![\\w$(])', 'chunkPosition().$1()'],
+	['<26.2', 'gameRenderer\\.mainCamera\\(\\)', 'gameRenderer.getMainCamera()', 'gameRenderer\\.getMainCamera\\(\\)', 'gameRenderer.mainCamera()'],
+	['<1.21.11', '(?<=(?<![\\w$])camera|Camera\\(\\))\\.position\\(\\)', '.getPosition()', '(?<=(?<![\\w$])camera|Camera\\(\\))\\.getPosition\\(\\)', '.position()'],
+	['<1.21.11', '(?<=(?<![\\w$])camera)\\.forwardVector\\(\\)', '.getLookVector()', '(?<=(?<![\\w$])camera)\\.getLookVector\\(\\)', '.forwardVector()'],
+	['<1.21.11', '(?<=(?<![\\w$])camera)\\.upVector\\(\\)', '.getUpVector()', '(?<=(?<![\\w$])camera)\\.getUpVector\\(\\)', '.upVector()'],
+	['<1.21.11', '(?<=(?<![\\w$])camera)\\.leftVector\\(\\)', '.getLeftVector()', '(?<=(?<![\\w$])camera)\\.getLeftVector\\(\\)', '.leftVector()'],
+	['<1.21.9', 'getProfile\\(\\)\\.id\\(\\)', 'getProfile().getId()', 'getProfile\\(\\)\\.getId\\(\\)', 'getProfile().id()'],
+	['<1.21.9', 'getProfile\\(\\)\\.name\\(\\)', 'getProfile().getName()', 'getProfile\\(\\)\\.getName\\(\\)', 'getProfile().name()'],
+	['<26.1', 'getChat\\(\\)\\.addClientSystemMessage\\(', 'getChat().addMessage(', 'getChat\\(\\)\\.addMessage\\(', 'getChat().addClientSystemMessage('],
+	['<1.21.9', '(?<![\\w$.])(?:net\\.minecraft\\.client\\.)?(Minecraft\\.getInstance\\(\\)|mc|minecraft)\\.hasShiftDown\\(\\)', 'net.minecraft.client.gui.screens.Screen.hasShiftDown()',
+		'net\\.minecraft\\.client\\.gui\\.screens\\.Screen\\.hasShiftDown\\(\\)', 'Minecraft.getInstance().hasShiftDown()'],
+	['<26.3', 'InputConstants\\.Type\\.KEYBOARD(?![\\w$])', 'InputConstants.Type.KEYSYM', 'InputConstants\\.Type\\.KEYSYM(?![\\w$])', 'InputConstants.Type.KEYBOARD'],
+	['<1.21.11', '(?<![\\w$])(k|key|dimension\\(\\))\\.identifier\\(\\)', '$1.location()', '(?<![\\w$])(k|key|dimension\\(\\))\\.location\\(\\)', '$1.identifier()'],
+	['<26.3', 'com\\.mojang\\.renderpearl\\.api\\.textures(?![\\w$])', 'com.mojang.blaze3d.textures', 'com\\.mojang\\.blaze3d\\.textures(?![\\w$])', 'com.mojang.renderpearl.api.textures'],
+	// Key categories were plain translation keys before 1.21.9 (com.stellarclient.compat.KeyCategory)
+	['<1.21.9', 'KeyMapping\\.Category\\.DEBUG(?![\\w$])', 'com.stellarclient.compat.KeyCategory.DEBUG', 'com\\.stellarclient\\.compat\\.KeyCategory\\.DEBUG(?![\\w$])', 'KeyMapping.Category.DEBUG'],
+	['<1.21.9', '(?<![\\w$.])(k|other|mapping)\\.getCategory\\(\\)\\.label\\(\\)', 'com.stellarclient.compat.KeyCategory.label($1.getCategory())',
+		'com\\.stellarclient\\.compat\\.KeyCategory\\.label\\((k|other|mapping)\\.getCategory\\(\\)\\)', '$1.getCategory().label()'],
+	['<1.21.9', 'Keybinds\\.MODULES\\.label\\(\\)', 'com.stellarclient.compat.KeyCategory.label(Keybinds.MODULES)',
+		'com\\.stellarclient\\.compat\\.KeyCategory\\.label\\(Keybinds\\.MODULES\\)', 'Keybinds.MODULES.label()'],
+	['<1.21.9', '(?<![\\w$.])k\\.getCategory\\(\\)\\.id\\(\\)\\.getNamespace\\(\\)', 'com.stellarclient.compat.KeyCategory.namespace(k.getCategory())',
+		'com\\.stellarclient\\.compat\\.KeyCategory\\.namespace\\(k\\.getCategory\\(\\)\\)', 'k.getCategory().id().getNamespace()'],
+	// Options and Minecraft members before 1.21.9 / 1.21.11
+	['<1.21.9', 'Options::invertMouseY(?![\\w$])', 'Options::invertYMouse', 'Options::invertYMouse(?![\\w$])', 'Options::invertMouseY'],
+	['<1.21.11', '\\.graphicsPreset\\(\\)', '.graphicsMode()', '\\.graphicsMode\\(\\)', '.graphicsPreset()'],
+	['<1.21.9', '(?<![\\w$.])(mc|minecraft)\\.disconnectFromWorld\\(', 'net.minecraft.client.gui.screens.PauseScreen.disconnectFromWorld($1, ',
+		'net\\.minecraft\\.client\\.gui\\.screens\\.PauseScreen\\.disconnectFromWorld\\((mc|minecraft), ', '$1.disconnectFromWorld('],
+	['<1.21.9', '(?<![\\w$.])(?:com\\.mojang\\.blaze3d\\.)?Blaze3D\\.openPath\\(', 'net.minecraft.Util.getPlatform().openPath(',
+		'net\\.minecraft\\.Util\\.getPlatform\\(\\)\\.openPath\\(', 'com.mojang.blaze3d.Blaze3D.openPath('],
+	['<26.2', '(?<![\\w$.])Hud\\.getMobEffectSprite\\(', 'net.minecraft.client.gui.Gui.getMobEffectSprite(', 'net\\.minecraft\\.client\\.gui\\.Gui\\.getMobEffectSprite\\(', 'Hud.getMobEffectSprite('],
+	['<1.21.9', '(?<![\\w$.])(Minecraft\\.getInstance\\(\\)|mc)\\.debugEntries\\.isOverlayVisible\\(\\)', 'com.stellarclient.compat.LegacyDebug.debugOpen($1)',
+		'com\\.stellarclient\\.compat\\.LegacyDebug\\.debugOpen\\(([\\w.()]+?)\\)(?=[^\\w(]|$)', '$1.debugEntries.isOverlayVisible()'],
+	['<26.1', '\\.getOverworldClockTime\\(\\)', '.getDayTime()', '\\.getDayTime\\(\\)', '.getOverworldClockTime()'],
+	['<26.1', '\\.nonEmptyItemCopyStream\\(\\)', '.nonEmptyStream()', '\\.nonEmptyStream\\(\\)', '.nonEmptyItemCopyStream()'],
+	['<26.1', '(?<![\\w$.])overlay\\.extractRenderState\\(g\\)', 'overlay.render(g)', '(?<![\\w$.])overlay\\.render\\(g\\)', 'overlay.extractRenderState(g)'],
+	// PoseStack.rotateDegrees is 26.3; before it, mulPose(axis.rotationDegrees(angle))
+	['<26.3', '(?<![\\w$.])poseStack\\.rotateDegrees\\((Axis\\.[XYZ]P), ([^;]*)\\);', 'poseStack.mulPose($1.rotationDegrees($2));',
+		'(?<![\\w$.])poseStack\\.mulPose\\((Axis\\.[XYZ]P)\\.rotationDegrees\\(([^;]*)\\)\\);', 'poseStack.rotateDegrees($1, $2);'],
+	['<26.1', '(?<![\\w$.])camera\\.getFov\\(\\)', 'com.stellarclient.compat.Cameras.fov(camera)', 'com\\.stellarclient\\.compat\\.Cameras\\.fov\\(camera\\)', 'camera.getFov()'],
+	['<1.21.11', '(?<![\\w$.])camera\\.entity\\(\\)', 'camera.getEntity()', '(?<![\\w$.])camera\\.getEntity\\(\\)', 'camera.entity()'],
+	['<1.21.9', '(?<=WorldRenderEvents|LevelRenderEvents)\\.COLLECT_SUBMITS(?![\\w$])', '.AFTER_ENTITIES', '(?<=WorldRenderEvents|LevelRenderEvents)\\.AFTER_ENTITIES(?![\\w$])', '.COLLECT_SUBMITS'],
+	['<1.21.9', 'context\\.poseStack\\(\\), context\\.submitNodeCollector\\(\\)', 'context.matrixStack(), com.stellarclient.compat.render.SubmitNodeCollector.of(context.consumers())',
+		'context\\.matrixStack\\(\\), com\\.stellarclient\\.compat\\.render\\.SubmitNodeCollector\\.of\\(context\\.consumers\\(\\)\\)', 'context.poseStack(), context.submitNodeCollector()'],
+	// Player faces, entities in GUIs, pixel buffers, texture uploads and profiles before 1.21.9
+	['<26.1', '(?<=PlayerFace(?:Extractor|Renderer))\\.extractRenderState\\(', '.draw(', '(?<=PlayerFace(?:Extractor|Renderer))\\.draw\\(', '.extractRenderState('],
+	['<1.21.9', '(?<![\\w$])g\\.entity\\(', 'g.submitEntityRenderState(', '(?<![\\w$])g\\.submitEntityRenderState\\(', 'g.entity('],
+	['<1.21.9', '(?<![\\w$.])([\\w.]+(?:\\(\\))?)\\.getPixelBytes\\(\\)', 'com.stellarclient.compat.Images.pixelBytes($1)',
+		'com\\.stellarclient\\.compat\\.Images\\.pixelBytes\\(([\\w.]+(?:\\(\\))?)\\)', '$1.getPixelBytes()'],
+	['<1.21.9', 'encoder\\.writeToTexture\\(([^,;]+), ([\\w.]+), 0, 0, ([\\w.]+), ([\\w.]+)\\);', 'encoder.writeToTexture($1, $2, 0, 0, $3, $4, $2.getWidth(), $2.getHeight(), 0, 0);',
+		'encoder\\.writeToTexture\\(([^,;]+), ([\\w.]+), 0, 0, ([\\w.]+), ([\\w.]+), \\2\\.getWidth\\(\\), \\2\\.getHeight\\(\\), 0, 0\\);', 'encoder.writeToTexture($1, $2, 0, 0, $3, $4);'],
+	['<1.21.9', '(?<=profile|profile\\(\\))\\.properties\\(\\)', '.getProperties()', '(?<=profile|profile\\(\\))\\.getProperties\\(\\)', '.properties()'],
+	['<26.1', '(?<![\\w$.])(mc|minecraft)\\.services\\(\\)\\.sessionService\\(\\)', '$1.getMinecraftSessionService()', '(?<![\\w$.])(mc|minecraft)\\.getMinecraftSessionService\\(\\)', '$1.services().sessionService()'],
+	// RenderTypes (the factory) and rendertype.RenderType were one class, renderer.RenderType, before 1.21.11.
+	// The way back only turns RenderType.method( into RenderTypes.method(, as src/ uses the RenderType class too.
+	['<1.21.11', 'net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderTypes?(?![\\w$])', 'net.minecraft.client.renderer.RenderType',
+		'net\\.minecraft\\.client\\.renderer\\.RenderType(?![\\w$])', 'net.minecraft.client.renderer.rendertype.RenderType'],
+	['<1.21.11', 'net/minecraft/client/renderer/rendertype/RenderType;', 'net/minecraft/client/renderer/RenderType;',
+		'net/minecraft/client/renderer/RenderType;', 'net/minecraft/client/renderer/rendertype/RenderType;'],
+	['<1.21.11', '(?<![\\w$./])RenderTypes(?![\\w$])', 'RenderType', '(?<![\\w$./])RenderType(?=\\.[a-z])', 'RenderTypes'],
+	// Mixin targets named in strings: render* before 26.1 (extract* after), and a few that moved
+	['<26.1', '(?<=method = ")extractRenderState(?=")', 'render" + "', '(?<=method = ")render" \\+ "(?=")', 'extractRenderState'], // "render" + "" keeps the way back unique
+	['<26.1', '(?<=method = ")extract(Slots|Contents|SlotHighlightBack|SlotHighlightFront|PingIcon)(?=")', 'render$1',
+		'(?<=method = ")render(Slots|Contents|SlotHighlightBack|SlotHighlightFront|PingIcon)(?=")', 'extract$1'],
+	['<26.1', '(?<=method = ")extractProgressBar(?=")', 'drawProgressBar', '(?<=method = ")drawProgressBar(?=")', 'extractProgressBar'],
+	['<26.1', '(?<=method = ")text\\((?=Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ\\)V)', 'drawString(',
+		'(?<=method = ")drawString\\((?=Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ\\)V)', 'text('],
+	['<26.1', 'Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode\\(\\)Z', 'Lnet/minecraft/network/Connection;isEncrypted()Z',
+		'Lnet/minecraft/network/Connection;isEncrypted\\(\\)Z', 'Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z'],
+	['<1.21.9', '(?<=;)extractDeferredElements\\(IIF\\)V', 'renderDeferredTooltip()V', '(?<=;)renderDeferredTooltip\\(\\)V', 'extractDeferredElements(IIF)V'],
+	// Game tests (src/gametest): Minecraft and Fabric test API names before 26.x
+	['<26.1', '(?<![\\w$.])(mc|client|minecraft)\\.resizeGui\\(\\)', '$1.resizeDisplay()', '(?<![\\w$.])(mc|client|minecraft)\\.resizeDisplay\\(\\)', '$1.resizeGui()'],
+	['<26.2', 'net\\.minecraft\\.world\\.entity\\.EntityTypes(?=\\.[A-Z])', 'net.minecraft.world.entity.EntityType', 'net\\.minecraft\\.world\\.entity\\.EntityType(?=\\.[A-Z])', 'net.minecraft.world.entity.EntityTypes'],
+	['<26.2', '(?<![\\w$.])mc\\.gameRenderer\\.mainRenderTarget\\(\\)', 'mc.getMainRenderTarget()', '(?<![\\w$.])mc\\.getMainRenderTarget\\(\\)', 'mc.gameRenderer.mainRenderTarget()'],
+	['<26.2', '(?<![\\w$.])mc\\.gui\\.isPausing\\(\\)', '(mc.screen != null && mc.screen.isPauseScreen())', '\\(mc\\.screen != null && mc\\.screen\\.isPauseScreen\\(\\)\\)', 'mc.gui.isPausing()'],
+	['<26.1', '(?<![\\w$.])world\\.getConnection\\(\\)', 'world.getClientWorld()', '(?<![\\w$.])world\\.getClientWorld\\(\\)', 'world.getConnection()'],
+	['<1.21.11', '(?<![\\w$.])InputConstants\\.MOUSE_BUTTON_4(?![\\w$])', 'org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_4', 'org\\.lwjgl\\.glfw\\.GLFW\\.GLFW_MOUSE_BUTTON_4(?![\\w$])', 'InputConstants.MOUSE_BUTTON_4'],
+	['<1.21.9', '(?<=getGameProfile\\(\\))\\.name\\(\\)', '.getName()', '(?<=getGameProfile\\(\\))\\.getName\\(\\)', '.name()'],
+	['<1.21.9', 'state\\.skin\\.body\\(\\)\\.texturePath\\(\\)', 'state.skin.texture()', 'state\\.skin\\.texture\\(\\)', 'state.skin.body().texturePath()'],
+	['<1.21.9', 'getSkin\\(\\)\\.body\\(\\)\\.texturePath\\(\\)', 'getSkin().texture()', 'getSkin\\(\\)\\.texture\\(\\)', 'getSkin().body().texturePath()'],
+	['<1.21.9', 'new net\\.minecraft\\.client\\.gui\\.screens\\.ChatScreen\\("", false\\)', 'new net.minecraft.client.gui.screens.ChatScreen("")',
+		'new net\\.minecraft\\.client\\.gui\\.screens\\.ChatScreen\\(""\\)', 'new net.minecraft.client.gui.screens.ChatScreen("", false)'],
+	['<1.21.9', '(?<![\\w$.])mc\\.gui\\.screen\\(\\)\\.keyPressed\\(', 'com.stellarclient.compat.input.KeyEvent.press(mc.screen, ',
+		'com\\.stellarclient\\.compat\\.input\\.KeyEvent\\.press\\(mc\\.screen, ', 'mc.gui.screen().keyPressed('],
+	['<1.21.9', '(?<![\\w$.])Items\\.(NETHERITE_SPEAR|COPPER_SWORD)(?![\\w$])', 'com.stellarclient.compat.LegacyItems.$1',
+		'com\\.stellarclient\\.compat\\.LegacyItems\\.(NETHERITE_SPEAR|COPPER_SWORD)(?![\\w$])', 'Items.$1'],
+	// Test chat lines: one addMessage before 26.1 (server system lines carry the system tag)
+	['<26.1', '(?<![\\w$.])chat\\.addClientSystemMessage\\(', 'chat.addMessage(', '(?<![\\w$.])chat\\.addMessage\\((?!.*, null(, null|, net\\.minecraft\\.client\\.GuiMessageTag\\.system\\(\\))\\);)', 'chat.addClientSystemMessage('],
+	['<26.1', '(?<![\\w$.])chat\\.addPlayerMessage\\((?=.*, null, null\\);)', 'chat.addMessage(', '(?<![\\w$.])chat\\.addMessage\\((?=.*, null, null\\);)', 'chat.addPlayerMessage('],
+	['<26.1', '(?<![\\w$.])chat\\.addServerSystemMessage\\((.+)\\);', 'chat.addMessage($1, null, net.minecraft.client.GuiMessageTag.system());',
+		'(?<![\\w$.])chat\\.addMessage\\((.+), null, net\\.minecraft\\.client\\.GuiMessageTag\\.system\\(\\)\\);', 'chat.addServerSystemMessage($1);'],
+	// Combat Hub before 1.21.9 (see also compat.LegacyItems)
+	['<26.2', '(?<![\\w$.])EntityTypes\\.(?=[A-Z])', 'EntityType.', '(?<![\\w$.])EntityType\\.(?=[A-Z][A-Z_0-9]*(?![\\w$]))', 'EntityTypes.'],
+	['<26.2', 'import net\\.minecraft\\.world\\.entity\\.EntityTypes;', 'import net.minecraft.world.entity.EntityType;', 'import net\\.minecraft\\.world\\.entity\\.EntityType;(?=.*\\n.*EntityTypes)', 'import net.minecraft.world.entity.EntityTypes;'],
+	['<1.21.9', 'new ServerBossEvent\\(UUID\\.randomUUID\\(\\),', 'new ServerBossEvent(', 'new ServerBossEvent\\((?!UUID)', 'new ServerBossEvent(UUID.randomUUID(),'],
+	['<26.1', '(?<![\\w$.])(?:net\\.minecraft\\.world\\.level\\.)?ChunkPos\\.containing\\(', 'new net.minecraft.world.level.ChunkPos(', 'new net\\.minecraft\\.world\\.level\\.ChunkPos\\(', 'net.minecraft.world.level.ChunkPos.containing('],
+	['<26.1', '\\.entityTags\\(\\)', '.getTags()', '\\.getTags\\(\\)', '.entityTags()'],
+	['<1.21.9', '(?<![\\w$])(owner|p)\\.connection\\.hasClientLoaded\\(\\)', '$1.hasClientLoaded()', '(?<![\\w$])(owner|p)\\.hasClientLoaded\\(\\)', '$1.connection.hasClientLoaded()'],
+	['<1.21.9', '(?<![\\w$.])CUT_COPPER\\.waxed\\(\\)\\.unaffected\\(\\)', 'WAXED_CUT_COPPER', '(?<![\\w$.])WAXED_CUT_COPPER(?![\\w$])', 'CUT_COPPER.waxed().unaffected()'],
+	// GUI render state: submitGuiElement became addGuiElement in 26.1; samplers are separate objects from 1.21.11
+	['<26.1', 'guiRenderState\\.addGuiElement\\(', 'guiRenderState.submitGuiElement(', 'guiRenderState\\.submitGuiElement\\(', 'guiRenderState.addGuiElement('],
+	['<1.21.11', 'singleTexture\\(view, sampler\\)', 'singleTexture(view)', 'singleTexture\\(view\\)', 'singleTexture(view, sampler)'],
+	// Cursor shapes before 1.21.9: Stellar's own (com.stellarclient.compat.cursor), applied by UiScreen each frame
+	['<1.21.9', '(?<![\\w$])g\\.requestCursor\\(', 'com.stellarclient.compat.cursor.CursorTypes.request(',
+		'com\\.stellarclient\\.compat\\.cursor\\.CursorTypes\\.request\\(', 'g.requestCursor('],
+	['<1.21.11', '(?<![\\w$])ARGB\\.multiplyAlpha\\(', 'com.stellarclient.compat.Argb.multiplyAlpha(',
+		'com\\.stellarclient\\.compat\\.Argb\\.multiplyAlpha\\(', 'ARGB.multiplyAlpha('],
+	// InputConstants.isKeyDown takes the window handle before 1.21.9 (26.3 dropped the argument)
+	['<1.21.9', 'InputConstants\\.isKeyDown\\(', 'InputConstants.isKeyDown(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), ',
+		'InputConstants\\.isKeyDown\\(net\\.minecraft\\.client\\.Minecraft\\.getInstance\\(\\)\\.getWindow\\(\\)\\.getWindow\\(\\), ', 'InputConstants.isKeyDown('],
+	// Screen.render / Renderable.render: only the vanilla shapes (Stellar has render methods of its own, and entity
+	// renderers keep extractRenderState on 1.21.x)
+	['<26.1', 'super\\.extractRenderState\\(g, ', 'super.render(g, ', 'super\\.render\\(g, ', 'super.extractRenderState(g, '],
+	['<26.1', 'vanilla\\.extractRenderState\\(g, delta', 'vanilla.render(g, delta', 'vanilla\\.render\\(g, delta', 'vanilla.extractRenderState(g, delta'],
+	['<26.1', 'void extractRenderState\\((?=(final )?(net\\.minecraft\\.client\\.gui\\.)?GuiGraphics(Extractor)? \\w+, (final )?int)', 'void render(',
+		'void render\\((?=(final )?(net\\.minecraft\\.client\\.gui\\.)?GuiGraphics(Extractor)? \\w+, (final )?int)', 'void extractRenderState('],
+	// The open screen moved from Minecraft to Gui in 26.2
+	['<26.2', '(?<![\\w$])(mc|minecraft|getInstance\\(\\)|Minecraft\\(\\))\\.gui\\.screen\\(\\)', '$1.screen',
+		'(?<![\\w$])(mc|minecraft|getInstance\\(\\)|Minecraft\\(\\))\\.screen(?![\\w$(])', '$1.gui.screen()'],
+	['<26.2', '(?<![\\w$])(mc|minecraft|getInstance\\(\\)|Minecraft\\(\\))\\.gui\\.setScreen\\(', '$1.setScreen(',
+		'(?<![\\w$])(mc|minecraft|getInstance\\(\\)|Minecraft\\(\\))\\.setScreen\\(', '$1.gui.setScreen('],
+	// 26.2 split the in-game HUD (Hud) out of Gui
+	['<26.2', '\\.gui\\.hud\\.(?=(getChat|getTabList|getBossOverlay|getDebugOverlay)\\()', '.gui.',
+		'\\.gui\\.(?=(getChat|getTabList|getBossOverlay|getDebugOverlay)\\()', '.gui.hud.'],
+	// mixin descriptors name the pipeline package with slashes
+	['<26.3', 'com/mojang/renderpearl/api/pipeline/', 'com/mojang/blaze3d/pipeline/', 'com/mojang/blaze3d/pipeline/', 'com/mojang/renderpearl/api/pipeline/'],
+	['<26.2', '(?<![\\w$])(mc|minecraft)\\.gui\\.toastManager\\(\\)', '$1.getToastManager()',
+		'(?<![\\w$])(mc|minecraft)\\.getToastManager\\(\\)', '$1.gui.toastManager()'],
+	['<26.2', '(?<![\\w$])(mc|minecraft)\\.gui\\.overlay\\(\\)', '$1.getOverlay()',
+		'(?<![\\w$])(mc|minecraft)\\.getOverlay\\(\\)', '$1.gui.overlay()'],
+	['<26.2', '(?<![\\w$])(mc|minecraft)\\.gui\\.hud\\.isHidden\\(\\)', 'com.stellarclient.compat.LegacyGui.hudHidden($1)',
+		'com\\.stellarclient\\.compat\\.LegacyGui\\.hudHidden\\((\\w+)\\)', '$1.gui.hud.isHidden()'],
+	['<26.2', '(?<![\\w$])(mc|minecraft)\\.gui\\.hud\\.toggle\\(\\)', 'com.stellarclient.compat.LegacyGui.toggleHud($1)',
+		'com\\.stellarclient\\.compat\\.LegacyGui\\.toggleHud\\((\\w+)\\)', '$1.gui.hud.toggle()'],
+]
+def stellarWord1216 = { String s -> '(?<![\\w$])' + java.util.regex.Pattern.quote(s) + '(?![\\w$])' }
+if ((sc.current.parsed.matches('>=1.21.6') && sc.current.parsed.matches('<1.21.9'))) {
+stellarWords1216.each { entry ->
+	def (String range, String from, String to) = entry
+	if (!sc.current.parsed.matches(range)) return
+	sc.replacements.regex(true) {
+		exclude 'com/stellarclient/ui/render/UiPipelines.java' // has its own conditions in each version's names
+		replace(stellarWord1216(from), java.util.regex.Matcher.quoteReplacement(to), '(?!)', '')
+	}
+}
+stellarRaw1216.each { entry ->
+	def (String range, String from, String to, String back, String backTo) = entry
+	if (!sc.current.parsed.matches(range)) return
+	sc.replacements.regex(true) {
+		exclude 'com/stellarclient/ui/render/UiPipelines.java'
+		replace(from, to, '(?!)', '')
+	}
+}
+}
 // ---- Renames for the 1.21.9 family (1.21.9, 1.21.10), docs/port/1.21.9.md ---------------------------------------
 // Pure renames between the 26.3 names in src/ and older Mojang/Fabric names. Each condition is the version range
 // where the older name is right (checked against the Minecraft and Fabric API jars), so families agree.
@@ -537,7 +790,8 @@ r1219('<26.1', 'extractProgressBar', 'drawProgressBar')
 	'PingIcon', 'DeferredElements', 'Image'].each { r1219('<26.1', 'extract' + it, 'render' + it) }
 // Not on 1.21, 1.21.2, 1.21.4 and 1.21.5: those families have their own one-way renames, and src/ holds literal
 // 1.21, 1.21.2, 1.21.4 and 1.21.5 text in their branches.
-if (!sc.current.parsed.matches('<=1.21.4') && !sc.current.parsed.matches('=1.21.5')) stonecutter {
+// Nor on 1.21.6-1.21.8: that family's own one-way block (above) renames everything from the 26.3 text.
+if (!sc.current.parsed.matches('<=1.21.4') && !sc.current.parsed.matches('=1.21.5') && !(sc.current.parsed.matches('>=1.21.6') && sc.current.parsed.matches('<1.21.9'))) stonecutter {
 	replacements {
 		renames1219.each { rule ->
 			regex(rule[0].split(' ').every { sc.current.parsed.matches(it) }) {
@@ -845,6 +1099,8 @@ def rename1211 = { String since, String from, String to, String back, String bac
 	if (sc.current.parsed.matches('=1.21.4')) return
 	// nor for 1.21.5: its own block (family == '1.21.5') renames everything from the 26.3 text
 	if (sc.current.parsed.matches('=1.21.5')) return
+	// nor for 1.21.6-1.21.8: its own block renames everything from the 26.3 text
+	if ((sc.current.parsed.matches('>=1.21.6') && sc.current.parsed.matches('<1.21.9'))) return
 	sc.replacements.regex(mcBelow(since)) { it.replace(from, to, back, backTo) }
 }
 // GuiGraphicsExtractor was GuiGraphics, and its methods had the older names.

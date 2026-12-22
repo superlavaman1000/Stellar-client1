@@ -280,14 +280,14 @@ public final class HubExport {
 		w.addProperty("yaw", level.getLevelData().getSpawnAngle());
 		w.addProperty("time", level.getDayTime() % 24000);
 		*///?} else {
-		//? if !=1.21.4 {
+		//? if !=1.21.4 && !=1.21.6 {
 		var spawn = level.getRespawnData();
 		//?} else {
 		/*var spawnPos = level.getSharedSpawnPos();
 		float spawnYaw = level.getSharedSpawnAngle();
 		*///?}
 		JsonArray pos = new JsonArray();
-		//? if !=1.21.4 {
+		//? if !=1.21.4 && !=1.21.6 {
 		pos.add(spawn.pos().getX());
 		pos.add(spawn.pos().getY());
 		pos.add(spawn.pos().getZ());
@@ -297,7 +297,7 @@ public final class HubExport {
 		pos.add(spawnPos.getZ());
 		*///?}
 		w.add("spawn", pos);
-		//? if !=1.21.4 {
+		//? if !=1.21.4 && !=1.21.6 {
 		w.addProperty("yaw", spawn.yaw());
 		//?} else {
 		/*w.addProperty("yaw", spawnYaw);
@@ -333,7 +333,7 @@ public final class HubExport {
 		// Not on 1.21, 1.21.2, 1.21.9 and 1.21.10 (export runs on the newest version only).
 		//? if >=1.21.11 || =1.21.4 {
 		var now = level.getGameRules();
-		//? if !=1.21.4 {
+		//? if !=1.21.4 && !=1.21.6 {
 		var fresh = new net.minecraft.world.level.gamerules.GameRules(level.enabledFeatures());
 		now.visitGameRuleTypes(new net.minecraft.world.level.gamerules.GameRuleTypeVisitor() {
 		//?} else {
@@ -341,7 +341,7 @@ public final class HubExport {
 		now.visitGameRuleTypes(new net.minecraft.world.level.GameRules.GameRuleTypeVisitor() {
 		*///?}
 			@Override
-			//? if !=1.21.4 {
+			//? if !=1.21.4 && !=1.21.6 {
 			public <T> void visit(net.minecraft.world.level.gamerules.GameRule<T> rule) {
 				String v = rule.serialize(now.get(rule));
 				if (!v.equals(rule.serialize(fresh.get(rule)))) rules.addProperty(rule.id(), v);

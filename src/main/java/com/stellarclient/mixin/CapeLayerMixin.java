@@ -38,13 +38,13 @@ public class CapeLayerMixin {
 	private void stellar$clothCape(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, AvatarRenderState state,
 		float yRot, float xRot, CallbackInfo ci) {
 	*///?} else {
-	//? if !=1.21.4 {
+	//? if !=1.21.4 && !=1.21.6 {
 	@Inject(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V",
 	//?} else {
 	/*@Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/renderer/entity/state/PlayerRenderState;FF)V",
 	*///?}
 		at = @At("HEAD"), cancellable = true)
-	//? if !=1.21.4 {
+	//? if !=1.21.4 && !=1.21.6 {
 	private void stellar$clothCape(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot,
 		CallbackInfo ci) {
 	//?} else {
