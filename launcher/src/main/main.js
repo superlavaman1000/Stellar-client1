@@ -10,6 +10,7 @@ const { launchInstance, killInstance, activeIds } = require('./launch');
 const modrinth = require('./modrinth');
 const stellar = require('./stellar');
 const stellarAddon = require('./stellar-addon');
+const stellarVersions = require('./stellar-versions');
 const viafabricplus = require('./viafabricplus');
 const optimizations = require('./optimizations');
 const appearance = require('./appearance');
@@ -476,6 +477,7 @@ handle('stellar:setVersion', (_e, version) => {
 });
 // "Add Stellar" for your own instances and modpacks (stellar-addon.js).
 handle('stellar:supported', () => stellarAddon.supported().mcVersion);
+handle('stellar:built', () => stellarVersions.builtVersions());
 handle('stellar:addon', (_e, id) => stellarAddon.info(id));
 handle('stellar:setAddon', (_e, id, on) => {
   const { running, installing } = activeIds();

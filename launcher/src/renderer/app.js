@@ -3776,8 +3776,9 @@ async function openNewInstance() {
   openModal('<h2>New instance</h2><div class="muted">Loading Minecraft versions…</div>');
   let versions;
   let fabricGames;
+  let built;
   try {
-    [versions, fabricGames] = await Promise.all([api.versions.list(), api.versions.fabricGames()]);
+    [versions, fabricGames, built] = await Promise.all([api.versions.list(), api.versions.fabricGames(), api.stellar.built()]);
   } catch (err) {
     closeModal();
     toast(`Couldn't load versions: ${cleanError(err)}`, 'error');
@@ -3838,14 +3839,14 @@ async function openNewInstance() {
         ? 'Fabric lets this instance run mods, including Stellar Client.'
         : 'Plain Minecraft with no mods.'
       : `Fabric doesn't support ${versionSel.value}, so this will be vanilla.`;
-    // "Add Stellar Client": off unless you turn it on, and only on the Minecraft version Stellar is built for.
-    const fits = !needs || versionSel.value === needs;
+    // "Add Stellar Client": off unless you turn it on, and only on the Minecraft versions Stellar is built for.
+    const fits = built.includes(versionSel.value) || versionSel.value === needs;
     if (!fits || loader !== 'fabric') addStellar = false;
     stellarSwitch.disabled = !fits || loader !== 'fabric';
     stellarSwitch.classList.toggle('on', addStellar);
     stellarSwitch.setAttribute('aria-checked', String(addStellar));
     document.getElementById('ni-stellar-hint').textContent = !fits
-      ? `Stellar Client needs Minecraft ${needs}.`
+      ? `Stellar Client isn't made for Minecraft ${versionSel.value}.`
       : loader !== 'fabric'
         ? 'Stellar Client needs Fabric.'
         : 'Installs Stellar Client and Fabric API when you press Play, and keeps them up to date.';

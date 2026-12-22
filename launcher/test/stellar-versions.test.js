@@ -51,6 +51,20 @@ test('every Minecraft version from 1.21 to 26.4.1 is offered, each in one family
   box.cleanup();
 });
 
+test('builtVersions() matches the versions the mod is built for (versions/*/gradle.properties)', () => {
+  const box = sandbox();
+  const v = box.load('stellar-versions');
+  const dir = path.join(__dirname, '..', '..', 'versions');
+  const built = fs.readdirSync(dir).flatMap((family) => {
+    const file = path.join(dir, family, 'gradle.properties');
+    const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    if (!/^stellar\.ported=true\s*$/m.test(text)) return [];
+    return /^stellar\.mc_versions=(.+)$/m.exec(text)[1].trim().split(',');
+  });
+  assert.deepEqual(v.builtVersions().sort(), built.sort());
+  box.cleanup();
+});
+
 test('a jar\'s file name says its family; a name without "+mc" is a 26.3 jar', () => {
   const box = sandbox();
   const v = box.load('stellar-versions');

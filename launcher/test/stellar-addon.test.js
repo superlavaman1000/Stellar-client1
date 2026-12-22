@@ -117,7 +117,7 @@ test('supported(): the Stellar profile\'s version (or the default), with the dow
 });
 
 test('turning the switch on is refused, with the version Stellar needs, on an unsupported Minecraft', () => {
-  const t = setup({ mcVersion: '1.21.4' });
+  const t = setup({ mcVersion: '1.20.4' });
   assert.throws(() => t.addon.setEnabled(t.id, true), /needs Minecraft 26\.3/);
   assert.ok(!t.instances.get(t.id).addStellar);
   const info = t.addon.info(t.id);
@@ -389,7 +389,39 @@ test('every instance that can run Stellar gets it at launch, even with the switc
   assert.equal(v.addStellar, true);
   assert.equal(v.loader, 'fabric');
   vanilla.box.cleanup();
-  const old = setup({ mcVersion: '1.21.4', loader: 'fabric' });
+  const old = setup({ mcVersion: '1.20.4', loader: 'fabric' });
   assert.ok(!old.addon.ensureOn(old.id).addStellar);
   old.box.cleanup();
+});
+
+test('an instance on another version Stellar has a jar for can have it, but only when the player asks', async () => {
+  const t = setup({ mcVersion: '1.21.4', loader: 'vanilla', jar: { minecraft: '1.21.4' } });
+  // By itself nothing changes: a vanilla instance the player already has stays vanilla.
+  assert.ok(!t.addon.ensureOn(t.id).addStellar);
+  assert.equal(t.instances.get(t.id).loader, 'vanilla');
+  const info = t.addon.info(t.id);
+  assert.equal(info.ok, true);
+  assert.equal(info.needs, '1.21.4');
+  assert.match(info.message, /^Turn this on/);
+
+  t.addon.setEnabled(t.id, true);
+  t.instances.update(t.id, { loaderVersion: '0.20.1' });
+  const asked = [];
+  const findModJar = async (_progress, mcVersion) => {
+    asked.push(mcVersion);
+    return t.release;
+  };
+  const result = await t.addon.prepare(t.id, () => {}, { ...t.deps, findModJar });
+  assert.equal(result.active, true);
+  assert.deepEqual(asked, ['1.21.4']);
+  assert.ok(fs.existsSync(t.target));
+  assert.equal(t.instances.get(t.id).mcVersion, '1.21.4');
+  t.box.cleanup();
+});
+
+test('a version Stellar has no jar for yet is refused', () => {
+  const t = setup({ mcVersion: '1.21.7' });
+  assert.equal(t.addon.info(t.id).state, 'wrong-version');
+  assert.throws(() => t.addon.setEnabled(t.id, true), /needs Minecraft 26\.3/);
+  t.box.cleanup();
 });

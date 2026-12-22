@@ -69,6 +69,7 @@ contextBridge.exposeInMainWorld('stellar', {
     versions: () => ipcRenderer.invoke('stellar:versions'),
     setVersion: (version) => ipcRenderer.invoke('stellar:setVersion', version),
     supported: () => ipcRenderer.invoke('stellar:supported'),
+    built: () => ipcRenderer.invoke('stellar:built'),
     addon: (id) => ipcRenderer.invoke('stellar:addon', id),
     setAddon: (id, on) => ipcRenderer.invoke('stellar:setAddon', id, on),
     via: (id) => ipcRenderer.invoke('stellar:via', id),
