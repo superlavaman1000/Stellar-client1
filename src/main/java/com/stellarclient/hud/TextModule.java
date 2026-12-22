@@ -28,9 +28,27 @@ public abstract class TextModule extends HudModule {
 		return label.isEmpty() ? value(mc) : value(mc) + " " + label;
 	}
 
+	/** The last texts measured and their widths: most frames show the same ones. Asked again now and then (a new font). */
+	private String measuredLine = "";
+	private String measuredValue = "";
+	private int lineWidth;
+	private int valueWidth;
+	private long measuredAt;
+
+	private int lineWidth(Minecraft mc, String line) {
+		long now = System.nanoTime();
+		if (!line.equals(measuredLine) || now - measuredAt > 500_000_000L) {
+			measuredLine = line;
+			lineWidth = mc.font.width(line);
+			measuredValue = "";
+			measuredAt = now;
+		}
+		return lineWidth;
+	}
+
 	@Override
 	public int width(Minecraft mc) {
-		return mc.font.width(line(mc)) + (PAD_X + extraPadding()) * 2;
+		return lineWidth(mc, line(mc)) + (PAD_X + extraPadding()) * 2;
 	}
 
 	@Override
@@ -41,10 +59,16 @@ public abstract class TextModule extends HudModule {
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
 		String value = value(mc);
-		accentPanel(g, left, top, width(mc), height(mc));
+		String label = label(mc);
+		int w = lineWidth(mc, label.isEmpty() ? value : value + " " + label) + (PAD_X + extraPadding()) * 2;
+		if (!value.equals(measuredValue)) {
+			measuredValue = value;
+			valueWidth = mc.font.width(value + " ");
+		}
+		accentPanel(g, left, top, w, height(mc));
 		int px = PAD_X + extraPadding();
 		int py = PAD_Y + extraPadding();
 		g.text(mc.font, value, left + px, top + py, text(), true);
-		g.text(mc.font, label(mc), left + px + mc.font.width(value + " "), top + py, accent(), true);
+		if (!label.isEmpty()) g.text(mc.font, label, left + px + valueWidth, top + py, accent(), true);
 	}
 }

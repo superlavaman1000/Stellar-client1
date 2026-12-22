@@ -9,7 +9,10 @@ import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.NumberSetting;
 import com.stellarclient.social.Notifications;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -23,6 +26,8 @@ public class TweaksModule extends Module {
 	public final NumberSetting targetFps = add(new NumberSetting("target_fps", "Keep FPS above", 60, 30, 240, 10, ""));
 	public final BooleanSetting stutterAlerts = add(new BooleanSetting("stutter_alerts", "Tell me when a frame stutters", false));
 	public final NumberSetting stutterMs = add(new NumberSetting("stutter_ms", "Stutter means a frame over", 150, 50, 1000, 25, " ms"));
+
+	public final BooleanSetting showCosts = add(new BooleanSetting("show_costs", "Show what Stellar costs (ms per frame, by part)", false));
 
 	private long lastFrame;
 	/** The render distance you chose, while dynamic render distance is lowering it; -1 when it isn't. */
@@ -39,7 +44,10 @@ public class TweaksModule extends Module {
 	}
 
 	public static void register() {
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "stutter_watch"), (g, delta) -> Modules.TWEAKS.frame());
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "stutter_watch"), (g, delta) -> {
+			Modules.TWEAKS.frame();
+			Modules.TWEAKS.drawCosts(g);
+		});
 		// Never leave a lowered render distance saved in options.txt.
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> Modules.TWEAKS.restoreDistance(mc));
 	}
@@ -107,6 +115,26 @@ public class TweaksModule extends Module {
 	/** The render distance you set, which dynamic render distance returns to. */
 	public int chosenDistance() {
 		return chosenDistance;
+	}
+
+	/** A small list at the right edge: the most expensive parts of Stellar and their total. */
+	private void drawCosts(GuiGraphicsExtractor g) {
+		Minecraft mc = Minecraft.getInstance();
+		boolean show = enabled && showCosts.get() && mc.player != null;
+		FrameCosts.setOn(show);
+		if (!show || mc.gui.hud.isHidden() || mc.debugEntries.isOverlayVisible()) return;
+		List<FrameCosts.Line> lines = FrameCosts.lines();
+		int rows = Math.min(10, lines.size()), w = 130, x = g.guiWidth() - w - 4, y = g.guiHeight() / 2 - (rows + 1) * 5;
+		Theme.rounded(g, x, y - 4, w, (rows + 1) * 10 + 7, 3, 0xD00E0E18);
+		row(g, mc, x, y, w, "Stellar", FrameCosts.total(), Theme.LAVENDER);
+		for (int i = 0; i < rows; i++) row(g, mc, x, y + (i + 1) * 10, w, lines.get(i).name(), lines.get(i).ms(), Theme.TEXT_DIM);
+	}
+
+	private static void row(GuiGraphicsExtractor g, Minecraft mc, int x, int y, int w, String name, double ms, int color) {
+		String value = String.format(Locale.ROOT, "%.2f ms", ms);
+		int room = w - 14 - mc.font.width(value);
+		g.text(mc.font, com.stellarclient.gui.Ui.ellipsize(mc.font, name, room), x + 5, y, color, false);
+		g.text(mc.font, value, x + w - 5 - mc.font.width(value), y, color, false);
 	}
 
 	private void frame() {

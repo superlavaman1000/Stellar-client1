@@ -116,10 +116,12 @@ public abstract class HudModule extends Module {
 	// ---------- size & position on screen ----------
 
 	private int contentWidth(Minecraft mc) {
+		if (drawnWidth >= 0) return drawnWidth;
 		return shouldRender(mc) ? width(mc) : mc.font.width(name()) + 12;
 	}
 
 	private int contentHeight(Minecraft mc) {
+		if (drawnHeight >= 0) return drawnHeight;
 		return shouldRender(mc) ? height(mc) : mc.font.lineHeight + 6;
 	}
 
@@ -181,9 +183,24 @@ public abstract class HudModule extends Module {
 		y = anchorBottom ? screenH - top - h : top;
 	}
 
+	/** This element's look and size while {@link #draw} runs, so they are worked out once and not at every question. */
+	private HudStyle.Look drawnLook;
+	private int drawnWidth = -1;
+	private int drawnHeight = -1;
+
 	/** Draws the element at its configured position and scale. */
 	public final void draw(GuiGraphicsExtractor g, Minecraft mc) {
-		drawAt(g, mc, screenLeft(mc, g.guiWidth()), screenTop(mc, g.guiHeight()));
+		drawnLook = look();
+		HudStyle.Look before = HudStyle.begin(drawnLook);
+		try {
+			drawnWidth = contentWidth(mc);
+			drawnHeight = contentHeight(mc);
+			drawAt(g, mc, screenLeft(mc, g.guiWidth()), screenTop(mc, g.guiHeight()));
+		} finally {
+			HudStyle.end(before);
+			drawnLook = null;
+			drawnWidth = drawnHeight = -1;
+		}
 	}
 
 	public final void drawAt(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
@@ -196,7 +213,7 @@ public abstract class HudModule extends Module {
 		g.pose().translate(left, top);
 		g.pose().scale(s, s);
 		if (shouldRender(mc)) {
-			HudStyle.Look before = HudStyle.begin(look());
+			HudStyle.Look before = HudStyle.begin(drawnLook != null ? drawnLook : look());
 			try {
 				render(g, mc, 0, 0);
 			} finally {
