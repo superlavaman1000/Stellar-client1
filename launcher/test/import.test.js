@@ -166,7 +166,7 @@ test('importing copies mods, config, worlds, packs and options, and never accoun
   assert.equal(inst.importedFrom.kind, 'prism');
   assert.ok(!inst.stellar);
 
-  const got = Object.keys(snapshot(instances.dir(inst.id))).filter((f) => f !== 'instance.json').sort();
+  const got = Object.keys(snapshot(instances.dir(inst.id))).filter((f) => !/^instance\.json(\.bak)?$/.test(f)).sort();
   assert.deepEqual(got, [
     'config/sodium-options.json',
     'mods/sodium.jar',

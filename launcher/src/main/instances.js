@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const paths = require('./paths');
+const { writeJson, readJson } = require('./safe-file');
 
 function dir(id) {
   if (!/^[a-z0-9-]+$/.test(String(id))) throw new Error('Invalid instance id');
@@ -10,12 +11,11 @@ function dir(id) {
 }
 
 function write(instance) {
-  fs.mkdirSync(dir(instance.id), { recursive: true });
-  fs.writeFileSync(path.join(dir(instance.id), 'instance.json'), JSON.stringify(instance, null, 2));
+  writeJson(path.join(dir(instance.id), 'instance.json'), instance);
 }
 
 function get(id) {
-  return JSON.parse(fs.readFileSync(path.join(dir(id), 'instance.json'), 'utf8'));
+  return readJson(path.join(dir(id), 'instance.json'));
 }
 
 function list() {
@@ -129,11 +129,18 @@ async function duplicate(id) {
   const name = `${source.name} (copy)`.slice(0, 40);
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'instance';
   const copyId = `${slug}-${crypto.randomBytes(3).toString('hex')}`;
-  await fs.promises.cp(dir(id), dir(copyId), {
-    recursive: true,
-    // logs and crash reports belong to the original
-    filter: (src) => !/^(logs|crash-reports)([\\/]|$)/.test(path.relative(dir(id), src)),
-  });
+  try {
+    await fs.promises.cp(dir(id), dir(copyId), {
+      recursive: true,
+      // Logs and crash reports belong to the original. So does instance.json: the copy gets its own below, once
+      // everything is there, so a half-made copy is never listed as a second profile with the original's id.
+      filter: (src) => !/^((logs|crash-reports)([\\/]|$)|instance\.json)/.test(path.relative(dir(id), src)),
+    });
+  } catch (err) {
+    // e.g. the disk is full: the half-made copy goes
+    await fs.promises.rm(dir(copyId), { recursive: true, force: true }).catch(() => {});
+    throw err;
+  }
   const copy = { ...source, id: copyId, name, created: Date.now(), lastPlayed: null, launches: 0, playMs: 0 };
   if (source.stellar) {
     copy.stellar = false;

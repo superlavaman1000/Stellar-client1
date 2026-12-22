@@ -675,7 +675,7 @@ function createServer(options = {}) {
     },
 
     workshop_get(uuid, msg, ws) {
-      const item = store.workshop[String(msg.id)];
+      const item = store.item(msg.id);
       if (!item) return { error: 'That Workshop item is gone.' };
       if (item.author !== uuid) item.downloads++;
       store.save();
@@ -683,7 +683,7 @@ function createServer(options = {}) {
     },
 
     workshop_like(uuid, msg, ws) {
-      const item = store.workshop[String(msg.id)];
+      const item = store.item(msg.id);
       if (!item) return { error: 'That Workshop item is gone.' };
       const at = item.likes.indexOf(uuid);
       if (at >= 0) item.likes.splice(at, 1);
@@ -693,7 +693,7 @@ function createServer(options = {}) {
     },
 
     workshop_delete(uuid, msg) {
-      const item = store.workshop[String(msg.id)];
+      const item = store.item(msg.id);
       if (!item || item.author !== uuid) return { error: 'You can only delete your own items.' };
       delete store.workshop[item.id];
       store.save();
@@ -781,8 +781,12 @@ function createServer(options = {}) {
     ws.tokens = LIMITS.messagesPerSecond;
     ws.alive = true;
     ws.on('pong', () => (ws.alive = true));
+    // A broken or oversized frame. Without a listener Node treats it as fatal and the whole server stops; the
+    // connection closes by itself.
+    ws.on('error', () => {});
 
-    ws.on('message', async (raw) => {
+    ws.on('message', (raw) => onMessage(raw).catch((e) => console.error('Message failed', e.message)));
+    const onMessage = async (raw) => {
       // A small token bucket so one client can't flood everyone.
       if (ws.tokens <= 0) return;
       ws.tokens--;
@@ -843,12 +847,19 @@ function createServer(options = {}) {
         return send(ws, { t: 'error', message: 'Sign in first.' });
       }
 
-      const handler = handlers[msg.t];
+      const handler = Object.hasOwn(handlers, msg.t) ? handlers[msg.t] : null;
       if (!handler) return;
-      const result = handler(ws.uuid, msg, ws);
+      let result;
+      try {
+        result = handler(ws.uuid, msg, ws);
+      } catch (e) {
+        // One client's odd message must never take everyone else offline.
+        console.error(`Message "${msg.t}" failed`, e.message);
+        result = { error: "That didn't work. Try again." };
+      }
       if (result && result.error) send(ws, { t: 'error', message: result.error, ref: msg.ref });
       else if (result && result.ok) send(ws, { t: 'ok', message: result.ok, ref: msg.ref });
-    });
+    };
 
     ws.on('close', () => {
       const uuid = ws.uuid;

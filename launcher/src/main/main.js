@@ -33,6 +33,17 @@ const { friendly } = require('./friendly');
 app.setName('Stellar Launcher');
 if (process.platform === 'win32') app.setAppUserModelId('net.stellarclient.launcher');
 
+// One launcher at a time: two would write the same profiles, settings and downloads over each other. Opening it
+// again brings the first one's window back.
+if (!app.requestSingleInstanceLock()) {
+  console.log('[Stellar] Stellar Launcher is already open.');
+  app.exit(0);
+}
+app.on('second-instance', () => {
+  showFromGame();
+  if (win && !win.isDestroyed()) win.focus();
+});
+
 let win = null;
 let tray = null;
 
@@ -494,17 +505,23 @@ handle('modrinth:search', (_e, opts) => modrinth.search(opts));
 handle('mods:list', (_e, id) => modrinth.listMods(id));
 handle('mods:install', tracked((_e, id, projectId) => modrinth.installMod(id, projectId)));
 handle('packs:install', tracked((_e, id, projectId, kind) => modrinth.installPack(id, projectId, kind)));
-handle('mods:remove', (_e, id, projectId) => modrinth.removeMod(id, projectId));
+// Windows can't replace, rename or delete a jar the running game has open: changing mods half-way could leave
+// two versions of one, and the next launch would fail.
+const notWhilePlaying = (id) => {
+  const { running, installing } = activeIds();
+  if (running.includes(id) || installing.includes(id)) throw new Error('Close the game before changing mods');
+};
+handle('mods:remove', (_e, id, projectId) => {
+  notWhilePlaying(id);
+  return modrinth.removeMod(id, projectId);
+});
 handle('mods:setEnabled', (_e, id, filename, enabled) => {
+  notWhilePlaying(id);
   modrinth.setModEnabled(id, filename, enabled);
   viafabricplus.followModSwitch(id, filename, enabled);
 });
 // The Optimizations tab: performance mods for the instance's Minecraft version (optimizations.js).
 handle('optimizations:info', (_e, id) => optimizations.info(id));
-const notWhilePlaying = (id) => {
-  const { running, installing } = activeIds();
-  if (running.includes(id) || installing.includes(id)) throw new Error('Close the game before changing mods');
-};
 handle('optimizations:set', tracked((_e, id, slug, on) => {
   notWhilePlaying(id);
   return optimizations.set(id, String(slug || ''), Boolean(on));
@@ -514,9 +531,10 @@ handle('optimizations:recommended', tracked((_e, id) => {
   return optimizations.applyRecommended(id, (p) => send('optimizations:progress', { id, ...p }));
 }));
 handle('mods:checkUpdates', (_e, id) => modrinth.checkUpdates(id));
-handle('mods:applyUpdates', tracked((_e, id, updates) =>
-  modrinth.applyUpdates(id, updates, (p) => send('mods:progress', { id, ...p }))
-));
+handle('mods:applyUpdates', tracked((_e, id, updates) => {
+  notWhilePlaying(id);
+  return modrinth.applyUpdates(id, updates, (p) => send('mods:progress', { id, ...p }));
+}));
 handle('diagnostics:fix', tracked((_e, id, action) => diagnostics.applyFix(id, action, { installMod: modrinth.installMod })));
 handle('diagnostics:openReport', (_e, id, file) => {
   // Only open crash reports inside this instance.

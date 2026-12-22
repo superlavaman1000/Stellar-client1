@@ -33,7 +33,10 @@ class Store {
         }
         this.joinCount = Number.isInteger(saved.joinCount) && saved.joinCount > 0 ? saved.joinCount : 0;
       } catch (e) {
-        console.error('Could not read', file, e.message);
+        // Never save over it: the next write would replace everyone's friends with an empty list.
+        const aside = `${file}.damaged-${Date.now()}`;
+        fs.renameSync(file, aside);
+        console.error(`Could not read ${file} (${e.message}). It was kept as ${aside}; starting empty.`);
       }
     }
     for (const [uuid, u] of Object.entries(this.users)) this.byName.set(u.name.toLowerCase(), uuid);
@@ -82,7 +85,14 @@ class Store {
   }
 
   get(uuid) {
-    return this.users[uuid] || null;
+    // own keys only: "__proto__" is not a player
+    return Object.hasOwn(this.users, uuid) ? this.users[uuid] : null;
+  }
+
+  /** A Workshop item, or null. */
+  item(id) {
+    const key = typeof id === 'string' ? id : '';
+    return Object.hasOwn(this.workshop, key) ? this.workshop[key] : null;
   }
 
   findByName(name) {
@@ -91,7 +101,18 @@ class Store {
 
   save() {
     if (!this.file || this.timer) return;
-    this.timer = setTimeout(() => this.flush(), 500);
+    this.timer = setTimeout(() => {
+      try {
+        this.flush();
+      } catch (e) {
+        // The disk is full, or a virus scanner holds the file: keep running and try again shortly.
+        console.error('Could not save, trying again', e.message);
+        this.timer = setTimeout(() => {
+          this.timer = null;
+          this.save();
+        }, 5000);
+      }
+    }, 500);
   }
 
   flush() {
