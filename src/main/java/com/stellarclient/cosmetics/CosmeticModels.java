@@ -26,6 +26,7 @@ public final class CosmeticModels {
 				if (c.model == null) continue;
 				try {
 					Model m = c.model.get();
+					com.stellarclient.cosmetics.voxel.Sheet.slice(m);
 					synchronized (MODELS) {
 						MODELS.put(c, m);
 					}
@@ -33,6 +34,11 @@ public final class CosmeticModels {
 					StellarClient.LOGGER.error("Could not build the {} model", c.displayName, e);
 				}
 			}
+			java.util.List<Model> built;
+			synchronized (MODELS) {
+				built = new java.util.ArrayList<>(MODELS.values());
+			}
+			com.stellarclient.cosmetics.voxel.Sheet.glass(built);
 			StellarClient.LOGGER.info("Built {} cosmetic models in {} ms", MODELS.size(), (System.nanoTime() - start) / 1_000_000);
 		});
 	}

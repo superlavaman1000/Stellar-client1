@@ -1919,6 +1919,16 @@ async function run(instanceId, options = {}) {
   const asked = await markOtherVersions(ctx, instance, jars, cache);
   const state = { jars, mc: normalizeMinecraft(instance.mcVersion), mcLabel: instance.mcVersion, loader: instance.loaderVersion || null, java };
   const problems = check(state);
+  const madeForOther = problems.filter((p) => p.kind === 'other-version').map((p) => jars.find((j) => j.key === p.jarKey)?.sha1);
+  // "Launch anyway" was about these very jars: that the launcher updated another mod since is no reason to ask again.
+  const known = options.useCache && cache.acceptedJars?.mc === instance.mcVersion ? cache.acceptedJars.sha1 : [];
+  if (problems.some(blocks) && problems.every((p) => p.soft) && madeForOther.every((hash) => known.includes(hash))) {
+    cache.clean = null;
+    if (asked) cache.accepted = fingerprint;
+    saveCache(instanceId, cache);
+    lastResults.delete(instanceId);
+    return base;
+  }
   // Modules Fabric leaves out of a bundle (soft, not "made for another version") load fine without: they
   // don't open the dialog on their own, but Fix all takes care of them when it opens for something else.
   if (!problems.some(blocks)) {
@@ -1956,6 +1966,7 @@ async function run(instanceId, options = {}) {
           remaining: buildItems({ ...state, jars: [...planned.plan.jars.values()] }, planned.remaining.filter(blocks), null, ctx).map((i) => i.text),
         }
       : { actions: [], remaining: [] },
+    madeForOther,
     offline: ctx.offline,
     error,
     requests: ctx.requests,
@@ -1968,13 +1979,14 @@ async function run(instanceId, options = {}) {
 
 /**
  * "Launch anyway": when the only problems are mods made for other Minecraft versions (which Fabric would
- * load), don't ask again until the mods change.
+ * load), don't ask again about these jars on this Minecraft version. A new one of that kind asks again.
  */
 function accept(instanceId) {
   const result = lastResults.get(instanceId);
   if (!result || !result.soft || !result.fingerprint) return false;
   const cache = loadCache(instanceId);
   cache.accepted = result.fingerprint;
+  cache.acceptedJars = { mc: result.mcVersion, sha1: result.madeForOther };
   saveCache(instanceId, cache);
   return true;
 }

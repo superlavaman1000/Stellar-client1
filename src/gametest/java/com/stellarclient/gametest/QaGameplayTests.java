@@ -645,6 +645,8 @@ final class QaGameplayTests {
 		// Missing map regions are cheap to ask for (the minimap zoomed out and the world map ask every frame).
 		long micros = ctx.computeOnClient(mc -> {
 			var store = com.stellarclient.map.MapStore.get(mc);
+			// the first frame asks the disk, which takes as long as the disk likes; the ones after it must not
+			for (int i = 0; i < 50; i++) store.region(1000 + i, 1000, false);
 			long t0 = System.nanoTime();
 			// the same 50 unexplored regions, 40 frames in a row (what a zoomed-out map asks for)
 			for (int i = 0; i < 2000; i++) store.region(1000 + i % 50, 1000, false);

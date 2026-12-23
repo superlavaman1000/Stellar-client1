@@ -41,6 +41,9 @@ public final class StellarChat {
 		for (String[] p : pairs) EMOJI.put(":" + p[0] + ":", p[1]);
 	}
 
+	/** How many messages Minecraft's chat keeps. */
+	static final int VANILLA_HISTORY = 100;
+
 	private static String lastText;
 	private static int repeats;
 	private static long lastAt;
@@ -57,6 +60,8 @@ public final class StellarChat {
 		});
 		ClientReceiveMessageEvents.CHAT.register((message, signed, sender, bound, received) -> {
 			if (bound != null && bound.chatType().is(ChatType.MSG_COMMAND_INCOMING)) privateMessageSound();
+			//? if >=1.21.9
+			ChatHeads.sent(message, sender, bound);
 		});
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
 			if (!overlay && WHISPER.matcher(message.getString()).find()) privateMessageSound();
@@ -101,6 +106,11 @@ public final class StellarChat {
 		}
 	}
 
+	/** How many messages and lines chat keeps ("Chat history length"). */
+	public static int historyLength() {
+		return Modules.CHAT.enabled ? Modules.CHAT.historyLength.get().intValue() : VANILLA_HISTORY;
+	}
+
 	/** Whether a message should be dropped entirely. playerChat: it came from a player, not the server. */
 	public static boolean hide(Component message, boolean playerChat) {
 		if (!Modules.CHAT.enabled) return false;
@@ -128,7 +138,7 @@ public final class StellarChat {
 		return repeats;
 	}
 
-	/** Adds the timestamp, mention highlight, waypoint button and repeat count. */
+	/** Adds the timestamp, mention highlight, player head, waypoint button and repeat count. */
 	public static Component decorate(Component message, int repeat) {
 		if (!Modules.CHAT.enabled) return message;
 		ChatModule chat = Modules.CHAT;
@@ -159,6 +169,10 @@ public final class StellarChat {
 				play(chat.mentionSoundType.get());
 			}
 		}
+		//? if >=1.21.9 {
+		Component head = ChatHeads.head(plain);
+		if (head != null) out.append(head);
+		//?}
 		out.append(message);
 		if (chat.coordinates.get()) {
 			Matcher m = COORDS.matcher(message.getString());
@@ -201,15 +215,24 @@ public final class StellarChat {
 		return mc.getUser() == null ? "" : mc.getUser().getName();
 	}
 
+	private static final Pattern SENDER_PART = Pattern.compile("^(.{0,40}?)(?:> |: | » )");
+	/** Finds your name in a message; made once per name. */
+	private static Pattern myNamePattern;
+	private static String myNamePatternFor;
+
 	/** Your name appears in the message body, not just as the sender. */
 	static boolean mentionsMe(String text) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.getUser() == null) return false;
 		String name = mc.getUser().getName();
-		Pattern word = Pattern.compile("(?i)(?<![A-Za-z0-9_])@?" + Pattern.quote(name) + "(?![A-Za-z0-9_])");
+		if (!name.equals(myNamePatternFor)) {
+			myNamePattern = Pattern.compile("(?i)(?<![A-Za-z0-9_])@?" + Pattern.quote(name) + "(?![A-Za-z0-9_])");
+			myNamePatternFor = name;
+		}
+		Pattern word = myNamePattern;
 		// Skip the sender part, like "<Name> ", "Name: " or "[Rank] Name » ".
 		String body = text;
-		Matcher sep = Pattern.compile("^(.{0,40}?)(?:> |: | » )").matcher(text);
+		Matcher sep = SENDER_PART.matcher(text);
 		if (sep.find() && word.matcher(sep.group(1)).find()) body = text.substring(sep.end());
 		return word.matcher(body).find();
 	}

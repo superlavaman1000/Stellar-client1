@@ -461,6 +461,33 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("records".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The explored map, saved files, and the badges, hidden names and chat lines kept between frames (RecordsTests).
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				RecordsTests.run(ctx, world);
+			}
+			RecordsTests.afterLeaving(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		//? if >=26.1 {
+		if ("features".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Time and Weather, Chunk Borders, Stopwatch, Custom Text, Hotbar and locked slots, Scrollable Tooltips (FeatureTests).
+			try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+				ctx.runOnClient(StellarClientGameTest::resetAll);
+				ctx.waitTicks(40);
+				FeatureTests.run(ctx, world);
+			}
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		//?}
 		if ("customize".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// The Customize page: colour schemes, densities, HUD presets, Stellar menu size, title and pause options (QaCustomizeTests).
 			QaCustomizeTests.run(ctx);
@@ -978,7 +1005,19 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			if (exported != Cosmetic.values().length) throw new AssertionError("Exported " + exported + " shop pictures");
 
 			// PvP Engine: a preset tunes it, PvP Optimizer and Tweaks together; changing a value by hand makes it Custom.
-			ctx.runOnClient(mc -> Modules.PVP_ENGINE.preset.set("Crystal PvP"));
+			// The first preset that wants the Crystal Optimizer asks, and leaves it off until you say yes.
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> {
+				com.stellarclient.config.StellarConfig.crystalsAnswer = null;
+				Modules.PVP_ENGINE.preset.set("Crystal PvP");
+			});
+			ctx.waitTicks(3);
+			String asked = ctx.computeOnClient(mc -> (mc.gui.screen() instanceof com.stellarclient.pvp.CrystalPrompt) + " " + Modules.PVP_ENGINE.crystalOptimizer.get());
+			if (!asked.equals("true false")) throw new AssertionError("The Crystal PvP preset should ask about the Crystal Optimizer: " + asked);
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("stellar-71-crystal-prompt");
+			ctx.setScreen(() -> null);
+			ctx.runOnClient(mc -> Modules.PVP_ENGINE.answerCrystals(true));
 			ctx.waitTicks(3);
 			String presetCheck = ctx.computeOnClient(mc -> Modules.PVP_ENGINE.enabled + " " + Modules.PVP_ENGINE.crystalOptimizer.get() + " "
 				+ Modules.PVP_ENGINE.hitParticles.get() + " " + Modules.PVP_OPTIMIZER.totemPop.get() + " " + Modules.TWEAKS.maxParticles.get());
@@ -1071,6 +1110,33 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("stellar-79-own-nametag");
 			ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+
+			// A server can forbid just the Crystal Optimizer, and a profile loaded there can't switch forbidden modules on.
+			String crystalRules = ctx.computeOnClient(mc -> {
+				var engine = com.stellarclient.module.Modules.PVP_ENGINE;
+				var freelook = com.stellarclient.module.Modules.FREELOOK;
+				boolean wasOn = engine.enabled, crystals = engine.crystalOptimizer.get(), looked = freelook.enabled;
+				Boolean answer = com.stellarclient.config.StellarConfig.crystalsAnswer;
+				engine.setEnabled(true);
+				engine.crystalOptimizer.set(true);
+				freelook.setEnabled(true);
+				var saved = com.stellarclient.config.StellarConfig.modulesToJson();
+				StringBuilder out = new StringBuilder().append(engine.predictsCrystals()).append(' ');
+				com.stellarclient.data.ServerRules.read(com.google.gson.JsonParser.parseString("{\"servers\":[{\"broken\":1},{\"name\":\"Test\","
+					+ "\"match\":[\"example.net\"],\"off\":[\"freelook\",\"crystal_optimizer\"],\"source\":\"x\",\"read\":null}]}").getAsJsonObject());
+				com.stellarclient.data.ServerRules.apply("play.example.net", false);
+				com.stellarclient.config.StellarConfig.applyModules(saved);
+				out.append(engine.predictsCrystals()).append(' ').append(freelook.enabled).append(' ');
+				com.stellarclient.data.ServerRules.apply("", false);
+				out.append(engine.predictsCrystals()).append(' ').append(freelook.enabled);
+				com.stellarclient.data.ServerRules.read(com.stellarclient.data.StellarData.bundled("server-rules.json"));
+				engine.crystalOptimizer.set(crystals);
+				engine.setEnabled(wasOn);
+				freelook.setEnabled(looked);
+				com.stellarclient.config.StellarConfig.crystalsAnswer = answer;
+				return out.toString();
+			});
+			if (!crystalRules.equals("true false false true true")) throw new AssertionError("Server rules and the Crystal Optimizer: " + crystalRules);
 
 			// Server rules: a server that forbids Freelook switches it off while you're there, then gives it back.
 			String rulesCheck = ctx.computeOnClient(mc -> {
@@ -1568,6 +1634,45 @@ public class StellarClientGameTest implements FabricClientGameTest {
 				&& l.text().getString().contains("[+ Friend]")))) {
 				throw new AssertionError("Recent players not listed");
 			}
+
+			// Chat history length: 150 lines stay at 200, and chat goes back to 100 with the default.
+			String history = ctx.computeOnClient(mc -> {
+				var chat = mc.gui.hud.getChat();
+				var length = com.stellarclient.module.Modules.CHAT.historyLength;
+				length.set(200.0);
+				for (int i = 0; i < 150; i++) chat.addServerSystemMessage(Component.literal("history line " + i));
+				boolean kept = com.stellarclient.chat.ChatTabs.lineCount >= 150;
+				length.reset();
+				chat.addServerSystemMessage(Component.literal("history end"));
+				return kept + " " + com.stellarclient.chat.ChatTabs.lineCount;
+			});
+			if (!history.equals("true 100")) throw new AssertionError("Chat history length: " + history);
+			//? if >=1.21.9 {
+			// Player heads: one for a line an online player sent, none for a server line or while Streamer Mode hides names.
+			String heads = ctx.computeOnClient(mc -> {
+				var chat = mc.gui.hud.getChat();
+				var modules = com.stellarclient.module.Modules.CHAT;
+				String me = mc.getUser().getName();
+				StringBuilder out = new StringBuilder();
+				java.util.function.BooleanSupplier headShown = () -> com.stellarclient.chat.StellarChat.HISTORY.peekFirst().text().getSiblings().stream()
+					.anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.ObjectContents);
+				modules.playerHeads.set(true);
+				for (String text : new String[] {"<" + me + "> hello", "[Rank] Tag " + me + ": hello", "Nobody_Here: hello", me + " joined the game"}) {
+					chat.addServerSystemMessage(Component.literal(text));
+					out.append(headShown.getAsBoolean()).append(' ');
+				}
+				com.stellarclient.module.Modules.STREAMER.enabled = true;
+				chat.addServerSystemMessage(Component.literal("<" + me + "> hidden"));
+				out.append(headShown.getAsBoolean());
+				com.stellarclient.module.Modules.STREAMER.enabled = false;
+				chat.addServerSystemMessage(Component.literal("<" + me + "> a longer line that has to wrap onto a second row, so the head can be checked at the start of the first one only"));
+				modules.playerHeads.set(false);
+				return out.toString();
+			});
+			if (!heads.equals("true true false false false")) throw new AssertionError("Player heads in chat: " + heads);
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("stellar-25-chat-heads");
+			//?}
 
 			// Chat tabs: the Private tab shows only whispers.
 			ctx.runOnClient(mc -> {

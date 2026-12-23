@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Pengaturan dan berbagi profil",
             "desc": "Tombol Pengaturan di setiap profil, seperti di Modrinth App: nama dan ikon, duplikat, versi Minecraft dan Fabric, perbaikan, memori, Java (dengan Deteksi), argumen Java, variabel lingkungan, ukuran jendela, dan launch hook. Ekspor profil sebagai file .mrpack kecil untuk dikirim ke teman: mod dari Modrinth masuk sebagai tautan, dan file bisa dibuka di Stellar Launcher, Modrinth App, dan Prism Launcher."
+          },
+          "steady": {
+            "title": "Game tetap berjalan",
+            "desc": "Tutup launcher dan game kamu tetap terbuka. Unduhan yang macet dicoba lagi otomatis, dan versi yang sudah terpasang bisa dimulai tanpa internet."
+          },
+          "extras": {
+            "title": "Replay dan tampilan",
+            "desc": "Tambahkan Flashback (rekam dan putar ulang permainanmu), 3D Skin Layers, dan Not Enough Animations dari Modrinth di tab Optimizations."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "HUD Server",
             "desc": "Pindahkan, ubah ukuran, atau sembunyikan scoreboard server, dan lihat ping dalam milidetik di daftar Tab."
+          },
+          "texts": {
+            "title": "Stopwatch dan teksmu sendiri",
+            "desc": "Stopwatch dengan tombol, dan satu baris yang kamu tulis sendiri dengan nilai langsung seperti FPS, ping, koordinat, server, dan jam."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Koordinat Nether",
             "desc": "Koordinat Overworld dan Nether dikonversi otomatis untukmu."
+          },
+          "borders": {
+            "title": "Batas Chunk",
+            "desc": "Tepi chunk tempat kamu berada, seperti F3+G, sebagai sakelar."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Suara Visual",
             "desc": "Menampilkan langkah kaki, pukulan, ledakan, pearl, peti, dan busur di layar, dengan jarak dan apakah di atas atau di bawahmu. Mati secara bawaan."
+          },
+          "worldlook": {
+            "title": "Waktu dan Cuaca",
+            "desc": "Pilih waktu dan cuaca yang kamu lihat: cerah, hujan, badai petir, atau salju. Hanya tampilanmu yang berubah, bukan dunianya."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect dan Smart Disconnect",
             "desc": "Tombol Reconnect saat koneksimu terputus dengan hitung mundur rejoin opsional, dan konfirmasi sebelum kamu tidak sengaja disconnect."
+          },
+          "heads": {
+            "title": "Kepala pemain dan riwayat lebih panjang",
+            "desc": "Lihat wajah pengirim di depan pesan chat (Minecraft 1.21.9 dan lebih baru), dan simpan hingga 1000 baris chat, bukan 100."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "Batas FPS di latar belakang",
             "desc": "Menurunkan FPS saat kamu sedang alt-tab atau di menu utama, untuk menghemat daya dan menjaga PC-mu tetap dingin."
+          },
+          "crowds": {
+            "title": "Cepat di keramaian",
+            "desc": "Dengan 40 pemain terlihat, semuanya memakai kosmetik, versi 0.12.8 naik dari 24 ke 219 FPS, diukur di PC dengan RTX 4060 Ti."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Aturan server",
             "desc": "Mematikan fitur yang dilarang server selama kamu di sana, dan mengikuti sinyal fair-play yang dikirim server. Fitur yang tidak diizinkan di sebagian server diberi tanda di menu."
+          },
+          "hotbar": {
+            "title": "Slot terkunci dan hotbar",
+            "desc": "Kunci slot supaya itemnya tidak sengaja dijatuhkan, dipindah dengan Shift-klik, atau ditukar. Balik arah roda mouse, hentikan di ujung, atau matikan. Tooltip yang lebih tinggi dari layar juga bisa digulir."
           }
         }
       }

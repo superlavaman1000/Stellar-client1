@@ -33,6 +33,11 @@ public final class StellarConfig {
 	public static boolean perResolutionLayouts;
 	/** The menu lists rarely used modules too. */
 	public static boolean menuShowAll;
+	/**
+	 * May presets and configs switch the Crystal Optimizer on? Null until the player was asked. Kept here and
+	 * not with the module's settings, so nobody else's profile or shared config can answer for them.
+	 */
+	public static Boolean crystalsAnswer;
 
 	private StellarConfig() {
 	}
@@ -45,7 +50,7 @@ public final class StellarConfig {
 		try (Reader reader = Files.newBufferedReader(FILE)) {
 			JsonObject root = GSON.fromJson(reader, JsonObject.class);
 			if (root == null) root = new JsonObject();
-			if (root.has("modules")) applyModules(root.getAsJsonObject("modules"));
+			if (root.has("modules")) readModules(root.getAsJsonObject("modules"));
 			if (root.has("keys")) Keybinds.fromJson(root.getAsJsonObject("keys"));
 			if (root.has("active_profile") && !root.get("active_profile").isJsonNull()) Profiles.setActiveName(root.get("active_profile").getAsString());
 			if (root.has("editor")) {
@@ -54,14 +59,26 @@ public final class StellarConfig {
 				if (editor.has("per_resolution")) perResolutionLayouts = editor.get("per_resolution").getAsBoolean();
 				if (editor.has("menu_show_all")) menuShowAll = editor.get("menu_show_all").getAsBoolean();
 			}
+			if (root.has("asked")) {
+				JsonObject asked = root.getAsJsonObject("asked");
+				if (asked.has("crystal_optimizer")) crystalsAnswer = asked.get("crystal_optimizer").getAsBoolean();
+			}
 		} catch (Exception e) {
 			StellarClient.LOGGER.error("Could not read {}, using defaults", FILE, e);
 		}
 		save(); // writes any modules or settings added since the file was created
 	}
 
-	/** Applies a saved set of modules (from the config file or a profile). Modules it doesn't mention are left alone. */
+	/**
+	 * Applies a saved set of modules from a profile, config or backup. Modules it doesn't mention are left alone.
+	 * What the server you're on forbids stays off, and the Crystal Optimizer only comes on after the player agreed
+	 * to it once.
+	 */
 	public static void applyModules(JsonObject modules) {
+		com.stellarclient.data.ServerRules.whileLoading(() -> Modules.PVP_ENGINE.whileLoading(() -> readModules(modules)));
+	}
+
+	private static void readModules(JsonObject modules) {
 		for (Module module : Modules.all()) {
 			if (modules.has(module.id())) readModule(module, modules.getAsJsonObject(module.id()));
 		}
@@ -134,6 +151,7 @@ public final class StellarConfig {
 			}
 			JsonObject settings = new JsonObject();
 			for (Setting<?> setting : module.settings()) settings.add(setting.id(), setting.toJson());
+			if (module == Modules.PVP_ENGINE && Modules.PVP_ENGINE.crystalsPending()) settings.addProperty(Modules.PVP_ENGINE.crystalOptimizer.id(), true);
 			m.add("settings", settings);
 			modules.add(module.id(), m);
 		}
@@ -142,6 +160,10 @@ public final class StellarConfig {
 
 	public static void save() {
 		JsonObject modules = modulesToJson();
+		// On at start-up counts as a yes, so an open question is saved as off here.
+		if (Modules.PVP_ENGINE.crystalsPending()) {
+			modules.getAsJsonObject(Modules.PVP_ENGINE.id()).getAsJsonObject("settings").addProperty(Modules.PVP_ENGINE.crystalOptimizer.id(), false);
+		}
 		JsonObject editor = new JsonObject();
 		editor.addProperty("grid", editorGrid);
 		editor.addProperty("per_resolution", perResolutionLayouts);
@@ -151,6 +173,11 @@ public final class StellarConfig {
 		root.addProperty("version", 2);
 		root.add("modules", modules);
 		root.add("editor", editor);
+		if (crystalsAnswer != null) {
+			JsonObject asked = new JsonObject();
+			asked.addProperty("crystal_optimizer", crystalsAnswer);
+			root.add("asked", asked);
+		}
 		root.add("keys", Keybinds.toJson());
 		root.addProperty("active_profile", Profiles.active());
 		try {

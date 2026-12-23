@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
 import com.stellarclient.StellarClient;
+import com.stellarclient.data.SaveQueue;
 import java.io.Reader;
 import java.io.Writer;
 import java.net.URI;
@@ -14,7 +15,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -79,10 +79,15 @@ public final class Tiers {
 	private static final Map<UUID, Result> CACHE = new ConcurrentHashMap<>();
 	/** Players waiting for a lookup, oldest first. Guarded by itself. */
 	private static final Set<UUID> QUEUE = new LinkedHashSet<>();
+	/** The same players as in QUEUE, to look one up without its lock. */
+	private static final Set<UUID> WAITING = ConcurrentHashMap.newKeySet();
 	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8))
 		.followRedirects(HttpClient.Redirect.NORMAL).build();
 
 	private static ScheduledExecutorService worker;
+	/** Set once the worker runs, so {@link #get} only reads a field for it. */
+	private static volatile boolean started;
+	private static long lastDropped;
 	private static volatile long pausedUntil;
 	private static long backoffMs;
 	private static boolean dirty;
@@ -102,18 +107,22 @@ public final class Tiers {
 	 */
 	public static Result get(UUID uuid) {
 		if (uuid == null) return null;
-		start();
+		if (!started) start();
 		Result r = CACHE.get(uuid);
-		if ((r == null || expired(r)) && uuid.version() == 4 && !Boolean.getBoolean("stellar.tiers.offline")) {
+		if ((r == null || expired(r)) && uuid.version() == 4 && !WAITING.contains(uuid) && !Boolean.getBoolean("stellar.tiers.offline")) {
 			synchronized (QUEUE) {
-				if (!QUEUE.contains(uuid)) {
-					if (QUEUE.size() >= MAX_QUEUE) {
-						Iterator<UUID> it = QUEUE.iterator();
-						it.next();
-						it.remove(); // the oldest request is probably someone who has gone by now
-					}
-					QUEUE.add(uuid);
+				if (QUEUE.size() >= MAX_QUEUE) {
+					// The oldest request is probably someone who has gone by now. One at a time: with more players in
+					// sight than fit, they would push each other out in every frame.
+					long now = System.currentTimeMillis();
+					if (now - lastDropped < SPACING_MS) return r;
+					lastDropped = now;
+					Iterator<UUID> it = QUEUE.iterator();
+					WAITING.remove(it.next());
+					it.remove();
 				}
+				QUEUE.add(uuid);
+				WAITING.add(uuid);
 			}
 		}
 		return r;
@@ -160,6 +169,7 @@ public final class Tiers {
 		});
 		worker.execute(Tiers::load);
 		worker.scheduleWithFixedDelay(Tiers::pump, 1000, SPACING_MS, TimeUnit.MILLISECONDS);
+		started = true;
 	}
 
 	/** Worker thread: one lookup per call, unless we're backing off. */
@@ -174,6 +184,7 @@ public final class Tiers {
 				if (!it.hasNext()) return;
 				next = it.next();
 				it.remove();
+				WAITING.remove(next);
 			}
 			Result cached = CACHE.get(next);
 			if (cached != null && !expired(cached)) return;
@@ -231,6 +242,7 @@ public final class Tiers {
 		pausedUntil = System.currentTimeMillis() + wait;
 		synchronized (QUEUE) {
 			QUEUE.add(uuid);
+			WAITING.add(uuid);
 		}
 		if (code != 0) StellarClient.LOGGER.info("Tier Tagger: MCTiers answered {}, pausing lookups for {}s", code, wait / 1000);
 	}
@@ -278,7 +290,7 @@ public final class Tiers {
 			try (Writer writer = Files.newBufferedWriter(tmp)) {
 				GSON.toJson(out, writer);
 			}
-			Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+			SaveQueue.replace(tmp, file);
 		} catch (Exception e) {
 			StellarClient.LOGGER.warn("Tier Tagger: couldn't save the tier cache: {}", e.toString());
 		}

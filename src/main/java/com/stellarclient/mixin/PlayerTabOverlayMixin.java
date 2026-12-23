@@ -31,7 +31,7 @@ public class PlayerTabOverlayMixin {
 		if (!Modules.BADGES.tab.get()) return shown;
 		Component decorated = com.stellarclient.badges.Badges.decorate(shown, info.getProfile().id(), info.getProfile().name());
 		// Servers with made-up tab entries: look for a Stellar player's name in the text instead.
-		return decorated != shown ? decorated : com.stellarclient.badges.Badges.decorateByText(shown);
+		return decorated != shown ? decorated : com.stellarclient.badges.Badges.decorateByText(shown, info.getProfile().id());
 	}
 
 	/** The list is drawn scaled (ServerHud), so lay it out for the narrower or wider screen it gets. */

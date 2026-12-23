@@ -1,11 +1,104 @@
 {
-  "_help": "Features Stellar switches off on servers whose rules forbid them. match: server addresses (subdomains count). off: module ids (freelook, zoom, fullbright, ...) or minimap_radar (players and mobs on the minimap and world map). Clients download this file from GitHub, so changes reach players without a new release.",
+  "_help": "Features Stellar switches off on servers whose rules forbid them. match: server addresses (subdomains count). off: module ids (freelook, damage_indicators, hitboxes, ...) or parts of modules: minimap_radar (players and mobs on the minimap and world map), minimap_caves (the cave layer), crystal_optimizer (the Crystal Optimizer in PvP Engine). source: the server's own rules page. read: the day somebody opened that page and read the rule there; null with a note when nobody could. quote: the words the entry rests on. Only add what a server's official page says: no guesses and no second-hand lists. Clients download this file from GitHub, so changes reach players without a new release. launcher/test/server-rules.test.js checks it.",
   "servers": [
     {
       "name": "Hypixel",
       "match": ["hypixel.net"],
       "off": ["freelook", "minimap_radar"],
-      "why": "Hypixel does not allow perspective (freelook) mods or minimap entity radar."
+      "why": "Hypixel does not allow perspective (freelook) mods or minimap entity radar.",
+      "source": "https://support.hypixel.net/hc/en-us/articles/6472550754962",
+      "read": null,
+      "note": "Listed before sources were recorded. The page refused to open on 2026-12-22, so check it by hand and fill in the date."
+    },
+    {
+      "name": "Wynncraft",
+      "match": ["wynncraft.com"],
+      "off": ["minimap_radar", "minimap_caves"],
+      "why": "Wynncraft allows minimaps, but not with an entity radar or cave maps.",
+      "source": "https://forums.wynncraft.com/threads/game-forum-rules.111874/",
+      "read": "2026-12-22",
+      "quote": "Entity radar that show mobs, and/or chests are not allowed. [...] Cave maps (Map that shows any blocks not open to the sky) are also not allowed."
+    },
+    {
+      "name": "PikaNetwork",
+      "match": ["pika-network.net"],
+      "off": ["minimap_radar", "crystal_optimizer"],
+      "why": "PikaNetwork does not allow crystal optimizers or minimaps that show players or mobs.",
+      "source": "https://support.pika-network.net/articles/allowed-and-disallowed-modifications",
+      "read": "2026-12-22",
+      "quote": "If a minimap shows anything other than blocks (such as players or mobs), it is disallowed. [...] Examples of Disallowed Modifications: [...] Crystal Optimiser"
+    },
+    {
+      "name": "PvP Legacy",
+      "match": ["pvplegacy.net"],
+      "off": ["minimap_radar"],
+      "why": "PvP Legacy does not allow mods that reveal where other players are.",
+      "source": "https://pvplegacy.net/mods",
+      "read": "2026-12-22",
+      "quote": "do not reveal other players' locations"
+    },
+    {
+      "name": "PvP Land",
+      "match": ["pvp.land"],
+      "off": ["minimap_radar", "damage_indicators"],
+      "why": "PvP Land does not allow radar or health indicators.",
+      "source": "https://pvp.land/rules",
+      "read": "2026-12-22",
+      "quote": "Information/Tracking: ESP, Radar, health indicators, or armor durability trackers for opponents."
+    },
+    {
+      "name": "ManaCube",
+      "match": ["manacube.com"],
+      "off": ["minimap_radar"],
+      "why": "ManaCube allows minimaps only when they don't show players.",
+      "source": "https://wiki.manacube.com/in-game/allowed-mods",
+      "read": "2026-12-22",
+      "quote": "These provide a small map of your surroundings and are allowed but cannot show players."
+    },
+    {
+      "name": "OPBlocks",
+      "match": ["opblocks.com"],
+      "off": ["minimap_radar"],
+      "why": "OPBlocks allows a minimap only without radar.",
+      "source": "https://opblocks.com/rules/legal-modifications/",
+      "read": "2026-12-22",
+      "quote": "Voxel minimap w/o radar [...] Any Client Modifications not listed here should be assumed to be not allowed."
+    },
+    {
+      "name": "Cytooxien",
+      "match": ["cytooxien.net", "cytooxien.de"],
+      "off": ["minimap", "minimap_radar", "minimap_caves", "damage_indicators"],
+      "why": "Cytooxien does not allow minimaps or damage indicators.",
+      "source": "https://www.cytooxien.net/en/help",
+      "read": "2026-12-22",
+      "quote": "Explicitly prohibited modifications: Autoclicker, minimap, freecam, mousewheelie, any kind of x-ray, printer and damage indicator."
+    },
+    {
+      "name": "Timolia",
+      "match": ["timolia.de"],
+      "off": ["minimap_radar", "damage_indicators", "hitboxes", "crystal_optimizer"],
+      "why": "Timolia does not allow crystal optimizers, damage indicators, highlighted hitboxes or minimaps that show players or mobs.",
+      "source": "https://howto.timolia.de/en/rules/mods/",
+      "read": "2026-12-22",
+      "quote": "Mods that \"optimize\" the behavior of items or mechanics (e.g., Crystal, Hotbar, Consumable, or Anchor Optimizers). [...] ESP, Radar, Damage Indicator, X-Ray, or minimaps that show players/entities. [...] modifications that artificially enlarge or highlight player hitboxes."
+    },
+    {
+      "name": "Purity Vanilla",
+      "match": ["purityvanilla.com"],
+      "off": ["minimap_radar", "minimap_caves", "clear_lava"],
+      "why": "Purity Vanilla does not allow entity radar, cave maps or seeing through lava.",
+      "source": "https://blog.purityvanilla.com/Rules-Clarification/",
+      "read": "2026-12-22",
+      "quote": "Xaero's Minimap (Entity Radar and Cave Mode must be disabled) [...] Using a resourcepack which can make lava transparent, as a way of locating ore and other materials."
+    },
+    {
+      "name": "MinecraftOnline",
+      "match": ["minecraftonline.com"],
+      "off": ["minimap_radar", "minimap_caves", "fullbright"],
+      "why": "MinecraftOnline does not allow fullbright, or minimaps that show caves, players or mobs.",
+      "source": "https://minecraftonline.com/wiki/Client_Mod",
+      "read": "2026-12-22",
+      "quote": "as long as they do not show anything that would not be ordinarily visible to the player, such as caves or nearby players and mobs [...] \"Fullbright\" -- whether by mod or by changing your local config file"
     }
   ]
 }

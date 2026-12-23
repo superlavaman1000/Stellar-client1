@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Paramètres et partage des profils",
             "desc": "Un bouton Paramètres sur chaque profil, comme dans la Modrinth App : nom et icône, dupliquer, version de Minecraft et de Fabric, réparer, mémoire, Java (avec Détecter), arguments Java, variables d'environnement, taille de fenêtre et hooks de lancement. Exporte un profil en petit fichier .mrpack à envoyer à tes amis : les mods de Modrinth y sont mis en liens, et il s'ouvre dans Stellar Launcher, la Modrinth App et Prism Launcher."
+          },
+          "steady": {
+            "title": "Votre partie continue",
+            "desc": "Fermez le launcher et votre partie reste ouverte. Les téléchargements bloqués réessaient tout seuls, et les versions déjà installées démarrent sans internet."
+          },
+          "extras": {
+            "title": "Replays et apparence",
+            "desc": "Ajoutez Flashback (enregistrez et revoyez vos parties), 3D Skin Layers et Not Enough Animations depuis Modrinth dans l'onglet Optimizations."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "HUD du serveur",
             "desc": "Déplacez, redimensionnez ou masquez le scoreboard du serveur, et affichez le ping en millisecondes dans la liste des joueurs."
+          },
+          "texts": {
+            "title": "Chronomètre et votre propre texte",
+            "desc": "Un chronomètre avec des touches, et une ligne que vous écrivez vous-même avec des valeurs en direct : FPS, ping, coordonnées, serveur et heure."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Coordonnées du Nether",
             "desc": "Conversion automatique des coordonnées entre l'Overworld et le Nether."
+          },
+          "borders": {
+            "title": "Bordures de chunk",
+            "desc": "Les bords du chunk où vous vous trouvez, comme avec F3+G, avec un simple interrupteur."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Sons visuels",
             "desc": "Affiche à l'écran les pas, coups, explosions, perles, coffres et arcs, avec la distance et s'ils sont au-dessus ou en dessous de vous. Désactivé par défaut."
+          },
+          "worldlook": {
+            "title": "Heure et météo",
+            "desc": "Choisissez l'heure et la météo que vous voyez : clair, pluie, orage ou neige. Seule votre vue change, pas le monde."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect et Smart Disconnect",
             "desc": "Un bouton Se reconnecter quand vous perdez la connexion, avec un compte à rebours optionnel, et une confirmation avant de vous déconnecter par erreur."
+          },
+          "heads": {
+            "title": "Têtes des joueurs et historique plus long",
+            "desc": "Voyez le visage de l'expéditeur devant les messages du chat (Minecraft 1.21.9 et plus récent) et gardez jusqu'à 1000 lignes de chat au lieu de 100."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "Limite de FPS en arrière-plan",
             "desc": "Réduit les FPS quand vous êtes sur une autre fenêtre ou dans les menus principaux, pour économiser de l'énergie et garder votre PC au frais."
+          },
+          "crowds": {
+            "title": "Rapide dans la foule",
+            "desc": "Avec 40 joueurs à l'écran portant tous des cosmétiques, la version 0.12.8 est passée de 24 à 219 FPS, mesuré sur un PC avec une RTX 4060 Ti."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Règles des serveurs",
             "desc": "Désactive les fonctionnalités interdites par un serveur tant que vous y êtes, et respecte les signaux de fair-play envoyés par les serveurs. Les fonctionnalités que certains serveurs n'autorisent pas sont indiquées dans le menu."
+          },
+          "hotbar": {
+            "title": "Emplacements verrouillés et barre d'action",
+            "desc": "Verrouillez un emplacement pour ne pas jeter, déplacer avec Maj+clic ou échanger son objet par erreur. Inversez la molette, arrêtez-la aux extrémités ou désactivez-la. Les infobulles plus hautes que l'écran défilent aussi."
           }
         }
       }

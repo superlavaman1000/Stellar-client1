@@ -1,6 +1,7 @@
 package com.stellarclient.hud.modules;
 
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.HudText;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Category;
 import com.stellarclient.setting.BooleanSetting;
@@ -39,7 +40,7 @@ public class AttackCooldownModule extends HudModule {
 		float s = strength(mc);
 		accentPanel(g, left, top, width(mc), height(mc));
 		String pct = Math.round(s * 100) + "%";
-		g.text(mc.font, pct, left + 5, top + 3, s >= 1 ? accent() : text(), true);
+		HudText.draw(g, mc.font, pct, left + 5, top + 3, s >= 1 ? accent() : text(), true);
 		int bx = left + 30;
 		int bw = width(mc) - 35;
 		g.fill(bx, top + 6, bx + bw, top + 8, 0x40FFFFFF);

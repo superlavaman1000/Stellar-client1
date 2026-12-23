@@ -14,6 +14,7 @@ const os = require('os');
 const path = require('path');
 const AdmZip = require('adm-zip');
 const instances = require('./instances');
+const { isVersionName } = require('./paths');
 
 const SOURCES = {
   prism: 'Prism Launcher',
@@ -142,10 +143,10 @@ function normalizeLoader(value) {
   return 'vanilla';
 }
 
-/** Only version ids that look like Minecraft's ("1.21.4", "26.3", "24w14a", "1.21-pre1"). */
+/** Only version ids that look like Minecraft's ("1.21.4", "26.3", "24w14a", "1.21-pre1", and old ones like "b1.7.3"). */
 function cleanVersion(v) {
   const s = String(v || '').trim();
-  return /^[0-9][0-9a-z.\-_+ ]{0,31}$/i.test(s) ? s : null;
+  return isVersionName(s) && /^(?:\d|[abc]\d|rd-\d|inf-\d)/i.test(s) ? s : null;
 }
 
 /** "Loading Minecraft 1.21.4 with Fabric Loader 0.16.10" in the last game log, when nothing else says it. */

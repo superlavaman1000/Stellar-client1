@@ -109,6 +109,58 @@ public abstract class HudModule extends Module {
 	/** Draws the content with its top-left corner at (left, top), unscaled. */
 	public abstract void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top);
 
+	// ---------- asked once per draw ----------
+
+	/** True from {@link #hold} to {@link #release}: one drawing of the element, while its answers below count. */
+	private boolean held;
+	private boolean sized;
+	private boolean heldShown;
+	private int heldWidth, heldHeight;
+	private HudStyle.Look heldLook;
+
+	/**
+	 * Asks the element once whether it shows and how big it is; until {@link #release} its place, size and
+	 * drawing all use those answers. Outside of a drawing (editor, previews, tests) every question is asked anew.
+	 */
+	private void hold(Minecraft mc) {
+		held = true;
+		forget();
+		heldShown = shouldRender(mc);
+		if (heldShown) {
+			heldLook = look();
+			HudStyle.Look before = HudStyle.begin(heldLook);
+			try {
+				heldWidth = width(mc);
+				heldHeight = height(mc);
+			} finally {
+				HudStyle.end(before);
+			}
+		} else {
+			heldWidth = HudText.width(mc.font, name()) + 12;
+			heldHeight = mc.font.lineHeight + 6;
+		}
+		sized = true;
+	}
+
+	private void release() {
+		held = false;
+		sized = false;
+		heldLook = null;
+		forget();
+	}
+
+	/**
+	 * True during one drawing of the element (its visibility and size questions included): what an element works
+	 * out for one of them it may keep for the others, until {@link #forget}.
+	 */
+	protected final boolean holding() {
+		return held;
+	}
+
+	/** Drops what was kept while {@link #holding}. Called before and after every drawing. */
+	protected void forget() {
+	}
+
 	/** Optional full-screen layer drawn under the HUD elements (e.g. a low-health edge glow). */
 	public void renderScreenOverlay(GuiGraphicsExtractor g, Minecraft mc) {
 	}
@@ -116,10 +168,12 @@ public abstract class HudModule extends Module {
 	// ---------- size & position on screen ----------
 
 	private int contentWidth(Minecraft mc) {
+		if (sized) return heldWidth;
 		return shouldRender(mc) ? width(mc) : mc.font.width(name()) + 12;
 	}
 
 	private int contentHeight(Minecraft mc) {
+		if (sized) return heldHeight;
 		return shouldRender(mc) ? height(mc) : mc.font.lineHeight + 6;
 	}
 
@@ -183,7 +237,22 @@ public abstract class HudModule extends Module {
 
 	/** Draws the element at its configured position and scale. */
 	public final void draw(GuiGraphicsExtractor g, Minecraft mc) {
-		drawAt(g, mc, screenLeft(mc, g.guiWidth()), screenTop(mc, g.guiHeight()));
+		draw(g, mc, true);
+	}
+
+	/** {@link #draw}, but nothing at all while the element has nothing to show. */
+	public final void drawIfShown(GuiGraphicsExtractor g, Minecraft mc) {
+		draw(g, mc, false);
+	}
+
+	private void draw(GuiGraphicsExtractor g, Minecraft mc, boolean placeholder) {
+		boolean mine = !held;
+		try {
+			if (mine) hold(mc);
+			if (heldShown || placeholder) drawAt(g, mc, screenLeft(mc, g.guiWidth()), screenTop(mc, g.guiHeight()));
+		} finally {
+			if (mine) release();
+		}
 	}
 
 	public final void drawAt(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
@@ -192,11 +261,21 @@ public abstract class HudModule extends Module {
 
 	/** Draws the element at an explicit scale (the HUD editor glides between sizes with this). */
 	public final void drawAt(GuiGraphicsExtractor g, Minecraft mc, int left, int top, float s) {
+		boolean mine = !held;
+		try {
+			if (mine) hold(mc);
+			drawHeld(g, mc, left, top, s);
+		} finally {
+			if (mine) release();
+		}
+	}
+
+	private void drawHeld(GuiGraphicsExtractor g, Minecraft mc, int left, int top, float s) {
 		g.pose().pushMatrix();
 		g.pose().translate(left, top);
 		g.pose().scale(s, s);
-		if (shouldRender(mc)) {
-			HudStyle.Look before = HudStyle.begin(look());
+		if (heldShown) {
+			HudStyle.Look before = HudStyle.begin(heldLook);
 			try {
 				render(g, mc, 0, 0);
 			} finally {
@@ -204,10 +283,8 @@ public abstract class HudModule extends Module {
 			}
 		} else {
 			// Placeholder shown in the HUD editor when there's nothing to display yet.
-			int w = contentWidth(mc);
-			int h = contentHeight(mc);
-			Theme.panel(g, 0, 0, w, h, 0x6609090F);
-			g.text(mc.font, name(), 6, 3, Theme.TEXT_DIM, true);
+			Theme.panel(g, 0, 0, heldWidth, heldHeight, 0x6609090F);
+			HudText.draw(g, mc.font, name(), 6, 3, Theme.TEXT_DIM, true);
 		}
 		g.pose().popMatrix();
 	}

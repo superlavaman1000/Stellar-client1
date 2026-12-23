@@ -166,7 +166,7 @@ test('importing copies mods, config, worlds, packs and options, and never accoun
   assert.equal(inst.importedFrom.kind, 'prism');
   assert.ok(!inst.stellar);
 
-  const got = Object.keys(snapshot(instances.dir(inst.id))).filter((f) => f !== 'instance.json').sort();
+  const got = Object.keys(snapshot(instances.dir(inst.id))).filter((f) => !/^instance\.json(\.bak)?$/.test(f)).sort();
   assert.deepEqual(got, [
     'config/sodium-options.json',
     'mods/sodium.jar',
@@ -321,4 +321,23 @@ test('no launcher file says the loader: the mod jars decide, and mods that can\'
   assert.equal(plain.loader, 'vanilla');
   assert.match(plain.warnings.join(' '), /mods are left out/);
   box.cleanup();
+});
+
+test('a profile on a Beta or Alpha version keeps it; other names are still for the player to pick', async () => {
+  const box = sandbox();
+  const dir = path.join(box.root, 'other launcher');
+  try {
+    const importer = box.load('import');
+    const pack = (name, mcVersion) => {
+      fs.mkdirSync(path.join(dir, name), { recursive: true });
+      fs.writeFileSync(path.join(dir, name, 'instance.json'), JSON.stringify({ name, mcVersion, loader: 'vanilla' }));
+      return importer.readFolder(path.join(dir, name))[0];
+    };
+    const old = pack('old', 'b1.7.3');
+    assert.equal(old.mcVersion, 'b1.7.3');
+    assert.equal((await importer.importInstance(old)).instance.mcVersion, 'b1.7.3');
+    for (const v of ['../x', 'My Pack', '1.21/../../x', '1..2', 'nul']) assert.equal(pack('odd', v).mcVersion, null, v);
+  } finally {
+    box.cleanup();
+  }
 });

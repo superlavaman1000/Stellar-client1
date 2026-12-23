@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ import net.minecraft.network.chat.FontDescription;
 //?}
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 
 /**
  * Stellar badges: a star in front of the names of Stellar players, coloured by their rank, plus one special
@@ -143,13 +145,29 @@ public final class Badges {
 		return e == null ? MEMBER : e;
 	}
 
-	/** The badge icons to put before a name, or null when there's nothing to show. */
+	/** A player's icons, with what they were made from. */
+	private record Icons(Map<String, Entry> players, boolean special, String name, Component icons) {
+	}
+
+	private static final Map<UUID, Icons> ICONS = new HashMap<>();
+
+	/** The badge icons to put before a name, or null when there's nothing to show. The same object until a rank, badge or setting changes. */
 	public static Component icons(UUID uuid, String name) {
-		if (!Modules.BADGES.enabled || !usesStellar(uuid, name)) return null;
-		Entry e = of(uuid, name);
+		if (uuid == null || !Modules.BADGES.enabled || !usesStellar(uuid, name)) return null;
+		Map<String, Entry> list = players;
+		boolean special = Modules.BADGES.special.get();
+		Icons known = ICONS.get(uuid);
+		if (known == null || known.players != list || known.special != special || !Objects.equals(known.name, name)) {
+			if (ICONS.size() >= 1000) ICONS.clear();
+			ICONS.put(uuid, known = new Icons(list, special, name, makeIcons(of(uuid, name), special)));
+		}
+		return known.icons;
+	}
+
+	private static Component makeIcons(Entry e, boolean special) {
 		MutableComponent c = Component.empty();
 		c.append(Component.literal(Badge.STELLAR.glyph()).withStyle(s -> s.withFont(FONT).withColor(e.rank().color)));
-		if (Modules.BADGES.special.get() && !e.badges().isEmpty()) {
+		if (special && !e.badges().isEmpty()) {
 			c.append(Component.literal(e.badges().get(0).glyph()).withStyle(s -> s.withFont(FONT).withColor(0xFFFFFF)));
 		}
 		c.append(Component.literal(" ").withStyle(s -> s.withFont(FONT)));
@@ -162,19 +180,51 @@ public final class Badges {
 	 */
 	public static Component decorateByText(Component name) {
 		if (name == null || !Modules.BADGES.enabled) return name;
-		Minecraft mc = Minecraft.getInstance();
-		String text = name.getString();
-		if (text.isEmpty()) return name;
-		String me = mc.getUser().getName();
-		if (containsWord(text, me)) return decorate(name, mc.player != null ? mc.player.getUUID() : mc.getUser().getProfileId(), me);
-		if (mc.getConnection() == null) return name;
-		for (net.minecraft.client.multiplayer.PlayerInfo info : mc.getConnection().getOnlinePlayers()) {
-			UUID id = info.getProfile().id();
-			String n = info.getProfile().name();
-			if (n.length() < 3 || !RemoteCosmetics.isStellar(id)) continue;
-			if (containsWord(text, n)) return decorate(name, id, n);
+		Named who = find(name.getString(), stellarHere(Minecraft.getInstance()));
+		return who == NOBODY ? name : decorate(name, who.id, who.name);
+	}
+
+	/** The same for a row of the tab list: whose name the row holds is remembered until its text or the players change. */
+	public static Component decorateByText(Component name, UUID row) {
+		if (name == null || !Modules.BADGES.enabled) return name;
+		List<Named> online = stellarHere(Minecraft.getInstance());
+		Named who = ROWS.get(row, name, online);
+		if (who == null) ROWS.put(row, name, online, who = find(name.getString(), online));
+		return who == NOBODY ? name : decorate(name, who.id, who.name);
+	}
+
+	/** A Stellar player on this server. */
+	private record Named(UUID id, String name) {
+	}
+
+	private static final Named NOBODY = new Named(null, "");
+	private static final NameCache<Named> ROWS = new NameCache<>();
+	private static List<Named> here = List.of();
+	private static long hereAt;
+
+	private static Named find(String text, List<Named> online) {
+		if (text.isEmpty()) return NOBODY;
+		for (Named n : online) if (containsWord(text, n.name)) return n;
+		return NOBODY;
+	}
+
+	/** You, then the Stellar players on this server. Looked up at most once a tick; the same list as long as nobody changed. */
+	private static List<Named> stellarHere(Minecraft mc) {
+		long now = System.nanoTime();
+		if (!here.isEmpty() && now - hereAt < 50_000_000L) return here;
+		hereAt = now;
+		List<Named> list = new ArrayList<>();
+		list.add(new Named(mc.player != null ? mc.player.getUUID() : mc.getUser().getProfileId(), mc.getUser().getName()));
+		if (mc.getConnection() != null) {
+			for (net.minecraft.client.multiplayer.PlayerInfo info : mc.getConnection().getOnlinePlayers()) {
+				UUID id = info.getProfile().id();
+				if (!RemoteCosmetics.isStellar(id)) continue;
+				String n = info.getProfile().name();
+				if (n.length() >= 3) list.add(new Named(id, n));
+			}
 		}
-		return name;
+		if (!list.equals(here)) here = list;
+		return here;
 	}
 
 	private static boolean containsWord(String text, String word) {
@@ -194,10 +244,21 @@ public final class Badges {
 		return Character.isLetterOrDigit(c) || c == '_';
 	}
 
+	private static final NameCache<Component> DECORATED = new NameCache<>();
+
 	/** name with the player's badges in front, or name unchanged. */
 	public static Component decorate(Component name, UUID uuid, String plainName) {
 		if (name == null) return null;
 		Component icons = icons(uuid, plainName);
-		return icons == null ? name : Component.empty().append(icons).append(name);
+		if (icons == null) return name;
+		Component out = DECORATED.get(uuid, name, icons);
+		if (out == null) DECORATED.put(uuid, name, icons, out = Component.empty().append(icons).append(name));
+		return out;
+	}
+
+	/** The same for a name tag (null when none shows). Most players aren't on Stellar, so that is asked first. */
+	public static Component decorate(Component name, Entity entity) {
+		if (name == null || !Modules.BADGES.enabled || !usesStellar(entity.getUUID(), null)) return name;
+		return decorate(name, entity.getUUID(), entity.getName().getString());
 	}
 }

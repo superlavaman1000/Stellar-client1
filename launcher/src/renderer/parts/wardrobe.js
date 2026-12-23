@@ -26,7 +26,8 @@ const wardrobe = { equipped: {}, slot: 'cape', loaded: false, preview: null, sav
 
 /**
  * One 3D player for the whole launcher, moved into whichever page shows it (an element with class
- * p3d-slot and data-w / data-h / data-frame). Paused while no page shows it.
+ * p3d-slot and data-w / data-h / data-frame). Paused while no page shows it, and while the launcher rests
+ * behind a running game (Fx.resting).
  */
 const Stage3D = (() => {
   let viewer = null;
@@ -96,9 +97,12 @@ const Stage3D = (() => {
       v.frame = frame;
       v.placeCamera();
     }
-    if (v.canvas.parentNode !== slot) slot.appendChild(v.canvas);
-    v.paused = false;
+    const moved = v.canvas.parentNode !== slot;
+    if (moved) slot.appendChild(v.canvas);
+    v.paused = Fx.resting();
     sync();
+    // A canvas loses its picture when it moves to another place on the page: one still frame then.
+    if (v.paused && moved) v.v.render();
   }
 
   return { place, sync, get viewer() { return viewer; } };

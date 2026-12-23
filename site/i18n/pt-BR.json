@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Configurações e compartilhamento de perfis",
             "desc": "Um botão Configurações em cada perfil, como no Modrinth App: nome e ícone, duplicar, versão do Minecraft e do Fabric, reparar, memória, Java (com Detectar), argumentos do Java, variáveis de ambiente, tamanho da janela e hooks de inicialização. Exporte um perfil como um pequeno arquivo .mrpack para mandar aos amigos: os mods do Modrinth entram como links, e ele abre no Stellar Launcher, no Modrinth App e no Prism Launcher."
+          },
+          "steady": {
+            "title": "Seu jogo continua aberto",
+            "desc": "Feche o launcher e seu jogo continua aberto. Downloads travados tentam de novo sozinhos, e versões já instaladas abrem sem internet."
+          },
+          "extras": {
+            "title": "Replays e visual",
+            "desc": "Adicione Flashback (grave e reveja suas partidas), 3D Skin Layers e Not Enough Animations do Modrinth na aba Optimizations."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "HUD do servidor",
             "desc": "Mova, redimensione ou esconda o placar do servidor e veja o ping em milissegundos na lista de jogadores (Tab)."
+          },
+          "texts": {
+            "title": "Cronômetro e seu próprio texto",
+            "desc": "Um cronômetro com teclas e uma linha escrita por você com valores ao vivo, como FPS, ping, coordenadas, servidor e hora."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Coordenadas do Nether",
             "desc": "Coordenadas do Overworld e do Nether convertidas para você."
+          },
+          "borders": {
+            "title": "Bordas de chunk",
+            "desc": "As bordas do chunk em que você está, como no F3+G, com um botão de ligar e desligar."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Sons visuais",
             "desc": "Mostra na tela passos, golpes, explosões, pérolas, baús e arcos, com a distância e se estão acima ou abaixo de você. Desligado por padrão."
+          },
+          "worldlook": {
+            "title": "Hora e clima",
+            "desc": "Escolha a hora do dia e o clima que você vê: limpo, chuva, tempestade ou neve. Só a sua visão muda, não o mundo."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect e Smart Disconnect",
             "desc": "Um botão de reconectar quando você perde a conexão, com contagem regressiva opcional para voltar, e uma confirmação antes de você desconectar sem querer."
+          },
+          "heads": {
+            "title": "Rostos dos jogadores e histórico maior",
+            "desc": "Veja o rosto de quem enviou antes das mensagens do chat (Minecraft 1.21.9 e mais novos) e guarde até 1000 linhas de chat em vez de 100."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "Limite de FPS em segundo plano",
             "desc": "Reduz o FPS quando você está fora do jogo (Alt+Tab) ou nos menus principais, para economizar energia e manter o PC fresco."
+          },
+          "crowds": {
+            "title": "Rápido na multidão",
+            "desc": "Com 40 jogadores à vista, todos usando cosméticos, a versão 0.12.8 foi de 24 para 219 FPS, medido em um PC com uma RTX 4060 Ti."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Regras de servidor",
             "desc": "Desliga os recursos que um servidor proíbe enquanto você está nele e segue os sinais de fair play que os servidores enviam. Recursos que alguns servidores não permitem vêm marcados no menu."
+          },
+          "hotbar": {
+            "title": "Espaços travados e hotbar",
+            "desc": "Trave um espaço para não largar, mover com Shift+clique ou trocar o item sem querer. Inverta a roda do mouse, faça ela parar nas pontas ou desligue. Dicas mais altas que a tela também rolam."
           }
         }
       }

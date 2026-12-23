@@ -10,8 +10,10 @@ import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
 import com.stellarclient.setting.NumberSetting;
 import com.stellarclient.social.Notifications;
+import com.stellarclient.ui.core.UiScreen;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -43,11 +45,21 @@ public class PvpEngineModule extends Module {
 	private String applied;
 	/** The tuned values right after a preset was applied: any hand change switches the preset to Custom. */
 	private String signature = "";
+	/** A preset or config wants the Crystal Optimizer on and the player hasn't been asked yet. */
+	private boolean askCrystals;
+	/** Set while a preset, config or reset changes the settings, so only the player's own click counts as a yes. */
+	private boolean applying;
 
 	public PvpEngineModule() {
 		super("pvp_engine", "Stellar PvP Engine",
 			"Combat presets plus a Crystal Optimizer, hit, potion and totem particle limits and dropped-item culling. Fights look cleaner and stay smooth; damage, knockback and reach are untouched.",
 			Category.PVP, false);
+		crystalOptimizer.onChange(() -> {
+			if (applying || !crystalOptimizer.get()) return;
+			// Switched on by hand, next to its warning (or on already when the game started): no need to ask later.
+			StellarConfig.crystalsAnswer = true;
+			askCrystals = false;
+		});
 	}
 
 	// ---------- presets ----------
@@ -73,6 +85,8 @@ public class PvpEngineModule extends Module {
 	private void apply(String name) {
 		Tune t = tuneFor(name);
 		if (t == null) return;
+		boolean hadCrystals = crystalOptimizer.get();
+		applying = true;
 		hitParticles.set((double) t.hit());
 		potionParticles.set((double) t.potion());
 		totemParticles.set((double) t.totem());
@@ -89,6 +103,8 @@ public class PvpEngineModule extends Module {
 		tweaks.alwaysPlayers.set(true);
 		if ((t.particleCap() > 0 || t.entityDistance() > 0) && !tweaks.enabled) tweaks.setEnabled(true);
 		if (!enabled) setEnabled(true);
+		applying = false;
+		confirmCrystals(hadCrystals);
 		Notifications.toast("PvP Engine", name + " preset applied.", 0xFFA78BFA);
 		StellarConfig.save();
 	}
@@ -102,8 +118,55 @@ public class PvpEngineModule extends Module {
 			+ tweaks.entityDistance.get();
 	}
 
+	/**
+	 * Runs {@code load}, which sets modules from a profile, config or backup. If that would switch the Crystal
+	 * Optimizer on, it stays off until the player has said yes once.
+	 */
+	public void whileLoading(Runnable load) {
+		boolean had = crystalOptimizer.get();
+		applying = true;
+		try {
+			load.run();
+		} finally {
+			applying = false;
+		}
+		confirmCrystals(had);
+	}
+
+	/** The Crystal Optimizer was asked for but the player hasn't answered yet (profiles keep the wish, so the question comes back). */
+	public boolean crystalsPending() {
+		return askCrystals;
+	}
+
+	private void confirmCrystals(boolean had) {
+		askCrystals = false;
+		if (had || !crystalOptimizer.get() || Boolean.TRUE.equals(StellarConfig.crystalsAnswer)) return;
+		crystalOptimizer.set(false);
+		if (StellarConfig.crystalsAnswer == null) askCrystals = true;
+		else Notifications.toast("Crystal Optimizer", "Left off, as you chose. Turn it on in PvP Engine if you want it.", 0xFFFACC15);
+	}
+
+	/** Asks once nothing else is in the way: in a world, or over one of Stellar's own screens. */
+	private void askCrystals(Minecraft mc) {
+		Screen screen = mc.gui.screen();
+		if (screen == null ? mc.level == null : !(screen instanceof UiScreen ui) || ui.modalOpen()) return;
+		askCrystals = false;
+		mc.gui.setScreen(new CrystalPrompt(screen, this::answerCrystals));
+	}
+
+	/** The player's answer, remembered for every later preset and config. */
+	public void answerCrystals(boolean yes) {
+		StellarConfig.crystalsAnswer = yes;
+		if (yes) {
+			crystalOptimizer.set(true);
+			signature = signature(); // part of the preset, not a hand change
+		}
+		StellarConfig.save();
+	}
+
 	@Override
 	public void tick(Minecraft mc) {
+		if (askCrystals) askCrystals(mc);
 		String now = preset.get();
 		if (applied == null) {
 			applied = now; // just loaded: the saved values already match

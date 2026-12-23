@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Profileinstellungen und Teilen",
             "desc": "Ein Einstellungen-Button an jedem Profil wie in der Modrinth App: Name und Icon, Duplizieren, Minecraft- und Fabric-Version, Reparieren, Arbeitsspeicher, Java (mit Erkennen), Java-Argumente, Umgebungsvariablen, Fenstergröße und Launch-Hooks. Exportiere ein Profil als kleine .mrpack-Datei für deine Freunde: Mods von Modrinth kommen als Links hinein, und die Datei öffnet sich im Stellar Launcher, in der Modrinth App und im Prism Launcher."
+          },
+          "steady": {
+            "title": "Dein Spiel läuft weiter",
+            "desc": "Schließ den Launcher, und dein Spiel bleibt offen. Hängende Downloads versuchen es von selbst noch einmal, und installierte Versionen starten auch ohne Internet."
+          },
+          "extras": {
+            "title": "Replays und Optik",
+            "desc": "Füge im Tab Optimizations Flashback (Spiele aufnehmen und wieder ansehen), 3D Skin Layers und Not Enough Animations von Modrinth hinzu."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "Server-HUD",
             "desc": "Verschiebe, skaliere oder verstecke das Scoreboard des Servers und sieh den Ping in Millisekunden in der Tab-Liste."
+          },
+          "texts": {
+            "title": "Stoppuhr und eigener Text",
+            "desc": "Eine Stoppuhr mit Tasten und eine selbst geschriebene Zeile mit Live-Werten wie FPS, Ping, Koordinaten, Server und Uhrzeit."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Nether-Koordinaten",
             "desc": "Koordinaten zwischen Oberwelt und Nether werden für dich umgerechnet."
+          },
+          "borders": {
+            "title": "Chunk-Grenzen",
+            "desc": "Die Ränder deines Chunks wie bei F3+G, als Schalter."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Sichtbare Geräusche",
             "desc": "Zeigt Schritte, Treffer, Explosionen, Perlen, Truhen und Bögen auf dem Bildschirm, mit Entfernung und ob sie über oder unter dir sind. Standardmäßig aus."
+          },
+          "worldlook": {
+            "title": "Zeit und Wetter",
+            "desc": "Wähle, welche Tageszeit und welches Wetter du siehst: klar, Regen, Gewitter oder Schnee. Nur deine Ansicht ändert sich, nicht die Welt."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect und Smart Disconnect",
             "desc": "Ein Reconnect-Button bei Verbindungsabbruch mit optionalem Rejoin-Countdown und eine Rückfrage, bevor du versehentlich die Verbindung trennst."
+          },
+          "heads": {
+            "title": "Spielerköpfe und längerer Verlauf",
+            "desc": "Sieh das Gesicht des Absenders vor Chatnachrichten (ab Minecraft 1.21.9) und behalte bis zu 1000 Zeilen Chat statt 100."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "FPS-Limit im Hintergrund",
             "desc": "Senkt die FPS, während du rausgetabbt oder in den Hauptmenüs bist – spart Strom und hält deinen PC kühl."
+          },
+          "crowds": {
+            "title": "Schnell in der Menge",
+            "desc": "Mit 40 sichtbaren Spielern, alle mit Cosmetics, stieg Version 0.12.8 von 24 auf 219 FPS, gemessen auf einem PC mit RTX 4060 Ti."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Server-Regeln",
             "desc": "Schaltet Features ab, die ein Server verbietet, solange du dort bist, und folgt den Fair-Play-Signalen, die Server senden. Features, die manche Server nicht erlauben, sind im Menü markiert."
+          },
+          "hotbar": {
+            "title": "Gesperrte Slots und Hotbar",
+            "desc": "Sperre einen Slot, damit du seinen Gegenstand nicht aus Versehen fallen lässt, per Shift-Klick verschiebst oder tauschst. Dreh das Mausrad um, stoppe es an den Enden oder schalte es ab. Auch zu hohe Tooltips lassen sich scrollen."
           }
         }
       }

@@ -1666,6 +1666,7 @@ function optRowHtml(inst, m, i, locked) {
     m.bundled ? '<span class="opt-chip is-stellar" title="The Stellar profile installs this on every Play unless you switch it off here">Comes with Stellar</span>' : '',
     m.recommended && !m.bundled ? `<span class="opt-chip is-rec">${I.sparkle}Recommended</span>` : '',
     m.needsName ? `<span class="opt-chip">Needs ${esc(m.needsName)}</span>` : '',
+    m.channel ? `<span class="opt-chip" title="There is no finished release for this Minecraft version yet">${m.channel === 'beta' ? 'Beta' : 'Alpha'} build</span>` : '',
     m.handAdded ? '<span class="opt-chip" title="This jar was put in the mods folder by hand. Switching it off renames it; it is never deleted.">Added by hand</span>' : '',
   ].join('');
   let status = '';
@@ -1683,9 +1684,11 @@ function optRowHtml(inst, m, i, locked) {
             <div class="mod-title opt-name">${esc(m.name)}${chips}</div>
             <div class="opt-what">${esc(m.what)}</div>
             ${m.note ? `<div class="opt-note">${esc(m.note)}</div>` : ''}
+            ${m.license ? `<div class="opt-note">Licence: ${esc(m.license)}</div>` : ''}
             ${m.caution ? `<div class="opt-caution">${I.warning}${esc(m.caution)}</div>` : ''}
           </div>
           ${status}
+          ${m.canPin && api.optimizations.pin ? `<button class="btn btn-sm btn-ghost opt-pin" aria-pressed="${m.pinned}" data-opt-pin="${esc(m.slug)}" title="${m.pinned ? 'Stays at this version. Click to let the launcher update it again' : 'The launcher updates this mod by itself. Click to keep the version it has'}" ${locked || busy ? 'disabled' : ''}>${m.pinned ? 'Version kept' : 'Keep version'}</button>` : ''}
           ${busy ? '<span class="br-spin opt-spin" aria-hidden="true"></span>' : ''}
           <button class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${esc(m.name)} on or off" data-opt="${esc(m.slug)}" ${why ? `title="${esc(why)}"` : ''} ${disabled ? 'disabled' : ''}></button>
         </div>`;
@@ -1702,15 +1705,17 @@ function optimizationsHtml(inst) {
     </div>
     ${p.intro}
     ${p.list}
-    ${p.notOffered}`;
+    ${p.notOffered}
+    ${p.looks}`;
 }
 
-/** The pieces of the optimizations list for one instance: the Recommended set button, intro, rows, "Not offered". */
+/** The pieces of the optimizations list for one instance: the Recommended set button, intro, rows, "Not offered", Looks and extras. */
 function optPartsHtml(inst) {
   const data = state.opt[inst.id];
   const locked = statusOf(inst.id) !== 'idle';
   const recBusy = state.optBusy.has(`${inst.id}:recommended`);
   let body;
+  let looks = '';
   let missing = 0;
   if (!data) {
     body = '<div class="skel-row"><span class="skel-icon shimmer"></span><span class="skel-lines"><span class="shimmer" style="width:40%"></span><span class="shimmer" style="width:70%"></span></span></div>'.repeat(4);
@@ -1719,12 +1724,17 @@ function optPartsHtml(inst) {
   } else {
     missing = data.mods.filter((m) => m.recommended && !m.enabled && !m.comesOnPlay && m.available !== false).length;
     // Mods with no build for this version go last, greyed out.
-    const offered = data.mods.filter((m) => m.available !== false || m.installed);
-    const without = data.mods.filter((m) => m.available === false && !m.installed);
-    body = [...offered, ...without].map((m, i) => optRowHtml(inst, m, i, locked)).join('');
+    const rows = (group) => {
+      const mods = data.mods.filter((m) => m.group === group);
+      const offered = mods.filter((m) => m.available !== false || m.installed);
+      const without = mods.filter((m) => m.available === false && !m.installed);
+      return [...offered, ...without].map((m, i) => optRowHtml(inst, m, i, locked)).join('');
+    };
+    body = rows('performance');
+    looks = rows('looks');
   }
   const intro = data && !data.error
-    ? `Performance mods for Minecraft ${esc(inst.mcVersion)} on Fabric, checked to work with Stellar.${inst.stellar ? ' The Stellar profile already comes with the first five.' : ''}${data.offline ? ' <b class="opt-offline">Modrinth couldn\u2019t be reached, so only what is installed can change.</b>' : ''}`
+    ? `Performance mods for Minecraft ${esc(inst.mcVersion)} on Fabric, checked to work with Stellar.${inst.stellar ? ' The Stellar profile already comes with the first five, and Play moves the ones it has to newer releases once a day.' : ''}${data.offline ? ' <b class="opt-offline">Modrinth couldn\u2019t be reached, so only what is installed can change.</b>' : ''}`
     : '';
   const recLabel = recBusy
     ? `<span class="br-spin" aria-hidden="true"></span>${esc(state.optProgress[inst.id] || 'Installing…')}`
@@ -1741,6 +1751,11 @@ function optPartsHtml(inst) {
     intro: intro ? `<p class="faint opt-intro">${intro}</p>` : '',
     list: `<div class="panel mod-list opt-list">${body}</div>`,
     notOffered,
+    looks: looks
+      ? `<h3 class="opt-group">Looks and extras</h3>
+        <p class="faint opt-intro">Replays and animations by other modders, installed from Modrinth when you switch one on. They don't make the game faster.</p>
+        <div class="panel mod-list opt-list">${looks}</div>`
+      : '',
   };
 }
 
@@ -1787,6 +1802,19 @@ async function toggleOptimization(id, slug) {
     state.optBusy.delete(key);
   }
   await Promise.all([loadMods(id), loadOptimizations(id)]);
+}
+
+/** "Keep version": the launcher's daily update leaves this mod alone (main/optimizations.js autoUpdate). */
+async function toggleOptimizationPin(id, slug) {
+  const m = state.opt[id]?.mods?.find((x) => x.slug === slug);
+  if (!m) return;
+  try {
+    await api.optimizations.pin(id, slug, !m.pinned);
+    toast(m.pinned ? `${m.name} updates by itself again.` : `${m.name} stays at ${m.versionNumber || 'this version'}.`);
+  } catch (err) {
+    toast(cleanError(err), 'error');
+  }
+  await loadOptimizations(id);
 }
 
 async function applyRecommendedOptimizations(id) {
@@ -2053,7 +2081,8 @@ function viewBrowseOptimizations(ctx, tabs) {
       ${p.intro}
       ${p.list}
       ${p.notOffered}
-      <div class="faint br-note">Optimization mods come from Modrinth. Only mods checked to work with Stellar are offered.</div>
+      ${p.looks}
+      <div class="faint br-note">These mods come from Modrinth. A mod that hasn't been checked with Stellar says so.</div>
     </div>`;
 }
 
@@ -2563,10 +2592,20 @@ function viewSettings() {
         <select id="gc">
           <option value="optimized" ${s.gcPreset === 'optimized' || !s.gcPreset ? 'selected' : ''}>Optimized: tuned G1 for fewer stutters (recommended)</option>
           <option value="lowlatency" ${s.gcPreset === 'lowlatency' ? 'selected' : ''}>Low latency: ZGC, smoothest frames, uses more memory</option>
+          <option value="mojang" ${s.gcPreset === 'mojang' ? 'selected' : ''}>Mojang defaults: what Minecraft's own launcher uses for each version</option>
           <option value="default" ${s.gcPreset === 'default' ? 'selected' : ''}>Java defaults</option>
         </select>
         <div class="hint">Garbage collection pauses are a common cause of stutters in fights.</div>
       </div>
+      ${/Windows/.test(navigator.userAgent) ? `<div class="field set-item" data-k="gpu graphics card nvidia amd intel integrated dedicated laptop battery fps">
+        <label for="graphics-card">Graphics card</label>
+        <select id="graphics-card">
+          <option value="auto" ${!s.graphicsCard || s.graphicsCard === 'auto' ? 'selected' : ''}>Auto: Windows decides</option>
+          <option value="high" ${s.graphicsCard === 'high' ? 'selected' : ''}>High performance</option>
+          <option value="low" ${s.graphicsCard === 'low' ? 'selected' : ''}>Power saving</option>
+        </select>
+        <div class="hint">For PCs with two graphics cards, like most gaming laptops. Used from the next time Minecraft starts. Auto puts back what Windows had.</div>
+      </div>` : ''}
       <div class="field set-item" data-k="minimize tray close hide">
         <label for="after-launch">When the game starts</label>
         <select id="after-launch">
@@ -2574,7 +2613,7 @@ function viewSettings() {
           <option value="minimize" ${s.afterLaunch === 'minimize' ? 'selected' : ''}>Minimize the launcher</option>
           <option value="tray" ${s.afterLaunch === 'tray' ? 'selected' : ''}>Hide it in the system tray</option>
         </select>
-        <div class="hint">It comes back when the game closes.</div>
+        <div class="hint">It comes back when the game closes. Closing the launcher while you play puts it in the system tray too, and your game keeps running.</div>
       </div>
       <div class="field set-item" data-k="auto join ip address multiplayer">
         <label for="join-server">Join a server on launch</label>
@@ -2595,6 +2634,7 @@ function viewSettings() {
       <div class="field set-item" data-k="jvm flags arguments java">
         <label for="jvm-args">Extra JVM arguments</label>
         <input type="text" id="jvm-args" value="${esc(s.jvmArgs || '')}" placeholder="Optional, e.g. -XX:+AlwaysPreTouch" spellcheck="false">
+        <div class="hint">These win over the memory and Java performance settings above.</div>
       </div>
       <div class="field set-item" data-k="java jre jdk runtime path">
         <label for="java">Custom Java path</label>
@@ -2929,6 +2969,7 @@ function updateText() {
     dev: 'Running from source: updates come from git.',
     checking: 'Checking for updates…',
     current: "You're on the latest version.",
+    held: `Version ${u.version} is available. It downloads when your game closes.`,
     downloading: `Downloading ${u.version || 'update'} (${u.percent || 0}%)…`,
     ready: `Version ${u.version} is ready to install.`,
     waiting: `Version ${u.version} is ready. It installs when your game closes.`,
@@ -3326,7 +3367,7 @@ function psInst() {
 }
 
 function psOwn(inst) {
-  return { window: null, javaPath: null, memoryMb: null, gcPreset: null, javaArgs: null, env: null, hooks: null, ...(inst.settings || {}) };
+  return { window: null, javaPath: null, memoryMb: null, gcPreset: null, javaArgs: null, env: null, hooks: null, graphicsBackend: null, ...(inst.settings || {}) };
 }
 
 /** A Game tab's head: what it's using, and Launcher settings / Customize (or Use launcher settings). */
@@ -3442,12 +3483,24 @@ function psJava(inst) {
       ${psField('Java performance', 'How Java collects garbage. Its pauses are a common cause of stutters in fights.', `<select id="ps-gc" data-ps-field="gcPreset">
         <option value="optimized" ${gc === 'optimized' ? 'selected' : ''}>Optimized: tuned G1 for fewer stutters (recommended)</option>
         <option value="lowlatency" ${gc === 'lowlatency' ? 'selected' : ''}>Low latency: ZGC, smoothest frames, uses more memory</option>
+        <option value="mojang" ${gc === 'mojang' ? 'selected' : ''}>Mojang defaults: what Minecraft's own launcher uses for each version</option>
         <option value="default" ${gc === 'default' ? 'selected' : ''}>Java defaults</option>
       </select>`)}
     </fieldset>`;
 }
 
+/** Minecraft 26.2 and newer can draw with Vulkan or OpenGL. */
+const PICKS_GRAPHICS = /^(?:26\.(?:[2-9]|\d\d)|2[7-9]\.|[3-9]\d\.)/;
+
 function psWindow(inst) {
+  const gl = psOwn(inst).graphicsBackend;
+  // Set by crash help's "Start with OpenGL"; changed back here.
+  const graphics = gl || PICKS_GRAPHICS.test(inst.mcVersion)
+    ? psField('Graphics API', 'Pick OpenGL if Minecraft crashes with Vulkan. It wins over the choice in the game\u2019s video settings.', `<select id="ps-graphics" data-ps-field="graphicsBackend">
+        <option value="" ${gl ? '' : 'selected'}>Chosen in the game\u2019s video settings</option>
+        <option value="opengl" ${gl === 'opengl' ? 'selected' : ''}>OpenGL</option>
+      </select>`)
+    : '';
   const w = psOwn(inst).window;
   const v = w || { fullscreen: false, width: 854, height: 480 };
   return `${psHead('Window settings', Boolean(w), 'window')}
@@ -3456,7 +3509,7 @@ function psWindow(inst) {
         <button type="button" class="switch ${v.fullscreen ? 'on' : ''}" role="switch" aria-checked="${v.fullscreen}" aria-label="Fullscreen" data-ps-toggle="fullscreen"></button></div>
       ${psField('Width', 'The width of the game window when launched.', `<input type="text" inputmode="numeric" id="ps-w" value="${v.width}" data-ps-field="width">`)}
       ${psField('Height', 'The height of the game window when launched.', `<input type="text" inputmode="numeric" id="ps-h" value="${v.height}" data-ps-field="height">`)}
-    </fieldset>`;
+    </fieldset>${graphics}`;
 }
 
 function psHooks(inst) {
@@ -3740,6 +3793,7 @@ async function psChange(e) {
   else if (f === 'javaArgs') psSave({ javaArgs: t.value });
   else if (f === 'gcPreset') psSave({ gcPreset: t.value });
   else if (f === 'env') psSave({ env: t.value });
+  else if (f === 'graphicsBackend') psSave({ graphicsBackend: t.value || null });
   else if (f === 'pre' || f === 'wrapper' || f === 'post') psSave({ hooks: { ...(o.hooks || { pre: '', wrapper: '', post: '' }), [f]: t.value } });
 }
 
@@ -4132,6 +4186,8 @@ async function saveSettings() {
     // Only shown when there's a Discord app (the Discord switch) or in developer mode (the Social server).
     const discordRpc = document.getElementById('discord-rpc');
     if (discordRpc) patch.discordRpc = discordRpc.checked;
+    const graphicsCard = document.getElementById('graphics-card'); // Windows only
+    if (graphicsCard) patch.graphicsCard = graphicsCard.value;
     const socialUrl = document.getElementById('social-url');
     if (socialUrl) patch.socialUrl = socialUrl.value;
     state.settings = await api.settings.save(patch);
@@ -4439,7 +4495,7 @@ document.addEventListener('click', (e) => {
   if (state.accountMenu && (!e.target.closest('#account-chip') || e.target.closest('.account-menu'))) {
     queueMicrotask(() => setAccountMenu(false));
   }
-  const t = e.target.closest('#bell,[data-addon],[data-via],[data-stellar-version],[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-ps-open],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-mod-tab],[data-opt],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
+  const t = e.target.closest('#bell,[data-addon],[data-via],[data-stellar-version],[data-pref],[data-sound-pack],[data-bg],[data-test-sound],[data-nav],[data-open],[data-play],[data-practice],[data-repair],[data-kill],[data-folder],[data-ps-open],[data-delete],[data-install],[data-remove-mod],[data-action],[data-overlay],[data-switch-account],[data-remove-account],[data-toggle-mod],[data-mod-tab],[data-opt],[data-opt-pin],[data-update-mod],[data-social],[data-select-friend],[data-remove-friend],[data-launch-target],[data-pane-friend],[data-join-friend]');
   if (!t) return;
   if (t.dataset.overlay !== undefined) {
     if (e.target === t) closeModal();
@@ -4511,6 +4567,7 @@ document.addEventListener('click', (e) => {
     render();
     if (t.dataset.modTab === 'opt') loadOptimizations(id);
   } else if (t.dataset.opt) toggleOptimization(optInstanceId(), t.dataset.opt);
+  else if (t.dataset.optPin) toggleOptimizationPin(optInstanceId(), t.dataset.optPin);
   else if (t.dataset.updateMod) applyUpdates(t.dataset.updateMod);
   else if (t.dataset.social) socialSend(t.dataset.social, t.dataset.uuid ? { uuid: t.dataset.uuid } : t.dataset.id ? { id: t.dataset.id } : {});
   else if (t.dataset.selectFriend) {
@@ -4779,6 +4836,7 @@ api.game.onState(async ({ id, state: s, message, diagnosis }) => {
   else state.installing.delete(id);
   if (s === 'running') state.running.add(id);
   else if (s !== 'installing') state.running.delete(id);
+  Fx.setPlaying(state.running.size > 0);
   if (s === 'error') state.errors[id] = message;
   if (s === 'repaired') {
     delete state.progress[id];
@@ -4818,7 +4876,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 function spinFrame(ts) {
   const el = document.querySelector('#skin-slot .skin-model');
-  if (!el) {
+  if (!el || Fx.resting()) {
     spin.raf = 0;
     return;
   }
@@ -4830,6 +4888,10 @@ function spinFrame(ts) {
 function startSpin() {
   if (!spin.raf) spin.raf = requestAnimationFrame(spinFrame);
 }
+Fx.onRest((resting) => {
+  if (!resting) startSpin();
+  Stage3D.place();
+});
 
 // Drag the player to turn them around.
 document.addEventListener('pointerdown', (e) => {
@@ -4912,6 +4974,7 @@ async function boot() {
   state.totalMemMb = system.totalMemMb;
   state.system = system || {};
   active.running.forEach((id) => state.running.add(id));
+  Fx.setPlaying(state.running.size > 0);
   active.installing.forEach((id) => state.installing.add(id));
   await reloadInstances();
 }

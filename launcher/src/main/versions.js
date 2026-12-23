@@ -1,13 +1,16 @@
 // Minecraft and Fabric version metadata.
 const path = require('path');
 const paths = require('./paths');
-const { cachedJson } = require('./download');
+const { cachedJson, readSaved } = require('./download');
 
 const MANIFEST_URL = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const FABRIC_META = 'https://meta.fabricmc.net/v2';
 
-async function getManifest() {
-  return cachedJson(MANIFEST_URL, path.join(paths.meta(), 'version_manifest_v2.json'));
+/** Version lists are asked for often (every picker): a copy this young is new enough. */
+const LIST_MAX_AGE_MS = 10 * 60 * 1000;
+
+async function getManifest(options = { maxAge: LIST_MAX_AGE_MS }) {
+  return cachedJson(MANIFEST_URL, path.join(paths.meta(), 'version_manifest_v2.json'), options);
 }
 
 /** All Minecraft versions, newest first: [{ id, type, releaseTime }]. */
@@ -17,15 +20,22 @@ async function listVersions() {
 }
 
 async function getVanillaVersion(id) {
-  const manifest = await getManifest();
-  const entry = manifest.versions.find((v) => v.id === id);
+  // The version's own file, once saved, is all a launch needs: the list is only for finding it the first time.
+  const file = paths.versionFile(id, 'json');
+  const isIt = (version) => version?.id === id && Array.isArray(version.libraries);
+  const saved = await readSaved(file, isIt);
+  if (saved) return saved.data;
+  const find = (manifest) => manifest.versions.find((v) => v.id === id);
+  // Not in the saved list: it may have come out since, so ask Mojang.
+  const entry = find(await getManifest()) || find(await getManifest({}));
   if (!entry) throw new Error(`Minecraft ${id} was not found in Mojang's version list`);
-  return cachedJson(entry.url, path.join(paths.versions(), id, `${id}.json`), { immutable: true });
+  // A saved file that is broken or something else is written over, never used.
+  return cachedJson(entry.url, file, { immutable: true, valid: isIt });
 }
 
 /** Minecraft versions Fabric supports. */
 async function getFabricGameVersions() {
-  const list = await cachedJson(`${FABRIC_META}/versions/game`, path.join(paths.meta(), 'fabric-game.json'));
+  const list = await cachedJson(`${FABRIC_META}/versions/game`, path.join(paths.meta(), 'fabric-game.json'), { maxAge: LIST_MAX_AGE_MS });
   return list.map((v) => v.version);
 }
 
@@ -33,7 +43,8 @@ async function getFabricGameVersions() {
 async function fabricLoaders(mcVersion) {
   return cachedJson(
     `${FABRIC_META}/versions/loader/${encodeURIComponent(mcVersion)}`,
-    path.join(paths.meta(), `fabric-loader-${mcVersion}.json`)
+    path.join(paths.meta(), `fabric-loader-${paths.versionName(mcVersion)}.json`),
+    { maxAge: LIST_MAX_AGE_MS }
   );
 }
 
@@ -44,10 +55,10 @@ async function latestFabricLoader(mcVersion) {
 }
 
 async function getFabricProfile(mcVersion, loaderVersion) {
-  const id = `fabric-loader-${loaderVersion}-${mcVersion}`;
+  const id = `fabric-loader-${paths.versionName(loaderVersion)}-${paths.versionName(mcVersion)}`;
   return cachedJson(
     `${FABRIC_META}/versions/loader/${encodeURIComponent(mcVersion)}/${encodeURIComponent(loaderVersion)}/profile/json`,
-    path.join(paths.versions(), id, `${id}.json`),
+    paths.versionFile(id, 'json'),
     { immutable: true }
   );
 }
@@ -83,9 +94,11 @@ function mergeVersions(vanilla, child) {
 
 /** The full launch description for an instance, with its mod loader applied. */
 async function resolveVersion(instance) {
-  const vanilla = await getVanillaVersion(instance.mcVersion);
-  if (instance.loader !== 'fabric') return { ...vanilla, jar: vanilla.id };
-  const fabric = await getFabricProfile(instance.mcVersion, instance.loaderVersion);
+  const [vanilla, fabric] = await Promise.all([
+    getVanillaVersion(instance.mcVersion),
+    instance.loader === 'fabric' ? getFabricProfile(instance.mcVersion, instance.loaderVersion) : null,
+  ]);
+  if (!fabric) return { ...vanilla, jar: vanilla.id };
   return mergeVersions(vanilla, fabric);
 }
 

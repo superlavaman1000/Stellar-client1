@@ -18,13 +18,31 @@ public final class Mesh {
 	public final int[][] color = new int[3][];
 	/** Per group: the face direction (0..5, see DIRS). */
 	public final byte[][] dir = new byte[3][];
+	/**
+	 * Per group: where each direction's faces start (7 entries, the last is the end). Within a direction the faces
+	 * are in order along it, so the ones turned away from the camera are always the last ones (see MeshEmitter).
+	 */
+	public final int[][] start = new int[3][];
+	/**
+	 * Whether every face can be left out when it is turned away from the camera. Not so for a shape with glass whose
+	 * inner faces were left out: looking in through the glass (a helmet's visor), the backs of the outer faces are its inside.
+	 */
+	public final boolean closed;
+	/** The size of a voxel. */
+	final float res;
+	/** The solid and glowing faces as textured slices; null for meshes that aren't part of a sliced model. */
+	public Sheet.Slices slices;
+	/** The same for the glass, in the picture all models share; null until every model is built (see {@link Sheet#glass}). */
+	public volatile Sheet.Slices glass;
 	public final float minX, minY, minZ, maxX, maxY, maxZ;
 
 	/** Unit normals for +x, -x, +y, -y, +z, -z. */
 	public static final int[][] DIRS = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
 	private static final float[] AO = {0.58f, 0.72f, 0.86f, 1.0f};
 
-	private Mesh(float res, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+	private Mesh(float res, boolean closed, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+		this.closed = closed;
+		this.res = res;
 		this.minX = minX * res;
 		this.minY = minY * res;
 		this.minZ = minZ * res;
@@ -43,10 +61,10 @@ public final class Mesh {
 	}
 
 	static Mesh bake(Voxels v) {
-		Mesh m = new Mesh(v.res, v.minX, v.minY, v.minZ, v.maxX, v.maxY, v.maxZ);
 		FloatList[] pos = {new FloatList(), new FloatList(), new FloatList()};
 		IntList[] col = {new IntList(), new IntList(), new IntList()};
 		ByteList[] dirs = {new ByteList(), new ByteList(), new ByteList()};
+		boolean leftOut = false;
 		float r = v.res;
 		for (Map.Entry<Long, Integer> e : v.cells.entrySet()) {
 			long k = e.getKey();
@@ -59,7 +77,10 @@ public final class Mesh {
 				// Hidden behind a neighbour, unless that neighbour is glass and this voxel isn't.
 				if (other != null && (group(other) != GLASS || g == GLASS)) continue;
 				// Turned into a sealed hollow or the head: never seen.
-				if (other == null && v.hidden != null && v.hidden.at(x + n[0], y + n[1], z + n[2])) continue;
+				if (other == null && v.hidden != null && v.hidden.at(x + n[0], y + n[1], z + n[2])) {
+					leftOut = true;
+					continue;
+				}
 				int[][] corners = corners(d);
 				for (int[] q : corners) {
 					pos[g].add((x + q[0]) * r);
@@ -71,12 +92,35 @@ public final class Mesh {
 				dirs[g].add((byte) d);
 			}
 		}
+		Mesh m = new Mesh(v.res, !leftOut || dirs[GLASS].n == 0, v.minX, v.minY, v.minZ, v.maxX, v.maxY, v.maxZ);
 		for (int g = 0; g < 3; g++) {
-			m.pos[g] = pos[g].toArray();
-			m.color[g] = col[g].toArray();
-			m.dir[g] = dirs[g].toArray();
+			m.store(g, pos[g].toArray(), col[g].toArray(), dirs[g].toArray());
 		}
 		return m;
+	}
+
+	/** Keeps a group's faces, sorted by direction and then by depth. */
+	private void store(int g, float[] p, int[] c, byte[] d) {
+		Integer[] order = new Integer[d.length];
+		for (int i = 0; i < order.length; i++) order[i] = i;
+		java.util.Arrays.sort(order, (a, b) -> {
+			if (d[a] != d[b]) return d[a] - d[b];
+			int axis = d[a] >> 1;
+			float pa = p[a * 12 + axis], pb = p[b * 12 + axis];
+			return (d[a] & 1) == 0 ? Float.compare(pa, pb) : Float.compare(pb, pa);
+		});
+		pos[g] = new float[p.length];
+		color[g] = new int[c.length];
+		dir[g] = new byte[d.length];
+		start[g] = new int[7];
+		for (int i = 0; i < order.length; i++) {
+			int from = order[i];
+			System.arraycopy(p, from * 12, pos[g], i * 12, 12);
+			System.arraycopy(c, from * 4, color[g], i * 4, 4);
+			dir[g][i] = d[from];
+			start[g][d[from] + 1]++;
+		}
+		for (int i = 0; i < 6; i++) start[g][i + 1] += start[g][i];
 	}
 
 	/**

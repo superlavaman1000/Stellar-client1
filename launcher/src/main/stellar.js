@@ -10,8 +10,11 @@ const wardrobe = require('./wardrobe');
 const devmode = require('./devmode');
 const { latestFabricLoader } = require('./versions');
 const stellarVersions = require('./stellar-versions');
-const { downloadFile, USER_AGENT } = require('./download');
+const viafabricplus = require('./viafabricplus');
+const optimizations = require('./optimizations');
+const { fetchJson, downloadFile, mapLimit } = require('./download');
 const { isNetworkError, isBusyError } = require('./friendly');
+const { isHeld, whenFree } = require('./safe-json');
 
 const RELEASES_API = 'https://api.github.com/repos/superlavaman1000/Stellar-client1/releases?per_page=10';
 const MOD_ASSET = /^stellar-client-[\w.+-]+\.jar$/;
@@ -29,7 +32,7 @@ const PERFORMANCE = ['sodium', 'lithium', 'ferrite-core', 'entityculling', 'imme
 const MOD_FILE = 'stellar-client.jar';
 /**
  * Extras: added once per Minecraft version when Modrinth has a Fabric build for it, skipped otherwise (Nuit has none
- * for 1.21.2, 1.21.3, 1.21.6, 1.21.7, 1.21.9 or 1.21.10; it is tried again on the next launch). A mod the player
+ * for 1.21.2, 1.21.3, 1.21.6, 1.21.7, 1.21.9 or 1.21.10; it is tried again on a later launch). A mod the player
  * removed or turned off stays that way: instance.autoExtras lists what the launcher added (with the mods it needed,
  * e.g. Cloth Config for Gamma Utils), so only those are taken out and added again for the new version on a switch.
  * Neither fights Stellar's Fullbright: Gamma Utils changes the brightness setting (its own keys), Fullbright adds
@@ -104,18 +107,9 @@ function sha256File(file) {
 let releasesCache = null;
 const RELEASES_TTL_MS = 5 * 60 * 1000;
 
-async function fetchReleases() {
+async function fetchReleases(options = {}) {
   if (releasesCache && Date.now() - releasesCache.at < RELEASES_TTL_MS) return releasesCache.list;
-  const res = await fetch(RELEASES_API, {
-    headers: { accept: 'application/vnd.github+json', 'user-agent': USER_AGENT },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) {
-    const err = new Error(`GitHub said ${res.status}`);
-    err.status = res.status;
-    throw err;
-  }
-  const list = await res.json();
+  const list = await fetchJson(RELEASES_API, { headers: { accept: 'application/vnd.github+json' }, tries: 2, stallMs: 8000, ...options });
   releasesCache = { at: Date.now(), list: Array.isArray(list) ? list : [] };
   return releasesCache.list;
 }
@@ -145,7 +139,8 @@ function releaseAssetFor(releases, mcVersion) {
  * it; if it doesn't, the download is deleted and null is returned so the previous jar stays in use.
  */
 async function latestReleaseJar(progress, mcVersion = STELLAR_MC_VERSION) {
-  const found = releaseAssetFor(await fetchReleases(), mcVersion);
+  // With a jar already here one try is enough: Play shouldn't wait for a slow GitHub.
+  const found = releaseAssetFor(await fetchReleases({ tries: newestCachedJar(mcVersion) ? 1 : 2 }), mcVersion);
   if (found) {
     const { release, asset } = found;
     const dest = path.join(cacheDir(), asset.name);
@@ -153,8 +148,8 @@ async function latestReleaseJar(progress, mcVersion = STELLAR_MC_VERSION) {
     const ready = fs.existsSync(dest) && fs.statSync(dest).size === asset.size && (!digest || sha256File(dest) === digest);
     if (!ready) {
       progress({ stage: `Downloading Stellar Client ${release.tag_name}`, done: 0, total: 1 });
-      const tmp = `${dest}.download`;
-      fs.rmSync(tmp, { force: true });
+      // its own name: another launch may be downloading the same one
+      const tmp = `${dest}.${crypto.randomBytes(6).toString('hex')}.download`;
       await downloadFile({ url: asset.browser_download_url, path: tmp, size: asset.size });
       if (digest && sha256File(tmp) !== digest) {
         fs.rmSync(tmp, { force: true });
@@ -302,7 +297,8 @@ function jarDependency(jar) {
 const isOurs = (mod) => REQUIRED.includes(mod.slug) || PERFORMANCE.includes(mod.slug) || mod.slug === 'viafabricplus';
 
 function getOrCreate() {
-  const existing = instances.list().find((i) => i.stellar);
+  // all: a Stellar profile that can't be read for a moment must not get a second one next to it
+  const existing = instances.list({ all: true }).find((i) => i.stellar);
   if (existing) return existing;
   const created = instances.create({ name: 'Stellar Client', mcVersion: STELLAR_MC_VERSION, loader: 'fabric' });
   return instances.update(created.id, { stellar: true });
@@ -344,29 +340,82 @@ const autoExtras = (instance) => (Array.isArray(instance?.autoExtras) ? instance
 
 /**
  * Adds the extras this version has a build for. Never adds one twice: one the player removed or turned off is
- * already in autoExtras and stays out. No build (or no internet): skipped, tried again on the next launch.
+ * already in autoExtras and stays out. No build (or no internet): skipped, tried again on a later launch.
  */
 async function installExtras(instanceId, progress) {
-  for (const extra of EXTRAS) {
-    const instance = instances.get(instanceId);
-    const mods = Object.values(instance.mods || {});
-    if (mods.some((m) => m.slug === extra.slug || m.projectId === extra.projectId)) continue;
-    if (autoExtras(instance).includes(extra.slug)) continue;
-    progress({ stage: `Installing ${extra.name}`, done: 0, total: 1 });
+  const instance = instances.get(instanceId);
+  const mods = Object.values(instance.mods || {});
+  const missing = EXTRAS.filter((extra) => !mods.some((m) => m.slug === extra.slug || m.projectId === extra.projectId) && !autoExtras(instance).includes(extra.slug));
+  await installAll(instanceId, missing.map((extra) => ({ slug: extra.slug, ref: extra.projectId })), progress, (extra, added) => {
+    const slugs = new Set([...autoExtras(instances.get(instanceId)), extra.slug, ...added.map((m) => m.slug).filter(Boolean)]);
+    instances.set(instanceId, { autoExtras: [...slugs] });
+  });
+}
+
+/** How long Play believes "Modrinth has no build of this mod for this version" before asking again. */
+const NO_BUILD_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * Installs several mods at once: [{ slug, ref }] (ref: the Modrinth id or slug). One without a build for this
+ * version (or no internet) is skipped and tried again on a later launch. onAdded(mod, added) for each installed one.
+ */
+async function installAll(instanceId, wanted, progress, onAdded = () => {}) {
+  const { mcVersion, noBuild = {} } = instances.get(instanceId);
+  const isNew = (slug) => {
+    const known = noBuild[slug];
+    return !known || known.mcVersion !== mcVersion || !(Date.now() - known.at < NO_BUILD_MS);
+  };
+  const list = wanted.filter((m) => isNew(m.slug));
+  if (!list.length) return;
+  let done = 0;
+  progress({ stage: 'Installing mods', done, total: list.length });
+  await mapLimit(list, 3, async (mod) => {
     try {
-      const added = await modrinth.installMod(instanceId, extra.projectId);
-      const slugs = new Set([...autoExtras(instances.get(instanceId)), extra.slug, ...added.map((m) => m.slug).filter(Boolean)]);
-      instances.set(instanceId, { autoExtras: [...slugs] });
-    } catch {
-      // no build for this Minecraft version (or offline): try again next launch
+      onAdded(mod, await modrinth.installMod(instanceId, mod.ref));
+    } catch (err) {
+      if (err?.noBuild) instances.set(instanceId, { noBuild: { ...instances.get(instanceId).noBuild, [mod.slug]: { mcVersion, at: Date.now() } } });
     }
+    progress({ stage: 'Installing mods', done: ++done, total: list.length });
+  });
+}
+
+/** The mod ids of the jars the player put in the mods folder: Map id -> is it on. */
+function ownMods(instanceId) {
+  const dir = path.join(instances.dir(instanceId), 'mods');
+  const own = new Map();
+  for (const m of modrinth.listMods(instanceId)) {
+    if (m.projectId || m.filename === MOD_FILE) continue;
+    const id = viafabricplus.jarModId(path.join(dir, m.enabled ? m.filename : `${m.filename}.disabled`));
+    if (id) own.set(id, m.enabled || own.get(id) === true);
   }
+  return own;
+}
+
+/** Fabric API, the performance mods and the extras this profile doesn't have yet. */
+async function installMissing(instanceId, progress) {
+  const instance = instances.get(instanceId);
+  const mods = Object.values(instance.mods || {});
+  const missing = (slug) => !mods.some((m) => m.slug === slug || m.projectId === slug);
+  const required = REQUIRED.filter(missing);
+  // A performance mod the player switched off in the Optimizations tab (optimizations.js) stays out.
+  const switchedOff = new Set(Array.isArray(instance.optimizationsOff) ? instance.optimizationsOff : []);
+  const performance = PERFORMANCE.filter((slug) => missing(slug) && !switchedOff.has(slug));
+  // A copy the player added by hand is never doubled; one they turned off themselves stays off.
+  const own = required.length || performance.length ? ownMods(instanceId) : new Map();
+  for (const slug of required) {
+    if (own.get(slug)) continue;
+    progress({ stage: `Installing ${slug}`, done: 0, total: 1 });
+    await modrinth.installMod(instanceId, slug);
+  }
+  const idsOf = (slug) => optimizations.CATALOG.find((m) => m.slug === slug)?.modIds || [slug];
+  await installAll(instanceId, performance.filter((slug) => !idsOf(slug).some((id) => own.has(id))).map((slug) => ({ slug, ref: slug })), progress);
+  await installExtras(instanceId, progress);
 }
 
 /**
  * After a move: every other Modrinth mod in the profile gets its build for the new Minecraft version.
  * Mods without one are turned off (renamed, nothing deleted). Mods that are off stay as they are.
- * No internet: stops and tries again on the next launch.
+ * No internet: stops and tries again on the next launch, and so does a jar another program has open.
  */
 async function moveOtherMods(instanceId, progress) {
   const instance = instances.get(instanceId);
@@ -374,16 +423,26 @@ async function moveOtherMods(instanceId, progress) {
   const extras = new Set(autoExtras(instance));
   const others = Object.entries(instance.mods || {}).filter(([, m]) => !isOurs(m) && !extras.has(m.slug) && enabled.has(m.filename));
   const turnedOff = [];
-  for (const [id, mod] of others) {
-    progress({ stage: `Updating ${mod.title || mod.slug}`, done: 0, total: 1 });
+  let held = false;
+  let done = 0;
+  if (others.length) progress({ stage: 'Updating your mods', done, total: others.length });
+  await mapLimit(others, 3, async ([id, mod]) => {
     try {
       await modrinth.installMod(instanceId, id);
     } catch (err) {
       if (isNetworkError(err) || isBusyError(err)) throw err;
-      modrinth.setModEnabled(instanceId, mod.filename, false);
-      turnedOff.push(mod.title || mod.slug || mod.filename);
+      try {
+        if (isHeld(err)) throw err;
+        modrinth.setModEnabled(instanceId, mod.filename, false);
+        turnedOff.push(mod.title || mod.slug || mod.filename);
+      } catch (e) {
+        if (!isHeld(e)) throw e;
+        held = true;
+      }
     }
-  }
+    progress({ stage: 'Updating your mods', done: ++done, total: others.length });
+  });
+  if (held) return turnedOff; // stellarMovedFrom stays, so the next launch comes back here
   const now = instances.get(instanceId);
   instances.setVersion(instanceId, now.mcVersion, now.loaderVersion, { stellarMovedFrom: null });
   return turnedOff;
@@ -422,8 +481,12 @@ async function prepare(instanceId, progress) {
   }
   const mcVersion = instance.mcVersion;
 
-  // The mod for this version. A jar for another version never stays in the mods folder.
-  let { jar, offline } = await findModJarFor(progress, mcVersion);
+  // The mod for this version and the mods next to it, at the same time. Both end before a problem is reported,
+  // so nothing goes on in the background.
+  const [found, others] = await Promise.allSettled([findModJarFor(progress, mcVersion), installMissing(instanceId, progress)]);
+  if (found.status === 'rejected') throw found.reason;
+  // A jar for another version never stays in the mods folder.
+  const { jar, offline } = found.value;
   if (!jar) {
     if (!placedFits(target, mcVersion)) {
       fs.rmSync(target, { force: true });
@@ -432,25 +495,7 @@ async function prepare(instanceId, progress) {
     notes.push(`Couldn't check for a newer Stellar Client for Minecraft ${mcVersion}; starting with the one this profile has.`);
   }
 
-  const installed = () => instances.get(instanceId).mods || {};
-  const has = (slug) => Object.values(installed()).some((m) => m.slug === slug || m.projectId === slug);
-  for (const slug of REQUIRED) {
-    if (has(slug)) continue;
-    progress({ stage: `Installing ${slug}`, done: 0, total: 1 });
-    await modrinth.installMod(instanceId, slug);
-  }
-  // A performance mod the player switched off in the Optimizations tab (optimizations.js) stays out.
-  const switchedOff = new Set(Array.isArray(instance.optimizationsOff) ? instance.optimizationsOff : []);
-  for (const slug of PERFORMANCE) {
-    if (has(slug) || switchedOff.has(slug)) continue;
-    progress({ stage: `Installing ${slug}`, done: 0, total: 1 });
-    try {
-      await modrinth.installMod(instanceId, slug);
-    } catch {
-      // no build for this version yet; try again next launch
-    }
-  }
-  await installExtras(instanceId, progress);
+  if (others.status === 'rejected') throw others.reason;
   if (instances.get(instanceId).stellarMovedFrom) {
     const off = await moveOtherMods(instanceId, progress);
     if (off.length) notes.push(`Turned off mods that have no version for Minecraft ${mcVersion} yet: ${off.join(', ')}.`);
@@ -459,8 +504,15 @@ async function prepare(instanceId, progress) {
   if (jar) {
     progress({ stage: 'Installing Stellar Client', done: 0, total: 1 });
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(jar, target);
+    try {
+      whenFree(() => fs.copyFileSync(jar, target));
+    } catch (err) {
+      if (!isHeld(err) || !placedFits(target, mcVersion)) throw err;
+      notes.push('Another program has the Stellar Client jar open, so it couldn\'t be renewed; starting with the one this profile has.');
+    }
   }
+  // Newer releases of the performance mods, once a day. Not when GitHub already didn't answer.
+  if (!offline) notes.push(...(await optimizations.autoUpdate(instanceId, progress)));
   // cosmetics picked in the launcher since the last game
   try {
     wardrobe.seed(instanceId);

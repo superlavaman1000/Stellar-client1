@@ -39,7 +39,7 @@ public abstract class ChatComponentMixin {
 	private static boolean stellar$adding;
 
 	@Shadow
-	protected abstract void refreshTrimmedMessages();
+	private int chatScrollbarPos;
 
 	@Shadow
 	//? if !=1.21.4 {
@@ -222,10 +222,11 @@ public abstract class ChatComponentMixin {
 		}
 		contents = studio;
 		int repeat = StellarChat.repeatCount(contents);
+		int scroll = 0;
 		if (repeat > 1 && !allMessages.isEmpty()) {
-			// Replace the previous copy with one that counts the repeats.
-			allMessages.removeFirst();
-			refreshTrimmedMessages();
+			// Replace the previous copy with one that counts the repeats. Only its own lines go: the rest stay wrapped as they are.
+			stellar$removeLines(allMessages.removeFirst());
+			scroll = chatScrollbarPos;
 		}
 		Component shown = StellarChat.decorate(contents, repeat);
 		if (repeat == 1) StellarChat.lastMessageAt = System.currentTimeMillis();
@@ -245,6 +246,22 @@ public abstract class ChatComponentMixin {
 		} finally {
 			stellar$adding = false;
 		}
+		// Scrolled up in chat, a new message moves the view along by its lines; one that took the place of another must not.
+		if (scroll > 0) chatScrollbarPos = scroll;
 		ci.cancel();
+	}
+
+	/** Takes the newest message's lines out of the display (there are none when the open tab doesn't show it). */
+	@Unique
+	private void stellar$removeLines(GuiMessage message) {
+		//? if >=26.1 {
+		while (!trimmedMessages.isEmpty() && trimmedMessages.get(0).parent() == message) trimmedMessages.remove(0);
+		//?} else {
+		/*// Before 26.1 a line doesn't know its message: the newest one's lines come first, its last line at the front.
+		if (trimmedMessages.isEmpty() || !com.stellarclient.chat.ChatTabs.accepts(message) || trimmedMessages.get(0).addedTime() != message.addedTime()) return;
+		do {
+			trimmedMessages.remove(0);
+		} while (!trimmedMessages.isEmpty() && !trimmedMessages.get(0).endOfEntry());
+		*///?}
 	}
 }

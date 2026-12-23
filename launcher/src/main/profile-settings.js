@@ -3,11 +3,11 @@
 // Settings for that profile only: window size, Java, memory, Java arguments, environment variables and
 // launch hooks (commands run before the game, around it, and after it closes).
 const { spawn } = require('child_process');
+const { PRESETS: GC } = require('./jvm-args');
 
-const GC = ['optimized', 'lowlatency', 'default'];
 const MAX_TEXT = 1000;
 
-const EMPTY = { window: null, javaPath: null, memoryMb: null, gcPreset: null, javaArgs: null, env: null, hooks: null };
+const EMPTY = { window: null, javaPath: null, memoryMb: null, gcPreset: null, javaArgs: null, env: null, hooks: null, graphicsBackend: null };
 
 /** Java arguments the way Settings takes them: each one starts with "-". */
 function cleanArgs(value) {
@@ -76,6 +76,9 @@ function apply(current, patch) {
       next.memoryMb = Math.max(1024, Math.min(65536, Math.round(Number(value) || 4096)));
     } else if (key === 'gcPreset') {
       next.gcPreset = GC.includes(value) ? value : 'optimized';
+    } else if (key === 'graphicsBackend') {
+      // Anything but OpenGL is the game's own choice (its video settings).
+      next.graphicsBackend = value === 'opengl' ? 'opengl' : null;
     } else if (key === 'javaArgs') {
       next.javaArgs = cleanArgs(value);
     } else if (key === 'env') {
@@ -99,6 +102,7 @@ function effective(global, instance) {
     env: own.env || {},
     window: own.window,
     hooks: own.hooks,
+    ...(own.graphicsBackend ? { graphicsBackend: own.graphicsBackend } : {}),
   };
 }
 
@@ -183,6 +187,25 @@ function testJava(javaPath, spawnFn = spawn) {
   });
 }
 
+const majors = new Map(); // java path and its time -> major version
+
+/** 21 for a Java 21, 8 for "1.8.0", or null when it can't be told. Remembered until the file changes. */
+async function javaMajor(javaPath, test = testJava) {
+  let key = String(javaPath);
+  try {
+    key += `|${require('fs').statSync(javaPath).mtimeMs}`;
+  } catch {
+    // a name found through PATH
+  }
+  if (!majors.has(key)) {
+    const version = await test(javaPath).catch(() => '');
+    const m = /^Java (?:1\.)?(\d+)/.exec(version);
+    if (!m) return null;
+    majors.set(key, Number(m[1]));
+  }
+  return majors.get(key);
+}
+
 /**
  * Folders where Java is usually found on this PC: the launcher's own downloads, Minecraft's, the Modrinth App's,
  * and JDKs installed in Program Files or named by JAVA_HOME. Each is searched a few levels deep for bin\javaw.
@@ -249,4 +272,4 @@ async function detectJavas({ places = javaPlaces(), test = testJava } = {}) {
   return results.filter(Boolean).sort((a, b) => major(b.version) - major(a.version));
 }
 
-module.exports = { EMPTY, apply, effective, windowArgs, words, command, hookEnv, runHook, testJava, javaPlaces, findJavas, detectJavas };
+module.exports = { EMPTY, apply, effective, windowArgs, words, command, hookEnv, runHook, testJava, javaMajor, javaPlaces, findJavas, detectJavas };

@@ -31,9 +31,11 @@ public final class Theme {
 			HudStyle.panel(g, x, y, w, h, color, look);
 			return;
 		}
-		g.fill(x + 1, y, x + w - 1, y + h, color);
-		g.fill(x, y + 1, x + 1, y + h - 1, color);
-		g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
+		new Quads(g, 3)
+			.fill(x + 1, y, x + w - 1, y + h, color)
+			.fill(x, y + 1, x + 1, y + h - 1, color)
+			.fill(x + w - 1, y + 1, x + w, y + h - 1, color)
+			.draw();
 	}
 
 	/** A rectangle with rounded corners of radius 2 or 3, for larger UI panels. */

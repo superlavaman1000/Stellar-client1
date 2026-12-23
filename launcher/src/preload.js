@@ -112,6 +112,7 @@ contextBridge.exposeInMainWorld('stellar', {
     info: (id) => ipcRenderer.invoke('optimizations:info', id),
     set: (id, slug, on) => ipcRenderer.invoke('optimizations:set', id, slug, on),
     recommended: (id) => ipcRenderer.invoke('optimizations:recommended', id),
+    pin: (id, slug, pinned) => ipcRenderer.invoke('optimizations:pin', id, slug, pinned),
     onProgress: listen('optimizations:progress'),
   },
   modcheck: {

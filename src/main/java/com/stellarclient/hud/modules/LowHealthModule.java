@@ -1,11 +1,12 @@
 package com.stellarclient.hud.modules;
 
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.HudText;
+import com.stellarclient.hud.Remembered;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Category;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.NumberSetting;
-import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -18,6 +19,7 @@ public class LowHealthModule extends HudModule {
 	/** The setting above, for the Sounds page (set when the module is made). */
 	public static BooleanSetting SOUND;
 	private boolean wasLow;
+	private final Remembered.Decimal hearts = new Remembered.Decimal(1, " ♥");
 
 	public LowHealthModule() {
 		super("low_health", "Low Health Warning", "A flashing alert when your health is low.", Category.PVP, false, 0, 60, false, true);
@@ -51,12 +53,12 @@ public class LowHealthModule extends HudModule {
 	}
 
 	private String line(Minecraft mc) {
-		return String.format(Locale.ROOT, "LOW HEALTH  %.1f ♥", health(mc) / 2);
+		return "LOW HEALTH  " + hearts.of(health(mc) / 2);
 	}
 
 	@Override
 	public int width(Minecraft mc) {
-		return mc.font.width(line(mc)) + 12;
+		return HudText.width(mc.font, line(mc)) + 12;
 	}
 
 	@Override
@@ -71,8 +73,8 @@ public class LowHealthModule extends HudModule {
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
 		int alpha = 0x90 + Math.round(0x60 * pulse());
-		Theme.panel(g, left, top, width(mc), height(mc), (alpha << 24) | 0x7F1D1D);
-		g.text(mc.font, line(mc), left + 6, top + 4, Theme.TEXT, true);
+		Theme.panel(g, left, top, unscaledWidth(mc), unscaledHeight(mc), (alpha << 24) | 0x7F1D1D);
+		HudText.draw(g, mc.font, line(mc), left + 6, top + 4, Theme.TEXT, true);
 	}
 
 	@Override

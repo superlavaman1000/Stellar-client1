@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.stellarclient.StellarClient;
 import com.stellarclient.data.ServerRules;
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.HudText;
+import com.stellarclient.hud.Quads;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.input.Keybinds;
 import com.stellarclient.module.Category;
@@ -20,7 +22,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -90,9 +91,17 @@ public class MinimapModule extends HudModule {
 	private DynamicTexture texture;
 	private int textureSize;
 	private int[] pixels = new int[0];
-	/** What the texture was last drawn for; it is only redrawn when this changes. */
-	private long drawnKey;
+	/** What the texture was last drawn for (where you are and look, and everything else); it is only redrawn when this changes. */
+	private long drawnPlace, drawnLook;
 	private int drawnVersion = -1;
+	/** When it was last drawn. Moving and turning redraw it about 160 times a second at most, however many frames there are. */
+	private long drawnAt;
+	private static final long REDRAW_NANOS = 6_000_000L;
+	/** The line under the map for the drawing going on, and what it was last worked out for. */
+	private List<String> info;
+	private boolean infoFresh;
+	private long infoKey;
+	private String infoBiome;
 	/** When the zoom last changed, to show the new zoom for a moment. */
 	private long zoomShownAt;
 	private boolean applying;
@@ -220,9 +229,12 @@ public class MinimapModule extends HudModule {
 
 	@Override
 	public int height(Minecraft mc) {
-		int lines = mc.player == null ? 0 : infoLines(mc, mapSize()).size();
+		int lines = mc.player == null ? 0 : info(mc, mapSize()).size();
 		return mapSize() + 2 + (lines > 0 ? lines * 10 + 3 : 0);
 	}
+
+	private static final String[] LETTERS = {"N", "E", "S", "W"};
+	private static final double[][] LETTER_DIRS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 
 	private boolean circle() {
 		return shape.is("Circle");
@@ -243,27 +255,69 @@ public class MinimapModule extends HudModule {
 		return new double[] {sx, sy};
 	}
 
+	private static final String[] FACINGS = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
+
+	/** Which of FACINGS you look at. */
+	private static int direction(Minecraft mc) {
+		return (int) Math.floor((yaw(mc) + 22.5) / 45) % 8;
+	}
+
+	/** 0 to 360, 0 = south. */
+	private static float yaw(Minecraft mc) {
+		return ((mc.player.getYRot() % 360) + 360) % 360;
+	}
+
+	/** Compass bearing: 0 = north. */
+	private static int bearing(Minecraft mc) {
+		return Math.round((yaw(mc) + 180) % 360);
+	}
+
+	/** Minutes since midnight. */
+	private static int minutes(Minecraft mc) {
+		long t = (mc.level.getOverworldClockTime() + 6000) % 24000;
+		return (int) (t / 1000) * 60 + (int) (t % 1000 * 60 / 1000);
+	}
+
+	@Override
+	protected void forget() {
+		infoFresh = false;
+	}
+
+	/** {@link #infoLines}, looked at once per drawing and only put together again when something in it changed. */
+	private List<String> info(Minecraft mc, int room) {
+		if (infoFresh && holding()) return info;
+		boolean hidden = ServerRules.hidesCoordinates(mc);
+		long key = room * 31L + HudText.generation();
+		key = key * 31 + (coordinates.get() ? 1 : 0) + (facing.get() ? 2 : 0) + (biome.get() ? 4 : 0) + (time.get() ? 8 : 0) + (hidden ? 16 : 0);
+		if (coordinates.get() && !hidden) key = ((key * 1_000_003 + mc.player.getBlockX()) * 1_000_003 + mc.player.getBlockY()) * 1_000_003 + mc.player.getBlockZ();
+		if (facing.get() && !hidden) key = key * 1_000_003 + bearing(mc) * 8 + direction(mc);
+		if (time.get() && mc.level != null) key = key * 1_000_003 + minutes(mc);
+		String in = null;
+		if (biome.get() && mc.level != null && !hidden) {
+			in = mc.level.getBiome(mc.player.blockPosition()).unwrapKey().map(k -> k.identifier().toLanguageKey("biome")).orElse(null);
+		}
+		if (info == null || key != infoKey || !java.util.Objects.equals(in, infoBiome)) {
+			infoKey = key;
+			infoBiome = in;
+			info = infoLines(mc, room, in);
+		}
+		infoFresh = holding();
+		return info;
+	}
+
 	/** What goes under the map (coordinates, facing, biome, time), joined into one line; a second only when it doesn't fit. */
-	private List<String> infoLines(Minecraft mc, int room) {
+	private List<String> infoLines(Minecraft mc, int room, String biomeKey) {
 		List<String> items = new ArrayList<>();
 		// Reduced debug info from the server: no coordinates, facing or biome (like F3).
 		boolean hidden = ServerRules.hidesCoordinates(mc);
 		if (coordinates.get()) items.add(hidden ? "Hidden by server" : mc.player.getBlockX() + ", " + mc.player.getBlockY() + ", " + mc.player.getBlockZ());
 		if (facing.get() && !hidden) {
-			float yaw = ((mc.player.getYRot() % 360) + 360) % 360; // 0 = south
-			String[] names = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
-			String dir = names[(int) Math.floor((yaw + 22.5) / 45) % 8];
-			int bearing = Math.round((yaw + 180) % 360); // compass bearing: 0 = north
-			items.add(dir + " " + bearing + "°");
+			items.add(FACINGS[direction(mc)] + " " + bearing(mc) + "°");
 		}
-		if (biome.get() && mc.level != null && !hidden) {
-			mc.level.getBiome(mc.player.blockPosition()).unwrapKey().ifPresent(k ->
-				items.add(Component.translatable(k.identifier().toLanguageKey("biome")).getString()));
-		}
+		if (biomeKey != null) items.add(Component.translatable(biomeKey).getString());
 		if (time.get() && mc.level != null) {
-			long t = (mc.level.getOverworldClockTime() + 6000) % 24000; // 0 = midnight
-			int hours = (int) (t / 1000), minutes = (int) (t % 1000 * 60 / 1000);
-			items.add(String.format(Locale.ROOT, "%02d:%02d", hours, minutes));
+			int hours = minutes(mc) / 60, minutes = minutes(mc) % 60;
+			items.add((hours < 10 ? "0" : "") + hours + (minutes < 10 ? ":0" : ":") + minutes);
 		}
 		List<String> lines = new ArrayList<>();
 		StringBuilder line = new StringBuilder();
@@ -343,16 +397,14 @@ public class MinimapModule extends HudModule {
 
 		// Compass letters at the edge: north only, unless you ask for all four.
 		if (!compass.is("Off")) {
-			String[] letters = {"N", "E", "S", "W"};
-			double[][] dirs = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 			for (int i = 0; i < (compass.is("All") ? 4 : 1); i++) {
-				double[] s = toScreen(a, dirs[i][0], dirs[i][1], 1);
+				double[] s = toScreen(a, LETTER_DIRS[i][0], LETTER_DIRS[i][1], 1);
 				double d = half - 6;
 				// On a square map the letter slides along the edge instead of cutting the corner.
 				double k = circle() ? d : d / Math.max(Math.abs(s[0]), Math.abs(s[1]));
 				int lx = cx + (int) Math.round(s[0] * k), ly = cy + (int) Math.round(s[1] * k);
-				int lw = mc.font.width(letters[i]);
-				g.text(mc.font, letters[i], lx - lw / 2, ly - 4, i == 0 ? 0xFFFF8A80 : 0xD0E4E4F0, true);
+				int lw = HudText.width(mc.font, LETTERS[i]);
+				HudText.draw(g, mc.font, LETTERS[i], lx - lw / 2, ly - 4, i == 0 ? 0xFFFF8A80 : 0xD0E4E4F0, true);
 			}
 		}
 
@@ -361,14 +413,14 @@ public class MinimapModule extends HudModule {
 		if (System.currentTimeMillis() - zoomShownAt < 1500) {
 			// The zoom you chose (1x = one screen pixel per block), not the GUI-pixel scale used for drawing.
 			String zt = zoomLabel(zoom.get());
-			g.text(mc.font, zt, mx + n - mc.font.width(zt) - inset, my + inset, 0xFFFFFFFF, true);
+			HudText.draw(g, mc.font, zt, mx + n - HudText.width(mc.font, zt) - inset, my + inset, 0xFFFFFFFF, true);
 		}
 
 		// One line of information under the map.
 		int ly = top + n + 5;
-		for (String line : infoLines(mc, n)) {
-			int tw = mc.font.width(line);
-			g.text(mc.font, line, left + (n + 2 - tw) / 2, ly, text(), true);
+		for (String line : info(mc, n)) {
+			int tw = HudText.width(mc.font, line);
+			HudText.draw(g, mc.font, line, left + (n + 2 - tw) / 2, ly, text(), true);
 			ly += 10;
 		}
 		MapPerf.MINIMAP_FRAME.add(System.nanoTime() - perfStart);
@@ -395,12 +447,22 @@ public class MinimapModule extends HudModule {
 		boolean round = circle();
 		// Snap to whole texture pixels, so standing still (or a tiny sway) redraws nothing.
 		long qx = Math.round(px * zp * 2), qz = Math.round(pz * zp * 2);
-		long key = qx * 73856093L ^ qz * 19349663L ^ Double.doubleToLongBits(zp) * 31 ^ Double.doubleToLongBits(Math.round(a[0] * 2000) + a[1] * 4000.0) * 17
+		// Turning counts in steps of about half a texture pixel at the corners, where it moves the picture most.
+		double turn = tn * 1.42;
+		long place = (qx * 1_000_003 + qz) * 1_000_003 + Math.round(a[0] * turn) * 8191 + Math.round(a[1] * turn);
+		long look = Double.doubleToLongBits(zp) * 31
 			^ (round ? 5 : 0) ^ (cave ? 11 : 0) ^ (lines ? 23 : 0) ^ (slimeSeed == null ? 0 : slimeSeed * 41 + 1) ^ areaKey * 131 ^ store.hashCode() * 7919L;
 		int version = MapStore.pictureVersion;
-		if (key == drawnKey && version == drawnVersion) return;
-		drawnKey = key;
+		long now = System.nanoTime();
+		if (look == drawnLook && drawnVersion != -1) {
+			if (place == drawnPlace && version == drawnVersion) return;
+			// Not yet: the next frame asks again, so the last movement always gets drawn.
+			if (now - drawnAt < REDRAW_NANOS) return;
+		}
+		drawnPlace = place;
+		drawnLook = look;
 		drawnVersion = version;
+		drawnAt = now;
 
 		// The regions the map can reach, looked up once.
 		double reach = tn / zp * 0.7072 + 2;
@@ -467,30 +529,33 @@ public class MinimapModule extends HudModule {
 		texture.upload();
 	}
 
+	/** Half widths of the arrow's rows from the tip down; the tail is notched. */
+	private static final int[] ARROW_ROWS = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6};
+
 	/** A pointed arrow (tip up) centred on the pose, drawn in half pixels so its edges are fine. */
 	static void arrow(GuiGraphicsExtractor g, int fill, int rim) {
 		g.pose().pushMatrix();
 		g.pose().scale(0.5f, 0.5f);
-		// Rows from the tip down; the tail is notched.
-		int[] halfW = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6};
+		Quads q = new Quads(g, 36);
 		for (int pass = 0; pass < 2; pass++) {
 			int grow = pass == 0 ? 2 : 0, color = pass == 0 ? rim : fill;
-			for (int row = 0; row < halfW.length; row++) {
-				int y = row - 7, w = halfW[row] + grow;
+			for (int row = 0; row < ARROW_ROWS.length; row++) {
+				int y = row - 7, w = ARROW_ROWS[row] + grow;
 				int notch = row >= 10 ? (row - 9) * 2 - (pass == 0 ? 2 : 0) : 0;
 				if (notch > 0) {
-					g.fill(-w - 1, y, -notch, y + 1, color);
-					g.fill(notch + 1, y, w + 2, y + 1, color);
+					q.fill(-w - 1, y, -notch, y + 1, color);
+					q.fill(notch + 1, y, w + 2, y + 1, color);
 				} else {
-					g.fill(-w - 1, y, w + 2, y + 1, color);
+					q.fill(-w - 1, y, w + 2, y + 1, color);
 				}
 			}
 			if (pass == 0) {
-				g.fill(-1, -9, 2, -7, rim);
-				g.fill(-8, 6, -2, 8, rim);
-				g.fill(3, 6, 9, 8, rim);
+				q.fill(-1, -9, 2, -7, rim);
+				q.fill(-8, 6, -2, 8, rim);
+				q.fill(3, 6, 9, 8, rim);
 			}
 		}
+		q.draw();
 		g.pose().popMatrix();
 	}
 
@@ -519,6 +584,8 @@ public class MinimapModule extends HudModule {
 		}
 		dots.sort(Comparator.comparingDouble(Dot::d2));
 		int limit = entityLimit.get().intValue();
+		// The dots between two faces go out together.
+		Quads q = null;
 		for (int i = Math.min(limit, dots.size()) - 1; i >= 0; i--) {
 			Dot d = dots.get(i);
 			int ex = cx + (int) Math.round(d.sx), ey = cy + (int) Math.round(d.sy);
@@ -526,18 +593,22 @@ public class MinimapModule extends HudModule {
 			double far = Math.min(1, Math.hypot(d.sx, d.sy) / half);
 			int alpha = (int) ((d.level ? 255 : 140) * (far < 0.7 ? 1 : 1 - (far - 0.7) / 0.3 * 0.55));
 			if (d.player != null) {
+				if (q != null) q.draw();
+				q = null;
 				g.fill(ex - 4, ey - 4, ex + 4, ey + 4, (alpha * 7 / 8) << 24);
 				PlayerFaceExtractor.extractRenderState(g, d.player.getSkin(), ex - 3, ey - 3, 6, alpha << 24 | 0xFFFFFF);
 			} else {
-				dot(g, ex, ey, d.kind == 0 ? 3 : 2, alpha << 24 | (d.kind == 0 ? 0xFFFFFF : d.kind == 1 ? 0xF87171 : 0xFACC15));
+				if (q == null) q = new Quads(g, 2 * (i + 1));
+				dot(q, ex, ey, d.kind == 0 ? 3 : 2, alpha << 24 | (d.kind == 0 ? 0xFFFFFF : d.kind == 1 ? 0xF87171 : 0xFACC15));
 			}
 		}
+		if (q != null) q.draw();
 	}
 
-	private static void dot(GuiGraphicsExtractor g, int x, int y, int size, int color) {
+	private static void dot(Quads q, int x, int y, int size, int color) {
 		int alpha = color >>> 24;
-		g.fill(x - size / 2 - 1, y - size / 2 - 1, x - size / 2 + size + 1, y - size / 2 + size + 1, (alpha * 3 / 4) << 24);
-		g.fill(x - size / 2, y - size / 2, x - size / 2 + size, y - size / 2 + size, color);
+		q.fill(x - size / 2 - 1, y - size / 2 - 1, x - size / 2 + size + 1, y - size / 2 + size + 1, (alpha * 3 / 4) << 24);
+		q.fill(x - size / 2, y - size / 2, x - size / 2 + size, y - size / 2 + size, color);
 	}
 
 	private static final class Marker {
@@ -576,8 +647,10 @@ public class MinimapModule extends HudModule {
 				g.pose().translate(cx + (float) (sx * k) + 0.5f, cy + (float) (sy * k) + 0.5f);
 				g.pose().rotate((float) Math.atan2(sx, -sy));
 				// A small triangle pointing out, in the waypoint's colour.
-				for (int row = 0; row < 4; row++) g.fill(-row - 1, row - 2, row + 2, row - 1, (alpha * 3 / 4) << 24);
-				for (int row = 0; row < 3; row++) g.fill(-row, row - 1, row + 1, row, alpha << 24 | w.color & 0xFFFFFF);
+				Quads q = new Quads(g, 7);
+				for (int row = 0; row < 4; row++) q.fill(-row - 1, row - 2, row + 2, row - 1, (alpha * 3 / 4) << 24);
+				for (int row = 0; row < 3; row++) q.fill(-row, row - 1, row + 1, row, alpha << 24 | w.color & 0xFFFFFF);
+				q.draw();
 				g.pose().popMatrix();
 				continue;
 			}
@@ -605,9 +678,9 @@ public class MinimapModule extends HudModule {
 				g.pose().pushMatrix();
 				g.pose().translate(m.x + 4, m.y + 2);
 				g.pose().scale(0.5f, 0.5f);
-				int cw = mc.font.width(count);
+				int cw = HudText.width(mc.font, count);
 				g.fill(-2, -2, cw + 2, 10, 0xE0101014);
-				g.text(mc.font, count, 0, 0, 0xFFFFFFFF, false);
+				HudText.draw(g, mc.font, count, 0, 0, 0xFFFFFFFF, false);
 				g.pose().popMatrix();
 			}
 		}
@@ -617,13 +690,13 @@ public class MinimapModule extends HudModule {
 			if (Waypoints.isDeath(m.w) || m.w.name.isEmpty()) continue;
 			names--;
 			String name = m.w.name.length() > 14 ? m.w.name.substring(0, 13) + "…" : m.w.name;
-			int tw = mc.font.width(name);
+			int tw = HudText.width(mc.font, name);
 			g.pose().pushMatrix();
 			double lx = Math.max(cx - half + 2 + tw * 0.375, Math.min(cx + half - 2 - tw * 0.375, m.x + 0.5));
 			g.pose().translate((float) lx, m.y + 6);
 			g.pose().scale(0.75f, 0.75f);
 			g.fill(-tw / 2 - 2, -1, tw / 2 + 3, 9, 0xB00B0C11);
-			g.text(mc.font, name, -tw / 2, 0, 0xFFF1F1F6, false);
+			HudText.draw(g, mc.font, name, -tw / 2, 0, 0xFFF1F1F6, false);
 			g.pose().popMatrix();
 		}
 	}
@@ -661,11 +734,13 @@ public class MinimapModule extends HudModule {
 
 	/** A filled circle, one row at a time. */
 	private static void disc(GuiGraphicsExtractor g, double cx, double cy, double r, int color) {
+		Quads q = new Quads(g, (int) Math.ceil(r * 2) + 2);
 		for (int y = (int) Math.floor(cy - r); y < Math.ceil(cy + r); y++) {
 			double dy = y + 0.5 - cy;
 			double w = Math.sqrt(Math.max(0, r * r - dy * dy));
-			g.fill((int) Math.round(cx - w), y, (int) Math.round(cx + w), y + 1, color);
+			q.fill((int) Math.round(cx - w), y, (int) Math.round(cx + w), y + 1, color);
 		}
+		q.draw();
 	}
 
 	private boolean inside(double sx, double sy, double limit) {

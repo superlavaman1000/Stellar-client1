@@ -20,7 +20,26 @@ public class IconText extends HudModule {
 		this.text = text;
 	}
 
+	/** The text of the drawing going on, worked out once: it may have to look through the whole inventory. */
+	private String kept;
+	private boolean known;
+
+	@Override
+	protected void forget() {
+		kept = null;
+		known = false;
+	}
+
 	private String current(Minecraft mc) {
+		if (!holding()) return work(mc);
+		if (!known) {
+			kept = work(mc);
+			known = true;
+		}
+		return kept;
+	}
+
+	private String work(Minecraft mc) {
 		if (mc.player == null) return null;
 		String t = text.apply(mc);
 		return t == null && !hideWhenEmpty.get() ? "0" : t;
@@ -34,7 +53,7 @@ public class IconText extends HudModule {
 	@Override
 	public int width(Minecraft mc) {
 		String t = current(mc);
-		return 4 + 16 + 3 + (t == null ? 0 : mc.font.width(t)) + 5 + extraPadding() * 2;
+		return 4 + 16 + 3 + (t == null ? 0 : HudText.width(mc.font, t)) + 5 + extraPadding() * 2;
 	}
 
 	@Override
@@ -45,9 +64,9 @@ public class IconText extends HudModule {
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
 		String t = current(mc);
-		accentPanel(g, left, top, width(mc), height(mc));
+		accentPanel(g, left, top, unscaledWidth(mc), unscaledHeight(mc));
 		int pad = extraPadding();
 		g.item(icon.apply(mc), left + 4 + pad, top + 2 + pad);
-		g.text(mc.font, t, left + 23 + pad, top + 6 + pad, text(), true);
+		HudText.draw(g, mc.font, t, left + 23 + pad, top + 6 + pad, text(), true);
 	}
 }

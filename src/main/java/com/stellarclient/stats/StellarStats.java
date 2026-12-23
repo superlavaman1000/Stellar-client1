@@ -4,9 +4,9 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.stellarclient.StellarClient;
 import com.stellarclient.config.Profiles;
+import com.stellarclient.data.SaveQueue;
 import com.stellarclient.hud.StellarHud;
 import com.stellarclient.module.Modules;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -36,6 +36,14 @@ public final class StellarStats {
 		StatBlock total = new StatBlock();
 		Map<String, Long> daily = new LinkedHashMap<>();
 		Map<String, Long> servers = new LinkedHashMap<>();
+
+		Data copy() {
+			Data d = new Data();
+			d.total = total.copy();
+			d.daily = new LinkedHashMap<>(daily);
+			d.servers = new LinkedHashMap<>(servers);
+			return d;
+		}
 	}
 
 	private static Data data;
@@ -72,6 +80,9 @@ public final class StellarStats {
 			/*return net.minecraft.world.InteractionResultHolder.pass(player.getItemInHand(hand));
 			*///?} else
 			return InteractionResult.PASS;
+		});
+		SaveQueue.beforeStop(() -> {
+			if (data != null && tracking()) saveSoon();
 		});
 	}
 
@@ -115,13 +126,16 @@ public final class StellarStats {
 		return data().servers;
 	}
 
+	/** Saves and waits for it: for Stellar Sync, which reads the file straight after. */
 	public static void save() {
-		try {
-			Files.createDirectories(FILE.getParent());
-			Files.writeString(FILE, GSON.toJson(data()));
-		} catch (IOException e) {
-			StellarClient.LOGGER.warn("Couldn't save statistics", e);
-		}
+		saveSoon();
+		SaveQueue.flush(2000);
+	}
+
+	/** Saves the numbers as they are now, in the background. */
+	private static void saveSoon() {
+		Data now = data().copy();
+		SaveQueue.write(FILE, () -> GSON.toJson(now));
 	}
 
 	/** Reads the file again on next use (after Stellar Sync restores it). */
@@ -132,7 +146,7 @@ public final class StellarStats {
 	public static void reset() {
 		data = new Data();
 		session = new StatBlock();
-		save();
+		saveSoon();
 	}
 
 	// ---------- hooks from the combat tracker ----------
@@ -245,7 +259,7 @@ public final class StellarStats {
 
 		if (now - lastSaveAt > SAVE_EVERY_MS) {
 			lastSaveAt = now;
-			save();
+			saveSoon();
 		}
 	}
 
@@ -274,7 +288,7 @@ public final class StellarStats {
 	}
 
 	private static void endSession(Minecraft mc) {
-		save();
+		saveSoon();
 		if (!tracking() || session.playMs < 30_000) return;
 		lastSession = session;
 		summaryPending = Modules.STATISTICS.summary.get();

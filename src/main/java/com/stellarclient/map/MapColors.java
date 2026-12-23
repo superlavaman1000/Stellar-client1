@@ -61,6 +61,20 @@ final class MapColors {
 	private MapColors() {
 	}
 
+	/** What the colours are read from: another object after every resource reload. */
+	static Object source(Minecraft mc) {
+		//? if !=1.21.4 {
+		//? if >=26.1 || <1.21.2 {
+		return mc.getModelManager().getBlockStateModelSet();
+		//?} else if >=1.21.4 {
+		/*return mc.getModelManager().getBlockModelShaper();
+		*///?} else
+		/*return mc.getModelManager().getMissingModel();*/
+		//?} else {
+		/*return mc.getModelManager().getMissingModel();
+		*///?}
+	}
+
 	/** The colour of a block at a place (opaque ARGB). */
 	static int of(Minecraft mc, ClientLevel level, BlockState state, BlockPos pos) {
 		//? if !=1.21.4 {

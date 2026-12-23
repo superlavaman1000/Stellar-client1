@@ -54,7 +54,7 @@ public final class HudLayouts {
 		JsonObject layout = new JsonObject();
 		for (HudModule m : StellarHud.MODULES) {
 			JsonObject e = new JsonObject();
-			e.addProperty("enabled", m.enabled);
+			e.addProperty("enabled", com.stellarclient.input.Keybinds.savedState(m)); // not what a server's rules made of it
 			e.addProperty("x", m.x);
 			e.addProperty("y", m.y);
 			e.addProperty("right", m.anchorRight);
@@ -68,6 +68,14 @@ public final class HudLayouts {
 
 	/** Applies a layout; elements it doesn't mention keep their place. Returns how many it moved. */
 	public static int apply(JsonObject layout) {
+		int[] count = {0};
+		// a layout can't bring back what the server forbids
+		com.stellarclient.data.ServerRules.whileLoading(() -> count[0] = place(layout), false);
+		StellarConfig.save();
+		return count[0];
+	}
+
+	private static int place(JsonObject layout) {
 		int count = 0;
 		for (HudModule m : StellarHud.MODULES) {
 			if (!layout.has(m.id()) || !layout.get(m.id()).isJsonObject()) continue;
@@ -81,7 +89,6 @@ public final class HudLayouts {
 			if (e.has("locked")) m.locked.set(e.get("locked").getAsBoolean());
 			count++;
 		}
-		StellarConfig.save();
 		return count;
 	}
 

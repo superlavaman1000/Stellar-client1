@@ -38,9 +38,11 @@ jobs:
 
   launcher:
     name: Launcher
-    runs-on: ubuntu-latest
+    # The launcher is made for Windows, so its tests run there.
+    runs-on: windows-latest
     defaults:
       run:
+        shell: bash
         working-directory: launcher
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +51,9 @@ jobs:
           node-version: '22'
       - run: npm ci
       - name: Syntax check
-        run: for f in src/main/*.js src/*.js src/renderer/*.js; do node --check "$f"; done
+        run: for f in src/main/*.js src/*.js src/renderer/*.js src/renderer/parts/*.js; do node --check "$f" || exit 1; done
+      - name: Tests
+        run: npm test
 
   installer:
     name: Windows installer (test build)

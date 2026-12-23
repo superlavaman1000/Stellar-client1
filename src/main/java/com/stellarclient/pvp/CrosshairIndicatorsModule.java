@@ -134,7 +134,8 @@ public class CrosshairIndicatorsModule extends Module {
 
 		if (classic) classic(g);
 		if (charge.is("Colored icon")) chargeIcon(g, mc, cx, cy);
-		if (targetInfo.get()) target(g, mc, cx, cy, u / gs);
+		// it shows health, so servers that forbid damage and health numbers forbid this too
+		if (targetInfo.get() && com.stellarclient.data.ServerRules.allows("damage_indicators")) target(g, mc, cx, cy, u / gs);
 	}
 
 	private static final Identifier ICON_FULL = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_full");

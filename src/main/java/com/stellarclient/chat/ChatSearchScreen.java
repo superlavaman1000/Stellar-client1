@@ -77,7 +77,7 @@ public class ChatSearchScreen extends UiScreen {
 		stack.clearChildren();
 		int n = 0;
 		for (StellarChat.Line line : StellarChat.HISTORY) {
-			if (!q.isEmpty() && !line.text().getString().toLowerCase(Locale.ROOT).contains(q)) continue;
+			if (!q.isEmpty() && !ChatHeads.text(line.text()).toLowerCase(Locale.ROOT).contains(q)) continue;
 			if (n < MAX_ROWS) stack.add(new Row(line));
 			n++;
 		}
@@ -155,7 +155,7 @@ public class ChatSearchScreen extends UiScreen {
 	}
 
 	private void copy(StellarChat.Line line) {
-		String text = withoutTimestamp(line.text()).getString();
+		String text = ChatHeads.text(withoutTimestamp(line.text()));
 		minecraft.keyboardHandler.setClipboard(text);
 		root.toast(Toast.success("Copied", text));
 	}

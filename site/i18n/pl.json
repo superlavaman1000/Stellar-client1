@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Ustawienia i udostępnianie profili",
             "desc": "Przycisk Ustawienia przy każdym profilu, jak w Modrinth App: nazwa i ikona, duplikowanie, wersja Minecrafta i Fabric, naprawa, pamięć, Java (z wykrywaniem), argumenty Javy, zmienne środowiskowe, rozmiar okna i hooki uruchamiania. Wyeksportuj profil jako mały plik .mrpack i wyślij go znajomym: mody z Modrinth trafiają do niego jako linki, a plik otworzysz w Stellar Launcher, Modrinth App i Prism Launcher."
+          },
+          "steady": {
+            "title": "Gra działa dalej",
+            "desc": "Zamknij launcher, a gra pozostanie otwarta. Zacięte pobierania same próbują ponownie, a zainstalowane wersje uruchamiają się bez internetu."
+          },
+          "extras": {
+            "title": "Powtórki i wygląd",
+            "desc": "Dodaj Flashback (nagrywaj i odtwarzaj swoje gry), 3D Skin Layers i Not Enough Animations z Modrinth w karcie Optimizations."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "HUD serwera",
             "desc": "Przesuwaj, zmieniaj rozmiar albo ukrywaj scoreboard serwera i sprawdzaj ping w milisekundach na liście graczy (Tab)."
+          },
+          "texts": {
+            "title": "Stoper i własny tekst",
+            "desc": "Stoper sterowany klawiszami oraz wiersz, który piszesz sam, z bieżącymi wartościami: FPS, ping, współrzędne, serwer i godzina."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Koordynaty Netheru",
             "desc": "Koordynaty Overworldu i Netheru przeliczane za ciebie."
+          },
+          "borders": {
+            "title": "Granice chunków",
+            "desc": "Krawędzie chunka, w którym stoisz, jak w F3+G, jednym przełącznikiem."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Widoczne dźwięki",
             "desc": "Pokazuje na ekranie kroki, uderzenia, wybuchy, perły, skrzynie i łuki, z odległością i tym, czy są nad tobą czy pod tobą. Domyślnie wyłączone."
+          },
+          "worldlook": {
+            "title": "Pora dnia i pogoda",
+            "desc": "Wybierz, jaką porę dnia i pogodę widzisz: bezchmurnie, deszcz, burza lub śnieg. Zmienia się tylko twój widok, nie świat."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect i Smart Disconnect",
             "desc": "Przycisk Reconnect po utracie połączenia, z opcjonalnym odliczaniem do ponownego wejścia, oraz potwierdzenie, zanim przypadkiem się rozłączysz."
+          },
+          "heads": {
+            "title": "Głowy graczy i dłuższa historia",
+            "desc": "Zobacz twarz nadawcy przed wiadomościami na czacie (Minecraft 1.21.9 i nowsze) i zachowaj do 1000 wierszy czatu zamiast 100."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "Limit FPS w tle",
             "desc": "Obniża FPS, gdy jesteś poza grą (Alt+Tab) albo w menu głównym, żeby oszczędzać prąd i nie grzać komputera."
+          },
+          "crowds": {
+            "title": "Szybko w tłumie",
+            "desc": "Przy 40 widocznych graczach, wszystkich z kosmetykami, wersja 0.12.8 przeszła z 24 do 219 FPS, zmierzone na komputerze z RTX 4060 Ti."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Zasady serwerów",
             "desc": "Wyłącza funkcje zakazane na serwerze, dopóki na nim jesteś, i respektuje sygnały fair play wysyłane przez serwery. Funkcje, na które niektóre serwery nie pozwalają, są oznaczone w menu."
+          },
+          "hotbar": {
+            "title": "Zablokowane sloty i pasek",
+            "desc": "Zablokuj slot, aby przypadkiem nie wyrzucić przedmiotu, nie przenieść go Shift+kliknięciem ani nie zamienić. Odwróć kółko myszy, zatrzymuj je na końcach lub wyłącz. Dymki wyższe niż ekran też można przewijać."
           }
         }
       }

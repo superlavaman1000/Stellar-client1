@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Profielinstellingen en delen",
             "desc": "Een Instellingen-knop op elk profiel, zoals in de Modrinth App: naam en icoon, dupliceren, Minecraft- en Fabric-versie, repareren, geheugen, Java (met Detecteren), Java-argumenten, omgevingsvariabelen, venstergrootte en launch hooks. Exporteer een profiel als klein .mrpack-bestand om naar vrienden te sturen: mods van Modrinth gaan erin als links, en het opent in Stellar Launcher, de Modrinth App en Prism Launcher."
+          },
+          "steady": {
+            "title": "Je spel blijft draaien",
+            "desc": "Sluit de launcher en je spel blijft open. Downloads die vastlopen proberen het vanzelf opnieuw, en versies die je al hebt starten zonder internet."
+          },
+          "extras": {
+            "title": "Replays en uiterlijk",
+            "desc": "Voeg Flashback (neem je potjes op en kijk ze terug), 3D Skin Layers en Not Enough Animations van Modrinth toe in het tabblad Optimizations."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "Server-HUD",
             "desc": "Verplaats, schaal of verberg het scoreboard van de server, en zie je ping in milliseconden in de tablijst."
+          },
+          "texts": {
+            "title": "Stopwatch en je eigen tekst",
+            "desc": "Een stopwatch met toetsen, en een regel die je zelf schrijft met actuele waarden zoals FPS, ping, coördinaten, server en tijd."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Nether-coördinaten",
             "desc": "Overworld- en Nether-coördinaten voor je omgerekend."
+          },
+          "borders": {
+            "title": "Chunkranden",
+            "desc": "De randen van de chunk waar je in staat, zoals met F3+G, als schakelaar."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Zichtbare geluiden",
             "desc": "Toont voetstappen, treffers, explosies, parels, kisten en bogen op je scherm, met de afstand en of ze boven of onder je zijn. Standaard uit."
+          },
+          "worldlook": {
+            "title": "Tijd en weer",
+            "desc": "Kies welke tijd en welk weer je ziet: helder, regen, onweer of sneeuw. Alleen jouw beeld verandert, niet de wereld."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect en Smart Disconnect",
             "desc": "Een Reconnect-knop als je de verbinding verliest, met een optionele aftelling om opnieuw te joinen, en een check voordat je per ongeluk de verbinding verbreekt."
+          },
+          "heads": {
+            "title": "Spelerhoofden en langere geschiedenis",
+            "desc": "Zie het gezicht van de afzender voor chatberichten (Minecraft 1.21.9 en nieuwer) en bewaar tot 1000 regels chat in plaats van 100."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "FPS-limiet op de achtergrond",
             "desc": "Verlaagt je FPS als je weggetabt bent of in de hoofdmenu's zit, om stroom te besparen en je pc koel te houden."
+          },
+          "crowds": {
+            "title": "Snel in een menigte",
+            "desc": "Met 40 spelers in beeld, allemaal met cosmetics, ging versie 0.12.8 van 24 naar 219 FPS, gemeten op een pc met een RTX 4060 Ti."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Serverregels",
             "desc": "Zet functies uit die een server verbiedt zolang je daar bent, en volgt de fair-play-signalen die servers sturen. Functies die sommige servers niet toestaan zijn in het menu gemarkeerd."
+          },
+          "hotbar": {
+            "title": "Vergrendelde vakken en hotbar",
+            "desc": "Vergrendel een vak zodat je het voorwerp niet per ongeluk laat vallen, met Shift-klik verplaatst of verwisselt. Draai het scrollwiel om, laat het stoppen aan de uiteinden of zet het uit. Tooltips die hoger zijn dan het scherm kun je ook scrollen."
           }
         }
       }

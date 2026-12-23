@@ -1,6 +1,8 @@
 package com.stellarclient.hud.modules;
 
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.HudText;
+import com.stellarclient.hud.Quads;
 import com.stellarclient.module.Category;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -42,20 +44,22 @@ public class CompassModule extends HudModule {
 		float heading = heading(mc);
 		int center = left + W / 2;
 		g.enableScissor(left + 2, top, left + W - 2, top + 22);
+		Quads marks = new Quads(g, 8);
 		for (int deg = 0; deg < 360; deg += 15) {
 			float off = Mth.wrapDegrees(deg - heading);
 			if (Math.abs(off) > 62) continue;
 			int x = center + Math.round(off);
 			if (deg % 45 == 0) {
 				String p = POINTS[deg / 45];
-				g.centeredText(mc.font, p, x + 1, top + 3, deg % 90 == 0 ? text() : 0xFFA1A1AA);
+				HudText.centered(g, mc.font, p, x + 1, top + 3, deg % 90 == 0 ? text() : 0xFFA1A1AA);
 			} else {
-				g.fill(x, top + 5, x + 1, top + 9, 0x80FFFFFF);
+				marks.fill(x, top + 5, x + 1, top + 9, 0x80FFFFFF);
 			}
 		}
+		marks.draw();
 		g.disableScissor();
 		g.fill(center, top + 13, center + 1, top + 15, accent());
-		g.centeredText(mc.font, Math.round(heading) % 360 + "°", center + 1, top + 13, accent());
+		HudText.centered(g, mc.font, Math.round(heading) % 360 + "°", center + 1, top + 13, accent());
 	}
 
 	/** Top center unless moved. */

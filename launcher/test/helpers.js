@@ -33,7 +33,7 @@ function sandbox() {
   return {
     root,
     load: (name) => require(path.join(MAIN, `${name}.js`)),
-    cleanup: () => fs.rmSync(root, { recursive: true, force: true }),
+    cleanup: () => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }),
   };
 }
 
@@ -71,4 +71,30 @@ function snapshot(dir) {
   return out;
 }
 
-module.exports = { sandbox, writeModJar, stellarJar, snapshot };
+/**
+ * Another program has this file open, until the returned release(): Windows then refuses to rename, replace or
+ * delete it (EPERM). { write: false }: it can't be written to either (EBUSY), { all: true }: nor read.
+ */
+function hold(file, { all = false, write = !all } = {}) {
+  const real = {};
+  const isIt = (p) => typeof p === 'string' && path.resolve(p) === path.resolve(file);
+  const refuse = (names, code, hit) => {
+    for (const name of names) {
+      const fn = (real[name] = fs[name]);
+      fs[name] = (...args) => {
+        if (hit(args)) throw Object.assign(new Error(`${code}: held by another program, ${name} '${args[0]}'`), { code, syscall: name, path: String(args[0]) });
+        return fn(...args);
+      };
+    }
+  };
+  refuse(['renameSync'], 'EPERM', ([from, to]) => isIt(from) || isIt(to));
+  // the folder it is in can't go either
+  refuse(['rmSync', 'unlinkSync'], 'EPERM', ([p]) => `${path.resolve(file)}${path.sep}`.startsWith(path.resolve(String(p)) + path.sep) && fs.existsSync(file));
+  refuse(['openSync'], 'EBUSY', ([p, flags]) => isIt(p) && (all || (!write && flags && flags !== 'r')));
+  refuse(['readFileSync'], 'EBUSY', ([p]) => all && isIt(p));
+  refuse(['writeFileSync'], 'EBUSY', ([p]) => !write && isIt(p));
+  refuse(['copyFileSync'], 'EBUSY', ([from, to]) => (all && isIt(from)) || (!write && isIt(to)));
+  return () => Object.assign(fs, real);
+}
+
+module.exports = { sandbox, writeModJar, stellarJar, snapshot, hold };

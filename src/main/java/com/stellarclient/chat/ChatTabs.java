@@ -1,11 +1,10 @@
 package com.stellarclient.chat;
 
+import com.google.common.collect.MapMaker;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.gui.Ui;
 import com.stellarclient.module.Modules;
-import java.util.Collections;
 import java.util.EnumMap;
-import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -32,8 +31,11 @@ public final class ChatTabs {
 	}
 
 	private static final int TAB_H = 11;
-	/** Which tab each shown message belongs to, keyed by the exact component chat holds. */
-	private static final Map<Component, Tab> KINDS = Collections.synchronizedMap(new IdentityHashMap<>());
+	/**
+	 * Which tab each shown message belongs to, keyed by the exact component chat holds (weak keys compare by
+	 * identity). An entry goes away by itself once chat and the chat search have dropped the message.
+	 */
+	private static final Map<Component, Tab> KINDS = new MapMaker().weakKeys().makeMap();
 	private static final Map<Tab, Integer> UNREAD = new EnumMap<>(Tab.class);
 	private static Tab current = Tab.ALL;
 	/** How many wrapped lines chat holds for the open tab; kept up to date by the chat mixin. */
@@ -76,16 +78,6 @@ public final class ChatTabs {
 	/** Remembers the tab of a message that is about to be added to chat. */
 	public static void record(Component shown, Tab tab) {
 		KINDS.put(shown, tab);
-		if (KINDS.size() > 400) {
-			// Chat keeps at most 100 messages, so old entries can go.
-			synchronized (KINDS) {
-				var it = KINDS.keySet().iterator();
-				while (KINDS.size() > 300 && it.hasNext()) {
-					it.next();
-					it.remove();
-				}
-			}
-		}
 		if (active() && current != Tab.ALL && tab != current) UNREAD.merge(tab, 1, Integer::sum);
 	}
 

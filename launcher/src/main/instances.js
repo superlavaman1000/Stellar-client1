@@ -3,29 +3,41 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const paths = require('./paths');
+const safeJson = require('./safe-json');
 
 function dir(id) {
   if (!/^[a-z0-9-]+$/.test(String(id))) throw new Error('Invalid instance id');
   return path.join(paths.instances(), id);
 }
 
+/** A version ends up in file paths, and these can come from a modpack or another launcher's files. */
+function checkVersions({ mcVersion, loaderVersion }) {
+  if (mcVersion !== undefined && !paths.isVersionName(mcVersion)) throw new Error('That isn\'t a Minecraft version');
+  if (loaderVersion && !paths.isVersionName(loaderVersion)) throw new Error('That isn\'t a Fabric Loader version');
+}
+
 function write(instance) {
   fs.mkdirSync(dir(instance.id), { recursive: true });
-  fs.writeFileSync(path.join(dir(instance.id), 'instance.json'), JSON.stringify(instance, null, 2));
+  safeJson.write(path.join(dir(instance.id), 'instance.json'), instance);
 }
 
 function get(id) {
-  return JSON.parse(fs.readFileSync(path.join(dir(id), 'instance.json'), 'utf8'));
+  return safeJson.read(path.join(dir(id), 'instance.json'));
 }
 
-function list() {
+/**
+ * Every profile, the last played first. One whose file another program holds right now is left out; with
+ * { all: true } that is an error instead, for whoever would act on a profile not being there.
+ */
+function list({ all = false } = {}) {
   fs.mkdirSync(paths.instances(), { recursive: true });
   const result = [];
   for (const entry of fs.readdirSync(paths.instances(), { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     try {
       result.push(get(entry.name));
-    } catch {
+    } catch (err) {
+      if (all && safeJson.isUnread(err)) throw err;
       // not an instance folder
     }
   }
@@ -36,6 +48,7 @@ function create({ name, mcVersion, loader }) {
   const cleanName = String(name || '').trim().slice(0, 40);
   if (!cleanName) throw new Error('Give the instance a name');
   if (!mcVersion) throw new Error('Pick a Minecraft version');
+  checkVersions({ mcVersion: String(mcVersion) });
   const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'instance';
   const instance = {
     id: `${slug}-${crypto.randomBytes(3).toString('hex')}`,
@@ -54,6 +67,7 @@ function create({ name, mcVersion, loader }) {
 const EDITABLE = ['name', 'lastPlayed', 'loaderVersion', 'mods', 'packs', 'modpack', 'stellar'];
 
 function update(id, patch) {
+  checkVersions({ loaderVersion: patch.loaderVersion });
   const instance = get(id);
   for (const key of EDITABLE) {
     if (key in patch) instance[key] = patch[key];
@@ -72,6 +86,7 @@ function remove(id) {
  * Minecraft version its mod is built for, see stellar.js). Not reachable from the window.
  */
 function setVersion(id, mcVersion, loaderVersion, extra = {}) {
+  checkVersions({ mcVersion: String(mcVersion), loaderVersion });
   const instance = get(id);
   Object.assign(instance, extra, { mcVersion: String(mcVersion), loaderVersion: loaderVersion || null });
   write(instance);
@@ -83,6 +98,7 @@ function setVersion(id, mcVersion, loaderVersion, extra = {}) {
  * not reachable from the window, which may only rename an instance (rename below).
  */
 function set(id, fields) {
+  checkVersions(fields);
   const instance = get(id);
   Object.assign(instance, fields);
   write(instance);
@@ -131,8 +147,9 @@ async function duplicate(id) {
   const copyId = `${slug}-${crypto.randomBytes(3).toString('hex')}`;
   await fs.promises.cp(dir(id), dir(copyId), {
     recursive: true,
-    // logs and crash reports belong to the original
-    filter: (src) => !/^(logs|crash-reports)([\\/]|$)/.test(path.relative(dir(id), src)),
+    // logs and crash reports belong to the original, and so does instance.json with its backup: a copy of the
+    // backup would turn the new profile into the original if it were ever needed
+    filter: (src) => !/^((logs|crash-reports)([\\/]|$)|instance\.json(\.bak|\.tmp)?$)/.test(path.relative(dir(id), src)),
   });
   const copy = { ...source, id: copyId, name, created: Date.now(), lastPlayed: null, launches: 0, playMs: 0 };
   if (source.stellar) {

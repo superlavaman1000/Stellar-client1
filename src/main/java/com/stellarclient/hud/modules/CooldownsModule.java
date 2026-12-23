@@ -19,7 +19,21 @@ public class CooldownsModule extends HudModule {
 		super("cooldowns", "Item Cooldowns", "Pearl, wind charge, shield and other item cooldowns.", Category.PVP, false, x, y, false, false);
 	}
 
+	/** The items of the drawing going on, or null when they still have to be looked up. */
+	private List<ItemStack> kept;
+
+	@Override
+	protected void forget() {
+		kept = null;
+	}
+
 	private List<ItemStack> active(Minecraft mc) {
+		if (!holding()) return find(mc);
+		if (kept == null) kept = find(mc);
+		return kept;
+	}
+
+	private List<ItemStack> find(Minecraft mc) {
 		List<ItemStack> list = new ArrayList<>();
 		if (mc.player == null) return list;
 		if (watched == null) {

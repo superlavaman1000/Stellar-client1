@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Profil ayarları ve paylaşım",
             "desc": "Modrinth App'teki gibi her profilde bir Ayarlar düğmesi: ad ve simge, kopyalama, Minecraft ve Fabric sürümü, onarma, bellek, Java (Algıla ile), Java argümanları, ortam değişkenleri, pencere boyutu ve başlatma kancaları. Bir profili arkadaşlarına göndermek için küçük bir .mrpack dosyası olarak dışa aktar: Modrinth modları bağlantı olarak eklenir, dosya Stellar Launcher, Modrinth App ve Prism Launcher'da açılır."
+          },
+          "steady": {
+            "title": "Oyunun açık kalır",
+            "desc": "Launcher'ı kapat, oyunun açık kalsın. Takılan indirmeler kendiliğinden yeniden dener, kurulu sürümler internetsiz başlar."
+          },
+          "extras": {
+            "title": "Tekrarlar ve görünüm",
+            "desc": "Optimizations sekmesinde Modrinth'ten Flashback (oyunlarını kaydet ve yeniden izle), 3D Skin Layers ve Not Enough Animations ekle."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "Sunucu HUD'u",
             "desc": "Sunucunun skor tablosunu taşı, boyutlandır ya da gizle; Tab listesinde pingi milisaniye olarak gör."
+          },
+          "texts": {
+            "title": "Kronometre ve kendi metnin",
+            "desc": "Tuşlarla çalışan bir kronometre ve FPS, ping, koordinat, sunucu ve saat gibi canlı değerlerle kendi yazdığın bir satır."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Nether koordinatları",
             "desc": "Overworld ve Nether koordinatları senin için dönüştürülür."
+          },
+          "borders": {
+            "title": "Chunk Sınırları",
+            "desc": "Bulunduğun chunk'ın kenarları, F3+G'deki gibi, tek bir anahtarla."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Görsel sesler",
             "desc": "Ayak sesleri, vuruşlar, patlamalar, inciler, sandıklar ve yayları ekranda; mesafe ve üstünde mi altında mı olduklarıyla gösterir. Varsayılan olarak kapalı."
+          },
+          "worldlook": {
+            "title": "Zaman ve Hava",
+            "desc": "Gördüğün saati ve havayı seç: açık, yağmur, fırtına veya kar. Yalnızca senin görüntün değişir, dünya değişmez."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect ve Smart Disconnect",
             "desc": "Bağlantın koptuğunda isteğe bağlı yeniden katılma geri sayımlı bir Reconnect düğmesi ve yanlışlıkla çıkmadan önce bir onay."
+          },
+          "heads": {
+            "title": "Oyuncu kafaları ve daha uzun geçmiş",
+            "desc": "Sohbet mesajlarının önünde gönderenin yüzünü gör (Minecraft 1.21.9 ve üzeri) ve 100 yerine 1000 satıra kadar sohbet sakla."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "Arka plan FPS sınırı",
             "desc": "Oyundan alt-tab ile çıktığında ya da ana menülerdeyken FPS'i düşürür; enerji tasarrufu sağlar, bilgisayarını serin tutar."
+          },
+          "crowds": {
+            "title": "Kalabalıkta hızlı",
+            "desc": "Hepsi kozmetik takan 40 oyuncu görünürken 0.12.8 sürümü 24 FPS'ten 219 FPS'e çıktı; RTX 4060 Ti'li bir bilgisayarda ölçüldü."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Sunucu kuralları",
             "desc": "Bir sunucunun yasakladığı özellikleri sen oradayken kapatır ve sunucuların gönderdiği fair-play sinyallerine uyar. Bazı sunucuların izin vermediği özellikler menüde etiketlidir."
+          },
+          "hotbar": {
+            "title": "Kilitli yuvalar ve hotbar",
+            "desc": "Bir yuvayı kilitle; eşyasını yanlışlıkla atma, Shift+tıkla taşıma veya değiştirme. Fare tekerleğini ters çevir, uçlarda durdur ya da kapat. Ekrandan uzun ipuçları da kaydırılır."
           }
         }
       }

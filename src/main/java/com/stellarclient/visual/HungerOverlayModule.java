@@ -1,5 +1,6 @@
 package com.stellarclient.visual;
 
+import com.stellarclient.hud.Quads;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
@@ -11,7 +12,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.ItemStack;
 
 /**
  * Hunger bar extras in the spirit of AppleSkin: your saturation drawn over the hunger bar, and
@@ -34,11 +34,8 @@ public class HungerOverlayModule extends Module {
 
 	/** The food you're holding (main hand first, then off hand), or null. */
 	private static FoodProperties heldFood(Player player) {
-		for (ItemStack stack : new ItemStack[] {player.getMainHandItem(), player.getOffhandItem()}) {
-			FoodProperties food = stack.get(DataComponents.FOOD);
-			if (food != null) return food;
-		}
-		return null;
+		FoodProperties food = player.getMainHandItem().get(DataComponents.FOOD);
+		return food != null ? food : player.getOffhandItem().get(DataComponents.FOOD);
 	}
 
 	/** Draws over vanilla's hunger bar (called after it). */
@@ -69,13 +66,15 @@ public class HungerOverlayModule extends Module {
 
 		if (saturation.get()) {
 			float newSat = held == null ? sat : Math.min(Math.min(20, food + held.nutrition()), sat + held.saturation());
+			Quads lines = new Quads(g, 10 * DRUMSTICK_EDGE.length / 4);
 			for (int i = 0; i < 10; i++) {
 				int xo = xRight - i * 8 - 9;
 				float have = Math.max(0, Math.min(2, sat - i * 2));
 				float will = Math.max(0, Math.min(2, newSat - i * 2));
-				if (will > have) outline(g, xo, yLineBase, will, (int) (flash * 255) << 24 | (SATURATION & 0xFFFFFF));
-				if (have > 0) outline(g, xo, yLineBase, have, SATURATION);
+				if (will > have) outline(lines, xo, yLineBase, will, (int) (flash * 255) << 24 | (SATURATION & 0xFFFFFF));
+				if (have > 0) outline(lines, xo, yLineBase, have, SATURATION);
 			}
+			lines.draw();
 		}
 	}
 
@@ -84,27 +83,27 @@ public class HungerOverlayModule extends Module {
 		return food >= i * 2 + 2 ? 2 : food == i * 2 + 1 ? 1 : 0;
 	}
 
-	/** The dark outline pixels of vanilla's 9x9 drumstick (hud/food_empty), as x,y pairs. */
+	/** The dark outline pixels of vanilla's 9x9 drumstick (hud/food_empty), as straight runs: x, y, width, height. */
 	private static final int[] DRUMSTICK_EDGE = {
-		2, 0, 3, 0,
-		1, 1, 4, 1,
-		0, 2, 5, 2,
-		0, 3, 6, 3,
-		1, 4, 6, 4,
-		2, 5, 6, 5,
-		3, 6, 4, 6, 5, 6, 7, 6, 8, 6,
-		6, 7, 8, 7,
-		6, 8, 7, 8,
+		2, 0, 2, 1,
+		1, 1, 1, 1, 4, 1, 1, 1,
+		0, 2, 1, 2, 5, 2, 1, 1,
+		6, 3, 1, 3,
+		1, 4, 1, 1,
+		2, 5, 1, 1,
+		3, 6, 3, 1, 7, 6, 2, 1,
+		6, 7, 1, 1, 8, 7, 1, 1,
+		6, 8, 2, 1,
 	};
 
 	/**
 	 * Traces the drumstick's own outline in gold; a half point traces only the right half (icons fill right to left).
 	 */
-	private static void outline(GuiGraphicsExtractor g, int x, int y, float points, int color) {
-		for (int i = 0; i < DRUMSTICK_EDGE.length; i += 2) {
-			int px = DRUMSTICK_EDGE[i], py = DRUMSTICK_EDGE[i + 1];
-			if (points < 2 && px < 4) continue;
-			g.fill(x + px, y + py, x + px + 1, y + py + 1, color);
+	private static void outline(Quads q, int x, int y, float points, int color) {
+		int from = points < 2 ? 4 : 0;
+		for (int i = 0; i < DRUMSTICK_EDGE.length; i += 4) {
+			int x0 = Math.max(from, DRUMSTICK_EDGE[i]), x1 = DRUMSTICK_EDGE[i] + DRUMSTICK_EDGE[i + 2], y0 = DRUMSTICK_EDGE[i + 1];
+			if (x0 < x1) q.fill(x + x0, y + y0, x + x1, y + y0 + DRUMSTICK_EDGE[i + 3], color);
 		}
 	}
 

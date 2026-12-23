@@ -73,20 +73,20 @@ FAQ_TEASER = ["allowed", "free", "smartscreen", "java"]
 
 # Feature groups: (id, icon, item ids, screenshots). Text lives in i18n features.<group>.*
 FEATURE_GROUPS = [
-    ("launcher", "rocket", ["play", "library", "profiles", "browse", "modfix", "pvpstyles", "updates", "store", "friends"],
+    ("launcher", "rocket", ["play", "library", "profiles", "browse", "modfix", "pvpstyles", "updates", "steady", "extras", "store", "friends"],
      ["launcher-home", "launcher-library", "launcher-browse"]),
-    ("hud", "layout", ["modules", "editor", "menu", "themes", "profiles", "serverhud"], ["hud-editor", "menu"]),
-    ("map", "map", ["minimap", "worldmap", "waypoints", "beams", "slime", "nether"],
+    ("hud", "layout", ["modules", "editor", "menu", "themes", "profiles", "texts", "serverhud"], ["hud-editor", "menu"]),
+    ("map", "map", ["minimap", "worldmap", "waypoints", "beams", "slime", "borders", "nether"],
      ["minimap", "worldmap", "waypoint-editor"]),
-    ("visuals", "eye", ["zoom", "freelook", "fullbright", "nofog", "outline", "hurtcam", "tnt", "hitboxes", "titlepic", "music", "vsounds"],
+    ("visuals", "eye", ["zoom", "freelook", "fullbright", "nofog", "worldlook", "outline", "hurtcam", "tnt", "hitboxes", "titlepic", "music", "vsounds"],
      ["freelook", "clear-water", "block-outline"]),
-    ("chat", "chat", ["stellarchat", "search", "autotext", "reconnect"], ["chat"]),
+    ("chat", "chat", ["stellarchat", "heads", "search", "autotext", "reconnect"], ["chat"]),
     ("pvp", "swords", ["crosshair", "readouts", "optimizer", "practice", "insights", "stats", "tiertagger", "jumpreset"],
      ["practice", "insights", "shield"]),
     ("social", "users", ["social", "party", "join", "sync", "workshop"], ["social", "workshop"]),
     ("cosmetics", "shirt", ["wardrobe", "stardust", "fair"], ["wardrobe", "launcher-store"]),
-    ("performance", "gauge", ["bundled", "boost", "tweaks", "bgfps"], []),
-    ("tools", "sliders", ["configs", "studio", "inventory", "orbit", "focus", "streamer", "rules"],
+    ("performance", "gauge", ["bundled", "crowds", "boost", "tweaks", "bgfps"], []),
+    ("tools", "sliders", ["configs", "studio", "inventory", "hotbar", "orbit", "focus", "streamer", "rules"],
      ["studio", "shulker"]),
 ]
 PERF_MODS = ["sodium", "lithium", "ferritecore", "entityculling", "immediatelyfast"]

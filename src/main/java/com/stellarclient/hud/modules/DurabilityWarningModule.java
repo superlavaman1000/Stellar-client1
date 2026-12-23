@@ -1,6 +1,7 @@
 package com.stellarclient.hud.modules;
 
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.HudText;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Category;
 import com.stellarclient.setting.NumberSetting;
@@ -26,7 +27,21 @@ public class DurabilityWarningModule extends HudModule {
 		return Math.round(100f * (s.getMaxDamage() - s.getDamageValue()) / s.getMaxDamage());
 	}
 
+	/** The items of the drawing going on, or null when they still have to be looked up. */
+	private List<ItemStack> kept;
+
+	@Override
+	protected void forget() {
+		kept = null;
+	}
+
 	private List<ItemStack> low(Minecraft mc) {
+		if (!holding()) return find(mc);
+		if (kept == null) kept = find(mc);
+		return kept;
+	}
+
+	private List<ItemStack> find(Minecraft mc) {
 		List<ItemStack> list = new ArrayList<>();
 		if (mc.player == null) return list;
 		for (EquipmentSlot slot : SLOTS) {
@@ -59,7 +74,7 @@ public class DurabilityWarningModule extends HudModule {
 		for (ItemStack s : low(mc)) {
 			g.item(s, left + 3, y + 1);
 			int p = percent(s);
-			g.text(mc.font, p + "%", left + 23, y + 5, p <= 5 && blink ? Theme.TEXT : Theme.BAD, true);
+			HudText.draw(g, mc.font, p + "%", left + 23, y + 5, p <= 5 && blink ? Theme.TEXT : Theme.BAD, true);
 			y += 18;
 		}
 	}

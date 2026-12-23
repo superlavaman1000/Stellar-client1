@@ -1,10 +1,12 @@
 package com.stellarclient.tiers;
 
+import com.stellarclient.badges.NameCache;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -130,14 +132,47 @@ public class TierTaggerModule extends Module {
 		return c;
 	}
 
-	/** name with the player's tier tag added, or name unchanged. */
+	/** The settings a tag is made from; a new object when one of them changes. */
+	private record Look(String gamemode, String display, String position, String unranked, boolean showMode, boolean retired) {
+	}
+
+	/** A player's tag, with what it was made from. */
+	private record Tag(Tiers.Result result, Look look, Component text) {
+	}
+
+	private Look look;
+	private final Map<UUID, Tag> tags = new HashMap<>();
+	private final NameCache<Component> decorated = new NameCache<>();
+
+	private Look look() {
+		Look l = look;
+		if (l == null || l.showMode != showMode.get() || l.retired != retired.get() || !gamemode.is(l.gamemode) || !display.is(l.display)
+			|| !position.is(l.position) || !unranked.is(l.unranked)) {
+			look = l = new Look(gamemode.get(), display.get(), position.get(), unranked.get(), showMode.get(), retired.get());
+		}
+		return l;
+	}
+
+	/** name with the player's tier tag added, or name unchanged. Only put together again when their tier, a setting or the name changed. */
 	public Component decorate(Component name, UUID uuid) {
 		if (!enabled || name == null || uuid == null) return name;
-		Component tag = tag(Tiers.get(uuid));
-		if (tag == null) return name;
-		Component bar = Component.literal(" | ").withStyle(ChatFormatting.DARK_GRAY);
-		if (position.is("After name")) return Component.empty().append(name).append(bar).append(tag);
-		return Component.empty().append(tag).append(bar).append(name);
+		Tiers.Result result = Tiers.get(uuid);
+		if (result == null) return name; // still looking them up
+		Look look = look();
+		Tag tag = tags.get(uuid);
+		if (tag == null || tag.result != result || tag.look != look) {
+			if (tags.size() >= 1000) tags.clear();
+			tags.put(uuid, tag = new Tag(result, look, tag(result)));
+		}
+		if (tag.text == null) return name;
+		Component out = decorated.get(uuid, name, tag);
+		if (out == null) {
+			Component bar = Component.literal(" | ").withStyle(ChatFormatting.DARK_GRAY);
+			out = position.is("After name") ? Component.empty().append(name).append(bar).append(tag.text)
+				: Component.empty().append(tag.text).append(bar).append(name);
+			decorated.put(uuid, name, tag, out);
+		}
+		return out;
 	}
 
 	public Component decorateNametag(Component name, UUID uuid) {

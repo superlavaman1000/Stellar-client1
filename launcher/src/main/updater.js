@@ -2,6 +2,7 @@
 // An update downloads in the background, then installs silently and restarts the launcher by itself.
 // It never interrupts a game: while Minecraft is running, an instance is installing, a mod, modpack or
 // pack is being installed or a Microsoft sign-in is open, it waits and restarts as soon as that's finished.
+// Nothing is downloaded while a game runs either: a download at full speed is lag on a server.
 const { app } = require('electron');
 const { isNetworkError, isBusyError } = require('./friendly');
 
@@ -28,6 +29,9 @@ let waitTimer = null;
 let restarting = false;
 // The version Windows wouldn't let install this session: tried again the next time the launcher opens.
 let blockedVersion = null;
+// Cancels the download that is running, or null.
+let download = null;
+let quit = () => app.quit();
 
 function set(patch) {
   state = { ...state, ...patch };
@@ -37,28 +41,33 @@ function set(patch) {
 /**
  * @param onChange called with the status on every change
  * @param opts.isBusy returns true while a game is running, something is installing or a sign-in is open
+ * @param opts.quit closes the launcher without asking anything, once the installer has started
+ * @param opts.updater stands in for electron-updater (tests)
  */
 function start(onChange, opts = {}) {
   notify = onChange;
   if (opts.isBusy) isBusy = opts.isBusy;
-  if (require('./devmode').devMode()) {
+  if (opts.quit) quit = opts.quit;
+  if (!opts.updater && require('./devmode').devMode()) {
     set({ status: 'dev' });
     return;
   }
-  ({ autoUpdater: updater } = require('electron-updater'));
-  updater.autoDownload = true;
+  updater = opts.updater || require('electron-updater').autoUpdater;
+  // Found updates are downloaded by fetchUpdate, which waits for a running game.
+  updater.autoDownload = false;
   updater.autoInstallOnAppQuit = true;
   updater.on('checking-for-update', () => {
     if (!restarting && !['ready', 'waiting', 'blocked'].includes(state.status)) set({ status: 'checking', error: null });
   });
   updater.on('update-available', (info) => {
-    if (info.version !== blockedVersion) set({ status: 'downloading', version: info.version, percent: 0 });
+    if (info.version !== blockedVersion) fetchUpdate(info.version);
   });
   updater.on('update-not-available', () => {
     if (state.status !== 'blocked') set({ status: 'current' });
   });
   updater.on('download-progress', (p) => {
-    if (state.status !== 'blocked') set({ status: 'downloading', percent: Math.round(p.percent) });
+    // Progress that still arrives after a game stopped the download says nothing any more.
+    if (state.status !== 'blocked' && download) set({ status: 'downloading', percent: Math.round(p.percent) });
   });
   updater.on('update-downloaded', (info) => {
     if (info.version === blockedVersion) {
@@ -72,7 +81,36 @@ function start(onChange, opts = {}) {
     if (!restarting && state.status !== 'blocked') set({ status: 'error', error: updateError(err) });
   });
   check();
-  setInterval(check, CHECK_EVERY_MS);
+  setInterval(() => check(), CHECK_EVERY_MS).unref?.();
+}
+
+/** Downloads the update that was found, or remembers it for when the game closes (check() finds it again then). */
+function fetchUpdate(version) {
+  if (download) return;
+  if (['ready', 'waiting'].includes(state.status) && state.version === version) return;
+  if (busy()) {
+    set({ status: 'held', version, percent: 0 });
+    return;
+  }
+  const { CancellationToken } = require('electron-updater');
+  const token = new CancellationToken();
+  download = token;
+  set({ status: 'downloading', version, percent: 0 });
+  // A failure reaches the player through the 'error' event; being cancelled is no failure.
+  Promise.resolve(updater.downloadUpdate(token))
+    .catch(() => {})
+    .finally(() => {
+      if (download === token) download = null;
+    });
+}
+
+/** A game has started: a download in progress stops, and starts again when the game closes. */
+function gameStarted() {
+  if (!download || state.status === 'ready') return;
+  const token = download;
+  download = null;
+  token.cancel();
+  set({ status: 'held', percent: 0 });
 }
 
 /** Installs the downloaded update and restarts, now or as soon as no game is running or installing. */
@@ -86,6 +124,7 @@ function restartWhenFree() {
       waitTimer = null;
       restartNow();
     }, BUSY_POLL_MS);
+    waitTimer.unref?.();
     return;
   }
   restartNow();
@@ -106,6 +145,12 @@ function restartNow() {
   // Silent install (no installer window), then start the new launcher. The launcher only closes once
   // Windows has actually started the installer (see update-install.js).
   setTimeout(() => {
+    // A game was started in these last seconds: after that one then.
+    if (busy()) {
+      restarting = false;
+      restartWhenFree();
+      return;
+    }
     const file = updater.installerPath;
     if (!file) {
       restarting = false;
@@ -116,7 +161,7 @@ function restartNow() {
     updater.autoInstallOnAppQuit = false;
     require('./update-install')
       .startInstaller(file)
-      .then(() => app.quit())
+      .then(() => quit())
       .catch((err) => {
         restarting = false;
         blockedVersion = state.version;
@@ -129,8 +174,9 @@ function restartNow() {
   }, RESTART_DELAY_MS);
 }
 
-function check() {
-  if (!updater || restarting) return state;
+/** Looks for an update, not while a game runs or something installs, unless asked to (the button in Settings). */
+function check({ asked = false } = {}) {
+  if (!updater || restarting || (busy() && !asked)) return state;
   updater.checkForUpdates().catch(() => {});
   return state;
 }
@@ -146,4 +192,9 @@ function install() {
   restartNow();
 }
 
-module.exports = { start, check, install, status: () => state };
+/** The launcher closes while a game keeps running: the update isn't installed next to it, but the next time. */
+function skipInstallOnQuit() {
+  if (updater) updater.autoInstallOnAppQuit = false;
+}
+
+module.exports = { start, check, install, gameStarted, skipInstallOnQuit, status: () => state };

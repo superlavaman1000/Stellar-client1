@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { sandbox, writeModJar, snapshot } = require('./helpers');
+const { sandbox, writeModJar, snapshot, hold } = require('./helpers');
 
 const PROJECT = 'rIC2XJV4';
 const meta = (version) => ({ schemaVersion: 1, id: 'viafabricplus', version, depends: { minecraft: '26.3' } });
@@ -216,4 +216,25 @@ test('a vanilla instance gets nothing', async () => {
   assert.deepEqual(await t.via.ensure(t.id, () => {}, t.deps), []);
   assert.deepEqual(t.calls.compatibleVersions, []);
   t.box.cleanup();
+});
+
+test('a jar another program holds open is not turned on or off, and Play goes on', async () => {
+  const t = setup();
+  let release = () => {};
+  try {
+    await t.via.ensure(t.id, () => {}, t.deps);
+    const jar = path.join(t.modsDir, 'ViaFabricPlus-5.1.5.jar');
+    for (const [on, file] of [[false, jar], [true, `${jar}.disabled`]]) {
+      t.instances.set(t.id, { viaFabricPlus: on });
+      release = hold(file);
+      assert.match((await t.via.ensure(t.id, () => {}, t.deps)).join(), /Couldn't turn ViaFabricPlus/);
+      release();
+      assert.deepEqual(jarsOn(t.modsDir), [path.basename(file)]);
+      await t.via.ensure(t.id, () => {}, t.deps);
+      assert.notDeepEqual(jarsOn(t.modsDir), [path.basename(file)], 'the next Play does it');
+    }
+  } finally {
+    release();
+    t.box.cleanup();
+  }
 });

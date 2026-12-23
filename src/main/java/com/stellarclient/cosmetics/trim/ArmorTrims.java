@@ -8,11 +8,13 @@ import com.stellarclient.cosmetics.RemoteCosmetics;
 import com.stellarclient.cosmetics.Wardrobe;
 import com.stellarclient.module.Modules;
 import java.io.InputStream;
-import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.locale.Language;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 
@@ -22,7 +24,25 @@ import net.minecraft.world.entity.Entity;
  * A trim's texture is made per armor material the first time it is needed, cut to that armor's shape.
  */
 public final class ArmorTrims {
-	private static final Map<String, Identifier> TEXTURES = new HashMap<>();
+	/** What a texture is made for. */
+	private record Key(Cosmetic trim, TrimColor color, List<Identifier> armor, int frame) {
+	}
+
+	private static final class Texture {
+		/** Null when the armor's textures couldn't be read. */
+		Identifier id;
+		long usedAt;
+	}
+
+	/** Every texture made, the one used longest ago first. */
+	private static final Map<Key, Texture> TEXTURES = new LinkedHashMap<>(64, 0.75f, true);
+	/** Past this many, textures nobody has worn for a while go. One in use never does: it may be part of the frame being drawn. */
+	private static final int KEEP = 128;
+	private static final long KEEP_MS = 5000;
+	/** The language is loaded anew on every resource reload: another one means the armor's textures may have changed. */
+	private static Language loadedWith;
+	/** The trims' frame counts, by Cosmetic ordinal; 0 when not asked yet. */
+	private static final int[] FRAMES = new int[Cosmetic.values().length];
 	private static int serial;
 	/** The colour each pattern is shown in on cards, and worn in until you pick one. */
 	private static final TrimColor[] SIGNATURE = {TrimColor.SILVER, TrimColor.EMBER, TrimColor.RUBY, TrimColor.EMERALD, TrimColor.AQUA, TrimColor.SAPPHIRE,
@@ -79,28 +99,53 @@ public final class ArmorTrims {
 	 * if the armor's textures couldn't be read.
 	 */
 	public static Identifier texture(Worn worn, List<Identifier> armorTextures) {
+		Language language = Language.getInstance();
+		if (language != loadedWith) {
+			loadedWith = language;
+			clear();
+		}
 		// an animated trim has a texture per frame, made as each is first shown
-		int frames = TrimPatterns.frames(TrimPatterns.index(worn.trim().name()));
-		int frame = frames > 1 ? (int) (System.currentTimeMillis() / FRAME_MS % frames) : 0;
-		String key = worn.trim().name() + "|" + worn.color().name() + "|" + armorTextures + "|" + frame;
-		if (TEXTURES.containsKey(key)) return TEXTURES.get(key);
+		int trim = worn.trim().ordinal();
+		if (FRAMES[trim] == 0) FRAMES[trim] = TrimPatterns.frames(TrimPatterns.index(worn.trim().name()));
+		int frames = FRAMES[trim];
+		long now = System.currentTimeMillis();
+		int frame = frames > 1 ? (int) (now / FRAME_MS % frames) : 0;
+		Texture known = TEXTURES.get(new Key(worn.trim(), worn.color(), armorTextures, frame));
+		if (known != null) {
+			known.usedAt = now;
+			return known.id;
+		}
 		Identifier id = null;
 		int[] px = pixels(worn, armorTextures, frames > 1 ? frame : -1);
 		if (px != null) {
 			NativeImage image = new NativeImage(TrimPatterns.W, TrimPatterns.H, true);
 			for (int y = 0; y < TrimPatterns.H; y++) for (int x = 0; x < TrimPatterns.W; x++) image.setPixel(x, y, px[y * TrimPatterns.W + x]);
 			id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "armor_trims/" + worn.trim().name().toLowerCase() + "_" + worn.color().name().toLowerCase() + "_" + serial++);
-			String label = "stellar trim " + key;
+			String label = "stellar trim " + worn.trim().name() + " " + worn.color().name() + " " + armorTextures + " " + frame;
 			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> label, image));
 		}
-		TEXTURES.put(key, id);
+		dropOld(now);
+		Texture made = new Texture();
+		made.id = id;
+		made.usedAt = now;
+		TEXTURES.put(new Key(worn.trim(), worn.color(), List.copyOf(armorTextures), frame), made);
 		return id;
+	}
+
+	private static void dropOld(long now) {
+		Iterator<Texture> it = TEXTURES.values().iterator();
+		while (TEXTURES.size() >= KEEP && it.hasNext()) {
+			Texture oldest = it.next();
+			if (now - oldest.usedAt < KEEP_MS) return;
+			if (oldest.id != null) Minecraft.getInstance().getTextureManager().release(oldest.id);
+			it.remove();
+		}
 	}
 
 	/** Forget every texture (after a resource reload the armor shapes may have changed). */
 	public static void clear() {
 		Minecraft mc = Minecraft.getInstance();
-		for (Identifier id : TEXTURES.values()) if (id != null) mc.getTextureManager().release(id);
+		for (Texture t : TEXTURES.values()) if (t.id != null) mc.getTextureManager().release(t.id);
 		TEXTURES.clear();
 	}
 

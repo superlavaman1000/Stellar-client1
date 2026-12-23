@@ -5,6 +5,7 @@ import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ColorSetting;
 import com.stellarclient.setting.ModeSetting;
+import com.stellarclient.setting.NumberSetting;
 
 /** Stellar Chat: timestamps, stacking, mentions, clickable coordinates and emoji shortcodes. */
 public class ChatModule extends Module {
@@ -27,8 +28,14 @@ public class ChatModule extends Module {
 	public final ColorSetting mentionColor = add(new ColorSetting("mention_color", "Mention color", 0xFFFACC15));
 	public final ColorSetting friendColor = add(new ColorSetting("friend_color", "Friend star color", 0xFF22D3EE));
 	public final BooleanSetting hideJoinLeave = add(new BooleanSetting("hide_join_leave", "Hide join and leave messages", false));
+	//? if >=1.21.9
+	public final BooleanSetting playerHeads = add(new BooleanSetting("player_heads", "Player heads", false));
+	public final NumberSetting historyLength = add(new NumberSetting("history_length", "Chat history length", StellarChat.VANILLA_HISTORY, StellarChat.VANILLA_HISTORY, 1000, 50, " lines"));
 
 	public ChatModule() {
 		super("chat", "Stellar Chat", "Tabs, timestamps, stacking, mentions, friend highlights, copying, search (Ctrl+F in chat), a spam filter and blocked words (/stellar chat block), clickable coordinates and :emoji:.", Category.CHAT, true);
+		//? if >=1.21.9
+		playerHeads.setHint("The sender's face in front of each new chat line from a player. Hidden while Streamer Mode replaces that player's name.");
+		historyLength.setHint("How far you can scroll back in chat. Minecraft keeps 100 lines.");
 	}
 }

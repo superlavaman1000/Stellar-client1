@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Impostazioni e condivisione dei profili",
             "desc": "Un pulsante Impostazioni su ogni profilo, come nella Modrinth App: nome e icona, duplica, versione di Minecraft e Fabric, ripara, memoria, Java (con Rileva), argomenti Java, variabili d'ambiente, dimensioni della finestra e hook di avvio. Esporta un profilo come piccolo file .mrpack da mandare agli amici: le mod di Modrinth entrano come link, e si apre in Stellar Launcher, nella Modrinth App e in Prism Launcher."
+          },
+          "steady": {
+            "title": "La partita resta aperta",
+            "desc": "Chiudi il launcher e la partita resta aperta. I download bloccati riprovano da soli, e le versioni già installate partono senza internet."
+          },
+          "extras": {
+            "title": "Replay e aspetto",
+            "desc": "Aggiungi Flashback (registra e rivedi le tue partite), 3D Skin Layers e Not Enough Animations da Modrinth nella scheda Optimizations."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "HUD del server",
             "desc": "Sposta, ridimensiona o nascondi la scoreboard del server e vedi il ping in millisecondi nella tab list."
+          },
+          "texts": {
+            "title": "Cronometro e il tuo testo",
+            "desc": "Un cronometro con i tasti e una riga scritta da te con valori in tempo reale come FPS, ping, coordinate, server e ora."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Coordinate del Nether",
             "desc": "Le coordinate di Overworld e Nether convertite per te."
+          },
+          "borders": {
+            "title": "Bordi dei chunk",
+            "desc": "I bordi del chunk in cui ti trovi, come con F3+G, con un interruttore."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Suoni visivi",
             "desc": "Mostra sullo schermo passi, colpi, esplosioni, perle, bauli e archi, con la distanza e se sono sopra o sotto di te. Disattivato di default."
+          },
+          "worldlook": {
+            "title": "Ora e meteo",
+            "desc": "Scegli l'ora del giorno e il meteo che vedi: sereno, pioggia, temporale o neve. Cambia solo la tua vista, non il mondo."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect e Smart Disconnect",
             "desc": "Un pulsante Reconnect quando perdi la connessione, con un conto alla rovescia opzionale per rientrare, e una conferma prima di disconnetterti per sbaglio."
+          },
+          "heads": {
+            "title": "Volti dei giocatori e cronologia più lunga",
+            "desc": "Vedi il volto di chi scrive davanti ai messaggi in chat (Minecraft 1.21.9 e successive) e conserva fino a 1000 righe di chat invece di 100."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "Limite di FPS in background",
             "desc": "Abbassa gli FPS quando sei fuori dal gioco o nei menu principali, per risparmiare energia e tenere il PC fresco."
+          },
+          "crowds": {
+            "title": "Veloce tra la folla",
+            "desc": "Con 40 giocatori in vista, tutti con cosmetici, la versione 0.12.8 è passata da 24 a 219 FPS, misurati su un PC con una RTX 4060 Ti."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Regole dei server",
             "desc": "Disattiva le funzionalità vietate da un server finché ci sei, e rispetta i segnali di fair play inviati dai server. Le funzionalità che alcuni server non consentono sono contrassegnate nel menu."
+          },
+          "hotbar": {
+            "title": "Slot bloccati e barra rapida",
+            "desc": "Blocca uno slot per non gettare, spostare con Maiusc+clic o scambiare il suo oggetto per sbaglio. Inverti la rotellina, fermala agli estremi o disattivala. Anche i tooltip più alti dello schermo si possono scorrere."
           }
         }
       }

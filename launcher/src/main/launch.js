@@ -9,8 +9,13 @@ const { resolveVersion, latestFabricLoader } = require('./versions');
 const profileSettings = require('./profile-settings');
 const { installVersion } = require('./install');
 const { withVerification } = require('./download');
-const { ensureJava } = require('./java');
 const { rulesAllow } = require('./rules');
+const { javaFlags, splitArgs } = require('./jvm-args');
+const logConfig = require('./log-config');
+const gpuPreference = require('./gpu-preference');
+const { takesGraphicsBackend } = require('./graphics-backend');
+const runningGames = require('./running-games');
+const safeJson = require('./safe-json');
 const stellar = require('./stellar');
 const stellarAddon = require('./stellar-addon');
 const viafabricplus = require('./viafabricplus');
@@ -24,7 +29,7 @@ const OFFLINE_NOTICE = "You're offline: singleplayer works, servers need you bac
 
 const LAUNCHER_VERSION = require('../../package.json').version;
 const devmode = require('./devmode');
-const running = new Map(); // instance id -> child process
+const running = new Map(); // instance id -> child process (anything with kill())
 const busy = new Set(); // instance ids being installed
 
 /** Same UUID Minecraft itself gives an offline player of this name. */
@@ -50,23 +55,17 @@ function expandArgs(list, vars) {
 }
 
 /**
- * Garbage collector flags. "optimized" tunes G1 for short pauses (fewer stutters in fights);
- * "lowlatency" uses ZGC on Java 17+; "default" leaves Java alone.
+ * Mojang's own Java flags for this version, the "default-user-jvm" list in its version file, or null before 26.1.
+ * A Fabric profile's merged version leaves it out, so it's read from the vanilla file saved next to it.
  */
-function performanceFlags(preset, javaMajor) {
-  const g1 = [
-    '-XX:+UseG1GC',
-    '-XX:+UnlockExperimentalVMOptions',
-    '-XX:G1NewSizePercent=20',
-    '-XX:G1ReservePercent=20',
-    '-XX:MaxGCPauseMillis=50',
-    '-XX:G1HeapRegionSize=32M',
-    '-XX:+ParallelRefProcEnabled',
-    '-XX:+DisableExplicitGC',
-  ];
-  if (preset === 'default') return [];
-  if (preset === 'lowlatency' && javaMajor >= 17) return ['-XX:+UseZGC', '-XX:+DisableExplicitGC', '-XX:+AlwaysPreTouch'];
-  return g1;
+function mojangBlock(version, mcVersion) {
+  const own = version.arguments?.['default-user-jvm'];
+  if (own) return own;
+  try {
+    return safeJson.read(paths.versionFile(mcVersion, 'json')).arguments?.['default-user-jvm'] || null;
+  } catch {
+    return null;
+  }
 }
 
 /** Game arguments that connect to a server on start: Quick Play on 1.20+, --server/--port before that. */
@@ -76,7 +75,11 @@ function joinArgs(version, address) {
   return ['--server', host, '--port', port || '25565'];
 }
 
-function buildArgs(version, install, account, gameDir, memoryMb, gcPreset = 'optimized') {
+/**
+ * The whole command line after java. extra: jvmArgs (the player's own arguments), javaMajor (the Java it runs on),
+ * mojangBlock (for the "mojang" preset) and logArgs (log-config.js).
+ */
+function buildArgs(version, install, account, gameDir, memoryMb, gcPreset = 'optimized', extra = {}) {
   const vars = {
     auth_player_name: account.name,
     auth_uuid: account.uuid,
@@ -107,8 +110,15 @@ function buildArgs(version, install, account, gameDir, memoryMb, gcPreset = 'opt
     ? expandArgs(version.arguments.game, vars)
     : expandArgs(String(version.minecraftArguments || '').split(' ').filter(Boolean), vars);
 
-  const flags = performanceFlags(gcPreset, version.javaVersion?.majorVersion || 8);
-  return [`-Xmx${memoryMb}M`, '-Xms512M', ...flags, ...jvm, version.mainClass, ...game];
+  const flags = javaFlags({
+    memoryMb,
+    preset: gcPreset,
+    javaMajor: extra.javaMajor || version.javaVersion?.majorVersion || 8,
+    own: splitArgs(extra.jvmArgs),
+    mojangBlock: extra.mojangBlock,
+  });
+  // The player's own arguments come last: for a repeated flag Java takes the last one.
+  return [...flags.launcher, ...jvm, ...(extra.logArgs || []), ...flags.own, version.mainClass, ...game];
 }
 
 /**
@@ -116,6 +126,7 @@ function buildArgs(version, install, account, gameDir, memoryMb, gcPreset = 'opt
  * events: onProgress({ stage, done, total }), onLog(line), onState(state, message)
  */
 async function launchInstance(id, events, options = {}) {
+  await adopting; // a launcher opened again while a game runs finds that out first
   if (running.has(id) || busy.has(id)) throw new Error('This instance is already running');
   if (stellar.isSwitching(id)) throw new Error('Stellar Client is switching Minecraft version. Try again when it is done.');
   busy.add(id);
@@ -202,23 +213,24 @@ async function launchInstance(id, events, options = {}) {
       }
     }
 
-    let javaPath = config.javaPath;
-    if (!javaPath) {
-      const component = version.javaVersion?.component || 'jre-legacy';
-      javaPath = await ensureJava(component, (done, total) =>
-        events.onProgress({ stage: 'Downloading Java', done, total })
-      );
-    }
-
-    const installing = () => installVersion(version, gameDir, (stage, done, total) => events.onProgress({ stage, done, total }));
+    // Java, the libraries and the assets download together (install.js).
+    const java = config.javaPath ? null : version.javaVersion?.component || 'jre-legacy';
+    const installing = () => installVersion(version, gameDir, (stage, done, total) => events.onProgress({ stage, done, total }), { java });
     const install = options.repair ? await withVerification(installing) : await installing();
+    const javaPath = config.javaPath || install.javaPath;
     if (options.repair) {
       events.onLog(`[Stellar] Checked every game file of ${instance.name}; damaged or missing ones were downloaded again.`);
       events.onState('repaired');
       return;
     }
 
-    const args = buildArgs(version, install, account, gameDir, config.memoryMb, config.gcPreset);
+    const args = buildArgs(version, install, account, gameDir, config.memoryMb, config.gcPreset, {
+      jvmArgs: config.jvmArgs,
+      // Your own Java can be a different version than the one Minecraft asks for, and the flags depend on it.
+      javaMajor: config.javaPath ? await profileSettings.javaMajor(config.javaPath) : null,
+      mojangBlock: config.gcPreset === 'mojang' ? mojangBlock(version, instance.mcVersion) : null,
+      logArgs: await logConfig.logArgs(version),
+    });
     // Discord shows Stellar Client from the launcher's Rich Presence; Fabric's hint would make it say Minecraft instead.
     if (withStellar && require('./discord').enabled()) require('./discord-hint').dropDiscordGameHint(args);
     // Tell Stellar Client where Stellar Social runs.
@@ -229,14 +241,14 @@ async function launchInstance(id, events, options = {}) {
     if (withStellar && options.practice) args.unshift('-Dstellar.practice=true');
     // Developer mode: every cosmetic is wearable in this game, locally only (see devmode.gameArgs).
     args.unshift(...devmode.gameArgs(withStellar));
-    // Your own JVM arguments go before the main class with the rest.
-    if (config.jvmArgs) args.unshift(...config.jvmArgs.split(' ').filter(Boolean));
     // Join a server straight away (not with the Practice button): a friend's server from the Join button,
     // else the one from Settings.
     const joinServer = options.practice ? '' : options.join || config.joinServer;
     if (joinServer) args.push(...joinArgs(version, joinServer));
     // The profile's window: its size, and fullscreen.
     args.push(...profileSettings.windowArgs(config.window));
+    // OpenGL instead of Vulkan (crash help's "Start with OpenGL"), on versions that know the choice.
+    if (config.graphicsBackend && takesGraphicsBackend(instance.mcVersion)) args.push('--graphicsBackend', config.graphicsBackend);
 
     // Launch hooks: the pre-launch command runs first, and the game only starts if it succeeds.
     const hookEnv = profileSettings.hookEnv(instance, gameDir, javaPath);
@@ -247,6 +259,13 @@ async function launchInstance(id, events, options = {}) {
       if (code !== 0) throw new Error(`The pre-launch command failed (exit code ${code}), so the game didn't start. Change it in this profile's Settings > Launch hooks.`);
     }
 
+    // Settings > Graphics card: which card Windows runs this Java on.
+    try {
+      await gpuPreference.apply(javaPath, config.graphicsCard);
+    } catch (err) {
+      events.onLog(`[Stellar] Windows didn't take the graphics card choice: ${err?.message || err}`);
+    }
+
     events.onProgress({ stage: 'Starting Minecraft', done: 1, total: 1 });
     events.onLog(`[Stellar] Launching ${instance.name} (${version.id}) with ${javaPath}`);
     const startedAt = Date.now();
@@ -254,35 +273,42 @@ async function launchInstance(id, events, options = {}) {
     // The wrapper command (if set) starts Java itself; environment variables from the profile's settings.
     const start = profileSettings.command(config.hooks, javaPath, args);
     if (start.file !== javaPath) events.onLog(`[Stellar] Starting the game through: ${start.file}`);
-    const child = spawn(start.file, start.args, { cwd: gameDir, windowsHide: true, env: { ...process.env, ...config.env, ...(config.hooks ? hookEnv : {}) } });
-    running.set(id, child);
-    instances.update(id, { lastPlayed: Date.now() });
-    events.onState('running', notice && offlineNotice ? `${offlineNotice} ${notice}` : notice || offlineNotice, null, { mcVersion: instance.mcVersion, joined: joinServer || null });
-
+    const take = (line) => {
+      events.onLog(line);
+      recent.push(line);
+      if (recent.length > 800) recent.shift();
+    };
     const pipe = (stream) => {
       let buffer = '';
+      // Mojang's safe logging configuration for old versions prints XML: shown as normal lines (log-config.js).
+      const plain = logConfig.plainLog(take);
       stream.setEncoding('utf8');
       stream.on('data', (chunk) => {
         buffer += chunk;
         const lines = buffer.split(/\r?\n/);
         buffer = lines.pop();
-        for (const line of lines) {
-          events.onLog(line);
-          recent.push(line);
-          if (recent.length > 800) recent.shift();
-        }
+        for (const line of lines) plain(line);
       });
-      stream.on('end', () => buffer && events.onLog(buffer));
+      stream.on('end', () => {
+        if (buffer) plain(buffer);
+        plain.end();
+      });
     };
-    pipe(child.stdout);
-    pipe(child.stderr);
-
+    // detached: Windows ends a normal child together with the launcher. This one keeps running when the launcher
+    // closes, updates or crashes (its output then goes nowhere, which Java doesn't mind).
+    const child = spawn(start.file, start.args, { cwd: gameDir, detached: true, windowsHide: true, env: { ...process.env, ...config.env, ...(config.hooks ? hookEnv : {}) } });
+    // First of all its output and its end: a game nobody reads from stops at the next line it logs, and one whose end
+    // nobody notices can't be started again. Nothing that can fail may come before this.
+    running.set(id, child);
     child.on('error', (err) => {
+      if (child.pid) return events.onLog(`[Stellar] ${err.message}`); // it did start: Stop didn't work, and it runs on
       running.delete(id);
+      runningGames.forget(id);
       events.onState('error', `Could not start Java: ${err.message}`);
     });
     child.on('exit', async (code) => {
       running.delete(id);
+      runningGames.forget(id);
       try {
         instances.addPlayTime(id, Date.now() - startedAt);
       } catch {
@@ -315,6 +341,15 @@ async function launchInstance(id, events, options = {}) {
         events.onState('error', message, diagnosis);
       }
     });
+    for (const stream of [child.stdout, child.stderr]) if (stream) pipe(stream);
+
+    if (child.pid) runningGames.remember(id, { pid: child.pid, exe: path.basename(start.file), startedAt });
+    try {
+      instances.update(id, { lastPlayed: Date.now() });
+    } catch (err) {
+      events.onLog(`[Stellar] Couldn't save when this profile was last played: ${err?.message || err}`);
+    }
+    events.onState('running', notice && offlineNotice ? `${offlineNotice} ${notice}` : notice || offlineNotice, null, { mcVersion: instance.mcVersion, joined: joinServer || null });
   } catch (err) {
     // Players see plain words; the technical detail goes to the game log.
     const shown = friendly(err, 'launch');
@@ -326,6 +361,47 @@ async function launchInstance(id, events, options = {}) {
   }
 }
 
+let adopting = Promise.resolve();
+
+/**
+ * When the launcher opens: games an earlier launcher started that are still running count as running again.
+ * eventsFor(id) gives the same events a launch gets. Their output can't be picked up again, but a crash report
+ * still opens crash help.
+ */
+function adoptRunning(eventsFor) {
+  adopting = (async () => {
+    for (const { id, pid, startedAt } of await runningGames.leftOver()) {
+      let instance;
+      try {
+        instance = instances.get(id);
+      } catch {
+        runningGames.forget(id); // the profile is gone
+        continue;
+      }
+      const events = eventsFor(id);
+      running.set(id, { kill: () => process.kill(pid) });
+      events.onLog('[Stellar] This game was started before the launcher was opened again. Its output is in the logs folder (latest.log).');
+      events.onState('running', null, null, { mcVersion: instance.mcVersion, joined: null, adopted: true });
+      const watch = setInterval(() => {
+        if (runningGames.exists(pid)) return;
+        clearInterval(watch);
+        running.delete(id);
+        runningGames.forget(id);
+        let diagnosis = null;
+        try {
+          instances.addPlayTime(id, Date.now() - startedAt);
+          diagnosis = diagnostics.analyze(id, [], startedAt);
+        } catch {
+          // the instance was deleted meanwhile
+        }
+        if (diagnosis?.crashReport) events.onState('error', `${diagnosis.title}. ${diagnosis.explanation}`, diagnosis);
+        else events.onState('stopped');
+      }, 3000);
+    }
+  })().catch((err) => console.warn('[Stellar] Looking for running games failed:', err?.message || err));
+  return adopting;
+}
+
 function killInstance(id) {
   const child = running.get(id);
   if (child) child.kill();
@@ -335,4 +411,4 @@ function activeIds() {
   return { running: [...running.keys()], installing: [...busy] };
 }
 
-module.exports = { launchInstance, killInstance, activeIds, joinArgs };
+module.exports = { launchInstance, adoptRunning, killInstance, activeIds, joinArgs, buildArgs, mojangBlock };

@@ -33,6 +33,34 @@ public abstract class MouseHandlerMixin {
 		if (Modules.ZOOM.onScroll(wheel)) ci.cancel();
 	}
 
+	/** Hotbar: the wheel off, reversed or stopped at the ends. Zoom took its scrolling before this (above). */
+	//? if <1.21.2 {
+	/*@WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;swapPaint(D)V"))
+	private void stellar$hotbarScroll(net.minecraft.world.entity.player.Inventory inventory, double wheel, Operation<Void> original) {
+		original.call(inventory, Modules.HOTBAR.wheel(wheel, inventory.selected, net.minecraft.world.entity.player.Inventory.getSelectionSize()));
+	}
+	*///?} else {
+	@WrapOperation(method = "onScroll", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/ScrollWheelHandler;getNextScrollWheelSelection(DII)I"))
+	private int stellar$hotbarScroll(double wheel, int selected, int size, Operation<Integer> original) {
+		return original.call(Modules.HOTBAR.wheel(wheel, selected, size), selected, size);
+	}
+	//?}
+
+	/**
+	 * Scrollable Tooltips: the screen gets the wheel first, so bundles, the creative list and other lists scroll as
+	 * always; what it leaves moves a tooltip too tall for the screen. With Ctrl held the tooltip comes first.
+	 */
+	@WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;mouseScrolled(DDDD)Z"))
+	private boolean stellar$tooltipScroll(net.minecraft.client.gui.screens.Screen screen, double x, double y, double scrollX, double scrollY,
+		Operation<Boolean> original) {
+		boolean tall = Modules.SCROLLABLE_TOOLTIPS.showing();
+		boolean first = tall && net.minecraft.client.Minecraft.getInstance().hasControlDown();
+		if (!first && original.call(screen, x, y, scrollX, scrollY)) return true;
+		if (tall) Modules.SCROLLABLE_TOOLTIPS.scroll(scrollY);
+		return tall;
+	}
+
 	/** Turn slower while zoomed, in proportion to the zoom, so aim stays steady at any magnification. */
 	@WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
 	private void stellar$zoomTurn(LocalPlayer player, double x, double y, Operation<Void> original) {

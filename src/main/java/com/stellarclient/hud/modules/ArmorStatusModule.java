@@ -1,6 +1,7 @@
 package com.stellarclient.hud.modules;
 
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.HudText;
 import com.stellarclient.hud.Theme;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
@@ -39,7 +40,21 @@ public class ArmorStatusModule extends HudModule {
 		return style.is("Next to hotbar");
 	}
 
+	/** The items of the drawing going on, or null when they still have to be looked up. */
+	private List<ItemStack> kept;
+
+	@Override
+	protected void forget() {
+		kept = null;
+	}
+
 	private List<ItemStack> items(Minecraft mc) {
+		if (!holding()) return find(mc);
+		if (kept == null) kept = find(mc);
+		return kept;
+	}
+
+	private List<ItemStack> find(Minecraft mc) {
 		List<ItemStack> list = new ArrayList<>();
 		if (mc.player == null) return list;
 		for (EquipmentSlot slot : ARMOR) {
@@ -84,7 +99,7 @@ public class ArmorStatusModule extends HudModule {
 	@Override
 	public int width(Minecraft mc) {
 		int text = 0;
-		for (ItemStack stack : items(mc)) text = Math.max(text, mc.font.width(label(stack, true)));
+		for (ItemStack stack : items(mc)) text = Math.max(text, HudText.width(mc.font, label(stack, true)));
 		if (durability.is("Bar")) text = Math.max(text, 22);
 		return PAD * 2 + 16 + (text > 0 ? 4 + text : 0);
 	}
@@ -96,7 +111,7 @@ public class ArmorStatusModule extends HudModule {
 
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
-		accentPanel(g, left, top, width(mc), height(mc));
+		accentPanel(g, left, top, unscaledWidth(mc), unscaledHeight(mc));
 		int y = top + PAD;
 		for (ItemStack stack : items(mc)) {
 			g.item(stack, left + PAD, y);
@@ -107,7 +122,7 @@ public class ArmorStatusModule extends HudModule {
 				g.fill(bx, by, bx + 22, by + 4, 0xC0000000);
 				g.fill(bx, by, bx + Math.max(1, Math.round(22 * fraction(stack))), by + 4, color);
 			} else {
-				g.text(mc.font, label(stack, true), left + PAD + 20, y + 4, color, true);
+				HudText.draw(g, mc.font, label(stack, true), left + PAD + 20, y + 4, color, true);
 			}
 			y += ROW;
 		}
@@ -152,11 +167,11 @@ public class ArmorStatusModule extends HudModule {
 				if (!text.isEmpty()) {
 					// Small text just above the slot, coloured by how worn it is.
 					float s = 0.75f;
-					int tw = Math.round(mc.font.width(text) * s);
+					int tw = Math.round(HudText.width(mc.font, text) * s);
 					g.pose().pushMatrix();
 					g.pose().translate(sx + 8 - tw / 2f, y - 7);
 					g.pose().scale(s, s);
-					g.text(mc.font, text, 0, 0, Theme.ratioColor(fraction(stack)), true);
+					HudText.draw(g, mc.font, text, 0, 0, Theme.ratioColor(fraction(stack)), true);
 					g.pose().popMatrix();
 				}
 			}

@@ -66,6 +66,10 @@ public final class Stats {
 		long h = s / 3600;
 		long m = (s / 60) % 60;
 		s %= 60;
-		return h > 0 ? String.format("%d:%02d:%02d", h, m, s) : String.format("%d:%02d", m, s);
+		return h > 0 ? h + ":" + two(m) + ":" + two(s) : m + ":" + two(s);
+	}
+
+	private static String two(long n) {
+		return n < 10 ? "0" + n : Long.toString(n);
 	}
 }

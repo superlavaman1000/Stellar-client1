@@ -1,6 +1,7 @@
 package com.stellarclient.hud.modules;
 
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.Remembered;
 import com.stellarclient.hud.SimpleText;
 import com.stellarclient.hud.Stats;
 import com.stellarclient.hud.TextModule;
@@ -11,6 +12,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
@@ -26,25 +28,28 @@ public final class InfoModules {
 	}
 
 	public static List<HudModule> create() {
+		Remembered.Decimal speed = new Remembered.Decimal(2), tps = new Remembered.Decimal(1);
+		// Shared by the text and the question whether there is any, so the two always agree.
+		Function<Minecraft, String> packs = Remembered.every(500, InfoModules::packs);
 		return List.of(
 			new SimpleText("ping", "Ping", "Your latency to the server in milliseconds.", Category.HUD, 4, row(0), true,
 				mc -> Integer.toString(ping(mc)), mc -> "ms", mc -> true),
 			new SimpleText("speed", "Speedometer", "Horizontal speed in blocks per second.", Category.HUD, 4, row(1), true,
-				mc -> String.format(Locale.ROOT, "%.2f", Stats.speed()), mc -> "b/s", mc -> true),
+				mc -> speed.of(Stats.speed()), mc -> "b/s", mc -> true),
 			clock(row(2)),
 			new SimpleText("session", "Session Timer", "How long this game has been open.", Category.HUD, 4, row(3), true,
-				mc -> Stats.duration(System.currentTimeMillis() - Stats.SESSION_START), mc -> "session", mc -> true),
+				Remembered.every(200, mc -> Stats.duration(System.currentTimeMillis() - Stats.SESSION_START)), mc -> "session", mc -> true),
 			new SimpleText("biome", "Biome", "The biome you're standing in.", Category.HUD, 4, row(4), true,
-				InfoModules::biome, mc -> "", mc -> mc.level != null),
+				biome(), mc -> "", mc -> mc.level != null),
 			new SimpleText("memory", "Memory Usage", "Java memory in use out of the maximum.", Category.PERFORMANCE, 4, row(5), true,
-				mc -> memory(), mc -> "RAM", mc -> true),
+				Remembered.every(250, mc -> memory()), mc -> "RAM", mc -> true),
 			new SimpleText("cpu", "CPU Usage", "How much processor time Minecraft is using.", Category.PERFORMANCE, 4, row(6), true,
-				mc -> Stats.cpu() < 0 ? "?" : Math.round(Stats.cpu() * 100) + "%", mc -> "CPU", mc -> true),
+				Remembered.every(250, mc -> Stats.cpu() < 0 ? "?" : Math.round(Stats.cpu() * 100) + "%"), mc -> "CPU", mc -> true),
 			server(row(7)),
 			new SimpleText("players", "Player Count", "Players online on this server.", Category.MULTIPLAYER, 4, row(8), true,
 				mc -> Integer.toString(mc.getConnection() == null ? 1 : mc.getConnection().getOnlinePlayers().size()), mc -> "online", mc -> true),
 			new SimpleText("day", "Day Counter", "Days passed in this world.", Category.WORLD, 4, row(9), true,
-				mc -> "Day " + (mc.level.getOverworldClockTime() / 24000L + 1), mc -> "", mc -> mc.level != null),
+				Remembered.every(250, mc -> "Day " + (mc.level.getOverworldClockTime() / 24000L + 1)), mc -> "", mc -> mc.level != null),
 			new SimpleText("xp", "XP Display", "Your level and progress to the next one.", Category.HUD, 4, row(10), true,
 				mc -> "Lv " + mc.player.experienceLevel, mc -> Math.round(mc.player.experienceProgress * 100) + "%", mc -> true),
 			new SimpleText("nether_coords", "Nether Coordinates", "Where you'd be in the other dimension: Nether coordinates in the Overworld, and back.",
@@ -52,14 +57,14 @@ public final class InfoModules {
 				mc -> mc.level.dimension() == net.minecraft.world.level.Level.NETHER ? "Overworld" : "Nether",
 				mc -> mc.level != null && mc.level.dimension() != net.minecraft.world.level.Level.END),
 			new SimpleText("light_level", "Light Level", "Block light where you stand; mobs can spawn at 0.", Category.WORLD, 4, row(12), false,
-				InfoModules::light, mc -> "light", mc -> mc.level != null),
+				Remembered.every(100, InfoModules::light), mc -> "light", mc -> mc.level != null),
 			new SimpleText("tps", "Server TPS", "Estimated server ticks per second (20 is full speed), from its time updates.", Category.MULTIPLAYER, 4, row(13), true,
-				mc -> String.format(java.util.Locale.ROOT, "%.1f", com.stellarclient.hud.TpsTracker.tps()), mc -> "TPS",
+				mc -> tps.of(com.stellarclient.hud.TpsTracker.tps()), mc -> "TPS",
 				mc -> mc.level != null && com.stellarclient.hud.TpsTracker.tps() >= 0),
 			new SimpleText("resource_packs", "Resource Pack Display", "The resource packs you have turned on.", Category.HUD, 4, row(14), true,
-				InfoModules::packs, mc -> "Packs", mc -> InfoModules.packs(mc) != null),
+				packs, mc -> "Packs", mc -> packs.apply(mc) != null),
 			new SimpleText("music", "Music Display", "The name of the music track that's playing.", Category.HUD, 4, row(15), true,
-				InfoModules::music, mc -> "♪", mc -> mc.getMusicManager().getCurrentMusicTranslationKey() != null || com.stellarclient.music.CustomMusic.playing() != null),
+				new Music(), mc -> "♪", mc -> mc.getMusicManager().getCurrentMusicTranslationKey() != null || com.stellarclient.music.CustomMusic.playing() != null),
 			connection(row(16))
 		);
 	}
@@ -87,11 +92,12 @@ public final class InfoModules {
 		return info == null ? 0 : info.getLatency();
 	}
 
-	private static String biome(Minecraft mc) {
-		if (com.stellarclient.data.ServerRules.hidesCoordinates(mc)) return "Hidden by server";
-		return mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
+	private static Function<Minecraft, String> biome() {
+		Function<Minecraft, String> name = Remembered.every(200, mc -> mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
 			.map(key -> titleCase(key.identifier().getPath()))
-			.orElse("Unknown");
+			.orElse("Unknown"));
+		// Whether the server hides it is asked every time: that counts at once.
+		return mc -> com.stellarclient.data.ServerRules.hidesCoordinates(mc) ? "Hidden by server" : name.apply(mc);
 	}
 
 	static String titleCase(String path) {
@@ -116,10 +122,22 @@ public final class InfoModules {
 			private final ModeSetting format = add(new ModeSetting("format", "Format", "24-hour", "24-hour", "12-hour"));
 			private final BooleanSetting seconds = add(new BooleanSetting("seconds", "Show seconds", false));
 
+			private String pattern = "";
+			private DateTimeFormatter formatter;
+			private String text;
+			/** The second (since 1970) the text was made in. */
+			private long madeIn = -1;
+
 			@Override
 			protected String value(Minecraft mc) {
-				String pattern = (format.is("24-hour") ? "HH:mm" : "h:mm") + (seconds.get() ? ":ss" : "") + (format.is("12-hour") ? " a" : "");
-				return LocalTime.now().format(DateTimeFormatter.ofPattern(pattern, Locale.ROOT));
+				boolean day = format.is("24-hour"), secs = seconds.get();
+				String wanted = day ? (secs ? "HH:mm:ss" : "HH:mm") : secs ? "h:mm:ss a" : "h:mm a";
+				long second = Math.floorDiv(System.currentTimeMillis(), 1000L);
+				if (second == madeIn && wanted.equals(pattern)) return text;
+				if (!wanted.equals(pattern)) formatter = DateTimeFormatter.ofPattern(wanted, Locale.ROOT);
+				pattern = wanted;
+				madeIn = second;
+				return text = LocalTime.now().format(formatter);
 			}
 
 			@Override
@@ -136,6 +154,7 @@ public final class InfoModules {
 			Category.MULTIPLAYER, 4, y, true) {
 			private final BooleanSetting showJitter = add(new BooleanSetting("show_jitter", "Show jitter", true));
 			private final BooleanSetting showSpikes = add(new BooleanSetting("show_spikes", "Show lag spikes in the last minute", true));
+			private final Remembered.Decimal silence = new Remembered.Decimal(1, "s");
 
 			@Override
 			public void tick(Minecraft mc) {
@@ -145,7 +164,7 @@ public final class InfoModules {
 			@Override
 			protected String value(Minecraft mc) {
 				if (com.stellarclient.hud.ConnectionMonitor.lagging()) {
-					return String.format(Locale.ROOT, "Lag spike %.1fs", com.stellarclient.hud.ConnectionMonitor.silenceMs() / 1000.0);
+					return "Lag spike " + silence.of(com.stellarclient.hud.ConnectionMonitor.silenceMs() / 100 * 100 / 1000.0);
 				}
 				int ping = com.stellarclient.hud.ConnectionMonitor.ping();
 				return (ping < 0 ? ping(mc) : ping) + " ms";
@@ -195,6 +214,25 @@ public final class InfoModules {
 		if (names.isEmpty()) return null;
 		String text = String.join(", ", names);
 		return text.length() > 48 ? text.substring(0, 47) + "…" : text;
+	}
+
+	/** {@link #music}, only looked up again when another track plays or the language changed. */
+	private static final class Music implements Function<Minecraft, String> {
+		private Object track;
+		private int fonts = -1;
+		private String text = "";
+
+		@Override
+		public String apply(Minecraft mc) {
+			String custom = com.stellarclient.music.CustomMusic.playing();
+			Object now = custom != null ? custom : mc.getMusicManager().getCurrentMusicTranslationKey();
+			if (!java.util.Objects.equals(now, track) || fonts != com.stellarclient.hud.HudText.generation()) {
+				text = music(mc);
+				track = now;
+				fonts = com.stellarclient.hud.HudText.generation();
+			}
+			return text;
+		}
 	}
 
 	/** The playing track's name, as the "Now playing" toast shows it. */

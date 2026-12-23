@@ -150,7 +150,7 @@ final class QaInventoryTests {
 
 		// Setting off: vanilla's list comes back.
 		ctx.runOnClient(mc -> Modules.INVENTORY.shulkerPreview.set(false));
-		check(tooltip(ctx, 0).stream().anyMatch(l -> l.contains("12 x Golden Apple")), "vanilla list back with the setting off: " + tooltip(ctx, 0));
+		check(tooltip(ctx, 0).stream().anyMatch(l -> l.contains("12 x Golden Apple") || l.contains("Golden Apple x12")), "vanilla list back with the setting off: " + tooltip(ctx, 0));
 		ctx.runOnClient(mc -> Modules.INVENTORY.shulkerPreview.set(true));
 
 		// Durability and enchantment lines.

@@ -32,6 +32,7 @@ public final class Modules {
 	public static final com.stellarclient.tiers.TierTaggerModule TIER_TAGGER = new com.stellarclient.tiers.TierTaggerModule();
 	public static final FullbrightModule FULLBRIGHT = new FullbrightModule();
 	public static final com.stellarclient.visual.NoFogModule NO_FOG = new com.stellarclient.visual.NoFogModule();
+	public static final com.stellarclient.visual.WorldLookModule WORLD_LOOK = new com.stellarclient.visual.WorldLookModule();
 	public static final com.stellarclient.visual.LocatorHeadsModule LOCATOR_HEADS = new com.stellarclient.visual.LocatorHeadsModule();
 	public static final com.stellarclient.visual.ClearWaterModule CLEAR_WATER = new com.stellarclient.visual.ClearWaterModule();
 	public static final com.stellarclient.visual.ClearLavaModule CLEAR_LAVA = new com.stellarclient.visual.ClearLavaModule();
@@ -70,6 +71,8 @@ public final class Modules {
 	public static final com.stellarclient.pvp.PotionAlertsModule POTION_ALERTS = new com.stellarclient.pvp.PotionAlertsModule();
 	public static final com.stellarclient.pvp.KillEffectsModule KILL_EFFECTS = new com.stellarclient.pvp.KillEffectsModule();
 	public static final com.stellarclient.inventory.InventoryModule INVENTORY = new com.stellarclient.inventory.InventoryModule();
+	public static final com.stellarclient.inventory.HotbarModule HOTBAR = new com.stellarclient.inventory.HotbarModule();
+	public static final com.stellarclient.inventory.ScrollableTooltipsModule SCROLLABLE_TOOLTIPS = new com.stellarclient.inventory.ScrollableTooltipsModule();
 	public static final com.stellarclient.inventory.InventoryStyleModule INVENTORY_STYLE = new com.stellarclient.inventory.InventoryStyleModule();
 	public static final com.stellarclient.inventory.KitsModule KITS = new com.stellarclient.inventory.KitsModule();
 	public static final com.stellarclient.practice.PracticeModule PRACTICE = new com.stellarclient.practice.PracticeModule();
@@ -80,6 +83,7 @@ public final class Modules {
 	public static final com.stellarclient.stats.StatisticsModule STATISTICS = new com.stellarclient.stats.StatisticsModule();
 	public static final com.stellarclient.world.DeathWaypointsModule DEATH_WAYPOINTS = new com.stellarclient.world.DeathWaypointsModule();
 	public static final com.stellarclient.waypoints.WaypointMarkersModule WAYPOINT_MARKERS = new com.stellarclient.waypoints.WaypointMarkersModule();
+	public static final com.stellarclient.visual.ChunkBordersModule CHUNK_BORDERS = new com.stellarclient.visual.ChunkBordersModule();
 	public static final com.stellarclient.visual.BlockOutlineModule BLOCK_OUTLINE = new com.stellarclient.visual.BlockOutlineModule();
 	public static final com.stellarclient.visual.HurtCameraModule HURT_CAMERA = new com.stellarclient.visual.HurtCameraModule();
 	public static final com.stellarclient.visual.TntTimerModule TNT_TIMER = new com.stellarclient.visual.TntTimerModule();
@@ -122,6 +126,7 @@ public final class Modules {
 		ALL.add(TNT_TIMER);
 		ALL.add(FULLBRIGHT);
 		ALL.add(NO_FOG);
+		ALL.add(WORLD_LOOK);
 		ALL.add(LOCATOR_HEADS);
 		ALL.add(CLEAR_WATER);
 		ALL.add(CLEAR_LAVA);
@@ -135,10 +140,13 @@ public final class Modules {
 		ALL.add(TOGGLE_SNEAK);
 		ALL.add(KEYBINDS);
 		ALL.add(INVENTORY);
+		ALL.add(HOTBAR);
+		ALL.add(SCROLLABLE_TOOLTIPS);
 		ALL.add(INVENTORY_STYLE);
 		ALL.add(KITS);
 		ALL.add(DEATH_WAYPOINTS);
 		ALL.add(WAYPOINT_MARKERS);
+		ALL.add(CHUNK_BORDERS);
 		ALL.add(COSMETICS);
 		ALL.add(EMOTES);
 		ALL.add(BADGES);

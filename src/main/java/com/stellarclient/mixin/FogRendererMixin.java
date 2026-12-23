@@ -42,13 +42,13 @@ public abstract class FogRendererMixin {
 			}
 			return with(fog, fog.start(), end * times);
 		}
-		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !(Modules.NO_FOG.enabled && Modules.NO_FOG.lava.get())) {
+		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !Modules.NO_FOG.clearsLava()) {
 			if (Modules.CLEAR_LAVA.noFog()) return far(fog);
 			// A thin haze in lava's own orange: clear up close, orange in the distance.
 			return with(fog, 0, com.stellarclient.visual.ClearLavaModule.HAZE_END);
 		}
 		if (!Modules.NO_FOG.enabled) return fog;
-		if (type == FogType.LAVA && Modules.NO_FOG.lava.get()) return far(fog);
+		if (type == FogType.LAVA && Modules.NO_FOG.clearsLava()) return far(fog);
 		if (type == FogType.POWDER_SNOW && Modules.NO_FOG.snow.get()) return far(fog);
 		if (type == FogType.NONE && Modules.NO_FOG.world.get() && !sky) return far(fog);
 		return fog;
@@ -128,12 +128,12 @@ public abstract class FogRendererMixin {
 			}
 			return value * times;
 		}
-		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !(Modules.NO_FOG.enabled && Modules.NO_FOG.lava.get())) {
+		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !Modules.NO_FOG.clearsLava()) {
 			if (Modules.CLEAR_LAVA.noFog()) return FAR;
 			return end ? com.stellarclient.visual.ClearLavaModule.HAZE_END : 0;
 		}
 		if (!Modules.NO_FOG.enabled) return value;
-		if (type == FogType.LAVA && Modules.NO_FOG.lava.get()) return FAR;
+		if (type == FogType.LAVA && Modules.NO_FOG.clearsLava()) return FAR;
 		if (type == FogType.POWDER_SNOW && Modules.NO_FOG.snow.get()) return FAR;
 		if (type == FogType.NONE && Modules.NO_FOG.world.get() && mode != FogRenderer.FogMode.FOG_SKY) return FAR;
 		return value;
@@ -229,7 +229,7 @@ public abstract class FogRendererMixin {
 			/*return stellar$with(fog, fog.start(), end * times);
 			*///?}
 		}
-		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !(Modules.NO_FOG.enabled && Modules.NO_FOG.lava.get())) {
+		if (type == FogType.LAVA && Modules.CLEAR_LAVA.enabled && !Modules.NO_FOG.clearsLava()) {
 			//? if !=1.21.4 {
 			if (Modules.CLEAR_LAVA.noFog()) {
 				clear(fog, true);
@@ -248,12 +248,12 @@ public abstract class FogRendererMixin {
 		}
 		//? if !=1.21.4 {
 		if (!Modules.NO_FOG.enabled) return;
-		if (type == FogType.LAVA && Modules.NO_FOG.lava.get()) clear(fog, true);
+		if (type == FogType.LAVA && Modules.NO_FOG.clearsLava()) clear(fog, true);
 		else if (type == FogType.POWDER_SNOW && Modules.NO_FOG.snow.get()) clear(fog, true);
 		else if (type == FogType.NONE && Modules.NO_FOG.world.get()) clear(fog, false);
 		//?} else {
 		/*if (!Modules.NO_FOG.enabled) return fog;
-		if (type == FogType.LAVA && Modules.NO_FOG.lava.get()) return stellar$with(fog, FAR, FAR);
+		if (type == FogType.LAVA && Modules.NO_FOG.clearsLava()) return stellar$with(fog, FAR, FAR);
 		if (type == FogType.POWDER_SNOW && Modules.NO_FOG.snow.get()) return stellar$with(fog, FAR, FAR);
 		if (type == FogType.NONE && thick && Modules.NO_FOG.world.get() && mode == FogRenderer.FogMode.FOG_TERRAIN) {
 			return stellar$with(fog, FAR, FAR);

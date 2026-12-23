@@ -28,6 +28,14 @@ public final class StellarHud {
 
 	public static final List<HudModule> MODULES = buildModules();
 
+	/** Counts frames, for work that is done once per frame and shared. */
+	private static int frames;
+
+	/** The number of the frame being drawn. */
+	public static int frameNumber() {
+		return frames;
+	}
+
 	/** Hidden from Stellar Orbit's "Toggle HUD"; not saved. */
 	public static boolean hidden;
 
@@ -46,6 +54,8 @@ public final class StellarHud {
 		list.addAll(InfoModules.create());
 		list.add(new com.stellarclient.hud.modules.InventoryHudModule());
 		list.add(new com.stellarclient.hud.modules.MouseMovementModule());
+		list.add(new com.stellarclient.hud.modules.StopwatchModule());
+		list.add(new com.stellarclient.hud.modules.CustomTextModule());
 		list.add(new com.stellarclient.map.MinimapModule());
 		list.addAll(PvpModules.create());
 		// Server HUD: Minecraft's scoreboard and boss bar, placed with the HUD editor (drawn in Minecraft's own layer).
@@ -80,6 +90,8 @@ public final class StellarHud {
 	 */
 	public static void frame() {
 		Minecraft mc = Minecraft.getInstance();
+		frames++;
+		HudText.frame(mc);
 		Stats.frame();
 		LEFT_CLICKS.update(mc.options.keyAttack);
 		RIGHT_CLICKS.update(mc.options.keyUse);
@@ -97,6 +109,15 @@ public final class StellarHud {
 		if (mc.gui.screen() instanceof HudEditorScreen) {
 			return;
 		}
+		HudStyle.startHud();
+		try {
+			renderElements(g, mc);
+		} finally {
+			HudStyle.endHud();
+		}
+	}
+
+	private static void renderElements(GuiGraphicsExtractor g, Minecraft mc) {
 		for (HudModule module : MODULES) {
 			if (module.enabled) module.renderScreenOverlay(g, mc);
 		}
@@ -104,8 +125,8 @@ public final class StellarHud {
 		com.stellarclient.practice.OrbitPanel.render(g, mc);
 		for (HudModule module : MODULES) {
 			if (module instanceof com.stellarclient.serverhud.VanillaHudElement) continue; // drawn in Minecraft's layer (ServerHud)
-			if (module.enabled && !com.stellarclient.module.Modules.FOCUS.hides(module) && module.shouldRender(mc)) {
-				module.draw(g, mc);
+			if (module.enabled && !com.stellarclient.module.Modules.FOCUS.hides(module)) {
+				module.drawIfShown(g, mc);
 			}
 		}
 	}

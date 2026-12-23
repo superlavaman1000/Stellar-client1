@@ -7,6 +7,9 @@ const AdmZip = require('adm-zip');
 const instances = require('./instances');
 const settings = require('./settings');
 const modcheck = require('./modcheck');
+const profileSettings = require('./profile-settings');
+const { maxMb, splitArgs, withoutHeap } = require('./jvm-args');
+const { takesGraphicsBackend } = require('./graphics-backend');
 
 /** mod id -> jar file name, read from each jar's fabric.mod.json (disabled jars included). */
 function modIndex(instanceId) {
@@ -49,6 +52,32 @@ function latestCrashReport(gameDir, since) {
 
 function disableFix(mod, why) {
   return { label: `Turn off ${mod.name}`, action: { type: 'disable-mod', file: mod.file }, why };
+}
+
+/** The profile, or an empty one when it can't be read. */
+function profile(instanceId) {
+  try {
+    return instances.get(instanceId);
+  } catch {
+    return {};
+  }
+}
+
+/** What the game was started with: the launcher's Settings with the profile's own on top. */
+const usedSettings = (instanceId) => profileSettings.effective(settings.get(), profile(instanceId));
+
+/** Did this Minecraft fail on Vulkan? Only when it wasn't running on OpenGL (the fallback) in the end. */
+function vulkanFailed(text, report) {
+  // The log line is gone after a while, and never there for a game found running: the crash report says it too.
+  if (/Using graphics backend OpenGL/i.test(text) || /^\s*Graphics Backend: *OpenGL/im.test(report)) return false;
+  // The report keeps why an earlier try at the start failed. That is not what ended the game.
+  if (/\bVK_ERROR_[A-Z_]+/.test(text.replace(/^\s*Backend failure message:.*$/gim, ''))) return true;
+  if (/No supported graphics backend was found/.test(text) && /vulkan/i.test(text)) return true;
+  // Java's own crash notice when the driver broke down: "# C  [vulkan-1.dll+0x1234]"
+  if (/^#\s*C\s+\[(?:vulkan-1|amdvlk\d*|igvk\d*)\.dll/im.test(text)) return true;
+  if (/Using graphics backend Vulkan/i.test(text) && /^#\s*C\s+\[(?:nvoglv\d*|nvwgf\w*|amdxc\w*)\.dll/im.test(text)) return true;
+  // The error itself comes out of the game's Vulkan code (not just any line that mentions it)
+  return /^(?:Caused by: )?[\w.$]+(?:Exception|Error)\b[^\n]*\n(?:\s+at [^\n]*\n){0,3}\s+at [\w.$/@]*\.vulkan\./m.test(report);
 }
 
 /**
@@ -96,31 +125,50 @@ function analyze(instanceId, logLines, startedAt) {
 
   // Wrong Java version.
   if (/UnsupportedClassVersionError|class file version [\d.]+|requires (?:Java|java) \d+|has been compiled by a more recent version/.test(text)) {
+    const own = profile(instanceId).settings?.javaPath;
     const custom = settings.get().javaPath;
     return result(
       'Wrong Java version',
       'This version of Minecraft or one of its mods needs a newer Java than the one used.' +
-        (custom ? ' You set a custom Java path in Settings.' : ''),
-      custom ? { label: 'Use the Java Stellar picks automatically', action: { type: 'reset-java' } } : null
+        (own ? ' This profile has its own Java path in its Settings.' : custom ? ' You set a custom Java path in Settings.' : ''),
+      own || custom
+        ? { label: own && custom ? 'Use the Java from the launcher settings' : 'Use the Java Stellar picks automatically', action: { type: 'reset-java' } }
+        : null
     );
   }
 
   // Out of memory.
-  if (/java\.lang\.OutOfMemoryError|Could not reserve enough space for object heap|GC overhead limit exceeded/.test(text)) {
-    const current = settings.get().memoryMb;
+  if (/java\.lang\.OutOfMemoryError|Could not reserve enough space for (?:\w+ )?object heap|GC overhead limit exceeded/.test(text)) {
+    const used = usedSettings(instanceId);
+    // A -Xmx among the player's Java arguments wins over the memory setting.
+    const current = Math.round(maxMb(splitArgs(used.jvmArgs)) || used.memoryMb);
     const max = Math.floor((os.totalmem() / 1024 / 1024) * 0.75);
     const next = Math.min(max, current + 2048);
     if (/Could not reserve enough space/.test(text)) {
+      const lower = current > 4096 ? 4096 : Math.max(1024, current - 1024);
       return result(
         'Not enough free memory to start',
         `Minecraft asked for ${current} MB but your computer couldn't give it that much.`,
-        { label: 'Lower memory to 4 GB', action: { type: 'set-memory', mb: Math.min(current, 4096) } }
+        lower < current ? { label: `Lower memory to ${lower % 1024 ? `${lower} MB` : `${lower / 1024} GB`}`, action: { type: 'set-memory', mb: lower } } : null
       );
     }
     return result(
       'Minecraft ran out of memory',
       `The game used up all ${current} MB it was given. Big modpacks and high render distances need more.`,
       next > current ? { label: `Give it ${next} MB`, action: { type: 'set-memory', mb: next } } : null
+    );
+  }
+
+  // Java refused an argument. The launcher's own flags fit the Java it picks and give way to the player's
+  // (jvm-args.js), so it's one of theirs, or a Java of their own that is too old for the launcher's.
+  m = text.match(/(Multiple garbage collectors selected|Conflicting collector combinations|Unrecognized VM option[^\n]*|Unrecognized option:[^\n]*|Initial heap size set to a larger value[^\n]*)/);
+  if (m) {
+    const used = usedSettings(instanceId);
+    const where = profile(instanceId).settings?.javaArgs ? "in this profile's Settings" : 'in Settings, under Advanced';
+    return result(
+      "Java didn't accept its arguments",
+      `Java says: ${m[1].trim()}. ${used.jvmArgs || !used.javaPath ? `Check your Java arguments ${where}.` : 'The Java you picked is probably too old for this Minecraft version.'}`,
+      !used.jvmArgs && used.javaPath ? { label: 'Use another Java', action: { type: 'reset-java' } } : null
     );
   }
 
@@ -155,6 +203,20 @@ function analyze(instanceId, logLines, startedAt) {
     );
   }
 
+  // Vulkan (26.2 and newer).
+  const openGl = () =>
+    usedSettings(instanceId).graphicsBackend !== 'opengl' && takesGraphicsBackend(profile(instanceId).mcVersion)
+      ? { label: 'Start with OpenGL', action: { type: 'start-opengl' } }
+      : null;
+  if (vulkanFailed(text, report)) {
+    const fix = openGl();
+    return result(
+      'Vulkan stopped working',
+      `Minecraft draws with Vulkan here, and your graphics card or its driver gave up on it. ${fix ? 'Stellar can start this profile with OpenGL instead. ' : ''}Updating your GPU drivers from NVIDIA, AMD or Intel can fix Vulkan itself.`,
+      fix
+    );
+  }
+
   // Graphics drivers.
   if (/GLFW error 65542|WGL: The driver does not appear to support OpenGL|Pixel format not accelerated|No OpenGL context|OpenGL [\d.]+ is required/i.test(text)) {
     return result(
@@ -179,6 +241,11 @@ function analyze(instanceId, logLines, startedAt) {
     );
   }
   if (description) return result('Minecraft crashed', `The crash report says: ${description[1]}.`);
+  // Gone without a word right where it starts the graphics: the driver took the game down with it.
+  if (/Backend library: /.test(text) && !/Using graphics backend /.test(text)) {
+    const fix = openGl();
+    if (fix) return result('Minecraft closed while starting its graphics', 'That is usually the graphics driver. Update your GPU drivers from NVIDIA, AMD or Intel, or start this profile with OpenGL instead of Vulkan.', fix);
+  }
   return null;
 }
 
@@ -217,13 +284,33 @@ async function applyFix(instanceId, action, deps) {
       return `Installed ${added.map((a) => a.title).join(', ')}`;
     }
     case 'set-memory': {
-      const current = settings.get();
-      settings.save({ memoryMb: action.mb });
-      return `Minecraft now gets ${action.mb} MB (was ${current.memoryMb} MB).`;
+      const mb = Number(action.mb);
+      if (!Number.isFinite(mb) || mb < 1024) throw new Error('Unknown fix');
+      // Changed where it's set: the profile's own settings win over the launcher's.
+      const own = instances.get(instanceId).settings || {};
+      const global = settings.get();
+      const used = profileSettings.effective(global, { settings: own });
+      // A -Xmx in the Java arguments would still win over the new amount, so it goes.
+      const was = Math.round(maxMb(splitArgs(used.jvmArgs)) || used.memoryMb);
+      const args = withoutHeap(used.jvmArgs);
+      const argsChanged = args !== splitArgs(used.jvmArgs).join(' ');
+      const mine = { ...(own.memoryMb != null ? { memoryMb: mb } : {}), ...(argsChanged && own.javaArgs != null ? { javaArgs: args } : {}) };
+      const shared = { ...(own.memoryMb == null ? { memoryMb: mb } : {}), ...(argsChanged && own.javaArgs == null ? { jvmArgs: args } : {}) };
+      if (Object.keys(mine).length) instances.saveSettings(instanceId, mine);
+      if (Object.keys(shared).length) settings.save(shared);
+      return `${own.memoryMb != null ? 'This profile' : 'Minecraft'} now gets ${mb} MB (was ${was} MB).${argsChanged ? ' The memory size in your Java arguments was taken out.' : ''}`;
     }
     case 'reset-java': {
+      if (instances.get(instanceId).settings?.javaPath) {
+        instances.saveSettings(instanceId, { javaPath: null });
+        return settings.get().javaPath ? 'This profile now uses the Java from the launcher settings.' : 'Stellar will pick the right Java for this profile automatically.';
+      }
       settings.save({ javaPath: '' });
       return 'Stellar will pick the right Java automatically.';
+    }
+    case 'start-opengl': {
+      instances.saveSettings(instanceId, { graphicsBackend: 'opengl' });
+      return "This profile now starts with OpenGL. You can change it back in the profile's Settings, under Window.";
     }
     case 'reset-config': {
       const file = inside(action.file);

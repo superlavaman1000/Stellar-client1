@@ -19,6 +19,7 @@ public final class CosmeticTextures {
 	private static final Map<Cosmetic, Identifier> CAPES = new EnumMap<>(Cosmetic.class);
 	/** Picture capes are this many times the size of the normal 64 x 32 cape texture. */
 	private static final int K = 16;
+	private static final Map<com.stellarclient.cosmetics.voxel.Sheet, Identifier> SHEETS = new java.util.IdentityHashMap<>();
 	/** The capes that move, and what each needs to repaint its texture. */
 	private static final Map<Cosmetic, Moving> MOVING = new EnumMap<>(Cosmetic.class);
 
@@ -46,6 +47,19 @@ public final class CosmeticTextures {
 		cape(c);
 		Moving moving = MOVING.get(c);
 		return moving == null ? 0 : java.util.Arrays.hashCode(moving.showsStill ? moving.still : moving.frame);
+	}
+
+	/** The texture of a 3D model's slices, uploaded the first time the model is drawn (must run on the render thread). */
+	static Identifier sheet(com.stellarclient.cosmetics.voxel.Sheet sheet) {
+		Identifier id = SHEETS.get(sheet);
+		if (id != null) return id;
+		id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "cosmetics/sheet_" + SHEETS.size());
+		NativeImage image = new NativeImage(sheet.width, sheet.height, false);
+		int[] pixels = sheet.takePixels();
+		for (int y = 0; y < sheet.height; y++) for (int x = 0; x < sheet.width; x++) image.setPixel(x, y, pixels[y * sheet.width + x]);
+		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "stellar cosmetic model", image));
+		SHEETS.put(sheet, id);
+		return id;
 	}
 
 	/** Builds a picture cape's texture from its art the first time it is needed. */

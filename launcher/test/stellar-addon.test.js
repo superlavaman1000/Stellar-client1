@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { sandbox, writeModJar, stellarJar, snapshot } = require('./helpers');
+const { sandbox, writeModJar, stellarJar, snapshot, hold } = require('./helpers');
 
 /** A sandbox with an instance in it, plus stand-ins for the three things prepare() would fetch. */
 function setup({ mcVersion = '26.3', loader = 'fabric', loaderVersion = '0.20.1', jar = {} } = {}) {
@@ -392,4 +392,29 @@ test('every instance that can run Stellar gets it at launch, even with the switc
   const old = setup({ mcVersion: '1.21.4', loader: 'fabric' });
   assert.ok(!old.addon.ensureOn(old.id).addStellar);
   old.box.cleanup();
+});
+
+test('the Stellar jar held open by another program: Play goes on with the one that is there, if it fits', async () => {
+  const t = setup();
+  let release = () => {};
+  try {
+    t.addon.setEnabled(t.id, true);
+    await t.addon.prepare(t.id, () => {}, t.deps);
+    const before = fs.readFileSync(t.target);
+    const newer = stellarJar(path.join(t.box.root, 'downloads', 'stellar-client-0.11.0.jar'), { version: '0.11.0' });
+    const play = () => t.addon.prepare(t.id, () => {}, { ...t.deps, findModJar: async () => newer });
+    release = hold(t.target, { write: false });
+    const result = await play();
+    assert.equal(result.active, true);
+    assert.match(result.notes.join(), /couldn't be renewed/);
+    release();
+    assert.deepEqual(fs.readFileSync(t.target), before);
+    // one for another Minecraft version is no use
+    stellarJar(t.target, { minecraft: '~26.2' });
+    release = hold(t.target, { write: false });
+    await assert.rejects(play(), /EBUSY/);
+  } finally {
+    release();
+    t.box.cleanup();
+  }
 });

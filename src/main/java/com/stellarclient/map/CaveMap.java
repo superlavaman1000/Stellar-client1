@@ -1,7 +1,6 @@
 package com.stellarclient.map;
 
-import java.util.HashMap;
-import java.util.Map;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -16,13 +15,21 @@ import net.minecraft.world.level.levelgen.Heightmap;
  */
 public final class CaveMap {
 	private static final int PER_TICK = 4;
+	/** The most time a tick spends here, whatever PER_TICK says. */
+	private static final long BUDGET_NS = 1_000_000;
 	private static final int RADIUS = 6; // chunks
 	private static final int ROCK = 0xFF17181F;
 	private static final MapStore STORE = MapStore.memory("caves", true);
-	private static final Map<Long, Long> scannedAt = new HashMap<>();
+	private static final long NEVER = -1;
+	private static final Long2LongOpenHashMap scannedAt = new Long2LongOpenHashMap();
 	/** The Y the layer was scanned for, and the level it belongs to. */
 	private static int layerY = Integer.MIN_VALUE;
 	private static ClientLevel layerLevel;
+	private static Object colorsFrom;
+
+	static {
+		scannedAt.defaultReturnValue(NEVER);
+	}
 
 	private CaveMap() {
 	}
@@ -63,19 +70,31 @@ public final class CaveMap {
 			scannedAt.clear();
 			layerY = y;
 		}
+		if (MapColors.source(mc) != colorsFrom) {
+			colorsFrom = MapColors.source(mc);
+			scannedAt.clear();
+		}
 		STORE.layerY = layerY;
 		int pcx = mc.player.chunkPosition().x(), pcz = mc.player.chunkPosition().z();
-		long now = System.currentTimeMillis();
+		long now = System.currentTimeMillis(), start = System.nanoTime();
 		int done = 0;
 		for (int ring = 0; ring <= RADIUS && done < PER_TICK; ring++) {
 			for (int dx = -ring; dx <= ring && done < PER_TICK; dx++) {
 				for (int dz = -ring; dz <= ring && done < PER_TICK; dz++) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
 					int cx = pcx + dx, cz = pcz + dz;
+					long k = MapScanner.key(cx, cz);
+					long last = scannedAt.get(k);
+					if (last != NEVER) {
+						long age = now - last;
+						// Again when something changed in it, and once a minute in case that was missed.
+						if (age < (ring <= 1 ? 1000 : 4000) || age < 60_000 && MapScanner.changedAt(k) < last) continue;
+					}
 					if (!level.hasChunk(cx, cz)) continue;
-					long k = key(cx, cz);
-					Long last = scannedAt.get(k);
-					if (last != null && now - last < (ring <= 1 ? 1000 : 4000)) continue;
+					if (done > 0 && System.nanoTime() - start > BUDGET_NS) {
+						done = PER_TICK;
+						break;
+					}
 					scannedAt.put(k, now);
 					scan(mc, level, cx, cz, layerY);
 					STORE.putChunk(cx, cz, MapScanner.colors(), MapScanner.heights(), MapScanner.depths(), MapScanner.kinds());
@@ -84,10 +103,6 @@ public final class CaveMap {
 			}
 		}
 		STORE.tick();
-	}
-
-	private static long key(int cx, int cz) {
-		return ((long) cx << 32) ^ (cz & 0xFFFFFFFFL);
 	}
 
 	/** Scanned colour of the cave layer at a block, or 0 when that chunk hasn't been read yet. */

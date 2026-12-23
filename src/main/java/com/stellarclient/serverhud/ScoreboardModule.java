@@ -67,19 +67,39 @@ public class ScoreboardModule extends VanillaHudElement {
 		return scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
 	}
 
+	/** The board of the drawing going on, once it has been worked out. */
+	private Board kept;
+
+	@Override
+	protected void forget() {
+		kept = null;
+	}
+
+	/** Asked for the width, the height, the place and the drawing: built once for all of them. */
 	private Board board(Minecraft mc) {
+		if (!holding()) return build(mc);
+		if (kept == null) kept = build(mc);
+		return kept;
+	}
+
+	private Board build(Minecraft mc) {
 		Objective objective = objective(mc);
 		if (objective == null) return null;
 		Font font = mc.font;
 		Scoreboard scoreboard = objective.getScoreboard();
 		NumberFormat format = objective.numberFormatOrDefault(StyledFormat.SIDEBAR_DEFAULT);
 		boolean numbers = !hideNumbers.get();
-		List<Line> lines = new ArrayList<>();
-		scoreboard.listPlayerScores(objective).stream().filter(e -> !e.isHidden()).sorted(ORDER).limit(MAX_LINES).forEach(e -> {
+		List<PlayerScoreEntry> entries = new ArrayList<>();
+		for (PlayerScoreEntry e : scoreboard.listPlayerScores(objective)) if (!e.isHidden()) entries.add(e);
+		entries.sort(ORDER);
+		int count = Math.min(MAX_LINES, entries.size());
+		List<Line> lines = new ArrayList<>(count);
+		for (int i = 0; i < count; i++) {
+			PlayerScoreEntry e = entries.get(i);
 			Component name = PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(e.owner()), e.ownerName());
 			Component score = numbers ? e.formatValue(format) : Component.empty();
 			lines.add(new Line(name, score, numbers ? font.width(score) : 0));
-		});
+		}
 		Component title = objective.getDisplayName();
 		int width = font.width(title);
 		int colon = font.width(": ");

@@ -43,7 +43,7 @@ public final class ServerHud {
 				vanilla.extractRenderState(g, delta);
 				return;
 			}
-			if (BOSS_BAR.shouldRender(mc)) BOSS_BAR.draw(g, mc);
+			BOSS_BAR.drawIfShown(g, mc);
 		});
 		HudElementRegistry.replaceElement(VanillaHudElements.TITLE_AND_SUBTITLE, vanilla -> (g, delta) -> {
 			if (!TITLES.enabled) return;

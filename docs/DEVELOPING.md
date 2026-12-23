@@ -70,7 +70,7 @@ Beyond the HUD:
 - **Stellar Workshop:** browse, install and share HUD layouts, crosshairs, themes and whole configs.
 - **Stellar Sync:** back up your settings, profiles, waypoints, wardrobe and statistics to your account and restore them on another PC.
 - **Stellar Studio:** a screenshot gallery with a large preview, copy to clipboard, open and delete. New screenshots get [Copy] and [Studio] buttons in chat.
-- **Stellar Chat:** timestamps, stacked repeats, mention alerts, clickable coordinates that make waypoints, and `:emoji:` shortcodes.
+- **Stellar Chat:** timestamps, stacked repeats, mention alerts, clickable coordinates that make waypoints, `:emoji:` shortcodes, optional player heads in front of player messages (Minecraft 1.21.9 and newer) and a chat history of 100 to 1000 lines.
 - **Stellar Social:** friends, parties, direct messages and joining friends' servers (`/stellar friend`, `/stellar party`, `/stellar msg`).
 - **PvP:** custom crosshair, hit color, kill effects, and combo, reach, kill streak and fight timer readouts.
 - **No Fog and Clear Water:** no rain, Nether, End, boss, lava or powder snow fog, and see far underwater right away without the blue tint. Blindness and Darkness keep their fog, since hiding it would be unfair.
@@ -114,6 +114,10 @@ Stellar players get a star in front of their name on nametags and in the tab lis
 ### Server rules
 
 Some servers forbid features: Hypixel doesn't allow Freelook or players and mobs on a minimap. [data/server-rules.json](../data/server-rules.json) lists them; on a listed server Stellar switches those features off, says so, and turns them back on when you leave. Like the badges, the file is downloaded from GitHub, so a new rule reaches everyone without a release.
+
+`off` takes module ids and the parts in `ServerRules.PARTS`: `minimap_radar`, `minimap_caves` and `crystal_optimizer`. Only add what you read on the server's own rules page, and put the page in `source`, the day you read it in `read` and the words in `quote`. No guesses and no second-hand lists; leave a server out when its page won't open. `npm test` in `launcher/` checks the file (valid JSON, known ids, a source for every server).
+
+The Crystal Optimizer is off by default. The first time a preset, profile or shared config wants it on, Stellar explains that some servers forbid it and asks; the answer is kept in `config/stellar.json` (`asked`), never in profiles or shared configs.
 
 ### Building
 

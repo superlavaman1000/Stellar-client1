@@ -6,7 +6,7 @@ const paths = require('./paths');
 const settings = require('./settings');
 const instances = require('./instances');
 const versions = require('./versions');
-const { launchInstance, killInstance, activeIds } = require('./launch');
+const { launchInstance, adoptRunning, killInstance, activeIds } = require('./launch');
 const modrinth = require('./modrinth');
 const stellar = require('./stellar');
 const stellarAddon = require('./stellar-addon');
@@ -28,13 +28,25 @@ const profileSettings = require('./profile-settings');
 const exporter = require('./export');
 const { USER_AGENT } = require('./download');
 const { friendly } = require('./friendly');
+const gpuPreference = require('./gpu-preference');
 
 // Show as Stellar Launcher to Windows (taskbar grouping, notifications), not as Electron.
 app.setName('Stellar Launcher');
 if (process.platform === 'win32') app.setAppUserModelId('net.stellarclient.launcher');
 
+// The launcher can sit in the tray while a game runs. Opening it again then shows that one instead of starting a
+// second launcher (which wouldn't know about the game). Running from source stays out of this.
+const primary = devmode.devMode() || app.requestSingleInstanceLock();
+if (!primary) app.quit();
+app.on('second-instance', () => {
+  showFromGame();
+  if (win && !win.isDestroyed()) win.focus();
+});
+
 let win = null;
 let tray = null;
+// The launcher is really closing: windows may close and nothing asks any more.
+let quitting = false;
 
 /** While a game runs: what the "When the game starts" setting asks the launcher window to do. */
 function hideForGame() {
@@ -44,6 +56,11 @@ function hideForGame() {
     win.minimize();
     return;
   }
+  hideToTray();
+}
+
+/** Hides the window behind a tray icon with Show and Quit. */
+function hideToTray() {
   if (!tray) {
     const icon = nativeImage.createFromPath(path.join(__dirname, '..', '..', 'assets', 'icon.png')).resize({ width: 16, height: 16 });
     tray = new Tray(icon);
@@ -55,6 +72,47 @@ function hideForGame() {
     tray.on('click', showFromGame);
   }
   win.hide();
+}
+
+let trayExplained = false;
+
+/** Closing the window while a game runs: the launcher goes to the tray, for crash help and the game's output. */
+function closeToTray() {
+  hideToTray();
+  if (trayExplained || process.platform !== 'win32') return;
+  trayExplained = true;
+  tray.displayBalloon({ title: 'Stellar Launcher is still here', content: 'It waits next to the clock while you play and comes back when your game closes.', iconType: 'info', noSound: true });
+}
+
+let asking = false;
+
+/** Quit while a game runs: says what that means and lets the player decide. The game keeps running either way. */
+async function askToQuit() {
+  if (asking) return;
+  asking = true;
+  try {
+    const options = {
+      type: 'question',
+      title: 'Stellar Launcher',
+      message: 'Minecraft is still running',
+      detail: "You can quit the launcher: your game keeps running. Until you open the launcher again you won't get crash help, and the game's output isn't shown here.",
+      buttons: ['Quit the launcher', 'Cancel'],
+      defaultId: 1,
+      cancelId: 1,
+      noLink: true,
+    };
+    const { response } = win && !win.isDestroyed() && win.isVisible() && !win.isMinimized() ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options);
+    // The game may have closed while the question was open: that brings the launcher back, and Quit still means quit.
+    if (response === 0) quitNow();
+  } finally {
+    asking = false;
+  }
+}
+
+/** Closes the launcher without asking. A game that is running stays. */
+function quitNow() {
+  quitting = true;
+  app.quit();
 }
 
 /** Brings the window back when the game closes (or from the tray). */
@@ -131,6 +189,13 @@ function createWindow() {
   });
   win.removeMenu();
   win.once('ready-to-show', () => win.show());
+  win.on('close', (e) => {
+    if (quitting || !activeIds().running.length) return;
+    e.preventDefault();
+    closeToTray();
+  });
+  // Windows is shutting down or signing out: nothing may stand in the way.
+  win.on('query-session-end', () => (quitting = true));
   win.webContents.on('did-start-loading', () => (pageReady = false));
   win.webContents.on('did-finish-load', () => {
     // Interface size (zoom) belongs to the page, so it is set again whenever the page loads.
@@ -151,9 +216,12 @@ function createWindow() {
 handle('settings:get', () => settings.get());
 handle('settings:save', (_e, patch) => {
   const before = `${social.enabled()} ${social.url()}`;
+  const card = settings.get().graphicsCard;
   const saved = settings.save(patch);
   if (`${social.enabled()} ${social.url()}` !== before) social.restart();
   discord.refresh();
+  // Auto gives Windows its old choice back straight away; the others are set again when a game starts.
+  if (saved.graphicsCard !== card) gpuPreference.changed(saved.graphicsCard).catch((err) => console.warn('[Stellar] Graphics card choice:', err?.message || err));
   if (patch && 'appearance' in patch) appearance.applyToWindow(win, saved.appearance);
   return saved;
 });
@@ -261,12 +329,12 @@ handle('instances:setVersion', async (_e, id, mcVersion, loader, loaderVersion) 
   whenIdle(id, 'changing the Minecraft version');
   if (instances.get(id).stellar) throw new Error('Switch Stellar Client with the Minecraft version picker next to Play');
   const mc = String(mcVersion || '').trim();
-  if (!/^[A-Za-z0-9._ -]{1,40}$/.test(mc)) throw new Error('Pick a Minecraft version');
+  if (!paths.isVersionName(mc)) throw new Error('Pick a Minecraft version');
   const fabric = loader === 'fabric';
   let lv = null;
   if (fabric) {
     lv = String(loaderVersion || '').trim();
-    if (lv && !/^[A-Za-z0-9.+_-]{1,40}$/.test(lv)) throw new Error('Pick a Fabric Loader version');
+    if (lv && !paths.isVersionName(lv)) throw new Error('Pick a Fabric Loader version');
     if (!lv) lv = await versions.latestFabricLoader(mc);
   }
   return instances.setVersion(id, mc, lv, { loader: fabric ? 'fabric' : 'vanilla' });
@@ -444,7 +512,7 @@ const SOCIAL_TYPES = new Set([
   'discord_code', 'discord_get',
 ]);
 handle('updater:status', () => updater.status());
-handle('updater:check', () => updater.check());
+handle('updater:check', () => updater.check({ asked: true }));
 handle('updater:install', () => updater.install());
 handle('app:version', () => require('../../package.json').version);
 
@@ -509,6 +577,8 @@ handle('optimizations:set', tracked((_e, id, slug, on) => {
   notWhilePlaying(id);
   return optimizations.set(id, String(slug || ''), Boolean(on));
 }));
+// "Keep version": the daily update of the performance mods leaves this one alone.
+handle('optimizations:pin', (_e, id, slug, pinned) => optimizations.setPinned(id, String(slug || ''), Boolean(pinned)));
 handle('optimizations:recommended', tracked((_e, id) => {
   notWhilePlaying(id);
   return optimizations.applyRecommended(id, (p) => send('optimizations:progress', { id, ...p }));
@@ -560,30 +630,35 @@ handle('modpack:install', tracked((_e, projectId) =>
   modrinth.installModpack(projectId, (p) => send('modpack:progress', { projectId, ...p }))
 ));
 
+/** What the window, Discord and the updater hear about a game, whether it was launched now or found running. */
+const gameEvents = (id) => ({
+  onProgress: (p) => send('game:progress', { id, ...p }),
+  onLog: (line) => {
+    send('game:log', { id, line });
+    discord.gameLog(id, line);
+  },
+  onState: (state, message, diagnosis, session) => {
+    send('game:state', { id, state, message, diagnosis });
+    if (state === 'running') {
+      // A game that was already running when the launcher opened: the player just asked for the window.
+      if (!session?.adopted) hideForGame();
+      updater.gameStarted();
+      discord.gameStarted(id, session || {});
+    } else if (state === 'stopped' || state === 'error') {
+      discord.gameStopped(id);
+      // A good moment to update: look for a new launcher as soon as the game closes.
+      updater.check();
+    }
+    if ((state === 'stopped' || state === 'error' || state === 'repaired') && activeIds().running.length === 0) showFromGame();
+  },
+});
+
 handle('game:launch', async (_e, id, options) => {
   // Join: a friend's server from the Friends list, launched straight into it.
   const join = typeof options?.join === 'string' ? options.join.trim() : '';
   if (join && !settings.isServerAddress(join)) throw new Error("That server address can't be joined from the launcher");
   // { blocked, modcheck } when the mod check stopped the launch (the window shows "Can't start yet")
-  return launchInstance(id, {
-    onProgress: (p) => send('game:progress', { id, ...p }),
-    onLog: (line) => {
-      send('game:log', { id, line });
-      discord.gameLog(id, line);
-    },
-    onState: (state, message, diagnosis, session) => {
-      send('game:state', { id, state, message, diagnosis });
-      if (state === 'running') {
-        hideForGame();
-        discord.gameStarted(id, session || {});
-      } else if (state === 'stopped' || state === 'error') {
-        discord.gameStopped(id);
-        // A good moment to update: look for a new launcher as soon as the game closes.
-        updater.check();
-      }
-      if ((state === 'stopped' || state === 'error' || state === 'repaired') && activeIds().running.length === 0) showFromGame();
-    },
-  }, {
+  return launchInstance(id, gameEvents(id), {
     practice: Boolean(options && options.practice),
     repair: Boolean(options && options.repair),
     skipModCheck: Boolean(options && options.skipModCheck),
@@ -594,24 +669,35 @@ handle('game:kill', (_e, id) => killInstance(id));
 handle('game:active', () => activeIds());
 
 app.whenReady().then(() => {
+  if (!primary) return;
   createWindow();
+  const adopted = adoptRunning(gameEvents);
   social.start((snap) => {
     send('social:update', snap);
     discord.socialChanged(snap);
   }, notify);
   discord.start();
-  updater.start((status) => send('updater:status', status), {
+  // After the look for running games: an update must not start next to one.
+  adopted.finally(() => updater.start((status) => send('updater:status', status), {
     isBusy: () => {
       const a = activeIds();
       return a.running.length > 0 || a.installing.length > 0 || tasks > 0 || auth.signInOpen();
     },
-  });
+    quit: quitNow,
+  }));
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
 
-app.on('before-quit', () => {
+app.on('before-quit', (e) => {
+  if (!quitting && activeIds().running.length) {
+    e.preventDefault();
+    askToQuit();
+    return;
+  }
+  quitting = true;
+  if (activeIds().running.length) updater.skipInstallOnQuit();
   discord.stop();
   importer.forget(); // a picked zip's temp folder
 });

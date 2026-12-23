@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Ajustes y compartir perfiles",
             "desc": "Un botón de Ajustes en cada perfil, como en la Modrinth App: nombre e icono, duplicar, versión de Minecraft y Fabric, reparar, memoria, Java (con Detectar), argumentos de Java, variables de entorno, tamaño de ventana y hooks de inicio. Exporta un perfil como un pequeño archivo .mrpack para enviarlo a tus amigos: los mods de Modrinth van como enlaces, y se abre en Stellar Launcher, la Modrinth App y Prism Launcher."
+          },
+          "steady": {
+            "title": "Tu partida sigue abierta",
+            "desc": "Cierra el launcher y tu partida sigue abierta. Las descargas que se atascan se reintentan solas, y las versiones instaladas arrancan sin internet."
+          },
+          "extras": {
+            "title": "Repeticiones y aspecto",
+            "desc": "Añade Flashback (graba y vuelve a ver tus partidas), 3D Skin Layers y Not Enough Animations desde Modrinth en la pestaña Optimizations."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "HUD del servidor",
             "desc": "Mueve, cambia de tamaño u oculta el scoreboard del servidor, y ve el ping en milisegundos en la lista de jugadores (Tab)."
+          },
+          "texts": {
+            "title": "Cronómetro y tu propio texto",
+            "desc": "Un cronómetro con teclas y una línea que escribes tú, con valores en vivo como FPS, ping, coordenadas, servidor y hora."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Coordenadas del Nether",
             "desc": "Coordenadas del Overworld y del Nether convertidas por ti."
+          },
+          "borders": {
+            "title": "Bordes de chunk",
+            "desc": "Los bordes del chunk en el que estás, como con F3+G, con un interruptor."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Sonidos visuales",
             "desc": "Muestra en pantalla pasos, golpes, explosiones, perlas, cofres y arcos, con la distancia y si están por encima o por debajo de ti. Desactivado por defecto."
+          },
+          "worldlook": {
+            "title": "Hora y clima",
+            "desc": "Elige la hora del día y el clima que ves: despejado, lluvia, tormenta o nieve. Solo cambia tu vista, no el mundo."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect y Smart Disconnect",
             "desc": "Un botón para reconectar cuando pierdes la conexión, con una cuenta regresiva opcional para volver a entrar, y una confirmación antes de desconectarte por error."
+          },
+          "heads": {
+            "title": "Caras de jugadores e historial más largo",
+            "desc": "Ve la cara de quien escribe delante de los mensajes del chat (Minecraft 1.21.9 y posteriores) y guarda hasta 1000 líneas de chat en vez de 100."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "Límite de FPS en segundo plano",
             "desc": "Baja los FPS cuando sales del juego con Alt+Tab o estás en los menús principales, para ahorrar energía y mantener fresca tu PC."
+          },
+          "crowds": {
+            "title": "Rápido entre la multitud",
+            "desc": "Con 40 jugadores a la vista, todos con cosméticos, la versión 0.12.8 pasó de 24 a 219 FPS, medido en un PC con una RTX 4060 Ti."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Reglas de servidores",
             "desc": "Desactiva las funciones que un servidor prohíbe mientras estás ahí, y respeta las señales de juego limpio que envían los servidores. Las funciones que algunos servidores no permiten están marcadas en el menú."
+          },
+          "hotbar": {
+            "title": "Ranuras bloqueadas y barra rápida",
+            "desc": "Bloquea una ranura para no soltar, mover con Shift+clic ni cambiar su objeto sin querer. Invierte la rueda, haz que pare en los extremos o desactívala. Las descripciones más altas que la pantalla también se desplazan."
           }
         }
       }

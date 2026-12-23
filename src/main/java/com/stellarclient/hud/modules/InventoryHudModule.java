@@ -1,6 +1,7 @@
 package com.stellarclient.hud.modules;
 
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.Quads;
 import com.stellarclient.module.Category;
 import com.stellarclient.setting.BooleanSetting;
 import net.minecraft.client.Minecraft;
@@ -41,10 +42,15 @@ public class InventoryHudModule extends HudModule {
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
 		accentPanel(g, left, top, width(mc), height(mc));
+		Quads slots = new Quads(g, 27);
 		for (int i = 0; i < 27; i++) {
 			int x = left + 2 + (i % 9) * SLOT, y = top + 2 + (i / 9) * SLOT;
-			g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0x22FFFFFF);
-			if (mc.player == null) continue;
+			slots.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0x22FFFFFF);
+		}
+		slots.draw();
+		if (mc.player == null) return;
+		for (int i = 0; i < 27; i++) {
+			int x = left + 2 + (i % 9) * SLOT, y = top + 2 + (i / 9) * SLOT;
 			ItemStack stack = mc.player.getInventory().getItem(9 + i);
 			if (stack.isEmpty()) continue;
 			g.item(stack, x + 1, y + 1);

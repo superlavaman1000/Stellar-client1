@@ -3,6 +3,7 @@ package com.stellarclient.mixin;
 import com.stellarclient.inventory.ContainerWatermark;
 import com.stellarclient.inventory.InventorySearch;
 import com.stellarclient.inventory.InventoryTools;
+import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,9 +20,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Inventory search (the box above containers, dimmed slots, Ctrl+F), drop protection and the Stellar mark below the panel. */
+/** Inventory search (the box above containers, dimmed slots, Ctrl+F), drop protection, locked slots and the Stellar mark below the panel. */
 @Mixin(AbstractContainerScreen.class)
-public abstract class AbstractContainerScreenMixin {
+public abstract class AbstractContainerScreenMixin implements com.stellarclient.inventory.ScrollableTooltipsModule.HoveredSlot {
 	@Shadow
 	protected int leftPos;
 	@Shadow
@@ -47,6 +48,14 @@ public abstract class AbstractContainerScreenMixin {
 		return (Screen) (Object) this;
 	}
 
+	@Override
+	public Slot stellar$hovered() {
+		//? if >=26.4 {
+		/*return getHoveredSlot() == null ? null : getHoveredSlot().slot();
+		*///?} else
+		return hoveredSlot;
+	}
+
 	//? if <1.21.2 {
 	/*@Inject(method = "render", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;renderLabels(Lnet/minecraft/client/gui/GuiGraphics;II)V"))
@@ -66,12 +75,21 @@ public abstract class AbstractContainerScreenMixin {
 	@Inject(method = "extractSlots", at = @At("TAIL"))
 	private void stellar$dim(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
 	//?}
-		if (stellar$self() instanceof CreativeModeInventoryScreen || !InventorySearch.filtering(stellar$self())) return;
-		for (Slot slot : menu.slots) {
-			if (slot.isActive() && !InventorySearch.matches(slot.getItem())) {
-				g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xC0101018);
+		//? if >=26.4 {
+		/*// The slots draw themselves at their place on the screen there, so the panel's corner isn't applied yet.
+		g.pose().pushMatrix();
+		g.pose().translate(leftPos, topPos);
+		*///?}
+		if (!(stellar$self() instanceof CreativeModeInventoryScreen) && InventorySearch.filtering(stellar$self())) {
+			for (Slot slot : menu.slots) {
+				if (slot.isActive() && !InventorySearch.matches(slot.getItem())) {
+					g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0xC0101018);
+				}
 			}
 		}
+		Modules.HOTBAR.drawLocks(g, stellar$self(), menu);
+		//? if >=26.4
+		/*g.pose().popMatrix();*/
 	}
 
 	//? if <1.21.2 {
@@ -117,6 +135,37 @@ public abstract class AbstractContainerScreenMixin {
 		if (InventorySearch.keyPressed(stellar$self(), event)) cir.setReturnValue(true);
 	}
 
+	/** The key that locks or unlocks the slot under the mouse (Hotbar). Text boxes get the key first. */
+	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	//? if !=1.21.4 {
+	//? if >=1.21.9 || =1.21.2 {
+	private void stellar$lockKey(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+	//?} else {
+	/*private void stellar$lockKey(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+		KeyEvent event = new KeyEvent(key, scancode, modifiers);
+	*///?}
+	//?} else {
+	/*private void stellar$lockKey(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+		KeyEvent event = new KeyEvent(key, scancode, modifiers);
+	*///?}
+		//? if >=26.4
+		/*if (stellar$self().isInputCaptured()) return;*/
+		if (cir.isCancelled() || !Modules.HOTBAR.enabled || !Modules.HOTBAR.key().matches(event)) return;
+		if (Modules.HOTBAR.toggleLock(stellar$self(), stellar$hovered())) cir.setReturnValue(true);
+	}
+
+	/** The same, for players who put it on a mouse button. */
+	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+	//? if >=1.21.9 {
+	private void stellar$lockButton(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+	//?} else {
+	/*private void stellar$lockButton(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
+		net.minecraft.client.input.MouseButtonEvent event = new net.minecraft.client.input.MouseButtonEvent(mouseX, mouseY, button);
+	*///?}
+		if (!Modules.HOTBAR.enabled || !Modules.HOTBAR.key().matchesMouse(event)) return;
+		if (Modules.HOTBAR.toggleLock(stellar$self(), stellar$hovered())) cir.setReturnValue(true);
+	}
+
 	@Inject(method = "removed", at = @At("HEAD"))
 	private void stellar$searchClosed(CallbackInfo ci) {
 		InventorySearch.closed(stellar$self());
@@ -140,6 +189,7 @@ public abstract class AbstractContainerScreenMixin {
 		*///?}
 		if (cir.isCancelled() || hoveredSlot == null || !hoveredSlot.hasItem()) return;
 		if (!Minecraft.getInstance().options.keyDrop.matches(event)) return;
+		if (Modules.HOTBAR.locks(stellar$self(), hoveredSlot)) return; // refused as it is (LockedSlotsMixin): don't ask for a second press
 		if (!InventoryTools.allowDrop(hoveredSlot.getItem())) cir.setReturnValue(true);
 	}
 }

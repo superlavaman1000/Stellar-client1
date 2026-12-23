@@ -4,6 +4,9 @@ const path = require('path');
 const os = require('os');
 const paths = require('./paths');
 const appearance = require('./appearance');
+const safeJson = require('./safe-json');
+const { PRESETS } = require('./jvm-args');
+const { CHOICES: GRAPHICS_CARDS } = require('./gpu-preference');
 
 /** Memory for Minecraft that leaves the rest of the PC room to breathe: 4 GB, less on small machines. */
 function defaultMemoryMb() {
@@ -20,6 +23,8 @@ const DEFAULTS = {
   showSnapshots: false,
   socialUrl: '',
   gcPreset: 'optimized',
+  /** Which graphics card Windows gives the game: 'auto' (Windows decides), 'high' or 'low' (gpu-preference.js). */
+  graphicsCard: 'auto',
   jvmArgs: '',
   joinServer: '',
   afterLaunch: 'keep',
@@ -40,19 +45,33 @@ function isServerAddress(value) {
 
 const file = () => path.join(paths.root(), 'settings.json');
 
-function get() {
-  if (!cache) {
-    try {
-      cache = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(file(), 'utf8')) };
-    } catch {
-      cache = { ...DEFAULTS };
-    }
-    cache.appearance = appearance.sanitize(cache.appearance);
+/** Reads settings.json once. Throws when it is there but another program holds it: then nobody knows what it says. */
+function load() {
+  if (cache) return;
+  let saved = {};
+  try {
+    saved = safeJson.read(file());
+  } catch (err) {
+    if (safeJson.isUnread(err)) throw new Error('settings.json is open in another program. Try again in a moment.', { cause: err });
+    // missing, or damaged with its backup: the defaults
   }
-  return { ...cache, appearance: appearance.sanitize(cache.appearance) };
+  cache = { ...DEFAULTS, ...saved };
+}
+
+function get() {
+  let now;
+  try {
+    load();
+    now = cache;
+  } catch {
+    // Only for this moment, not remembered. What the player may have switched off for good stays off.
+    now = { ...DEFAULTS, social: false, discordRpc: false };
+  }
+  return { ...now, appearance: appearance.sanitize(now.appearance) };
 }
 
 function save(patch) {
+  load(); // never the defaults of a moment over the player's settings
   const next = { ...get() };
   if ('username' in patch) {
     const name = String(patch.username).trim();
@@ -66,7 +85,8 @@ function save(patch) {
   if ('showSnapshots' in patch) next.showSnapshots = Boolean(patch.showSnapshots);
   if ('discordRpc' in patch) next.discordRpc = Boolean(patch.discordRpc);
   if ('social' in patch) next.social = Boolean(patch.social);
-  if ('gcPreset' in patch) next.gcPreset = ['optimized', 'lowlatency', 'default'].includes(patch.gcPreset) ? patch.gcPreset : 'optimized';
+  if ('gcPreset' in patch) next.gcPreset = PRESETS.includes(patch.gcPreset) ? patch.gcPreset : 'optimized';
+  if ('graphicsCard' in patch) next.graphicsCard = GRAPHICS_CARDS.includes(patch.graphicsCard) ? patch.graphicsCard : 'auto';
   if ('afterLaunch' in patch) next.afterLaunch = ['keep', 'minimize', 'tray'].includes(patch.afterLaunch) ? patch.afterLaunch : 'keep';
   if ('jvmArgs' in patch) {
     const value = String(patch.jvmArgs).trim().replace(/\s+/g, ' ');
@@ -93,7 +113,7 @@ function save(patch) {
 
 function write(next) {
   fs.mkdirSync(paths.root(), { recursive: true });
-  fs.writeFileSync(file(), JSON.stringify(next, null, 2));
+  safeJson.write(file(), next);
   cache = next;
   return { ...next };
 }
@@ -105,9 +125,10 @@ function write(next) {
 function markVerified() {
   if (get().msaVerified === true) return;
   try {
+    load();
     write({ ...get(), msaVerified: true });
   } catch {
-    // read-only folder: try again on the next sign-in
+    // read-only folder, or the file is held: try again on the next sign-in
   }
 }
 

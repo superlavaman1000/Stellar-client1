@@ -109,6 +109,7 @@ public final class Waypoints {
 	public static void reload() {
 		all.clear();
 		loaded = false;
+		near = null;
 	}
 
 	private static void ensureLoaded() {
@@ -124,6 +125,7 @@ public final class Waypoints {
 	}
 
 	private static void save() {
+		near = null;
 		try {
 			Files.createDirectories(FILE.getParent());
 			try (Writer w = Files.newBufferedWriter(FILE)) {
@@ -149,14 +151,38 @@ public final class Waypoints {
 		return all.getOrDefault(key(mc), List.of());
 	}
 
-	/** Visible waypoints in this dimension, nearest first. */
+	/** The last answer of {@link #nearby} and what it was for; null after any waypoint changed. */
+	private static List<Waypoint> near;
+	private static Object nearPlayer, nearLevel;
+	private static double nearX, nearY, nearZ;
+	private static int nearFrame;
+
+	/**
+	 * Visible waypoints in this dimension, nearest first (read only). The maps, the list, the beams and the areas all
+	 * ask for it several times a frame, so it is sorted once per frame and again only when you or a waypoint moved.
+	 */
 	public static List<Waypoint> nearby(Minecraft mc) {
-		if (mc.player == null) return List.of();
+		if (mc.player == null || here(mc).isEmpty()) return List.of();
+		int frame = com.stellarclient.hud.StellarHud.frameNumber();
+		double x = mc.player.getX(), y = mc.player.getY(), z = mc.player.getZ();
+		if (near != null && nearFrame == frame && nearPlayer == mc.player && nearLevel == mc.level && nearX == x && nearY == y && nearZ == z) return near;
+		List<Waypoint> found = sorted(mc);
+		nearFrame = frame;
+		nearPlayer = mc.player;
+		nearLevel = mc.level;
+		nearX = x;
+		nearY = y;
+		nearZ = z;
+		near = found;
+		return found;
+	}
+
+	private static List<Waypoint> sorted(Minecraft mc) {
 		String dim = dimension(mc);
 		List<Waypoint> out = new ArrayList<>();
 		for (Waypoint w : here(mc)) if (w.dimension.equals(dim) && !w.hidden) out.add(w);
-		out.sort(Comparator.comparingDouble(w -> distance(mc, w)));
-		return out;
+		if (out.size() > 1) out.sort(Comparator.comparingDouble(w -> squaredDistance(mc, w)));
+		return java.util.Collections.unmodifiableList(out);
 	}
 
 	/** Every waypoint on this server in one dimension (hidden ones too), for the world map's list. */
@@ -200,10 +226,14 @@ public final class Waypoints {
 	}
 
 	public static double distance(Minecraft mc, Waypoint w) {
+		return Math.sqrt(squaredDistance(mc, w));
+	}
+
+	private static double squaredDistance(Minecraft mc, Waypoint w) {
 		double dx = centerX(w) - mc.player.getX();
 		double dz = centerZ(w) - mc.player.getZ();
 		double dy = w.y - mc.player.getY();
-		return Math.sqrt(dx * dx + dy * dy + dz * dz);
+		return dx * dx + dy * dy + dz * dz;
 	}
 
 	/** Adds a waypoint where you stand. Returns it, or null outside a world. */

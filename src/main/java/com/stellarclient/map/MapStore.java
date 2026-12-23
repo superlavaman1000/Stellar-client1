@@ -7,6 +7,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 /*import net.minecraft.resources.ResourceLocation;
 *///?}
 import com.stellarclient.StellarClient;
+import com.stellarclient.data.SaveQueue;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
@@ -16,21 +17,23 @@ import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.regex.Pattern;
 import java.util.zip.Deflater;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -40,8 +43,8 @@ import net.minecraft.world.level.storage.LevelResource;
  * Each region remembers, for every column, what the scanner saw: the block's colour, the height, how deep
  * the water is and what kind of thing is on top. A background worker turns that into the shaded picture
  * ({@link MapShader}) and its smaller copies for zoomed-out views; the game thread only copies finished
- * pictures to the GPU. Regions load from disk on the worker too, so opening the map or flying never waits
- * for a file.
+ * pictures to the GPU. Regions load from and save to disk on the worker too, in the order they were asked for,
+ * so opening the map or flying never waits for a file and a region is never read before its save is done.
  *
  * On disk, under config/stellar/maps/&lt;world&gt;/&lt;dimension&gt;/: r.X.Z.png is the shaded picture (the
  * same file older versions wrote and can still read) and r.X.Z.dat holds the scanned data. A region with only
@@ -58,18 +61,21 @@ public final class MapStore {
 
 	private static final int MAGIC = 0x53544D31; // "STM1"
 	private static final Path ROOT = FabricLoader.getInstance().getConfigDir().resolve("stellar").resolve("maps");
-	private static final ExecutorService SAVER = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "Stellar map saver");
-		t.setDaemon(true);
-		return t;
-	});
-	/** Loads regions and shades them. One thread, so pictures are only ever written from one place. */
+	/**
+	 * Loads regions, shades them and saves them. One thread, so pictures are only ever written from one place and
+	 * loads and saves of a region can't overtake each other.
+	 */
 	static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
 		Thread t = new Thread(r, "Stellar map worker");
 		t.setDaemon(true);
 		t.setPriority(Thread.NORM_PRIORITY - 1);
 		return t;
 	});
+
+	/** Regions whose save hasn't finished, by .dat file: asked for again meanwhile, they come from here. */
+	private static final Map<Path, Saving> SAVING = new ConcurrentHashMap<>();
+	/** Work space for one region's file. Worker thread only. */
+	private static byte[] fileBytes;
 
 	private static MapStore current;
 	/** Counts up whenever any picture changes, so the minimap knows to redraw. */
@@ -81,6 +87,15 @@ public final class MapStore {
 		final short[] heights = new short[REGION * REGION];
 		final byte[] depth = new byte[REGION * REGION];
 		final byte[] kinds = new byte[REGION * REGION];
+	}
+
+	/** One save that was asked for. Each is its own object, so a finished one never takes a later one off the list. */
+	private static final class Saving {
+		final Raw raw;
+
+		Saving(Raw raw) {
+			this.raw = raw;
+		}
 	}
 
 	/** One region: the scanned data and the pictures made from it. */
@@ -96,7 +111,8 @@ public final class MapStore {
 		private final long[] stale = new long[16];
 		private boolean anyStale;
 		volatile boolean busy;
-		boolean dirty;
+		/** Scanned since the last save. The worker sets it back when a save fails. */
+		volatile boolean dirty;
 		long lastUsed = System.currentTimeMillis();
 		long lastWrite;
 		/** The most detailed level anything asked for lately. */
@@ -160,7 +176,9 @@ public final class MapStore {
 	/** Regions known to have no saved file (looked up once, not every frame). */
 	private final Set<Long> missing = ConcurrentHashMap.newKeySet();
 	private long lastSave = System.currentTimeMillis();
-	private long lastSweep;
+	private long lastSweep, lastPump;
+	/** Let go of: shading and loading that hasn't started yet is skipped (saving never is). */
+	private volatile boolean closed;
 
 	private MapStore(String key, Path dir, boolean cave) {
 		this.key = key;
@@ -173,25 +191,35 @@ public final class MapStore {
 		return new MapStore(name, null, cave);
 	}
 
+	/** The names of where you are, and what they were worked out from (they are asked for every frame). */
+	private static Object keyLevel, keyServer;
+	private static String keyIp, keyWorld, keyHere;
+
+	private static void nameKeys(Minecraft mc) {
+		var local = mc.getSingleplayerServer();
+		ServerData remote = local != null ? null : mc.getCurrentServer();
+		String ip = remote == null ? null : remote.ip;
+		if (keyLevel == mc.level && keyServer == local && Objects.equals(keyIp, ip)) return;
+		keyLevel = mc.level;
+		keyServer = local;
+		keyIp = ip;
+		if (local != null) keyWorld = safe("sp-" + local.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName());
+		else keyWorld = ip == null ? null : safe("mp-" + ip.toLowerCase(Locale.ROOT).trim());
+		keyHere = keyWorld == null ? null : keyWorld + "/" + safe(mc.level.dimension().identifier().toString());
+	}
+
 	/** A folder-safe name for the world (singleplayer save or server address) and dimension. */
 	static String keyFor(Minecraft mc) {
-		String world = worldKey(mc);
-		return world == null ? null : world + "/" + safe(mc.level.dimension().identifier().toString());
+		if (mc.level == null) return null;
+		nameKeys(mc);
+		return keyHere;
 	}
 
 	/** The folder-safe name of the world alone (singleplayer save or server address). */
 	static String worldKey(Minecraft mc) {
 		if (mc.level == null) return null;
-		String world;
-		if (mc.getSingleplayerServer() != null) {
-			Path root = mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
-			world = "sp-" + root.getFileName();
-		} else if (mc.getCurrentServer() != null) {
-			world = "mp-" + mc.getCurrentServer().ip.toLowerCase(Locale.ROOT).trim();
-		} else {
-			return null;
-		}
-		return safe(world);
+		nameKeys(mc);
+		return keyWorld;
 	}
 
 	/** A second, read-only store for looking at another dimension's map on the world map. */
@@ -223,8 +251,10 @@ public final class MapStore {
 		return world != null && Files.isDirectory(ROOT.resolve(world).resolve(safe(dimension)));
 	}
 
+	private static final Pattern UNSAFE = Pattern.compile("[^A-Za-z0-9._-]");
+
 	private static String safe(String s) {
-		return s.replaceAll("[^A-Za-z0-9._-]", "_");
+		return UNSAFE.matcher(s).replaceAll("_");
 	}
 
 	/** The store for where you are now, switching (and saving the old one) when that changes. */
@@ -242,6 +272,18 @@ public final class MapStore {
 	public static void closeCurrent() {
 		if (current != null) current.close();
 		current = null;
+		// Don't hold on to the world you left.
+		keyLevel = keyServer = null;
+	}
+
+	/** Whether a save is still on its way to the disk. */
+	public static boolean saving() {
+		return !SAVING.isEmpty();
+	}
+
+	/** Waits until every save asked for so far is on disk, at most this long. */
+	static boolean waitForSaves(long maxMs) {
+		return SAVING.isEmpty() || SaveQueue.waitFor(WORKER, maxMs);
 	}
 
 	/** Every loaded map is shaded again (after a shading setting changed). */
@@ -254,6 +296,7 @@ public final class MapStore {
 
 	private void close() {
 		saveDirty();
+		closed = true;
 		for (Region r : regions.values()) releaseTextures(r);
 		regions.clear();
 	}
@@ -284,16 +327,23 @@ public final class MapStore {
 		// The minimap and world map ask for unexplored regions every frame: remember which have no file,
 		// instead of asking the disk each time.
 		if (!create && missing.contains(k)) return null;
-		boolean saved = dir != null && (Files.isRegularFile(file(rx, rz, "dat")) || Files.isRegularFile(file(rx, rz, "png")));
-		if (!saved && !create) {
+		Saving saving = dir == null ? null : SAVING.get(file(rx, rz, "dat"));
+		boolean saved = saving == null && dir != null && (Files.isRegularFile(file(rx, rz, "dat")) || Files.isRegularFile(file(rx, rz, "png")));
+		if (!saved && saving == null && !create) {
 			missing.add(k);
 			return null;
 		}
-		missing.remove(k);
 		r = new Region(rx, rz);
 		if (saved) load(r);
-		else r.raw = new Raw();
+		else r.raw = saving == null ? new Raw() : saving.raw;
 		regions.put(k, r);
+		missing.remove(k); // after the put: see unexplored()
+		if (saving != null) {
+			// Still on its way to the disk: carry on with what is being saved. Saved once more later, in case that save fails.
+			r.dirty = true;
+			r.markAllStale();
+			restaleNeighbours(r);
+		}
 		return r;
 	}
 
@@ -301,6 +351,7 @@ public final class MapStore {
 		if (r.loading) return;
 		r.loading = true;
 		WORKER.execute(() -> {
+			if (closed) return;
 			try {
 				r.raw = read(r.rx, r.rz);
 				r.markAllStale();
@@ -321,9 +372,9 @@ public final class MapStore {
 			try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(dat), 1 << 16), 1 << 16))) {
 				if (in.readInt() != MAGIC) throw new IOException("not a Stellar map region");
 				int n = REGION * REGION;
-				byte[] bytes = new byte[n * 4];
-				in.readFully(bytes);
-				ByteBuffer.wrap(bytes).asIntBuffer().get(raw.colors);
+				byte[] bytes = fileBytes();
+				in.readFully(bytes, 0, n * 4);
+				ByteBuffer.wrap(bytes, 0, n * 4).asIntBuffer().get(raw.colors);
 				in.readFully(bytes, 0, n * 2);
 				ByteBuffer.wrap(bytes, 0, n * 2).asShortBuffer().get(raw.heights);
 				in.readFully(raw.depth);
@@ -367,9 +418,12 @@ public final class MapStore {
 		long k = pack(rx, rz);
 		if (regions.containsKey(k)) return false;
 		if (missing.contains(k)) return true;
-		if (dir != null && (Files.isRegularFile(file(rx, rz, "dat")) || Files.isRegularFile(file(rx, rz, "png")))) return false;
+		if (dir != null && (SAVING.containsKey(file(rx, rz, "dat")) || Files.isRegularFile(file(rx, rz, "dat")) || Files.isRegularFile(file(rx, rz, "png")))) return false;
 		missing.add(k);
-		return true;
+		// The shader asks this from the worker: the region may have been made between the look above and here.
+		if (!regions.containsKey(k)) return true;
+		missing.remove(k);
+		return false;
 	}
 
 	/** After a region's data arrived: the chunks along the edges of its neighbours are shaded again to match. */
@@ -390,6 +444,15 @@ public final class MapStore {
 	/** The loaded region at (rx, rz), or null; for the shader, which must not touch the disk. */
 	Region loaded(int rx, int rz) {
 		return regions.get(pack(rx, rz));
+	}
+
+	/** Whether a chunk's region has its data, so a scan of the chunk can be stored. Starts loading it when it hasn't. */
+	boolean ready(int cx, int cz) {
+		Region r = region(cx >> 5, cz >> 5, true);
+		r.lastUsed = System.currentTimeMillis();
+		if (r.raw != null) return true;
+		if (!r.loading) load(r);
+		return r.raw != null;
 	}
 
 	/**
@@ -435,11 +498,32 @@ public final class MapStore {
 		return true;
 	}
 
-	/** Saves changed regions every 30 seconds, starts shading work and lets go of regions nobody looks at. */
+	/** Keeps the regions around you in memory: chunks there are only stored again when something in them changes. */
+	void keep(int cx, int cz, int radius) {
+		long now = System.currentTimeMillis();
+		for (int rz = cz - radius >> 5; rz <= cz + radius >> 5; rz++) {
+			for (int rx = cx - radius >> 5; rx <= cx + radius >> 5; rx++) {
+				Region r = regions.get(pack(rx, rz));
+				if (r != null) r.lastUsed = r.lastWrite = now;
+			}
+		}
+	}
+
 	public void tick() {
+		tick(true);
+	}
+
+	/**
+	 * Saves changed regions every 30 seconds, starts shading work and lets go of regions nobody looks at.
+	 * {@code shown}: the map is on screen. Shading waits a moment for more chunks to arrive, longer when it isn't.
+	 */
+	public void tick(boolean shown) {
 		long now = System.currentTimeMillis();
 		if (dir != null && now - lastSave > 30_000) saveDirty();
-		pump();
+		if (now - lastPump >= (shown ? 150 : 1000)) {
+			lastPump = now;
+			pump();
+		}
 		if (now - lastSweep > 2000) {
 			lastSweep = now;
 			sweep(now);
@@ -452,6 +536,7 @@ public final class MapStore {
 			if (r.busy || r.raw == null || !r.anyStale()) continue;
 			r.busy = true;
 			WORKER.execute(() -> {
+				if (closed) return;
 				long t0 = System.nanoTime();
 				try {
 					MapShader.shade(this, r);
@@ -495,45 +580,67 @@ public final class MapStore {
 		for (Region r : regions.values()) if (r.dirty) save(r);
 	}
 
+	/**
+	 * Saves a region in the background. The worker reads the live data, not a copy: a chunk scanned meanwhile
+	 * marks the region dirty again, so whatever that save missed is in the next one.
+	 */
 	private void save(Region r) {
 		Raw raw = r.raw;
 		if (raw == null) return;
 		r.dirty = false;
+		// Only the worker writes pictures, so there it is always a whole one.
+		int[] picture = r.shaded[0];
+		Path dat = file(r.rx, r.rz, "dat"), png = file(r.rx, r.rz, "png");
+		Saving saving = new Saving(raw);
+		SAVING.put(dat, saving);
+		WORKER.execute(() -> {
+			try {
+				write(raw, picture, dat, png);
+			} catch (Exception | OutOfMemoryError e) {
+				r.dirty = true;
+				StellarClient.LOGGER.warn("Couldn't save map region {}", dat, e);
+			} finally {
+				SAVING.remove(dat, saving);
+			}
+		});
+	}
+
+	private static byte[] fileBytes() {
+		if (fileBytes == null) fileBytes = new byte[REGION * REGION * 8];
+		return fileBytes;
+	}
+
+	/** Writes a region's data and picture, each next to the old file and then swapped in, so a crash can't leave half a file. */
+	private static void write(Raw raw, int[] picture, Path dat, Path png) throws IOException {
 		int n = REGION * REGION;
-		ByteBuffer buf = ByteBuffer.allocate(n * 8);
+		byte[] bytes = fileBytes();
+		ByteBuffer buf = ByteBuffer.wrap(bytes);
 		buf.asIntBuffer().put(raw.colors);
 		buf.position(n * 4);
 		buf.asShortBuffer().put(raw.heights);
 		buf.position(n * 6);
 		buf.put(raw.depth).put(raw.kinds);
-		int[] picture = r.shaded[0] == null ? null : r.shaded[0].clone();
-		Path dat = file(r.rx, r.rz, "dat"), png = file(r.rx, r.rz, "png");
-		SAVER.execute(() -> {
-			try {
-				Files.createDirectories(dat.getParent());
-				Path tmp = dat.resolveSibling(dat.getFileName() + ".tmp");
-				try (OutputStream out = new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(tmp), 1 << 16) {
-					{
-						def.setLevel(Deflater.BEST_SPEED);
-					}
-				}, 1 << 16)) {
-					out.write(new byte[] {(byte) (MAGIC >>> 24), (byte) (MAGIC >>> 16), (byte) (MAGIC >>> 8), (byte) MAGIC});
-					out.write(buf.array());
-				}
-				Files.move(tmp, dat, StandardCopyOption.REPLACE_EXISTING);
-				if (picture != null) {
-					try (NativeImage img = new NativeImage(REGION, REGION, false)) {
-						//? if !=26.1 {
-						img.getPixelBytes().order(java.nio.ByteOrder.nativeOrder()).asIntBuffer().put(picture);
-						//?} else
-						/*org.lwjgl.system.MemoryUtil.memIntBuffer(img.getPointer(), REGION * REGION).put(picture);*/
-						img.writeToFile(png);
-					}
-				}
-			} catch (IOException | RuntimeException e) {
-				StellarClient.LOGGER.warn("Couldn't save map region {}", dat, e);
+		Files.createDirectories(dat.getParent());
+		Path tmp = dat.resolveSibling(dat.getFileName() + ".tmp");
+		try (OutputStream out = new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(tmp), 1 << 16) {
+			{
+				def.setLevel(Deflater.BEST_SPEED);
 			}
-		});
+		}, 1 << 16)) {
+			out.write(new byte[] {(byte) (MAGIC >>> 24), (byte) (MAGIC >>> 16), (byte) (MAGIC >>> 8), (byte) MAGIC});
+			out.write(bytes, 0, n * 8);
+		}
+		SaveQueue.replace(tmp, dat);
+		if (picture == null) return;
+		Path pngTmp = png.resolveSibling(png.getFileName() + ".tmp");
+		try (NativeImage img = new NativeImage(REGION, REGION, false)) {
+			//? if !=26.1 {
+			img.getPixelBytes().order(java.nio.ByteOrder.nativeOrder()).asIntBuffer().put(picture);
+			//?} else
+			/*org.lwjgl.system.MemoryUtil.memIntBuffer(img.getPointer(), REGION * REGION).put(picture);*/
+			img.writeToFile(pngTmp);
+		}
+		SaveQueue.replace(pngTmp, png);
 	}
 
 	// ---------- pictures for drawing ----------

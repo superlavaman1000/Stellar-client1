@@ -21,8 +21,32 @@
   const listeners = new Set();
 
   function motionOn() {
-    return prefs.animations && !osReduced.matches;
+    return prefs.animations && !osReduced.matches && !resting();
   }
+
+  // While a game runs and this window isn't the one in use (hidden, minimized or behind the game), nothing here
+  // moves: the graphics card belongs to the game. Clicking the launcher wakes it up again.
+  let playing = false;
+  let rests = false;
+  const restListeners = new Set();
+  const resting = () => rests;
+
+  function updateRest() {
+    const next = playing && (document.hidden || !document.hasFocus());
+    if (next === rests) return;
+    rests = next;
+    applyPrefs(); // stops or restarts the CSS animations and the moving backgrounds
+    restListeners.forEach((fn) => fn(rests));
+  }
+
+  /** app.js: is a game running now? */
+  function setPlaying(on) {
+    playing = Boolean(on);
+    updateRest();
+  }
+  window.addEventListener('focus', updateRest);
+  window.addEventListener('blur', updateRest);
+  document.addEventListener('visibilitychange', updateRest);
 
   function applyPrefs() {
     document.documentElement.classList.toggle('no-motion', !motionOn());
@@ -776,6 +800,11 @@
       return;
     }
     const frame = () => {
+      // Behind the game already: the launch screen closes by itself in a moment, its stars can stand still.
+      if (resting()) {
+        warp.raf = 0;
+        return;
+      }
       if (canvas.clientWidth !== w) size();
       speed += (warp.target - speed) * (warp.target > speed ? 0.035 : 0.06);
       draw(0.35);
@@ -815,6 +844,9 @@
     setPref,
     onPrefs: (fn) => listeners.add(fn),
     motionOn,
+    setPlaying,
+    resting,
+    onRest: (fn) => restListeners.add(fn),
     play,
     burst,
     voxelLogo,

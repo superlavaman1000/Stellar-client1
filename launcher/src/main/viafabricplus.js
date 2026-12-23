@@ -10,6 +10,8 @@ const path = require('path');
 const AdmZip = require('adm-zip');
 const instances = require('./instances');
 const modrinth = require('./modrinth');
+const { newestOf } = modrinth;
+const { whenFree } = require('./safe-json');
 
 /** Modrinth project slug and id, and the mod id in its fabric.mod.json. */
 const SLUG = 'viafabricplus';
@@ -44,12 +46,6 @@ function jarsIn(modsDir) {
 /** The ViaFabricPlus the launcher installed in this instance (from instance.json), or null. */
 function trackedEntry(instance) {
   return Object.values(instance.mods || {}).find((m) => m.slug === SLUG || m.projectId === PROJECT_ID) || null;
-}
-
-/** The newest Modrinth version in a list: a release when there is one. */
-function newestOf(versions) {
-  const list = Array.isArray(versions) ? versions : [];
-  return list.find((v) => v.version_type === 'release') || list[0] || null;
 }
 
 /** Is "Join servers on other versions" switched on for this instance? Off unless the player turned it on. */
@@ -94,6 +90,16 @@ async function ensure(instanceId, progress = () => {}, deps = {}) {
   let jars = jarsIn(modsDir);
   const on = wanted(instance);
   const ours = tracked ? jars.find((j) => j.file === tracked.filename) : null;
+  // Renames the launcher's copy. Held open by another program it stays as it is: no reason not to start.
+  const turn = (to) => {
+    try {
+      whenFree(() => modrinth.setModEnabled(instanceId, tracked.filename, to));
+      return true;
+    } catch (err) {
+      notes.push(`Couldn't turn ViaFabricPlus ${to ? 'on' : 'off'} this time (${err?.message || err}).`);
+      return false;
+    }
+  };
   // A tracked entry whose jar is gone and nothing else there: install again.
   const first = plan({ jars, tracked, newest: undefined, on });
   if (first.action === 'own') {
@@ -101,21 +107,21 @@ async function ensure(instanceId, progress = () => {}, deps = {}) {
     return notes;
   }
   if (first.action === 'off') {
-    if (ours && ours.enabled) {
-      modrinth.setModEnabled(instanceId, tracked.filename, false);
+    if (ours && ours.enabled && turn(false)) {
       notes.push('Turned off ViaFabricPlus: Stellar joins servers on its own Minecraft version. Switch on "Join servers on other versions" in the launcher to use it again.');
     }
     return notes;
   }
   // Switched on: the launcher's copy, if it was off, comes back on.
   if (ours && !ours.enabled) {
-    modrinth.setModEnabled(instanceId, tracked.filename, true);
+    if (!turn(true)) return notes;
     jars = jarsIn(modsDir);
   }
 
   let newest;
+  // With a copy already there one try is enough: Play shouldn't wait for a slow Modrinth.
   try {
-    newest = newestOf(await compatibleVersions(PROJECT_ID, instance.mcVersion, 'fabric'));
+    newest = newestOf(await compatibleVersions(PROJECT_ID, instance.mcVersion, 'fabric', { tries: ours ? 1 : 2 }));
   } catch (err) {
     notes.push(`Couldn't check Modrinth for ViaFabricPlus (${err?.message || err}); starting with what this instance has.`);
     return notes;
@@ -161,4 +167,4 @@ function followModSwitch(instanceId, filename, enabled) {
   if (tracked && tracked.filename === String(filename).replace(/\.disabled$/, '')) instances.set(instanceId, { viaFabricPlus: Boolean(enabled) });
 }
 
-module.exports = { ensure, plan, info, setWanted, followModSwitch, wanted, jarsIn, trackedEntry, newestOf, SLUG, PROJECT_ID, MOD_ID };
+module.exports = { ensure, plan, info, setWanted, followModSwitch, wanted, jarsIn, jarModId, trackedEntry, newestOf, SLUG, PROJECT_ID, MOD_ID };

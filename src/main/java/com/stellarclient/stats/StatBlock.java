@@ -1,7 +1,7 @@
 package com.stellarclient.stats;
 
 /** One set of statistics: all-time, or a single session. Saved as JSON, so the fields stay plain. */
-public class StatBlock {
+public class StatBlock implements Cloneable {
 	public int kills;
 	public int deaths;
 	public int hits;
@@ -20,6 +20,15 @@ public class StatBlock {
 	public int fpsSamples;
 	public long pingSum;
 	public int pingSamples;
+
+	/** The numbers as they are now, for saving in the background. */
+	StatBlock copy() {
+		try {
+			return (StatBlock) super.clone();
+		} catch (CloneNotSupportedException e) {
+			throw new AssertionError(e);
+		}
+	}
 
 	public String kdr() {
 		return String.format(java.util.Locale.ROOT, "%.2f", deaths == 0 ? kills : (double) kills / deaths);

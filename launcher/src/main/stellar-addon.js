@@ -11,6 +11,7 @@ const path = require('path');
 const AdmZip = require('adm-zip');
 const instances = require('./instances');
 const modrinth = require('./modrinth');
+const { whenFree, isHeld } = require('./safe-json');
 const stellar = require('./stellar');
 const wardrobe = require('./wardrobe');
 const { latestFabricLoader } = require('./versions');
@@ -301,8 +302,14 @@ async function prepare(instanceId, progress = () => {}, deps = {}) {
 
   if (jar) {
     progress({ stage: 'Installing Stellar Client', done: 0, total: 1 });
-    fs.rmSync(`${target}.disabled`, { force: true });
-    fs.copyFileSync(jar, target);
+    try {
+      whenFree(() => fs.copyFileSync(jar, target));
+      fs.rmSync(`${target}.disabled`, { force: true });
+    } catch (err) {
+      const left = isHeld(err) && modMeta(target);
+      if (!left || !fits(left)) throw err;
+      notes.push('Another program has the Stellar Client jar open, so it couldn\'t be renewed; starting with the one this instance has.');
+    }
   }
   // cosmetics picked in the launcher since the last game
   try {

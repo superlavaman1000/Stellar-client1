@@ -406,7 +406,11 @@ public final class SocialClient {
 			}
 			case "emote" -> com.stellarclient.emotes.Emotes.receive(msg);
 			case "sync_saved" -> com.stellarclient.sync.StellarSync.onSaved(msg.get("at").getAsLong());
-			case "sync_data" -> com.stellarclient.sync.StellarSync.onData(msg.get("data").isJsonNull() ? null : msg.get("data"), msg.get("at").getAsLong());
+			case "sync_data" -> {
+				// Restoring replaces files (statistics): let a save of the old ones finish first, or it would land on top.
+				com.stellarclient.data.SaveQueue.flush(2000);
+				com.stellarclient.sync.StellarSync.onData(msg.get("data").isJsonNull() ? null : msg.get("data"), msg.get("at").getAsLong());
+			}
 			case "workshop_list" -> com.stellarclient.workshop.Workshop.onList(msg.getAsJsonArray("items"));
 			case "workshop_updated" -> com.stellarclient.workshop.Workshop.onUpdated(msg.getAsJsonObject("item"));
 			case "workshop_published" -> com.stellarclient.workshop.Workshop.onPublished(msg.getAsJsonObject("item"));

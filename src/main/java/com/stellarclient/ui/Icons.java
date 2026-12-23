@@ -131,6 +131,7 @@ public final class Icons {
 		m.put("camera", "camera");
 		m.put("fullbright", "lightbulb");
 		m.put("no_fog", "cloud-slash");
+		m.put("world_look", "moon-stars");
 		m.put("clear_water", "drop");
 		m.put("clear_lava", "fire");
 		m.put("overlays", "eye-slash");
@@ -148,6 +149,8 @@ public final class Icons {
 		m.put("speed", "speedometer");
 		m.put("clock", "clock");
 		m.put("session", "hourglass-simple");
+		m.put("stopwatch", "timer");
+		m.put("custom_text", "chat-centered-text");
 		m.put("biome", "tree-evergreen");
 		m.put("xp", "star");
 		m.put("resource_packs", "stack");
@@ -167,10 +170,13 @@ public final class Icons {
 		m.put("day", "sun-horizon");
 		m.put("nether_coords", "arrows-left-right");
 		m.put("light_level", "sun-dim");
+		m.put("chunk_borders", "squares-four");
 		m.put("toggle_sprint", "person-simple-run");
 		m.put("toggle_sneak", "person-simple-walk");
 		m.put("keybinds", KEYBINDS);
 		m.put("inventory_tools", "package");
+		m.put("hotbar", "lock");
+		m.put("scrollable_tooltips", "mouse");
 		m.put("cosmetics", "coat-hanger");
 		m.put("emotes", "person-arms-spread");
 		m.put("badges", "seal-check");

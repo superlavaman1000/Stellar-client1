@@ -40,6 +40,9 @@ public final class HudStyle {
 	public static final String[] PRESETS = {CUSTOM, "Stellar", "Minimal", "Glass", "Solid", "Outline", "Rounded", "Neon"};
 
 	private static Look active;
+	/** The global look, read once for all elements while the HUD is drawn ({@link #startHud}); null otherwise. */
+	private static Look shared;
+	private static boolean sharing;
 	/** The Customize preview draws elements with the global style even when they have their own. */
 	public static boolean forceGlobal;
 
@@ -61,6 +64,17 @@ public final class HudStyle {
 		active = before;
 	}
 
+	/** The HUD starts drawing: nothing can change the settings until {@link #endHud}, so they are read only once. */
+	static void startHud() {
+		shared = null;
+		sharing = true;
+	}
+
+	static void endHud() {
+		shared = null;
+		sharing = false;
+	}
+
 	/** Whether text asked to have a shadow keeps it. */
 	public static boolean shadow(boolean wanted) {
 		return wanted && (active == null || active.shadow);
@@ -68,6 +82,12 @@ public final class HudStyle {
 
 	/** The global style from the Customize page. */
 	public static Look global() {
+		if (!sharing) return read();
+		if (shared == null) shared = read();
+		return shared;
+	}
+
+	private static Look read() {
 		CustomizeModule c = Modules.CUSTOMIZE;
 		int alpha = (int) Math.round(c.hudOpacity.get() * 2.55);
 		int accent = c.hudBorderColor.get();

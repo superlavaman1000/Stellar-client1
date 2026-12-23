@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.stellarclient.StellarClient;
+import com.stellarclient.data.SaveQueue;
 import com.stellarclient.hud.StellarHud;
 import com.stellarclient.module.Modules;
 import com.stellarclient.social.Notifications;
@@ -59,13 +60,10 @@ public final class StellarInsights {
 		return fights;
 	}
 
+	/** Saves in the background. A fight never changes once it is in the list, so a copy of the list is enough. */
 	private static void save() {
-		try {
-			Files.createDirectories(FILE.getParent());
-			Files.writeString(FILE, GSON.toJson(fights()));
-		} catch (Exception e) {
-			StellarClient.LOGGER.warn("Couldn't save insights", e);
-		}
+		List<Fight> now = new ArrayList<>(fights());
+		SaveQueue.write(FILE, () -> GSON.toJson(now));
 	}
 
 	private static boolean on() {

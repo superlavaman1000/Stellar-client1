@@ -23,14 +23,38 @@ public abstract class TextModule extends HudModule {
 	/** The label after the value, drawn in the accent color, e.g. "FPS". */
 	protected abstract String label(Minecraft mc);
 
-	private String line(Minecraft mc) {
-		String label = label(mc);
-		return label.isEmpty() ? value(mc) : value(mc) + " " + label;
+	/** The strings of the drawing going on, asked once; null outside of one. */
+	private String value, label;
+	/** The last strings measured, and how wide the whole line and the value with its space are. */
+	private String measuredValue, measuredLabel;
+	private int measuredFonts;
+	private int lineWidth, valueWidth;
+
+	@Override
+	protected void forget() {
+		value = null;
+		label = null;
+	}
+
+	/** Asks for the value and label (once per drawing) and measures them when they changed. */
+	private void build(Minecraft mc) {
+		if (value == null || !holding()) {
+			value = value(mc);
+			if (value == null) value = "";
+			label = label(mc);
+		}
+		if (value.equals(measuredValue) && label.equals(measuredLabel) && measuredFonts == HudText.generation()) return;
+		measuredValue = value;
+		measuredLabel = label;
+		measuredFonts = HudText.generation();
+		lineWidth = mc.font.width(label.isEmpty() ? value : value + " " + label);
+		valueWidth = mc.font.width(value + " ");
 	}
 
 	@Override
 	public int width(Minecraft mc) {
-		return mc.font.width(line(mc)) + (PAD_X + extraPadding()) * 2;
+		build(mc);
+		return lineWidth + (PAD_X + extraPadding()) * 2;
 	}
 
 	@Override
@@ -40,11 +64,11 @@ public abstract class TextModule extends HudModule {
 
 	@Override
 	public void render(GuiGraphicsExtractor g, Minecraft mc, int left, int top) {
-		String value = value(mc);
-		accentPanel(g, left, top, width(mc), height(mc));
+		build(mc);
+		accentPanel(g, left, top, unscaledWidth(mc), unscaledHeight(mc));
 		int px = PAD_X + extraPadding();
 		int py = PAD_Y + extraPadding();
-		g.text(mc.font, value, left + px, top + py, text(), true);
-		g.text(mc.font, label(mc), left + px + mc.font.width(value + " "), top + py, accent(), true);
+		HudText.draw(g, mc.font, value, left + px, top + py, text(), true);
+		if (!label.isEmpty()) HudText.draw(g, mc.font, label, left + px + valueWidth, top + py, accent(), true);
 	}
 }

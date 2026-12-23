@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Cài đặt và chia sẻ hồ sơ",
             "desc": "Nút Cài đặt trên mọi hồ sơ, giống Modrinth App: tên và biểu tượng, nhân bản, phiên bản Minecraft và Fabric, sửa chữa, bộ nhớ, Java (có Dò tìm), tham số Java, biến môi trường, kích thước cửa sổ và launch hook. Xuất hồ sơ thành một tệp .mrpack nhỏ để gửi cho bạn bè: mod từ Modrinth được đưa vào dưới dạng liên kết, và tệp mở được trong Stellar Launcher, Modrinth App và Prism Launcher."
+          },
+          "steady": {
+            "title": "Game vẫn chạy tiếp",
+            "desc": "Đóng launcher mà game của bạn vẫn mở. Các lượt tải bị treo sẽ tự thử lại, và những phiên bản đã cài vẫn khởi động khi không có internet."
+          },
+          "extras": {
+            "title": "Xem lại và ngoại hình",
+            "desc": "Thêm Flashback (ghi và xem lại các trận của bạn), 3D Skin Layers và Not Enough Animations từ Modrinth trong thẻ Optimizations."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "HUD server",
             "desc": "Di chuyển, đổi kích thước hoặc ẩn bảng điểm của server, và xem ping theo mili giây trong danh sách Tab."
+          },
+          "texts": {
+            "title": "Đồng hồ bấm giờ và dòng chữ riêng",
+            "desc": "Đồng hồ bấm giờ dùng phím, và một dòng do bạn tự viết với giá trị trực tiếp như FPS, ping, tọa độ, máy chủ và giờ."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Tọa độ Nether",
             "desc": "Tọa độ Overworld và Nether được quy đổi sẵn cho bạn."
+          },
+          "borders": {
+            "title": "Viền chunk",
+            "desc": "Các cạnh của chunk bạn đang đứng, giống F3+G, bằng một công tắc."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Âm thanh trực quan",
             "desc": "Hiển thị tiếng bước chân, đòn đánh, vụ nổ, ngọc ender, rương và cung trên màn hình, kèm khoảng cách và ở trên hay dưới bạn. Mặc định tắt."
+          },
+          "worldlook": {
+            "title": "Thời gian và thời tiết",
+            "desc": "Chọn thời gian trong ngày và thời tiết bạn nhìn thấy: quang đãng, mưa, giông hoặc tuyết. Chỉ hình ảnh của bạn thay đổi, thế giới thì không."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect và Smart Disconnect",
             "desc": "Nút Kết nối lại khi bạn mất kết nối, có thể bật đếm ngược tự vào lại, và một bước xác nhận trước khi bạn lỡ tay ngắt kết nối."
+          },
+          "heads": {
+            "title": "Đầu người chơi và lịch sử dài hơn",
+            "desc": "Xem khuôn mặt người gửi trước tin nhắn chat (Minecraft 1.21.9 trở lên) và giữ tới 1000 dòng chat thay vì 100."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "Giới hạn FPS khi chạy nền",
             "desc": "Giảm FPS khi bạn chuyển sang cửa sổ khác hoặc đang ở menu chính, để tiết kiệm điện và giữ PC mát."
+          },
+          "crowds": {
+            "title": "Nhanh giữa đám đông",
+            "desc": "Với 40 người chơi trong tầm nhìn, ai cũng mang cosmetic, phiên bản 0.12.8 tăng từ 24 lên 219 FPS, đo trên PC dùng RTX 4060 Ti."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Luật server",
             "desc": "Tắt các tính năng server cấm khi bạn đang ở đó, và tuân theo các tín hiệu fair-play server gửi. Những tính năng một số server không cho phép đều được gắn nhãn trong menu."
+          },
+          "hotbar": {
+            "title": "Khóa ô và thanh hotbar",
+            "desc": "Khóa một ô để không lỡ tay vứt, Shift+nhấp hay đổi vật phẩm trong đó. Đảo chiều con lăn, cho dừng ở hai đầu hoặc tắt đi. Chú thích cao hơn màn hình cũng cuộn được."
           }
         }
       }

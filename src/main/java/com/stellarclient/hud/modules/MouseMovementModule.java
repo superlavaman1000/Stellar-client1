@@ -1,6 +1,7 @@
 package com.stellarclient.hud.modules;
 
 import com.stellarclient.hud.HudModule;
+import com.stellarclient.hud.Quads;
 import com.stellarclient.module.Category;
 import com.stellarclient.setting.NumberSetting;
 import net.minecraft.client.Minecraft;
@@ -67,16 +68,18 @@ public class MouseMovementModule extends HudModule {
 		if (mc.player != null) sample(mc);
 		accentPanel(g, left, top, SIZE, SIZE);
 		int cx = left + SIZE / 2, cy = top + SIZE / 2;
-		g.fill(cx, top + 3, cx + 1, top + SIZE - 3, 0x22FFFFFF);
-		g.fill(left + 3, cy, left + SIZE - 3, cy + 1, 0x22FFFFFF);
+		Quads q = new Quads(g, TRAIL + 2);
+		q.fill(cx, top + 3, cx + 1, top + SIZE - 3, 0x22FFFFFF);
+		q.fill(left + 3, cy, left + SIZE - 3, cy + 1, 0x22FFFFFF);
 		int accent = accent() & 0xFFFFFF;
 		for (int i = 1; i < TRAIL; i++) {
 			int idx = Math.floorMod(head - i, TRAIL);
 			int alpha = (int) (0x90 * (1 - i / (float) TRAIL));
 			int x = cx + Math.round(trailX[idx]), y = cy + Math.round(trailY[idx]);
-			g.fill(x - 1, y - 1, x + 1, y + 1, alpha << 24 | accent);
+			q.fill(x - 1, y - 1, x + 1, y + 1, alpha << 24 | accent);
 		}
 		int x = cx + Math.round(dotX), y = cy + Math.round(dotY);
-		g.fill(x - 2, y - 2, x + 2, y + 2, 0xFF000000 | accent);
+		q.fill(x - 2, y - 2, x + 2, y + 2, 0xFF000000 | accent);
+		q.draw();
 	}
 }

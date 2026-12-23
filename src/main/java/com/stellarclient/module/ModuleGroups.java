@@ -43,7 +43,7 @@ public final class ModuleGroups {
 	public static final List<Group> GROUPS = List.of(
 		new Group("info", "Info Displays", "Ping, speed, clock, biome, TPS, memory and other readouts.",
 			List.of("ping", "connection", "speed", "clock", "session", "biome", "direction", "nether_coords", "light_level", "day", "xp",
-				"server", "players", "tps", "memory", "cpu", "frame_time", "resource_packs", "music", "mouse_movement")),
+				"server", "players", "tps", "memory", "cpu", "frame_time", "resource_packs", "music", "mouse_movement", "stopwatch", "custom_text")),
 		new Group("counters", "Item Counters", "Totems, pearls, arrows, gapples, potions and your held item.",
 			List.of("totem_counter", "pearl_counter", "arrow_counter", "gapple_counter", "potion_counter", "item_counter",
 				"held_item", "elytra", "inventory_hud")),
@@ -72,7 +72,8 @@ public final class ModuleGroups {
 		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset",
 		"kits", "emotes", "sounds", "clear_lava", "locator_heads",
 		"shield_fixes", "lower_shield",
-		"server_version", "custom_music", "visual_audio");
+		"server_version", "custom_music", "visual_audio",
+		"world_look", "chunk_borders", "stopwatch", "custom_text", "hotbar", "scrollable_tooltips");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -125,6 +126,12 @@ public final class ModuleGroups {
 		Map.entry("tnt_timer", "tnt countdown fuse timer explosion"),
 		Map.entry("jump_reset", "jump reset jumpreset knockback kb velocity"),
 		Map.entry("no_fog", "fog render distance"),
+		Map.entry("world_look", "time changer weather changer day night clear rain snow thunder sun moon sky"),
+		Map.entry("chunk_borders", "f3 g chunk grid border lines"),
+		Map.entry("stopwatch", "timer speedrun chronometer clock"),
+		Map.entry("custom_text", "own text label watermark placeholder"),
+		Map.entry("hotbar", "scroll wheel slot lock locked slots item lock drop wrap reverse"),
+		Map.entry("scrollable_tooltips", "tooltip scroll lore long item description"),
 		Map.entry("locator_heads", "locator bar heads faces players dots waypoints"),
 		Map.entry("clear_water", "underwater fog water"),
 		Map.entry("clear_lava", "lava fog see in lava nether dark"),

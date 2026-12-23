@@ -20,6 +20,9 @@ public final class Model {
 		HEAD, BODY, ROOT
 	}
 
+	/** Blocks from the camera beyond which parts are drawn from their coarser copies: the detail is smaller than a pixel there. */
+	private static final double FAR = 12, FARTHER = 26;
+
 	/** Moves a part each frame; t is in ticks, move is how fast the wearer is walking (0 to about 1). */
 	@FunctionalInterface
 	public interface Motion {
@@ -94,6 +97,8 @@ public final class Model {
 		 * wearer is far away (the fine detail is smaller than a screen pixel there); otherwise null.
 		 */
 		public final Mesh far;
+		/** For wearers further off still: whole-pixel voxels, or null for parts that are as coarse as that already. */
+		public final Mesh farther;
 		/** The voxels the mesh was baked from (for exporting the model). */
 		public final Voxels voxels;
 		public final Anchor anchor;
@@ -109,7 +114,9 @@ public final class Model {
 		Part(Voxels voxels, Anchor anchor) {
 			this.voxels = voxels;
 			this.mesh = voxels.bake();
-			this.far = voxels.res < 0.5f ? voxels.coarse().bake() : null;
+			Voxels half = voxels.res < 0.5f ? voxels.coarse() : null;
+			this.far = half == null ? null : half.bake();
+			this.farther = voxels.res < 1 ? (half == null ? voxels : half).coarse().bake() : null;
 			this.anchor = anchor;
 		}
 
@@ -170,6 +177,12 @@ public final class Model {
 		public Part riding(Motion riding) {
 			this.riding = riding;
 			return this;
+		}
+
+		/** The mesh to draw from this far away (blocks, squared; closer when zoomed in, see CosmeticsLayer.seenDistanceSq). */
+		public Mesh at(double distanceSq) {
+			if (farther != null && distanceSq > FARTHER * FARTHER) return farther;
+			return far != null && distanceSq > FAR * FAR ? far : mesh;
 		}
 
 		/** The part's full placement for time t: base placement, then its motion. */

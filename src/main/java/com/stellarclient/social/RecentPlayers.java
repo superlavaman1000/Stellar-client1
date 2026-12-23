@@ -7,9 +7,9 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.stellarclient.StellarClient;
 import com.stellarclient.config.Profiles;
+import com.stellarclient.data.SaveQueue;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -56,6 +56,9 @@ public final class RecentPlayers {
 				show();
 				return 1;
 			}))));
+		SaveQueue.beforeStop(() -> {
+			if (dirty) save();
+		});
 	}
 
 	private static void ensureLoaded() {
@@ -70,15 +73,10 @@ public final class RecentPlayers {
 		}
 	}
 
+	/** Saves in the background; list() is a new list of records, so it is a snapshot already. */
 	private static void save() {
-		try {
-			Files.createDirectories(FILE.getParent());
-			try (Writer writer = Files.newBufferedWriter(FILE)) {
-				GSON.toJson(list(), writer);
-			}
-		} catch (IOException e) {
-			StellarClient.LOGGER.warn("Couldn't save recent players", e);
-		}
+		List<Seen> now = list();
+		SaveQueue.write(FILE, () -> GSON.toJson(now));
 		dirty = false;
 	}
 

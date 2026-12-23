@@ -336,6 +336,14 @@
           "profiles": {
             "title": "Profile settings and sharing",
             "desc": "A Settings button on every profile, like the Modrinth App's: name and icon, duplicate, Minecraft and Fabric version, repair, memory, Java (with Detect), Java arguments, environment variables, window size and launch hooks. Export a profile as a small .mrpack file to send to friends: mods from Modrinth go in as links, and it opens in Stellar Launcher, the Modrinth App and Prism Launcher."
+          },
+          "steady": {
+            "title": "Keeps your game running",
+            "desc": "Close the launcher and your game stays open. Downloads that stall try again by themselves, and versions you've installed start without internet."
+          },
+          "extras": {
+            "title": "Replays and looks",
+            "desc": "Add Flashback (record and replay your games), 3D Skin Layers and Not Enough Animations from Modrinth in the Optimizations tab."
           }
         }
       },
@@ -366,6 +374,10 @@
           "serverhud": {
             "title": "Server HUD",
             "desc": "Move, resize or hide the server's scoreboard, and see ping in milliseconds in the tab list."
+          },
+          "texts": {
+            "title": "Stopwatch and your own text",
+            "desc": "A stopwatch with keys, and a line you write yourself with live values such as FPS, ping, coordinates, server and time."
           }
         }
       },
@@ -396,6 +408,10 @@
           "nether": {
             "title": "Nether coordinates",
             "desc": "Overworld and Nether coordinates converted for you."
+          },
+          "borders": {
+            "title": "Chunk Borders",
+            "desc": "The edges of the chunk you're in, like F3+G, as a switch."
           }
         }
       },
@@ -446,6 +462,10 @@
           "vsounds": {
             "title": "Visual Sounds",
             "desc": "Shows footsteps, hits, explosions, pearls, chests and bows on screen, with distance and whether they're above or below you. Off by default."
+          },
+          "worldlook": {
+            "title": "Time and Weather",
+            "desc": "Pick the time of day and the weather you see: clear, rain, thunder or snow. Only your view changes, not the world."
           }
         }
       },
@@ -468,6 +488,10 @@
           "reconnect": {
             "title": "Auto Reconnect and Smart Disconnect",
             "desc": "A Reconnect button when you lose connection with an optional rejoin countdown, and a check before you disconnect by mistake."
+          },
+          "heads": {
+            "title": "Player heads and longer history",
+            "desc": "See the sender's face in front of chat messages (Minecraft 1.21.9 and newer), and keep up to 1000 lines of chat instead of 100."
           }
         }
       },
@@ -572,6 +596,10 @@
           "bgfps": {
             "title": "Background FPS limit",
             "desc": "Lowers FPS while you're tabbed out or in the main menus, to save power and keep your PC cool."
+          },
+          "crowds": {
+            "title": "Fast in a crowd",
+            "desc": "With 40 players in view, all wearing cosmetics, version 0.12.8 went from 24 to 219 FPS, measured on a PC with an RTX 4060 Ti."
           }
         }
       },
@@ -606,6 +634,10 @@
           "rules": {
             "title": "Server rules",
             "desc": "Switches off features a server forbids while you're there, and follows the fair-play signals servers send. Features some servers don't allow are tagged in the menu."
+          },
+          "hotbar": {
+            "title": "Locked slots and hotbar",
+            "desc": "Lock a slot so you can't drop, shift-click or swap its item by accident. Reverse the scroll wheel, stop it at the ends or switch it off. Tooltips taller than the screen scroll too."
           }
         }
       }

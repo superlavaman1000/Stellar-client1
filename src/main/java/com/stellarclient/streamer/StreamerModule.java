@@ -4,9 +4,15 @@ import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.setting.BooleanSetting;
 import com.stellarclient.setting.ModeSetting;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -67,26 +73,62 @@ public class StreamerModule extends Module {
 		return enabled && (maskSensitive.get() || !names.is("Off"));
 	}
 
+	// What the rules below were made for. They are checked for every name tag and tab list row in every frame,
+	// and only made again when one of these changes.
+	private boolean ready, forMask, forEveryone;
+	private String forServer, forMe;
+	private final List<String> forNames = new ArrayList<>();
+	private Pattern serverAddress;
+	private NameHider hider;
+	/** Texts already cleaned with these rules: name tags and the tab list ask for the same ones every frame. */
+	private final Map<String, String> cleaned = new HashMap<>();
+	private static final int MAX_CLEANED = 1000;
+
+	private void prepare(Minecraft mc) {
+		boolean mask = maskSensitive.get();
+		ServerData server = mask ? mc.getCurrentServer() : null;
+		String address = server != null && server.ip != null && server.ip.length() > 3 ? server.ip : null;
+		String me = names.is("Off") || mc.getUser() == null ? null : mc.getUser().getName();
+		boolean everyone = me != null && names.is("Everyone") && mc.getConnection() != null;
+		if (ready && mask == forMask && everyone == forEveryone && Objects.equals(address, forServer) && Objects.equals(me, forMe)
+			&& (!everyone || sameNames(mc))) return;
+		ready = true;
+		forMask = mask;
+		forEveryone = everyone;
+		forServer = address;
+		forMe = me;
+		forNames.clear();
+		if (everyone) for (PlayerInfo info : mc.getConnection().getOnlinePlayers()) forNames.add(info.getProfile().name());
+		serverAddress = address == null ? null : Pattern.compile(Pattern.quote(address), Pattern.CASE_INSENSITIVE);
+		hider = me == null ? null : new NameHider(me, MY_ALIAS, forNames, OTHER_ALIAS);
+		cleaned.clear();
+	}
+
+	/** Whether the same players are online as when the rules were made. */
+	private boolean sameNames(Minecraft mc) {
+		int i = 0;
+		for (PlayerInfo info : mc.getConnection().getOnlinePlayers()) {
+			if (i >= forNames.size() || !Objects.equals(forNames.get(i), info.getProfile().name())) return false;
+			i++;
+		}
+		return i == forNames.size();
+	}
+
 	/** The text with IPs, emails, the server address and player names replaced. */
 	public String clean(String text) {
 		if (!enabled) return text;
-		Minecraft mc = Minecraft.getInstance();
+		prepare(Minecraft.getInstance());
+		String known = cleaned.get(text);
+		if (known != null) return known;
 		String out = text;
-		if (maskSensitive.get()) {
+		if (forMask) {
 			out = IPV4.matcher(out).replaceAll("***.***.***.***");
 			out = EMAIL.matcher(out).replaceAll("hidden@email");
-			ServerData server = mc.getCurrentServer();
-			if (server != null && server.ip != null && server.ip.length() > 3) out = replaceIgnoreCase(out, server.ip, "hidden server");
+			if (serverAddress != null) out = serverAddress.matcher(out).replaceAll("hidden server");
 		}
-		if (!names.is("Off") && mc.getUser() != null) {
-			out = replaceWord(out, mc.getUser().getName(), MY_ALIAS);
-			if (names.is("Everyone") && mc.getConnection() != null) {
-				for (var info : mc.getConnection().getOnlinePlayers()) {
-					String name = info.getProfile().name();
-					if (!name.equalsIgnoreCase(mc.getUser().getName())) out = replaceWord(out, name, OTHER_ALIAS);
-				}
-			}
-		}
+		if (hider != null) out = hider.hide(out);
+		if (cleaned.size() >= MAX_CLEANED) cleaned.clear();
+		cleaned.put(text, out);
 		return out;
 	}
 
@@ -109,14 +151,5 @@ public class StreamerModule extends Module {
 		if (clean(before).equals(before)) return message;
 		// Names can span pieces rarely; replacing per piece keeps styles, which matters more.
 		return rewrite(message, this::clean);
-	}
-
-	private static String replaceWord(String text, String word, String with) {
-		if (word == null || word.isEmpty()) return text;
-		return Pattern.compile("(?i)(?<![A-Za-z0-9_])" + Pattern.quote(word) + "(?![A-Za-z0-9_])").matcher(text).replaceAll(with);
-	}
-
-	private static String replaceIgnoreCase(String text, String find, String with) {
-		return Pattern.compile(Pattern.quote(find), Pattern.CASE_INSENSITIVE).matcher(text).replaceAll(with);
 	}
 }

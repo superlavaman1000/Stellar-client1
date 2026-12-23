@@ -30,6 +30,9 @@ public final class ServerRules {
 		}
 	}
 
+	/** Features a rule can name besides whole modules. The launcher's server-rules test reads this list. */
+	public static final Set<String> PARTS = Set.of("minimap_radar", "minimap_caves", "crystal_optimizer");
+
 	private static List<Rule> rules = List.of();
 	/** The rule for the server you're on, or null. */
 	private static Rule current;
@@ -64,12 +67,17 @@ public final class ServerRules {
 		List<Rule> list = new ArrayList<>();
 		if (json.has("servers")) {
 			for (JsonElement e : json.getAsJsonArray("servers")) {
-				JsonObject o = e.getAsJsonObject();
-				List<String> match = new ArrayList<>();
-				o.getAsJsonArray("match").forEach(m -> match.add(m.getAsString().toLowerCase(Locale.ROOT)));
-				Set<String> off = new java.util.HashSet<>();
-				o.getAsJsonArray("off").forEach(m -> off.add(m.getAsString()));
-				list.add(new Rule(o.get("name").getAsString(), match, off, o.has("why") ? o.get("why").getAsString() : ""));
+				// Fields this version doesn't know (source, read, note) are for people; a broken entry is left out.
+				try {
+					JsonObject o = e.getAsJsonObject();
+					List<String> match = new ArrayList<>();
+					o.getAsJsonArray("match").forEach(m -> match.add(m.getAsString().toLowerCase(Locale.ROOT)));
+					Set<String> off = new java.util.HashSet<>();
+					o.getAsJsonArray("off").forEach(m -> off.add(m.getAsString()));
+					list.add(new Rule(o.get("name").getAsString(), match, off, o.has("why") ? o.get("why").getAsString() : ""));
+				} catch (RuntimeException ex) {
+					com.stellarclient.StellarClient.LOGGER.warn("Skipped a server rule that couldn't be read: {}", ex.toString());
+				}
 			}
 		}
 		rules = list;
@@ -95,14 +103,36 @@ public final class ServerRules {
 
 	/** Switches to the rules for host ("" = none). Public for the game tests. */
 	public static void apply(String host, boolean announce) {
-		// Put back what the last server's rules switched off.
+		lift();
+		Rule rule = null;
+		for (Rule r : rules) if (!host.isEmpty() && r.matches(host)) rule = r;
+		if (rule != null) enforce(rule, announce);
+	}
+
+	/** Puts back what the server's rules switched off. */
+	private static void lift() {
 		current = null;
 		for (Map.Entry<Module, Boolean> e : SUSPENDED.entrySet()) if (e.getValue()) e.getKey().setEnabled(true);
 		SUSPENDED.clear();
+	}
 
-		Rule rule = null;
-		for (Rule r : rules) if (!host.isEmpty() && r.matches(host)) rule = r;
-		if (rule == null) return;
+	/** Runs {@code load}, which sets modules from a profile or config, so it can't switch on what this server forbids. */
+	public static void whileLoading(Runnable load) {
+		whileLoading(load, true);
+	}
+
+	/** The same; {@code announce}: say again what is off here. */
+	public static void whileLoading(Runnable load, boolean announce) {
+		Rule rule = current;
+		lift();
+		try {
+			load.run();
+		} finally {
+			if (rule != null) enforce(rule, announce);
+		}
+	}
+
+	private static void enforce(Rule rule, boolean announce) {
 		current = rule;
 		List<String> turnedOff = new ArrayList<>();
 		for (Module m : Modules.all()) {
@@ -115,12 +145,15 @@ public final class ServerRules {
 		}
 		boolean minimapOn = Modules.all().stream().anyMatch(m -> m.id().equals("minimap") && m.enabled);
 		if (rule.off().contains("minimap_radar") && minimapOn) turnedOff.add("the minimap radar");
+		if (rule.off().contains("minimap_caves") && !rule.off().contains("minimap") && minimapOn && cavesOn()) turnedOff.add("the minimap's cave mode");
+		if (rule.off().contains("clear_lava") && Modules.NO_FOG.enabled && Modules.NO_FOG.lava.get()) turnedOff.add("No Fog in lava");
+		if (rule.off().contains("crystal_optimizer") && Modules.PVP_ENGINE.enabled && Modules.PVP_ENGINE.crystalOptimizer.get()) turnedOff.add("the Crystal Optimizer");
 		if (announce && !turnedOff.isEmpty()) {
 			Notifications.toast(rule.name() + " rules", join(turnedOff) + (turnedOff.size() == 1 ? " is" : " are") + " off on this server.", 0xFFFACC15);
 		}
 	}
 
-	/** False when the server you're on forbids this feature (a module id, minimap_radar or minimap_caves). */
+	/** False when the server you're on forbids this feature (a module id, or one of {@link #PARTS}). */
 	public static boolean allows(String feature) {
 		if (fairPlay && (feature.equals("minimap_radar") || feature.equals("minimap_caves"))) return false;
 		return current == null || !current.off().contains(feature);

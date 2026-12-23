@@ -20,14 +20,15 @@ public final class EntityOutlines {
 	/** Whether outlines are showing right now. */
 	public static boolean active() {
 		Minecraft mc = Minecraft.getInstance();
-		MinimapModule mm = MinimapModule.instance();
-		return mm != null && mm.enabled && mm.tabOutlines.get() && mc.player != null && mc.hasSingleplayerServer()
-			&& mc.options.keyPlayerList.isDown();
+		// Asked for every entity in every frame: the key comes first, which is nearly always up.
+		if (!mc.options.keyPlayerList.isDown() || mc.player == null || !mc.hasSingleplayerServer()) return false;
+		MinimapModule mm = MapScanner.minimap();
+		return mm != null && mm.enabled && mm.tabOutlines.get();
 	}
 
 	/** Whether this entity gets an outline from Stellar. */
 	public static boolean outlines(Entity e) {
-		return e instanceof LivingEntity && e.isAlive() && e != Minecraft.getInstance().player && active();
+		return active() && e instanceof LivingEntity && e.isAlive() && e != Minecraft.getInstance().player;
 	}
 
 	/** The outline's colour for this entity. */

@@ -467,6 +467,9 @@ a.br-title:hover { color: var(--accent-pale); text-decoration: underline; text-d
 .opt-why { flex: none; max-width: 210px; text-align: right; color: var(--text-3); font-size: 12px; }
 .opt-why.is-on { color: #6ee7b7; }
 .opt-spin { flex: none; }
+.opt-pin { flex: none; }
+.opt-pin[aria-pressed="true"] { color: var(--accent-text); }
+.opt-group { margin: 22px 0 10px; font-size: 15px; color: var(--text-hi); }
 .opt-row .switch:disabled { opacity: 0.4; cursor: not-allowed; }
 .opt-not { margin-top: 10px; color: var(--text-3); font-size: 12.5px; }
 .opt-not summary { cursor: pointer; width: fit-content; padding: 4px 0; font-weight: 600; color: var(--text-2); }

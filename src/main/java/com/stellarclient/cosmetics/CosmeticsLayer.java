@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stellarclient.cosmetics.voxel.Mesh;
 import com.stellarclient.cosmetics.voxel.Model;
+import com.stellarclient.cosmetics.voxel.Sheet;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
@@ -35,8 +36,6 @@ import org.joml.Vector3f;
 *///?} else
 public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public static final Identifier WHITE = Identifier.fromNamespaceAndPath("stellar", "textures/cosmetics/white.png");
-	/** Blocks from the camera beyond which models are drawn from their coarser copies (see Model.Part.far). */
-	private static final double FAR = 12;
 	private static final Cosmetic.Slot[] MODEL_SLOTS = {Cosmetic.Slot.HAT, Cosmetic.Slot.BACK, Cosmetic.Slot.PET};
 	/** Per player: the springy copies of the pulls on swinging parts, {drag, its speed, sideways drag, its speed, age, phase}. */
 	private static final Map<Integer, float[]> SPRINGS = new HashMap<>();
@@ -129,8 +128,9 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		float t = state.ageInTicks;
 		float move = Math.min(1, state.walkAnimationSpeed);
 		boolean helmet = !state.headEquipment.isEmpty();
-		// Far away, the finest models are drawn from their coarser copies: the detail is smaller than a pixel there.
-		boolean far = !preview && state.distanceToCameraSq > FAR * FAR;
+		// Far away, the finest models are drawn from their coarser copies: the detail is about a pixel or smaller there.
+		double distanceSq = preview ? 0 : seenDistanceSq(state.distanceToCameraSq);
+		boolean cull = inWorld(state) && MeshEmitter.seenFromCamera();
 		boolean elytra = state.chestEquipment.is(Items.ELYTRA) || state.isFallFlying;
 		boolean chestplate = !state.chestEquipment.isEmpty() && !elytra;
 		pose(state, cape, pose);
@@ -147,7 +147,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			Model model = CosmeticModels.get(c);
 			if (model == null) continue;
 			if (model.follow != null && wearer != null && inWorld(state)) {
-				follower(poseStack, collector, lightCoords, state, wearer, c, model);
+				follower(poseStack, collector, lightCoords, state, wearer, c, model, distanceSq, cull);
 				continue;
 			}
 			Vector3f perch = model.shoulder;
@@ -173,7 +173,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				}
 				if (part.anchor == Model.Anchor.HEAD && helmet) poseStack.scale(1.12f, 1.12f, 1.12f);
 				poseStack.mulPose(part.transform(pose, ride, scratch));
-				submitMesh(collector, poseStack, far && part.far != null ? part.far : part.mesh, lightCoords);
+				submit(collector, poseStack, part.at(distanceSq), lightCoords, cull);
 				poseStack.popPose();
 			}
 		}
@@ -183,7 +183,8 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	 * Draws a pet that follows on its own (a hovering companion, or one that walks behind you) at its own
 	 * place in the world, facing its own way, instead of fixed to the player's model.
 	 */
-	private void follower(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, Entity wearer, Cosmetic c, Model model) {
+	private void follower(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, Entity wearer, Cosmetic c, Model model,
+		double distanceSq, boolean cull) {
 		PetFollowers.Pet pet = PetFollowers.update(wearer, c, model, state);
 		poseStack.pushPose();
 		poseStack.last().set(ORIGIN.last());
@@ -208,7 +209,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		for (Model.Part part : model.parts) {
 			poseStack.pushPose();
 			poseStack.mulPose(part.transform(state.ageInTicks, pet.speed, 0, scratch));
-			submitMesh(collector, poseStack, part.mesh, light);
+			submit(collector, poseStack, part.at(distanceSq), light, cull);
 			poseStack.popPose();
 		}
 		poseStack.popPose();
@@ -326,36 +327,50 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		return true;
 	}
 
+	/**
+	 * How far off something looks: its distance, less when it is zoomed in on (Zoom, a spyglass) or the window has
+	 * more pixels. The distances models get coarser at are for a field of view of 70 on a 1080p screen.
+	 */
+	static double seenDistanceSq(double distanceSq) {
+		Minecraft mc = Minecraft.getInstance();
+		var camera = mc.gameRenderer.mainCamera();
+		double k = Math.tan(Math.toRadians(camera.getFov()) / 2) / Math.tan(Math.toRadians(35)) * 1080 / Math.max(1, mc.getWindow().getHeight());
+		return distanceSq * k * k;
+	}
+
 	/** Draws a baked voxel mesh at the pose: its solid, glowing and see-through faces. */
 	public static void submitMesh(SubmitNodeCollector collector, PoseStack poseStack, Mesh mesh, int light) {
-		submit(collector, poseStack, mesh, light);
+		submit(collector, poseStack, mesh, light, false);
 	}
 
-	private static void submit(SubmitNodeCollector collector, PoseStack poseStack, Mesh mesh, int light) {
-		if (mesh.faces(Mesh.SOLID) > 0) {
-			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WHITE), (pose, buf) -> emit(pose, buf, mesh, Mesh.SOLID, light));
-		}
-		if (mesh.faces(Mesh.GLOW) > 0) {
-			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WHITE),
-				(pose, buf) -> emit(pose, buf, mesh, Mesh.GLOW, LightCoordsUtil.FULL_BRIGHT));
-		}
-		if (mesh.faces(Mesh.GLASS) > 0) {
-			RenderType glass = RenderTypes.entityTranslucent(WHITE);
-			collector.submitCustomGeometry(poseStack, glass, (pose, buf) -> emit(pose, buf, mesh, Mesh.GLASS, light));
-		}
-	}
-
-	private static void emit(PoseStack.Pose pose, VertexConsumer buf, Mesh mesh, int group, int light) {
-		float[] pos = mesh.pos[group];
-		int[] col = mesh.color[group];
-		byte[] dir = mesh.dir[group];
-		for (int f = 0; f < dir.length; f++) {
-			int[] n = Mesh.DIRS[dir[f]];
-			for (int k = 0; k < 4; k++) {
-				int i = (f * 4 + k) * 3;
-				buf.addVertex(pose, pos[i], pos[i + 1], pos[i + 2]).setColor(col[f * 4 + k]).setUv(0.5f, 0.5f)
-					.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, n[0], n[1], n[2]);
+	/** {@code fromCamera}: the pose's origin is the camera, so faces turned away from it can be left out (see {@link MeshEmitter}). */
+	private static void submit(SubmitNodeCollector collector, PoseStack poseStack, Mesh mesh, int light, boolean fromCamera) {
+		boolean cull = fromCamera && mesh.closed;
+		if (mesh.slices != null) {
+			Identifier picture = CosmeticTextures.sheet(mesh.slices.sheet);
+			Sheet.Slices s = mesh.slices;
+			if (s.count(Mesh.SOLID) > 0) {
+				collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(picture), (pose, buf) -> MeshEmitter.emit(pose, buf, s, Mesh.SOLID, light, cull));
 			}
+			if (s.count(Mesh.GLOW) > 0) {
+				collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(picture),
+					(pose, buf) -> MeshEmitter.emit(pose, buf, s, Mesh.GLOW, LightCoordsUtil.FULL_BRIGHT, cull));
+			}
+		}
+		if (mesh.slices == null && mesh.faces(Mesh.SOLID) > 0) {
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WHITE), (pose, buf) -> MeshEmitter.emit(pose, buf, mesh, Mesh.SOLID, light, cull));
+		}
+		if (mesh.slices == null && mesh.faces(Mesh.GLOW) > 0) {
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WHITE),
+				(pose, buf) -> MeshEmitter.emit(pose, buf, mesh, Mesh.GLOW, LightCoordsUtil.FULL_BRIGHT, cull));
+		}
+		Sheet.Slices tiles = mesh.glass;
+		if (tiles != null) {
+			collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(CosmeticTextures.sheet(tiles.sheet)),
+				(pose, buf) -> MeshEmitter.emit(pose, buf, tiles, Mesh.GLASS, light, false));
+		} else if (mesh.faces(Mesh.GLASS) > 0) {
+			RenderType glass = RenderTypes.entityTranslucent(WHITE);
+			collector.submitCustomGeometry(poseStack, glass, (pose, buf) -> MeshEmitter.emit(pose, buf, mesh, Mesh.GLASS, light, false));
 		}
 	}
 }

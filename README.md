@@ -24,6 +24,7 @@ Stellar plays **Minecraft 26.3** with Fabric.
 - **Library:** extra profiles for any Minecraft version, vanilla or Fabric, each with its own mods, worlds and settings.
 - **Browse:** mods, modpacks, resource packs and shaders from Modrinth, installed with everything they need. **PvP Styles** lists the mods and packs players use for each PvP style.
 - **Updates itself** and keeps the Stellar mod up to date.
+- **Keeps your game running** when you close the launcher, tries stalled downloads again, and starts installed versions without internet.
 - **Crash help:** when the game crashes, Stellar explains what went wrong in plain words and offers a fix.
 - **Friends, parties and messages** (see [Stellar Social](#stellar-social)).
 
@@ -31,6 +32,7 @@ Stellar plays **Minecraft 26.3** with Fabric.
 
 - **HUD:** 35+ modules such as FPS, potion effects, armor, coordinates, keystrokes, CPS, ping, speed and more, each movable in the HUD editor.
 - **Zoom (C), Freelook, Fullbright, Block Outline, Hurt Camera and TNT timers.**
+- **Time and Weather, Chunk Borders, Stopwatch and Custom Text:** choose the time and weather you see, show chunk edges, and put a stopwatch or your own line of text on the HUD.
 - **Stellar Practice:** fight a player-shaped bot in your own practice world, with several kits, bot levels and arenas. Start it from the launcher's Practice button, the menu or `/stellar practice`.
 - **Stellar Statistics:** kills, deaths, KDR, combos, accuracy, playtime, distance, FPS and ping, per session and all-time, with an optional summary when you leave.
 - **Stellar Insights:** a report after every fight: a hit timeline, accuracy, misses, crits, lost combos, damage and tips, compared to your usual (`/stellar insights`).
@@ -43,13 +45,14 @@ Stellar plays **Minecraft 26.3** with Fabric.
 - **No Fog and Clear Water:** no rain, Nether, End, boss, lava or powder snow fog, and see far underwater right away without the blue tint. Blindness and Darkness keep their fog, since hiding it would be unfair.
 - **PvP Optimizer:** your shield turns green when it's ready and red while an axe has it disabled, a lower shield and fire overlay so you can see, and no explosion particles or smoke.
 - **Inventory Tools:** shulker box previews, durability percentages, and a second press before dropping valuable items.
+- **Hotbar:** lock slots so you can't drop or move their items by accident, and choose how the scroll wheel works. **Scrollable Tooltips** scroll tooltips taller than the screen.
 - **World:** waypoints (`/stellar waypoint`), death waypoints and nether coordinate conversion.
 - **Minimap and world map:** a minimap with cave mode (underground and in the Nether it shows the caves at your level), player faces, mobs, waypoints, a chunk grid, zoom keys (= and -) and coordinates, facing, biome and time under it. Waypoint Markers show your waypoints in the world with their distance and a beacon beam in their colour (switch beams off for all waypoints in the module, or for one in its editor). The world map (M) has Overworld, Nether and End tabs, a waypoint list, follow (F), a grid (G), slime chunks (S), and the biome, height and chunk under the cursor. The waypoint editor has the name, exact coordinates (or Here), dimension, a 36-colour palette or any hex colour, 12 icons, and switches for showing the waypoint, its beam and its name marker, with a live preview.
 - **Slime chunks:** on the world map (S) and the minimap (setting). In singleplayer Stellar reads the seed itself; for a server, type the seed in on the world map or with `/stellar seed <seed>`.
 - **Stellar Boost, Focus, Orbit and Streamer Mode:** a one-click performance optimizer, a distraction-free competitive mode, a radial quick menu (hold Z), and hiding of servers, coordinates and names.
 - **Configs:** save, share and apply whole setups, including public configs from creators.
 
-Stellar picks video settings that suit your PC when you ask it to, and works with Sodium for the best FPS.
+Stellar picks video settings that suit your PC when you ask it to, and works with Sodium for the best FPS. How fast it is and how that was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## FAQ
 

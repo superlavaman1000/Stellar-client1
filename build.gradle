@@ -114,6 +114,29 @@ loom {
 	}
 }
 
+// Real FPS benchmark (PerfBench, docs/PERFORMANCE.md): "gradlew :26.3:runClientBench" plays a fixed world uncapped and writes
+// build/run/clientBench/bench-result.json. STELLAR_BENCH_MODS=<folder> adds the mod jars in that folder (Sodium...),
+// STELLAR_BENCH_JVM="-XX:+UseZGC ..." adds JVM flags.
+if (project.findProperty('stellar.client_gametests') != 'false' && !obfuscated) loom {
+	runs {
+		clientBench {
+			client()
+			name = "Client Benchmark"
+			source sourceSets.gametest
+			runDir = project.relativePath(rootProject.layout.buildDirectory.dir('run/clientBench').get().asFile)
+			vmArg "-Dstellar.bench=true"
+			vmArg "-Dstellar.social.url=ws://127.0.0.1:1"
+			def benchMods = System.getenv('STELLAR_BENCH_MODS')
+			if (benchMods) vmArg "-Dfabric.addMods=${new File(benchMods).absolutePath}"
+			(System.getenv('STELLAR_BENCH_JVM') ?: '-Xmx4G').split(' ').findAll { it }.each { vmArg it }
+			// STELLAR_BENCH_BACKEND=vulkan or opengl: the graphics API to measure.
+			def benchBackend = System.getenv('STELLAR_BENCH_BACKEND')
+			if (benchBackend) programArgs('--graphicsBackend', benchBackend)
+			ideConfigGenerated false
+		}
+	}
+}
+
 // "gradlew runClientGameTest" runs the game test for the active family only (26.3). Pick another with
 // STELLAR_GAMETEST_MC=26.4 (environment) or -Pstellar.gametest.mc=26.4, or ask for it by path: gradlew :26.4:runClientGameTest
 def gameTestMc = System.getenv('STELLAR_GAMETEST_MC') ?: project.findProperty('stellar.gametest.mc')?.toString()

@@ -142,7 +142,10 @@ public class StellarClient implements ClientModInitializer {
 				if (mc.gui.screen() == null && mc.player != null) mc.gui.setScreen(new com.stellarclient.orbit.OrbitScreen());
 			}
 			while (OPEN_MAP.consumeClick()) {
-				if (mc.gui.screen() == null && mc.player != null) mc.gui.setScreen(new com.stellarclient.map.WorldMapScreen());
+				if (mc.gui.screen() != null || mc.player == null) continue;
+				// a server that forbids minimaps means this one too
+				if (com.stellarclient.data.ServerRules.allows("minimap")) mc.gui.setScreen(new com.stellarclient.map.WorldMapScreen());
+				else com.stellarclient.social.Notifications.toast("World Map", "Off on " + com.stellarclient.data.ServerRules.currentName() + ": its rules don't allow maps.", 0xFFFACC15);
 			}
 			while (OPEN_SOCIAL.consumeClick()) {
 				if (mc.gui.screen() == null) mc.gui.setScreen(new SocialScreen(null));

@@ -2,12 +2,12 @@ package com.stellarclient.hud.modules;
 
 import com.stellarclient.hud.HudModule;
 import com.stellarclient.hud.IconText;
+import com.stellarclient.hud.Remembered;
 import com.stellarclient.hud.SimpleText;
 import com.stellarclient.hud.Stats;
 import com.stellarclient.module.Category;
 import com.stellarclient.pvp.CombatTracker;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -32,11 +32,12 @@ public final class PvpModules {
 	}
 
 	public static List<HudModule> create() {
+		Remembered.Decimal reach = new Remembered.Decimal(2);
 		return List.of(
 			new SimpleText("combo", "Combo Counter", "Hits landed in a row without getting hit.", Category.PVP, 4, row(0), false,
 				mc -> Integer.toString(CombatTracker.combo()), mc -> "Combo", mc -> CombatTracker.combo() > 0),
 			new SimpleText("reach", "Reach Display", "Distance of your last landed hit.", Category.PVP, 4, row(1), false,
-				mc -> String.format(Locale.ROOT, "%.2f", CombatTracker.lastReach(4000)), mc -> "blocks", mc -> CombatTracker.lastReach(4000) >= 0),
+				mc -> reach.of(CombatTracker.lastReach(4000)), mc -> "blocks", mc -> CombatTracker.lastReach(4000) >= 0),
 			new SimpleText("kill_streak", "Kill Streak", "Kills since your last death.", Category.PVP, 4, row(2), false,
 				mc -> Integer.toString(CombatTracker.killStreak()), mc -> "Streak", mc -> CombatTracker.killStreak() > 0),
 			new SimpleText("fight_timer", "Fight Timer", "How long the current fight has lasted.", Category.PVP, 4, row(3), false,

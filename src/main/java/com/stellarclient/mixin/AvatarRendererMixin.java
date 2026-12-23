@@ -100,7 +100,7 @@ public class AvatarRendererMixin {
 		//?} else {
 		/*state.nameTag = Modules.TIER_TAGGER.decorateNametag(state.nameTag, entity.getUUID());
 		*///?}
-		if (Modules.BADGES.nametags.get()) state.nameTag = Badges.decorate(state.nameTag, entity.getUUID(), entity.getName().getString());
+		if (Modules.BADGES.nametags.get()) state.nameTag = Badges.decorate(state.nameTag, entity);
 		if (!Modules.COSMETICS.enabled) return;
 		if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
 		Cosmetic cape = RemoteCosmetics.equipped(entity, Cosmetic.Slot.CAPE);
@@ -160,7 +160,7 @@ public class AvatarRendererMixin {
 		state.nameTag = Modules.NAMETAG_POPS.decorate(entity, state.nameTag);
 		// Tier Tagger: after Streamer Mode has cleaned the name; the tag is only the tier, never a name.
 		state.nameTag = Modules.TIER_TAGGER.decorateNametag(state.nameTag, entity.getUUID());
-		if (Modules.BADGES.nametags.get()) state.nameTag = Badges.decorate(state.nameTag, entity.getUUID(), entity.getName().getString());
+		if (Modules.BADGES.nametags.get()) state.nameTag = Badges.decorate(state.nameTag, entity);
 		if (!Modules.COSMETICS.enabled) return;
 		if (entity != mc.player && (!Modules.COSMETICS.showOthers.get() || Modules.FOCUS.hidesOthersCosmetics())) return;
 		Cosmetic cape = RemoteCosmetics.equipped(entity, Cosmetic.Slot.CAPE);

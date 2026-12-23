@@ -6,11 +6,17 @@
 //
 // The Stellar profile gets the "core" mods on every launch (stellar.js PERFORMANCE). Switching one of those off
 // here is remembered in instance.json (optimizationsOff), so the launcher doesn't put it back on the next Play.
+//
+// Below them, "Looks and extras" (group: 'looks'): replay and animation mods, all off until switched on. They come
+// from Modrinth when asked for, never with Stellar.
+//
+// autoUpdate() keeps the Stellar profile's performance mods on their newest release, at most once a day.
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const instances = require('./instances');
 const modrinth = require('./modrinth');
-const { fetchJson } = require('./download');
+const { fetchJson, mapLimit } = require('./download');
 
 const API = 'https://api.modrinth.com/v2';
 
@@ -18,7 +24,8 @@ const API = 'https://api.modrinth.com/v2';
  * What the tab offers. slug/projectId: Modrinth; modIds: the fabric.mod.json ids, to find copies dropped into
  * the mods folder by hand; what: one line on what it speeds up; note: an extra line players should know;
  * caution: a known risk, shown in amber; needs: another catalog mod it requires (installed with it).
- * core: what the Stellar profile installs on every launch. recommended: part of "Recommended set".
+ * core: what the Stellar profile installs on every launch. recommended: part of "Recommended set" (left out for
+ * Minecraft versions it only has a beta or alpha for). group: 'looks' for Looks and extras; license: its licence.
  *
  * Checked with Stellar by loading every mod below together and applying all mixins up front (game test
  * STELLAR_GAMETEST_ONLY=optimizations with STELLAR_GAMETEST_MODS=<folder of their jars>, on 26.3 and 26.1):
@@ -67,6 +74,23 @@ const CATALOG = [
     what: 'Faster lighting when chunks load and blocks change.',
     caution: 'Early (alpha) builds. Turn it off if lighting looks wrong.',
   },
+  // Looks and extras: run with Stellar's game tests on Minecraft 26.3. Nobody has made a recording with Flashback yet.
+  {
+    slug: 'flashback', projectId: '4das1Fjq', modIds: ['flashback'], name: 'Flashback', group: 'looks',
+    license: 'All rights reserved',
+    what: 'Records your games so you can replay them, fly the camera around and make videos.',
+    caution: 'Starts fine with Stellar, but recording has not been tried together yet.',
+  },
+  {
+    slug: 'not-enough-animations', projectId: 'MPCX6s5C', modIds: ['notenoughanimations'], name: 'Not Enough Animations', group: 'looks',
+    license: 'tr7zw Protective License',
+    what: 'Shows eating, drinking, holding maps and more on players in third person, not only in your own hands.',
+  },
+  {
+    slug: '3dskinlayers', projectId: 'zV5r3pPn', modIds: ['skinlayers3d'], name: '3D Skin Layers', group: 'looks',
+    license: 'tr7zw Protective License',
+    what: 'Gives the outer layer of skins (hats, jackets, sleeves) real depth on players near you.',
+  },
 ];
 
 /** Well-known performance mods that are left out on purpose, and why. */
@@ -91,13 +115,13 @@ const LOOKUP_TTL_MS = 10 * 60 * 1000;
 const buildCache = new Map(); // `${slug}|${mc}` -> { at, version }
 let projectCache = null; // { at, byId }
 
-/** The newest Fabric build of a catalog mod for a Minecraft version, or null when there is none. */
+/** The Fabric build of a catalog mod for a Minecraft version (a release when there is one), or null when there is none. */
 async function newestBuild(entry, mcVersion, deps) {
   const key = `${entry.slug}|${mcVersion}`;
   const hit = buildCache.get(key);
   if (hit && Date.now() - hit.at < LOOKUP_TTL_MS) return hit.version;
   const list = await deps.compatibleVersions(entry.projectId, mcVersion, 'fabric');
-  const version = Array.isArray(list) && list.length ? list[0] : null;
+  const version = modrinth.newestOf(list);
   buildCache.set(key, { at: Date.now(), version });
   return version;
 }
@@ -120,6 +144,8 @@ const defaultDeps = () => ({
   setModEnabled: modrinth.setModEnabled,
   listMods: modrinth.listMods,
   readModIds: readModIds,
+  newerBuilds: modrinth.newerBuilds,
+  stage: modrinth.stage,
 });
 
 /** The fabric.mod.json ids in a jar ([] when it can't be read). */
@@ -170,7 +196,10 @@ function idsReader(instanceId, deps) {
 /**
  * Everything the tab shows for an instance:
  * { mcVersion, stellar, offline, mods: [{ slug, name, what, note, caution, icon, core, recommended, bundled,
- *   available, reason, installed, enabled, handAdded, versionNumber, needs, needsName }], notOffered }.
+ *   available, reason, installed, enabled, handAdded, versionNumber, needs, needsName, group, license, channel,
+ *   canPin, pinned }], notOffered }.
+ * channel: 'beta' or 'alpha' when this Minecraft version has no release of the mod yet, else ''.
+ * canPin: autoUpdate looks after this mod here; pinned: the player asked to keep the version it has.
  * available: true (Modrinth has a Fabric build for this version), false (it doesn't: reason says so) or
  * null (Modrinth couldn't be reached; offline is true).
  */
@@ -190,16 +219,15 @@ async function info(instanceId, overrides = {}) {
   } catch {
     offline = true;
   }
-  const builds = await Promise.all(
-    CATALOG.map(async (entry) => {
-      try {
-        return { version: await newestBuild(entry, mcVersion, deps) };
-      } catch {
-        offline = true;
-        return { failed: true };
-      }
-    }),
-  );
+  const builds = await mapLimit(CATALOG, 6, async (entry) => {
+    try {
+      return { version: await newestBuild(entry, mcVersion, deps) };
+    } catch {
+      offline = true;
+      return { failed: true };
+    }
+  });
+  forgetNoBuild(instanceId, CATALOG.filter((_, i) => builds[i].version).map((m) => m.slug));
 
   const list = CATALOG.map((entry, i) => {
     const found = findInstalled(entry, inst, mods, idsOf);
@@ -210,6 +238,8 @@ async function info(instanceId, overrides = {}) {
     if (available === false) reason = `No Fabric build for Minecraft ${mcVersion} yet`;
     else if (available === null) reason = 'Couldn’t reach Modrinth';
     const project = byId[entry.projectId];
+    const type = build.version?.version_type;
+    const channel = type === 'beta' || type === 'alpha' ? type : '';
     return {
       slug: entry.slug,
       name: entry.name,
@@ -218,7 +248,10 @@ async function info(instanceId, overrides = {}) {
       caution: entry.caution || '',
       icon: project && /^https:\/\//.test(String(project.icon_url || '')) ? project.icon_url : null,
       core: Boolean(entry.core),
-      recommended: Boolean(entry.recommended),
+      recommended: Boolean(entry.recommended) && !channel,
+      channel,
+      group: entry.group || 'performance',
+      license: entry.license || '',
       bundled,
       // A core mod the player switched off on the Stellar profile: the launcher leaves it out.
       turnedOff: bundled && off.has(entry.slug),
@@ -230,11 +263,20 @@ async function info(instanceId, overrides = {}) {
       // The Stellar profile gets its core mods on the next Play even before they are in the folder.
       comesOnPlay: bundled && !found && !off.has(entry.slug) && available !== false,
       versionNumber: found?.tracked?.versionNumber || '',
+      canPin: Boolean(inst.stellar && !entry.group && found?.tracked),
+      pinned: Boolean(found?.tracked?.pinned),
       needs: entry.needs || null,
       needsName: entry.needs ? bySlug(entry.needs)?.name || entry.needs : null,
     };
   });
   return { mcVersion, stellar: Boolean(inst.stellar), offline, mods: list, notOffered: NOT_OFFERED };
+}
+
+/** A mod Play didn't look for because it had no build a few hours ago (stellar.js noBuild), and now it has one. */
+function forgetNoBuild(instanceId, slugs) {
+  const known = instances.get(instanceId).noBuild || {};
+  const left = Object.fromEntries(Object.entries(known).filter(([slug]) => !slugs.includes(slug)));
+  if (Object.keys(left).length < Object.keys(known).length) instances.set(instanceId, { noBuild: left });
 }
 
 /** Is this mod on (or coming on Play) in the instance? */
@@ -346,9 +388,160 @@ async function applyRecommended(instanceId, onProgress = () => {}, overrides = {
   return { added, skipped };
 }
 
+// ---------------------------------------------------------------------------------------------------------
+// Keeping the Stellar profile's performance mods up to date
+
+const UPDATE_EVERY_MS = 24 * 60 * 60 * 1000;
+/** After a check that didn't finish (no internet, slow line), Play leaves it alone for this long. */
+const RETRY_AFTER_MS = 60 * 60 * 1000;
+/** Fabric API goes along: newer performance mods often need a newer one. */
+const FABRIC_API = { slug: 'fabric-api', projectId: 'P7dR8mSH', modIds: ['fabric-api'], name: 'Fabric API' };
+
+/**
+ * The mods autoUpdate may touch: performance mods (and Fabric API) the launcher installed that are on. Not one the
+ * player pinned, switched off or added by hand, and nothing from Looks and extras or the player's other mods.
+ */
+function updatable(instanceId) {
+  const inst = instances.get(instanceId);
+  const off = new Set(inst.optimizationsOff || []);
+  const dir = path.join(instances.dir(instanceId), 'mods');
+  const out = [];
+  for (const entry of [FABRIC_API, ...CATALOG.filter((m) => !m.group)]) {
+    const tracked = Object.values(inst.mods || {}).find((m) => m.projectId === entry.projectId);
+    if (!tracked || tracked.pinned || off.has(entry.slug)) continue;
+    try {
+      const hash = crypto.createHash('sha1').update(fs.readFileSync(path.join(dir, tracked.filename))).digest('hex');
+      out.push({ entry, tracked, hash });
+    } catch {
+      // turned off (renamed) or deleted by hand
+    }
+  }
+  return out;
+}
+
+/**
+ * Which of these new jars can go in so that Fabric still loads the profile: [{ tracked, mods }]. Mods name exact
+ * versions of each other (Sodium Extra wants one Sodium, Sodium refuses older More Cullings), so the profile is
+ * checked with the new jars in place, and an update that causes a problem that wasn't there waits.
+ */
+function thatFit(instanceId, updates) {
+  const modcheck = require('./modcheck');
+  const inst = instances.get(instanceId);
+  const dir = path.join(instances.dir(instanceId), 'mods');
+  const jars = fs.readdirSync(dir).filter((f) => f.endsWith('.jar')).map((f) => ({ key: f, mods: modcheck.readJar(fs.readFileSync(path.join(dir, f))).mods }));
+  const problems = (list) => modcheck.check({ jars: list, mc: modcheck.normalizeMinecraft(inst.mcVersion), loader: inst.loaderVersion || null, java: null }).filter((p) => !p.soft);
+  const before = new Set(problems(jars).map((p) => p.key));
+  let fit = updates;
+  while (fit.length) {
+    const byFile = new Map(fit.map((u) => [u.tracked.filename, u]));
+    const caused = problems(jars.map((j) => (byFile.has(j.key) ? { key: j.key, mods: byFile.get(j.key).mods } : j))).filter((p) => !before.has(p.key));
+    if (!caused.length) break;
+    const blamed = new Set(caused.flatMap((p) => [p.jarKey, p.have?.jarKey, p.other?.jarKey]).filter((key) => byFile.has(key)));
+    // Not clear which one: none of them.
+    fit = blamed.size ? fit.filter((u) => !blamed.has(u.tracked.filename)) : [];
+  }
+  return fit;
+}
+
+/**
+ * Before a Stellar launch, at most once a day: moves the performance mods the launcher installed to their newest
+ * release. Never holds up or stops a launch for long: without an answer from Modrinth in a few seconds, or when a
+ * download fails, the game starts with what it has and Play tries again an hour later. Each new jar must match
+ * Modrinth's checksum, be the mod it should be and load with the rest before its old jar goes. They were checked
+ * together, so they go in together: when a jar is held open by another program, none does. The old jars of the
+ * last update stay in stellar-backups/auto-update. Returns notes for the game log.
+ *
+ * overrides (for tests): { newerBuilds, stage }.
+ */
+async function autoUpdate(instanceId, progress = () => {}, overrides = {}) {
+  const deps = { ...defaultDeps(), ...overrides };
+  const notes = [];
+  const inst = instances.get(instanceId);
+  if (inst.loader !== 'fabric') return notes;
+  const last = inst.modUpdates || {};
+  const since = Date.now() - (Number(last.at) || 0);
+  if (since >= 0 && since < (last.ok ? UPDATE_EVERY_MS : RETRY_AFTER_MS)) return notes;
+  const done = (ok) => {
+    try {
+      instances.set(instanceId, { modUpdates: { at: Date.now(), ok } });
+    } catch {
+      // the profile's file is held open: the next Play looks again
+    }
+  };
+
+  const mine = updatable(instanceId);
+  if (!mine.length) return notes;
+  try {
+    const newer = await deps.newerBuilds(inst, mine.map((m) => m.hash), { tries: 1, stallMs: 5000, signal: AbortSignal.timeout(8000) });
+    let failed = null;
+    const updates = [];
+    for (const m of mine) {
+      const { now, next } = newer[m.hash] || {};
+      // Another version than the launcher put there: the player swapped the jar, so it is theirs.
+      if (!next || next.version_type !== 'release' || now.project_id !== m.entry.projectId || now.id !== m.tracked.versionId) continue;
+      updates.push({ ...m, next });
+    }
+    if (updates.length) {
+      const signal = AbortSignal.timeout(60000);
+      await modrinth.withStaging(async (dir) => {
+        let ready = 0;
+        progress({ stage: 'Updating performance mods', done: 0, total: updates.length });
+        const staged = (await mapLimit(updates, 4, async (u) => {
+          try {
+            const got = await deps.stage(dir, u.next, { tries: 2, stallMs: 10000, signal });
+            progress({ stage: 'Updating performance mods', done: ++ready, total: updates.length });
+            return { ...u, ...got, mods: require('./modcheck').readJar(fs.readFileSync(got.staged)).mods };
+          } catch (err) {
+            // The others still go in, so a slow line gets there one Play at a time.
+            failed = err;
+            return null;
+          }
+        })).filter(Boolean);
+        const good = thatFit(instanceId, staged.filter((u) => u.mods.some((m) => !m.nested && u.entry.modIds.includes(m.id))));
+        // The player may have changed something while it downloaded.
+        const still = new Map(updatable(instanceId).map((m) => [m.entry.slug, m.hash]));
+        const final = good.filter((u) => still.get(u.entry.slug) === u.hash);
+        if (final.length) {
+          const backup = path.join(instances.dir(instanceId), 'stellar-backups', 'auto-update');
+          try {
+            fs.rmSync(backup, { recursive: true, force: true });
+          } catch {
+            // something in it is open: the older jars stay next to the new ones
+          }
+          modrinth.place(instanceId, final.map((u) => ({
+            staged: u.staged,
+            filename: u.filename,
+            entry: { ...u.tracked, filename: u.filename, versionId: u.next.id, versionNumber: u.next.version_number },
+          })), backup);
+          notes.push(`Updated ${final.map((u) => `${u.entry.name} to ${u.next.version_number}`).join(', ')}. The jars they replace are in stellar-backups/auto-update.`);
+        }
+        const waiting = staged.filter((u) => !final.includes(u));
+        if (waiting.length) notes.push(`Not updated yet, because the new version doesn't work with this profile's other mods or Fabric Loader: ${waiting.map((u) => `${u.entry.name} ${u.next.version_number}`).join(', ')}.`);
+      });
+    }
+    if (failed) throw failed;
+    done(true);
+  } catch (err) {
+    notes.push(`Couldn't check or download every update of the performance mods (${err?.message || err}); starting with the ones this profile has.`);
+    done(false);
+  }
+  return notes;
+}
+
+/** Keep this mod at the version it has (autoUpdate leaves it alone), or let it update again. */
+function setPinned(instanceId, slug, pinned) {
+  const entry = bySlug(slug);
+  const mods = { ...(instances.get(instanceId).mods || {}) };
+  const id = entry && Object.keys(mods).find((k) => mods[k].projectId === entry.projectId || mods[k].slug === entry.slug);
+  if (!id) throw new Error('That mod isn\u2019t installed here');
+  const { pinned: _, ...rest } = mods[id];
+  mods[id] = pinned ? { ...rest, pinned: true } : rest;
+  instances.update(instanceId, { mods });
+}
+
 function _resetCache() {
   buildCache.clear();
   projectCache = null;
 }
 
-module.exports = { CATALOG, NOT_OFFERED, NEEDS_SODIUM, info, set, applyRecommended, isOn, _resetCache };
+module.exports = { CATALOG, NOT_OFFERED, NEEDS_SODIUM, info, set, applyRecommended, autoUpdate, setPinned, isOn, _resetCache };

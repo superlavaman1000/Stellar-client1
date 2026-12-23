@@ -23,14 +23,25 @@ function javaExecutable(dir) {
   return path.join(dir, 'bin', 'java');
 }
 
-/** Makes sure the runtime `component` (e.g. "java-runtime-delta") is installed and returns its java path. */
-async function ensureJava(component, onProgress) {
-  const all = await cachedJson(RUNTIMES_URL, path.join(paths.meta(), 'java-runtimes.json'));
-  const entries = all[platformKey()]?.[component];
-  if (!entries || entries.length === 0) {
+/** A saved runtime list younger than this is used as it is; an older one too, but refreshed for the next launch. */
+const LIST_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
+/** Mojang's entry for a runtime on this PC. The saved list answers when it has it, so a launch doesn't wait for it. */
+async function runtimeEntry(component) {
+  const file = path.join(paths.meta(), 'java-runtimes.json');
+  const find = (all) => all?.[platformKey()]?.[component]?.[0];
+  return find(await cachedJson(RUNTIMES_URL, file, { maxAge: LIST_MAX_AGE_MS, background: true })) || find(await cachedJson(RUNTIMES_URL, file));
+}
+
+/**
+ * What the runtime `component` (e.g. "java-runtime-delta") needs: { tasks, finish }. tasks: its files for
+ * downloadAll. finish(), once they are there, returns the java path.
+ */
+async function planJava(component) {
+  const entry = await runtimeEntry(component);
+  if (!entry) {
     throw new Error(`Mojang has no ${component} Java runtime for ${platformKey()}. Set a Java path in Settings.`);
   }
-  const entry = entries[0];
   const dir = path.join(paths.runtimes(), component);
   const manifest = await cachedJson(
     entry.manifest.url,
@@ -50,11 +61,20 @@ async function ensureJava(component, onProgress) {
       if (file.executable) executables.push(dest);
     }
   }
-  await downloadAll(tasks, onProgress);
-  if (process.platform !== 'win32') {
-    for (const f of executables) fs.chmodSync(f, 0o755);
-  }
-  return javaExecutable(dir);
+  const finish = () => {
+    if (process.platform !== 'win32') {
+      for (const f of executables) fs.chmodSync(f, 0o755);
+    }
+    return javaExecutable(dir);
+  };
+  return { tasks, finish };
 }
 
-module.exports = { ensureJava };
+/** Makes sure the runtime `component` is installed and returns its java path. */
+async function ensureJava(component, onProgress) {
+  const { tasks, finish } = await planJava(component);
+  await downloadAll(tasks, onProgress);
+  return finish();
+}
+
+module.exports = { ensureJava, planJava };
