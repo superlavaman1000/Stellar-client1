@@ -5,8 +5,9 @@ import org.spongepowered.asm.mixin.Mixin;
 
 /**
  * Before 1.21.9 only one of the controls bound to a key gets it. C is Minecraft's Save Hotbar Activator as well as
- * Stellar's Zoom, and Minecraft's won, so Zoom never started. When a Stellar control shares a key, every control on
- * it gets the key, as 1.21.9 and newer do for all of them. Empty there.
+ * Stellar's Zoom, and Minecraft's won, so Zoom never started (the same for a kit on G, 1.21.6's Quick Actions).
+ * When a Stellar control shares a key, every control on it gets the key, as 1.21.9 and newer do for all of them.
+ * Empty there.
  */
 @Mixin(KeyMapping.class)
 public abstract class KeyMappingSharedKeyMixin {
@@ -46,7 +47,8 @@ public abstract class KeyMappingSharedKeyMixin {
 
 	@org.spongepowered.asm.mixin.Unique
 	private static boolean stellar$ours(KeyMapping mapping) {
-		return mapping.getName().startsWith("key.stellar.");
+		// module, kit and auto text keys are named "stellar..."
+		return mapping.getName().startsWith("key.stellar.") || mapping.getName().startsWith("stellar.");
 	}
 	*///?}
 }

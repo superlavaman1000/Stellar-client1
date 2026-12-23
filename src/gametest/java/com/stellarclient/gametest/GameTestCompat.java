@@ -44,26 +44,13 @@ final class GameTestCompat {
 	/** Turns vanilla's entity hitboxes (F3+B) on or off. */
 	static void hitboxes(Minecraft mc, boolean on) {
 		//? if !=1.21.6 {
-		mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES, on
-			? net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.ALWAYS_ON
-			: net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.NEVER);
+		// two whole calls: build.gradle rewrites them for the older families
+		if (on) mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES,
+			net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.ALWAYS_ON);
+		else mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES,
+			net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.NEVER);
 		//?} else {
 		/*mc.getEntityRenderDispatcher().setRenderHitBoxes(on);
-		*///?}
-	}
-
-	/** Whether the window's (SDL) text input is on; on 26.x typed letters only arrive while it is. Always on before. */
-	static boolean textInputOn(Minecraft mc) {
-		//? if !=1.21.6 {
-		try {
-			java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
-			f.setAccessible(true);
-			return f.getBoolean(mc.textInputManager());
-		} catch (ReflectiveOperationException e) {
-			throw new AssertionError(e);
-		}
-		//?} else {
-		/*return true;
 		*///?}
 	}
 
@@ -84,7 +71,7 @@ final class GameTestCompat {
 
 	/** The render state an entity will be drawn with this frame. */
 	static EntityRenderState renderState(Minecraft mc, Entity e) {
-		//? if !=1.21.6 {
+		//? if !=1.21.6 && !=1.21.5 {
 		return mc.getEntityRenderDispatcher().extractEntity(e, 1.0f);
 		//?} else {
 		/*return mc.getEntityRenderDispatcher().getRenderer(e).createRenderState(e, 1.0f);
@@ -109,7 +96,7 @@ final class GameTestCompat {
 
 	/** Puts a parrot of this variant on a player's shoulder, or takes it off (empty). */
 	static void shoulderParrot(Player p, boolean left, Optional<Parrot.Variant> variant) {
-		//? if !=1.21.6 {
+		//? if >=1.21.9 {
 		if (left) p.setShoulderParrotLeft(variant);
 		else p.setShoulderParrotRight(variant);
 		//?} else {
@@ -131,8 +118,10 @@ final class GameTestCompat {
 
 	/** Turns cheats on or off in the singleplayer world, as Open to LAN does. */
 	static void allowCommands(MinecraftServer server, boolean on) {
-		//? if >=26.2 {
-		server.getWorldData().setAllowCommands(on);
+		//? if !=1.21.6 {
+		// true and false written out: build.gradle rewrites them for the older families
+		if (on) server.getWorldData().setAllowCommands(true);
+		else server.getWorldData().setAllowCommands(false);
 		//?} else {
 		/*try {
 			var data = (net.minecraft.world.level.storage.PrimaryLevelData) server.getWorldData();
