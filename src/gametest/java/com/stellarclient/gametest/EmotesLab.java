@@ -208,7 +208,7 @@ final class EmotesLab {
 		stopAndStand(ctx, world);
 
 		// Another player model emoting beside you (a mannequin stands in for a Stellar player).
-		server.runCommand("summon minecraft:mannequin 1.6 100 0.3 {Rotation:[180f,0f]}");
+		server.runCommand("summon " + GameTestCompat.DUMMY + " 1.6 100 0.3 {" + GameTestCompat.DUMMY_NBT + "Rotation:[180f,0f]}");
 		ctx.waitTicks(10);
 		view(ctx, 340, 10);
 		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_CLAP, Cosmetic.EMOTE_SIT, Cosmetic.EMOTE_ORBIT, Cosmetic.EMOTE_POWER_SURGE, Cosmetic.EMOTE_SHADOW_CLONES}) {
@@ -232,12 +232,12 @@ final class EmotesLab {
 				Emotes.seedNextForTest(seed);
 				Emotes.play(Cosmetic.EMOTE_ROCK_PAPER_SCISSORS);
 				for (var e : mc.level.entitiesForRendering()) {
-					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) Emotes.showOn((LivingEntity) m, Cosmetic.EMOTE_ROCK_PAPER_SCISSORS, seed);
+					if (GameTestCompat.isMannequin(e)) Emotes.showOn((LivingEntity) e, Cosmetic.EMOTE_ROCK_PAPER_SCISSORS, seed);
 				}
 			});
 			String seeds = ctx.computeOnClient(mc -> {
 				int theirs = -1;
-				for (var e : mc.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) theirs = Emotes.seedForTest(m);
+				for (var e : mc.level.entitiesForRendering()) if (GameTestCompat.isMannequin(e)) theirs = Emotes.seedForTest((LivingEntity) e);
 				return Emotes.seedForTest(mc.player) + " " + theirs;
 			});
 			if (!seeds.equals(seed + " " + seed)) throw new AssertionError("Rock Paper Scissors seeds: " + seeds);
@@ -255,7 +255,7 @@ final class EmotesLab {
 		});
 		ctx.runOnClient(mc -> Modules.EMOTES.showOthers.set(true));
 		if (hidden) throw new AssertionError("An emote started with other players' emotes hidden");
-		server.runCommand("kill @e[type=minecraft:mannequin]");
+		server.runCommand("kill @e[type=" + GameTestCompat.DUMMY + "]");
 		ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(false, 0, 0));
 		ctx.waitTicks(6);
 
@@ -399,15 +399,15 @@ final class EmotesLab {
 		}
 		// Another player riding past: their ride keeps going as they move, and turns with them.
 		stopAndStand(ctx, world);
-		server.runCommand("summon minecraft:mannequin 3 100 -2 {Rotation:[90f,0f]}");
+		server.runCommand("summon " + GameTestCompat.DUMMY + " 3 100 -2 {" + GameTestCompat.DUMMY_NBT + "Rotation:[90f,0f]}");
 		ctx.waitTicks(10);
 		ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(true, 200, 18));
 		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_DRAGON_RIDE, Cosmetic.EMOTE_SLEIGH_RIDE}) {
-			server.runCommand("tp @e[type=minecraft:mannequin] 3 100 -2 90 0");
+			server.runCommand("tp @e[type=" + GameTestCompat.DUMMY + "] 3 100 -2 90 0");
 			ctx.waitTicks(4);
 			boolean shown = ctx.computeOnClient(mc -> {
 				for (var e : mc.level.entitiesForRendering()) {
-					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) return Emotes.showOn((LivingEntity) m, c);
+					if (GameTestCompat.isMannequin(e)) return Emotes.showOn((LivingEntity) e, c);
 				}
 				return false;
 			});
@@ -417,12 +417,12 @@ final class EmotesLab {
 				// walking west, then curving to the north
 				double x = 3 - Math.min(i, 14) * 0.2, z = -2 - Math.max(0, i - 14) * 0.16;
 				float yaw = 90 + Math.max(0, i - 14) * 4.5f;
-				server.runCommand(String.format(java.util.Locale.ROOT, "tp @e[type=minecraft:mannequin] %.2f 100 %.2f %.1f 0", x, z, yaw));
+				server.runCommand(String.format(java.util.Locale.ROOT, "tp @e[type=" + GameTestCompat.DUMMY + "] %.2f 100 %.2f %.1f 0", x, z, yaw));
 				ctx.waitTicks(1);
 			}
 			String theirs = ctx.computeOnClient(mc -> {
 				for (var e : mc.level.entitiesForRendering()) {
-					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) return Emotes.stateForTest(m) + " " + (Emotes.motionForTest(m) > 0.4f);
+					if (GameTestCompat.isMannequin(e)) return Emotes.stateForTest((LivingEntity) e) + " " + (Emotes.motionForTest((LivingEntity) e) > 0.4f);
 				}
 				return "gone";
 			});
@@ -430,12 +430,12 @@ final class EmotesLab {
 			snap(ctx, "em-ride-other-" + c.name().substring(6).toLowerCase());
 			ctx.runOnClient(mc -> {
 				for (var e : mc.level.entitiesForRendering()) {
-					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) Emotes.showOn((LivingEntity) m, Cosmetic.EMOTE_WAVE);
+					if (GameTestCompat.isMannequin(e)) Emotes.showOn((LivingEntity) e, Cosmetic.EMOTE_WAVE);
 				}
 			});
 			ctx.waitTicks(4);
 		}
-		server.runCommand("kill @e[type=minecraft:mannequin]");
+		server.runCommand("kill @e[type=" + GameTestCompat.DUMMY + "]");
 		stopAndStand(ctx, world);
 	}
 

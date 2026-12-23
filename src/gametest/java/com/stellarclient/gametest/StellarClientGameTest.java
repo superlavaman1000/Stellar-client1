@@ -4709,7 +4709,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		});
 		world.getServer().runCommand("fill -6 100 -12 6 104 2 minecraft:air");
 		world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword");
-		world.getServer().runCommand("summon minecraft:mannequin 0 100 -2.5 {Tags:[\"stellar_pack\"],Rotation:[0f,0f]}");
+		world.getServer().runCommand("summon " + GameTestCompat.DUMMY + " 0 100 -2.5 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"stellar_pack\"],Rotation:[0f,0f]}");
 		ctx.runOnClient(mc -> {
 			mc.options.attackIndicator().set(net.minecraft.client.AttackIndicatorStatus.CROSSHAIR);
 			mc.player.setXRot(10);
@@ -4779,8 +4779,8 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		world.getServer().runCommand("fill -6 100 -12 6 104 2 minecraft:air");
 		world.getServer().runCommand("tp @a 0 100 0 180 5");
 		world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword");
-		//? if >=1.21.9 {
-		world.getServer().runCommand("summon minecraft:mannequin 0 100 -2.2 {Tags:[\"stellar_new\"],Rotation:[0f,0f]}");
+		//? if >=1.21.9 || =1.21.6 {
+		world.getServer().runCommand("summon " + GameTestCompat.DUMMY + " 0 100 -2.2 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"stellar_new\"],Rotation:[0f,0f]}");
 		//?} else {
 		/*// No mannequins before 1.21.9: a zombie that stands still does the same job.
 		world.getServer().runCommand("summon minecraft:zombie 0 100 -2.2 {Tags:[\"stellar_new\"],Rotation:[0f,0f],NoAI:1b,Silent:1b,PersistenceRequired:1b}");
@@ -4870,7 +4870,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.arrowFlame.set(50.0));
 		world.getServer().runCommand("kill @e[tag=stellar_new]");
 		// Watermark at the bottom of the screen
-		ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(ctx.computeOnClient(mc -> mc.player)));
+		ctx.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
 		ctx.waitTicks(5);
 		ctx.takeScreenshot("new-10-inventory-watermark");
 		ctx.setScreen(() -> null);
@@ -4890,7 +4890,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	private static void othersShield(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:air");
 		world.getServer().runCommand("tp @a 0 100 0 180 0");
-		world.getServer().runCommand("summon minecraft:mannequin 0 100 -2.2 {Tags:[\"stellar_shield\"],Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:shield\",count:1}}}");
+		world.getServer().runCommand("summon " + GameTestCompat.DUMMY + " 0 100 -2.2 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"stellar_shield\"],Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:shield\",count:1}}}");
 		ctx.runOnClient(mc -> mc.player.setXRot(20));
 		ctx.waitTicks(20);
 		int id = ctx.computeOnClient(mc -> {

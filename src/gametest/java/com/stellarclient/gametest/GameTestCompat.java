@@ -91,12 +91,19 @@ final class GameTestCompat {
 		*///?}
 	}
 
-	/** Whether an entity is a mannequin (a player-shaped dummy; there are none before 1.21.9). */
+	/** What stands in for another player: a mannequin, or on 1.21.6 (which has none) a zombified piglin that stands still. */
+	//? if !=1.21.6 {
+	static final String DUMMY = "minecraft:mannequin", DUMMY_NBT = "";
+	//?} else {
+	/*static final String DUMMY = "minecraft:zombified_piglin", DUMMY_NBT = "NoAI:1b,IsBaby:0b,";
+	*///?}
+
+	/** Whether an entity is a {@link #DUMMY} (there are no mannequins before 1.21.9). */
 	static boolean isMannequin(Entity e) {
 		//? if !=1.21.6 {
 		return e.getType() == net.minecraft.world.entity.EntityTypes.MANNEQUIN;
 		//?} else {
-		/*return false;
+		/*return e.getType() == net.minecraft.world.entity.EntityType.ZOMBIFIED_PIGLIN;
 		*///?}
 	}
 

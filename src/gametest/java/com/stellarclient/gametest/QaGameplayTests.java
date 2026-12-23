@@ -194,7 +194,7 @@ final class QaGameplayTests {
 		world.getServer().runCommand("kill @e[type=minecraft:zombie]");
 
 		// Totem pops on nametags: a mannequin pops a totem; its nametag shows -1.
-		world.getServer().runCommand("summon minecraft:mannequin 0 100 -4 {Tags:[\"qa_pop\"],CustomName:'Popper',CustomNameVisible:1b,Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:totem_of_undying\",count:1}}}");
+		world.getServer().runCommand("summon " + GameTestCompat.DUMMY + " 0 100 -4 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"qa_pop\"],CustomName:'Popper',CustomNameVisible:1b,Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:totem_of_undying\",count:1}}}");
 		ctx.runOnClient(mc -> mc.player.setXRot(-12));
 		ctx.waitTicks(10);
 		world.getServer().runCommand("damage @e[tag=qa_pop,limit=1] 500 minecraft:generic");
