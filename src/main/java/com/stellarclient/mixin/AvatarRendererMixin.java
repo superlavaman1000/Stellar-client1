@@ -7,7 +7,7 @@ import com.stellarclient.cosmetics.CosmeticTextures;
 import com.stellarclient.cosmetics.RemoteCosmetics;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
-//? if !=1.21.4 {
+//? if !=1.21.4 && !=1.21.6 {
 //? if >=1.21.2
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Swaps in the Stellar cape a player is wearing (you, or another Stellar player). */
-//? if !=1.21.4 {
+//? if !=1.21.4 && !=1.21.6 {
 //? if <1.21.2 {
 /*@Mixin(net.minecraft.client.renderer.entity.player.PlayerRenderer.class)
 *///?} else
@@ -58,7 +58,7 @@ public class AvatarRendererMixin {
 		return state != null && state.nameTag != null && name.equals(entity.getDisplayName()) ? state.nameTag : name;
 	}
 	*///?}
-//? if !=1.21.4 {
+//? if !=1.21.4 && !=1.21.6 {
 
 	/** Badges: your own nametag in third person, so you can see your badge (vanilla never shows it). */
 	//? if >1.21.2 {
@@ -82,7 +82,7 @@ public class AvatarRendererMixin {
 		com.stellarclient.emotes.Emotes.extract(state);
 	}
 
-	//? if !=1.21.4 {
+	//? if !=1.21.4 && !=1.21.6 {
 	//? if >=1.21.2
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void stellar$cape(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
@@ -95,7 +95,7 @@ public class AvatarRendererMixin {
 		state.nameTag = com.stellarclient.practice.BotLook.health(entity, state.nameTag);
 		state.nameTag = Modules.NAMETAG_POPS.decorate(entity, state.nameTag);
 		// Tier Tagger: after Streamer Mode has cleaned the name; the tag is only the tier, never a name.
-		//? if !=1.21.4 {
+		//? if !=1.21.4 && !=1.21.6 {
 		if (entity instanceof net.minecraft.world.entity.player.Player) state.nameTag = Modules.TIER_TAGGER.decorateNametag(state.nameTag, entity.getUUID());
 		//?} else {
 		/*state.nameTag = Modules.TIER_TAGGER.decorateNametag(state.nameTag, entity.getUUID());
@@ -106,14 +106,14 @@ public class AvatarRendererMixin {
 		Cosmetic cape = RemoteCosmetics.equipped(entity, Cosmetic.Slot.CAPE);
 		if (cape == null) return;
 		// an animated cape moves on the wings too while they are worn
-		//? if !=1.21.4 {
+		//? if !=1.21.4 && !=1.21.6 {
 		Identifier id = CosmeticTextures.cape(cape, state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA));
 		//?} else {
 		/*ResourceLocation id = CosmeticTextures.cape(cape, state.chestEquipment.is(net.minecraft.world.item.Items.ELYTRA));
 		*///?}
 		if (id == null) return;
 		PlayerSkin skin = state.skin;
-		//? if !=1.21.4 {
+		//? if !=1.21.4 && !=1.21.6 {
 		state.skin = new PlayerSkin(skin.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), skin.model(), skin.secure());
 		//?} else {
 		/*state.skin = new PlayerSkin(skin.texture(), skin.textureUrl(), id, id, skin.model(), skin.secure());

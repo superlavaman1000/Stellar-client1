@@ -7,7 +7,7 @@ import com.stellarclient.ui.demo.UiDemoScreen;
 import com.stellarclient.ui.render.UiPipelines;
 import com.stellarclient.ui.text.Text;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-//? if !=1.21.2
+//? if !=1.21.2 && !=1.21.6
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -26,7 +26,7 @@ public final class StellarUi {
 			Text.clearCaches();
 			Icons.reload(manager);
 		};
-		//? if =1.21.2 {
+		//? if =1.21.2 || =1.21.6 {
 		/*net.fabricmc.fabric.api.resource.ResourceManagerHelper.get(PackType.CLIENT_RESOURCES)
 			.registerReloadListener(new net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener() {
 				@Override

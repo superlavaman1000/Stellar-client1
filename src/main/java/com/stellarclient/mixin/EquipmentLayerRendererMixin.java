@@ -1,7 +1,7 @@
 package com.stellarclient.mixin;
 
 // Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
-//? if =1.21.5 {
+//? if =1.21.5 || =1.21.6 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.compat.ArmorWearer;
 import com.stellarclient.cosmetics.trim.ArmorTrims;

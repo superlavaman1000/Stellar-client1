@@ -127,8 +127,8 @@ public class StellarPauseScreen extends UiScreen {
 				() -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this));
 		}
 		//?}
-		//? if =1.21.5 {
-		/*// 1.21.5: Open to LAN is on the pause menu itself (no World Options page, no friends list).
+		//? if =1.21.5 || =1.21.6 {
+		/*// 1.21.5 to 1.21.8: Open to LAN is on the pause menu itself (no World Options page, no friends list).
 		if (minecraft.hasSingleplayerServer() && !minecraft.getSingleplayerServer().isPublished()) {
 			link("menu.shareToLan", () -> minecraft.gui.setScreen(new net.minecraft.client.gui.screens.ShareToLanScreen(this)));
 		}

@@ -59,7 +59,7 @@ final class SkyGpu {
 	}
 	*///?}
 
-	//? if >=1.21.9 {
+	//? if >=1.21.6 {
 	private static Object create(java.nio.ByteBuffer data) {
 		return RenderSystem.getDevice().createBuffer(() -> "Stellar sky", 40, data);
 	}
@@ -80,9 +80,9 @@ final class SkyGpu {
 
 	/** Sets smooth filtering on the sky's texture, on versions where the texture holds it (newer ones pick a sampler when drawing). */
 	static void smooth(DynamicTexture texture) {
-		//? if >=1.21.9 && <1.21.11 {
+		//? if >=1.21.6 && <1.21.11 {
 		/*texture.getTexture().setTextureFilter(com.mojang.renderpearl.api.textures.FilterMode.LINEAR, false);
-		*///?} else if <1.21.9 {
+		*///?} else if <1.21.6 {
 		/*texture.setFilter(true, false);
 		*///?}
 	}
@@ -146,7 +146,7 @@ final class SkyGpu {
 		if (mesh != null) com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(mesh);
 		RenderSystem.depthMask(true);
 		RenderSystem.disableBlend();
-		*///?} else if <1.21.9 {
+		*///?} else if <1.21.6 {
 		/*// 1.21.5: uniforms come from RenderSystem's state as each draw starts.
 		smooth(sky.texture);
 		var indices = RenderSystem.getSequentialBuffer(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS);
@@ -171,7 +171,7 @@ final class SkyGpu {
 		}
 		RenderSystem.setShaderColor(1, 1, 1, 1);
 		*///?} else if <1.21.11 {
-		/*// 1.21.9: each draw's placement and tint go in a dynamic uniform, written before the pass opens.
+		/*// 1.21.6 to 1.21.10: each draw's placement and tint go in a dynamic uniform, written before the pass opens.
 		smooth(sky.texture);
 		Matrix4f view = new Matrix4f(RenderSystem.getModelViewMatrix());
 		var indices = RenderSystem.getSequentialBuffer(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS);

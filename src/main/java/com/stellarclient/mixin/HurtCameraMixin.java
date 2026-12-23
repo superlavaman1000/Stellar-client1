@@ -1,5 +1,31 @@
 package com.stellarclient.mixin;
 
+// 1.21.6 to 1.21.8 keep their own copy of this mixin (the targets differ too much to share branches).
+//? if =1.21.6 {
+/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.renderer.GameRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+/^* Hurt Camera: the damage tilt strength, and the roll when you die. Purely visual. ^/
+@Mixin(GameRenderer.class)
+public abstract class HurtCameraMixin {
+	@ModifyExpressionValue(method = "bobHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+	private Object stellar$hurtTilt(Object option) {
+		double vanilla = (Double) option;
+		return Modules.HURT_CAMERA.tilt(vanilla);
+	}
+
+	/^* The first rotation in bobHurt is the death roll. ^/
+	@ModifyArg(method = "bobHurt", at = @At(value = "INVOKE",
+		target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 0), index = 0)
+	private float stellar$deathRoll(float degrees) {
+		return Modules.HURT_CAMERA.deathRoll(degrees);
+	}
+}
+*///?} else {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.GameRenderer;
@@ -84,3 +110,4 @@ public abstract class HurtCameraMixin {
 	}
 	//?}
 }
+//?}

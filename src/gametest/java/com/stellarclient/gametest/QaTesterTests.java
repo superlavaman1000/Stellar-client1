@@ -454,7 +454,7 @@ final class QaTesterTests {
 			access + " " + loaded + " [" + creative + "]");
 
 		// Survival in a world with cheats: your own world's server sets the items.
-		world.getServer().runOnServer(server -> server.getWorldData().setAllowCommands(true));
+		world.getServer().runOnServer(server -> GameTestCompat.allowCommands(server, true));
 		world.getServer().runCommand("gamemode survival @a");
 		world.getServer().runCommand("clear @a");
 		ctx.waitTicks(10);
@@ -465,7 +465,7 @@ final class QaTesterTests {
 		check("survival with cheats: the kit loads", access.equals("CHEATS") && cheats.equals("0:bowx1 40:arrowx64"), access + " [" + cheats + "]");
 
 		// Survival without cheats: nothing is sent, and the message says creative mode only.
-		world.getServer().runOnServer(server -> server.getWorldData().setAllowCommands(false));
+		world.getServer().runOnServer(server -> GameTestCompat.allowCommands(server, false));
 		ctx.waitTicks(5);
 		access = ctx.computeOnClient(mc -> Kits.access(mc).name());
 		ctx.setScreen(() -> new KitsScreen(null));
@@ -494,7 +494,7 @@ final class QaTesterTests {
 		QaHudTests.animate(ctx, 500);
 		ctx.takeScreenshot("testers-kits-5-key-survival-toast");
 		String survivalPress = serverInventory(world);
-		world.getServer().runOnServer(server -> server.getWorldData().setAllowCommands(true));
+		world.getServer().runOnServer(server -> GameTestCompat.allowCommands(server, true));
 		world.getServer().runCommand("gamemode creative @a");
 		ctx.waitTicks(10);
 		ctx.getInput().pressKey(InputConstants.KEY_G);
@@ -580,28 +580,28 @@ final class QaTesterTests {
 		ctx.takeScreenshot("testers-practice-2-tnt-kit-inventory");
 		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		ctx.waitTicks(5);
-		// The kit gallery: kit 32 (TNT PvP) is the last chest on the east wall, its button beside it.
+		// The Orbit Hall: kit 32 (TNT PvP) is the last chest on the east wall, upper row, its button beside it.
 		command(ctx, "kitroom");
 		ctx.waitTicks(40);
 		ctx.takeScreenshot("testers-practice-3-kit-room");
 		ctx.runOnClient(mc -> mc.player.connection.sendCommand("kit 2"));
 		ctx.waitTicks(10);
-		ctx.runOnClient(mc -> mc.player.connection.sendCommand("tp @s 10.5 65 -16.5 -90 10"));
+		ctx.runOnClient(mc -> mc.player.connection.sendCommand("tp @s 12.5 65 11.5 -90 0"));
 		ctx.waitTicks(20);
 		ctx.takeScreenshot("testers-practice-4-tnt-station");
 		String station = ctx.computeOnClient(mc -> {
 			var level = mc.level;
-			var chest = level.getBlockState(new net.minecraft.core.BlockPos(13, 67, -18));
-			var sign = level.getBlockState(new net.minecraft.core.BlockPos(13, 68, -18));
-			var button = level.getBlockState(new net.minecraft.core.BlockPos(13, 67, -16));
+			var chest = level.getBlockState(new net.minecraft.core.BlockPos(15, 67, 10));
+			var sign = level.getBlockState(new net.minecraft.core.BlockPos(15, 68, 11));
+			var button = level.getBlockState(new net.minecraft.core.BlockPos(15, 67, 12));
 			return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(chest.getBlock()).getPath() + " "
 				+ net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(sign.getBlock()).getPath() + " "
-				+ net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(button.getBlock()).getPath();
+				+ (button.getBlock() instanceof net.minecraft.world.level.block.ButtonBlock ? "button" : button);
 		});
-		check("the TNT PvP station: chest, sign and button", station.equals("chest dark_oak_wall_sign stone_button"), station);
+		check("the TNT PvP station: chest, sign and button", station.equals("chest warped_wall_sign button"), station);
 		ctx.runOnClient(mc -> {
-			var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(13.95, 67.5, -15.5), net.minecraft.core.Direction.WEST,
-				new net.minecraft.core.BlockPos(13, 67, -16), false);
+			var hit = new net.minecraft.world.phys.BlockHitResult(new net.minecraft.world.phys.Vec3(15.95, 67.5, 12.5), net.minecraft.core.Direction.WEST,
+				new net.minecraft.core.BlockPos(15, 67, 12), false);
 			mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
 		});
 		ctx.waitTicks(15);

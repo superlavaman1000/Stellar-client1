@@ -69,15 +69,15 @@ final class ShieldFixTests {
 				}
 				*///?}
 
-				// 1.21.4, 1.21.9 and 1.21.10 keep "loaded" on the player instead (setClientLoaded below; 1.21.5: Bot.hasClientLoaded).
-				//? if !=1.21.4 && !=1.21.9 && !=1.21.5 {
+				// 1.21.4, 1.21.6-1.21.10 and 1.21.10 keep "loaded" on the player instead (setClientLoaded below; 1.21.5: Bot.hasClientLoaded).
+				//? if !=1.21.4 && !=1.21.9 && !=1.21.5 && !=1.21.6 {
 				@Override
 				public boolean hasClientLoaded() {
 					return true;
 				}
 				//?}
 			};
-			//? if =1.21.4 || =1.21.9 {
+			//? if =1.21.4 || =1.21.6 || =1.21.9 {
 			/*setClientLoaded(true);
 			*///?}
 			snapTo(pos, yaw, 0);
@@ -292,10 +292,7 @@ final class ShieldFixTests {
 
 	/** The arm pose of the shield arm (the off hand: the left arm for a right-handed player), as it will be drawn. */
 	private static HumanoidModel.ArmPose pose(Minecraft mc, Player p) {
-		//? if !=1.21.5 {
-		AvatarRenderState state = (AvatarRenderState) mc.getEntityRenderDispatcher().extractEntity(p, 1.0f);
-		//?} else
-		/*AvatarRenderState state = (AvatarRenderState) mc.getEntityRenderDispatcher().getRenderer(p).createRenderState(p, 1.0f);*/
+		AvatarRenderState state = (AvatarRenderState) GameTestCompat.renderState(mc, p);
 		return state.leftArmPose;
 	}
 

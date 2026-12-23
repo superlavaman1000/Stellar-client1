@@ -1,6 +1,6 @@
 package com.stellarclient.ui.render;
 
-//? if >=1.21.6 {
+//? if >=1.21.9 {
 //? if >=26.3
 import com.mojang.blaze3d.pipeline.PipelineCache;
 //? if !=1.21.4 {
@@ -187,7 +187,28 @@ public final class UiPipelines {
 		*///?}
 	}
 }
-//?} elif =1.21.2 {
+//?} elif =1.21.6 {
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+
+// 1.21.6 to 1.21.8: the SDF shape shaders are not ported yet (vanilla keeps the snippets they need private),
+// so ready() is false and Paint draws its fallback shapes.
+public final class UiPipelines {
+	public static final RenderPipeline FILL = null;
+	public static final RenderPipeline OUTLINE = null;
+	public static final RenderPipeline SHADOW = null;
+	public static final RenderPipeline TEXTURED = null;
+
+	private UiPipelines() {
+	}
+
+	public static void init() {
+	}
+
+	public static boolean ready() {
+		return false;
+	}
+}
+*///?} elif =1.21.2 {
 /*import com.stellarclient.compat.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 

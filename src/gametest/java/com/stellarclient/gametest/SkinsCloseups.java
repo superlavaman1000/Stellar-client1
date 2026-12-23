@@ -230,12 +230,12 @@ final class SkinsCloseups {
 			server.runCommand("item replace entity @a hotbar.0 with minecraft:air");
 			server.runCommand("item replace entity @a hotbar.1 with minecraft:air");
 			// Another Stellar player: a mannequin told to be wearing Molten and a trim, then with its shield disabled.
-			server.runCommand("summon minecraft:mannequin 0 100 -3 {Tags:[\"stellar_skin\"],Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:shield\",count:1},"
+			server.runCommand("summon " + GameTestCompat.DUMMY + " 0 100 -3 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"stellar_skin\"],Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:shield\",count:1},"
 				+ "head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:diamond_chestplate\",count:1},legs:{id:\"minecraft:diamond_leggings\",count:1},feet:{id:\"minecraft:diamond_boots\",count:1}}}");
 			ctx.waitTicks(20);
 			ctx.runOnClient(mc -> {
 				for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-					if (e.getType() != net.minecraft.world.entity.EntityTypes.MANNEQUIN) continue;
+					if (!GameTestCompat.isMannequin(e)) continue;
 					com.google.gson.JsonObject worn = new com.google.gson.JsonObject();
 					worn.addProperty("shield", "MOLTEN_SHIELD");
 					worn.addProperty("trim", "TRIM_REGAL");
@@ -376,7 +376,7 @@ final class SkinsCloseups {
 			server.runCommand("kill @e[tag=stellar_con]");
 			// let the last one's puff of smoke clear
 			ctx.waitTicks(40);
-			server.runCommand("summon minecraft:mannequin 0.5 100 -3.5 {Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{"
+			server.runCommand("summon " + GameTestCompat.DUMMY + " 0.5 100 -3.5 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{"
 				+ "head:{id:\"minecraft:" + m + "_helmet\",count:1},chest:{id:\"minecraft:" + m + "_chestplate\",count:1},"
 				+ "legs:{id:\"minecraft:" + m + "_leggings\",count:1},feet:{id:\"minecraft:" + m + "_boots\",count:1}}}");
 			ctx.waitTicks(20);
@@ -397,7 +397,7 @@ final class SkinsCloseups {
 		// (a fresh mannequin: one turned round by data merge keeps its body turned away)
 		server.runCommand("kill @e[tag=stellar_con]");
 		ctx.waitTicks(40);
-		server.runCommand("summon minecraft:mannequin 0.5 100 -3.5 {Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{"
+		server.runCommand("summon " + GameTestCompat.DUMMY + " 0.5 100 -3.5 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{"
 			+ "chest:{id:\"minecraft:netherite_chestplate\",count:1},legs:{id:\"minecraft:netherite_leggings\",count:1}}}");
 		ctx.waitTicks(20);
 		wearConstellation(ctx, "AMETHYST");
@@ -414,7 +414,7 @@ final class SkinsCloseups {
 			StringBuilder eq = new StringBuilder();
 			String[][] slots = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
 			for (String[] s : slots) eq.append(eq.isEmpty() ? "" : ",").append(s[0]).append(":{id:\"minecraft:").append(v[0]).append('_').append(s[1]).append("\",count:1").append(trim).append('}');
-			server.runCommand("summon minecraft:mannequin 0.5 100 -3.5 {Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{" + eq + "}}");
+			server.runCommand("summon " + GameTestCompat.DUMMY + " 0.5 100 -3.5 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{" + eq + "}}");
 			ctx.waitTicks(20);
 			lookFrom(ctx, world, 0.5, 10);
 			snap(ctx, "con-vanilla-" + v[1] + "-" + v[0] + "-front");
@@ -482,7 +482,7 @@ final class SkinsCloseups {
 				boolean own = m.equals("netherite");
 				server.runCommand("kill @e[tag=stellar_con]");
 				ctx.waitTicks(40);
-				server.runCommand("summon minecraft:mannequin 0.5 100 -3.5 {Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{"
+				server.runCommand("summon " + GameTestCompat.DUMMY + " 0.5 100 -3.5 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{"
 					+ "head:{id:\"minecraft:" + m + "_helmet\",count:1},chest:{id:\"minecraft:" + m + "_chestplate\",count:1},"
 					+ "legs:{id:\"minecraft:" + m + "_leggings\",count:1},feet:{id:\"minecraft:" + m + "_boots\",count:1}}}");
 				ctx.waitTicks(20);
@@ -511,7 +511,7 @@ final class SkinsCloseups {
 		StringBuilder eq = new StringBuilder();
 		String[][] slots = {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}};
 		for (String[] s : slots) eq.append(eq.isEmpty() ? "" : ",").append(s[0]).append(":{id:\"minecraft:netherite_").append(s[1]).append("\",count:1").append(trim).append('}');
-		server.runCommand("summon minecraft:mannequin 0.5 100 -3.5 {Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{" + eq + "}}");
+		server.runCommand("summon " + GameTestCompat.DUMMY + " 0.5 100 -3.5 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"stellar_con\"],Rotation:[0f,0f],equipment:{" + eq + "}}");
 		ctx.waitTicks(20);
 		lookFrom(ctx, world, 0.5, 10);
 		snap(ctx, "fest-vanilla-sentry-netherite-front");
@@ -552,7 +552,7 @@ final class SkinsCloseups {
 	private static void wearTrim(ClientGameTestContext ctx, String trim, String color) {
 		ctx.runOnClient(mc -> {
 			for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
-				if (e.getType() != net.minecraft.world.entity.EntityTypes.MANNEQUIN) continue;
+				if (!GameTestCompat.isMannequin(e)) continue;
 				com.google.gson.JsonObject worn = new com.google.gson.JsonObject();
 				worn.addProperty("trim", trim);
 				if (color != null) worn.addProperty("trim_color", color);

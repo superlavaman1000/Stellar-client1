@@ -21,6 +21,8 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static net.minecraft.world.item.enchantment.Enchantments.*;
+//? if =1.21.6
+//import static com.stellarclient.compat.LegacyItems.LUNGE;
 
 final class Workshop {
  static final BlockPos ENTRY=new BlockPos(-2,66,-14);

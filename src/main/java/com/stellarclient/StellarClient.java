@@ -52,6 +52,11 @@ public class StellarClient implements ClientModInitializer {
 			net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "stellar_pvp"), mod,
 			net.minecraft.network.chat.Component.literal("Stellar PvP"),
 			net.fabricmc.fabric.api.resource.ResourcePackActivationType.NORMAL));
+		*///?} else if >=1.21.6 && <1.21.9 {
+		/*FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(mod -> net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(
+			net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "stellar_pvp"), mod,
+			net.minecraft.network.chat.Component.literal("Stellar PvP"),
+			net.fabricmc.fabric.api.resource.ResourcePackActivationType.NORMAL));
 		*///?} else {
 		FabricLoader.getInstance().getModContainer(MOD_ID).ifPresent(mod -> net.fabricmc.fabric.api.resource.v1.ResourceLoader.registerBuiltinPack(
 			net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "stellar_pvp"), mod,
@@ -75,6 +80,9 @@ public class StellarClient implements ClientModInitializer {
 		});
 		*///?} else {
 		//? if =1.21.2 {
+		/*net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer avatar) {
+		*///?} else if >=1.21.6 && <1.21.9 {
 		/*net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer avatar) {
 		*///?} else {

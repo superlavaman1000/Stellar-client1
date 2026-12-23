@@ -194,14 +194,14 @@ final class QaGameplayTests {
 		world.getServer().runCommand("kill @e[type=minecraft:zombie]");
 
 		// Totem pops on nametags: a mannequin pops a totem; its nametag shows -1.
-		world.getServer().runCommand("summon minecraft:mannequin 0 100 -4 {Tags:[\"qa_pop\"],CustomName:'Popper',CustomNameVisible:1b,Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:totem_of_undying\",count:1}}}");
+		world.getServer().runCommand("summon " + GameTestCompat.DUMMY + " 0 100 -4 {" + GameTestCompat.DUMMY_NBT + "Tags:[\"qa_pop\"],CustomName:'Popper',CustomNameVisible:1b,Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:totem_of_undying\",count:1}}}");
 		ctx.runOnClient(mc -> mc.player.setXRot(-12));
 		ctx.waitTicks(10);
 		world.getServer().runCommand("damage @e[tag=qa_pop,limit=1] 500 minecraft:generic");
 		ctx.waitTicks(10);
 		String pops = ctx.computeOnClient(mc -> {
 			for (Entity e : mc.level.entitiesForRendering()) {
-				if (e.entityTags().contains("qa_pop") || e.getType() == net.minecraft.world.entity.EntityTypes.MANNEQUIN) {
+				if (e.entityTags().contains("qa_pop") || GameTestCompat.isMannequin(e)) {
 					return CombatTracker.totemPops(e) + " " + Modules.NAMETAG_POPS.decorate(e, e.getDisplayName()).getString();
 				}
 			}
@@ -342,13 +342,13 @@ final class QaGameplayTests {
 		arena(world);
 		ctx.waitTicks(10);
 		// Camera: custom FOV, steady FOV while sprinting, strafe roll.
-		float base = ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFov());
+		float base = ctx.computeOnClient(GameTestCompat::fov);
 		ctx.runOnClient(mc -> {
 			Modules.CAMERA.setEnabled(true);
 			Modules.CAMERA.fov.set(130.0);
 		});
 		ctx.waitTicks(3);
-		float wide = ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFov());
+		float wide = ctx.computeOnClient(GameTestCompat::fov);
 		ctx.takeScreenshot("qa-camera-fov-130");
 		check("custom FOV 130", Math.abs(wide - 130) < 2, base + " -> " + wide);
 		ctx.runOnClient(mc -> {
@@ -361,7 +361,7 @@ final class QaGameplayTests {
 		ctx.getInput().holdKey(InputConstants.KEY_W);
 		ctx.getInput().holdKey(InputConstants.KEY_LCONTROL);
 		ctx.waitTicks(20);
-		float sprintFov = ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().getFov());
+		float sprintFov = ctx.computeOnClient(GameTestCompat::fov);
 		boolean sprinting = ctx.computeOnClient(mc -> mc.player.isSprinting());
 		ctx.getInput().releaseKey(InputConstants.KEY_LCONTROL);
 		ctx.getInput().releaseKey(InputConstants.KEY_W);

@@ -8,6 +8,8 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.*;
 import static net.minecraft.ChatFormatting.*;
 import static net.minecraft.world.item.Items.*;
+//? if =1.21.6
+//import static com.stellarclient.compat.LegacyItems.*;
 
 /**
  * /drills: one page with every drill (click starts it, right click or the comparator below opens its settings),

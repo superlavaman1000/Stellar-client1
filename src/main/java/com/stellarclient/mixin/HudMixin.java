@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.stellarclient.module.Modules;
 //? if !=1.21.4 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-//? if >=1.21.2
+//? if >=1.21.2 && !=1.21.6
 import net.minecraft.client.gui.Hud;
 import net.minecraft.resources.Identifier;
 //?} else {
@@ -47,7 +47,7 @@ public abstract class HudMixin {
 }
 *///?} else {
 //? if !=1.21.4 {
-//? if <1.21.2 {
+//? if <1.21.2 || =1.21.6 {
 /*@Mixin(net.minecraft.client.gui.Gui.class)
 *///?} else
 @Mixin(Hud.class)

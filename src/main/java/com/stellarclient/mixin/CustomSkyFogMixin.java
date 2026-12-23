@@ -33,7 +33,7 @@ public abstract class CustomSkyFogMixin {
 		fogBlue = c[2];
 	}
 }
-*///?} else if <1.21.9 {
+*///?} else if <1.21.6 {
 /*@Mixin(net.minecraft.client.renderer.FogRenderer.class)
 public abstract class CustomSkyFogMixin {
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "computeFogColor", at = @At("RETURN"))

@@ -1,20 +1,20 @@
 package com.stellarclient.mixin;
 
-//? if >=1.21.9 || <=1.21.2 || =1.21.4 {
+//? if !=1.21.5 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.cosmetics.CosmeticsLayer;
-//? if =1.21.4 {
+//? if =1.21.4 || =1.21.6 {
 /*import com.stellarclient.module.Modules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 *///?}
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-//? if !=1.21.4 {
+//? if !=1.21.4 && !=1.21.6 {
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 //?}
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 //? if >1.21.2 {
-//? if !=1.21.4 {
+//? if !=1.21.4 && !=1.21.6 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 //?} else {
@@ -66,13 +66,13 @@ public class LivingEntityRendererMixin {
 			&& net.minecraft.client.Minecraft.renderNames();
 	}
 	*///?} else {
-	//? if !=1.21.4 {
+	//? if !=1.21.4 && !=1.21.6 {
 	@Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
 	//?} else {
 	/*@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
 	*///?}
 		at = @At("HEAD"))
-	//? if !=1.21.4 {
+	//? if !=1.21.4 && !=1.21.6 {
 	private void stellar$petOrigin(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo ci) {
 		if (state instanceof AvatarRenderState) CosmeticsLayer.origin(state, poseStack);
 	//?} else {
@@ -88,6 +88,19 @@ public class LivingEntityRendererMixin {
 	*///?}
 	}
 	//?}
+
+	//? if =1.21.6 {
+	/*// the armor layer needs to know whose armor it draws (cosmetic trims, EquipmentLayerRendererMixin)
+	@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"))
+	private void stellar$wearer(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
+		com.stellarclient.compat.ArmorWearer.id = state instanceof PlayerRenderState p ? p.id : -1;
+	}
+
+	@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("TAIL"))
+	private void stellar$wearerDone(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
+		com.stellarclient.compat.ArmorWearer.id = -1;
+	}
+	*///?}
 }
 //?} else {
 /*import com.mojang.blaze3d.vertex.PoseStack;

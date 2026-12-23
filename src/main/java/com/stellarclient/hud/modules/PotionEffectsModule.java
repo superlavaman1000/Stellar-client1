@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-//? if !=26.1 {
+//? if !=26.1 && !=1.21.6 {
 import net.minecraft.client.gui.Hud;
 //?} else
 /*import net.minecraft.client.gui.Gui;*/

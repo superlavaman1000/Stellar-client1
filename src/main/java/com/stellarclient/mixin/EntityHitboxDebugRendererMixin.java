@@ -2,7 +2,7 @@ package com.stellarclient.mixin;
 
 // Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md. Not on 1.21.9 and 1.21.10 either
 // (no debug gizmos there; HitboxesLegacyMixin does this). Both leave it out (stellar.mixins.exclude).
-//? if =1.21.5 {
+//? if =1.21.5 || =1.21.6 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.MultiBufferSource;

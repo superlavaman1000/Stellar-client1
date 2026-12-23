@@ -50,7 +50,7 @@ public abstract class ShieldFixPacketMixin {
 	@Inject(method = "handleExplosion", at = @At("TAIL"))
 	private void stellar$explosionShields(ClientboundExplodePacket packet, CallbackInfo ci) {
 		//? if !=1.21.4 {
-		//? if =1.21.2 {
+		//? if =1.21.2 || =1.21.6 {
 		/*ShieldFixesModule.onExplosion(packet.center(), 4.0f); // 1.21.2's packet has no radius: TNT's
 		*///?} elif <1.21.2 {
 		/*ShieldFixesModule.onExplosion(new net.minecraft.world.phys.Vec3(packet.getX(), packet.getY(), packet.getZ()), packet.getPower());
