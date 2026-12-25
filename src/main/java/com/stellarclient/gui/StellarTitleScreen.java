@@ -100,6 +100,7 @@ public class StellarTitleScreen extends UiScreen {
 	private final AccountChip account;
 	private final IconButton discord;
 	private final IconButton optionsIcon;
+	private final IconButton vanillaIcon;
 	private String layoutKey = "";
 
 	private static String layoutKey(com.stellarclient.settings.CustomizeModule cm) {
@@ -153,6 +154,8 @@ public class StellarTitleScreen extends UiScreen {
 		tool(icon(Icons.FRIENDS, "Friends", () -> minecraft.gui.setScreen(new SocialScreen(this))));
 		tool(icon("rocket-launch", "Stellar Boost", () -> minecraft.gui.setScreen(new BoostScreen(this))));
 		optionsIcon = tool(icon(Icons.SETTINGS, "Options", () -> minecraft.gui.setScreen(com.stellarclient.compat.Screens.options(this))));
+		vanillaIcon = tool(icon("arrows-left-right", "Minecraft title screen (its Stellar Menu button brings you back)",
+			() -> MenuTransitions.openVanillaTitle(minecraft)));
 		discord = tool(icon(Icons.DISCORD, "Join our Discord", () -> Links.openDiscord(this)));
 
 		// Bottom-left cards, top to bottom: Boost result, quick join, what's new.
@@ -251,7 +254,10 @@ public class StellarTitleScreen extends UiScreen {
 		List<Node> shown = new ArrayList<>();
 		for (int i = 0; i < 4; i++) if (rows.get(i).visible) shown.add(rows.get(i));
 		int count = shown.size();
-		for (int i = 1; i < toolbar.size(); i++) toolbar.get(i).visible = cm.titleQuick.get() || toolbar.get(i) == optionsIcon;
+		for (int i = 1; i < toolbar.size(); i++) {
+			Node n = toolbar.get(i);
+			n.visible = cm.titleQuick.get() || n == optionsIcon || n == vanillaIcon;
+		}
 
 		// Top-right: quick icons from the right edge, the account chip left of them.
 		discord.visible = Links.hasDiscord() && cm.titleQuick.get();

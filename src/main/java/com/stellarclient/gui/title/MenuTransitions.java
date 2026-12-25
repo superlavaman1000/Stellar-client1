@@ -30,10 +30,16 @@ import net.minecraft.network.chat.Component;
  */
 public final class MenuTransitions {
 	/**
-	 * Players always get the Stellar title screen: no setting, profile or config can turn it off. Only the game
-	 * tests switch to Minecraft's own one, because Fabric's test harness has to finish on it.
+	 * Players get the Stellar title screen: no setting, profile or config turns it off. They can still visit
+	 * Minecraft's own one with the swap icon (see {@link #openVanillaTitle}). The game tests switch to it for
+	 * good, because Fabric's test harness has to finish on it.
 	 */
 	public static boolean vanillaForTests;
+	/**
+	 * The player chose Minecraft's own title screen (the swap icon top right): it stays until they press
+	 * "Stellar Menu" on it or restart the game.
+	 */
+	private static boolean vanillaChosen;
 
 	private static final Clock CLOCK = new Clock();
 	private static Screen veilScreen;
@@ -46,6 +52,13 @@ public final class MenuTransitions {
 	/** Registers the screen hooks. Called once from the client entrypoint. */
 	public static void register() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			// Minecraft's title screen, picked from Stellar's: a button back to Stellar's, top left.
+			if (vanillaChosen && !vanillaForTests && screen.getClass() == TitleScreen.class) {
+				Screens.getWidgets(screen).add(Button.builder(Component.literal("Stellar Menu"), b -> openStellarTitle(mc))
+					.bounds(6, 6, 90, 20)
+					.tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Back to the Stellar title screen")))
+					.build());
+			}
 			//? if >=26.4 {
 			/*if (screen == veilScreen) ScreenEvents.afterExtract(screen).register((s, g) -> drawVeil(s, g));
 			*///?} elif <1.21.2 {
@@ -57,7 +70,7 @@ public final class MenuTransitions {
 
 	/** The screen to show instead of {@code next}: Stellar's title screen and Esc menu replace vanilla's. */
 	public static Screen replace(Minecraft mc, Screen next, boolean teardown) {
-		if (!vanillaForTests) {
+		if (!vanillaForTests && !vanillaChosen) {
 			// setScreen(null) outside a world becomes a new TitleScreen inside Gui.setScreen; make it ours here.
 			if (next == null && mc.level == null && !teardown) return new StellarTitleScreen();
 			// Exact class only: subclasses and other mods' title screens are left alone.
@@ -68,6 +81,18 @@ public final class MenuTransitions {
 			return new StellarPauseScreen();
 		}
 		return next;
+	}
+
+	/** Shows Minecraft's own title screen, and keeps it (back from Options, leaving a world) until switched back. */
+	public static void openVanillaTitle(Minecraft mc) {
+		vanillaChosen = true;
+		mc.gui.setScreen(new TitleScreen());
+	}
+
+	/** Back to Stellar's title screen from Minecraft's. */
+	public static void openStellarTitle(Minecraft mc) {
+		vanillaChosen = false;
+		mc.gui.setScreen(new StellarTitleScreen());
 	}
 
 	/** Starts the fade-in when a Stellar menu hands over to a vanilla one. */
