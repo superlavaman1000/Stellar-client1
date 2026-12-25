@@ -49,6 +49,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("modcompat".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Other mods' title and pause buttons (run with STELLAR_GAMETEST_MODS=<folder with Flashback, Replay Mod>).
+			modCompat(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("borderless".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Borderless fullscreen on 1.21.x (BorderlessTests).
 			BorderlessTests.run(ctx);
@@ -3942,6 +3950,72 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			return wrong.toString();
 		});
 		if (!state.isEmpty()) throw new AssertionError("Fresh-install defaults are wrong:\n" + state);
+	}
+
+	/** Stellar's title and pause screens show other mods' buttons; the swap icon reaches Minecraft's title screen. */
+	private static void modCompat(ClientGameTestContext ctx) {
+		String sp = "stellar-98-modcompat-";
+		ctx.runOnClient(mc -> {
+			com.stellarclient.gui.title.MenuTransitions.vanillaForTests = false;
+			Modules.SETTINGS.pauseScreen.set(true);
+		});
+		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+		animate(ctx, 1500);
+		String title = ctx.computeOnClient(mc -> String.valueOf(com.stellarclient.gui.title.ModButtons.fromTitle().stream()
+			.map(com.stellarclient.gui.title.ModButtons.Entry::label).toList()));
+		System.out.println("[modcompat] title buttons from mods: " + title);
+		ctx.takeScreenshot(sp + "title");
+		titleHover(ctx, "Minecraft title screen (its Stellar Menu button brings you back)", 900);
+		ctx.takeScreenshot(sp + "title-hover-swap");
+		restCursor(ctx);
+
+		// Minecraft's own title screen, and back.
+		ctx.runOnClient(com.stellarclient.gui.title.MenuTransitions::openVanillaTitle);
+		animate(ctx, 800);
+		boolean vanilla = ctx.computeOnClient(mc -> mc.gui.screen() != null && mc.gui.screen().getClass() == net.minecraft.client.gui.screens.TitleScreen.class);
+		if (!vanilla) throw new AssertionError("the swap icon did not open Minecraft's title screen");
+		ctx.takeScreenshot(sp + "vanilla-title");
+		ctx.runOnClient(mc -> mc.gui.setScreen(com.stellarclient.compat.Screens.options(mc.gui.screen())));
+		animate(ctx, 300);
+		ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		animate(ctx, 300);
+		boolean stays = ctx.computeOnClient(mc -> mc.gui.screen() != null && mc.gui.screen().getClass() == net.minecraft.client.gui.screens.TitleScreen.class);
+		if (!stays) throw new AssertionError("back from Options did not stay on Minecraft's title screen");
+		ctx.runOnClient(com.stellarclient.gui.title.MenuTransitions::openStellarTitle);
+		animate(ctx, 600);
+		boolean back = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.gui.StellarTitleScreen);
+		if (!back) throw new AssertionError("Stellar Menu did not return to the Stellar title screen");
+
+		// A mod's title button (Flashback's replays, or Replay Mod's viewer) opens its screen.
+		boolean opened = ctx.computeOnClient(mc -> {
+			for (com.stellarclient.gui.title.ModButtons.Entry e : com.stellarclient.gui.title.ModButtons.fromTitle()) {
+				if (!e.label().toLowerCase(java.util.Locale.ROOT).contains("replay")) continue;
+				e.press().run();
+				System.out.println("[modcompat] pressed '" + e.label() + "' -> " + (mc.gui.screen() == null ? "null" : mc.gui.screen().getClass().getName()));
+				return true;
+			}
+			return false;
+		});
+		if (opened) {
+			animate(ctx, 800);
+			ctx.takeScreenshot(sp + "replays");
+		}
+		ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+		animate(ctx, 400);
+
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			ctx.waitTicks(40);
+			ctx.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+			animate(ctx, 800);
+			boolean pause = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.gui.StellarPauseScreen);
+			if (!pause) throw new AssertionError("PauseScreen(true) did not open the Stellar pause menu");
+			String buttons = ctx.computeOnClient(mc -> String.valueOf(com.stellarclient.gui.title.ModButtons.fromPause().stream()
+				.map(com.stellarclient.gui.title.ModButtons.Entry::label).toList()));
+			System.out.println("[modcompat] pause buttons from mods: " + buttons);
+			ctx.takeScreenshot(sp + "pause");
+			ctx.setScreen(() -> null);
+			ctx.waitTicks(5);
+		}
 	}
 
 	private static void titleAndPause(ClientGameTestContext ctx) {

@@ -170,6 +170,16 @@ public class StellarPauseScreen extends UiScreen {
 		}
 		}
 
+		// Buttons other mods add to Minecraft's pause menu (Flashback's recording controls, Mod Menu...).
+		for (com.stellarclient.gui.title.ModButtons.Entry e : com.stellarclient.gui.title.ModButtons.fromPause()) {
+			Button b = root.tree.add(MenuLinks.muted(e.label(), () -> {
+				e.press().run();
+				// still here (e.g. recording started or paused): show the buttons' new state
+				if (minecraft.gui.screen() == this) minecraft.gui.setScreen(new StellarPauseScreen());
+			}));
+			links.add(b);
+		}
+
 		account = tool(new AccountChip(() -> minecraft.gui.setScreen(new SocialScreen(this))));
 		if (cm.pauseQuick.get()) {
 		tool(icon(Icons.COSMETICS, "Cosmetics", () -> minecraft.gui.setScreen(new WardrobeScreen(this))));

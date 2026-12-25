@@ -77,7 +77,7 @@ public final class MenuTransitions {
 			if (next != null && next.getClass() == TitleScreen.class) return new StellarTitleScreen();
 		}
 		if (Modules.SETTINGS.pauseScreen.get() && next != null && next.getClass() == PauseScreen.class
-			&& ((PauseScreen) next).showsPauseMenu() && mc.level != null) {
+			&& ((PauseScreen) next).showsPauseMenu() && mc.level != null && !ModButtons.inReplay()) {
 			return new StellarPauseScreen();
 		}
 		return next;

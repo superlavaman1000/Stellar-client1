@@ -101,6 +101,7 @@ public class StellarTitleScreen extends UiScreen {
 	private final IconButton discord;
 	private final IconButton optionsIcon;
 	private final IconButton vanillaIcon;
+	private final List<Node> modIcons = new ArrayList<>();
 	private String layoutKey = "";
 
 	private static String layoutKey(com.stellarclient.settings.CustomizeModule cm) {
@@ -156,6 +157,14 @@ public class StellarTitleScreen extends UiScreen {
 		optionsIcon = tool(icon(Icons.SETTINGS, "Options", () -> minecraft.gui.setScreen(com.stellarclient.compat.Screens.options(this))));
 		vanillaIcon = tool(icon("arrows-left-right", "Minecraft title screen (its Stellar Menu button brings you back)",
 			() -> MenuTransitions.openVanillaTitle(minecraft)));
+		// Buttons other mods add to Minecraft's title screen (Replay Mod, Flashback, Mod Menu...).
+		for (com.stellarclient.gui.title.ModButtons.Entry e : com.stellarclient.gui.title.ModButtons.fromTitle()) {
+			modIcons.add(tool(icon(com.stellarclient.gui.title.ModButtons.iconFor(e.label()), e.label(), () -> {
+				e.press().run();
+				// still here (the button changed something but opened nothing): show its new state
+				if (minecraft.gui.screen() == this) minecraft.gui.setScreen(new StellarTitleScreen());
+			})));
+		}
 		discord = tool(icon(Icons.DISCORD, "Join our Discord", () -> Links.openDiscord(this)));
 
 		// Bottom-left cards, top to bottom: Boost result, quick join, what's new.
@@ -256,7 +265,7 @@ public class StellarTitleScreen extends UiScreen {
 		int count = shown.size();
 		for (int i = 1; i < toolbar.size(); i++) {
 			Node n = toolbar.get(i);
-			n.visible = cm.titleQuick.get() || n == optionsIcon || n == vanillaIcon;
+			n.visible = cm.titleQuick.get() || n == optionsIcon || n == vanillaIcon || modIcons.contains(n);
 		}
 
 		// Top-right: quick icons from the right edge, the account chip left of them.
