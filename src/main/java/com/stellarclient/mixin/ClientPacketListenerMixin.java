@@ -46,7 +46,7 @@ public abstract class ClientPacketListenerMixin {
 	/** Sounds from the server: an axe disabling someone else's shield (PvP Optimizer colours it red). */
 	@Inject(method = "handleSoundEvent", at = @At("TAIL"))
 	private void stellar$onSound(net.minecraft.network.protocol.game.ClientboundSoundPacket packet, CallbackInfo ci) {
-		com.stellarclient.pvp.PvpOptimizerModule.onSound(packet.getX(), packet.getY(), packet.getZ(), packet.getSound());
+		com.stellarclient.pvp.ShieldColorsModule.onSound(packet.getX(), packet.getY(), packet.getZ(), packet.getSound());
 		if (stellar$isTotem(packet.getSound())) CombatTracker.onTotemSound(packet.getX(), packet.getY(), packet.getZ());
 	}
 

@@ -39,7 +39,7 @@ public abstract class ShieldSpecialRendererMixin {
 	@WrapOperation(method = "render(Lnet/minecraft/core/component/DataComponentMap;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IIZ)V",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)V"))
 	private void stellar$tint(ModelPart part, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, Operation<Void> original) {
-		int tint = Modules.PVP_OPTIMIZER.shieldTint();
+		int tint = Modules.SHIELD_COLORS.tint();
 		if (tint == -1) original.call(part, poseStack, consumer, light, overlay);
 		else part.render(poseStack, consumer, light, overlay, tint);
 	}
@@ -56,7 +56,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Shield skins: draws the vanilla shield with the holder's Stellar skin on its face (see ShieldSkins).
- * PvP Optimizer: tints shields green when ready and red while disabled: yours, and other players' in third person.
+ * Shield Colors: tints shields with their state (ready, raising, blocking, disabled), patterns included.
  */
 @Mixin(ShieldSpecialRenderer.class)
 public abstract class ShieldSpecialRendererMixin {
@@ -75,7 +75,17 @@ public abstract class ShieldSpecialRendererMixin {
 		com.mojang.blaze3d.vertex.PoseStack poseStack,
 	*///?}
 		net.minecraft.client.renderer.SubmitNodeCollector collector, int light, int overlay, boolean foil, int outline, CallbackInfo ci) {
-		if (com.stellarclient.cosmetics.shield.ShieldSkins.submit(model, components, poseStack, collector, light, overlay, foil, outline)) ci.cancel();
+		// Banner patterns drawn for this shield get its Shield Colors tint too (see ShieldPatternTintMixin).
+		com.stellarclient.pvp.ShieldColorsModule.patternTint(Modules.SHIELD_COLORS.tint());
+		if (com.stellarclient.cosmetics.shield.ShieldSkins.submit(model, components, poseStack, collector, light, overlay, foil, outline)) {
+			com.stellarclient.pvp.ShieldColorsModule.patternTint(-1);
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "submit", at = @At("RETURN"))
+	private void stellar$patternsDone(CallbackInfo ci) {
+		com.stellarclient.pvp.ShieldColorsModule.patternTint(-1);
 	}
 
 	// Plain and patterned shields.
@@ -93,7 +103,7 @@ public abstract class ShieldSpecialRendererMixin {
 		index = 8)
 	*///?}
 	private int stellar$tint(int color) {
-		int tint = Modules.PVP_OPTIMIZER.shieldTint();
+		int tint = Modules.SHIELD_COLORS.tint();
 		return tint == -1 ? color : tint;
 	}
 
@@ -109,7 +119,7 @@ public abstract class ShieldSpecialRendererMixin {
 		ordinal = 0),
 		index = 6)
 	private int stellar$tintGlint(int color) {
-		int tint = Modules.PVP_OPTIMIZER.shieldTint();
+		int tint = Modules.SHIELD_COLORS.tint();
 		return tint == -1 ? color : tint;
 	}
 	//?}

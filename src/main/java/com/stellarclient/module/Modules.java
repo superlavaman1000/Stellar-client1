@@ -58,10 +58,12 @@ public final class Modules {
 	public static final com.stellarclient.performance.BorderlessModule BORDERLESS = new com.stellarclient.performance.BorderlessModule();
 	public static final com.stellarclient.chat.ChatModule CHAT = new com.stellarclient.chat.ChatModule();
 	public static final com.stellarclient.chat.AutoTextModule AUTO_TEXT = new com.stellarclient.chat.AutoTextModule();
+	public static final com.stellarclient.chat.AbilityKeysModule ABILITY_KEYS = new com.stellarclient.chat.AbilityKeysModule();
 	public static final com.stellarclient.connection.AutoReconnectModule AUTO_RECONNECT = new com.stellarclient.connection.AutoReconnectModule();
 	public static final com.stellarclient.connection.SmartDisconnectModule SMART_DISCONNECT = new com.stellarclient.connection.SmartDisconnectModule();
 	public static final com.stellarclient.connection.ServerVersionModule SERVER_VERSION = new com.stellarclient.connection.ServerVersionModule();
 	public static final com.stellarclient.pvp.PvpOptimizerModule PVP_OPTIMIZER = new com.stellarclient.pvp.PvpOptimizerModule();
+	public static final com.stellarclient.pvp.ShieldColorsModule SHIELD_COLORS = new com.stellarclient.pvp.ShieldColorsModule();
 	public static final com.stellarclient.pvp.ShieldFixesModule SHIELD_FIXES = new com.stellarclient.pvp.ShieldFixesModule();
 	public static final com.stellarclient.pvp.LowerShieldModule LOWER_SHIELD = new com.stellarclient.pvp.LowerShieldModule();
 	public static final com.stellarclient.pvp.PvpEngineModule PVP_ENGINE = new com.stellarclient.pvp.PvpEngineModule();
@@ -107,6 +109,7 @@ public final class Modules {
 		ALL.add(HITBOXES);
 		ALL.add(PVP_ENGINE);
 		ALL.add(PVP_OPTIMIZER);
+		ALL.add(SHIELD_COLORS);
 		ALL.add(SHIELD_FIXES);
 		ALL.add(LOWER_SHIELD);
 		ALL.add(HIT_COLOR);
@@ -152,6 +155,7 @@ public final class Modules {
 		ALL.add(BADGES);
 		ALL.add(CHAT);
 		ALL.add(AUTO_TEXT);
+		ALL.add(ABILITY_KEYS);
 		ALL.add(AUTO_RECONNECT);
 		ALL.add(SMART_DISCONNECT);
 		ALL.add(SERVER_VERSION);

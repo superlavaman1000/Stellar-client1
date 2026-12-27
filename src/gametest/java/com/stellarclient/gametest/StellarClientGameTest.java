@@ -444,6 +444,24 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(2);
 			return;
 		}
+		if ("abilitykeys".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Ability Keys: send, cycle, send all, Ctrl combos, placeholders, type into chat, the editor (AbilityKeysTests).
+			AbilityKeysTests.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		//? if >=1.21.2 {
+		if ("shieldcolors".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// Shield Colors: your shield's states, fade, grey, banner, hotbar; another player's disabled shield (ShieldColorsShots).
+			ShieldColorsShots.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
+		//?}
 		if ("shieldfix".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Shield Fixes: another player's raised shield, the lost-used-item bug, raise delay and instant shield sounds (ShieldFixTests).
 			ShieldFixTests.run(ctx);
@@ -915,15 +933,15 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("stellar-62-shield-ready");
 			String shieldCheck = ctx.computeOnClient(mc -> {
 				net.minecraft.world.item.ItemStack shield = mc.player.getOffhandItem();
-				com.stellarclient.pvp.PvpOptimizerModule.beginHand(shield);
-				int ready = Modules.PVP_OPTIMIZER.shieldTint();
+				com.stellarclient.pvp.ShieldColorsModule.beginHand(shield);
+				int ready = Modules.SHIELD_COLORS.tint();
 				mc.player.getCooldowns().addCooldown(shield, 200);
-				int disabled = Modules.PVP_OPTIMIZER.shieldTint();
-				com.stellarclient.pvp.PvpOptimizerModule.endHand();
-				int outside = Modules.PVP_OPTIMIZER.shieldTint();
+				int disabled = Modules.SHIELD_COLORS.tint();
+				com.stellarclient.pvp.ShieldColorsModule.endHand();
+				int outside = Modules.SHIELD_COLORS.tint();
 				return shield.getItem() + " " + Integer.toHexString(ready) + " " + Integer.toHexString(disabled) + " " + outside;
 			});
-			if (!shieldCheck.equals("minecraft:shield ff5be37a ffff4d4d -1")) throw new AssertionError("Shield colours: " + shieldCheck);
+			if (!shieldCheck.equals("minecraft:shield ff00ff00 ffff0000 -1")) throw new AssertionError("Shield colours: " + shieldCheck);
 			// Smaller totem: the pop animation at 45% and a held totem at 0.65x; other items untouched.
 			String totemCheck = ctx.computeOnClient(mc -> Modules.PVP_OPTIMIZER.totemScale() + " "
 				+ Modules.PVP_OPTIMIZER.heldTotemScale(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) + " "
@@ -3922,7 +3940,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		map.players.set(true);
 		map.mobs.set(true);
 		map.caves.set("Auto");
-		Modules.PVP_OPTIMIZER.othersShields.set(true);
+		Modules.SHIELD_COLORS.others.set(true);
 	}
 
 	/** A fresh install: only FPS, Potion Effects and Armor Status on the HUD, and the privacy and fair-play defaults. */
@@ -3939,7 +3957,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			}
 			var map = (com.stellarclient.map.MinimapModule) Modules.byId("minimap");
 			if (map.players.get() || map.mobs.get() || !map.caves.is("Off")) wrong.append("minimap radar or caves on\n");
-			if (Modules.PVP_OPTIMIZER.othersShields.get()) wrong.append("other players' shields on\n");
+			if (Modules.SHIELD_COLORS.others.get()) wrong.append("other players' shields on\n");
 			if (Modules.SYNC.auto.get()) wrong.append("automatic Sync backups on\n");
 			if (Modules.STATISTICS.summary.get()) wrong.append("session summary on\n");
 			if (Modules.INSIGHTS.report.get()) wrong.append("fight summary in chat on\n");
@@ -5081,7 +5099,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 		ctx.takeScreenshot("shield-1-ready");
 		world.getServer().runCommand("playsound minecraft:item.shield.break player @a 0 100 -2.2");
 		ctx.waitTicks(3);
-		boolean down = ctx.computeOnClient(mc -> com.stellarclient.pvp.PvpOptimizerModule.othersDisabled(mc, id));
+		boolean down = ctx.computeOnClient(mc -> mc.level.getEntity(id) instanceof net.minecraft.world.entity.LivingEntity e && "down".equals(Modules.SHIELD_COLORS.downState(e)));
 		ctx.takeScreenshot("shield-2-disabled");
 		if (!down) throw new AssertionError("Didn't notice the mannequin's shield being disabled");
 		world.getServer().runCommand("kill @e[tag=stellar_shield]");

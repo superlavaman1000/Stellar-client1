@@ -71,7 +71,7 @@ public final class ModuleGroups {
 		"auto_text", "auto_reconnect", "smart_disconnect", "scoreboard", "boss_bar", "titles", "tab_list", "toasts",
 		"hitboxes", "block_outline", "hurt_camera", "tnt_timer", "jump_reset",
 		"kits", "emotes", "sounds", "clear_lava", "locator_heads",
-		"shield_fixes", "lower_shield",
+		"shield_fixes", "lower_shield", "shield_colors", "ability_keys",
 		"server_version", "custom_music", "visual_audio",
 		"world_look", "chunk_borders", "stopwatch", "custom_text", "hotbar", "scrollable_tooltips");
 
@@ -149,9 +149,11 @@ public final class ModuleGroups {
 		Map.entry("pearl_counter", "pearls ender"),
 		Map.entry("pvp_optimizer", "1.8 hit delay"),
 		Map.entry("lower_shield", "low shield lowered shield smaller shield offhand position"),
+		Map.entry("shield_colors", "shieldstatus shield status colour color red green disabled cooldown axe ready blocking raising tint"),
 		Map.entry("shield_fixes", "shieldfixes shield fix block blocking animation raised shield sound axe break disable desync"),
 		Map.entry("item_view", "held item size item position"),
 		Map.entry("overlays", "fire overlay pumpkin"),
+		Map.entry("ability_keys", "ability abilities command keys commandkeys hotkey macro bind key spell power smp cycle combo"),
 		Map.entry("auto_text", "autotext hotkey macro chat key bind message command rq requeue duel"),
 		Map.entry("auto_reconnect", "reconnect rejoin disconnected kicked timed out"),
 		Map.entry("smart_disconnect", "confirm disconnect quit leave server"),

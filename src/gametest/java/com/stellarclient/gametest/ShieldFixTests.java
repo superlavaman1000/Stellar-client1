@@ -51,7 +51,7 @@ final class ShieldFixTests {
 	}
 
 	/** A local stand-in for another player: on the server, with no socket. */
-	private static final class Bot extends ServerPlayer {
+	static final class Bot extends ServerPlayer {
 		Bot(ServerLevel level, Vec3 pos, float yaw) {
 			super(level.getServer(), level, new GameProfile(BOT_ID, "ShieldBot"), ClientInformation.createDefault());
 			connection = new ServerGamePacketListenerImpl(level.getServer(), new net.minecraft.network.Connection(PacketFlow.SERVERBOUND), this,
@@ -102,7 +102,7 @@ final class ShieldFixTests {
 		}
 	}
 
-	private static Bot bot;
+	static Bot bot;
 
 	private static void snap(ClientGameTestContext ctx, String name) {
 		ctx.takeScreenshot(TestScreenshotOptions.of("stellar-shieldfix-" + name).withSize(1280, 960));
@@ -286,7 +286,7 @@ final class ShieldFixTests {
 		});
 	}
 
-	private static Player remote(Minecraft mc) {
+	static Player remote(Minecraft mc) {
 		return mc.level == null ? null : mc.level.getPlayerByUUID(BOT_ID);
 	}
 
@@ -304,14 +304,14 @@ final class ShieldFixTests {
 		return new IsUsingItem().get(p.getOffhandItem(), mc.level, p, 0, ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
 	}
 
-	private static void spawnBot(MinecraftServer server, Vec3 pos) {
+	static void spawnBot(MinecraftServer server, Vec3 pos) {
 		ServerLevel level = server.overworld();
 		bot = new Bot(level, pos, BOT_YAW);
 		server.getPlayerList().broadcastAll(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(bot)));
 		level.addNewPlayer(bot);
 	}
 
-	private static void removeBot(MinecraftServer server) {
+	static void removeBot(MinecraftServer server) {
 		if (bot == null) return;
 		if (!bot.isRemoved()) bot.level().removePlayerImmediately(bot, Entity.RemovalReason.DISCARDED);
 		server.getPlayerList().broadcastAll(new ClientboundPlayerInfoRemovePacket(List.of(bot.getUUID())));

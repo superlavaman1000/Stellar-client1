@@ -15,5 +15,6 @@ public abstract class ShieldFixAttackMixin {
 	@Inject(method = "attack", at = @At("HEAD"))
 	private void stellar$shieldSound(Player player, Entity entity, CallbackInfo ci) {
 		ShieldFixesModule.onAttack(player, entity);
+		com.stellarclient.pvp.ShieldColorsModule.onAttack(player, entity);
 	}
 }

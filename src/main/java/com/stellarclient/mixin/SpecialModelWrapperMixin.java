@@ -36,6 +36,13 @@ public abstract class SpecialModelWrapperMixin {
 	private void stellar$shieldSkin(ItemStackRenderState output, ItemStack item, ItemModelResolver resolver, ItemDisplayContext displayContext,
 		ClientLevel level, ItemOwner owner, int seed, CallbackInfo ci) {
 		if (displayContext != ItemDisplayContext.GUI || !(specialRenderer instanceof ShieldSpecialRenderer)) return;
+		// Shield Colors: the slot picture follows your shield's colour (redrawn every frame while it fades or cycles).
+		com.stellarclient.pvp.ShieldColorsModule colors = com.stellarclient.module.Modules.SHIELD_COLORS;
+		int tint = colors.slotTint();
+		if (tint != -1) {
+			output.appendModelIdentityElement(colors.grey.get() ? "grey " + tint : Integer.valueOf(tint));
+			if (colors.slotsMoving()) output.setAnimated();
+		}
 		Cosmetic skin = ShieldSkins.own();
 		if (skin == null) return;
 		output.appendModelIdentityElement(skin);

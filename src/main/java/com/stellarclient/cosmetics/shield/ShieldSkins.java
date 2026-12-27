@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
  * Shield skins in the game: decides whose shield is being drawn (yours in first person and in item slots, a
  * player's in third person, the wardrobe preview's) and draws the plain vanilla shield model with that skin's
  * face painted on, like a banner pattern (see ShieldFaces). Shields carrying a real banner always stay vanilla.
- * The skin keeps PvP Optimizer's green and red shield tint. Skins that glow draw their glow in a second,
+ * The skin keeps Shield Colors' tint (and Shield Colors can draw plain shields in grey here). Skins that glow draw their glow in a second,
  * full-bright pass. Every skin moves: while it is on screen (and "Animated shield skins" is on) its face and
  * glow are repainted up to 15 times a second, and only the painted part of each texture is sent again.
  */
@@ -158,6 +158,11 @@ public final class ShieldSkins {
 		heldBy = NOBODY;
 	}
 
+	/** Where the item being drawn right now is shown. */
+	public static ItemDisplayContext displayContext() {
+		return display;
+	}
+
 	/** The display context of the item being drawn; returns the one before, to put back afterwards. */
 	public static ItemDisplayContext display(ItemDisplayContext now) {
 		ItemDisplayContext before = display;
@@ -207,11 +212,18 @@ public final class ShieldSkins {
 			return false;
 		}
 		Cosmetic c = current();
-		if (c == null) return false;
-		Skin s = skin(c);
-		if (s == null) return false;
-		textures(c, s);
-		int tint = Modules.PVP_OPTIMIZER.shieldTint();
+		Skin s = c == null ? null : skin(c);
+		Identifier texture, glowTexture = null;
+		if (s != null) {
+			textures(c, s);
+			texture = s.texture;
+			glowTexture = s.glowTexture;
+		} else if (Modules.SHIELD_COLORS.greyNow()) {
+			texture = grey(); // Shield Colors: a plain shield in grey, so its colour comes out clean
+		} else {
+			return false;
+		}
+		int tint = Modules.SHIELD_COLORS.tint();
 		// Before 26.1 vanilla turns the shield model the right way round inside the very method this replaces
 		// (scale 1, -1, -1); without it the skinned shield is drawn back to front and upside down.
 		//? if <26.1 {
@@ -219,17 +231,17 @@ public final class ShieldSkins {
 		poseStack.scale(1.0F, -1.0F, -1.0F);
 		*///?}
 		//? if >=26.3 || <1.21.2 {
-		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline);
-		if (s.glowTexture != null) {
-			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
+		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(texture), light, overlay, tint, null, outline);
+		if (glowTexture != null) {
+			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(glowTexture),
 				LightCoordsUtil.FULL_BRIGHT, overlay, tint, null, 0);
 		}
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.patternedShieldGlint(), light, overlay, -1, null, 0);
 		//?} else {
 		/*// 26.2 and older: submitModel also takes the block-breaking overlay; shields use the plain entity glint.
-		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(s.texture), light, overlay, tint, null, outline, null);
-		if (s.glowTexture != null) {
-			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(s.glowTexture),
+		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(texture), light, overlay, tint, null, outline, null);
+		if (glowTexture != null) {
+			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(glowTexture),
 				LightCoordsUtil.FULL_BRIGHT, overlay, tint, null, 0, null);
 		}
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), light, overlay, -1, null, 0, null);
@@ -324,6 +336,29 @@ public final class ShieldSkins {
 		for (int y = 0; y < image.getHeight(); y++) {
 			for (int x = 0; x < w; x++) image.setPixel(x, y, px[y * w + x]);
 		}
+	}
+
+	private static Identifier greyTexture;
+
+	/** The vanilla shield in light grey (for Shield Colors), uploaded the first time it is needed. */
+	private static Identifier grey() {
+		if (greyTexture != null) return greyTexture;
+		int[] v = vanilla();
+		int[] px = new int[v.length];
+		for (int i = 0; i < v.length; i++) {
+			int c = v[i];
+			float lum = 0.3f * ((c >> 16) & 0xFF) + 0.59f * ((c >> 8) & 0xFF) + 0.11f * (c & 0xFF);
+			// Lifted, so a colour multiplied onto it stays bright.
+			int l = Math.min(255, Math.round(lum * 1.35f + 30));
+			px[i] = (c & 0xFF000000) | l << 16 | l << 8 | l;
+		}
+		Identifier id = Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "shield_skins/grey");
+		NativeImage image = new NativeImage(64, 64, true);
+		for (int y = 0; y < 64; y++) {
+			for (int x = 0; x < 64; x++) image.setPixel(x, y, px[y * 64 + x]);
+		}
+		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "stellar shield grey", image));
+		return greyTexture = id;
 	}
 
 	private static NativeImage image(int[] px) {

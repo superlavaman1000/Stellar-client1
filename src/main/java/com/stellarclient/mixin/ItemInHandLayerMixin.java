@@ -30,14 +30,14 @@ public abstract class ItemInHandLayerMixin {
 		if (id != -1 && mc.level != null && mc.level.getEntity(id) instanceof LivingEntity living) itemStack = living.getItemHeldByArm(arm);
 		// the wardrobe preview (no entity) holds a shield on its off arm only while showing shield skins
 		else if (id == com.stellarclient.cosmetics.PreviewAvatar.ID && arm == HumanoidArm.LEFT && !item.isEmpty()) itemStack = new ItemStack(net.minecraft.world.item.Items.SHIELD);
-		PvpOptimizerModule.beginHeld(id, itemStack);
+		com.stellarclient.pvp.ShieldColorsModule.beginHeld(id, itemStack);
 		if (id != -1) com.stellarclient.cosmetics.shield.ShieldSkins.beginHeld(id, itemStack);
 	}
 
 	@Inject(method = "renderArmWithItem", at = @At("RETURN"))
 	private void stellar$endHeld(ArmedEntityRenderState state, ItemStackRenderState item, HumanoidArm arm, PoseStack poseStack,
 		MultiBufferSource buffers, int light, CallbackInfo ci) {
-		PvpOptimizerModule.endHeld();
+		com.stellarclient.pvp.ShieldColorsModule.endHeld();
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHeld();
 	}
 }
@@ -69,14 +69,14 @@ public abstract class ItemInHandLayerMixin {
 		PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
 		ItemStack itemStack = stellar$held(state, arm);
 	*///?}
-		PvpOptimizerModule.beginHeld(state instanceof AvatarRenderState avatar ? avatar.id : -1, itemStack);
+		com.stellarclient.pvp.ShieldColorsModule.beginHeld(state instanceof AvatarRenderState avatar ? avatar.id : -1, itemStack);
 		if (state instanceof AvatarRenderState avatar) com.stellarclient.cosmetics.shield.ShieldSkins.beginHeld(avatar.id, itemStack);
 	}
 
 	@Inject(method = "submitArmWithItem", at = @At("RETURN"))
 	private void stellar$endHeld(ArmedEntityRenderState state, ItemStackRenderState item, /*? if !=1.21.9 {*/ItemStack itemStack, /*?}*/HumanoidArm arm,
 		PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
-		PvpOptimizerModule.endHeld();
+		com.stellarclient.pvp.ShieldColorsModule.endHeld();
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHeld();
 	}
 	//? if =1.21.9 {

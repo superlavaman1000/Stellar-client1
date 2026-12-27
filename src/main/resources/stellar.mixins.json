@@ -77,6 +77,7 @@
 		"ScreenEffectRendererMixin",
 		"ScreenBackdropMixin",
 		"ShieldSpecialRendererMixin",
+		"ShieldPatternTintMixin",
 		"ItemStackRenderStateMixin",
 		"SpecialModelWrapperMixin",
 		"EquipmentLayerRendererMixin",

@@ -509,7 +509,7 @@
           },
           "optimizer": {
             "title": "PvP Optimizer",
-            "desc": "Your shield turns green when it's ready and red while an axe has it disabled, a lower fire overlay, and no explosion particles or smoke. Lower Shield is a separate module."
+            "desc": "Shield Colors turns shields green when they're ready and red the moment an axe disables them (your colours for raising and blocking too, a fade back as the cooldown ends, and your hotbar and banner shields). PvP Optimizer adds a lower fire overlay and no explosion particles or smoke. Lower Shield is a separate module."
           },
           "practice": {
             "title": "Stellar Practice",
@@ -662,7 +662,7 @@
     "chat": "Stellar Chat with tabs, timestamps and stacked messages",
     "practice": "The Practice screen with kits, arenas and the sparring bot",
     "insights": "Stellar Insights fight report with hit timeline and accuracy",
-    "shield": "PvP Optimizer colouring a ready shield green",
+    "shield": "Shield Colors colouring a ready shield green",
     "social": "Friends screen with direct messages and a Join button",
     "workshop": "Stellar Workshop listing shared crosshairs",
     "studio": "Stellar Studio screenshot gallery with a large preview",

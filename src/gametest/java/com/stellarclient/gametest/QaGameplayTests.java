@@ -255,12 +255,12 @@ final class QaGameplayTests {
 		ctx.waitTicks(2);
 		ctx.takeScreenshot("qa-shield-disabled");
 		int tint = ctx.computeOnClient(mc -> {
-			com.stellarclient.pvp.PvpOptimizerModule.beginHand(mc.player.getOffhandItem());
-			int t = Modules.PVP_OPTIMIZER.shieldTint();
-			com.stellarclient.pvp.PvpOptimizerModule.endHand();
+			com.stellarclient.pvp.ShieldColorsModule.beginHand(mc.player.getOffhandItem());
+			int t = Modules.SHIELD_COLORS.tint();
+			com.stellarclient.pvp.ShieldColorsModule.endHand();
 			return t;
 		});
-		check("own shield red while disabled", tint == com.stellarclient.pvp.PvpOptimizerModule.DISABLED, Integer.toHexString(tint));
+		check("own shield red while disabled", tint == 0xFFFF0000, Integer.toHexString(tint));
 
 		// Fire (set on the server, Fire Resistance so it doesn't hurt): vanilla height, lowered 30% and 60%.
 		world.getServer().runCommand("effect give @a minecraft:fire_resistance 60 0 true");

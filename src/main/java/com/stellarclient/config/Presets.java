@@ -41,7 +41,7 @@ public final class Presets {
 		p("Sword PvP", "Combo, reach, CPS and keystrokes for sword fights.",
 			"fps", "cps", "keystrokes", "combo", "reach", "armor_status", "potion_effects", "attack_cooldown", "crosshair", "toggle_sprint", "overlays"),
 		p("Axe PvP", "Attack timing, shield cooldowns and durability.",
-			"fps", "cps", "combo", "reach", "armor_status", "attack_cooldown", "cooldowns", "durability_warning", "crosshair", "toggle_sprint", "overlays"),
+			"fps", "cps", "combo", "reach", "armor_status", "attack_cooldown", "cooldowns", "durability_warning", "shield_colors", "crosshair", "toggle_sprint", "overlays"),
 		p("Crystal PvP", "Totems, pops, pearls and low-health alerts.",
 			"fps", "ping", "totem_counter", "totem_pops", "armor_status", "durability_warning", "pearl_counter", "cooldowns", "low_health", "crosshair", "toggle_sprint", "overlays"),
 		p("Mace PvP", "Wind charge cooldowns, totems and reach.",

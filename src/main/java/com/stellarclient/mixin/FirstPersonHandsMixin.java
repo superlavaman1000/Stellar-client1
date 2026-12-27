@@ -54,14 +54,14 @@ public abstract class FirstPersonHandsMixin {
 		float inverseArmHeight, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
 		Modules.ITEM_VIEW.drawing = itemStack;
 		Modules.ITEM_VIEW.drawingHand = hand;
-		com.stellarclient.pvp.PvpOptimizerModule.beginHand(itemStack);
+		com.stellarclient.pvp.ShieldColorsModule.beginHand(itemStack);
 		com.stellarclient.cosmetics.shield.ShieldSkins.beginHand(itemStack);
 	}
 
 	@Inject(method = "renderArmWithItem", at = @At("TAIL"))
 	private void stellar$drawn(AbstractClientPlayer player, float partialTicks, float xRot, InteractionHand hand, float attack, ItemStack itemStack,
 		float inverseArmHeight, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
-		com.stellarclient.pvp.PvpOptimizerModule.endHand();
+		com.stellarclient.pvp.ShieldColorsModule.endHand();
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHand();
 	}
 }
@@ -146,7 +146,7 @@ public abstract class FirstPersonHandsMixin {
 	//?}
 		Modules.ITEM_VIEW.drawing = itemStack;
 		Modules.ITEM_VIEW.drawingHand = hand;
-		com.stellarclient.pvp.PvpOptimizerModule.beginHand(itemStack);
+		com.stellarclient.pvp.ShieldColorsModule.beginHand(itemStack);
 		com.stellarclient.cosmetics.shield.ShieldSkins.beginHand(itemStack);
 	}
 
@@ -173,7 +173,7 @@ public abstract class FirstPersonHandsMixin {
 		/*PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int light, CallbackInfo ci) {
 		*///?}
 	//?}
-		com.stellarclient.pvp.PvpOptimizerModule.endHand();
+		com.stellarclient.pvp.ShieldColorsModule.endHand();
 		com.stellarclient.cosmetics.shield.ShieldSkins.endHand();
 	}
 }

@@ -190,18 +190,18 @@ final class SkinsCloseups {
 		ctx.runOnClient(mc -> mc.options.fov().set(70));
 
 		if (pick == null || pick.contains("extras")) {
-			// PvP Optimizer's tint on a skin: ready (green), and with the tint off the skin's own colours.
+			// Shield Colors' tint on a skin: ready (green), and with the tint off the skin's own colours.
 			ctx.runOnClient(mc -> {
 				Wardrobe.clear();
 				Wardrobe.toggle(Cosmetic.CRYSTAL_SHIELD);
-				Modules.PVP_OPTIMIZER.setEnabledQuietly(true);
-				Modules.PVP_OPTIMIZER.othersShields.set(true);
+				Modules.SHIELD_COLORS.setEnabledQuietly(true);
+				Modules.SHIELD_COLORS.others.set(true);
 			});
 			firstPerson(ctx);
 			snap(ctx, "x-tint-ready-first");
 			// A banner shield always stays vanilla: the banner shows, not the skin.
 			server.runCommand("item replace entity @a weapon.offhand with minecraft:shield[minecraft:base_color=\"red\"]");
-			ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.setEnabledQuietly(false));
+			ctx.runOnClient(mc -> Modules.SHIELD_COLORS.setEnabledQuietly(false));
 			ctx.waitTicks(8);
 			snap(ctx, "x-banner-kept");
 			server.runCommand("item replace entity @a weapon.offhand with minecraft:shield");
@@ -248,7 +248,7 @@ final class SkinsCloseups {
 			});
 			firstPerson(ctx);
 			snap(ctx, "x-other-player");
-			ctx.runOnClient(mc -> Modules.PVP_OPTIMIZER.setEnabledQuietly(true));
+			ctx.runOnClient(mc -> Modules.SHIELD_COLORS.setEnabledQuietly(true));
 			ctx.waitTicks(4);
 			snap(ctx, "x-other-ready");
 			server.runCommand("playsound minecraft:item.shield.break player @a 0 100 -3");
@@ -256,7 +256,7 @@ final class SkinsCloseups {
 			snap(ctx, "x-other-disabled");
 			server.runCommand("kill @e[tag=stellar_skin]");
 			ctx.runOnClient(mc -> {
-				Modules.PVP_OPTIMIZER.setEnabledQuietly(false);
+				Modules.SHIELD_COLORS.setEnabledQuietly(false);
 				RemoteCosmetics.clear();
 				mc.options.fov().set(70);
 			});

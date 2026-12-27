@@ -231,7 +231,7 @@ public final class ServerRules {
 		settings.add(Modules.PVP_ENGINE.crystalOptimizer);      // removes crystals before the server confirms
 		settings.add(Modules.CROSSHAIR_INDICATORS.reachSquare); // tells you when a target is in reach
 		settings.add(Modules.CROSSHAIR_INDICATORS.targetInfo);  // the enemy's health
-		settings.add(Modules.PVP_OPTIMIZER.othersShields);      // guesses other players' shield cooldowns
+		settings.add(Modules.SHIELD_COLORS.others);           // works out other players' shield cooldowns
 		settings.add(Modules.NO_FOG.lava);                      // seeing through lava
 		if (Modules.byId("minimap") instanceof com.stellarclient.map.MinimapModule map) {
 			settings.add(map.players);                          // radar

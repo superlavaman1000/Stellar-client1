@@ -65,6 +65,8 @@ public abstract class ShieldFixPacketMixin {
 	private void stellar$shieldEvent(ClientboundEntityEventPacket packet, CallbackInfo ci) {
 		if (level == null) return;
 		Entity entity = packet.getEntity(level);
-		if (entity != null) ShieldFixesModule.onEntityEvent(entity, packet.getEventId());
+		if (entity == null) return;
+		ShieldFixesModule.onEntityEvent(entity, packet.getEventId());
+		com.stellarclient.pvp.ShieldColorsModule.onEntityEvent(entity, packet.getEventId());
 	}
 }

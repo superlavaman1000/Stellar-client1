@@ -4,145 +4,25 @@ import com.stellarclient.module.Category;
 import com.stellarclient.module.Module;
 import com.stellarclient.module.Modules;
 import com.stellarclient.setting.BooleanSetting;
-import com.stellarclient.setting.ModeSetting;
 import com.stellarclient.setting.NumberSetting;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-//? if !=1.21.4 {
-import net.minecraft.world.item.component.BlocksAttacks;
-import net.minecraft.world.item.component.Weapon;
-//?}
-import net.minecraft.world.phys.AABB;
 
-/** PvP Optimizer: shield status colours, a lower fire overlay and no explosion particles. (Lower Shield is its own module.) */
+/** PvP Optimizer: a lower fire overlay, smaller flames and totems, and no explosion particles. (Shield colours are Shield Colors, Lower Shield is its own module.) */
 public class PvpOptimizerModule extends Module {
-	public static final int READY = 0xFF5BE37A;
-	public static final int DISABLED = 0xFFFF4D4D;
-
-	public final ModeSetting shieldColor = add(new ModeSetting("shield_color", "Shield colour", "Green and red",
-		"Green and red", "Red when disabled", "Off"));
 	public final NumberSetting fireLower = add(new NumberSetting("fire_lower", "Fire overlay lowered by", 30, 0, 60, 5, "%"));
 	public final NumberSetting arrowFlame = add(new NumberSetting("flame_size", "Flame size on burning arrows", 50, 10, 100, 5, "%"));
 	public final BooleanSetting noExplosions = add(new BooleanSetting("no_explosions", "Hide explosion particles", true));
 	public final NumberSetting totemPop = add(new NumberSetting("totem_pop", "Totem pop animation size (0 hides it)", 45, 0, 100, 5, "%"));
 	public final NumberSetting heldTotem = add(new NumberSetting("held_totem", "Held totem size", 0.65, 0.3, 1, 0.05, "x"));
 
-	public final BooleanSetting othersShields = add(new BooleanSetting("others_shields", "Colour other players' shields too (guessed cooldown)", false));
-
-	/** The first-person shield being drawn right now, so its renderer can be tinted. */
-	private static ItemStack drawingShield = ItemStack.EMPTY;
-	/** A shield held by a player (or mannequin) being drawn in third person, and that entity's id. */
-	private static ItemStack heldShield = ItemStack.EMPTY;
-	private static int heldBy = -1;
-	/**
-	 * Others whose shield an axe disabled: entity id to the game time it works again. The server only tells
-	 * you about your own shield's cooldown, so this comes from the shield-disabled sound played where they stand.
-	 */
-	private static final Map<Integer, Long> OTHERS_DISABLED = new HashMap<>();
-
 	public PvpOptimizerModule() {
 		super("pvp_optimizer", "PvP Optimizer",
-			"Shields go green when ready and red when an axe disables them (yours, and other players' if you switch it on), lower fire, small flames on burning arrows, a smaller totem, and no explosion particles.",
+			"Lower fire, small flames on burning arrows, a smaller totem, and no explosion particles.",
 			Category.PVP, false);
-	}
-
-	public static void beginHand(ItemStack stack) {
-		drawingShield = stack.is(Items.SHIELD) ? stack : ItemStack.EMPTY;
-	}
-
-	public static void endHand() {
-		drawingShield = ItemStack.EMPTY;
-	}
-
-	/** A held item is about to be drawn in third person by the entity with this id (-1 if not a player). */
-	public static void beginHeld(int entityId, ItemStack stack) {
-		heldShield = entityId >= 0 && stack.is(Items.SHIELD) ? stack : ItemStack.EMPTY;
-		heldBy = entityId;
-	}
-
-	public static void endHeld() {
-		heldShield = ItemStack.EMPTY;
-		heldBy = -1;
-	}
-
-	/** Colour to multiply the shield being drawn by, or -1 for none. */
-	public int shieldTint() {
-		if (!enabled || shieldColor.is("Off")) return -1;
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null) return -1;
-		boolean disabled;
-		if (!drawingShield.isEmpty()) {
-			disabled = disabled(mc, drawingShield);
-		} else if (!heldShield.isEmpty() && othersShields.get()) {
-			disabled = heldBy == mc.player.getId() ? disabled(mc, heldShield) : othersDisabled(mc, heldBy);
-		} else {
-			return -1;
-		}
-		if (disabled) return DISABLED;
-		return shieldColor.is("Green and red") ? READY : -1;
-	}
-
-	/** True while an axe hit has put your shield on cooldown. */
-	public static boolean disabled(Minecraft mc, ItemStack shield) {
-		return mc.player != null && mc.player.getCooldowns().isOnCooldown(shield);
-	}
-
-	/** True while someone else's shield is disabled (as far as we heard). */
-	public static boolean othersDisabled(Minecraft mc, int entityId) {
-		Long until = OTHERS_DISABLED.get(entityId);
-		return until != null && mc.level != null && mc.level.getGameTime() < until;
-	}
-
-	/**
-	 * A sound from the server: when it's the sound a shield makes as an axe disables it, played where someone
-	 * holding that shield stands, their shield is down for the axe's 5 seconds (times the shield's own scale).
-	 */
-	public static void onSound(double x, double y, double z, Holder<SoundEvent> sound) {
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null || mc.player == null || !Modules.PVP_OPTIMIZER.enabled || !Modules.PVP_OPTIMIZER.othersShields.get()) return;
-		Identifier played = sound.value().location();
-		LivingEntity best = null;
-		double bestDistance = 2.25;
-		int ticks = 0;
-		for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(x - 2, y - 2, z - 2, x + 2, y + 3, z + 2))) {
-			if (e == mc.player) continue;
-			double d = e.distanceToSqr(x, y, z);
-			if (d >= bestDistance) continue;
-			for (InteractionHand hand : InteractionHand.values()) {
-				//? if !=1.21.4 {
-				BlocksAttacks blocks = e.getItemInHand(hand).get(DataComponents.BLOCKS_ATTACKS);
-				if (blocks == null || !blocks.disableSound().map(h -> h.value().location().equals(played)).orElse(false)) continue;
-				//?} else {
-				/*if (!(e.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.ShieldItem)
-					|| !net.minecraft.sounds.SoundEvents.SHIELD_BREAK.value().location().equals(played)) continue;
-				*///?}
-				best = e;
-				bestDistance = d;
-				//? if !=1.21.4 {
-				ticks = Math.round(Weapon.AXE_DISABLES_BLOCKING_FOR_SECONDS * blocks.disableCooldownScale() * 20);
-				//?} else {
-				/*ticks = 100;
-				*///?}
-			}
-		}
-		if (best != null && ticks > 0) OTHERS_DISABLED.put(best.getId(), mc.level.getGameTime() + ticks);
-	}
-
-	@Override
-	public void tick(Minecraft mc) {
-		if (mc.level == null) OTHERS_DISABLED.clear();
-		else OTHERS_DISABLED.values().removeIf(until -> until <= mc.level.getGameTime());
 	}
 
 	/** How big to draw the totem pop animation: 1 is vanilla, 0 hides it. */
@@ -172,6 +52,9 @@ public class PvpOptimizerModule extends Module {
 	 */
 	@Override
 	public void migrate(com.google.gson.JsonObject saved) {
+		// Shield colours moved to Shield Colors (0.12.10): a player who had switched them off here keeps them off.
+		com.google.gson.JsonElement colour = saved.get("shield_color");
+		if (colour != null && colour.isJsonPrimitive() && "Off".equals(colour.getAsString())) Modules.SHIELD_COLORS.setEnabledQuietly(false);
 		com.google.gson.JsonElement old = saved.get("arrow_flame");
 		if (old == null || !old.isJsonPrimitive() || saved.has(arrowFlame.id())) return;
 		if (Math.abs(old.getAsDouble() - 25) > 0.001) arrowFlame.fromJson(old);
