@@ -11,6 +11,7 @@ import java.util.Random;
  */
 final class NebulaTide extends SkyArt {
 	private static final int STARS_A = 3, STARS_B = 4, BRIGHT = 5;
+	private final Meteors meteors = new Meteors(2205, 3, 15, 27, 0.25f);
 
 	@Override
 	public int layers() {
@@ -59,6 +60,7 @@ final class NebulaTide extends SkyArt {
 		scatterStars(m, rnd, 420, -0.06f, 1.4f, 3.4f, 0xFFFFFFFF, 0xFFE0D4FF);
 		m.begin();
 		scatterStars(m, rnd, 36, 0.05f, 5, 8.5f, 0xFFFFC2E6, 0xFFB8E4FF, 0xFFFFFFFF);
+		meteors.mesh(m, 0xFFFFE2F6);
 	}
 
 	@Override
@@ -72,6 +74,9 @@ final class NebulaTide extends SkyArt {
 			f.add(STARS_A, yaw(base), 1, 1, 1, n * twinkle(t, 1.2f, 0.5f, 0.2f));
 			f.add(STARS_B, yaw(base), 1, 1, 1, n * twinkle(t, 2.6f, 2.2f, 0.45f));
 			f.add(BRIGHT, yaw(base), 1, 1, 1, n * twinkle(t, 0.7f, 1, 0.25f));
+			// the bright stars' own slower shimmer, a little out of step
+			f.add(BRIGHT, yaw(base + 0.15f), 1, 0.9f, 1, n * 0.35f * twinkle(t, 0.31f, 2.6f, 0.9f));
+			meteors.frame(f, 0.85f);
 		}
 		f.layer(2, -t * 0.32f + 25 * (float) Math.sin(t * 0.004f), 0.18f + 0.72f * n);
 	}

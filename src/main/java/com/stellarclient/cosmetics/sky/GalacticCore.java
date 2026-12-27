@@ -6,10 +6,12 @@ import java.util.Random;
 
 /**
  * Galactic Core: the heart of the galaxy rising in the south, a blazing golden bulge whose arms of countless stars,
- * torn by dark dust lanes, arch right across the sky. Still.
+ * torn by dark dust lanes, arch right across the sky. The whole sky wheels slowly round, the core breathes and the
+ * odd shooting star falls.
  */
 final class GalacticCore extends SkyArt {
-	private static final int STARS = 2;
+	private static final int STARS = 2, STARS_B = 3, CORE_GLOW = 4;
+	private final Meteors meteors = new Meteors(5507, 3, 16, 30, 0.25f);
 	/** The core's direction, and the normal of the plane the galaxy's band lies in. */
 	private static final float[] CORE = dir(0.5f, 0.24f);
 	private static final float[] PLANE;
@@ -60,18 +62,31 @@ final class GalacticCore extends SkyArt {
 		Random rnd = new Random(5505);
 		m.begin();
 		scatterStars(m, rnd, 1100, -0.06f, 1.4f, 4.6f, 0xFFFFFFFF, 0xFFD6E2FF, 0xFFFFEAD0, 0xFFFFD2B0);
+		m.begin();
+		scatterStars(m, rnd, 420, -0.06f, 1.4f, 3.8f, 0xFFFFFFFF, 0xFFFFE2C0);
+		// the core's breathing glow
+		m.begin();
+		m.sprite(SkyAtlas.STAR, CORE[0], CORE[1], CORE[2], 90, 46, 0, 0xB4FFD49A);
+		m.sprite(SkyAtlas.STAR, CORE[0], CORE[1], CORE[2], 89, 18, 0, 0xC8FFF2DC);
+		meteors.mesh(m, 0xFFFFF0DC);
 	}
 
 	@Override
 	public void frame(SkyFrame f) {
-		f.layer(1, 0, f.under());
-		f.layer(0, 0, f.day);
-		if (f.night > 0.01f) f.add(STARS, null, 1, 1, 1, f.night);
+		// the whole sky wheels slowly round, as the real night sky does (a turn every two hours)
+		float t = f.time, turn = t * 0.05f, n = f.night;
+		f.layer(1, turn, f.under());
+		f.layer(0, turn, f.day);
+		if (n < 0.01f) return;
+		f.add(STARS, yaw(turn), 1, 1, 1, n * twinkle(t, 1.2f, 0, 0.22f));
+		f.add(STARS_B, yaw(turn), 1, 1, 1, n * twinkle(t, 2.7f, 1.9f, 0.5f));
+		f.add(CORE_GLOW, yaw(turn), 1, 0.97f, 0.92f, n * (0.42f + 0.18f * (float) Math.sin(t * 0.33f) + 0.08f * (float) Math.sin(t * 1.1f + 1)));
+		meteors.frame(f, 0.9f);
 	}
 
 	@Override
 	public boolean animated() {
-		return false;
+		return true;
 	}
 
 	@Override

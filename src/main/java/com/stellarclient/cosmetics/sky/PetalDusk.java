@@ -54,12 +54,15 @@ final class PetalDusk extends SkyArt {
 		f.layer(1, 0, f.under());
 		f.layer(0, 0, f.day);
 		float t = f.time, n = f.night;
-		if (n > 0.01f) f.add(STARS, null, 1, 1, 1, n * twinkle(t, 1.4f, 0, 0.3f));
+		if (n > 0.01f) {
+			f.add(STARS, yaw(t * 0.03f), 1, 1, 1, n * twinkle(t, 1.4f, 0, 0.3f));
+		}
 		float glow = 0.8f + 0.2f * f.day;
 		float alpha = 0.7f + 0.22f * f.day;
 		for (int s = 0; s < SHELLS; s++) {
 			float fall = (t * SPEED[s]) % SPAN;
-			float swirl = t * SWIRL[s] + 7 * (float) Math.sin(t * 0.11f + s);
+			// gusts now and then whirl the petals round faster, then let them settle
+			float swirl = t * SWIRL[s] + 7 * (float) Math.sin(t * 0.11f + s) + 22 * (float) Math.sin(t * 0.045f + s * 0.7f) + 9 * (float) Math.sin(t * 0.17f + s * 2.3f);
 			Matrix4f lower = yaw(swirl).translate(0, -fall, 0);
 			Matrix4f upper = yaw(swirl).translate(0, SPAN - fall, 0);
 			f.add(PETALS + s, lower, glow, glow * 0.9f, glow, alpha);

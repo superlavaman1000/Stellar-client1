@@ -10,6 +10,7 @@ import java.util.Random;
  */
 final class AmberHorizon extends SkyArt {
 	private static final int CLOUDS = 2, STARS = 3;
+	private final Meteors meteors = new Meteors(6608, 2, 18, 32, 0.35f);
 	private static final float[] GLOW = dir(0.75f, 0.04f);
 
 	@Override
@@ -43,6 +44,7 @@ final class AmberHorizon extends SkyArt {
 	public void mesh(SkyMesh m) {
 		m.begin();
 		scatterStars(m, new Random(6606), 320, 0.12f, 1.4f, 3.6f, 0xFFFFFFFF, 0xFFFFE8D0);
+		meteors.mesh(m, 0xFFFFE6C8);
 	}
 
 	@Override
@@ -51,7 +53,11 @@ final class AmberHorizon extends SkyArt {
 		f.layer(0, 0, f.day);
 		if (f.night > 0.01f) f.add(STARS, null, 1, 1, 1, f.night * 0.8f * twinkle(f.time, 1.6f, 0, 0.3f));
 		float lit = 0.34f + 0.66f * f.day;
-		f.add(CLOUDS, yaw(f.time * 0.55f), lit, lit * (0.92f + 0.08f * f.day), lit * (1.02f + 0.1f * f.night), 1);
+		float g = lit * (0.92f + 0.08f * f.day), b = lit * (1.02f + 0.1f * f.night);
+		// a higher, thinner deck drifting slower behind the near clouds, so they pass each other with depth
+		f.add(CLOUDS, yaw(f.time * 0.28f + 137).scale(1, 1.18f, 1), lit * 1.04f, g * 1.02f, b, 0.42f);
+		f.add(CLOUDS, yaw(f.time * 0.55f), lit, g, b, 1);
+		meteors.frame(f, 0.8f);
 	}
 
 	@Override

@@ -6,10 +6,12 @@ import java.util.Random;
 
 /**
  * Ringed Giant: a vast banded planet hangs over the northern horizon, half in shadow, its broad rings tilted across
- * it, with a small pale moon nearby; in daylight it stays as a ghost in the blue. Still.
+ * it, with a small pale moon nearby; in daylight it stays as a ghost in the blue. The giant drifts and its glow
+ * breathes, the stars turn slowly and twinkle, and now and then a shooting star falls.
  */
 final class RingedGiant extends SkyArt {
-	private static final int STARS = 4;
+	private static final int STARS = 4, STARS_B = 5, HALO = 6;
+	private final Meteors meteors = new Meteors(8810, 3, 15, 28, 0.3f);
 	private static final float[] PLANET = dir(0.03f, 0.36f), MOON = dir(0.13f, 0.6f);
 	private static final float RADIUS = 0.27f, MOON_RADIUS = 0.032f, TILT = 0.38f, OPEN = 0.24f;
 	/** Sunlight comes from the upper left, in the planet's own frame (right, up, towards us). */
@@ -128,21 +130,37 @@ final class RingedGiant extends SkyArt {
 	@Override
 	public void mesh(SkyMesh m) {
 		m.begin();
-		scatterStars(m, new Random(8808), 1000, -0.06f, 1.4f, 4.4f, 0xFFFFFFFF, 0xFFD8E8FF, 0xFFFFEFD8);
+		Random rnd = new Random(8808);
+		scatterStars(m, rnd, 1000, -0.06f, 1.4f, 4.4f, 0xFFFFFFFF, 0xFFD8E8FF, 0xFFFFEFD8);
+		m.begin();
+		scatterStars(m, rnd, 380, -0.06f, 1.4f, 3.6f, 0xFFFFFFFF, 0xFFCFE0FF);
+		// a soft glow round the giant, drawn behind it
+		m.begin();
+		m.sprite(SkyAtlas.STAR, PLANET[0], PLANET[1], PLANET[2], 92, 92, 0, 0x7CA8C8FF);
+		meteors.mesh(m, 0xFFFFFFFF);
 	}
 
 	@Override
 	public void frame(SkyFrame f) {
+		float t = f.time, n = f.night;
+		// the giant (and its moon) drift a little to and fro; the stars behind turn slowly
+		float drift = 2.6f * (float) Math.sin(t * 0.012f) + 0.8f * (float) Math.sin(t * 0.031f + 2);
+		float turn = t * 0.03f;
 		f.layer(1, 0, f.under());
-		if (f.night > 0.01f) f.add(STARS, null, 1, 1, 1, f.night);
-		f.layer(2, 0, f.night);
+		if (n > 0.01f) {
+			f.add(STARS, yaw(turn), 1, 1, 1, n * twinkle(t, 1.1f, 0, 0.2f));
+			f.add(STARS_B, yaw(turn), 1, 1, 1, n * twinkle(t, 2.5f, 1.4f, 0.5f));
+			f.add(HALO, yaw(drift), 1, 1, 1, n * (0.5f + 0.15f * (float) Math.sin(t * 0.21f)));
+			meteors.frame(f, 0.85f);
+		}
+		f.layer(2, drift, n);
 		f.layer(0, 0, f.day);
-		f.layer(3, 0, f.day);
+		f.layer(3, drift, f.day);
 	}
 
 	@Override
 	public boolean animated() {
-		return false;
+		return true;
 	}
 
 	@Override

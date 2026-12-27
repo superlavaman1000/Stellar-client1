@@ -10,6 +10,7 @@ import java.util.Random;
  */
 final class Borealis extends SkyArt {
 	private static final int STARS_A = 2, STARS_B = 3, GLOW = 4, CURTAIN_A = 5, CURTAIN_B = 6, CURTAIN_C = 7;
+	private final Meteors meteors = new Meteors(1103, 3, 14, 26, 0.3f);
 
 	@Override
 	public int paint(int layer, float x, float y, float z) {
@@ -67,6 +68,7 @@ final class Borealis extends SkyArt {
 		m.band(0, 0.92f, 1.40f, 0.22f, 1.08f, 77, 160, 1.6f, 1.7f, 3.3f, 1.3f, 0xE6FFFFFF, 0.18f);
 		m.begin();
 		m.band(0, 0.56f, 0.86f, 0.07f, 0.55f, 82, 120, 0.9f, 1.3f, 2.2f, 2.1f, 0xD8FFFFFF, 0.22f);
+		meteors.mesh(m, 0xFFE8FFF4);
 	}
 
 	@Override
@@ -75,19 +77,31 @@ final class Borealis extends SkyArt {
 		f.layer(0, 0, f.day);
 		float n = f.night, t = f.time;
 		if (n < 0.01f) return;
-		f.add(STARS_A, null, 1, 1, 1, n * twinkle(t, 1.1f, 0, 0.15f));
-		f.add(STARS_B, null, 1, 1, 1, n * twinkle(t, 2.3f, 1.7f, 0.4f));
-		f.add(GLOW, yaw((float) Math.sin(t * 0.02f) * 4), 1, 1, 1, n * (0.75f + 0.25f * (float) Math.sin(t * 0.13f)));
+		float turn = t * 0.03f;
+		f.add(STARS_A, yaw(turn), 1, 1, 1, n * twinkle(t, 1.1f, 0, 0.15f));
+		f.add(STARS_B, yaw(turn), 1, 1, 1, n * twinkle(t, 2.3f, 1.7f, 0.4f));
+		meteors.frame(f, 0.8f);
+		// now and then the lights surge: brighter, quicker and a little more violet for a few seconds
+		float surge = surge(t);
+		f.add(GLOW, yaw((float) Math.sin(t * 0.02f) * 4), 1, 1, 1, n * (0.75f + 0.25f * (float) Math.sin(t * 0.13f)) * (1 + 0.35f * surge));
 		int[] curtains = {CURTAIN_A, CURTAIN_B, CURTAIN_C};
 		float[][] tints = {{1, 1, 1}, {0.92f, 1, 0.96f}, {0.9f, 0.82f, 1}};
 		for (int k = 0; k < 3; k++) {
-			float pulse = 0.72f + 0.28f * (float) Math.sin(t * (0.19f + 0.05f * k) + k * 2.1f);
+			float pulse = (0.72f + 0.28f * (float) Math.sin(t * (0.19f + 0.05f * k) + k * 2.1f)) * (1 + 0.45f * surge);
 			float drift = (float) Math.sin(t * (0.031f + 0.009f * k) + k) * 6;
 			float s = 0.5f + 0.5f * (float) Math.sin(t * (0.8f + 0.2f * k) + k * 1.3f);
-			float[] c = tints[k];
+			float[] c = {tints[k][0] * (1 + 0.12f * surge), tints[k][1] * (1 - 0.1f * surge), tints[k][2]};
 			f.add(curtains[k], yaw(drift), c[0], c[1], c[2], n * pulse * (0.5f + 0.45f * s));
 			f.add(curtains[k], yaw(drift + 1.1f + 0.7f * (float) Math.sin(t * 0.43f + k)), c[0], c[1], c[2], n * pulse * (0.5f + 0.45f * (1 - s)) * 0.75f);
 		}
+	}
+
+	/** 0 most of the time; rises and falls over a few seconds about every 50 seconds. */
+	private static float surge(float t) {
+		float period = 50, in = t % period;
+		float at = 8 + 30 * hash((int) (t / period), 0, 0, 1104);
+		float d = (in - at) / 4.5f;
+		return d < -1 || d > 1 ? 0 : 0.5f + 0.5f * (float) Math.cos(d * Math.PI);
 	}
 
 	@Override

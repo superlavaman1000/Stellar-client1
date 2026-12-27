@@ -11,6 +11,8 @@ import org.joml.Matrix4f;
  */
 final class Starfall extends SkyArt {
 	private static final int STARS_A = 2, STARS_B = 3, STARS_C = 4, STREAKS = 5, STREAK_COUNT = 8;
+	/** A meteor shower every couple of minutes: a burst of extra streaks for about ten seconds. */
+	private final Meteors shower = new Meteors(3309, 10, 1.6f, 3.4f, 0.3f);
 	/** Each streak's start direction, the way it falls, the axis that carries it and how long its turn is. */
 	private final float[][] start = new float[STREAK_COUNT][], along = new float[STREAK_COUNT][], axis = new float[STREAK_COUNT][];
 	private final float[] period = new float[STREAK_COUNT], offset = new float[STREAK_COUNT];
@@ -74,6 +76,15 @@ final class Starfall extends SkyArt {
 			float[] d = start[k], a = along[k];
 			m.longSprite(SkyAtlas.STREAK, d[0], d[1], d[2], 88, 22 + 10 * (k % 3), 1.5f + 0.4f * (k % 2), a[0], a[1], a[2], 0xFFFFFFFF);
 		}
+		shower.mesh(m, 0xFFE4EEFF);
+	}
+
+	/** How strong the shower is now: 0 most of the time, up to 1 for about ten seconds every 140. */
+	private static float showerStrength(float t) {
+		float period = 140, in = t % period;
+		float at = 20 + 90 * hash((int) (t / period), 0, 0, 306);
+		float d = (in - at) / 6;
+		return d < -1 || d > 1 ? 0 : 0.5f + 0.5f * (float) Math.cos(d * Math.PI);
 	}
 
 	/** A streak's state at time t: {how far it has gone (radians), how bright, which pass}, or null when it's resting. */
@@ -97,6 +108,8 @@ final class Starfall extends SkyArt {
 		f.add(STARS_B, null, 1, 1, 1, n * twinkle(t, 2.4f, 2, 0.5f));
 		f.add(STARS_C, null, 1, 1, 1, n * twinkle(t, 0.8f, 4, 0.3f));
 		if (!f.animate) return;
+		float burst = showerStrength(t);
+		if (burst > 0.01f) shower.frame(f, burst);
 		for (int k = 0; k < STREAK_COUNT; k++) {
 			float[] s = streak(k, t);
 			if (s == null) continue;

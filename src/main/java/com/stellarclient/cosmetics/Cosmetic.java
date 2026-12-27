@@ -166,11 +166,11 @@ public enum Cosmetic {
 	NEBULA_TIDE_SKY("Nebula Tide", Slot.SKY, Rarity.CELESTIAL, "Clouds of rose, violet and teal gas drift slowly overhead, a glowing veil sliding the other way across them.", false),
 	STARFALL_SKY("Starfall", Slot.SKY, Rarity.LEGENDARY, "A deep, clear night of twinkling stars, with shooting stars streaking past.", false),
 	STORMFRONT_SKY("Stormfront", Slot.SKY, Rarity.LEGENDARY, "Heavy storm clouds roll by, lit from inside by flickering lightning, with bolts cracking down to the horizon.", false),
-	GALACTIC_CORE_SKY("Galactic Core", Slot.SKY, Rarity.LEGENDARY, "The golden heart of the galaxy rises in the south, its starry arms and dark dust lanes arching right over you. Still.", false),
+	GALACTIC_CORE_SKY("Galactic Core", Slot.SKY, Rarity.LEGENDARY, "The golden heart of the galaxy rises in the south, its starry arms and dark dust lanes arching right over you. The sky wheels slowly round as the core glows and breathes.", false),
 	AMBER_HORIZON_SKY("Amber Horizon", Slot.SKY, Rarity.EPIC, "A golden hour that never ends: warm light and slow clouds drifting past.", false),
 	PETAL_DUSK_SKY("Petal Dusk", Slot.SKY, Rarity.EPIC, "A rosy dusk with blossom petals drifting by on the wind.", false),
-	RINGED_GIANT_SKY("Ringed Giant", Slot.SKY, Rarity.EPIC, "A vast ringed planet hangs over the horizon with a small moon beside it; by day it fades to a pale ghost. Still.", false),
-	PASTEL_CALM_SKY("Pastel Calm", Slot.SKY, Rarity.RARE, "A soft pastel sky of peach, lilac and powder blue with round, lazy clouds; a hushed lavender night. Still.", false),
+	RINGED_GIANT_SKY("Ringed Giant", Slot.SKY, Rarity.EPIC, "A vast ringed planet hangs over the horizon with a small moon beside it; it drifts in a field of twinkling stars, and by day fades to a pale ghost.", false),
+	PASTEL_CALM_SKY("Pastel Calm", Slot.SKY, Rarity.RARE, "A soft pastel sky of peach, lilac and powder blue with round, lazy clouds floating by; a hushed lavender night of soft, twinkling stars.", false),
 
 	// ---- Armor trims: a pattern over the armor you wear, in the colour you pick (see trim/TrimPatterns and trim/ArmorTrims) ----
 	TRIM_EDGELINE("Edgeline", Slot.TRIM, Rarity.UNCOMMON, "A clean line along the top and bottom edge of every plate.", false),

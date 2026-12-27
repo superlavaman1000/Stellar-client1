@@ -1164,7 +1164,7 @@ window.STELLAR_SHOP = {
       "name": "Galactic Core",
       "slot": "sky",
       "rarity": "LEGENDARY",
-      "description": "The golden heart of the galaxy rises in the south, its starry arms and dark dust lanes arching right over you. Still.",
+      "description": "The golden heart of the galaxy rises in the south, its starry arms and dark dust lanes arching right over you. The sky wheels slowly round as the core glows and breathes.",
       "festive": false,
       "price": 500
     },
@@ -1191,7 +1191,7 @@ window.STELLAR_SHOP = {
       "name": "Ringed Giant",
       "slot": "sky",
       "rarity": "EPIC",
-      "description": "A vast ringed planet hangs over the horizon with a small moon beside it; by day it fades to a pale ghost. Still.",
+      "description": "A vast ringed planet hangs over the horizon with a small moon beside it; it drifts in a field of twinkling stars, and by day fades to a pale ghost.",
       "festive": false,
       "price": 300
     },
@@ -1200,7 +1200,7 @@ window.STELLAR_SHOP = {
       "name": "Pastel Calm",
       "slot": "sky",
       "rarity": "RARE",
-      "description": "A soft pastel sky of peach, lilac and powder blue with round, lazy clouds; a hushed lavender night. Still.",
+      "description": "A soft pastel sky of peach, lilac and powder blue with round, lazy clouds floating by; a hushed lavender night of soft, twinkling stars.",
       "festive": false,
       "price": 150
     },

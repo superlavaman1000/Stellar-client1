@@ -79,8 +79,16 @@ final class Stormfront extends SkyArt {
 		f.layer(0, 0, day);
 		float roll = t * 0.45f;
 		float shade = 0.32f + 0.68f * day;
+		// a darker, higher deck rolling slower behind the low ceiling, for depth
+		f.add(CEILING, yaw(roll * 0.55f + 160).scale(1, 1.25f, 1), shade * 0.78f, shade * 0.8f, shade * 0.86f, 0.5f);
 		f.add(CEILING, yaw(roll), shade, shade, shade * 1.04f, 1);
 		if (!f.animate) return;
+		// faint sheet lightning far off, flickering inside distant clouds between the big strikes
+		int tick = (int) Math.floor(t * 6);
+		if (hash(tick, 7, 0, 405) > 0.955f) {
+			float fade = 1 - (t * 6 - tick);
+			f.addLit(LIT, yaw(roll + 120 + 140 * hash(tick, 8, 0, 405)), 0.85f, 0.9f, 1, 0.22f * fade * (0.6f + 0.4f * f.night));
+		}
 		int[] strike = new int[1];
 		float fl = flash(t, strike);
 		if (fl <= 0.01f) return;
