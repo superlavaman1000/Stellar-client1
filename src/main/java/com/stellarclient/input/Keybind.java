@@ -16,6 +16,8 @@ import net.minecraft.client.Minecraft;
  * and are saved in Stellar's config.
  */
 public final class Keybind {
+	private static boolean hookWarned;
+
 	public enum Mode {
 		TOGGLE("Toggle"),
 		HOLD("Hold"),
@@ -88,7 +90,17 @@ public final class Keybind {
 	}
 
 	public void setKey(InputConstants.Key key) {
-		mapping.setKey(key);
+		try {
+			mapping.setKey(key);
+		} catch (RuntimeException e) {
+			// Another mod's hook on setKey failed (Freecam 1.5+ while the game's options don't exist yet, at start-up):
+			// set the key without it, so the bind (and the rest of the settings being loaded) isn't lost.
+			((com.stellarclient.mixin.KeyMappingClicksAccessor) mapping).stellar$setKeyDirect(key);
+			if (!hookWarned) {
+				hookWarned = true;
+				com.stellarclient.StellarClient.LOGGER.warn("Another mod failed while Stellar set a key; set it directly instead", e);
+			}
+		}
 		KeyMapping.resetMapping();
 		mapping.setDown(false);
 		while (mapping.consumeClick()) {

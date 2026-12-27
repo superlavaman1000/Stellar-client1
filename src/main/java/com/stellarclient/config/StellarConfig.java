@@ -64,7 +64,14 @@ public final class StellarConfig {
 				if (asked.has("crystal_optimizer")) crystalsAnswer = asked.get("crystal_optimizer").getAsBoolean();
 			}
 		} catch (Exception e) {
-			StellarClient.LOGGER.error("Could not read {}, using defaults", FILE, e);
+			// Keep the player's file before anything is saved over it: their settings can still be put back from it.
+			Path kept = FILE.resolveSibling("stellar.json.unreadable-" + System.currentTimeMillis());
+			try {
+				Files.copy(FILE, kept);
+			} catch (IOException copy) {
+				StellarClient.LOGGER.error("Could not keep a copy of {}", FILE, copy);
+			}
+			StellarClient.LOGGER.error("Could not read {}, using defaults (the file is kept as {})", FILE, kept.getFileName(), e);
 		}
 		save(); // writes any modules or settings added since the file was created
 	}
@@ -80,7 +87,13 @@ public final class StellarConfig {
 
 	private static void readModules(JsonObject modules) {
 		for (Module module : Modules.all()) {
-			if (modules.has(module.id())) readModule(module, modules.getAsJsonObject(module.id()));
+			if (!modules.has(module.id())) continue;
+			// One module that can't be read (another mod failing, a bad value) keeps its defaults; the rest still load.
+			try {
+				readModule(module, modules.getAsJsonObject(module.id()));
+			} catch (RuntimeException e) {
+				StellarClient.LOGGER.error("Could not read the settings of {}, keeping its defaults", module.id(), e);
+			}
 		}
 		Modules.PVP_ENGINE.resync();
 	}
@@ -107,7 +120,11 @@ public final class StellarConfig {
 	private static void readModule(Module module, JsonObject m) {
 		if (m.has("enabled")) module.setEnabledQuietly(m.get("enabled").getAsBoolean());
 		if (m.has("favorite")) module.favorite = m.get("favorite").getAsBoolean();
-		readBind(module, m);
+		try {
+			readBind(module, m);
+		} catch (RuntimeException e) {
+			StellarClient.LOGGER.error("Could not read the key of {}, keeping its default", module.id(), e);
+		}
 		if (m.has("settings")) {
 			JsonObject settings = m.getAsJsonObject("settings");
 			for (Setting<?> setting : module.settings()) {
@@ -182,8 +199,15 @@ public final class StellarConfig {
 		root.addProperty("active_profile", Profiles.active());
 		try {
 			Files.createDirectories(FILE.getParent());
-			try (Writer writer = Files.newBufferedWriter(FILE)) {
+			// Written next to it and then moved over it, so a crash or full disk mid-save can't leave half a file.
+			Path tmp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
+			try (Writer writer = Files.newBufferedWriter(tmp)) {
 				GSON.toJson(root, writer);
+			}
+			try {
+				Files.move(tmp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+			} catch (java.nio.file.AtomicMoveNotSupportedException e) {
+				Files.move(tmp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
 			}
 		} catch (IOException e) {
 			StellarClient.LOGGER.error("Could not save {}", FILE, e);
