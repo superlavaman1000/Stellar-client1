@@ -40,7 +40,8 @@ import net.minecraft.network.chat.Component;
 /**
  * Every keybind in one searchable list: Minecraft's, Stellar's, and each module's own key, with conflicts
  * marked. Click a key to rebind it (Esc unbinds), right-click to reset it. Keys that can act in more than one
- * way have a Hold / Toggle switch next to them.
+ * way have a Hold / Toggle switch next to them. A keyboard beside the list (in place of it on small windows)
+ * shows which keys are taken.
  */
 public class KeybindsScreen extends UiScreen {
 	/**
@@ -89,6 +90,14 @@ public class KeybindsScreen extends UiScreen {
 	private final ScrollPanel list = root.tree.add(new ScrollPanel());
 	private final List<Node> rows = new ArrayList<>();
 	private final Footer footer = root.tree.add(new Footer());
+	private final KeyboardMap keyboard = root.tree.add(new KeyboardMap());
+	private final IconButton keyboardButton = root.tree.add(new IconButton(Icons.KEYBOARD, this::toggleKeyboard));
+	/** The keyboard sits beside the list (the window is wide enough). */
+	private boolean side;
+	/** Small windows: the keyboard shows in place of the list. */
+	private boolean keyboardOnly;
+	/** Only binds on this key are listed (a key name such as "key.keyboard.r"), or null. */
+	private String keyFilter;
 
 	public KeybindsScreen(Screen parent) {
 		super(Component.literal("Keybinds"));
@@ -101,6 +110,8 @@ public class KeybindsScreen extends UiScreen {
 		conflictsButton.tooltip("Show only keys that clash");
 		resetAll.tooltip("Put every key back to its default");
 		list.bottomPad = 4;
+		keyboard.onClick = this::keyClicked;
+		keyboardButton.selected(() -> keyboardOnly);
 	}
 
 	public KeybindsScreen query(String q) {
@@ -173,6 +184,7 @@ public class KeybindsScreen extends UiScreen {
 		List<Entry> out = new ArrayList<>();
 		for (Entry e : all) {
 			if (conflictsOnly && conflicts(mappings, e.mapping()).isEmpty()) continue;
+			if (keyFilter != null && (e.mapping().isUnbound() || !e.mapping().saveString().equals(keyFilter))) continue;
 			if (q.isEmpty() || e.name().toLowerCase(Locale.ROOT).contains(q)
 				|| e.category().toLowerCase(Locale.ROOT).contains(q)
 				|| e.mapping().getTranslatedKeyMessage().getString().toLowerCase(Locale.ROOT).contains(q)) {
@@ -193,7 +205,7 @@ public class KeybindsScreen extends UiScreen {
 		rows.clear();
 		mappings = Keybinds.allMappings(minecraft);
 		String lastCategory = null;
-		boolean grouped = !conflictsOnly && query.isBlank();
+		boolean grouped = !conflictsOnly && query.isBlank() && keyFilter == null;
 		for (Entry e : matches(entries(), mappings)) {
 			if (grouped && !e.category().equals(lastCategory)) {
 				lastCategory = e.category();
@@ -227,8 +239,9 @@ public class KeybindsScreen extends UiScreen {
 		title.color = Tokens.TEXT;
 		subtitle.color = Tokens.TEXT_MUTED;
 		if (!built) rebuild();
-		float pw = Math.min(w - 20, 480);
-		float ph = Math.min(h - 16, 360);
+		side = w - 20 >= 600;
+		float pw = side ? Math.min(w - 20, 780) : Math.min(w - 20, 480);
+		float ph = Math.min(h - 16, side ? 380 : 360);
 		panel.bounds(Math.round((w - pw) / 2f), Math.round((h - ph) / 2f), pw, ph);
 		float px = panel.x + Tokens.PAD_PANEL;
 		float cw = pw - Tokens.PAD_PANEL * 2;
@@ -240,18 +253,46 @@ public class KeybindsScreen extends UiScreen {
 		resetAll.bounds(px + cw - rw, hy, rw, HEADER);
 		float cbw = Math.max(70, conflictsButton.prefWidth());
 		conflictsButton.bounds(resetAll.x - 4 - cbw, hy, cbw, HEADER);
-		subtitle.bounds(title.right() + 8, hy + (HEADER - TextRole.SMALL.lineHeight()) / 2f + 1,
-			Math.max(0, conflictsButton.x - 8 - title.right() - 8), TextRole.SMALL.lineHeight());
+		placeHeaderLeft();
 
 		float sy = hy + HEADER + 8;
-		search.bounds(px, sy, cw, Tokens.H_CONTROL);
+		float kw = side ? Math.max(220, Math.min(330, cw * 0.44f)) : 0;
+		float lw = side ? cw - kw - 14 : cw;
+		search.bounds(px, sy, lw, Tokens.H_CONTROL);
 		float footerH = 10;
 		float top = sy + Tokens.H_CONTROL + 6;
 		float bottom = panel.bottom() - Tokens.PAD_PANEL - footerH - 4;
-		list.bounds(px - 4, top, cw + 8, bottom - top);
+		list.bounds(px - 4, top, lw + 8, bottom - top);
 		list.edgeFade = inWorld() ? Tokens.PANEL : 0;
-		footer.bounds(px, panel.bottom() - Tokens.PAD_PANEL - footerH + 2, cw, footerH);
+		footer.bounds(px, panel.bottom() - Tokens.PAD_PANEL - footerH + 2, lw, footerH);
+		if (side) {
+			keyboard.bounds(px + lw + 14, sy, kw, panel.bottom() - Tokens.PAD_PANEL - sy);
+		} else {
+			keyboard.bounds(px, top, cw, bottom - top);
+		}
+		showKeyboard();
 		layoutRows();
+	}
+
+	/** The keyboard button (small windows only) left of Conflicts, and the subtitle in the room left over. */
+	private void placeHeaderLeft() {
+		keyboardButton.visible = !side;
+		float right = conflictsButton.x;
+		if (!side) {
+			keyboardButton.bounds(conflictsButton.x - 4 - HEADER, conflictsButton.y, HEADER, HEADER);
+			right = keyboardButton.x;
+		}
+		float hy = conflictsButton.y;
+		subtitle.bounds(title.right() + 8, hy + (HEADER - TextRole.SMALL.lineHeight()) / 2f + 1,
+			Math.max(0, right - 8 - title.right() - 8), TextRole.SMALL.lineHeight());
+	}
+
+	/** Beside the list on wide windows; on small ones, the keyboard or the list, as the button picks. */
+	private void showKeyboard() {
+		keyboard.visible = side || keyboardOnly;
+		list.visible = side || !keyboardOnly;
+		search.visible = list.visible;
+		keyboardButton.tooltip(keyboardOnly ? "Show the list" : "Show the keyboard");
 	}
 
 	private void updateConflictButton() {
@@ -272,11 +313,87 @@ public class KeybindsScreen extends UiScreen {
 			float old = conflictsButton.w;
 			float cbw = Math.max(70, conflictsButton.prefWidth());
 			conflictsButton.bounds(conflictsButton.x + old - cbw, conflictsButton.y, cbw, HEADER);
+			placeHeaderLeft();
 		}
+		updateKeyboard();
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 	}
 
+	/** What the keyboard shows this frame: the binds on each key, the clashes and the key to ring. */
+	private void updateKeyboard() {
+		java.util.Map<String, List<String>> uses = new java.util.HashMap<>();
+		java.util.Set<String> clashing = new java.util.HashSet<>();
+		for (KeyMapping k : mappings) {
+			if (k.isUnbound()) continue;
+			uses.computeIfAbsent(k.saveString(), x -> new ArrayList<>()).add(Keybinds.displayName(k));
+			if (!conflicts(mappings, k).isEmpty()) clashing.add(k.saveString());
+		}
+		// Keys made in Ability Keys and Auto Text (they keep their own lists, so they are not rows here).
+		if (com.stellarclient.module.Modules.ABILITY_KEYS.enabled) {
+			for (com.stellarclient.chat.AbilityKeysModule.Key a : com.stellarclient.module.Modules.ABILITY_KEYS.keys.get()) {
+				if (a.unbound()) continue;
+				List<String> cmds = a.commands();
+				String what = cmds.isEmpty() ? "Ability Keys" : "Ability Keys " + cmds.getFirst() + (cmds.size() > 1 ? " +" + (cmds.size() - 1) : "");
+				uses.computeIfAbsent(a.key().getName(), x -> new ArrayList<>()).add(a.modifier.equals("None") ? what : what + " (" + a.modifier + ")");
+			}
+		}
+		if (com.stellarclient.module.Modules.AUTO_TEXT.enabled) {
+			for (com.stellarclient.chat.AutoTextModule.Entry a : com.stellarclient.module.Modules.AUTO_TEXT.entries.get()) {
+				if (!a.unbound()) uses.computeIfAbsent(a.key().getName(), x -> new ArrayList<>()).add("Auto Text " + a.text);
+			}
+		}
+		keyboard.uses = uses;
+		keyboard.clashing = clashing;
+		keyboard.selected = keyFilter;
+		keyboard.listening = editing != null;
+		KeyMapping ring = null;
+		if (editing != null) {
+			ring = editing.mapping();
+		} else {
+			float best = 0.5f;
+			for (Node n : rows) {
+				if (n instanceof Row r && r.hoverAmount() > best) {
+					best = r.hoverAmount();
+					ring = r.entry.mapping();
+				}
+			}
+		}
+		keyboard.ringed = ring == null || ring.isUnbound() ? null : ring.saveString();
+	}
+
 	// ------------------------------------------------------------------ actions
+
+	/** A key on the keyboard was clicked: list only the binds on it (click it again to list all). */
+	private void keyClicked(InputConstants.Key key) {
+		keyFilter = key.getName().equals(keyFilter) ? null : key.getName();
+		if (keyFilter != null && keyboardOnly) {
+			keyboardOnly = false;
+			showKeyboard();
+		}
+		Sfx.click();
+		rebuild();
+	}
+
+	private void toggleKeyboard() {
+		keyboardOnly = !keyboardOnly;
+		editing = null;
+		showKeyboard();
+	}
+
+	/** For tests: the keyboard's cap for a key name, as a screen point (GUI px), or null when it is hidden. */
+	public float[] testKeyboardKey(String keyName) {
+		return keyboard.visible ? keyboard.centreOf(keyName) : null;
+	}
+
+	/** For tests: presses the keyboard button (small windows). */
+	public void testToggleKeyboard() {
+		toggleKeyboard();
+	}
+
+	/** For tests: the key the list is narrowed to, or null. */
+	public String testKeyFilter() {
+		return keyFilter;
+	}
 
 	private void toggleConflicts() {
 		conflictsOnly = !conflictsOnly;
@@ -346,8 +463,9 @@ public class KeybindsScreen extends UiScreen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (editing != null && !root.hasOverlay()) {
-			// While listening, any mouse button (left and right too) becomes the key.
-			bind(editing, InputConstants.Type.MOUSE.getOrCreate(event.button()));
+			// While listening, a key clicked on the keyboard becomes the key; any other click, that mouse button.
+			InputConstants.Key onBoard = event.button() == InputConstants.MOUSE_BUTTON_LEFT ? keyboard.hoveredKey() : null;
+			bind(editing, onBoard != null ? onBoard : InputConstants.Type.MOUSE.getOrCreate(event.button()));
 			return true;
 		}
 		return super.mouseClicked(event, doubleClick);
@@ -519,14 +637,15 @@ public class KeybindsScreen extends UiScreen {
 		protected void draw(Ctx c) {
 			float mid = y + h / 2f;
 			String hint = editing != null ? "Press a key or mouse button  ·  Esc to unbind"
+				: keyFilter != null ? "Binds on " + InputConstants.getKey(keyFilter).getDisplayName().getString() + "  ·  click the key again to show all"
 				: "Click a key to change it  ·  right-click to reset  ·  Hold/Toggle sets how it acts";
 			Icons.draw(c.g, Icons.INFO, Icons.Weight.BOLD, x, mid - Tokens.ICON_SM / 2f, Tokens.ICON_SM, editing != null ? Tokens.accent() : Tokens.TEXT_FAINT);
 			Text.drawEllipsized(c.g, TextRole.SMALL, hint, x + Tokens.ICON_SM + 4, mid, w - Tokens.ICON_SM - 4, editing != null ? Tokens.TEXT_BODY : Tokens.TEXT_LABEL);
-			if (rows.isEmpty()) {
+			if (rows.isEmpty() && list.visible) {
 				float cx = list.x + list.w / 2f, cy = list.y + list.h / 2f - 6;
 				Paint.circle(c.g, cx, cy - 14, 14, Tokens.RAISED);
 				Icons.drawCentered(c.g, conflictsOnly ? Icons.CHECK : Icons.SEARCH, Icons.Weight.BOLD, cx, cy - 14, Tokens.ICON_LG, Tokens.TEXT_MUTED);
-				Text.drawCentered(c.g, TextRole.SUBTITLE, conflictsOnly ? "No conflicts. Nice." : "No keybinds match", cx, cy + 10, Tokens.TEXT);
+				Text.drawCentered(c.g, TextRole.SUBTITLE, conflictsOnly ? "No conflicts. Nice." : keyFilter != null ? "Nothing is on that key" : "No keybinds match", cx, cy + 10, Tokens.TEXT);
 			}
 		}
 	}

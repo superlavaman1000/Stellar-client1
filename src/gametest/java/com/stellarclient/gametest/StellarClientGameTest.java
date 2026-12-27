@@ -453,6 +453,14 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			return;
 		}
 		//? if >=1.21.2 {
+		if ("keyboardmap".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
+			// The keyboard on the Keybinds page: lit keys, clashes, filter by key, bind by clicking a key (KeyboardMapTests).
+			KeyboardMapTests.run(ctx);
+			ctx.runOnClient(mc -> com.stellarclient.gui.title.MenuTransitions.vanillaForTests = true);
+			ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
+			ctx.waitTicks(2);
+			return;
+		}
 		if ("shieldcolors".equals(System.getenv("STELLAR_GAMETEST_ONLY"))) {
 			// Shield Colors: your shield's states, fade, grey, banner, hotbar; another player's disabled shield (ShieldColorsShots).
 			ShieldColorsShots.run(ctx);
