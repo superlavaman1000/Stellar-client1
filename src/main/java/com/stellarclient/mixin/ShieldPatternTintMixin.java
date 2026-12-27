@@ -17,10 +17,14 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(BannerRenderer.class)
 public abstract class ShieldPatternTintMixin {
 	@ModifyArg(method = "submitPatternLayer", at = @At(value = "INVOKE",
+		// The full signature, not just the name: on obfuscated versions (1.21.x) the build only translates a call
+		// target that has one, and an untranslated target crashes the game while it loads.
 		//? if >=26.2 {
 		target = "Lnet/minecraft/client/renderer/OrderedSubmitNodeCollector;submitModel"),
-		//?} else
-		/*target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel"),*/
+		//?} elif >=1.21.11 {
+		/*target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"),
+		*///?} else
+		/*target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/RenderType;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"),*/
 		index = 6)
 	private static int stellar$shieldColor(int color) {
 		return ShieldColorsModule.patternColor(color);
