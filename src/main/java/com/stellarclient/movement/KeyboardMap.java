@@ -185,7 +185,14 @@ final class KeyboardMap extends Node {
 		Text.drawTracked(c.g, TextRole.CAPTION, "KEYBOARD", ox + 6, mid, 0.6f, Tokens.TEXT_BODY);
 		int used = 0;
 		for (Cap cap : caps) if (uses.containsKey(cap.key.getName())) used++;
-		Text.drawRight(c.g, TextRole.CAPTION, used == 1 ? "1 key in use" : used + " keys in use", ox + unit * UNITS_W, mid, Tokens.TEXT_MUTED);
+		float right = ox + unit * UNITS_W;
+		String hint = listening ? "Click a key to use it" : selected != null ? "Click it again to show all" : "Click a key to see its binds";
+		int hintColor = listening ? Tokens.accent() : Tokens.TEXT_FAINT;
+		// On a narrow keyboard the hint doesn't fit beside the legend: it takes the count's place up here instead.
+		float legendW = 3 * (9 + 8) + Text.width(TextRole.CAPTION, "In use") + Text.width(TextRole.CAPTION, "Bound twice") + Text.width(TextRole.CAPTION, "Free");
+		boolean hintBelow = ox + legendW + 6 + Text.width(TextRole.CAPTION, hint) <= right;
+		if (hintBelow) Text.drawRight(c.g, TextRole.CAPTION, used == 1 ? "1 key in use" : used + " keys in use", right, mid, Tokens.TEXT_MUTED);
+		else Text.drawRight(c.g, TextRole.CAPTION, hint, right, mid, hintColor);
 
 		// The mouse's body, under its buttons.
 		float bx = ox + bodyX * unit;
@@ -201,8 +208,7 @@ final class KeyboardMap extends Node {
 		lx = swatch(c, lx, ly, Tokens.accentDim(), Theme.withAlpha(Tokens.accent(), 0x90), "In use");
 		lx = swatch(c, lx, ly, Theme.withAlpha(Tokens.DANGER, 0x55), Tokens.DANGER, "Bound twice");
 		swatch(c, lx, ly, Theme.withAlpha(0xFFFFFF, 0x08), Tokens.KEYBIND_OUTLINE, "Free");
-		String hint = listening ? "Click a key to use it" : selected != null ? "Click it again to show all" : "Click a key to see its binds";
-		Text.drawRight(c.g, TextRole.CAPTION, hint, ox + unit * UNITS_W, ly, listening ? Tokens.accent() : Tokens.TEXT_FAINT);
+		if (hintBelow) Text.drawRight(c.g, TextRole.CAPTION, hint, right, ly, hintColor);
 	}
 
 	private float swatch(Ctx c, float x, float midY, int fill, int rim, String label) {
@@ -285,10 +291,16 @@ final class KeyboardMap extends Node {
 			if (arrow >= 0) {
 				drawArrow(c, bx + bw / 2f, by + bh / 2f, Math.max(1.5f, unit * 0.2f), ink);
 			} else if (!label.isEmpty()) {
-				// Long labels (Home, PgUp) shrink to fit a small key; ones that still don't fit are left to the tooltip.
-				float tw = Text.width(TextRole.CAPTION, label);
-				float fit = tw <= bw - 2 ? 1 : (bw - 2.5f) / tw;
-				if (fit >= 0.6f) {
+				// Long labels (Home, PgUp) shrink to fit a small key while they stay readable on screen (about 9 real
+				// pixels tall), then try their short form; ones that still don't fit are left to the tooltip.
+				float minFit = Math.min(1f, 9f / (6.5f * Math.max(1, Text.guiScale())));
+				String label = this.label;
+				float fit = fit(label, bw);
+				if (fit < minFit && shortLabel(label) != null) {
+					label = shortLabel(label);
+					fit = fit(label, bw);
+				}
+				if (fit >= minFit) {
 					float cx = bx + bw / 2f;
 					float cy = by + bh / 2f;
 					if (fit < 1) {
@@ -301,6 +313,24 @@ final class KeyboardMap extends Node {
 					if (fit < 1) c.g.pose().popMatrix();
 				}
 			}
+		}
+
+		private static float fit(String label, float bw) {
+			float tw = Text.width(TextRole.CAPTION, label);
+			return tw <= bw - 2 ? 1 : (bw - 2.5f) / tw;
+		}
+
+		private static String shortLabel(String label) {
+			return switch (label) {
+				case "Home" -> "Hm";
+				case "PgUp" -> "PU";
+				case "PgDn" -> "PD";
+				case "Num" -> "NL";
+				case "Menu" -> "Mn";
+				case "Back" -> "Bk";
+				case "Caps" -> "Cp";
+				default -> null;
+			};
 		}
 
 		/** A small solid triangle pointing up, left, down or right, drawn one pixel row at a time. */

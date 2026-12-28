@@ -268,7 +268,8 @@ public class KeybindsScreen extends UiScreen {
 		if (side) {
 			keyboard.bounds(px + lw + 14, sy, kw, panel.bottom() - Tokens.PAD_PANEL - sy);
 		} else {
-			keyboard.bounds(px, top, cw, bottom - top);
+			// The search box is hidden while the keyboard shows, so the keyboard starts where it would be.
+			keyboard.bounds(px, sy, cw, bottom - sy);
 		}
 		showKeyboard();
 		layoutRows();
