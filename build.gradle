@@ -62,8 +62,8 @@ if (!sc.current.parsed.matches('<1.21.2')) stonecutter.replacements.string(sc.cu
 	// KeyEvent gained a 'repeat' flag.
 	replace 'KeyEvent(InputConstants.KEY_ESCAPE, 0, 0)', 'KeyEvent(InputConstants.KEY_ESCAPE, 0, 0, false)'
 	replace 'KeyEvent(InputConstants.KEY_RETURN, 0, 0)', 'KeyEvent(InputConstants.KEY_RETURN, 0, 0, false)'
-	replace 'KeyEvent(InputConstants.KEY_F, 0, 64)', 'KeyEvent(InputConstants.KEY_F, 0, 64, false)'
-	replace 'KeyEvent(InputConstants.KEY_S, 0, 64)', 'KeyEvent(InputConstants.KEY_S, 0, 64, false)'
+	replace 'KeyEvent(InputConstants.KEY_F, 0, GameTestCompat.CTRL)', 'KeyEvent(InputConstants.KEY_F, 0, GameTestCompat.CTRL, false)'
+	replace 'KeyEvent(InputConstants.KEY_S, 0, GameTestCompat.CTRL)', 'KeyEvent(InputConstants.KEY_S, 0, GameTestCompat.CTRL, false)'
 }
 
 // The jar says which Minecraft it is for: stellar-client-0.10.5+mc26.3.jar. The mod's own version

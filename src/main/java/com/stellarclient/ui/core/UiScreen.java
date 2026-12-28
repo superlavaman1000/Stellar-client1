@@ -55,8 +55,8 @@ public abstract class UiScreen extends Screen {
 
 	protected UiScreen(Component title) {
 		super(title);
-		//? if <=1.21.2 || =1.21.6
-		/*minecraft = net.minecraft.client.Minecraft.getInstance(); font = minecraft.font; // 26.x screens get these in the constructor, 1.21 to 1.21.8 ones in init()*/
+		//? if <1.21.11 && !=1.21.4
+		/*minecraft = net.minecraft.client.Minecraft.getInstance(); font = minecraft.font; // 26.x screens get these in the constructor, 1.21 to 1.21.10 ones in init()*/
 		root.deferTooltip = true;
 		//? if =1.21.4 {
 		/*this.minecraft = Minecraft.getInstance();
