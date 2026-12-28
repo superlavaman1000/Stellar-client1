@@ -1,5 +1,6 @@
 package com.stellarclient.gametest;
 
+//? if >=1.21.2 {
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -43,7 +44,7 @@ final class GameTestCompat {
 
 	/** Turns vanilla's entity hitboxes (F3+B) on or off. */
 	static void hitboxes(Minecraft mc, boolean on) {
-		//? if !=1.21.6 {
+		//? if >=1.21.9 {
 		mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES, on
 			? net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.ALWAYS_ON
 			: net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.NEVER);
@@ -54,7 +55,7 @@ final class GameTestCompat {
 
 	/** Whether the window's (SDL) text input is on; on 26.x typed letters only arrive while it is. Always on before. */
 	static boolean textInputOn(Minecraft mc) {
-		//? if !=1.21.6 {
+		//? if >=26.1 {
 		try {
 			java.lang.reflect.Field f = com.mojang.blaze3d.platform.TextInputManager.class.getDeclaredField("textInputEnabled");
 			f.setAccessible(true);
@@ -84,7 +85,7 @@ final class GameTestCompat {
 
 	/** The render state an entity will be drawn with this frame. */
 	static EntityRenderState renderState(Minecraft mc, Entity e) {
-		//? if !=1.21.6 {
+		//? if >=1.21.9 || =1.21.4 {
 		return mc.getEntityRenderDispatcher().extractEntity(e, 1.0f);
 		//?} else {
 		/*return mc.getEntityRenderDispatcher().getRenderer(e).createRenderState(e, 1.0f);
@@ -102,7 +103,7 @@ final class GameTestCompat {
 
 	/** Puts a parrot of this variant on a player's shoulder, or takes it off (empty). */
 	static void shoulderParrot(Player p, boolean left, Optional<Parrot.Variant> variant) {
-		//? if !=1.21.6 {
+		//? if >=1.21.9 {
 		if (left) p.setShoulderParrotLeft(variant);
 		else p.setShoulderParrotRight(variant);
 		//?} else {
@@ -126,18 +127,8 @@ final class GameTestCompat {
 	static void allowCommands(MinecraftServer server, boolean on) {
 		//? if >=26.2 {
 		server.getWorldData().setAllowCommands(on);
-		//?} else {
-		/*try {
-			var data = (net.minecraft.world.level.storage.PrimaryLevelData) server.getWorldData();
-			java.lang.reflect.Field f = net.minecraft.world.level.storage.PrimaryLevelData.class.getDeclaredField("settings");
-			f.setAccessible(true);
-			var s = (net.minecraft.world.level.LevelSettings) f.get(data);
-			f.set(data, new net.minecraft.world.level.LevelSettings(s.levelName(), s.gameType(), s.hardcore(), s.difficulty(), on,
-				s.gameRules(), s.getDataConfiguration()));
-		} catch (ReflectiveOperationException e) {
-			throw new AssertionError(e);
-		}
-		for (var player : server.getPlayerList().getPlayers()) server.getPlayerList().sendPlayerPermissionLevel(player);
-		*///?}
+		//?} else
+		/*server.getPlayerList().setAllowCommandsForAllPlayers(on);*/
 	}
 }
+//?}
