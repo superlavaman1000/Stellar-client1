@@ -53,6 +53,18 @@ final class GameTestCompat {
 		*///?}
 	}
 
+	/** Ctrl in a key event: SDL's left Ctrl from 26.3 on, GLFW's Ctrl before. */
+	//? if >=26.3 {
+	static final int CTRL = 64;
+	//?} else
+	/*static final int CTRL = 2;*/
+
+	/** Mannequins (stand-ins for a second player) exist from 1.21.9 on; checks that need one are skipped before. */
+	//? if >=1.21.9 {
+	static final boolean MANNEQUINS = true;
+	//?} else
+	/*static final boolean MANNEQUINS = false;*/
+
 	/** Whether the window's (SDL) text input is on; on 26.x typed letters only arrive while it is. Always on before. */
 	static boolean textInputOn(Minecraft mc) {
 		//? if >=26.1 {

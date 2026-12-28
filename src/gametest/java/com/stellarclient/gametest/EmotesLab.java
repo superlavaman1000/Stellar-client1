@@ -403,6 +403,10 @@ final class EmotesLab {
 		ctx.waitTicks(10);
 		ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(true, 200, 18));
 		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_DRAGON_RIDE, Cosmetic.EMOTE_SLEIGH_RIDE}) {
+			if (!GameTestCompat.MANNEQUINS) {
+				System.out.println("[emotes] SKIP another player's ride: no mannequins before 1.21.9");
+				break;
+			}
 			server.runCommand("tp @e[type=minecraft:mannequin] 3 100 -2 90 0");
 			ctx.waitTicks(4);
 			boolean shown = ctx.computeOnClient(mc -> {

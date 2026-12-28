@@ -1,6 +1,6 @@
 package com.stellarclient.mixin;
 
-// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
+// Not on 1.21 to 1.21.3 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
 //? if =1.21.4 || =1.21.5 || =1.21.6 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.compat.ArmorWearer;
@@ -37,7 +37,7 @@ public abstract class EquipmentLayerRendererMixin {
 		at = @At("TAIL"))
 	private void stellar$cosmeticTrim(EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> assetId, Model model, ItemStack stack,
 		PoseStack poseStack, MultiBufferSource buffers, int light, ResourceLocation playerTexture, CallbackInfo ci) {
-		if (ArmorWearer.id < 0) return;
+		if (ArmorWearer.id == ArmorWearer.NOBODY) return;
 		if (layerType != EquipmentClientInfo.LayerType.HUMANOID && layerType != EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS) return;
 		if (stack.get(DataComponents.TRIM) != null) return;
 		ArmorTrims.Worn worn = ArmorTrims.wornBy(ArmorWearer.id);

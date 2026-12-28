@@ -478,6 +478,20 @@ final class SkinsCloseups {
 			{"TRIM_RIBBON", "RUBY"}, {"TRIM_FAIRY_LIGHTS", "GOLD"}};
 		for (String[] t : trims) {
 			String name = t[0].substring(5).toLowerCase();
+			if (!GameTestCompat.MANNEQUINS) { // before 1.21.9: on you instead, in third person
+				for (String[] s : new String[][] {{"head", "helmet"}, {"chest", "chestplate"}, {"legs", "leggings"}, {"feet", "boots"}}) {
+					server.runCommand("item replace entity @a armor." + s[0] + " with minecraft:netherite_" + s[1]);
+				}
+				ctx.runOnClient(mc -> {
+					Wardrobe.clear();
+					Wardrobe.toggle(Cosmetic.valueOf(t[0]));
+					mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+				});
+				ctx.waitTicks(20);
+				snap(ctx, "fest-" + name + "-worn");
+				ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+				continue;
+			}
 			for (String m : new String[] {"netherite", "diamond"}) {
 				boolean own = m.equals("netherite");
 				server.runCommand("kill @e[tag=stellar_con]");

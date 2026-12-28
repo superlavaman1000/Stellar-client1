@@ -167,7 +167,8 @@ public final class Rival extends ServerPlayer {
  //? if >=1.21.2
  @Override public boolean isClientAuthoritative(){return false;}
  //?}
- @Override public net.minecraft.network.chat.Component getName(){return net.minecraft.network.chat.Component.literal(shown);}
+ // Before 1.21.9 the game asks for the name while it is still building the player, before shown is set.
+ @Override public net.minecraft.network.chat.Component getName(){return net.minecraft.network.chat.Component.literal(shown==null?NAME:shown);}
  @Override public net.minecraft.network.chat.Component getTabListDisplayName(){return net.minecraft.network.chat.Component.literal(shown);}
  @Override public void die(DamageSource damage){getInventory().clearContent();super.die(damage);}
  @Override public void tick(){

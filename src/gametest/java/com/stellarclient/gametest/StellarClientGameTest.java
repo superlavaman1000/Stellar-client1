@@ -1719,7 +1719,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.takeScreenshot("stellar-39-chat-tabs");
 			ctx.runOnClient(mc -> com.stellarclient.chat.ChatTabs.select(com.stellarclient.chat.ChatTabs.Tab.ALL));
 			// Ctrl+F in chat opens chat search.
-			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_F, 0, 64)));
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_F, 0, GameTestCompat.CTRL)));
 			ctx.waitTick();
 			if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.stellarclient.chat.ChatSearchScreen)) throw new AssertionError("Ctrl+F didn't open chat search: " + ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen())));
 			ctx.runOnClient(mc -> ((com.stellarclient.chat.ChatSearchScreen) mc.gui.screen()).query("gg"));
@@ -1760,7 +1760,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			ctx.waitTicks(3);
 			ctx.takeScreenshot("stellar-40-enchant-descriptions");
 			// Inventory search: Ctrl+F, then type; non-matching items dim.
-			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_F, 0, 64)));
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_F, 0, GameTestCompat.CTRL)));
 			ctx.getInput().typeChars("sharp");
 			ctx.waitTicks(3);
 			if (ctx.computeOnClient(mc -> !com.stellarclient.inventory.InventorySearch.filtering(mc.gui.screen())
@@ -1918,7 +1918,7 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			if (!edit.contains("painted fff87171")) throw new AssertionError("Studio editor: " + edit);
 			animate(ctx, 300); // toolkit screens animate on the wall clock
 			ctx.takeScreenshot("stellar-44-studio-editor");
-			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_S, 0, 64)));
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_S, 0, GameTestCompat.CTRL)));
 			waitFor(ctx, () -> ((com.stellarclient.studio.StudioEditorScreen) net.minecraft.client.Minecraft.getInstance().gui.screen()).lastSaved != null, "the edited copy to save");
 			ctx.runOnClient(mc -> mc.gui.screen().onClose());
 			ctx.waitTicks(3);
@@ -5094,6 +5094,10 @@ public class StellarClientGameTest implements FabricClientGameTest {
 	 * they stand (what an axe hit on their shield sends everyone).
 	 */
 	private static void othersShield(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		if (!GameTestCompat.MANNEQUINS) {
+			System.out.println("[indicators] SKIP another player's shield: no mannequins before 1.21.9");
+			return;
+		}
 		world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:air");
 		world.getServer().runCommand("tp @a 0 100 0 180 0");
 		world.getServer().runCommand("summon minecraft:mannequin 0 100 -2.2 {Tags:[\"stellar_shield\"],Rotation:[0f,0f],equipment:{offhand:{id:\"minecraft:shield\",count:1}}}");

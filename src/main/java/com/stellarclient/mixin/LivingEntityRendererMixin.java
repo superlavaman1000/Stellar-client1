@@ -94,13 +94,13 @@ public class LivingEntityRendererMixin {
 	@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
 		at = @At("HEAD"))
 	private void stellar$wearer(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
-		com.stellarclient.compat.ArmorWearer.id = state instanceof PlayerRenderState p ? p.id : -1;
+		com.stellarclient.compat.ArmorWearer.id = state instanceof PlayerRenderState p ? p.id : com.stellarclient.compat.ArmorWearer.NOBODY;
 	}
 
 	@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
 		at = @At("TAIL"))
 	private void stellar$wearerDone(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
-		com.stellarclient.compat.ArmorWearer.id = -1;
+		com.stellarclient.compat.ArmorWearer.id = com.stellarclient.compat.ArmorWearer.NOBODY;
 	}
 	*///?}
 }
@@ -124,13 +124,13 @@ public class LivingEntityRendererMixin {
 	private void stellar$petOrigin(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
 		if (state instanceof PlayerRenderState) CosmeticsLayer.origin(state, poseStack);
 		// the armor layer below needs to know whose armor it draws (cosmetic trims)
-		com.stellarclient.compat.ArmorWearer.id = state instanceof PlayerRenderState p ? p.id : -1;
+		com.stellarclient.compat.ArmorWearer.id = state instanceof PlayerRenderState p ? p.id : com.stellarclient.compat.ArmorWearer.NOBODY;
 	}
 
 	@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
 		at = @At("TAIL"))
 	private void stellar$wearerDone(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
-		com.stellarclient.compat.ArmorWearer.id = -1;
+		com.stellarclient.compat.ArmorWearer.id = com.stellarclient.compat.ArmorWearer.NOBODY;
 	}
 }
 *///?}

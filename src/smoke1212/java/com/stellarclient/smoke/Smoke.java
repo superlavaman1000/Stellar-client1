@@ -61,6 +61,7 @@ public final class Smoke implements ClientModInitializer {
 		BooleanSupplier inWorld = () -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null;
 
 		step("title", () -> {
+			mc.options.pauseOnLostFocus = false; // another window (a second test) may take the focus
 		}, () -> mc.getOverlay() == null && mc.screen != null, 200);
 		step("title-vanilla", () -> mc.setScreen(new TitleScreen()), always, 40);
 		step("menu", () -> mc.setScreen(new com.stellarclient.gui.StellarMenuScreen(null)), always, 40);
@@ -173,8 +174,8 @@ public final class Smoke implements ClientModInitializer {
 			check("ability R", ChatMacros.sentCount() - sent + " " + ChatMacros.lastSent(), "1 /say with None");
 			KeyMapping.set(CTRL, true);
 			check("sprint still on Ctrl", mc.options.keySprint.isDown(), true);
-			press(R);
-		}, always, 20);
+		}, always, 10);
+		step("ability-key-ctrl-press", () -> press(R), always, 20);
 		step("keybinds", () -> {
 			KeyMapping.set(R, false);
 			KeyMapping.set(CTRL, false);

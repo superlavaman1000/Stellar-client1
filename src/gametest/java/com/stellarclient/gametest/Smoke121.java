@@ -171,6 +171,7 @@ public class Smoke121 implements ClientModInitializer {
 		switch (step) {
 			case 0 -> {
 				if (mc.getOverlay() != null || mc.screen == null) { wait = 0; return; }
+				mc.options.pauseOnLostFocus = false; // another window (a second test) may take the focus
 				if (wait < 60) return;
 				shot(mc, "title");
 				next();
