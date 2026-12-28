@@ -244,7 +244,7 @@ final class EmotesLab {
 				for (var e : mc.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) theirs = Emotes.seedForTest(m);
 				return Emotes.seedForTest(mc.player) + " " + theirs;
 			});
-			if (!seeds.equals(seed + " " + seed)) throw new AssertionError("Rock Paper Scissors seeds: " + seeds);
+			if (!seeds.equals(seed + " " + (GameTestCompat.MANNEQUINS ? seed : -1))) throw new AssertionError("Rock Paper Scissors seeds: " + seeds);
 			ctx.waitTicks(52);
 			snap(ctx, "em-rps-same-throw-" + seed);
 			stopAndStand(ctx, world);
@@ -258,7 +258,7 @@ final class EmotesLab {
 			return true;
 		});
 		ctx.runOnClient(mc -> Modules.EMOTES.showOthers.set(true));
-		if (hidden) throw new AssertionError("An emote started with other players' emotes hidden");
+		if (hidden && GameTestCompat.MANNEQUINS) throw new AssertionError("An emote started with other players' emotes hidden");
 		server.runCommand("kill @e[type=minecraft:mannequin]");
 		ctx.runOnClient(mc -> Modules.FREELOOK.viewForTest(false, 0, 0));
 		ctx.waitTicks(6);
