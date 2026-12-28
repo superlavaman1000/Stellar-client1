@@ -625,7 +625,7 @@ def stellarRaw1216 = [
 		'com\\.stellarclient\\.compat\\.LegacyItems\\.(NETHERITE_SPEAR|COPPER_SWORD)(?![\\w$])', 'Items.$1'],
 	['<1.21.9', '(?<![\\w$.])((?:[\\w.]+(?:\\(\\))?\\.)?options\\.key\\w+)\\.matches\\(event\\)', '$1.matches(event.key(), event.scancode())', '(?!)', ''],
 	['<1.21.9', '(?<=(?:HOTBAR\\.key|(?<![\\w$.])key)\\(\\)|OPEN_ORBIT)\\.matches\\(event\\)', '.matches(event.key(), event.scancode())', '(?!)', ''],
-	['<1.21.9', '(?<=HOTBAR\\.key\\(\\))\\.matchesMouse\\(event\\)', '.matchesMouse(event.button())', '(?!)', ''],
+	['<1.21.9', '(?<=(?:HOTBAR\\.key|(?<![\\w$.])key)\\(\\)|OPEN_ORBIT)\\.matchesMouse\\(event\\)', '.matchesMouse(event.button())', '(?!)', ''],
 	['<1.21.9', 'state\\.skin\\.body\\(\\)\\.texturePath\\(\\)', 'state.skin.texture()', '(?!)', ''],
 	// The camera has no field of view of its own before 26.1 (com.stellarclient.compat.Cameras)
 	['<26.1', '(?<![\\w$.])camera\\.getFov\\(\\)', 'com.stellarclient.compat.Cameras.fov(camera)', '(?!)', ''],
@@ -689,7 +689,6 @@ stellarWords1216.each { entry ->
 	def (String range, String from, String to) = entry
 	if (!sc.current.parsed.matches(range)) return
 	sc.replacements.regex(true) {
-		exclude 'com/stellarclient/ui/render/UiPipelines.java' // has its own conditions in each version's names
 		replace(stellarWord1216(from), java.util.regex.Matcher.quoteReplacement(to), '(?!)', '')
 	}
 }
@@ -697,7 +696,6 @@ stellarRaw1216.each { entry ->
 	def (String range, String from, String to, String back, String backTo) = entry
 	if (!sc.current.parsed.matches(range)) return
 	sc.replacements.regex(true) {
-		exclude 'com/stellarclient/ui/render/UiPipelines.java'
 		replace(from, to, '(?!)', '')
 	}
 }

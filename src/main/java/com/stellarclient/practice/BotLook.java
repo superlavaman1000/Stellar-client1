@@ -5,7 +5,7 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-//? if >=1.21.9
+//? if !=1.21.6
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.PlayerSkin;
 import static net.minecraft.ChatFormatting.*;
@@ -41,7 +41,7 @@ public final class BotLook {
 	}
 
 	/** The bot's name tag with its health: a heart, current/max HP and any absorption. */
-	//? if >=1.21.9
+	//? if !=1.21.6
 	public static Component health(Avatar avatar, Component nameTag) {
 	//? else
 	//public static Component health(net.minecraft.world.entity.LivingEntity avatar, Component nameTag) {

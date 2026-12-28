@@ -5,8 +5,9 @@ package com.stellarclient.compat;
 // STELLAR_OLD_TRANSFORMS (that era's DynamicTransforms layout) and STELLAR_SIGNED_UV2 (ShapeState puts the
 // corner's sign in UV2 instead of writing UV3). Compiled lazily, so a broken shader only turns them off.
 // The imports are written with the 26.3 names; build.gradle renames them for older versions.
-//? if >1.21.2 && <26.2 && !=1.21.4 && !=1.21.5 && !=1.21.6 {
+//? if >1.21.2 && <26.2 && !=1.21.4 && !=1.21.5 {
 /*import com.mojang.renderpearl.api.pipeline.BlendFunction;
+//? if !=1.21.6
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -32,13 +33,24 @@ public final class UiShapePipelines {
 	}
 
 	public static RenderPipeline pipeline(String name, String define, boolean textured) {
+		//? if !=1.21.6 {
 		RenderPipeline.Builder b = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
+		//?} else {
+		/^// 1.21.6 to 1.21.8: that snippet is private; it is these two uniforms.
+		RenderPipeline.Builder b = RenderPipeline.builder()
+			.withUniform("DynamicTransforms", com.mojang.blaze3d.shaders.UniformType.UNIFORM_BUFFER)
+			.withUniform("Projection", com.mojang.blaze3d.shaders.UniformType.UNIFORM_BUFFER)
+		^///?}
 			.withLocation(id("pipeline/" + name))
 			.withVertexShader(id("core/ui_shape"))
 			.withFragmentShader(id("core/ui_shape"))
 			.withShaderDefine("STELLAR_OLD_TRANSFORMS")
 			.withShaderDefine("STELLAR_SIGNED_UV2")
+			//? if !=1.21.6 {
 			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			//?} else {
+			/^.withBlend(BlendFunction.TRANSLUCENT) // the GUI is layered by depth there, as vanilla's own shapes are
+			^///?}
 			.withVertexFormat(FORMAT, VertexFormat.Mode.QUADS);
 		if (define != null) b.withShaderDefine(define);
 		if (textured) b.withSampler("Sampler0");

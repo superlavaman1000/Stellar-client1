@@ -51,13 +51,13 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 		float du = (x1 - x0) == 0 ? 0 : (u1 - u0) / (x1 - x0);
 		float dv = (y1 - y0) == 0 ? 0 : (v1 - v0) / (y1 - y0);
 		// Vanilla quad order: (x0,y0) (x0,y1) (x1,y1) (x1,y0).
-		vert(v, x0 - s, y0 - s, cTL, -hw - s, -hh - s, u0 - s * du, v0 - s * dv, r16, p16, hw16, hh16);
-		vert(v, x0 - s, y1 + s, cBL, -hw - s, hh + s, u0 - s * du, v1 + s * dv, r16, p16, hw16, hh16);
-		vert(v, x1 + s, y1 + s, cBR, hw + s, hh + s, u1 + s * du, v1 + s * dv, r16, p16, hw16, hh16);
-		vert(v, x1 + s, y0 - s, cTR, hw + s, -hh - s, u1 + s * du, v0 - s * dv, r16, p16, hw16, hh16);
+		vert(v, x0 - s, y0 - s, cTL, -hw - s, -hh - s, u0 - s * du, v0 - s * dv/*? if =1.21.6 {*//*, z*//*?}*/, r16, p16, hw16, hh16);
+		vert(v, x0 - s, y1 + s, cBL, -hw - s, hh + s, u0 - s * du, v1 + s * dv/*? if =1.21.6 {*//*, z*//*?}*/, r16, p16, hw16, hh16);
+		vert(v, x1 + s, y1 + s, cBR, hw + s, hh + s, u1 + s * du, v1 + s * dv/*? if =1.21.6 {*//*, z*//*?}*/, r16, p16, hw16, hh16);
+		vert(v, x1 + s, y0 - s, cTR, hw + s, -hh - s, u1 + s * du, v0 - s * dv/*? if =1.21.6 {*//*, z*//*?}*/, r16, p16, hw16, hh16);
 	}
 
-	private void vert(VertexConsumer v, float x, float y, int c, float lx, float ly, float u, float w,
+	private void vert(VertexConsumer v, float x, float y, int c, float lx, float ly, float u, float w/*? if =1.21.6 {*//*, float z*//*?}*/,
 			int r16, int p16, int hw16, int hh16) {
 		//? if >=26.3 {
 		v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16).setUv3(lx, ly);
@@ -65,8 +65,8 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 		/*v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16);
 		com.stellarclient.compat.VertexUv3.put(v, lx, ly);
 		*///?} else if =1.21.6 {
-		/*// 1.21.6 to 1.21.8: GUI vertices still take a z.
-		v.addVertexWith2DPose(pose, x, y, 0).setColor(c).setUv(u, w).setUv1(r16, p16)
+		/*// 1.21.6 to 1.21.8: GUI vertices still take their layer's z.
+		v.addVertexWith2DPose(pose, x, y, z).setColor(c).setUv(u, w).setUv1(r16, p16)
 			.setUv2((lx < 0 ? -1 : 1) * (Math.min(hw16, 32766) + 1), (ly < 0 ? -1 : 1) * (Math.min(hh16, 32766) + 1));
 		*///?} else {
 		/*// No UV3 before 26.2: UV2 carries the half size + 1, signed by the corner (see ui_shape.vsh, STELLAR_SIGNED_UV2).

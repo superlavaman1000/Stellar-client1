@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class TooltipPositionMixin {
 	//? if >=26.1 {
 	@WrapOperation(method = "tooltip", at = @At(value = "INVOKE",
-	//?} elif >=1.21.9 {
+	//?} elif >=1.21.6 {
 	/*@WrapOperation(method = "renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;)V", at = @At(value = "INVOKE",
 	*///?} else
 	/*@WrapOperation(method = "renderTooltipInternal", at = @At(value = "INVOKE",*/

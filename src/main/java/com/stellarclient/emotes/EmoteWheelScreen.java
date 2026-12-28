@@ -137,10 +137,7 @@ public class EmoteWheelScreen extends UiScreen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
-		//? if >=1.21.9
 		if (hold() && !done && forcedHover < 0 && key().matchesMouse(event)) {
-		//? else
-		//if (hold() && !done && forcedHover < 0 && key().matchesMouse(event.button())) {
 			choose(hoverIndex);
 			return true;
 		}
@@ -149,10 +146,7 @@ public class EmoteWheelScreen extends UiScreen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		//? if >=1.21.9
 		if (!hold() && key().matches(event)) {
-		//? else
-		//if (!hold() && key().matches(event.key(), event.scancode())) {
 			choose(hoverIndex);
 			return true;
 		}
