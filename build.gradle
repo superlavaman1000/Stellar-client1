@@ -1585,3 +1585,27 @@ if (stellar1212) {
 	}
 }
 // ---- end 1.21.2 family ----
+
+// Every Minecraft name in a 1.21.x jar has to be translated to the one players' games use (class_1234). A hook whose
+// target has no full signature isn't, and the game then stops at a black screen, only in the released jar: 0.12.10
+// did that on 1.21.9 to 1.21.11, and nothing noticed, as the compile and the game tests use Mojang's names.
+if (obfuscated) tasks.named('remapJar') {
+	doLast {
+		// The few classes that keep their names.
+		def keep = ['server/MinecraftServer', 'server/Main', 'client/main/', 'client/ClientBrandRetriever', 'data/', 'obfuscate/', 'gametest/'].collect { 'net/minecraft/' + it }
+		def bad = new TreeSet()
+		def zip = new java.util.zip.ZipFile(outputs.files.singleFile)
+		try {
+			zip.entries().findAll { it.name.endsWith('.class') }.each { entry ->
+				def found = new String(zip.getInputStream(entry).bytes, 'ISO-8859-1') =~ /net\/minecraft\/[\w\/$]+/
+				while (found.find()) {
+					def name = found.group()
+					if (!name.contains('/class_') && !keep.any { name.startsWith(it) }) bad << "${entry.name}: ${name}"
+				}
+			}
+		} finally {
+			zip.close()
+		}
+		if (bad) throw new GradleException("Untranslated Minecraft names: the game would not start. Give the hook's target its full signature.\n" + bad.join('\n'))
+	}
+}
