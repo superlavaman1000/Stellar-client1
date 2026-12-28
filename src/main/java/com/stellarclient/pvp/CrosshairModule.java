@@ -61,7 +61,7 @@ public class CrosshairModule extends Module {
 		if (mc.player == null || mc.gameMode == null) return false;
 		if (mc.gameMode.getPlayerMode() == GameType.SPECTATOR) return false;
 		//? if !=1.21.4 {
-		//? if <1.21.2 {
+		//? if <1.21.2 || =1.21.6 {
 		/*if (mc.getDebugOverlay().showDebugScreen() && !mc.player.isReducedDebugInfo() && !mc.options.reducedDebugInfo().get()) return false;
 		*///?} else if >1.21.2 <1.21.9 {
 		/*if (mc.getDebugOverlay().showDebugScreen() && !mc.player.isReducedDebugInfo() && !mc.options.reducedDebugInfo().get()) return false; // the 3D crosshair

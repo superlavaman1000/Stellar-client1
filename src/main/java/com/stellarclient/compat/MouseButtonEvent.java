@@ -8,6 +8,11 @@ public record MouseButtonEvent(double x, double y, int button, int modifiers) im
 		this(x, y, button, currentModifiers());
 	}
 
+	// As the 1.21.6 stand-in's factory, so code shared with it builds here too.
+	public static MouseButtonEvent of(double x, double y, int button) {
+		return new MouseButtonEvent(x, y, button);
+	}
+
 	@Override
 	public int input() {
 		return button;

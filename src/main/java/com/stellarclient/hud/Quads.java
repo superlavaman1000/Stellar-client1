@@ -75,14 +75,17 @@ public final class Quads {
 		}
 
 		@Override
+		//? if >=1.21.9 {
 		public void buildVertices(VertexConsumer v) {
+		//?} else
+		/*public void buildVertices(VertexConsumer v, float z) {*/
 			for (int i = 0; i < size; i += 5) {
 				float x0 = data[i], y0 = data[i + 1], x1 = data[i + 2], y1 = data[i + 3];
 				int c = data[i + 4];
-				v.addVertexWith2DPose(pose, x0, y0).setColor(c);
-				v.addVertexWith2DPose(pose, x0, y1).setColor(c);
-				v.addVertexWith2DPose(pose, x1, y1).setColor(c);
-				v.addVertexWith2DPose(pose, x1, y0).setColor(c);
+				v.addVertexWith2DPose(pose, x0, y0/*? if <1.21.9 {*//*, z*//*?}*/).setColor(c);
+				v.addVertexWith2DPose(pose, x0, y1/*? if <1.21.9 {*//*, z*//*?}*/).setColor(c);
+				v.addVertexWith2DPose(pose, x1, y1/*? if <1.21.9 {*//*, z*//*?}*/).setColor(c);
+				v.addVertexWith2DPose(pose, x1, y0/*? if <1.21.9 {*//*, z*//*?}*/).setColor(c);
 			}
 		}
 	}

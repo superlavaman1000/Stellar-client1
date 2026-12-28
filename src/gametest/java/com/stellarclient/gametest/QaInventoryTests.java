@@ -614,7 +614,10 @@ final class QaInventoryTests {
 			Screen s = mc.gui.screen();
 			for (var child : s.children()) {
 				if (child instanceof net.minecraft.client.gui.components.ImageButton b) {
+					//? if >=1.21.9
 					b.onPress(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+					//? else
+					//b.onPress();
 					return;
 				}
 			}

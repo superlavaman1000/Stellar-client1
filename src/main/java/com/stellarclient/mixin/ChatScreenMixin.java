@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-	//? if !=1.21.4 && !=1.21.5 {
+	//? if !=1.21.4 && !=1.21.5 && !=1.21.6 {
 	//? if <1.21.2 {
 	/*private void stellar$search(int key, int scancode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
 		KeyEvent event = new KeyEvent(key, scancode, modifiers);
@@ -60,7 +60,7 @@ public abstract class ChatScreenMixin {
 	}
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-	//? if !=1.21.4 && !=1.21.5 {
+	//? if !=1.21.4 && !=1.21.5 && !=1.21.6 {
 	//? if <1.21.2 {
 	/*private void stellar$clickTab(double mx, double my, int button, CallbackInfoReturnable<Boolean> cir) {
 		MouseButtonEvent event = new MouseButtonEvent(mx, my, button);

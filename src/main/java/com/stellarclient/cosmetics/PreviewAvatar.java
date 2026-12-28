@@ -5,7 +5,7 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-//? if !=1.21.4 {
+//? if !=1.21.4 && !=1.21.6 {
 //? if >=1.21.2
 import net.minecraft.core.ClientAsset;
 //?}
@@ -98,7 +98,10 @@ public final class PreviewAvatar {
 		if (mc.player != null) return mc.player.getSkin();
 		if (skin == null) {
 			com.mojang.authlib.GameProfile profile = mc.getGameProfile();
+			//? if !=1.21.6
 			skin = mc.getSkinManager().createLookup(profile, false);
+			//? else
+			//skin = mc.getSkinManager().lookupInsecure(profile);
 			// Minecraft fetches your profile once at startup; if that came back without your skin (a slow or
 			// failed request), ask again so the title screen and wardrobe don't stay on the default skin.
 			if (!refetched && !profile.properties().containsKey("textures")) {
@@ -108,7 +111,10 @@ public final class PreviewAvatar {
 					.supplyAsync(() -> mc.services().sessionService().fetchProfile(id, false), net.minecraft.util.Util.nonCriticalIoPool())
 					.thenAccept(result -> {
 						if (result != null && result.profile().properties().containsKey("textures")) {
+							//? if !=1.21.6
 							mc.execute(() -> skin = mc.getSkinManager().createLookup(result.profile(), false));
+							//? else
+							//mc.execute(() -> skin = mc.getSkinManager().lookupInsecure(result.profile()));
 						}
 					})
 					.exceptionally(e -> null);
@@ -167,7 +173,10 @@ public final class PreviewAvatar {
 		swing(state, spinSpeed);
 		PlayerSkin base = skin();
 		state.skin = base;
+		//? if !=1.21.6
 		state.showCape = base.cape() != null;
+		//? else
+		//state.showCape = base.capeTexture() != null;
 		viewTryOn = tryOn;
 		wear(state, wearing(Cosmetic.Slot.CAPE));
 		Cosmetic.Slot show = tryOn != null ? tryOn.slot : focus;
@@ -214,7 +223,7 @@ public final class PreviewAvatar {
 		if (id == null) return;
 		PlayerSkin base = state.skin;
 		// The cape's picture goes on elytra wings too.
-		//? if !=1.21.4 {
+		//? if !=1.21.4 && !=1.21.6 {
 		state.skin = new PlayerSkin(base.body(), new ClientAsset.ResourceTexture(id, id), new ClientAsset.ResourceTexture(id, id), base.model(), base.secure());
 		//?} else {
 		/*state.skin = new PlayerSkin(base.texture(), base.textureUrl(), id, id, base.model(), base.secure());

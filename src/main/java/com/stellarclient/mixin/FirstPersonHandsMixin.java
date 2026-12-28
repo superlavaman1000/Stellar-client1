@@ -1,6 +1,6 @@
 package com.stellarclient.mixin;
 
-//? if =1.21.5 {
+//? if =1.21.5 || =1.21.6 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stellarclient.module.Modules;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// 1.21.5: first-person hands are drawn by ItemInHandRenderer (renderArmWithItem); same changes as 26.3.
+// 1.21.5 to 1.21.8: first-person hands are drawn by ItemInHandRenderer (renderArmWithItem); same changes as 26.3.
 @Mixin(ItemInHandRenderer.class)
 public abstract class FirstPersonHandsMixin {
 	// Item View: offset, rotate and scale the held item after vanilla positions it.

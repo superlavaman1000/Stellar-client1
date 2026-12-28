@@ -25,11 +25,15 @@ public final class Keybinds {
 	/** "Stellar Client" in Controls. */
 	//? if <1.21.2 {
 	/*public static final String CATEGORY = "key.category.stellar.main";
+	*///?} elif =1.21.6 {
+	/*public static final String CATEGORY = com.stellarclient.compat.KeyCategory.register(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "main"));
 	*///?} else
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "main"));
 	/** Module keys; never listed in Controls, only used to group them in Stellar's own Keybinds page. */
 	//? if <1.21.2 {
 	/*public static final String MODULES = "key.category.stellar.modules";
+	*///?} elif =1.21.6 {
+	/*public static final String MODULES = com.stellarclient.compat.KeyCategory.register(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "modules"));
 	*///?} else
 	public static final KeyMapping.Category MODULES = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(StellarClient.MOD_ID, "modules"));
 

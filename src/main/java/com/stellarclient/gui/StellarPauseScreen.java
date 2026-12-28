@@ -140,6 +140,7 @@ public class StellarPauseScreen extends UiScreen {
 		Button report = link("menu.playerReporting", () -> minecraft.gui.setScreen(new SocialInteractionsScreen(this)));
 		//? if >=1.21.9 {
 		if (minecraft.getSingleplayerServer() != null && minecraft.player != null
+			//? if !=1.21.6
 			&& minecraft.player.connection.getSeenPlayers().keySet().stream().allMatch(id -> id.equals(minecraft.player.getUUID()))) {
 		//?} else {
 		/*if (minecraft.getSingleplayerServer() != null && minecraft.player != null

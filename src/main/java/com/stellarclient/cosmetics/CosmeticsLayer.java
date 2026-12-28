@@ -64,7 +64,10 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	/** Called as a player starts to be drawn, with the pose at its feet: following pets are drawn from there. */
 	public static void origin(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state, PoseStack poseStack) {
 		originState = state instanceof AvatarRenderState a ? a : null;
+		//? if !=1.21.6
 		ORIGIN.last().set(poseStack.last());
+		//? else
+		//ORIGIN.setIdentity(); ORIGIN.last().pose().set(poseStack.last().pose()); ORIGIN.last().normal().set(poseStack.last().normal());
 	}
 
 	/**
@@ -88,9 +91,9 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	*///?}
 	//? if <=1.21.2 {
 	/*public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
-	*///?} else if >=1.21.9 || =1.21.4 {
+	*///?} else if >=1.21.6 || =1.21.4 {
 	@Override
-	//? if =1.21.4 {
+	//? if =1.21.4 || =1.21.6 {
 	/*public void render(PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffers, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
 		submit(poseStack, net.minecraft.client.renderer.SubmitNodeCollector.of(buffers), lightCoords, state, yRot, xRot);
 	}
@@ -187,7 +190,10 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		double distanceSq, boolean cull) {
 		PetFollowers.Pet pet = PetFollowers.update(wearer, c, model, state);
 		poseStack.pushPose();
+		//? if !=1.21.6
 		poseStack.last().set(ORIGIN.last());
+		//? else
+		//poseStack.last().pose().set(ORIGIN.last().pose()); poseStack.last().normal().set(ORIGIN.last().normal());
 		// a sneaking player is drawn a little lower; the pet isn't
 		float sneak = state.isCrouching ? state.scale * 2 / 16f : 0;
 		float dx = (float) (pet.x - state.x), dy = (float) (pet.y - state.y) + sneak, dz = (float) (pet.z - state.z);
@@ -323,7 +329,10 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		}
 		// wings hang close behind the cape: it stays near the back instead of swinging through them
 		float room = back != null && CosmeticModels.get(back) != null ? 12.0F : 100.0F;
+		//? if !=1.21.6
 		ClothCape.submit(poseStack, collector, light, state, getParentModel(), state.skin.cape().texturePath(), armor, room);
+		//? else
+		//ClothCape.submit(poseStack, collector, light, state, getParentModel(), state.skin.capeTexture(), armor, room);
 		return true;
 	}
 

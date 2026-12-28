@@ -37,7 +37,10 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 	}
 
 	@Override
+	//? if !=1.21.6
 	public void buildVertices(VertexConsumer v) {
+	//? else
+	//public void buildVertices(VertexConsumer v, float z) {
 		float hw = (x1 - x0) / 2f;
 		float hh = (y1 - y0) / 2f;
 		float s = spread;
@@ -61,6 +64,10 @@ public record ShapeState(RenderPipeline pipeline, TextureSetup textureSetup, Mat
 		//?} else if >=26.2 {
 		/*v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16).setUv2(hw16, hh16);
 		com.stellarclient.compat.VertexUv3.put(v, lx, ly);
+		*///?} else if =1.21.6 {
+		/*// 1.21.6 to 1.21.8: GUI vertices still take a z.
+		v.addVertexWith2DPose(pose, x, y, 0).setColor(c).setUv(u, w).setUv1(r16, p16)
+			.setUv2((lx < 0 ? -1 : 1) * (Math.min(hw16, 32766) + 1), (ly < 0 ? -1 : 1) * (Math.min(hh16, 32766) + 1));
 		*///?} else {
 		/*// No UV3 before 26.2: UV2 carries the half size + 1, signed by the corner (see ui_shape.vsh, STELLAR_SIGNED_UV2).
 		v.addVertexWith2DPose(pose, x, y).setColor(c).setUv(u, w).setUv1(r16, p16)

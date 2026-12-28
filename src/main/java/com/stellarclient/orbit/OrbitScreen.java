@@ -165,7 +165,10 @@ public class OrbitScreen extends UiScreen {
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
 		// Hold mode on a mouse button: letting go of it chooses.
+		//? if >=1.21.9
 		if (hold() && !done && forcedHover < 0 && StellarClient.OPEN_ORBIT.matchesMouse(event)) {
+		//? else
+		//if (hold() && !done && forcedHover < 0 && StellarClient.OPEN_ORBIT.matchesMouse(event.button())) {
 			choose(hoverIndex);
 			return true;
 		}
@@ -175,7 +178,10 @@ public class OrbitScreen extends UiScreen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		// Toggle mode: pressing the Orbit key again picks what the mouse points at (or closes).
+		//? if >=1.21.9
 		if (!hold() && StellarClient.OPEN_ORBIT.matches(event)) {
+		//? else
+		//if (!hold() && StellarClient.OPEN_ORBIT.matches(event.key(), event.scancode())) {
 			choose(hoverIndex);
 			return true;
 		}

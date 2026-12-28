@@ -88,7 +88,10 @@ public class DamageIndicatorsModule extends Module {
 		Camera camera = mc.gameRenderer.mainCamera();
 		Vec3 eye = camera.position();
 		Vector3fc forward = camera.forwardVector(), up = camera.upVector(), left = camera.leftVector();
+		//? if >=1.21.9
 		double tanHalf = Math.tan(Math.toRadians(camera.getFov()) / 2);
+		//? else
+		//double tanHalf = Math.tan(Math.toRadians(mc.options.fov().get()) / 2);
 		int w = g.guiWidth(), h = g.guiHeight();
 		double aspect = (double) w / h;
 		long now = System.currentTimeMillis();

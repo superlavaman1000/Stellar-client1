@@ -483,7 +483,8 @@ final class OrbitTests {
 			for (int i = 0; i < 45; i++) if (!p.containerMenu.getSlot(i).getItem().isEmpty()) full++;
 			return full + "";
 		});
-		check("/restock lists the hall's 24 supply chests", stock.equals("24"), stock);
+		int supplies = 24 - leftOut(ctx, "supply ").size();
+		check("/restock lists the hall's " + supplies + " supply chests", stock.equals(supplies + ""), stock);
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("orbit-08-restock-menu");
 		boolean toggled = server(ctx, p -> {
@@ -1085,6 +1086,19 @@ final class OrbitTests {
 			return p.gameMode.getGameModeForPlayer() + " " + p.level().getServer().getWorldData().getGameType() + " " + (p.level().getOverworldClockTime() % 24000 >= 5000);
 		});
 		check("the build world became the hub: adventure, noon", rules.startsWith("ADVENTURE ADVENTURE true"), rules);
+	}
+
+	/** The kit or supply numbers the hub's build report says this version left out ("kit 26 Spear Mace needs 1.21.11"). */
+	private static List<Integer> leftOut(ClientGameTestContext ctx, String what) {
+		Path dir = ctx.computeOnClient(mc -> mc.getSingleplayerServer() == null ? null : mc.getSingleplayerServer().getWorldPath(LevelResource.ROOT));
+		List<Integer> out = new ArrayList<>();
+		if (dir == null) return out;
+		for (String line : readLines(dir.resolve(HubBuilder.REPORT))) {
+			if (!line.startsWith(what) || !line.contains("needs ")) continue;
+			String n = line.substring(what.length()).split(" ", 2)[0];
+			if (n.chars().allMatch(Character::isDigit) && !n.isEmpty()) out.add(Integer.parseInt(n));
+		}
+		return out;
 	}
 
 	private static List<String> readLines(Path f) {

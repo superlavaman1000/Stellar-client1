@@ -269,7 +269,10 @@ public final class Kits {
 		IntegratedServer server = mc.getSingleplayerServer();
 		if (server != null) {
 			ServerPlayer sp = server.getPlayerList().getPlayer(p.getUUID());
+			//? if >=1.21.9
 			if (sp != null && server.getPlayerList().isOp(sp.nameAndId())) return Access.CHEATS;
+			//? else
+			//if (sp != null && server.getPlayerList().isOp(sp.getGameProfile())) return Access.CHEATS;
 		}
 		return Access.DENIED;
 	}

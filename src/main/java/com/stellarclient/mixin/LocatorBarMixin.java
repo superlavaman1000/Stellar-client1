@@ -10,6 +10,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.stellarclient.module.Modules;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
+//? if >=1.21.9
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
@@ -58,7 +59,10 @@ public class LocatorBarMixin {
 		if (uuid == null || mc.getConnection() == null) return null;
 		PlayerInfo info = mc.getConnection().getPlayerInfo(uuid);
 		if (info != null) return info.getSkin();
+		//? if >=1.21.9 {
 		if (mc.level != null && mc.level.getEntity(uuid) instanceof ClientAvatarEntity avatar) return avatar.getSkin();
+		//?} else
+		/*if (mc.level != null && mc.level.getEntity(uuid) instanceof net.minecraft.client.player.AbstractClientPlayer avatar) return avatar.getSkin();*/
 		return null;
 	}
 }

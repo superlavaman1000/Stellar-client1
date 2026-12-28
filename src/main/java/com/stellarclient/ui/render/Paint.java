@@ -268,6 +268,9 @@ public final class Paint {
 		g.blit(net.minecraft.client.renderer.RenderType::guiTextured, texture, 0, 0, u0 * n, v0 * n, 256, 256,
 			Math.max(1, Math.round((u1 - u0) * n)), Math.max(1, Math.round((v1 - v0) * n)), n, n, tint);
 		g.pose().popPose();
+		*///?} elif =1.21.6 {
+		/*AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
+		image(g, tex.getTextureView(), x, y, w, h, r, u0, v0, u1, v1, tint); // no samplers before 1.21.9
 		*///?} elif >1.21.2 {
 		AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
 		//? if >=1.21.11 {

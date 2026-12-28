@@ -214,7 +214,7 @@ final class EmotesLab {
 		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_CLAP, Cosmetic.EMOTE_SIT, Cosmetic.EMOTE_ORBIT, Cosmetic.EMOTE_POWER_SURGE, Cosmetic.EMOTE_SHADOW_CLONES}) {
 			boolean shown = ctx.computeOnClient(mc -> {
 				for (var e : mc.level.entitiesForRendering()) {
-					if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) return Emotes.showOn((LivingEntity) m, c);
+					if (GameTestCompat.isMannequin(e)) return Emotes.showOn((LivingEntity) e, c);
 				}
 				return false;
 			});
@@ -249,7 +249,7 @@ final class EmotesLab {
 		boolean hidden = ctx.computeOnClient(mc -> {
 			Modules.EMOTES.showOthers.set(false);
 			for (var e : mc.level.entitiesForRendering()) {
-				if (e instanceof net.minecraft.world.entity.decoration.Mannequin m) return Emotes.showOn((LivingEntity) m, Cosmetic.EMOTE_CLAP);
+				if (GameTestCompat.isMannequin(e)) return Emotes.showOn((LivingEntity) e, Cosmetic.EMOTE_CLAP);
 			}
 			return true;
 		});

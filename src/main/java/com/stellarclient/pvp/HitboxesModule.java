@@ -148,7 +148,7 @@ public class HitboxesModule extends Module {
 			}
 		}
 	}
-	*///?} elif >1.21.4 <1.21.11 {
+	*///?} elif >1.21.4 && <1.21.11 && !=1.21.6 {
 	/*/^* 1.21.10 and older have no debug gizmos: the boxes are submitted as lines (and quads for the fill) with the world. ^/
 	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
 	}
@@ -214,7 +214,7 @@ public class HitboxesModule extends Module {
 		for (float[] f : faces) for (int i = 0; i < 12; i += 3) b.addVertex(m, f[i], f[i + 1], f[i + 2]).setColor(c);
 	}
 	*///?} else {
-	//? if !=1.21.4 {
+	//? if !=1.21.4 && !=1.21.6 {
 	/** Draws the boxes. Called from the debug renderer, where gizmos are being collected. */
 	public void emit(Minecraft mc, Frustum frustum, double camX, double camY, double camZ) {
 	//?} else {
@@ -225,7 +225,7 @@ public class HitboxesModule extends Module {
 		//? if >=26.3
 		long fade = Util.toMillis(mc.options.chunkSectionFadeInTime().get());
 		double maxSq = range.get() * range.get();
-		//? if !=1.21.4 {
+		//? if !=1.21.4 && !=1.21.6 {
 		float w = width.get().floatValue();
 		//?} else {
 		/*com.mojang.blaze3d.vertex.VertexConsumer lines = buffers.getBuffer(net.minecraft.client.renderer.RenderType.lines());
@@ -234,7 +234,7 @@ public class HitboxesModule extends Module {
 			if (entity.isInvisible() || !shows(entity)) continue;
 			if (entity == mc.getCameraEntity() && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
 			if (entity.distanceToSqr(camX, camY, camZ) > maxSq) continue;
-			//? if !=1.21.4 {
+			//? if !=1.21.4 && !=1.21.6 {
 			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
 			//? if >=26.3 {
 			if (!mc.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, partial, fade)) continue;
@@ -250,17 +250,17 @@ public class HitboxesModule extends Module {
 			float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
 			*///?}
 			Vec3 now = entity.getPosition(partial);
-			//? if !=1.21.4 {
+			//? if !=1.21.4 && !=1.21.6 {
 			AABB box = entity.getBoundingBox().move(now.subtract(entity.position()));
 			//?} else {
 			/*AABB box = entity.getBoundingBox().move(now.subtract(entity.position())).move(-camX, -camY, -camZ);
 			*///?}
 			int c = colorFor(mc, entity);
-			//? if =1.21.4 {
+			//? if =1.21.4 || =1.21.6 {
 			/*float r = (c >> 16 & 0xFF) / 255f, g = (c >> 8 & 0xFF) / 255f, b = (c & 0xFF) / 255f;
 			*///?}
 			if (fill.get()) {
-				//? if !=1.21.4 {
+				//? if !=1.21.4 && !=1.21.6 {
 				int a = Math.round(fillOpacity.get().floatValue() / 100f * 255);
 				keep(Gizmos.cuboid(box, GizmoStyle.strokeAndFill(c, w, (a << 24) | (c & 0xFFFFFF))));
 			} else {
@@ -271,19 +271,19 @@ public class HitboxesModule extends Module {
 				lines = buffers.getBuffer(net.minecraft.client.renderer.RenderType.lines());
 				*///?}
 			}
-			//? if =1.21.4 {
+			//? if =1.21.4 || =1.21.6 {
 			/*net.minecraft.client.renderer.ShapeRenderer.renderLineBox(pose, lines, box, r, g, b, 1f);
 			*///?}
 			if (entity instanceof LivingEntity) {
 				double eyeY = box.minY + entity.getEyeHeight();
-				//? if !=1.21.4 {
+				//? if !=1.21.4 && !=1.21.6 {
 				if (eyeLine.get()) keep(Gizmos.cuboid(new AABB(box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ), GizmoStyle.stroke(EYE, w)));
 				//?} else {
 				/*if (eyeLine.get()) net.minecraft.client.renderer.ShapeRenderer.renderLineBox(pose, lines,
 					new AABB(box.minX, eyeY - 0.01, box.minZ, box.maxX, eyeY + 0.01, box.maxZ), 1f, 0.29f, 0.29f, 1f);
 				*///?}
 				if (lookDirection.get()) {
-					//? if !=1.21.4 {
+					//? if !=1.21.4 && !=1.21.6 {
 					Vec3 eye = now.add(0, entity.getEyeHeight(), 0);
 					keep(Gizmos.arrow(eye, eye.add(entity.getViewVector(partial).scale(2)), LOOK, w));
 					//?} else {

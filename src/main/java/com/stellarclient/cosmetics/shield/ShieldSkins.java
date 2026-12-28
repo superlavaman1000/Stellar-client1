@@ -202,7 +202,7 @@ public final class ShieldSkins {
 	// Called by ShieldSpecialRendererMixin, which 1.21.2 doesn't have (shield skins are off there).
 	//? if !=1.21.2 {
 	//? if !=1.21.4 {
-	//? if <1.21.2 {
+	//? if <1.21.2 || =1.21.6 {
 	/*public static boolean submit(net.minecraft.client.model.Model model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
 	*///?} else
 	public static boolean submit(Model<Unit> model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,

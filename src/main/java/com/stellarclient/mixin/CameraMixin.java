@@ -1,6 +1,6 @@
 package com.stellarclient.mixin;
 
-//? if !=1.21.5 {
+//? if !=1.21.5 && !=1.21.6 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.Camera;

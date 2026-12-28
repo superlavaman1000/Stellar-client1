@@ -13,6 +13,8 @@ import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import static net.minecraft.world.item.Items.*;
 import static net.minecraft.world.item.enchantment.Enchantments.*;
 import static net.minecraft.world.item.alchemy.Potions.*;
+//? if =1.21.6
+//import static com.stellarclient.compat.LegacyItems.*;
 import static com.stellarclient.practice.dojo.Armory.DIAMOND;
 import static com.stellarclient.practice.dojo.Armory.NETHER;
 

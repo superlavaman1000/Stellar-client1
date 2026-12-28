@@ -2,7 +2,7 @@ package com.stellarclient.mixin;
 
 // Not on 1.21.2 (its Minecraft classes are newer): see docs/port/1.21.2.md. Not on 1.21.9 and 1.21.10 either
 // (no debug gizmos there; HitboxesLegacyMixin does this). Both leave it out (stellar.mixins.exclude).
-//? if =1.21.5 {
+//? if =1.21.5 || =1.21.6 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Hitboxes: vanilla's F3+B boxes step aside while Stellar draws its own. 1.21.5 draws them in EntityRenderDispatcher.
+// Hitboxes: vanilla's F3+B boxes step aside while Stellar draws its own. 1.21.5 to 1.21.8 draw them in EntityRenderDispatcher.
 @Mixin(EntityRenderDispatcher.class)
 public class EntityHitboxDebugRendererMixin {
 	@Inject(method = "renderHitboxes", at = @At("HEAD"), cancellable = true)

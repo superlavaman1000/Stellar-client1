@@ -1,6 +1,6 @@
 package com.stellarclient.mixin;
 
-//? if >=1.21.9 || <=1.21.2 || =1.21.4 {
+//? if !=1.21.5 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stellarclient.module.Modules;

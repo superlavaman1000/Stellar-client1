@@ -1,6 +1,57 @@
 package com.stellarclient.mixin;
 
-//? if >1.21.2 <1.21.9 && !=1.21.4 {
+//? if =1.21.6 {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.stellarclient.module.Modules;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.ScreenEffectRenderer;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+// 1.21.6 to 1.21.8: an instance renderer drawing straight into a MultiBufferSource.
+@Mixin(ScreenEffectRenderer.class)
+public abstract class ScreenEffectRendererMixin {
+	// Moves the first-person fire overlay down so it covers less of the screen.
+	@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderFire(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
+	private void stellar$lowFire(PoseStack poseStack, MultiBufferSource buffers, Operation<Void> original) {
+		float offset = Modules.PVP_OPTIMIZER.fireOffset();
+		if (offset <= 0) {
+			original.call(poseStack, buffers);
+			return;
+		}
+		poseStack.pushPose();
+		poseStack.translate(0, -offset, 0);
+		original.call(poseStack, buffers);
+		poseStack.popPose();
+	}
+
+	// Clear Water: no blue underwater tint over the screen.
+	@WrapOperation(method = "renderScreenEffect", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderWater(Lnet/minecraft/client/Minecraft;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V"))
+	private void stellar$clearWater(Minecraft minecraft, PoseStack poseStack, MultiBufferSource buffers, Operation<Void> original) {
+		if (!Modules.CLEAR_WATER.hidesTint()) original.call(minecraft, poseStack, buffers);
+	}
+
+	// Shrinks or hides the totem pop animation.
+	@WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderStatic(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;IILcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/level/Level;I)V"))
+	private void stellar$totemSize(ItemRenderer items, ItemStack stack, ItemDisplayContext context, int light, int overlay, PoseStack poseStack,
+		MultiBufferSource buffers, Level level, int seed, Operation<Void> original) {
+		float s = Modules.PVP_OPTIMIZER.totemScale();
+		if (s <= 0) return;
+		if (s < 0.999f) poseStack.scale(s, s, s);
+		original.call(items, stack, context, light, overlay, poseStack, buffers, level, seed);
+	}
+}
+*///?} else if >1.21.2 <1.21.9 && !=1.21.4 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;

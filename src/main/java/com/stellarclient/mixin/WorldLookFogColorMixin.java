@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(net.minecraft.client.multiplayer.ClientLevel.class)
 public abstract class WorldLookFogColorMixin {
 }
-//?} elif >=1.21.9 {
+//?} elif >=1.21.6 {
 /*@Mixin(net.minecraft.client.renderer.fog.environment.AirBasedFogEnvironment.class)
 public abstract class WorldLookFogColorMixin {
 	@ModifyExpressionValue(method = "getBaseColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getTimeOfDay(F)F"))

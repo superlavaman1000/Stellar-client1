@@ -7,5 +7,10 @@ public record KeyEvent(int key, int keycode, int modifiers) implements InputWith
 	public int input() {
 		return key;
 	}
+
+	// The name the 1.21.6 stand-in (and code written for it) uses for the scancode.
+	public int scancode() {
+		return keycode;
+	}
 }
 *///?}

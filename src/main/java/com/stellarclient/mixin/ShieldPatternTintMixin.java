@@ -1,7 +1,6 @@
 package com.stellarclient.mixin;
 
-// 1.21.9 and newer only (older versions draw patterns straight into buffers): left out of older families'
-// stellar.mixins.json by stellar.mixins.exclude.
+// 1.21.4 and older leave it out of stellar.mixins.json (stellar.mixins.exclude).
 //? if >=1.21.9 {
 import com.stellarclient.pvp.ShieldColorsModule;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
@@ -30,7 +29,24 @@ public abstract class ShieldPatternTintMixin {
 		return ShieldColorsModule.patternColor(color);
 	}
 }
-//?} else {
+//?} elif =1.21.5 || =1.21.6 {
+/*import com.stellarclient.pvp.ShieldColorsModule;
+import net.minecraft.client.renderer.blockentity.BannerRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+// 1.21.5 to 1.21.8 draw each pattern layer straight into the buffers, in the layer's colour.
+@Mixin(BannerRenderer.class)
+public abstract class ShieldPatternTintMixin {
+	@ModifyArg(method = "renderPatternLayer", at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"),
+		index = 4)
+	private static int stellar$shieldColor(int color) {
+		return ShieldColorsModule.patternColor(color);
+	}
+}
+*///?} else {
 /*public abstract class ShieldPatternTintMixin {
 }
 *///?}

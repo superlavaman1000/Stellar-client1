@@ -45,7 +45,7 @@ public abstract class ChatComponentMixin {
 	//? if !=1.21.4 {
 	//? if >=26.1 {
 	protected abstract void addMessage(Component contents, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag);
-	//?} else if =1.21.5 {
+	//?} else if =1.21.5 || =1.21.6 {
 	/*public abstract void addMessage(Component contents, MessageSignature signature, GuiMessageTag tag);
 	*///?} else if >=1.21.4 {
 	/*protected abstract void addMessage(Component contents, MessageSignature signature, GuiMessageTag tag);
@@ -72,7 +72,7 @@ public abstract class ChatComponentMixin {
 	//? if !=1.21.4 {
 	//? if >=26.1 {
 	@Inject(method = "addMessage", at = @At("TAIL"))
-	//?} else if =1.21.5 {
+	//?} else if =1.21.5 || =1.21.6 {
 	/*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("TAIL"))
 	*///?} else if >=1.21.4 {
 	/*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("TAIL"))
@@ -110,7 +110,7 @@ public abstract class ChatComponentMixin {
 	private void stellar$slide(net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, int ticks, int mouseX, int mouseY,
 		boolean focused, boolean changeCursor, CallbackInfo ci) {
 	*///?} else if >1.21.4 {
-	/*// 1.21.9 and 1.21.10: render takes no Font and no cursor flag.
+	/*// 1.21.6 to 1.21.10: render takes no Font and no cursor flag.
 	@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIZ)V",
 		at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
 	private void stellar$slide(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
@@ -146,7 +146,7 @@ public abstract class ChatComponentMixin {
 
 	//? if >=26.1 {
 	@WrapWithCondition(method = "addMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V"))
-	//?} else if =1.21.5 {
+	//?} else if =1.21.5 || =1.21.6 {
 	/*// Before 26.1 refreshTrimmedMessages re-adds every message through addMessageToDisplayQueue, so one wrap covers both.
 	@WrapWithCondition(method = {"addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", "refreshTrimmedMessages"},
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/GuiMessage;)V"))
@@ -170,7 +170,7 @@ public abstract class ChatComponentMixin {
 	@Inject(method = "addMessage", at = @At("HEAD"), cancellable = true)
 	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
 		boolean player = source == GuiMessageSource.PLAYER;
-	//?} else if =1.21.5 {
+	//?} else if =1.21.5 || =1.21.6 {
 	/*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
 	private void stellar$chat(Component contents, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
 		// Before 26.1 a message has no source: system messages carry the system tag (ChatComponent.addMessage(Component)).

@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// 1.21.5: ShieldSpecialRenderer.render draws the handle and plate straight into the buffers.
+// 1.21.5 to 1.21.8: ShieldSpecialRenderer.render draws the handle and plate straight into the buffers.
 @Mixin(ShieldSpecialRenderer.class)
 public abstract class ShieldSpecialRendererMixin {
 	@Shadow
@@ -31,11 +31,23 @@ public abstract class ShieldSpecialRendererMixin {
 		at = @At("HEAD"), cancellable = true)
 	private void stellar$skin(DataComponentMap components, ItemDisplayContext context, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay,
 		boolean foil, CallbackInfo ci) {
-		if (com.stellarclient.cosmetics.shield.ShieldSkins.submit(model, components, poseStack, com.stellarclient.compat.SubmitNodeCollector.of(buffers),
-			light, overlay, foil, 0)) ci.cancel();
+		// Banner patterns drawn for this shield get its Shield Colors tint too (see ShieldPatternTintMixin).
+		com.stellarclient.pvp.ShieldColorsModule.patternTint(Modules.SHIELD_COLORS.tint());
+		if (com.stellarclient.cosmetics.shield.ShieldSkins.submit(model, components, poseStack, net.minecraft.client.renderer.SubmitNodeCollector.of(buffers),
+			light, overlay, foil, 0)) {
+			com.stellarclient.pvp.ShieldColorsModule.patternTint(-1);
+			ci.cancel();
+		}
 	}
 
-	// PvP Optimizer shield tint on the plain shield (handle and plate; patterned plates are drawn by BannerRenderer).
+	@Inject(method = "render(Lnet/minecraft/core/component/DataComponentMap;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IIZ)V",
+		at = @At("RETURN"))
+	private void stellar$patternsDone(DataComponentMap components, ItemDisplayContext context, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay,
+		boolean foil, CallbackInfo ci) {
+		com.stellarclient.pvp.ShieldColorsModule.patternTint(-1);
+	}
+
+	// Shield Colors on the plain shield (handle and plate; patterned plates are drawn by BannerRenderer).
 	@WrapOperation(method = "render(Lnet/minecraft/core/component/DataComponentMap;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IIZ)V",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/geom/ModelPart;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)V"))
 	private void stellar$tint(ModelPart part, PoseStack poseStack, VertexConsumer consumer, int light, int overlay, Operation<Void> original) {

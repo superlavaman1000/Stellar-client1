@@ -11,7 +11,10 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.SpecialModelWrapper;
 import net.minecraft.client.renderer.special.ShieldSpecialRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+//? if >=1.21.9 {
 import net.minecraft.world.entity.ItemOwner;
+//?} else
+/*import net.minecraft.world.entity.LivingEntity;*/
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
@@ -34,7 +37,10 @@ public abstract class SpecialModelWrapperMixin {
 
 	@Inject(method = "update", at = @At("TAIL"))
 	private void stellar$shieldSkin(ItemStackRenderState output, ItemStack item, ItemModelResolver resolver, ItemDisplayContext displayContext,
+		//? if >=1.21.9 {
 		ClientLevel level, ItemOwner owner, int seed, CallbackInfo ci) {
+		//?} else
+		/*ClientLevel level, LivingEntity owner, int seed, CallbackInfo ci) {*/
 		if (displayContext != ItemDisplayContext.GUI || !(specialRenderer instanceof ShieldSpecialRenderer)) return;
 		// Shield Colors: the slot picture follows your shield's colour (redrawn every frame while it fades or cycles).
 		com.stellarclient.pvp.ShieldColorsModule colors = com.stellarclient.module.Modules.SHIELD_COLORS;
