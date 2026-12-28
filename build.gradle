@@ -1866,3 +1866,34 @@ if (obfuscated) tasks.named('remapJar') {
 		if (bad) throw new GradleException("Untranslated Minecraft names: the game would not start. Give the hook's target its full signature.\n" + bad.join('\n'))
 	}
 }
+
+// The release jar in Minecraft as players run it. Before 26.1 that game has other names than the ones the compile and
+// runClientGameTest use, so a hook can work there and still stop the released jar.
+//   STELLAR_GAMETEST_ONLY=title gradlew :1.21.6:runReleaseClient -Pstellar.release_mc=1.21.8 -Pstellar.release_api=0.136.1+1.21.8
+// The two properties pick another Minecraft version of the family (and its Fabric API); without them it is the one
+// the family is built on. Screenshots and logs: build/run/release-<Minecraft version>.
+if (obfuscated && sc.current.parsed.matches('>=1.21.4') && project.findProperty('stellar.client_gametests') != 'false') {
+	def releaseMc = project.findProperty('stellar.release_mc') ?: project.minecraft_version
+	def releaseApi = project.findProperty('stellar.release_api') ?: project.fabric_api_version
+	def gametestJar = tasks.register('gametestJar', Jar) {
+		from sourceSets.gametest.output
+		archiveClassifier = 'gametest-dev'
+		destinationDirectory = layout.buildDirectory.dir('gametest')
+	}
+	def remapGametestJar = tasks.register('remapGametestJar', net.fabricmc.loom.task.RemapJarTask) {
+		inputFile = gametestJar.flatMap { it.archiveFile }
+		archiveClassifier = 'gametest'
+		destinationDirectory = layout.buildDirectory.dir('gametest')
+		addNestedDependencies = false
+	}
+	dependencies {
+		productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${releaseApi}"
+		productionRuntimeMods fabricApi.module('fabric-client-gametest-api-v1', releaseApi.toString())
+	}
+	tasks.register('runReleaseClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		minecraftVersion = releaseMc.toString()
+		mods.from remapGametestJar
+		runDir = rootProject.layout.buildDirectory.dir("run/release-${releaseMc}")
+		jvmArgs.addAll '-Xmx3G', '-Dfabric.client.gametest', '-Dstellar.social.url=ws://127.0.0.1:1'
+	}
+}
