@@ -212,6 +212,10 @@ final class EmotesLab {
 		ctx.waitTicks(10);
 		view(ctx, 340, 10);
 		for (Cosmetic c : new Cosmetic[] {Cosmetic.EMOTE_CLAP, Cosmetic.EMOTE_SIT, Cosmetic.EMOTE_ORBIT, Cosmetic.EMOTE_POWER_SURGE, Cosmetic.EMOTE_SHADOW_CLONES}) {
+			if (!GameTestCompat.MANNEQUINS) {
+				System.out.println("[emotes] SKIP another player emoting: no mannequins before 1.21.9");
+				break;
+			}
 			boolean shown = ctx.computeOnClient(mc -> {
 				for (var e : mc.level.entitiesForRendering()) {
 					if (GameTestCompat.isMannequin(e)) return Emotes.showOn((LivingEntity) e, c);
