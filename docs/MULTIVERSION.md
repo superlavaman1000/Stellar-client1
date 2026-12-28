@@ -120,6 +120,9 @@ and the `stonecutter.active` line in `stonecutter.gradle`. **Before committing, 
    into the build) and look at the screenshots in `build/run/clientGameTest-<family>/`. 26.4 starts on Vulkan,
    where the tests' window resizing loses the GPU device; run it on OpenGL like 26.3:
    `ORG_GRADLE_PROJECT_graphicsBackend=opengl` (or `-PgraphicsBackend=opengl`).
+   Two runner problems that are not Stellar's: on 26.1 and 26.2 a test can hang when its world closes (docs/port/26.1.md),
+   and long tests can stop with "Network synchronizer in invalid state". For the second, run again with
+   `JAVA_TOOL_OPTIONS=-Dfabric.client.gametest.disableNetworkSynchronizer=true`.
    Mixins only fail when the game starts ("@Shadow field ... was not located", or an injection that silently
    finds nothing): check every `method =`, `@At(target = ...)`, `@Shadow` and `@Accessor` name against the
    family's Minecraft classes (`javap -p -c` on the jar in `~/.gradle/caches/fabric-loom/<version>/`), not just

@@ -155,6 +155,7 @@ public final class Smoke implements ClientModInitializer {
 			Wardrobe.clear();
 			Modules.SHIELD_COLORS.setEnabled(true);
 			Modules.ABILITY_KEYS.setEnabled(true);
+			Modules.ABILITY_KEYS.keys.set(new ArrayList<>()); // an earlier run's are saved
 			for (String mod : List.of("None", "Ctrl")) {
 				var k = Modules.ABILITY_KEYS.keys.add();
 				k.setKey(R);
@@ -196,6 +197,8 @@ public final class Smoke implements ClientModInitializer {
 			mc.setScreen(null);
 			com.stellarclient.practice.PracticeWorld.open(mc);
 		}, () -> mc.player != null && mc.level != null && mc.screen == null && com.stellarclient.practice.PracticeWorld.inPracticeWorld(mc), 100);
+		step("hub-started", () -> {
+		}, always, 200);
 		step("duel", () -> {
 			mc.player.connection.sendCommand("duel mace");
 			var server = mc.getSingleplayerServer();
@@ -305,6 +308,10 @@ public final class Smoke implements ClientModInitializer {
 			LOG.error("[smoke] could not write the result", e);
 		}
 		LOG.info("[smoke] {}: {}", how, results);
+		// A failed step fails the Gradle task.
+		if (!how.equals("done") || results.stream().anyMatch(r -> r.startsWith("FAIL"))) {
+			Runtime.getRuntime().addShutdownHook(new Thread(() -> Runtime.getRuntime().halt(1)));
+		}
 		mc.stop();
 	}
 }
