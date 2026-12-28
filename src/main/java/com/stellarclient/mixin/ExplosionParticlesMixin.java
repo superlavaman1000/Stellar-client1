@@ -1,7 +1,7 @@
 package com.stellarclient.mixin;
 
-// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
-//? if >1.21.2 <1.21.9 && !=1.21.4 {
+// Not on 1.21 and 1.21.1 (the explosion adds its own particles there): see docs/port/1.21.md.
+//? if >=1.21.2 <1.21.9 {
 /*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.stellarclient.module.Modules;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -10,7 +10,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-// 1.21.5: an explosion is one emitter particle added by ClientPacketListener.handleExplosion (no block particles yet).
+// 1.21.2 to 1.21.8: an explosion is one emitter particle added by ClientPacketListener.handleExplosion (no block particles yet).
 @Mixin(ClientPacketListener.class)
 public abstract class ExplosionParticlesMixin {
 	@WrapWithCondition(method = "handleExplosion", at = @At(value = "INVOKE",

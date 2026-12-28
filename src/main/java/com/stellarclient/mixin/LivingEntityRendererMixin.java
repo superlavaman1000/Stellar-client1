@@ -88,7 +88,7 @@ public class LivingEntityRendererMixin {
 	*///?}
 	}
 	//?}
-	//? if =1.21.6 {
+	//? if =1.21.4 || =1.21.6 {
 
 	/*// The armor layer needs to know whose armor it draws (cosmetic trims, EquipmentLayerRendererMixin).
 	@Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",

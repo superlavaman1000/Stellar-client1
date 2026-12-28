@@ -1,7 +1,42 @@
 package com.stellarclient.mixin;
 
-// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
-//? if >1.21.2 <1.21.9 && !=1.21.4 {
+//? if <=1.21.2 {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+// 1.21 to 1.21.3: renderArmWithItem gets the stack itself, and the entity (1.21) or its render state (1.21.2).
+@Mixin(ItemInHandLayer.class)
+public abstract class ItemInHandLayerMixin {
+	//? if <1.21.2 {
+	/^@Inject(method = "renderArmWithItem", at = @At("HEAD"))
+	private void stellar$beginHeld(net.minecraft.world.entity.LivingEntity entity, ItemStack itemStack, ItemDisplayContext context, HumanoidArm arm,
+		PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
+		int id = entity instanceof net.minecraft.world.entity.player.Player ? entity.getId() : -1;
+	^///?} else {
+	@Inject(method = "renderArmWithItem", at = @At("HEAD"))
+	private void stellar$beginHeld(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state, net.minecraft.client.resources.model.BakedModel model,
+		ItemStack itemStack, ItemDisplayContext context, HumanoidArm arm, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
+		int id = state instanceof net.minecraft.client.renderer.entity.state.PlayerRenderState player ? player.id : -1;
+	//?}
+		com.stellarclient.pvp.ShieldColorsModule.beginHeld(id, itemStack);
+		if (id != -1) com.stellarclient.cosmetics.shield.ShieldSkins.beginHeld(id, itemStack);
+	}
+
+	@Inject(method = "renderArmWithItem", at = @At("RETURN"))
+	private void stellar$endHeld(CallbackInfo ci) {
+		com.stellarclient.pvp.ShieldColorsModule.endHeld();
+		com.stellarclient.cosmetics.shield.ShieldSkins.endHeld();
+	}
+}
+*///?} else if <1.21.9 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.pvp.PvpOptimizerModule;
 import net.minecraft.client.Minecraft;

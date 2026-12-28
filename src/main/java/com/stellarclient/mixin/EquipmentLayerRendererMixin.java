@@ -1,7 +1,7 @@
 package com.stellarclient.mixin;
 
 // Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
-//? if =1.21.5 || =1.21.6 {
+//? if =1.21.4 || =1.21.5 || =1.21.6 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import com.stellarclient.compat.ArmorWearer;
 import com.stellarclient.cosmetics.trim.ArmorTrims;
@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// 1.21.5 to 1.21.8: renderLayers draws straight into the buffers and gets no render state; the wearer comes from ArmorWearer.
+// 1.21.4 to 1.21.8: renderLayers draws straight into the buffers and gets no render state; the wearer comes from ArmorWearer.
 @Mixin(EquipmentLayerRenderer.class)
 public abstract class EquipmentLayerRendererMixin {
 	@Shadow

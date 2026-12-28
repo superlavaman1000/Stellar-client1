@@ -37,14 +37,10 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
  */
 public final class ShieldSkins {
 	private static final Map<Cosmetic, Skin> SKINS = new EnumMap<>(Cosmetic.class);
-	//? if !=1.21.4 {
 	//? if >=26.1 {
 	private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield/shield_base_nopattern.png");
 	//?} else
 	/*private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield_base_nopattern.png");*/
-	//?} else {
-	/*private static final Identifier VANILLA = Identifier.withDefaultNamespace("textures/entity/shield/shield_base_nopattern.png");
-	*///?}
 	private static int[] vanilla;
 	/** How often a moving face is repainted (about 15 a second). */
 	private static final long FRAME_MS = 66;
@@ -199,10 +195,8 @@ public final class ShieldSkins {
 	 * Draws the vanilla shield model with the skin for the shield being drawn. Returns false (and draws
 	 * nothing) when no skin applies, so vanilla carries on; a shield with a banner on it is always vanilla.
 	 */
-	// Called by ShieldSpecialRendererMixin, which 1.21.2 doesn't have (shield skins are off there).
-	//? if !=1.21.2 {
-	//? if !=1.21.4 {
-	//? if <1.21.2 || =1.21.6 {
+	// Called by ShieldSpecialRendererMixin (LegacyShieldMixin on 1.21 to 1.21.3).
+	//? if <1.21.5 || =1.21.6 {
 	/*public static boolean submit(net.minecraft.client.model.Model model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
 	*///?} else
 	public static boolean submit(Model<Unit> model, DataComponentMap components, PoseStack poseStack, SubmitNodeCollector collector, int light,
@@ -230,13 +224,16 @@ public final class ShieldSkins {
 		/*poseStack.pushPose();
 		poseStack.scale(1.0F, -1.0F, -1.0F);
 		*///?}
-		//? if >=26.3 || <1.21.2 {
+		//? if >=26.3 || <1.21.4 {
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(texture), light, overlay, tint, null, outline);
 		if (glowTexture != null) {
 			collector.order(1).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityTranslucentEmissive(glowTexture),
 				LightCoordsUtil.FULL_BRIGHT, overlay, tint, null, 0);
 		}
+		//? if !=1.21.2
 		if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.patternedShieldGlint(), light, overlay, -1, null, 0);
+		//? if =1.21.2
+		/*if (foil) collector.order(2).submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), light, overlay, -1, null, 0);*/
 		//?} else {
 		/*// 26.2 and older: submitModel also takes the block-breaking overlay; shields use the plain entity glint.
 		collector.submitModel(model, Unit.INSTANCE, poseStack, RenderTypes.entitySolid(texture), light, overlay, tint, null, outline, null);
@@ -250,8 +247,6 @@ public final class ShieldSkins {
 		/*poseStack.popPose();*/
 		return true;
 	}
-	//?}
-	//?}
 
 	/** Uploads the skin's textures the first time it is drawn; after that a moving skin gets its next frame here. */
 	private static void textures(Cosmetic c, Skin s) {

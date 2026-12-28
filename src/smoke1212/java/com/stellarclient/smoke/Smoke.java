@@ -1,11 +1,14 @@
 package com.stellarclient.smoke;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
+import com.stellarclient.chat.ChatMacros;
 import com.stellarclient.cosmetics.Cosmetic;
 import com.stellarclient.cosmetics.CosmeticModels;
 import com.stellarclient.cosmetics.Wardrobe;
 import com.stellarclient.module.Module;
 import com.stellarclient.module.Modules;
+import com.stellarclient.pvp.ShieldColorsModule;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -14,6 +17,8 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -116,9 +121,90 @@ public final class Smoke implements ClientModInitializer {
 		step("first-person", () -> {
 			Modules.FREELOOK.viewForTest(false, 0, 0);
 			mc.options.hideGui = false;
+			mc.options.fov().set(70);
+			Wardrobe.clear();
+			mc.player.connection.sendCommand("gamemode survival");
+			mc.player.connection.sendCommand("item replace entity @s hotbar.0 with minecraft:shield");
+			mc.player.getInventory().selected = 1;
+		}, always, 40);
+		step("shield-ready", () -> check("shield ready", ownTint(mc), "ff00ff00"), always, 5);
+		step("shield-disabled", () -> {
+			mc.player.getCooldowns().addCooldown(mc.player.getOffhandItem(), 100000);
+			check("shield disabled", ownTint(mc), "ffff0000");
+		}, always, 10);
+		step("shield-disabled-grey-third-person", () -> {
+			Modules.SHIELD_COLORS.grey.set(true);
+			mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+		}, always, 10);
+		step("shield-banner-ready", () -> {
+			Modules.SHIELD_COLORS.grey.set(false);
+			mc.player.getCooldowns().removeCooldown(mc.player.getCooldowns().getCooldownGroup(mc.player.getOffhandItem()));
+			mc.options.setCameraType(CameraType.FIRST_PERSON);
+			mc.player.connection.sendCommand("item replace entity @s weapon.offhand with minecraft:shield[minecraft:base_color=blue,"
+				+ "minecraft:banner_patterns=[{pattern:\"minecraft:stripe_center\",color:\"white\"}]]");
+		}, always, 30);
+		step("shield-banner-third-person", () -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT), always, 10);
+		step("shield-skin-third-person", () -> {
+			Modules.SHIELD_COLORS.setEnabled(false);
+			mc.player.connection.sendCommand("item replace entity @s weapon.offhand with minecraft:shield");
+			Wardrobe.toggle(Cosmetic.STELLAR_SHIELD);
+		}, always, 30);
+		step("shield-skin", () -> mc.options.setCameraType(CameraType.FIRST_PERSON), always, 20);
+		step("zoom", () -> {
+			Wardrobe.clear();
+			Modules.SHIELD_COLORS.setEnabled(true);
+			Modules.ABILITY_KEYS.setEnabled(true);
+			for (String mod : List.of("None", "Ctrl")) {
+				var k = Modules.ABILITY_KEYS.keys.add();
+				k.setKey(R);
+				k.modifier = mod;
+				k.setText("/say with " + mod);
+			}
+			sent = ChatMacros.sentCount();
+			press(ZOOM);
+		}, always, 20);
+		step("ability-key", () -> {
+			check("zoom on C", Math.round(Modules.ZOOM.current()), 4L);
+			KeyMapping.set(ZOOM, false);
+			press(R);
+		}, always, 20);
+		step("ability-key-ctrl", () -> {
+			KeyMapping.set(R, false);
+			check("ability R", ChatMacros.sentCount() - sent + " " + ChatMacros.lastSent(), "1 /say with None");
+			KeyMapping.set(CTRL, true);
+			check("sprint still on Ctrl", mc.options.keySprint.isDown(), true);
+			press(R);
+		}, always, 20);
+		step("keybinds", () -> {
+			KeyMapping.set(R, false);
+			KeyMapping.set(CTRL, false);
+			check("ability Ctrl + R", ChatMacros.sentCount() - sent + " " + ChatMacros.lastSent(), "2 /say with Ctrl");
+			Modules.ABILITY_KEYS.setEnabled(false);
+			mc.setScreen(new com.stellarclient.movement.KeybindsScreen(null));
 		}, always, 40);
 
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+	}
+
+	private static final InputConstants.Key ZOOM = InputConstants.getKey("key.keyboard.c"), R = InputConstants.getKey("key.keyboard.r"),
+		CTRL = InputConstants.getKey("key.keyboard.left.control");
+	private int sent;
+
+	private static void press(InputConstants.Key key) {
+		KeyMapping.set(key, true);
+		KeyMapping.click(key);
+	}
+
+	private static void check(String what, Object got, Object want) {
+		if (!want.equals(got)) throw new IllegalStateException(what + ": " + got + ", wanted " + want);
+		LOG.info("[smoke] ok {}: {}", what, got);
+	}
+
+	private static String ownTint(Minecraft mc) {
+		ShieldColorsModule.beginHand(mc.player.getOffhandItem());
+		int t = Modules.SHIELD_COLORS.tint();
+		ShieldColorsModule.endHand();
+		return Integer.toHexString(t);
 	}
 
 	private void step(String name, Runnable action, BooleanSupplier ready, int waitTicks) {

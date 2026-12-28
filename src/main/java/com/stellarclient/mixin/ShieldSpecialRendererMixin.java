@@ -1,7 +1,7 @@
 package com.stellarclient.mixin;
 
-// Not on 1.21 to 1.21.2 (the classes it changes are newer): see docs/port/1.21.md and docs/port/1.21.2.md.
-//? if >1.21.2 <1.21.9 && !=1.21.4 {
+// 1.21 to 1.21.3 draw shields with BlockEntityWithoutLevelRenderer: see LegacyShieldMixin.
+//? if >1.21.2 <1.21.9 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// 1.21.5 to 1.21.8: ShieldSpecialRenderer.render draws the handle and plate straight into the buffers.
+// 1.21.4 to 1.21.8: ShieldSpecialRenderer.render draws the handle and plate straight into the buffers.
 @Mixin(ShieldSpecialRenderer.class)
 public abstract class ShieldSpecialRendererMixin {
 	@Shadow

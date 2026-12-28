@@ -85,6 +85,10 @@ public final class SubmitNodeCollector {
 
 	public final MultiBufferSource buffers;
 
+	public static SubmitNodeCollector of(MultiBufferSource buffers) {
+		return new SubmitNodeCollector(buffers);
+	}
+
 	public SubmitNodeCollector(MultiBufferSource buffers) {
 		this.buffers = buffers;
 	}

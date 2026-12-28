@@ -7,7 +7,7 @@ import net.fabricmc.api.ClientModInitializer;
  * game tests in this folder are left out of the 1.21 build and this walks through the main screens on client
  * ticks instead, saving screenshots (smoke121-*.png in the run folder's screenshots) and logging [SMOKE121] lines:
  * title screen, Stellar menu, a new flat world (HUD, a custom sky by day and night, avatar from the front, pause menu,
- * chat, inventory), then Practice (the Combat Hub is built from its data, kit 1 given). Then the game closes.
+ * chat, inventory), Shield Colors, a shield skin, Zoom, Ability Keys and the Keybinds page, then Practice (the Combat Hub is built from its data, kit 1 given). Then the game closes.
  * On every other version this is an empty client entrypoint.
  */
 public class Smoke121 implements ClientModInitializer {
@@ -35,6 +35,120 @@ public class Smoke121 implements ClientModInitializer {
 	private static void time(net.minecraft.client.Minecraft mc, long t) {
 		var server = mc.getSingleplayerServer();
 		server.execute(() -> server.getAllLevels().forEach(level -> level.setDayTime(t)));
+	}
+
+	private static final com.mojang.blaze3d.platform.InputConstants.Key ZOOM = com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.c"),
+		R = com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.r"), CTRL = com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.left.control");
+	private static int part, sent;
+
+	private static void cmd(net.minecraft.client.Minecraft mc, String command) {
+		mc.player.connection.sendCommand(command);
+	}
+
+	private static void check(String what, Object got, Object want) {
+		if (!want.equals(got)) throw new IllegalStateException(what + ": " + got + ", wanted " + want);
+		log("ok " + what + ": " + got);
+	}
+
+	private static String ownTint(net.minecraft.client.Minecraft mc) {
+		com.stellarclient.pvp.ShieldColorsModule.beginHand(mc.player.getOffhandItem());
+		int t = com.stellarclient.module.Modules.SHIELD_COLORS.tint();
+		com.stellarclient.pvp.ShieldColorsModule.endHand();
+		return Integer.toHexString(t);
+	}
+
+	// Features that need no screen. Each part does something, and the next one looks at it 20 ticks later.
+	private static boolean features(net.minecraft.client.Minecraft mc) {
+		if (wait < 20) return false;
+		wait = 0;
+		var colors = com.stellarclient.module.Modules.SHIELD_COLORS;
+		var keys = com.stellarclient.module.Modules.ABILITY_KEYS;
+		switch (part++) {
+			case 0 -> {
+				cmd(mc, "gamemode survival");
+				cmd(mc, "item replace entity @s weapon.offhand with minecraft:shield");
+				cmd(mc, "item replace entity @s hotbar.0 with minecraft:shield");
+				mc.player.getInventory().selected = 1;
+			}
+			case 1 -> {
+				check("shield ready", ownTint(mc), "ff00ff00");
+				shot(mc, "shield-ready");
+				mc.player.getCooldowns().addCooldown(mc.player.getOffhandItem(), 100000);
+			}
+			case 2 -> {
+				check("shield disabled", ownTint(mc), "ffff0000");
+				shot(mc, "shield-disabled");
+				colors.grey.set(true);
+				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+			}
+			case 3 -> {
+				shot(mc, "shield-disabled-grey-third-person");
+				colors.grey.set(false);
+				mc.player.getCooldowns().removeCooldown(net.minecraft.world.item.Items.SHIELD);
+				mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+				cmd(mc, "item replace entity @s weapon.offhand with minecraft:shield[minecraft:base_color=blue,minecraft:banner_patterns=[{pattern:\"minecraft:stripe_center\",color:\"white\"}]]");
+			}
+			case 4 -> {
+				shot(mc, "shield-banner-ready");
+				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+			}
+			case 5 -> {
+				shot(mc, "shield-banner-third-person");
+				colors.setEnabled(false);
+				cmd(mc, "item replace entity @s weapon.offhand with minecraft:shield");
+				com.stellarclient.cosmetics.Wardrobe.toggle(com.stellarclient.cosmetics.Cosmetic.STELLAR_SHIELD);
+			}
+			case 6 -> {
+				shot(mc, "shield-skin-third-person");
+				mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			}
+			case 7 -> {
+				shot(mc, "shield-skin");
+				com.stellarclient.cosmetics.Wardrobe.clear();
+				colors.setEnabled(true);
+				keys.setEnabled(true);
+				for (String mod : new String[] {"None", "Ctrl"}) {
+					var k = keys.keys.add();
+					k.setKey(R);
+					k.modifier = mod;
+					k.setText("/say with " + mod);
+				}
+				sent = com.stellarclient.chat.ChatMacros.sentCount();
+				net.minecraft.client.KeyMapping.set(ZOOM, true);
+				net.minecraft.client.KeyMapping.click(ZOOM);
+			}
+			case 8 -> {
+				check("zoom on C", Math.round(com.stellarclient.module.Modules.ZOOM.current()), 4L);
+				shot(mc, "zoom");
+				net.minecraft.client.KeyMapping.set(ZOOM, false);
+				net.minecraft.client.KeyMapping.set(R, true);
+				net.minecraft.client.KeyMapping.click(R);
+			}
+			case 9 -> {
+				net.minecraft.client.KeyMapping.set(R, false);
+				check("ability R", com.stellarclient.chat.ChatMacros.sentCount() - sent + " " + com.stellarclient.chat.ChatMacros.lastSent(), "1 /say with None");
+				net.minecraft.client.KeyMapping.set(CTRL, true);
+			}
+			case 10 -> {
+				check("sprint still on Ctrl", mc.options.keySprint.isDown(), true);
+				net.minecraft.client.KeyMapping.set(R, true);
+				net.minecraft.client.KeyMapping.click(R);
+			}
+			case 11 -> {
+				net.minecraft.client.KeyMapping.set(R, false);
+				net.minecraft.client.KeyMapping.set(CTRL, false);
+				check("ability Ctrl + R", com.stellarclient.chat.ChatMacros.sentCount() - sent + " " + com.stellarclient.chat.ChatMacros.lastSent(), "2 /say with Ctrl");
+				keys.setEnabled(false);
+				cmd(mc, "gamemode creative");
+				mc.setScreen(new com.stellarclient.movement.KeybindsScreen(null));
+			}
+			case 12 -> {
+				shot(mc, "keybinds");
+				mc.setScreen(null);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static void next() {
@@ -133,9 +247,12 @@ public class Smoke121 implements ClientModInitializer {
 				next();
 			}
 			case 9 -> {
-				if (wait < 30) return;
-				shot(mc, "inventory");
-				mc.setScreen(null);
+				if (part == 0) {
+					if (wait < 30) return;
+					shot(mc, "inventory");
+					mc.setScreen(null);
+				}
+				if (!features(mc)) return;
 				log("opening Practice");
 				com.stellarclient.practice.PracticeWorld.open(mc);
 				next();
