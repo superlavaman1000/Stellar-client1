@@ -4242,8 +4242,9 @@ public class StellarClientGameTest implements FabricClientGameTest {
 			drag(ctx, at[0] + 4, at[1] + 4, targetLeft + 4, screen[1] / 5f + 4, 8, true);
 			int[] moved = ctx.computeOnClient(mc -> new int[] {fps.screenLeft(mc, screen[0]), fps.screenTop(mc, screen[1]), fps.screenWidth(mc)});
 			if (moved[0] == at[0] && moved[1] == at[1]) throw new AssertionError("Dragging FPS with the mouse didn't move it");
-			// Its width now: the box grows when the frame rate gets a digit longer.
-			if (Math.abs(moved[0] + moved[2] / 2 - screen[0] / 2) > 1) throw new AssertionError("FPS didn't snap to the centre: left " + moved[0] + ", width " + moved[2]);
+			// The box grows and shrinks with the frame rate's digits: centred at a width it had in between is right.
+			int off1 = moved[0] + Math.min(at[2], moved[2]) / 2 - screen[0] / 2, off2 = moved[0] + Math.max(at[2], moved[2]) / 2 - screen[0] / 2;
+			if (off1 > 1 || off2 < -1) throw new AssertionError("FPS didn't snap to the centre: left " + moved[0] + ", width " + at[2] + " then " + moved[2]);
 			ctx.takeScreenshot(p + "editor-dragged");
 			ctx.getInput().setCursorPos((moved[0] + 4) * scale, (moved[1] + 4) * scale);
 			ctx.waitTicks(2);
