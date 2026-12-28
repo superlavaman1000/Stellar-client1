@@ -163,10 +163,12 @@ public final class Rival extends ServerPlayer {
    return;
   }
  }
+ // The server moves the bot, so it counts its falls too: crits and mace smashes need them.
  //? if !=1.21.4 {
  //? if >=1.21.2
  @Override public boolean isClientAuthoritative(){return false;}
- //?}
+ //?} else
+ //@Override public boolean isControlledByClient(){return false;}
  // Before 1.21.9 the game asks for the name while it is still building the player, before shown is set.
  @Override public net.minecraft.network.chat.Component getName(){return net.minecraft.network.chat.Component.literal(shown==null?NAME:shown);}
  @Override public net.minecraft.network.chat.Component getTabListDisplayName(){return net.minecraft.network.chat.Component.literal(shown);}
@@ -175,6 +177,11 @@ public final class Rival extends ServerPlayer {
   if(impulse!=null){setDeltaMovement(impulse);impulse=null;}
   if(fixed!=null){setDeltaMovement(Vec3.ZERO);snapTo(fixed);setNoGravity(true);}
   super.tick();
+  //? if <=1.21.2 {
+  /*// Up to 1.21.3 a server player only falls through this, which the packets of a real one call.
+  Vec3 from=position();
+  if(isAlive()){doTick();if(isAlive())doCheckFallDamage(getX()-from.x,getY()-from.y,getZ()-from.z,onGround());}
+  *///?} else
   if(isAlive())doTick();
   if(fixed!=null){setDeltaMovement(Vec3.ZERO);snapTo(fixed);}
  }

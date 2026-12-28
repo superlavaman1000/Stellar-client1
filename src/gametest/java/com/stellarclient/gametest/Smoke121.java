@@ -292,10 +292,23 @@ public class Smoke121 implements ClientModInitializer {
 			case 13 -> {
 				if (wait < 30) return;
 				shot(mc, "hub-inventory");
-				log("done");
+				mc.setScreen(null);
+				mc.player.connection.sendCommand("duel mace");
+				var server = mc.getSingleplayerServer();
+				server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "effect give @a minecraft:resistance infinite 4"));
 				next();
 			}
 			case 14 -> {
+				// The bot's falls count, or it never lands a smash.
+				String duel = com.stellarclient.practice.dojo.OrbitHub.duelState(mc.getSingleplayerServer());
+				if (wait % 100 == 0) log(duel);
+				if (!duel.contains("smash:")) { if (wait > 20 * 120) throw new IllegalStateException("the mace bot never smashed: " + duel); return; }
+				log("mace smash: " + duel);
+				shot(mc, "duel-mace");
+				log("done");
+				next();
+			}
+			case 15 -> {
 				if (wait < 20) return;
 				mc.stop();
 				next();

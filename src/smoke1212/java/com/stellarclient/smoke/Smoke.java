@@ -191,6 +191,22 @@ public final class Smoke implements ClientModInitializer {
 			mc.setScreen(screen);
 			screen.confirmDeleteForTest("Bedwars");
 		}, always, 40);
+		// The practice hub, and a mace duel: the bot's falls count, or it never lands a smash.
+		step("hub", () -> {
+			mc.setScreen(null);
+			com.stellarclient.practice.PracticeWorld.open(mc);
+		}, () -> mc.player != null && mc.level != null && mc.screen == null && com.stellarclient.practice.PracticeWorld.inPracticeWorld(mc), 100);
+		step("duel", () -> {
+			mc.player.connection.sendCommand("duel mace");
+			var server = mc.getSingleplayerServer();
+			server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "effect give @a minecraft:resistance infinite 4"));
+		}, always, 100);
+		step("mace-smash", () -> {
+		}, () -> {
+			String duel = com.stellarclient.practice.dojo.OrbitHub.duelState(mc.getSingleplayerServer());
+			if (waited % 100 == 0) LOG.info("[smoke] {}", duel);
+			return duel.contains("smash:");
+		}, 1);
 
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 	}
@@ -222,7 +238,7 @@ public final class Smoke implements ClientModInitializer {
 
 	private void tick(Minecraft mc) {
 		totalTicks++;
-		if (totalTicks > 20 * 60 * 8) {
+		if (totalTicks > 20 * 60 * 14) {
 			finish(mc, "timed out at step " + (index < 0 ? "start" : steps.get(index).name()));
 			return;
 		}
@@ -251,7 +267,7 @@ public final class Smoke implements ClientModInitializer {
 			ready = false;
 		}
 		if (!ready) {
-			if (++waited > 20 * 90) {
+			if (++waited > 20 * 240) {
 				LOG.error("[smoke] FAIL {}: never became ready (screen {})", step.name(), mc.screen);
 				results.add("FAIL " + step.name() + ": never ready");
 				next(mc);
