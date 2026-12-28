@@ -132,5 +132,15 @@ public class LivingEntityRendererMixin {
 	private void stellar$wearerDone(LivingEntityRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, CallbackInfo ci) {
 		com.stellarclient.compat.ArmorWearer.id = com.stellarclient.compat.ArmorWearer.NOBODY;
 	}
+
+	// Badges: your own nametag in third person, so you can see your badge (vanilla never shows it). Said here, so vanilla
+	// also works out where the tag goes (without that nothing is drawn).
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At("RETURN"))
+	private boolean stellar$ownName(boolean shown, net.minecraft.world.entity.LivingEntity entity, double distanceSq) {
+		if (shown) return true;
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		return entity == mc.player && com.stellarclient.module.Modules.BADGES.enabled && com.stellarclient.module.Modules.BADGES.ownNametag.get()
+			&& !mc.options.getCameraType().isFirstPerson() && !mc.options.hideGui && !entity.isInvisible() && !entity.isVehicle();
+	}
 }
 *///?}

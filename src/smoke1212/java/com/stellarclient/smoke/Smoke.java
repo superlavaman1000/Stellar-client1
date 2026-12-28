@@ -183,6 +183,14 @@ public final class Smoke implements ClientModInitializer {
 			Modules.ABILITY_KEYS.setEnabled(false);
 			mc.setScreen(new com.stellarclient.movement.KeybindsScreen(null));
 		}, always, 40);
+		// A dialog covers the text under it.
+		step("dialog", () -> {
+			com.stellarclient.config.Profiles.saveCurrent("Bedwars");
+			com.stellarclient.config.Profiles.saveCurrent("Practice");
+			var screen = new com.stellarclient.gui.ProfilesScreen(null);
+			mc.setScreen(screen);
+			screen.confirmDeleteForTest("Bedwars");
+		}, always, 40);
 
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 	}

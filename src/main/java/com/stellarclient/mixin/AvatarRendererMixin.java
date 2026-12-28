@@ -139,7 +139,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // Before 1.21.9: PlayerRenderer with AbstractClientPlayer. Whether a name tag shows is decided in LivingEntityRenderer
-// (PlayerRenderer has no shouldShowName of its own), so your own name tag is added here when vanilla left it out.
+// (PlayerRenderer has no shouldShowName of its own), so your own name tag is added there (LivingEntityRendererMixin).
 @Mixin(PlayerRenderer.class)
 public class AvatarRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;F)V", at = @At("TAIL"))
@@ -150,11 +150,6 @@ public class AvatarRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/client/renderer/entity/state/PlayerRenderState;F)V", at = @At("TAIL"))
 	private void stellar$cape(AbstractClientPlayer entity, PlayerRenderState state, float partialTicks, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
-		// Badges: your own nametag in third person, so you can see your badge (vanilla never shows it).
-		if (state.nameTag == null && entity == mc.player && Modules.BADGES.enabled && Modules.BADGES.ownNametag.get()
-			&& !mc.options.getCameraType().isFirstPerson() && !mc.options.hideGui && !entity.isInvisible() && !entity.isVehicle()) {
-			state.nameTag = entity.getDisplayName();
-		}
 		// Practice: the sparring bot's health on its name tag.
 		state.nameTag = com.stellarclient.practice.BotLook.health(entity, state.nameTag);
 		state.nameTag = Modules.NAMETAG_POPS.decorate(entity, state.nameTag);

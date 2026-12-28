@@ -1054,7 +1054,8 @@ final class DrillTests {
 		check("the duel bot is FixzyTheBot (name tag and chat)", tag.startsWith("FixzyTheBot") && named.equals("FixzyTheBot"), tag + " / " + named);
 		check("you and the bot both carry the Mace kit", kit.equals("minecraft:mace minecraft:wind_charge minecraft:mace"), kit);
 		double top = 0;
-		for (int i = 0; i < 50 && !s.get("used").contains("smash:"); i++) {
+		// It needs about 5 s at 2 to 5.5 blocks first, and it often stands closer: give it time.
+		for (int i = 0; i < 120 && !s.get("used").contains("smash:"); i++) {
 			ctx.waitTicks(10);
 			s = duel(ctx);
 			try { top = Math.max(top, Double.parseDouble(s.getOrDefault("y", "0"))); } catch (NumberFormatException e) { }

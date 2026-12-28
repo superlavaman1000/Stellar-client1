@@ -56,6 +56,8 @@ final class KeyboardMapTests {
 			ctx.runOnClient(StellarClientGameTest::resetAll);
 			ctx.waitTicks(40);
 			ctx.getInput().resizeWindow(1280, 720);
+			ctx.waitTicks(20);
+			System.out.println("[keyboardmap] window resized");
 			scale(ctx, 2);
 			ctx.runOnClient(mc -> {
 				// Drop on F clashes with Swap Offhand; an Ability Key on R shows on the keyboard too.
@@ -67,6 +69,7 @@ final class KeyboardMapTests {
 				k.setText("/ability 1");
 			});
 			ctx.setScreen(() -> new KeybindsScreen(null));
+			System.out.println("[keyboardmap] page open");
 			wait(ctx, 500);
 			if (ctx.computeOnClient(mc -> screen(mc).testKeyboardKey("key.keyboard.w")) == null) {
 				throw new AssertionError("Keyboard: not beside the list at GUI scale 2");

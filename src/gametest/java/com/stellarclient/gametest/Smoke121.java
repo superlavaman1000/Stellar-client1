@@ -144,6 +144,15 @@ public class Smoke121 implements ClientModInitializer {
 			}
 			case 12 -> {
 				shot(mc, "keybinds");
+				// A dialog covers the text under it.
+				com.stellarclient.config.Profiles.saveCurrent("Bedwars");
+				com.stellarclient.config.Profiles.saveCurrent("Practice");
+				var screen = new com.stellarclient.gui.ProfilesScreen(null);
+				mc.setScreen(screen);
+				screen.confirmDeleteForTest("Bedwars");
+			}
+			case 13 -> {
+				shot(mc, "dialog");
 				mc.setScreen(null);
 				return true;
 			}

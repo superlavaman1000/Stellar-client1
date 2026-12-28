@@ -206,9 +206,12 @@ public interface GuiGraphicsCompat {
 		setTooltipForNextFrame(font.split(text, 200), x, y);
 	}
 
-	// ---- layering: 1.21.5 draws in paint order; a new "stratum" just draws what is batched so far
+	// ---- layering: 1.21.5 draws in paint order; a new "stratum" draws what is batched so far and forgets its depth,
+	// or text below a dialog stays on top of it
 	default void nextStratum() {
 		self().flush();
+		com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder()
+			.clearDepthTexture(Minecraft.getInstance().getMainRenderTarget().getDepthTexture(), 1.0);
 	}
 
 	default void blurBeforeThisStratum() {
