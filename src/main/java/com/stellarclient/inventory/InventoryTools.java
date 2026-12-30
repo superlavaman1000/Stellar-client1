@@ -58,6 +58,7 @@ public final class InventoryTools {
 			}
 			if (m.enchantDescriptions.get()) enchantments(stack, lines);
 			if (m.potionDescriptions.get()) potions(stack, lines);
+			if (m.anvilCost.get()) anvil(stack, lines);
 			if (m.itemInfo.get()) itemInfo(stack, lines);
 		});
 	}
@@ -94,6 +95,15 @@ public final class InventoryTools {
 				lines.add(Component.literal(" " + effect.getEffect().value().getDisplayName().getString() + ": " + text).withStyle(ChatFormatting.DARK_GRAY));
 			}
 		}
+	}
+
+	/** What earlier anvil work adds to the next: past 39 levels in all, an anvil refuses ("Too Expensive!"). */
+	private static void anvil(ItemStack stack, List<Component> lines) {
+		int cost = stack.getOrDefault(DataComponents.REPAIR_COST, 0);
+		if (cost <= 0) return;
+		lines.add(Component.literal("Anvil: ").withStyle(ChatFormatting.GRAY)
+			.append(Component.literal("+" + cost + (cost == 1 ? " level" : " levels")).withStyle(cost >= 31 ? ChatFormatting.RED : ChatFormatting.GREEN))
+			.append(Component.literal(cost > 39 ? ", too expensive to work on" : " from earlier work").withStyle(ChatFormatting.DARK_GRAY)));
 	}
 
 	private static void itemInfo(ItemStack stack, List<Component> lines) {

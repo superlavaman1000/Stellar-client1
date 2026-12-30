@@ -43,6 +43,7 @@ public final class SkyFrame {
 		this.thunder = thunder;
 		this.animate = animate;
 		draws.clear();
+		haze = -1;
 	}
 
 	/**
@@ -72,6 +73,19 @@ public final class SkyFrame {
 	public void addLit(int section, Matrix4f m, float r, float g, float b, float a) {
 		if (a <= 0.002f) return;
 		draws.add(new Draw(section, m == null ? new Matrix4f() : m, r, g, b, Math.min(1, a)));
+	}
+
+	/** Where in the draws the haze below the horizon goes, or -1: over everything. */
+	private int haze = -1;
+
+	/** Hides what was drawn so far where it lies below the horizon. What comes after (petals, bubbles, near things) shows there too. */
+	public void horizon() {
+		haze = draws.size();
+	}
+
+	/** Puts the haze in its place, in the fog's colour. */
+	void addHaze(int section, float r, float g, float b) {
+		if (section >= 0) draws.add(haze < 0 ? draws.size() : haze, new Draw(section, new Matrix4f(), r, g, b, 1));
 	}
 
 	public List<Draw> draws() {

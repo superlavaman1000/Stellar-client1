@@ -194,6 +194,18 @@ public final class Icons {
 		m.put("sync", "cloud-arrow-up");
 		m.put("stellar_settings", "gear-six");
 		m.put("sounds", "bell");
+		m.put("look_at", "eye");
+		m.put("item_pickups", "package");
+		m.put("death_timer", "skull");
+		m.put("inventory_full", "backpack");
+		m.put("server_lag", "wifi-high");
+		m.put("air_timer", "drop");
+		m.put("sky_clock", "sun-horizon");
+		m.put("light_overlay", "lightbulb");
+		m.put("auto_walk", "person-simple-walk");
+		m.put("copy_coordinates", "map-pin");
+		m.put("break_reminder", "hourglass-medium");
+		m.put("background_volume", "moon-stars");
 		m = GROUPS;
 		m.put("info", "info");
 		m.put("counters", "stack-simple");

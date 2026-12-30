@@ -3,96 +3,66 @@ package com.stellarclient.cosmetics.sky;
 import static com.stellarclient.cosmetics.sky.SkyPaint.*;
 
 import java.util.Random;
+import org.joml.Matrix4f;
 
 /**
- * Ringed Giant: a vast banded planet hangs over the northern horizon, half in shadow, its broad rings tilted across
- * it, with a small pale moon nearby; in daylight it stays as a ghost in the blue. The giant drifts and its glow
- * breathes, the stars turn slowly and twinkle, and now and then a shooting star falls.
+ * Ringed Giant: a vast banded planet hangs over the northern horizon, half in shadow, turning before your eyes: its
+ * storms come round, its broad rings wheel about it and glitter, and a small pale moon swings round it, now in front,
+ * now behind. In daylight it stays as a ghost in the blue; at night stars twinkle and shooting stars fall behind it.
  */
 final class RingedGiant extends SkyArt {
-	private static final int STARS = 4, STARS_B = 5, HALO = 6;
-	private final Meteors meteors = new Meteors(8810, 3, 15, 28, 0.3f);
-	private static final float[] PLANET = dir(0.03f, 0.36f), MOON = dir(0.13f, 0.6f);
-	private static final float RADIUS = 0.27f, MOON_RADIUS = 0.032f, TILT = 0.38f, OPEN = 0.24f;
+	private static final int STARS = 7, ARCS = 12;
+	private int stars, halo, ball, shade, ghost, arcs, ringShade, moon, moonGhost;
+	private final Meteors meteors = new Meteors(8810, 4, 8, 17, 0.3f);
+	private static final float[] PLANET = dir(0.03f, 0.36f);
+	private static final float RADIUS = 0.27f, MOON_RADIUS = 0.034f, TILT = 0.38f, OPEN = 0.24f, FAR = 90;
+	/** The ball's radius where it hangs, and where its rings begin and end (in planet radii). */
+	private static final float SIZE = FAR * (float) Math.tan(RADIUS), INNER = 1.28f, OUTER = 2.3f;
 	/** Sunlight comes from the upper left, in the planet's own frame (right, up, towards us). */
 	private static final float[] LIGHT = {-0.62f, 0.38f, 0.69f};
 
-	/** Coordinates across the sky round a centre: {right, up}, in radians, roughly. */
-	private static float[] local(float x, float y, float z, float[] c) {
-		float[] right = {-c[2], 0, c[0]};
-		float rl = (float) Math.sqrt(right[0] * right[0] + right[2] * right[2]);
-		right[0] /= rl;
-		right[2] /= rl;
-		// up = right x c, pointing skywards
-		float[] up = new float[] {right[1] * c[2] - right[2] * c[1], right[2] * c[0] - right[0] * c[2], right[0] * c[1] - right[1] * c[0]};
-		if (up[1] < 0) up = new float[] {-up[0], -up[1], -up[2]};
-		float dot = x * c[0] + y * c[1] + z * c[2];
-		if (dot <= 0) return new float[] {9, 9};
-		// gnomonic: where the direction meets the plane touching the sky at c
-		float px = x / dot - c[0], py = y / dot - c[1], pz = z / dot - c[2];
-		return new float[] {px * right[0] + py * right[1] + pz * right[2], px * up[0] + py * up[1] + pz * up[2]};
+	/** The turning surface: k 0 is the cloud bands wrapped round the ball (v from pole to pole), k 1 the rings (v from the inner edge out). */
+	@Override
+	public int strip(int k, float u, float v) {
+		double t = u * Math.PI * 2;
+		float cu = (float) Math.cos(t), su = (float) Math.sin(t);
+		if (k == 1) {
+			float r = INNER + (OUTER - INNER) * v;
+			// clumps and gaps round the rings, so you can see them wheel
+			float clump = 0.72f + 0.5f * noise(cu * 5, su * 5, r * 5, 805) + 0.3f * noise(cu * 17, su * 17, r * 12, 806);
+			int c = mix(0xFFEFDDC2, 0xFFB8A48C, smooth(1.4f, 2.2f, r));
+			c = mix(c, 0xFF9C7C62, smooth(0.2f, 0.7f, noise(cu * 3, su * 3, r * 9, 807)) * 0.45f);
+			return argb(Math.round(sat(ringAt(r) * clump) * 240), c);
+		}
+		float e = (float) (v * Math.PI), lat = (float) Math.cos(e), wide = (float) Math.sin(e);
+		float x = cu * wide, z = su * wide;
+		// bands, their edges torn into eddies
+		float bend = 0.06f * fbm(x * 3.5f, lat * 9, z * 3.5f, 5, 801) + 0.025f * fbm(x * 11, lat * 20, z * 11, 4, 808);
+		int c = ramp(sat((lat + bend) * 0.5f + 0.5f), 0xFFB08A6C, 0xFFC89A6A, 0xFFEAD2AE, 0xFFB98258, 0xFFF4E4CA, 0xFFC0824E, 0xFFEFD9B4, 0xFFCFA678, 0xFFE6CCA4, 0xFFAE7A52, 0xFF9C8478);
+		c = mix(c, 0xFFFFF4E0, smooth(0.55f, 1, fbm(x * 6, lat * 22, z * 6, 5, 802) * 0.5f + 0.5f) * 0.45f);
+		c = mix(c, 0xFF8E5A3A, smooth(0.6f, 1, fbm(x * 5 + 3, lat * 18, z * 5, 4, 809) * 0.5f + 0.5f) * 0.4f);
+		// great storms: a red one, and pale ovals
+		float[][] storms = {{0.18f, 0.63f, 0.075f, 0.085f}, {0.55f, 0.4f, 0.035f, 0.05f}, {0.62f, 0.415f, 0.028f, 0.04f}, {0.83f, 0.68f, 0.045f, 0.055f}, {0.38f, 0.3f, 0.03f, 0.045f}};
+		for (int i = 0; i < storms.length; i++) {
+			float[] s = storms[i];
+			float du = Math.abs(u - s[0]), dx = Math.min(du, 1 - du) / s[2], dy = (v - s[1]) / s[3], d = (float) Math.sqrt(dx * dx + dy * dy);
+			if (d > 1.6f) continue;
+			float swirl = 0.5f + 0.5f * (float) Math.sin(d * 11 + 2 * Math.atan2(dy, dx));
+			int eye = i == 0 ? mix(0xFFC2502E, 0xFFEFA078, swirl * 0.6f) : mix(0xFFFFF2DC, 0xFFD8B48C, swirl * 0.5f);
+			c = mix(c, eye, 1 - smooth(0.65f, 1, d));
+			c = mix(c, 0xFFFFEBD0, 0.55f * (float) Math.exp(-sq((d - 1.1f) / 0.14f)));
+		}
+		return c;
 	}
 
-	/** The planet, its rings and its moon at a direction (ARGB, alpha is how much they cover). */
-	private static int bodies(float x, float y, float z) {
-		float[] l = local(x, y, z, PLANET);
-		float cs = (float) Math.cos(TILT), sn = (float) Math.sin(TILT);
-		// in the planet's frame: tilted so its bands and rings lean
-		float px = (l[0] * cs + l[1] * sn) / RADIUS, py = (-l[0] * sn + l[1] * cs) / RADIUS;
-		float rho2 = px * px + py * py;
-		int out = 0;
-		// the rings, behind the planet first
-		float ry = py / OPEN, rr = (float) Math.sqrt(px * px + ry * ry);
-		float ring = ringAt(rr);
-		boolean ringFront = py < 0;
-		if (ring > 0 && !ringFront) out = over(out, ringColor(rr, ring, px, py, false));
-		if (rho2 < 1.02f) {
-			float nz = (float) Math.sqrt(Math.max(0, 1 - rho2));
-			float lambert = px * LIGHT[0] + py * LIGHT[1] + nz * LIGHT[2];
-			float shade = 0.05f + 0.95f * smooth(-0.12f, 0.45f, lambert);
-			float lat = py + 0.05f * fbm(px * 3, py * 9, 0.5f, 4, 801);
-			int band = ramp(sat(lat * 0.5f + 0.5f), 0xFFC89A6A, 0xFFEAD2AE, 0xFFB98258, 0xFFF0DEC2, 0xFFCFA678, 0xFFE6CCA4, 0xFFAE7A52);
-			band = mix(band, 0xFFF6EAD6, smooth(0.6f, 1, fbm(px * 6, py * 14, 1.5f, 4, 802) * 0.5f + 0.5f) * 0.35f);
-			// a great storm, low on the lit side
-			float storm = (float) Math.exp(-(sq(px + 0.32f) / 0.012f + sq(py + 0.36f) / 0.004f));
-			band = mix(band, 0xFFD27A54, storm * 0.8f);
-			int c = mul(band, shade);
-			// a thin haze of atmosphere round the lit edge
-			c = add(c, 0xFFFFE6C8, (float) Math.pow(1 - nz, 3) * sat(lambert + 0.3f) * 0.5f);
-			// the rings' shadow across the bands
-			float shadowY = py - 0.18f;
-			if (Math.abs(shadowY) < 0.05f && ringAt(Math.abs(px) * 1.05f + 1.3f) > 0) c = mul(c, 0.55f);
-			float edge = sat((1.02f - rho2) / 0.03f);
-			out = over(out, argb(Math.round(edge * 255), c));
-		}
-		if (ring > 0 && ringFront) out = over(out, ringColor(rr, ring, px, py, true));
-		// the moon
-		float[] m = local(x, y, z, MOON);
-		float mx = m[0] / MOON_RADIUS, my = m[1] / MOON_RADIUS, m2 = mx * mx + my * my;
-		if (m2 < 1.05f) {
-			float nz = (float) Math.sqrt(Math.max(0, 1 - m2));
-			float lambert = mx * LIGHT[0] + my * LIGHT[1] + nz * LIGHT[2];
-			float craters = smooth(0.2f, 0.7f, fbm(mx * 2.5f + 9, my * 2.5f, nz * 2.5f, 4, 803) * 0.5f + 0.5f);
-			int c = mul(mix(0xFFD8DEE8, 0xFF9AA2B2, craters * 0.6f), 0.06f + 0.94f * smooth(-0.1f, 0.5f, lambert));
-			out = over(out, argb(Math.round(sat((1.05f - m2) / 0.05f) * 255), c));
-		}
-		return out;
-	}
-
-	/** How solid the rings are at a distance from the planet's centre (in planet radii): bands with a dark gap. */
+	/** How solid the rings are at a distance from the planet's centre (in planet radii): bands with dark gaps. */
 	private static float ringAt(float r) {
-		if (r < 1.28f || r > 2.3f) return 0;
+		if (r < INNER || r > OUTER) return 0;
 		float a = smooth(1.28f, 1.36f, r) * (1 - smooth(2.18f, 2.3f, r));
-		a *= 1 - 0.9f * (float) Math.exp(-sq((r - 1.86f) / 0.035f));
+		a *= 1 - 0.92f * (float) Math.exp(-sq((r - 1.86f) / 0.035f));
+		a *= 1 - 0.6f * (float) Math.exp(-sq((r - 1.55f) / 0.014f));
 		a *= 0.55f + 0.45f * (noise(r * 40, 0.3f, 0.7f, 804) * 0.5f + 0.5f);
 		return sat(a);
-	}
-
-	private static int ringColor(float r, float a, float px, float py, boolean front) {
-		int c = mix(0xFFE8D6BC, 0xFFB8A48C, smooth(1.4f, 2.2f, r));
-		// the planet's shadow falls on the rings behind it
-		if (!front && px * px + py * py / 0.6f < 1.2f && px > 0) c = mul(c, 0.35f);
-		return argb(Math.round(a * 235), c);
 	}
 
 	private static float sq(float v) {
@@ -100,62 +70,119 @@ final class RingedGiant extends SkyArt {
 	}
 
 	@Override
-	public int layers() {
-		return 4;
+	public int paint(int layer, float x, float y, float z) {
+		if (layer == 0) return sky(y, 0xFFC2DAEE, 0xFF92BCE6, 0xFF6096D8, 0xFF4174C0);
+		int c = sky(y, 0xFF1E3C4E, 0xFF14293C, 0xFF0C192A, 0xFF070E1A, 0xFF040810);
+		return add(c, 0xFF3A6A80, glow(x, y, z, PLANET, 0.5f) * 0.12f);
 	}
 
-	@Override
-	public int paint(int layer, float x, float y, float z) {
-		switch (layer) {
-			case 0 -> {
-				return sky(y, 0xFFC2DAEE, 0xFF92BCE6, 0xFF6096D8, 0xFF4174C0);
-			}
-			case 1 -> {
-				int c = sky(y, 0xFF1E3C4E, 0xFF14293C, 0xFF0C192A, 0xFF070E1A, 0xFF040810);
-				return add(c, 0xFF3A6A80, glow(x, y, z, PLANET, 0.5f) * 0.12f);
-			}
-			case 2 -> {
-				return bodies(x, y, z);
-			}
-			default -> {
-				// by day only the lit parts show, pale, like the moon in daylight
-				int b = bodies(x, y, z);
-				float lum = ((b >> 16 & 255) * 0.3f + (b >> 8 & 255) * 0.59f + (b & 255) * 0.11f) / 255f;
-				float a = (b >>> 24) / 255f * smooth(0.12f, 0.75f, lum) * 0.45f;
-				return argb(Math.round(a * 255), add(b, 0xFFFFFFFF, 0.25f));
-			}
+	/** How lit a point of a ball is, seen from the front (x, y across its disc). */
+	private static float lit(float x, float y) {
+		float z = (float) Math.sqrt(Math.max(0, 1 - x * x - y * y));
+		return smooth(-0.12f, 0.45f, x * LIGHT[0] + y * LIGHT[1] + z * LIGHT[2]);
+	}
+
+	/** The daytime sky's colour behind a point across the planet's disc. */
+	private int behind(float x, float y, float radius) {
+		float[][] b = SkyMesh.across(PLANET);
+		float k = (float) Math.tan(radius), l = 0;
+		float[] p = new float[3];
+		for (int i = 0; i < 3; i++) {
+			p[i] = PLANET[i] + (b[0][i] * x + b[1][i] * y) * k;
+			l += p[i] * p[i];
 		}
+		l = (float) Math.sqrt(l);
+		return paint(0, p[0] / l, p[1] / l, p[2] / l);
 	}
 
 	@Override
 	public void mesh(SkyMesh m) {
-		m.begin();
 		Random rnd = new Random(8808);
-		scatterStars(m, rnd, 1000, -0.06f, 1.4f, 4.4f, 0xFFFFFFFF, 0xFFD8E8FF, 0xFFFFEFD8);
-		m.begin();
-		scatterStars(m, rnd, 380, -0.06f, 1.4f, 3.6f, 0xFFFFFFFF, 0xFFCFE0FF);
+		stars = starGroups(m, rnd, STARS, 1380, -0.06f, 1.4f, 4.4f, 0xFFFFFFFF, 0xFFD8E8FF, 0xFFFFEFD8, 0xFFCFE0FF);
 		// a soft glow round the giant, drawn behind it
-		m.begin();
-		m.sprite(SkyAtlas.STAR, PLANET[0], PLANET[1], PLANET[2], 92, 92, 0, 0x7CA8C8FF);
+		halo = m.begin();
+		m.flat(SkyAtlas.GLOW, 0, 0, SIZE * 3.6f, 0x8CA8C8FF);
+		m.flat(SkyAtlas.GLOW, -SIZE * 0.25f, SIZE * 0.15f, SIZE * 2.7f, 0x80FFE2BC);
+		ball = m.begin();
+		m.ball(0, SIZE, 72, 36);
+		// night on its far side, a haze of air round its lit edge, and the rings' shadow across it
+		shade = m.begin();
+		m.dome(SIZE * 1.012f, 56, 18, (x, y) -> {
+			float l = lit(x, y), edge = (float) Math.pow(Math.min(1, x * x + y * y), 5);
+			float shadow = 0.5f * (float) Math.exp(-sq((y - 0.2f - 0.12f * x * x) / 0.05f)) * l;
+			int air = mix(0xFF020306, 0xFFFFE6C8, l * edge * 0.9f);
+			return argb(Math.round(255 * Math.max(Math.max((1 - l) * 0.95f, shadow), l * edge * 0.42f)), air);
+		});
+		// by day: the sky's blue lies over it, all but hiding the unlit side
+		ghost = m.begin();
+		m.dome(SIZE * 1.02f, 56, 18, (x, y) -> argb(Math.round(255 * (1 - 0.5f * lit(x, y))), behind(x, y, RADIUS)));
+		// the rings in arcs, each with a few glints of ice
+		arcs = m.sections.size();
+		for (int k = 0; k < ARCS; k++) {
+			m.begin();
+			float from = (float) (k * Math.PI * 2 / ARCS), to = (float) ((k + 1) * Math.PI * 2 / ARCS);
+			m.ringPart(1, SIZE * INNER, SIZE * OUTER, from, to, 10, (x, y) -> 0xFFFFFFFF);
+			for (int i = 0; i < 9; i++) {
+				float a = from + (to - from) * rnd.nextFloat(), r = SIZE * (INNER + 0.08f + (OUTER - INNER - 0.16f) * rnd.nextFloat());
+				m.flat(SkyAtlas.DUST, (float) Math.cos(a) * r, (float) Math.sin(a) * r, 1.6f + 2.4f * rnd.nextFloat(), argb(150 + rnd.nextInt(100), 0xFFFFFAEE));
+			}
+		}
+		// the planet's shadow over the rings behind it
+		ringShade = m.begin();
+		m.ringPart(1, SIZE * INNER, SIZE * OUTER, 0.62f, 1.5f, 16, (x, y) -> {
+			float a = (float) Math.atan2(y, x);
+			return argb(Math.round(225 * smooth(0.62f, 0.85f, a) * (1 - smooth(1.25f, 1.5f, a))), 0xFF020306);
+		});
+		float ms = FAR * (float) Math.tan(MOON_RADIUS);
+		moon = m.begin();
+		m.dome(ms, 30, 10, (x, y) -> {
+			float craters = smooth(0.2f, 0.7f, fbm(x * 2.5f + 9, y * 2.5f, 0.5f, 4, 803) * 0.5f + 0.5f);
+			return mul(mix(0xFFE4E9F2, 0xFF9AA2B2, craters * 0.6f), 0.07f + 0.93f * lit(x, y));
+		});
+		moonGhost = m.begin();
+		m.dome(ms, 30, 10, (x, y) -> argb(Math.round(150 * lit(x, y)), 0xFFF4F8FF));
 		meteors.mesh(m, 0xFFFFFFFF);
+	}
+
+	/** The planet's place in the sky: x to the right, y up, z towards us, flattened so its rings don't loom. */
+	private static Matrix4f place(float[] c, float far) {
+		float[][] b = SkyMesh.across(c);
+		return new Matrix4f(b[0][0], b[0][1], b[0][2], 0, b[1][0], b[1][1], b[1][2], 0, -c[0], -c[1], -c[2], 0, c[0] * far, c[1] * far, c[2] * far, 1).scale(1, 1, 0.08f);
 	}
 
 	@Override
 	public void frame(SkyFrame f) {
 		float t = f.time, n = f.night;
-		// the giant (and its moon) drift a little to and fro; the stars behind turn slowly
-		float drift = 2.6f * (float) Math.sin(t * 0.012f) + 0.8f * (float) Math.sin(t * 0.031f + 2);
-		float turn = t * 0.03f;
+		// the giant drifts a little to and fro; the stars behind turn
+		float drift = 3 * (float) Math.sin(t * 0.03f) + 0.8f * (float) Math.sin(t * 0.09f + 2);
 		f.layer(1, 0, f.under());
-		if (n > 0.01f) {
-			f.add(STARS, yaw(turn), 1, 1, 1, n * twinkle(t, 1.1f, 0, 0.2f));
-			f.add(STARS_B, yaw(turn), 1, 1, 1, n * twinkle(t, 2.5f, 1.4f, 0.5f));
-			f.add(HALO, yaw(drift), 1, 1, 1, n * (0.5f + 0.15f * (float) Math.sin(t * 0.21f)));
-			meteors.frame(f, 0.85f);
-		}
-		f.layer(2, drift, n);
+		twinkling(f, stars, STARS, yaw(t * 0.08f), n);
+		meteors.frame(f, 0.85f, 0);
 		f.layer(0, 0, f.day);
-		f.layer(3, drift, f.day);
+		Matrix4f at = yaw(drift).mul(place(PLANET, FAR)).rotateZ(TILT);
+		f.add(halo, at, 1, 1, 1, n * (0.62f + 0.2f * (float) Math.sin(t * 0.5f)));
+		// the moon's own orbit, wider than the rings and leaning the other way
+		float round = t * 0.085f + 2.2f, mx = 2.75f * SIZE * (float) Math.cos(round), my = 0.62f * SIZE * (float) Math.sin(round);
+		org.joml.Vector3f p = yaw(drift).mul(place(PLANET, FAR)).rotateZ(-0.16f).transformPosition(mx, my, 0, new org.joml.Vector3f()).normalize();
+		Matrix4f moonAt = place(new float[] {p.x, p.y, p.z}, FAR).scale(1 - 0.16f * (float) Math.sin(round));
+		boolean moonBehind = Math.sin(round) > 0;
+		if (moonBehind) moon(f, moonAt);
+		// the rings wheel in their own plane; the far half goes behind the ball, the near half before it
+		float wheel = t * 0.075f;
+		Matrix4f plane = new Matrix4f(at).rotateX(-(float) Math.acos(OPEN)), rings = new Matrix4f(plane).rotateZ(wheel);
+		float ringAlpha = n + 0.42f * f.day;
+		for (int k = 0; k < ARCS; k++) if (Math.sin((k + 0.5) * Math.PI * 2 / ARCS + wheel) > 0) f.add(arcs + k, rings, 1, 1, 1, ringAlpha);
+		f.add(ringShade, plane, 1, 1, 1, n * 0.85f);
+		f.add(ball, new Matrix4f(at).rotateX((float) Math.asin(OPEN)).rotateY(t * 0.11f), 1, 1, 1, 1);
+		f.add(shade, at, 1, 1, 1, n);
+		f.add(ghost, at, 1, 1, 1, f.day);
+		for (int k = 0; k < ARCS; k++) if (Math.sin((k + 0.5) * Math.PI * 2 / ARCS + wheel) <= 0) f.add(arcs + k, rings, 1, 1, 1, ringAlpha);
+		if (!moonBehind) moon(f, moonAt);
+	}
+
+	private void moon(SkyFrame f, Matrix4f at) {
+		f.add(moon, at, 1, 1, 1, f.night);
+		f.add(moonGhost, at, 1, 1, 1, f.day);
 	}
 
 	@Override

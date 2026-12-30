@@ -95,6 +95,7 @@ public final class SkyIcons {
 		SkyMesh mesh = new SkyMesh(atlas);
 		for (int l = 0; l < art.layers(); l++) mesh.cube(l);
 		art.mesh(mesh);
+		mesh.horizon();
 		mesh.bake();
 		return new Prepared(art, atlas, mesh, atlas.paint(art));
 	}

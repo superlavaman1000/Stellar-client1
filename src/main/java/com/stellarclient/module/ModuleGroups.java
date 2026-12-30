@@ -42,7 +42,7 @@ public final class ModuleGroups {
 
 	public static final List<Group> GROUPS = List.of(
 		new Group("info", "Info Displays", "Ping, speed, clock, biome, TPS, memory and other readouts.",
-			List.of("ping", "connection", "speed", "clock", "session", "biome", "direction", "nether_coords", "light_level", "day", "xp",
+			List.of("ping", "connection", "speed", "clock", "session", "biome", "direction", "nether_coords", "light_level", "day", "sky_clock", "xp",
 				"server", "players", "tps", "memory", "cpu", "frame_time", "resource_packs", "music", "mouse_movement", "stopwatch", "custom_text")),
 		new Group("counters", "Item Counters", "Totems, pearls, arrows, gapples, potions and your held item.",
 			List.of("totem_counter", "pearl_counter", "arrow_counter", "gapple_counter", "potion_counter", "item_counter",
@@ -51,16 +51,16 @@ public final class ModuleGroups {
 			List.of("combo", "reach", "kill_streak", "fight_timer", "totem_pops", "nametag_pops", "attack_cooldown", "cooldowns")),
 		new Group("hit_effects", "Hit & Kill Effects", "Hit markers, hit color, hit particles and sounds, damage numbers and kill effects.",
 			List.of("crosshair_indicators", "hit_color", "hit_effects", "damage_indicators", "kill_effects")),
-		new Group("alerts", "Alerts", "Warnings for low health, breaking gear and running-out potions.",
-			List.of("low_health", "durability_warning", "potion_alerts")),
+		new Group("alerts", "Alerts", "Warnings for low health, breaking gear, running-out potions and air, a full inventory, server lag, and items you left behind.",
+			List.of("low_health", "durability_warning", "potion_alerts", "inventory_full", "death_timer", "air_timer", "server_lag")),
 		new Group("chat_macros", "Auto Text", "Hotkeys that send one message each.",
 			List.of("auto_text")),
 		new Group("reconnect", "Reconnect & Disconnect", "Reconnect after losing connection, and a check before you disconnect.",
 			List.of("auto_reconnect", "smart_disconnect")),
 		new Group("server_hud", "Server HUD", "The scoreboard, boss bars, titles, Tab list and toasts servers show.",
 			List.of("scoreboard", "boss_bar", "titles", "tab_list", "toasts")),
-		new Group("movement", "Toggle Sprint & Sneak", "Sprint and sneak without holding the keys.",
-			List.of("toggle_sprint", "toggle_sneak")));
+		new Group("movement", "Toggle Sprint, Sneak & Walk", "Sprint, sneak and walk without holding the keys.",
+			List.of("toggle_sprint", "toggle_sneak", "auto_walk")));
 
 	/** Shown only with "Show all" or when searching: rarely changed, or reachable from a sidebar button. */
 	public static final Set<String> ADVANCED = Set.of("cosmetics", "social", "sync", "workshop", "statistics", "insights",
@@ -73,7 +73,9 @@ public final class ModuleGroups {
 		"kits", "emotes", "sounds", "clear_lava", "locator_heads",
 		"shield_fixes", "lower_shield", "shield_colors", "ability_keys",
 		"server_version", "custom_music", "visual_audio",
-		"world_look", "chunk_borders", "stopwatch", "custom_text", "hotbar", "scrollable_tooltips");
+		"world_look", "chunk_borders", "stopwatch", "custom_text", "hotbar", "scrollable_tooltips",
+		"look_at", "item_pickups", "death_timer", "inventory_full", "server_lag", "air_timer", "sky_clock", "light_overlay",
+		"auto_walk", "copy_coordinates", "break_reminder", "background_volume");
 
 	public static boolean isNew(Module m) {
 		return NEW.contains(m.id());
@@ -127,6 +129,18 @@ public final class ModuleGroups {
 		Map.entry("jump_reset", "jump reset jumpreset knockback kb velocity"),
 		Map.entry("no_fog", "fog render distance"),
 		Map.entry("world_look", "time changer weather changer day night clear rain snow thunder sun moon sky"),
+		Map.entry("look_at", "waila jade hwyla what am i looking at block info tooltip mob health horse speed jump tool harvest crop"),
+		Map.entry("item_pickups", "pickup notifier loot log picked up items collected"),
+		Map.entry("death_timer", "despawn timer items grave corpse death countdown recover"),
+		Map.entry("inventory_full", "full inventory warning slots free"),
+		Map.entry("server_lag", "lag notifier server frozen timeout not responding"),
+		Map.entry("air_timer", "oxygen breath bubbles underwater drowning"),
+		Map.entry("sky_clock", "world time day night clock moon phase sleep bed ingame time"),
+		Map.entry("light_overlay", "light level overlay mob spawn spawnable torch f7 nei dark"),
+		Map.entry("auto_walk", "autowalk auto run hold forward w walk"),
+		Map.entry("copy_coordinates", "copy coords clipboard position share location"),
+		Map.entry("break_reminder", "rest stretch water playtime health reminder"),
+		Map.entry("background_volume", "mute background tabbed out quiet sound unfocused"),
 		Map.entry("chunk_borders", "f3 g chunk grid border lines"),
 		Map.entry("stopwatch", "timer speedrun chronometer clock"),
 		Map.entry("custom_text", "own text label watermark placeholder"),

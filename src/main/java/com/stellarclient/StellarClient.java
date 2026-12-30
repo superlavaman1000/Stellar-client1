@@ -114,6 +114,7 @@ public class StellarClient implements ClientModInitializer {
 		com.stellarclient.waypoints.WaypointMarkersModule.register();
 		com.stellarclient.visual.BlockOutlineModule.register();
 		com.stellarclient.visual.TntTimerModule.register();
+		com.stellarclient.qol.LightOverlayModule.register();
 		com.stellarclient.pvp.JumpResetModule.register();
 		com.stellarclient.waypoints.TrapAreas.register();
 		com.stellarclient.performance.TweaksModule.register();
@@ -136,6 +137,8 @@ public class StellarClient implements ClientModInitializer {
 		KeyMappingHelper.registerKeyMapping(Keybinds.MINIMAP_ZOOM_OUT);
 		KeyMappingHelper.registerKeyMapping(Modules.FREELOOK.key);
 		KeyMappingHelper.registerKeyMapping(Modules.EMOTES.key);
+		KeyMappingHelper.registerKeyMapping(Modules.AUTO_WALK.key);
+		KeyMappingHelper.registerKeyMapping(Modules.COPY_COORDINATES.key);
 		KeyMappingHelper.registerKeyMapping(com.stellarclient.pvp.NametagPopsModule.RESET);
 		KeyMappingHelper.registerKeyMapping(com.stellarclient.music.CustomMusicModule.SKIP);
 		com.stellarclient.map.MapScanner.register();

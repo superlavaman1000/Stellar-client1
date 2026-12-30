@@ -18,7 +18,10 @@ import org.joml.Matrix4f;
  * Painting, uploading and dropping happen on the client tick, never inside a render pass.
  */
 public final class SkyRender {
-	private static final long START = System.nanoTime();
+	/** Where the skies' clock starts after switching the game on, and how long it runs before it comes round again (seconds). */
+	private static final double LAP = 7200;
+	private static double clock = 20;
+	private static long ticked;
 	private static Cosmetic wanted;
 	private static SkyBuilt built;
 	private static Cosmetic painting;
@@ -31,6 +34,8 @@ public final class SkyRender {
 	/** When the sky was last drawn (nanoTime), and the night, rain and thunder it was drawn with. */
 	private static long lastDraw;
 	private static float lastNight, lastRain, lastThunder;
+	/** The fog's colour as last worked out, red below 0 before the first time. */
+	private static final float[] FOG = {-1, 0, 0};
 
 	private record Painted(Cosmetic cosmetic, SkyArt art, SkyMesh mesh, int[] pixels, int height) {
 	}
@@ -79,6 +84,7 @@ public final class SkyRender {
 				SkyMesh mesh = new SkyMesh(atlas);
 				for (int l = 0; l < art.layers(); l++) mesh.cube(l);
 				art.mesh(mesh);
+				mesh.horizon();
 				mesh.bake();
 				art.fog(0); // works out its horizon colour here, off the render thread
 				return new Painted(c, art, mesh, atlas.paint(art), atlas.height);
@@ -117,6 +123,7 @@ public final class SkyRender {
 		for (SkyMesh.Section s : built.mesh.sections) SkyGpu.release(s);
 		Minecraft.getInstance().getTextureManager().release(built.id);
 		built = null;
+		FOG[0] = -1;
 	}
 
 	/** For tests: whether the sky you wear is painted and ready to show. */
@@ -167,6 +174,7 @@ public final class SkyRender {
 		rgb[0] += ((c >> 16 & 255) / 255f * dim - rgb[0]) * pull;
 		rgb[1] += ((c >> 8 & 255) / 255f * dim - rgb[1]) * pull;
 		rgb[2] += ((c & 255) / 255f * dim - rgb[2]) * pull;
+		System.arraycopy(rgb, 0, FOG, 0, 3);
 		return true;
 	}
 
@@ -191,13 +199,18 @@ public final class SkyRender {
 		float thunder = mc.level.getThunderLevel(pt);
 		float day = SkyPaint.sat((float) Math.cos(sun) * 2 + 0.5f);
 		boolean animate = Modules.COSMETICS.animatedSkies.get();
-		float time = !Float.isNaN(testTime) ? testTime : animate ? (float) ((System.nanoTime() - START) / 1e9 % 7200.0) : 0;
+		// runs by the time since the last frame, so changing the speed never makes the sky jump
+		long now = System.nanoTime();
+		if (ticked != 0 && animate) clock = (clock + Math.min(1, (now - ticked) / 1e9) * Modules.COSMETICS.skySpeed.get() / 100) % LAP;
+		ticked = now;
+		float time = !Float.isNaN(testTime) ? testTime : animate ? (float) clock : 0;
 		FRAME.reset(time, 1 - day, rain, thunder, animate);
 		lastDraw = System.nanoTime();
 		lastNight = 1 - day;
 		lastRain = rain;
 		lastThunder = thunder;
 		sky.art.frame(FRAME);
+		if (FOG[0] >= 0) FRAME.addHaze(sky.mesh.horizon, FOG[0], FOG[1], FOG[2]);
 		SkyGpu.draw(sky, FRAME.draws(), pass, frustum);
 		return true;
 	}

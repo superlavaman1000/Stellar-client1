@@ -6,12 +6,13 @@ import java.util.Random;
 
 /**
  * Galactic Core: the heart of the galaxy rising in the south, a blazing golden bulge whose arms of countless stars,
- * torn by dark dust lanes, arch right across the sky. The whole sky wheels slowly round, the core breathes and the
- * odd shooting star falls.
+ * torn by dark dust lanes, arch right across the sky. The whole sky wheels round; at its heart stars whirl in a spiral,
+ * sparks are drawn in along it and vanish, and beams of light turn about a core that pulses like a heartbeat.
  */
 final class GalacticCore extends SkyArt {
-	private static final int STARS = 2, STARS_B = 3, CORE_GLOW = 4;
-	private final Meteors meteors = new Meteors(5507, 3, 16, 30, 0.25f);
+	private static final int STARS = 7, RINGS = 3, INFALL = 4;
+	private int stars, core, beams, whirl, infall;
+	private final Meteors meteors = new Meteors(5507, 4, 9, 18, 0.25f);
 	/** The core's direction, and the normal of the plane the galaxy's band lies in. */
 	private static final float[] CORE = dir(0.5f, 0.24f);
 	private static final float[] PLANE;
@@ -60,28 +61,74 @@ final class GalacticCore extends SkyArt {
 	@Override
 	public void mesh(SkyMesh m) {
 		Random rnd = new Random(5505);
-		m.begin();
-		scatterStars(m, rnd, 1100, -0.06f, 1.4f, 4.6f, 0xFFFFFFFF, 0xFFD6E2FF, 0xFFFFEAD0, 0xFFFFD2B0);
-		m.begin();
-		scatterStars(m, rnd, 420, -0.06f, 1.4f, 3.8f, 0xFFFFFFFF, 0xFFFFE2C0);
-		// the core's breathing glow
-		m.begin();
-		m.sprite(SkyAtlas.STAR, CORE[0], CORE[1], CORE[2], 90, 46, 0, 0xB4FFD49A);
-		m.sprite(SkyAtlas.STAR, CORE[0], CORE[1], CORE[2], 89, 18, 0, 0xC8FFF2DC);
+		stars = starGroups(m, rnd, STARS, 1520, -0.06f, 1.4f, 4.6f, 0xFFFFFFFF, 0xFFD6E2FF, 0xFFFFEAD0, 0xFFFFD2B0);
+		core = m.begin();
+		m.sprite(SkyAtlas.GLOW, CORE[0], CORE[1], CORE[2], 90, 60, 0, 0x78FFC07A);
+		m.sprite(SkyAtlas.GLOW, CORE[0], CORE[1], CORE[2], 89, 34, 0, 0xC8FFE2B0);
+		m.sprite(SkyAtlas.STAR, CORE[0], CORE[1], CORE[2], 88, 20, 0, 0xE0FFF6E6);
+		beams = m.sections.size();
+		for (int s = 0; s < 2; s++) {
+			m.begin();
+			int count = 7 + 4 * s;
+			for (int k = 0; k < count; k++)
+				m.ray(CORE, (float) ((k + 0.5f * rnd.nextFloat()) * Math.PI * 2 / count), 0.01f, 86, 46 + 26 * rnd.nextFloat(), 6 + 7 * rnd.nextFloat(),
+					argb(80 + rnd.nextInt(70), rnd.nextBoolean() ? 0xFFFFD49A : 0xFFFFC8E0));
+		}
+		// the whirlpool: two arms of stars wound round the core, in rings that turn faster the nearer they are
+		whirl = m.sections.size();
+		for (int s = 0; s < RINGS; s++) {
+			m.begin();
+			for (int i = 0; i < 360; i++) {
+				float away = clamp((s + 0.5f + 0.75f * (float) rnd.nextGaussian()) / RINGS, 0, 1.15f), off = 0.05f + 0.47f * away;
+				float turn = (i % 2) * 3.1416f + 3.2f * (float) Math.log(off / 0.05f) + (float) rnd.nextGaussian() * (0.5f - 0.2f * away);
+				float[] p = SkyMesh.around(CORE, turn, off, 1);
+				int c = ramp(away + 0.3f * rnd.nextFloat(), 0xFFFFF4DC, 0xFFFFD49A, 0xFFF0A8D8, 0xFF9CB4FF);
+				m.sprite(SkyAtlas.DUST, p[0], p[1], p[2], 85, 1.2f + 2.2f * rnd.nextFloat() * rnd.nextFloat(), 0, argb(Math.round((110 + rnd.nextInt(140)) * (1 - 0.45f * sat(away))), c));
+			}
+			// their glow: strongest in the middle of each ring's stretch, so the rings melt into each other
+			for (int i = 0; i < 28; i++) {
+				float in = (i / 2 + 0.5f) / 14, away = (s - 0.35f + in * 1.7f) / RINGS;
+				if (away < 0) continue;
+				float off = 0.05f + 0.47f * away;
+				float[] p = SkyMesh.around(CORE, (i % 2) * 3.1416f + 3.2f * (float) Math.log(off / 0.05f) + 0.12f * (float) rnd.nextGaussian(), off, 1);
+				m.sprite(SkyAtlas.GLOW, p[0], p[1], p[2], 86, 11 + 17 * away, 0, argb(Math.round(105 * (float) Math.sin(in * Math.PI) * (1 - 0.6f * away)), ramp(away, 0xFFFFE0B0, 0xFFF08ED0, 0xFF7E8CFF)));
+			}
+		}
+		// sparks drawn in: each set shrinks towards the core as it turns
+		infall = m.sections.size();
+		for (int s = 0; s < INFALL; s++) {
+			m.begin();
+			for (int i = 0; i < 60; i++) {
+				float[] p = SkyMesh.around(CORE, rnd.nextFloat() * 6.283f, 0.3f + 0.5f * rnd.nextFloat(), 1);
+				m.sprite(SkyAtlas.DUST, p[0], p[1], p[2], 84, 1.2f + 1.8f * rnd.nextFloat(), 0, argb(150 + rnd.nextInt(100), rnd.nextBoolean() ? 0xFFFFE6C0 : 0xFFC8D4FF));
+			}
+		}
 		meteors.mesh(m, 0xFFFFF0DC);
 	}
 
 	@Override
 	public void frame(SkyFrame f) {
-		// the whole sky wheels slowly round, as the real night sky does (a turn every two hours)
-		float t = f.time, turn = t * 0.05f, n = f.night;
+		// the whole sky wheels round, as the real night sky does but quicker (a turn in forty minutes)
+		float t = f.time, turn = t * 0.15f, n = f.night, shown = n + 0.22f * f.day;
 		f.layer(1, turn, f.under());
 		f.layer(0, turn, f.day);
-		if (n < 0.01f) return;
-		f.add(STARS, yaw(turn), 1, 1, 1, n * twinkle(t, 1.2f, 0, 0.22f));
-		f.add(STARS_B, yaw(turn), 1, 1, 1, n * twinkle(t, 2.7f, 1.9f, 0.5f));
-		f.add(CORE_GLOW, yaw(turn), 1, 0.97f, 0.92f, n * (0.42f + 0.18f * (float) Math.sin(t * 0.33f) + 0.08f * (float) Math.sin(t * 1.1f + 1)));
-		meteors.frame(f, 0.9f);
+		twinkling(f, stars, STARS, yaw(turn), n);
+		// a heartbeat: two swells close together, then a rest
+		float beat = t * 0.32f;
+		beat -= (float) Math.floor(beat);
+		float pulse = !f.animate ? 0.5f : (float) (Math.exp(-Math.pow((beat - 0.2) / 0.09, 2)) + 0.6 * Math.exp(-Math.pow((beat - 0.45) / 0.12, 2)));
+		for (int s = 0; s < 2; s++)
+			f.add(beams + s, yaw(turn).mul(round(CORE, t * (s == 0 ? 3.2f : -2.1f))), 1, 1, 1, shown * (0.3f + 0.35f * pulse + 0.15f * (float) Math.sin(t * 0.7f + s * 2)));
+		for (int s = 0; s < RINGS; s++)
+			f.add(whirl + s, yaw(turn).mul(round(CORE, -t * (7.5f - 2.6f * s))), 1, 1, 1, shown * (0.72f + 0.2f * (float) Math.sin(t * (1.1f + 0.3f * s) + s)));
+		if (f.animate) for (int s = 0; s < INFALL; s++) {
+			float in = t / 13 + s / (float) INFALL;
+			in -= (float) Math.floor(in);
+			float k = (float) Math.pow(1 - in, 1.5) * 0.97f + 0.03f;
+			f.add(infall + s, yaw(turn).mul(round(CORE, -260 * in * in)).mul(squeeze(CORE, k)), 1, 1, 1, shown * sat(in / 0.25f) * sat((1 - in) / 0.12f));
+		}
+		f.add(core, yaw(turn).mul(squeeze(CORE, 0.92f + 0.2f * pulse)), 1, 0.97f, 0.92f, shown * (0.5f + 0.45f * pulse));
+		meteors.frame(f, 0.9f, 0);
 	}
 
 	@Override

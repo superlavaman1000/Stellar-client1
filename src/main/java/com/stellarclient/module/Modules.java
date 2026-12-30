@@ -94,6 +94,12 @@ public final class Modules {
 	public static final com.stellarclient.music.CustomMusicModule CUSTOM_MUSIC = new com.stellarclient.music.CustomMusicModule();
 	public static final com.stellarclient.accessibility.VisualAudioModule VISUAL_AUDIO = new com.stellarclient.accessibility.VisualAudioModule();
 
+	public static final com.stellarclient.qol.LightOverlayModule LIGHT_OVERLAY = new com.stellarclient.qol.LightOverlayModule();
+	public static final com.stellarclient.qol.AutoWalkModule AUTO_WALK = new com.stellarclient.qol.AutoWalkModule();
+	public static final com.stellarclient.qol.CopyCoordinatesModule COPY_COORDINATES = new com.stellarclient.qol.CopyCoordinatesModule();
+	public static final com.stellarclient.qol.BreakReminderModule BREAK_REMINDER = new com.stellarclient.qol.BreakReminderModule();
+	public static final com.stellarclient.qol.BackgroundVolumeModule BACKGROUND_VOLUME = new com.stellarclient.qol.BackgroundVolumeModule();
+
 	private static final List<Module> ALL = new ArrayList<>();
 
 	static {
@@ -141,6 +147,7 @@ public final class Modules {
 		ALL.add(com.stellarclient.serverhud.ServerHud.TOASTS);
 		ALL.add(TOGGLE_SPRINT);
 		ALL.add(TOGGLE_SNEAK);
+		ALL.add(AUTO_WALK);
 		ALL.add(KEYBINDS);
 		ALL.add(INVENTORY);
 		ALL.add(HOTBAR);
@@ -150,6 +157,8 @@ public final class Modules {
 		ALL.add(DEATH_WAYPOINTS);
 		ALL.add(WAYPOINT_MARKERS);
 		ALL.add(CHUNK_BORDERS);
+		ALL.add(LIGHT_OVERLAY);
+		ALL.add(COPY_COORDINATES);
 		ALL.add(COSMETICS);
 		ALL.add(EMOTES);
 		ALL.add(BADGES);
@@ -167,6 +176,8 @@ public final class Modules {
 		ALL.add(WORKSHOP);
 		ALL.add(SYNC);
 		ALL.add(VISUAL_AUDIO);
+		ALL.add(BACKGROUND_VOLUME);
+		ALL.add(BREAK_REMINDER);
 		ALL.add(SOUNDS);
 		ALL.add(CUSTOM_MUSIC);
 		ALL.add(SETTINGS);

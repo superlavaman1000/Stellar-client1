@@ -19,14 +19,20 @@ final class SkyPicture {
 
 	/** A w x h picture (ARGB) looking at the sky with a vertical field of view of fovY degrees. */
 	static int[] render(SkyArt art, SkyMesh mesh, SkyAtlas atlas, int[] tex, int w, int h, float fovY) {
+		return render(art, mesh, atlas, tex, w, h, fovY, art.pictureTime(), art.pictureNight(), art.pictureAzimuth(), art.picturePitch());
+	}
+
+	/** The same at any moment, time of day and way of looking. */
+	static int[] render(SkyArt art, SkyMesh mesh, SkyAtlas atlas, int[] tex, int w, int h, float fovY, float time, float night, float azimuth, float pitch) {
 		int W = w * SS, H = h * SS;
-		float night = art.pictureNight();
 		SkyFrame frame = new SkyFrame();
-		frame.reset(art.pictureTime(), night, 0, 0, true);
+		frame.reset(time, night, 0, 0, true);
 		art.frame(frame);
+		int fogColor = art.pictureFog(night);
+		frame.addHaze(mesh.horizon, (fogColor >> 16 & 255) / 255f, (fogColor >> 8 & 255) / 255f, (fogColor & 255) / 255f);
 
 		// the camera
-		float az = (float) (art.pictureAzimuth() * Math.PI * 2), pitch = art.picturePitch();
+		float az = (float) (azimuth * Math.PI * 2);
 		Vector3f fwd = new Vector3f((float) (Math.sin(az) * Math.cos(pitch)), (float) Math.sin(pitch), (float) (-Math.cos(az) * Math.cos(pitch)));
 		Vector3f right = new Vector3f(fwd).cross(0, 1, 0).normalize();
 		Vector3f up = new Vector3f(right).cross(fwd).normalize();
@@ -198,7 +204,7 @@ final class SkyPicture {
 		float[] sx, float[] sy, float[] iz, int W, int H, float[] r, float[] g, float[] b) {
 		float x0 = sx[i0], y0 = sy[i0], x1 = sx[i1], y1 = sy[i1], x2 = sx[i2], y2 = sy[i2];
 		float area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
-		if (Math.abs(area) < 1e-6f) return;
+		if (area > -1e-6f) return; // turned away from the camera (or edge on): the game doesn't draw those either
 		int minX = Math.max(0, (int) Math.floor(Math.min(x0, Math.min(x1, x2)))), maxX = Math.min(W - 1, (int) Math.ceil(Math.max(x0, Math.max(x1, x2))));
 		int minY = Math.max(0, (int) Math.floor(Math.min(y0, Math.min(y1, y2)))), maxY = Math.min(H - 1, (int) Math.ceil(Math.max(y0, Math.max(y1, y2))));
 		if (minX > maxX || minY > maxY) return;

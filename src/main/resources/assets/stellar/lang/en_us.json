@@ -13,6 +13,8 @@
 	"key.stellar.music_skip": "Skip music track",
 	"key.stellar.mark_area": "Mark a trap area",
 	"key.stellar.emotes": "Emote wheel",
+	"key.stellar.auto_walk": "Auto walk",
+	"key.stellar.copy_coordinates": "Copy coordinates",
 	"key.stellar.stopwatch_toggle": "Stopwatch: start or stop",
 	"key.stellar.stopwatch_reset": "Stopwatch: reset",
 	"key.stellar.lock_slot": "Lock or unlock slot (in inventories)"

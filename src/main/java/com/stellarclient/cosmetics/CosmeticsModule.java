@@ -22,6 +22,7 @@ public class CosmeticsModule extends Module {
 	public final BooleanSetting armorTrims = add(new BooleanSetting("armor_trims", "Show cosmetic armor trims", true));
 	public final BooleanSetting customSkies = add(new BooleanSetting("custom_skies", "Show your custom sky", true));
 	public final BooleanSetting animatedSkies = add(new BooleanSetting("animated_skies", "Animated skies", true));
+	public final NumberSetting skySpeed = add(new NumberSetting("sky_speed", "Sky animation speed", 100, 25, 300, 25, "%"));
 
 	public CosmeticsModule() {
 		super("cosmetics", "Cosmetics", "Show your Stellar capes, hats, wings, pets, auras, shield skins, armor trims and skies. Open the Wardrobe or the Shop to choose them.",

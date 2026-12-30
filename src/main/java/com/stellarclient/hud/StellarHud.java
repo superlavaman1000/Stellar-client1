@@ -62,6 +62,13 @@ public final class StellarHud {
 		list.add(com.stellarclient.serverhud.ServerHud.SCOREBOARD);
 		list.add(com.stellarclient.serverhud.ServerHud.BOSS_BAR);
 		list.add(new com.stellarclient.pvp.JumpResetModule());
+		list.add(new com.stellarclient.qol.LookAtModule());
+		list.add(new com.stellarclient.qol.ItemPickupsModule());
+		list.add(new com.stellarclient.qol.DeathTimerModule());
+		list.add(new com.stellarclient.qol.InventoryFullModule());
+		list.add(new com.stellarclient.qol.ServerLagModule());
+		list.add(new com.stellarclient.qol.AirTimerModule());
+		list.add(new com.stellarclient.qol.SkyClockModule());
 		return List.copyOf(list);
 	}
 

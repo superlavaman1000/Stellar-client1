@@ -77,6 +77,152 @@ public final class SkyMesh {
 		quad(p0, p1, p2, p3, uvRect[0], uvRect[1], uvRect[2], uvRect[3], color, color, color, color);
 	}
 
+	/** A quad with its own uvs, wound to face the way of the normal n (for bodies built round their own centre). */
+	void quadFacing(float[][] p, float[][] uv, int[] c, float nx, float ny, float nz) {
+		float ax = p[1][0] - p[0][0], ay = p[1][1] - p[0][1], az = p[1][2] - p[0][2];
+		float bx = p[2][0] - p[0][0], by = p[2][1] - p[0][1], bz = p[2][2] - p[0][2];
+		boolean flip = (ay * bz - az * by) * nx + (az * bx - ax * bz) * ny + (ax * by - ay * bx) * nz < 0;
+		Section s = last();
+		for (int k = 0; k < 4; k++) {
+			int i = flip ? 3 - k : k;
+			s.verts.add(new float[] {p[i][0], p[i][1], p[i][2], uv[i][0], uv[i][1]});
+			s.cols.add(c[i]);
+		}
+	}
+
+	/** A ball of this radius round (0, 0, 0), its pole along y, wearing a strip (u round it, v from pole to pole). */
+	void ball(int strip, float radius, int around, int down) {
+		float[] rect = atlas.strip(strip);
+		for (int j = 0; j < down; j++)
+			for (int i = 0; i < around; i++) {
+				float[][] p = new float[4][], uv = new float[4][];
+				int[][] at = {{i, j}, {i, j + 1}, {i + 1, j + 1}, {i + 1, j}};
+				for (int k = 0; k < 4; k++) {
+					double a = at[k][0] * Math.PI * 2 / around, e = at[k][1] * Math.PI / down;
+					p[k] = new float[] {(float) (Math.sin(e) * Math.sin(a)) * radius, (float) Math.cos(e) * radius, (float) (Math.sin(e) * Math.cos(a)) * radius};
+					uv[k] = new float[] {rect[0] + (rect[2] - rect[0]) * at[k][0] / around, rect[1] + (rect[3] - rect[1]) * at[k][1] / down};
+				}
+				float mx = p[0][0] + p[2][0] + p[1][0] + p[3][0], my = p[0][1] + p[2][1] + p[1][1] + p[3][1], mz = p[0][2] + p[2][2] + p[1][2] + p[3][2];
+				// at the poles two corners meet: start from another one, so the first three make a proper triangle
+				if (j == 0) {
+					p = new float[][] {p[1], p[2], p[3], p[0]};
+					uv = new float[][] {uv[1], uv[2], uv[3], uv[0]};
+				}
+				quadFacing(p, uv, new int[] {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF}, mx, my, mz);
+			}
+	}
+
+	/** Colours a disc or dome point by its place across it (x, y from -1 to 1). */
+	interface Shade {
+		int at(float x, float y);
+	}
+
+	/** The half of a ball that faces +z, plain white tinted by shade: light, shadow and haze laid over a ball. */
+	void dome(float radius, int around, int rings, Shade shade) {
+		float[] r = atlas.sprite(SkyAtlas.WHITE);
+		float[] mid = {(r[0] + r[2]) / 2, (r[1] + r[3]) / 2};
+		for (int j = 0; j < rings; j++)
+			for (int i = 0; i < around; i++) {
+				int[][] at = {{i, j + 1}, {i + 1, j + 1}, {i + 1, j}, {i, j}};
+				float[][] p = new float[4][];
+				int[] c = new int[4];
+				for (int k = 0; k < 4; k++) {
+					double a = at[k][0] * Math.PI * 2 / around;
+					float rho = (float) Math.sin(at[k][1] * Math.PI / 2 / rings);
+					float x = (float) Math.cos(a) * rho, y = (float) Math.sin(a) * rho;
+					p[k] = new float[] {x * radius, y * radius, (float) Math.sqrt(Math.max(0, 1 - rho * rho)) * radius};
+					c[k] = shade.at(x, y);
+				}
+				quadFacing(p, new float[][] {mid, mid, mid, mid}, c, 0, 0, 1);
+			}
+	}
+
+	/** The section hiding what lies below the horizon behind haze the colour of the fog (see {@link SkyFrame#horizon}). */
+	int horizon = -1;
+
+	/** Builds the haze: solid below the horizon, gone a little above it. Added last. */
+	void horizon() {
+		horizon = begin();
+		float[] r = atlas.sprite(SkyAtlas.WHITE);
+		float[] mid = {(r[0] + r[2]) / 2, (r[1] + r[3]) / 2};
+		float[] e = {-1.57f, -0.6f, -0.015f, 0.06f};
+		int[] c = {0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0x00FFFFFF};
+		for (int i = 0; i < 48; i++)
+			for (int k = 0; k < 3; k++) {
+				float a0 = i / 48f, a1 = (i + 1) / 48f;
+				float[][] p = {at(a0, e[k + 1], 75), at(a0, e[k], 75), at(a1, e[k], 75), at(a1, e[k + 1], 75)};
+				// faces the camera
+				quadFacing(p, new float[][] {mid, mid, mid, mid}, new int[] {c[k + 1], c[k], c[k], c[k + 1]},
+					-p[0][0] - p[2][0], -p[0][1] - p[2][1], -p[0][2] - p[2][2]);
+			}
+	}
+
+	/** Part of a flat ring in the xy plane facing +z, from angle a0 to a1, wearing a strip (v from its inner to its outer edge). */
+	void ringPart(int strip, float inner, float outer, float a0, float a1, int segments, Shade shade) {
+		float[] rect = atlas.strip(strip);
+		for (int i = 0; i < segments; i++) {
+			float b0 = a0 + (a1 - a0) * i / segments, b1 = a0 + (a1 - a0) * (i + 1) / segments;
+			float[][] p = new float[4][], uv = new float[4][];
+			int[] c = new int[4];
+			float[][] at = {{b0, 0}, {b0, 1}, {b1, 1}, {b1, 0}};
+			for (int k = 0; k < 4; k++) {
+				float r = at[k][1] == 0 ? inner : outer, x = (float) Math.cos(at[k][0]) * r, y = (float) Math.sin(at[k][0]) * r;
+				p[k] = new float[] {x, y, 0};
+				float turn = (float) (at[k][0] / (Math.PI * 2));
+				uv[k] = new float[] {rect[0] + (rect[2] - rect[0]) * SkyPaint.sat(turn), at[k][1] == 0 ? rect[1] : rect[3]};
+				c[k] = shade.at(x, y);
+			}
+			quadFacing(p, uv, c, 0, 0, 1);
+		}
+	}
+
+	/** A flat sprite in the xy plane facing +z. */
+	void flat(int sprite, float x, float y, float size, int color) {
+		float[] r = atlas.sprite(sprite);
+		float h = size / 2;
+		quadFacing(new float[][] {{x - h, y + h, 0}, {x - h, y - h, 0}, {x + h, y - h, 0}, {x + h, y + h, 0}},
+			new float[][] {{r[0], r[1]}, {r[0], r[3]}, {r[2], r[3]}, {r[2], r[1]}}, new int[] {color, color, color, color}, 0, 0, 1);
+	}
+
+	/** An arch across the sky (a rainbow): round the direction c, between two angles from it, the strip's v from outside in. */
+	void arch(int strip, float[] c, float inner, float outer, float from, float to, int segments, float r, int color, float endFade) {
+		float[] rect = atlas.strip(strip);
+		for (int i = 0; i < segments; i++) {
+			float t0 = i / (float) segments, t1 = (i + 1) / (float) segments;
+			float a0 = from + (to - from) * t0, a1 = from + (to - from) * t1;
+			int c0 = SkyPaint.argb(Math.round((color >>> 24) * SkyPaint.smooth(0, endFade, Math.min(t0, 1 - t0))), color);
+			int c1 = SkyPaint.argb(Math.round((color >>> 24) * SkyPaint.smooth(0, endFade, Math.min(t1, 1 - t1))), color);
+			float u = (rect[0] + rect[2]) / 2;
+			quadUv(around(c, a0, outer, r), around(c, a0, inner, r), around(c, a1, inner, r), around(c, a1, outer, r),
+				u, rect[1], u, rect[3], u, rect[3], u, rect[1], c0, c0, c1, c1);
+		}
+	}
+
+	/** The point at distance r in the direction off radians away from c, on the side of angle turn (0 up, growing clockwise as seen from inside). */
+	static float[] around(float[] c, float turn, float off, float r) {
+		float[][] b = across(c);
+		float cs = (float) Math.cos(turn), sn = (float) Math.sin(turn), co = (float) Math.cos(off), so = (float) Math.sin(off);
+		float[] p = new float[3];
+		for (int k = 0; k < 3; k++) p[k] = (c[k] * co + (b[1][k] * cs + b[0][k] * sn) * so) * r;
+		return p;
+	}
+
+	/** Right and up across the line of sight to c (unit vectors). Straight overhead, up is south. */
+	static float[][] across(float[] c) {
+		float rx = -c[2], rz = c[0], l = (float) Math.hypot(rx, rz);
+		if (l < 1e-3f) return new float[][] {{1, 0, 0}, {0, 0, c[1] > 0 ? 1 : -1}};
+		rx /= l;
+		rz /= l;
+		return new float[][] {{rx, 0, rz}, {-rz * c[1], rz * c[0] - rx * c[2], rx * c[1]}};
+	}
+
+	/** A ray of light leaving the direction c towards angle turn (0 up): from `from` radians out, this long and wide. */
+	void ray(float[] c, float turn, float from, float r, float length, float width, int color) {
+		float mid = from + (float) Math.atan(length / 2 / r);
+		float[] d = around(c, turn, mid, 1), ahead = around(c, turn, mid + (float) Math.PI / 2, 1);
+		longSprite(SkyAtlas.RAY, d[0], d[1], d[2], r, length, width, ahead[0], ahead[1], ahead[2], color);
+	}
+
 	/** The panorama cube of a layer: six faces, as vanilla's End sky lays them out. Returns the section. */
 	int cube(int layer) {
 		int s = begin();
@@ -114,21 +260,37 @@ public final class SkyMesh {
 	 * endFade at both ends.
 	 */
 	void band(int strip, float a0, float a1, float e0, float e1, float r, int segments, float repeat, float fold, float waveFreq, float phase, int color, float endFade) {
+		bandPart(strip, a0, a1, e0, e1, r, segments, repeat, fold, waveFreq, phase, color, endFade, 0, 1, false);
+	}
+
+	/** The stretch of a band from from to to (0 to 1 along it); soft: fading out towards both ends of the stretch, so neighbours that overlap by half add up. */
+	void bandPart(int strip, float a0, float a1, float e0, float e1, float r, int segments, float repeat, float fold, float waveFreq, float phase, int color, float endFade, float from, float to, boolean soft) {
+		bandPart(strip, a0, a1, e0, e1, r, segments, repeat, fold, waveFreq, phase, color, endFade, from, to, soft, 0.04f);
+	}
+
+	/** The same, its lower edge rising and dipping by ripple radians. */
+	void bandPart(int strip, float a0, float a1, float e0, float e1, float r, int segments, float repeat, float fold, float waveFreq, float phase, int color, float endFade, float from, float to, boolean soft, float ripple) {
 		float[] rect = atlas.strip(strip);
 		float span = a1 - a0, w = (float) (waveFreq * Math.PI * 2);
 		for (int i = 0; i < segments; i++) {
-			float t0 = i / (float) segments, t1 = (i + 1) / (float) segments;
+			float t0 = from + (to - from) * i / segments, t1 = from + (to - from) * (i + 1) / segments;
+			if (t1 <= 0 || t0 >= 1) continue;
 			float az0 = a0 + span * (t0 + fold * (float) Math.sin(t0 * w + phase) / w), az1 = a0 + span * (t1 + fold * (float) Math.sin(t1 * w + phase) / w);
-			float lo0 = e0 + 0.04f * (float) Math.sin(t0 * w * 1.7f + phase * 1.3f), lo1 = e0 + 0.04f * (float) Math.sin(t1 * w * 1.7f + phase * 1.3f);
-			float hi0 = e1 + 0.06f * (float) Math.sin(t0 * w * 0.8f + phase * 0.7f), hi1 = e1 + 0.06f * (float) Math.sin(t1 * w * 0.8f + phase * 0.7f);
+			float lo0 = e0 + ripple * (float) Math.sin(t0 * w * 1.7f + phase), lo1 = e0 + ripple * (float) Math.sin(t1 * w * 1.7f + phase);
+			float hi0 = e1 + 0.06f * (float) Math.sin(t0 * w * 0.8f + phase), hi1 = e1 + 0.06f * (float) Math.sin(t1 * w * 0.8f + phase);
 			// the u of this piece within the strip (repeats wrap round the strip, which tiles)
 			float uu0 = t0 * repeat, uu1 = t1 * repeat;
-			float base = (float) Math.floor(uu0);
+			float base = (float) Math.floor(uu0 + 1e-4f);
 			uu0 -= base;
 			uu1 -= base;
 			float u0 = rect[0] + (rect[2] - rect[0]) * uu0, u1 = rect[0] + (rect[2] - rect[0]) * uu1;
 			float f0 = endFade <= 0 ? 1 : SkyPaint.smooth(0, endFade, Math.min(t0, 1 - t0));
 			float f1 = endFade <= 0 ? 1 : SkyPaint.smooth(0, endFade, Math.min(t1, 1 - t1));
+			if (soft) {
+				float mid = (from + to) / 2, half = (to - from) / 2;
+				f0 *= SkyPaint.sat(1 - Math.abs(t0 - mid) / half);
+				f1 *= SkyPaint.sat(1 - Math.abs(t1 - mid) / half);
+			}
 			int c0 = SkyPaint.argb(Math.round((color >>> 24) * f0), color), c1 = SkyPaint.argb(Math.round((color >>> 24) * f1), color);
 			float[] p00 = at(az0, lo0, r), p01 = at(az0, hi0, r), p11 = at(az1, hi1, r), p10 = at(az1, lo1, r);
 			// v runs from the strip's bottom (rect[3]) at the low edge to its top (rect[1]) at the high one

@@ -59,9 +59,10 @@ final class Meteors {
 		}
 	}
 
-	/** Draws the streaks crossing the sky right now, at the night's strength (times alpha). */
-	void frame(SkyFrame f, float alpha) {
-		if (first < 0 || !f.animate || f.night < 0.05f) return;
+	/** Draws the streaks crossing the sky right now, this strong by night and by day. */
+	void frame(SkyFrame f, float byNight, float byDay) {
+		float alpha = f.night * byNight + f.day * byDay;
+		if (first < 0 || !f.animate || alpha < 0.03f) return;
 		for (int k = 0; k < count; k++) {
 			float local = f.time + offset[k];
 			int pass = (int) Math.floor(local / period[k]);
@@ -72,7 +73,7 @@ final class Meteors {
 			float travel = in * (0.5f + 0.3f * hash(pass, k, 1, salt));
 			float spin = hash(pass, k, 2, salt) * 360;
 			Matrix4f mat = SkyArt.yaw(spin).rotate(travel, axis[k][0], axis[k][1], axis[k][2]);
-			f.add(first + k, mat, 1, 1, 1, f.night * a * alpha);
+			f.add(first + k, mat, 1, 1, 1, a * alpha);
 		}
 	}
 

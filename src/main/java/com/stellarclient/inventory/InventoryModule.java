@@ -10,6 +10,7 @@ public class InventoryModule extends Module {
 	public final BooleanSetting shulkerPreview = add(new BooleanSetting("shulker_preview", "Shulker box contents in tooltips (hold Shift to see inside)", true));
 	public final BooleanSetting enchantDescriptions = add(new BooleanSetting("enchant_descriptions", "Enchantment descriptions (books, or hold Shift)", true));
 	public final BooleanSetting potionDescriptions = add(new BooleanSetting("potion_descriptions", "Potion effect descriptions", true));
+	public final BooleanSetting anvilCost = add(new BooleanSetting("anvil_cost", "Extra levels an anvil asks for (after earlier repairs)", true));
 	public final BooleanSetting itemInfo = add(new BooleanSetting("item_info", "Item info: id, stack size and food values", false));
 	public final BooleanSetting search = add(new BooleanSetting("search", "Inventory search (Ctrl+F in any container)", true));
 	public final BooleanSetting dropProtection = add(new BooleanSetting("drop_protection", "Confirm before dropping valuable items", true));

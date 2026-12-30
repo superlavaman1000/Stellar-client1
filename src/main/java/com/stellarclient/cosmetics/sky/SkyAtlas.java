@@ -5,7 +5,7 @@ import java.util.stream.IntStream;
 
 /**
  * One sky's texture: its panorama layers as cube maps (six faces each, laid out three by two), then two strips
- * that tile sideways (curtains, cloud bands) and a row of sprites (stars, streaks, petals, bolts, a white patch).
+ * that tile sideways (curtains, cloud bands) and two rows of sprites (stars, streaks, petals, bolts, birds, lanterns...).
  * Every face has a one-texel border painted from the directions just past its edge, so the smooth (linear)
  * filtering joins the faces without a seam. Painted off the render thread.
  *
@@ -19,10 +19,12 @@ public final class SkyAtlas {
 	public static final int WIDTH = 3 * TILE;
 	static final int STRIP = 128;
 	static final int SPRITE = 128;
-	public static final int SPRITES = WIDTH / SPRITE;
+	private static final int PER_ROW = WIDTH / SPRITE, SPRITE_ROWS = 2;
+	public static final int SPRITES = PER_ROW * SPRITE_ROWS;
 
 	// sprite slots
-	public static final int STAR = 0, STREAK = 1, PETAL = 2, BOLT = 6, WHITE = 8;
+	public static final int STAR = 0, STREAK = 1, PETAL = 2, BOLT = 6, WHITE = 8,
+		GLOW = 9, RAY = 10, BIRD = 11, LANTERN = 13, BALLOON = 14, PUFF = 15, DUST = 16, BUBBLE = 17;
 
 	final int layers;
 	public final int height;
@@ -31,7 +33,7 @@ public final class SkyAtlas {
 	SkyAtlas(int layers) {
 		this.layers = layers;
 		this.extrasY = layers * 2 * TILE;
-		this.height = extrasY + 2 * STRIP + SPRITE;
+		this.height = extrasY + 2 * STRIP + SPRITE_ROWS * SPRITE;
 	}
 
 	/** A direction on face (a, b from -1 to 1 across it), not normalized: the End sky cube's faces. */
@@ -67,7 +69,7 @@ public final class SkyAtlas {
 
 	/** A sprite's uv rectangle {u0, v0, u1, v1}. */
 	float[] sprite(int k) {
-		float x0 = k * SPRITE, y0 = extrasY + 2 * STRIP;
+		float x0 = k % PER_ROW * SPRITE, y0 = extrasY + 2 * STRIP + k / PER_ROW * SPRITE;
 		return new float[] {(x0 + 1) / WIDTH, (y0 + 1) / height, (x0 + SPRITE - 1) / WIDTH, (y0 + SPRITE - 1) / height};
 	}
 
@@ -118,16 +120,17 @@ public final class SkyAtlas {
 			for (int x = 0; x < WIDTH; x++) px[(extrasY + r) * WIDTH + x] = art.strip(k, (x + 0.5f) / WIDTH, v);
 		});
 		// the sprites, each with a clear border so neighbours never bleed in
-		IntStream.range(0, SPRITE).parallel().forEach(r -> {
+		IntStream.range(0, SPRITE_ROWS * SPRITE).parallel().forEach(row -> {
+			int r = row % SPRITE, first = row / SPRITE * PER_ROW;
 			float v = (r - 1 + 0.5f) / (SPRITE - 2);
-			for (int k = 0; k < SPRITES; k++)
+			for (int k = first; k < first + PER_ROW; k++)
 				for (int x = 0; x < SPRITE; x++) {
 					float u = (x - 1 + 0.5f) / (SPRITE - 2);
 					boolean edge = x == 0 || r == 0 || x == SPRITE - 1 || r == SPRITE - 1;
 					// the border keeps the sprite's colour, clear, so smooth filtering doesn't darken its edge
 					int c = art.sprite(k, SkyPaint.sat(u), SkyPaint.sat(v));
 					if (edge) c &= 0x00FFFFFF;
-					px[(extrasY + 2 * STRIP + r) * WIDTH + k * SPRITE + x] = c;
+					px[(extrasY + 2 * STRIP + row) * WIDTH + (k - first) * SPRITE + x] = c;
 				}
 		});
 		return px;

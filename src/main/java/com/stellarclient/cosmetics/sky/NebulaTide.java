@@ -6,12 +6,14 @@ import java.util.Random;
 
 /**
  * Nebula Tide: deep space washed with clouds of magenta, violet and teal gas, laced with dark dust and bright
- * filaments, while a second veil of glowing wisps drifts slowly the other way across it; by day a violet-blue sky
- * with the nebula's ghost still showing.
+ * filaments. Veils of glowing wisps form, flow and melt across it, knots of gas swell and dim in changing colours, and
+ * stardust streams past; by day a violet-blue sky with the nebula's ghost still flowing.
  */
 final class NebulaTide extends SkyArt {
-	private static final int STARS_A = 3, STARS_B = 4, BRIGHT = 5;
-	private final Meteors meteors = new Meteors(2205, 3, 15, 27, 0.25f);
+	private static final int VEIL = 2, STARS = 6, KNOTS = 9, DUST = 3;
+	private final float[][] knot = new float[KNOTS][];
+	private int stars, bright, knots, dust;
+	private final Meteors meteors = new Meteors(2205, 4, 9, 18, 0.25f);
 
 	@Override
 	public int layers() {
@@ -54,31 +56,63 @@ final class NebulaTide extends SkyArt {
 	@Override
 	public void mesh(SkyMesh m) {
 		Random rnd = new Random(2202);
-		m.begin();
-		scatterStars(m, rnd, 600, -0.06f, 1.5f, 4.2f, 0xFFFFFFFF, 0xFFFFDDF2, 0xFFCDE8FF);
-		m.begin();
-		scatterStars(m, rnd, 420, -0.06f, 1.4f, 3.4f, 0xFFFFFFFF, 0xFFE0D4FF);
-		m.begin();
-		scatterStars(m, rnd, 36, 0.05f, 5, 8.5f, 0xFFFFC2E6, 0xFFB8E4FF, 0xFFFFFFFF);
+		stars = starGroups(m, rnd, STARS, 1020, -0.06f, 1.5f, 4.2f, 0xFFFFFFFF, 0xFFFFDDF2, 0xFFCDE8FF, 0xFFE0D4FF);
+		bright = starGroups(m, rnd, 3, 42, 0.05f, 5, 8.5f, 0xFFFFC2E6, 0xFFB8E4FF, 0xFFFFFFFF);
+		// knots of gas, each its own section so it can swell and dim by itself
+		knots = m.sections.size();
+		int[] hues = {0xFFFF4FA0, 0xFF35C8E8, 0xFF8A5CFF, 0xFFFF7A8A};
+		for (int k = 0; k < KNOTS; k++) {
+			m.begin();
+			float[] d = knot[k] = dir((k + 0.6f * rnd.nextFloat()) / KNOTS, 0.18f + 0.55f * rnd.nextFloat());
+			// a ragged heap of soft glows rather than one round one
+			for (int i = 0; i < 9; i++) {
+				float[] p = SkyMesh.around(d, rnd.nextFloat() * 6.283f, 0.34f * (float) Math.sqrt(rnd.nextFloat()), 1);
+				int c = mix(hues[k % 4], hues[(k + 1 + i % 2) % 4], 0.6f * rnd.nextFloat());
+				m.upright(SkyAtlas.GLOW, p[0], p[1], p[2], 90, 26 + 34 * rnd.nextFloat(), 18 + 20 * rnd.nextFloat(), argb(48 + rnd.nextInt(52), c));
+			}
+			for (int i = 0; i < 14; i++) {
+				float[] p = SkyMesh.around(d, rnd.nextFloat() * 6.283f, 0.3f * rnd.nextFloat(), 1);
+				m.sprite(SkyAtlas.DUST, p[0], p[1], p[2], 88, 1.2f + 1.6f * rnd.nextFloat(), 0, argb(150 + rnd.nextInt(100), mix(0xFFFFFFFF, hues[k % 4], 0.35f)));
+			}
+		}
+		dust = m.sections.size();
+		for (int k = 0; k < DUST; k++) {
+			m.begin();
+			for (int i = 0; i < 230; i++) {
+				float[] d = dir(rnd.nextFloat(), -0.3f + 1.3f * rnd.nextFloat());
+				int[] tints = {0xFFFFC8EC, 0xFFB8ECFF, 0xFFD8C4FF, 0xFFFFFFFF};
+				m.sprite(SkyAtlas.DUST, d[0], d[1], d[2], 80 - 12 * k, 0.8f + 0.5f * k + rnd.nextFloat(), 0, argb(90 + rnd.nextInt(150), tints[rnd.nextInt(4)]));
+			}
+		}
 		meteors.mesh(m, 0xFFFFE2F6);
 	}
 
 	@Override
 	public void frame(SkyFrame f) {
-		float t = f.time;
-		float base = t * 0.1f;
+		float t = f.time, n = f.night, base = t * 0.22f, shown = 0.3f + 0.7f * n;
 		f.layer(1, base, f.under());
 		f.layer(0, base, f.day);
-		float n = f.night;
-		if (n > 0.01f) {
-			f.add(STARS_A, yaw(base), 1, 1, 1, n * twinkle(t, 1.2f, 0.5f, 0.2f));
-			f.add(STARS_B, yaw(base), 1, 1, 1, n * twinkle(t, 2.6f, 2.2f, 0.45f));
-			f.add(BRIGHT, yaw(base), 1, 1, 1, n * twinkle(t, 0.7f, 1, 0.25f));
-			// the bright stars' own slower shimmer, a little out of step
-			f.add(BRIGHT, yaw(base + 0.15f), 1, 0.9f, 1, n * 0.35f * twinkle(t, 0.31f, 2.6f, 0.9f));
-			meteors.frame(f, 0.85f);
+		for (int k = 0; k < KNOTS; k++) {
+			float swell = 0.5f + 0.5f * (float) Math.sin(t * (0.36f + 0.05f * k) + k * 2.2f);
+			float sway = 5 * (float) Math.sin(t * 0.09f + k * 1.3f);
+			f.add(knots + k, yaw(base + sway).mul(squeeze(knot[k], 0.75f + 0.55f * swell)), 1, 1, 1, shown * (0.15f + 0.85f * swell * swell));
 		}
-		f.layer(2, -t * 0.32f + 25 * (float) Math.sin(t * 0.004f), 0.18f + 0.72f * n);
+		if (n > 0.01f) {
+			twinkling(f, stars, STARS, yaw(base), n);
+			twinkling(f, bright, 3, yaw(base), n);
+			meteors.frame(f, 0.85f, 0);
+		}
+		// two veils flowing against each other, their colours turning slowly
+		for (int k = 0; k < 2; k++) {
+			float hue = (float) (t * 0.13f + k * 2.4f);
+			float r = 0.82f + 0.18f * (float) Math.sin(hue), g = 0.8f + 0.2f * (float) Math.sin(hue + 2.1f), b = 0.88f + 0.12f * (float) Math.sin(hue + 4.2f);
+			billow(f, VEIL, t * (k == 0 ? -0.9f : 0.7f), 34 + 13 * k, k == 0 ? -34 : 26, 1 + 0.2f * k, 2206 + k, r, g, b, (k == 0 ? 0.85f : 0.6f) * (0.24f + 0.76f * n));
+		}
+		// stardust streaming past, the nearer motes faster
+		for (int k = 0; k < DUST; k++) {
+			float flow = t * (0.9f + 0.9f * k);
+			f.add(dust + k, yaw(flow).rotateX((float) Math.toRadians(14 - 10 * k)), 1, 1, 1, (0.25f + 0.75f * n) * (0.5f + 0.3f * (float) Math.sin(t * (0.7f + 0.3f * k) + k * 2)));
+		}
 	}
 
 	@Override
