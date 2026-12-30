@@ -26,7 +26,9 @@ public class DeathTimerModule extends TextModule {
 	private int left;
 	private double x, y, z;
 	private ResourceKey<Level> dimension;
-	private boolean carrying, wasDead;
+	private boolean wasDead;
+	/** How many items you carry, and how many you died with. */
+	private int carrying, lost;
 	/** Ticks near the spot, and since the respawn (-1 before it). */
 	private int near, back;
 
@@ -44,7 +46,8 @@ public class DeathTimerModule extends TextModule {
 		}
 		boolean dead = mc.player.isDeadOrDying();
 		if (dead && !wasDead) {
-			left = enabled && carrying ? LIFE : 0;
+			left = enabled && carrying > 0 ? LIFE : 0;
+			lost = carrying;
 			x = mc.player.getX();
 			y = mc.player.getY();
 			z = mc.player.getZ();
@@ -53,10 +56,12 @@ public class DeathTimerModule extends TextModule {
 			near = 0;
 		} else if (!dead) {
 			// what you carry just before dying; read while alive, as the server may already have emptied it by then
-			boolean items = !mc.player.getInventory().isEmpty();
+			int items = 0;
+			for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) items += mc.player.getInventory().getItem(i).getCount();
 			if (wasDead) back = 0;
 			else if (back >= 0) back++;
-			if (left > 0 && back >= 0 && back < 40 && items && near == 0) left = 0; // kept (or given back) your inventory
+			// kept (or given back) your things; a few starter items on respawning don't count
+			if (left > 0 && back >= 0 && back < 40 && items * 2 >= lost) left = 0;
 			carrying = items;
 		}
 		wasDead = dead;

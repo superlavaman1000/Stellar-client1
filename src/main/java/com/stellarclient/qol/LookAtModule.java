@@ -1,5 +1,6 @@
 package com.stellarclient.qol;
 
+import com.stellarclient.data.ServerRules;
 import com.stellarclient.hud.HudModule;
 import com.stellarclient.hud.HudText;
 import com.stellarclient.hud.Theme;
@@ -150,7 +151,7 @@ public class LookAtModule extends HudModule {
 			// a mob with a name still says what it is
 			if (e.hasCustomName()) lines.add(new Line(e.getType().getDescription().getString(), Theme.TEXT_DIM));
 			if (living.isBaby()) lines.add(new Line("Baby", Theme.TEXT_DIM));
-			if (health.get()) {
+			if (health.get() && ServerRules.allows("damage_indicators")) {
 				float now = living.getHealth(), max = living.getMaxHealth();
 				lines.add(new Line(number(now / 2) + " / " + number(max / 2) + " ♥", Theme.ratioColor(max <= 0 ? 0 : now / max)));
 			}

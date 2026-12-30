@@ -227,6 +227,7 @@ public final class ServerRules {
 		mods.add(Modules.FREELOOK);           // looking around without turning
 		mods.add(Modules.DAMAGE_INDICATORS);  // other players' health changes
 		mods.add(Modules.CLEAR_LAVA);         // seeing through lava
+		mods.add(Modules.AUTO_WALK);          // moving without a key held
 		java.util.Set<com.stellarclient.setting.Setting<?>> settings = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 		settings.add(Modules.PVP_ENGINE.crystalOptimizer);      // removes crystals before the server confirms
 		settings.add(Modules.CROSSHAIR_INDICATORS.reachSquare); // tells you when a target is in reach

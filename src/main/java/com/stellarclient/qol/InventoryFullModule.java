@@ -18,7 +18,7 @@ public class InventoryFullModule extends TextModule {
 	private int free = SLOTS;
 
 	public InventoryFullModule() {
-		super("inventory_full", "Inventory Full", "Warns when your inventory has no free slots left.", Category.INVENTORY, 4, 40, true);
+		super("inventory_full", "Inventory Full", "Warns when your inventory has no free slots left.", Category.INVENTORY, 4, 70, true);
 	}
 
 	/** Empty slots in the inventory and hotbar. */

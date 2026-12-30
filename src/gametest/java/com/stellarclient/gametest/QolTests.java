@@ -37,7 +37,9 @@ final class QolTests {
 		});
 	}
 
+	/** Without the toasts for new recipes and advancements, which cover the corner. */
 	private static void shot(ClientGameTestContext ctx, String name) {
+		ctx.runOnClient(mc -> mc.gui.toastManager().clear());
 		ctx.waitTicks(3);
 		ctx.takeScreenshot("qol-" + name);
 	}
@@ -93,6 +95,8 @@ final class QolTests {
 			"a horse's health, speed and jump: " + horse);
 		shot(ctx, "look-horse");
 		server.runCommand("kill @e[type=horse]");
+		ctx.waitTicks(5);
+		server.runCommand("kill @e[type=item]"); // its leather
 		ctx.runOnClient(mc -> mc.player.setXRot(-60));
 		check(look(ctx).isEmpty(), "nothing shows when looking at the sky");
 	}
@@ -128,7 +132,7 @@ final class QolTests {
 		var server = world.getServer();
 		on(ctx);
 		server.runCommand("fill -12 123 -12 -4 123 12 minecraft:stone"); // a roof on one side
-		server.runCommand("setblock 6 120 -6 minecraft:torch");
+		server.runCommand("setblock 9 120 -9 minecraft:torch");
 		ctx.runOnClient(mc -> {
 			mc.player.setXRot(35);
 			Modules.LIGHT_OVERLAY.setEnabled(true);
@@ -146,7 +150,7 @@ final class QolTests {
 		ctx.runOnClient(mc -> Modules.LIGHT_OVERLAY.setEnabled(false));
 		server.runCommand("time set noon");
 		server.runCommand("fill -12 123 -12 -4 123 12 minecraft:air");
-		server.runCommand("setblock 6 120 -6 minecraft:air");
+		server.runCommand("setblock 9 120 -9 minecraft:air");
 	}
 
 	private static void walk(ClientGameTestContext ctx, TestSingleplayerContext world) {
@@ -235,7 +239,9 @@ final class QolTests {
 		int left = timer.ticksLeft();
 		check(left > 5500 && left < DeathTimerModule.LIFE, "dying with items does: " + left);
 		server.runCommand("tp @a 0.5 120 11.5 180 0");
+		server.runCommand("give @a minecraft:compass");
 		ctx.waitTicks(10);
+		check(timer.ticksLeft() > 0, "a starter item doesn't end it");
 		shot(ctx, "death-timer");
 		server.runCommand("tp @a 0.5 120 1.5 180 0");
 		ctx.waitTicks(90);
