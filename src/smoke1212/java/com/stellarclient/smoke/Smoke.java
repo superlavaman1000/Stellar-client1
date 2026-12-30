@@ -234,11 +234,11 @@ public final class Smoke implements ClientModInitializer {
 			float quiet = org.lwjgl.openal.AL10.alGetListenerf(org.lwjgl.openal.AL10.AL_GAIN);
 			for (int i = 0; i < 12; i++) com.stellarclient.module.Modules.BACKGROUND_VOLUME.step(mc, 1);
 			check("background volume", Math.abs(quiet - before * 0.2f) < 0.01f && Math.abs(org.lwjgl.openal.AL10.alGetListenerf(org.lwjgl.openal.AL10.AL_GAIN) - before) < 0.01f, true);
-			com.stellarclient.module.Modules.AUTO_WALK.bind().setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
 			mc.player.connection.sendCommand("gamemode creative");
 		}, always, 25);
 		step("qol-end", () -> {
 			check("auto walk stopped", com.stellarclient.module.Modules.AUTO_WALK.walking(), false);
+			com.stellarclient.module.Modules.AUTO_WALK.bind().setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
 			for (String id : new String[] {"look_at", "item_pickups", "sky_clock"}) com.stellarclient.module.Modules.byId(id).setEnabled(false);
 		}, always, 25);
 		// The practice hub, and a mace duel: the bot's falls count, or it never lands a smash.

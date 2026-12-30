@@ -247,6 +247,7 @@ final class QolTests {
 		ctx.waitTicks(90);
 		check(timer.ticksLeft() == 0, "it's done once you're back at the spot");
 		// kept (or handed back) your things: nothing to go back for
+		server.runCommand("clear @a");
 		server.runCommand("give @a minecraft:diamond 5");
 		ctx.waitTicks(10);
 		server.runCommand("kill @a");

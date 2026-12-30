@@ -42,8 +42,27 @@ final class SkyGpu {
 		} finally {
 			bytes.close();
 		}
+		reserve(s.quads * 6);
 		//?}
 	}
+
+	/**
+	 * Grows Minecraft's shared quad indices to what a section needs. That has to happen now: while drawing, inside a
+	 * render pass, older versions refuse to make the bigger buffer and the game crashes.
+	 */
+	//? if >=26.3 {
+	private static void reserve(int count) {
+		RenderSystem.getSequentialBuffer(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS).getBuffer(count);
+	}
+	//?} else if >=26.2 {
+	/*private static void reserve(int count) {
+		RenderSystem.getSequentialBuffer(com.mojang.blaze3d.PrimitiveTopology.QUADS).getBuffer(count);
+	}
+	*///?} else if >=1.21.5 {
+	/*private static void reserve(int count) {
+		RenderSystem.getSequentialBuffer(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS).getBuffer(count);
+	}
+	*///?}
 
 	//? if >=26.3 {
 	private static com.mojang.blaze3d.vertex.BufferBuilder builder(com.mojang.blaze3d.vertex.ByteBufferBuilder bytes) {
