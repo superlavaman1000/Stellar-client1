@@ -227,6 +227,7 @@ final class QolTests {
 	private static void death(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		var server = world.getServer();
 		on(ctx, "death_timer");
+		server.runCommand("spawnpoint @a 10 120 10"); // away from where it dies
 		DeathTimerModule timer = (DeathTimerModule) Modules.byId("death_timer");
 		server.runCommand("clear @a");
 		ctx.waitTicks(10);
