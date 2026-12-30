@@ -42,7 +42,7 @@ final class RingedGiant extends SkyArt {
 		c = mix(c, 0xFFFFF4E0, smooth(0.55f, 1, fbm(x * 6, lat * 22, z * 6, 5, 802) * 0.5f + 0.5f) * 0.45f);
 		c = mix(c, 0xFF8E5A3A, smooth(0.6f, 1, fbm(x * 5 + 3, lat * 18, z * 5, 4, 809) * 0.5f + 0.5f) * 0.4f);
 		// great storms: a red one, and pale ovals
-		float[][] storms = {{0.18f, 0.63f, 0.075f, 0.085f}, {0.55f, 0.4f, 0.035f, 0.05f}, {0.62f, 0.415f, 0.028f, 0.04f}, {0.83f, 0.68f, 0.045f, 0.055f}, {0.38f, 0.3f, 0.03f, 0.045f}};
+		float[][] storms = {{0.18f, 0.63f, 0.075f, 0.085f}, {0.55f, 0.4f, 0.035f, 0.05f}, {0.72f, 0.22f, 0.022f, 0.032f}, {0.83f, 0.68f, 0.045f, 0.055f}, {0.38f, 0.3f, 0.03f, 0.045f}};
 		for (int i = 0; i < storms.length; i++) {
 			float[] s = storms[i];
 			float du = Math.abs(u - s[0]), dx = Math.min(du, 1 - du) / s[2], dy = (v - s[1]) / s[3], d = (float) Math.sqrt(dx * dx + dy * dy);

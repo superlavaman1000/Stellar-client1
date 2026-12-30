@@ -192,6 +192,55 @@ public final class Smoke implements ClientModInitializer {
 			mc.setScreen(screen);
 			screen.confirmDeleteForTest("Bedwars");
 		}, always, 40);
+		// The quality of life modules.
+		step("qol-start", () -> {
+			mc.setScreen(null);
+			for (String id : new String[] {"look_at", "item_pickups", "sky_clock"}) com.stellarclient.module.Modules.byId(id).setEnabled(true);
+			com.stellarclient.module.Modules.byId("keystrokes").setEnabledQuietly(false);
+			for (String c : new String[] {"gamemode survival", "clear @s", "time set noon", "execute at @s run tp @s ~ ~ ~ 180 0", "execute at @s run setblock ~ ~1 ~-2 minecraft:diamond_ore"}) mc.player.connection.sendCommand(c);
+		}, always, 25);
+		step("qol-give", () -> {
+			mc.player.connection.sendCommand("give @s minecraft:iron_pickaxe");
+			mc.player.connection.sendCommand("give @s minecraft:dirt 5");
+		}, always, 25);
+		step("qol-look-at", () -> {
+			check("Look At", ((com.stellarclient.qol.LookAtModule) com.stellarclient.module.Modules.byId("look_at")).textForTest(mc).get(0), "Diamond Ore");
+			check("Item Pickups", ((com.stellarclient.qol.ItemPickupsModule) com.stellarclient.module.Modules.byId("item_pickups")).textForTest().contains("+5 Dirt"), true);
+			var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+			sword.set(net.minecraft.core.component.DataComponents.REPAIR_COST, 7);
+			check("anvil line", net.minecraft.client.gui.screens.Screen.getTooltipFromItem(mc, sword).stream().anyMatch(l -> l.getString().equals("Anvil: +7 levels from earlier work")), true);
+		}, always, 25);
+		step("qol-night", () -> {
+			mc.player.connection.sendCommand("execute at @s run setblock ~ ~1 ~-2 minecraft:air");
+			mc.player.connection.sendCommand("execute at @s run tp @s ~ ~ ~ 180 35");
+			mc.player.connection.sendCommand("time set midnight");
+			com.stellarclient.module.Modules.LIGHT_OVERLAY.setEnabled(true);
+		}, always, 70);
+		step("qol-light", () -> {
+			check("light overlay", com.stellarclient.module.Modules.LIGHT_OVERLAY.countForTest()[0] > 100, true);
+		}, always, 25);
+		step("qol-walk", () -> {
+			com.stellarclient.module.Modules.LIGHT_OVERLAY.setEnabled(false);
+			mc.player.connection.sendCommand("time set noon");
+			com.stellarclient.module.Modules.AUTO_WALK.bind().setKey(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.g"));
+			walkFrom = mc.player.getZ();
+			net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.g"));
+		}, always, 25);
+		step("qol-walked", () -> {
+			check("auto walk", walkFrom - mc.player.getZ() > 2, true);
+			net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.g"));
+			float before = org.lwjgl.openal.AL10.alGetListenerf(org.lwjgl.openal.AL10.AL_GAIN);
+			for (int i = 0; i < 12; i++) com.stellarclient.module.Modules.BACKGROUND_VOLUME.step(mc, 0.2f);
+			float quiet = org.lwjgl.openal.AL10.alGetListenerf(org.lwjgl.openal.AL10.AL_GAIN);
+			for (int i = 0; i < 12; i++) com.stellarclient.module.Modules.BACKGROUND_VOLUME.step(mc, 1);
+			check("background volume", Math.abs(quiet - before * 0.2f) < 0.01f && Math.abs(org.lwjgl.openal.AL10.alGetListenerf(org.lwjgl.openal.AL10.AL_GAIN) - before) < 0.01f, true);
+			com.stellarclient.module.Modules.AUTO_WALK.bind().setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
+			mc.player.connection.sendCommand("gamemode creative");
+		}, always, 25);
+		step("qol-end", () -> {
+			check("auto walk stopped", com.stellarclient.module.Modules.AUTO_WALK.walking(), false);
+			for (String id : new String[] {"look_at", "item_pickups", "sky_clock"}) com.stellarclient.module.Modules.byId(id).setEnabled(false);
+		}, always, 25);
 		// The practice hub, and a mace duel: the bot's falls count, or it never lands a smash.
 		step("hub", () -> {
 			mc.setScreen(null);
@@ -217,6 +266,7 @@ public final class Smoke implements ClientModInitializer {
 	private static final InputConstants.Key ZOOM = InputConstants.getKey("key.keyboard.c"), R = InputConstants.getKey("key.keyboard.r"),
 		CTRL = InputConstants.getKey("key.keyboard.left.control");
 	private int sent;
+	private double walkFrom;
 
 	private static void press(InputConstants.Key key) {
 		KeyMapping.set(key, true);
